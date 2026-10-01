@@ -68,7 +68,7 @@ const CALLS: [string, Record<string, unknown>][] = [
 ];
 
 test.each(CALLS)('%s runs with only the granted tables', async (name, args) => {
-  const handler = createHandler({ maxConcurrent: 2, queueWaitMs: 1000, dbBudgetMs: 2000 });
+  const handler = createHandler({ maxConcurrent: 2, maxConcurrentCli: 2, queueWaitMs: 1000, dbBudgetMs: 2000 });
   const res = await handler(
     new Request('http://localhost/mcp', {
       method: 'POST',
@@ -94,7 +94,7 @@ test.each(['sync_items', 'devotional_shares', 'contrib_submissions', 'user_bible
 });
 
 test('/healthz answers 200 with the verse when every content table is granted', async () => {
-  const res = await createHandler({ maxConcurrent: 1, queueWaitMs: 1000, dbBudgetMs: 2000 })(new Request('http://localhost/healthz'));
+  const res = await createHandler({ maxConcurrent: 1, maxConcurrentCli: 1, queueWaitMs: 1000, dbBudgetMs: 2000 })(new Request('http://localhost/healthz'));
   expect(res.status).toBe(200);
   expect(await res.text()).toContain('For God so loved');
 });
@@ -104,7 +104,7 @@ test('/healthz names a content table the user cannot read', async () => {
   await sql.unsafe(`REVOKE SELECT ON \`${DB_NAME}\`.\`persons\` FROM '${USER}'@'localhost'`);
   await sql.end();
   try {
-    const res = await createHandler({ maxConcurrent: 1, queueWaitMs: 1000, dbBudgetMs: 2000 })(new Request('http://localhost/healthz'));
+    const res = await createHandler({ maxConcurrent: 1, maxConcurrentCli: 1, queueWaitMs: 1000, dbBudgetMs: 2000 })(new Request('http://localhost/healthz'));
     expect(res.status).toBe(503);
     expect(await res.text()).toContain('persons');
   } finally {
