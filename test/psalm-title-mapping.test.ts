@@ -28,16 +28,6 @@ afterAll(() => closeSql());
 
 const PSALMS = 19;
 
-/**
- * Psalms whose title `english_kj` does not fold into verse 1, so the KJV is a
- * verse off there for a reason in free-bible's data, not in the code here:
- * 9 and 77 have no entries at all, 60 has stale `60:1`/`60:1a` entries. Over
- * all 1158 numberings, 803 fold Ps 60's title, 54 Ps 9's, 50 Ps 77's.
- * flogvit/free-bible#164. Asserted to be STILL wrong, so the list goes
- * red the day the data is fixed.
- */
-const KJV_DATA_ERRORS = [9, 60, 77];
-
 function printedKjv(chapter: number): RawVerse[] {
   const file = path.join(FREE_BIBLE_DIR, 'generate', 'bibles_raw', 'kjv', String(PSALMS), `${chapter}.json`);
   return JSON.parse(fs.readFileSync(file, 'utf-8')) as RawVerse[];
@@ -60,7 +50,8 @@ describe('the King James numbering against the printed King James', () => {
       if (!ok) wrong.push(ch);
     }
     expect(titled).toBeGreaterThan(60);
-    expect(wrong).toEqual(KJV_DATA_ERRORS);
+    // Ps 9, 60 and 77 were off by a verse until free-bible#164 fixed the data.
+    expect(wrong).toEqual([]);
   }, 60_000);
 
   test('the title is verse 0, in the order osnb gives it, and nothing else is', async () => {
@@ -90,13 +81,11 @@ describe('the King James numbering against the printed King James', () => {
 
 describe('a numbering that numbers the title itself is left alone', () => {
   test('dnb2024 has no verse 0 in any psalm, and Ps 3:1 is the title as in osnb', async () => {
-    // Except Ps 13, where dnb2024's entries predate osmain's current Ps 13 and
-    // fold its title (free-bible#164, like KJV_DATA_ERRORS; Ps 51 and
-    // 60 are stale there too, but not folded).
+    // Ps 13 folded its title here until free-bible#164 fixed the data.
     const zeros: string[] = [];
     for (let ch = 1; ch <= 150; ch++)
       for (let v = 1; v <= 4; v++) if (osnbToMapping('dnb2024_nb', PSALMS, ch, v).verse === 0) zeros.push(`${ch}:${v}`);
-    expect(zeros).toEqual(['13:1']);
+    expect(zeros).toEqual([]);
     const ps3 = await mapChapter(PSALMS, 3, 'dnb2024_nb');
     expect(ps3.filter((m) => m.displayVerse === 1).map((m) => m.osnbVerse)).toEqual([1]);
   });
