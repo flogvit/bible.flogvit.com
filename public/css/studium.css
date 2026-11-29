@@ -582,6 +582,11 @@
   position: fixed;
   inset: 0.75rem auto 0.75rem var(--cm-reader-left, max(1rem, calc((100vw - 46rem) / 2)));
   width: var(--cm-reader-width, min(46rem, calc(100vw - 2rem)));
+  /* Aldri høyere enn vinduet, så en lang del skroller INNI (#293). Uten taket
+     vokste dialogen med innholdet (`height: fit-content` fra nettleseren, og
+     `max-height: none` over), og teksten under skjermkanten kunne ikke nås. */
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -606,6 +611,12 @@
 .cm-read-text, .cm-original-text { font-size: 1.125rem; line-height: 1.65; }
 .cm-p { min-width: 0; overflow-wrap: anywhere; margin: 0 0 0.85em; }
 .cm-heading, .cm-heading-only { font-weight: 600; }
+/* Henrys nummererte punkter står inne i kildens avsnitt; rendreren gjør hvert
+   til en .cm-point, så de får egen linje og luft (#293). (1.) og [1.] er
+   nivåene under 1. — innrykket er i em, men aldri mer enn en bit av skjermen. */
+.cm-point { display: block; margin-top: 0.6em; }
+.cm-point[data-depth="1"] { padding-left: min(1.25em, 5vw); }
+.cm-point[data-depth="2"] { padding-left: min(2.5em, 10vw); }
 /* En lenke i løpende tekst skilles ut med mer enn farge (WCAG 1.4.1). */
 .cm-ref { text-decoration: underline; text-underline-offset: 2px; }
 .cm-original { margin: 0.5rem 0 1rem; }

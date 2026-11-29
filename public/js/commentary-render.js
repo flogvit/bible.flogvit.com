@@ -52,14 +52,8 @@ export function parseOsisRef(ref) {
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ESC[c]);
 
-/**
- * Et avsnitt som trygg HTML. `link` gir adressen til en henvisning, eller null
- * når den ikke kan løses (da står teksten uten lenke).
- * @param {string} text
- * @param {(osisRef: string) => string | null} link
- * @returns {string}
- */
-export function renderCommentaryParagraph(text, link) {
+/** Et stykke kildetekst som trygg HTML: alt escapes, bare kildens tagger gjenopprettes. */
+function renderPiece(text, link) {
   let html = escapeHtml(String(text));
   html = html.replace(/&lt;(\/?)(i|b|sup)&gt;/g, '<$1$2>');
   html = html.replace(/&lt;h&gt;([\s\S]*?)&lt;\/h&gt;/g, '<strong class="cm-heading">$1</strong>');
@@ -75,6 +69,95 @@ export function renderCommentaryParagraph(text, link) {
     return `<a class="cm-ref" href="${escapeHtml(href)}"${attr}>${label}</a>`;
   });
   return html;
+}
+
+// ── Henrys disposisjon (#293) ─────────────────────────────────────────
+// Kilden har punktene I., 1., (1.) og [1.] INNE i løpende avsnitt: 2 Mos
+// 1:1–7 er ett avsnitt på 3915 tegn i selve OSIS-en. Avsnittet deles derfor ved
+// punktene, på KILDETEKSTEN og bare utenfor tagger, så en henvisning eller en
+// kursiv aldri deles og hvert stykke escapes for seg. Bare en ekte rekke
+// teller: et merke står etter skilletegn, følges av stor bokstav eller en
+// tagg, og har sitt neste nummer (eller sitt forrige) av samme slag i samme
+// avsnitt — «jf. 1. Kor 13» og et pronomen «I.» blir stående som tekst.
+
+const MARKER = /(?<=^|\s)(?:\((\d+)\.\)|\[(\d+)\.\]|(\d+)\.|([IVXL]+)\.)(?=\s|$)/g;
+/**
+ * Ord foran et punktum som gjør tallet etter til en henvisning, ikke et punkt:
+ * «ver. 1.», «jf. 1.», og en bokforkortelse («Gen. 1.», «Ps. 2.») — OSIS-kodene
+ * og de vanligste formene i kilden og gjengivelsen.
+ */
+const ABBREVIATIONS = new Set([
+  ...'v vv ver ch chap cf comp jf vs kap s p pp ibid'.split(' '),
+  ...Object.keys(OSIS_BOOKS).map((code) => code.replace(/^\d/, '').toLowerCase()),
+  ...'ex isa ezek mat rev kor mos sal ordsp jes jer esek joh apg'.split(' '),
+]);
+const abbreviationBefore = (before) => {
+  const word = /(?:^|[^\p{L}])(\p{L}+)\.$/u.exec(before)?.[1];
+  return !!word && ABBREVIATIONS.has(word.toLowerCase());
+};
+const ROMAN = { I: 1, V: 5, X: 10, L: 50 };
+const romanValue = (r) => [...r].reduce((sum, ch, i) => (ROMAN[ch] < (ROMAN[r[i + 1]] ?? 0) ? sum - ROMAN[ch] : sum + ROMAN[ch]), 0);
+/** Taggene et merke ikke kan stå inni (`<br>` lukkes aldri, og teller ikke). */
+const PAIRED = new Set(['h', 'i', 'b', 'sup', 'ref', 'note']);
+/** Innrykk per slag: (1.) og [1.] er nivåene under 1. */
+const DEPTH = { roman: 0, arabic: 0, paren: 1, bracket: 2 };
+
+/**
+ * Hvor avsnittet deles: indeksen der hvert punkt begynner, og nivået.
+ * @param {string} text
+ * @returns {{ at: number, depth: number }[]}
+ */
+function outlineCuts(text) {
+  const found = [];
+  let open = 0;
+  for (const m of text.matchAll(/<(\/?)(\w+)[^>]*>|[^<]+/g)) {
+    if (m[2]) {
+      if (PAIRED.has(m[2])) open = Math.max(0, open + (m[1] ? -1 : 1));
+      continue;
+    }
+    if (open) continue;
+    for (const k of m[0].matchAll(MARKER)) {
+      const at = m.index + k.index;
+      if (!/^\s+(?:[A-ZÆØÅ]|<)/.test(text.slice(at + k[0].length))) continue;
+      const before = text.slice(0, at).trimEnd();
+      if (before && (!/[,.:;)!?]$/.test(before) || abbreviationBefore(before))) continue;
+      const [kind, value] = k[1] ? ['paren', +k[1]] : k[2] ? ['bracket', +k[2]] : k[3] ? ['arabic', +k[3]] : ['roman', romanValue(k[4])];
+      found.push({ at, kind, value, first: !before });
+    }
+  }
+  const last = {};
+  const cuts = [];
+  found.forEach((c, i) => {
+    const starts = c.value === 1 && found.slice(i + 1).some((d) => d.kind === c.kind && d.value === 2);
+    if (!starts && last[c.kind] !== c.value - 1) return;
+    last[c.kind] = c.value;
+    if (!c.first) cuts.push({ at: c.at, depth: DEPTH[c.kind] });
+  });
+  return cuts;
+}
+
+/**
+ * Et avsnitt som trygg HTML. `link` gir adressen til en henvisning, eller null
+ * når den ikke kan løses (da står teksten uten lenke). Henrys nummererte
+ * punkter blir hver sin `.cm-point` (#293).
+ * @param {string} text
+ * @param {(osisRef: string) => string | null} link
+ * @returns {string}
+ */
+export function renderCommentaryParagraph(text, link) {
+  const src = String(text);
+  const cuts = outlineCuts(src);
+  if (!cuts.length) return renderPiece(src, link);
+  const lead = renderPiece(src.slice(0, cuts[0].at).trimEnd(), link);
+  return (
+    lead +
+    cuts
+      .map((c, i) => {
+        const piece = renderPiece(src.slice(c.at, cuts[i + 1]?.at ?? src.length).trimEnd(), link);
+        return `<span class="cm-point" data-depth="${c.depth}">${piece}</span>`;
+      })
+      .join('')
+  );
 }
 
 /**
