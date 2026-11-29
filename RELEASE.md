@@ -1,5 +1,15 @@
 # Release notes
 
+## 2026-11-29 — Commentary in your own language with a reading view, and a phone toolbar that shows the full location
+
+**New features**
+- Commentary now appears in the reader's language, in a dedicated reading view, with one switch per commentary work so you choose exactly which ones to show.
+
+**Polish**
+- On phones, the reading toolbar now shows the whole location: the book name is abbreviated and the chapter number is never cut off.
+
+**Behind the scenes**
+- Deploys now install dependencies strictly from the lockfile, with no fallback, and the MCP server's /version endpoint reports the hash of the lockfile the container was built from. Also: test user IDs are now allocated per test file, and the commentary skill documentation was updated.
 ## 2026-11-27 — The text size setting works on every page
 
 **Bug fixes**
