@@ -364,6 +364,11 @@ export class Page {
     await this.chrome.call('Emulation.setFocusEmulationEnabled', { enabled: true }, this.sessionId);
   }
 
+  /** Et ekte musehjul over punktet (x, y), slik en leser skroller (#293). */
+  async wheel(x: number, y: number, deltaY: number) {
+    await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY }, this.sessionId);
+  }
+
   /** Kjører `fn` i siden og gir tilbake returverdien (må være JSON-bar). */
   async evaluate<T, A extends unknown[]>(fn: (...args: A) => T, ...args: A): Promise<T> {
     const expression = `(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(',')})`;

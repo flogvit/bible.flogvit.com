@@ -10,6 +10,9 @@
 //   - DESKTOP (1280 px): lesevisningen er så bred som hovedspalten og står over
 //     den, i versteksten skriftstørrelse — ellers ville «en smal boks midt på»
 //     eller «panelets lille skrift» bestått;
+//   - SKROLLINGEN (#293): en lang del (2 Mos 1, «Vers 1–7») er aldri høyere
+//     enn vinduet, et ekte musehjul skroller den, og bunnen kan nås — på
+//     telefonen og på desktop. Henrys nummererte punkter står på egne linjer;
 //   - VEIEN: Tilbake lukker, og et verk leseren har slått av vises ingen steder
 //     og åpnes ikke fra en adresse.
 
@@ -137,6 +140,94 @@ test('on a desktop the reader is as wide as the main text column, over it, in th
   expect(Math.abs(m.reader.width - m.column.width)).toBeLessThanOrEqual(2);
   expect(Math.abs(m.reader.left - m.column.left)).toBeLessThanOrEqual(2);
   expect(m.readerFont).toBe(m.verseFont);
+});
+
+interface Scrolled {
+  error?: string;
+  pageWide: boolean;
+  reader: { top: number; bottom: number; x: number; y: number };
+  vh: number;
+  scrollable: boolean;
+  points: { left: number; top: number; bottom: number }[];
+  textLeft: number;
+}
+
+/** Åpner «Vers 1–7» av 2 Mos 1 slik leseren gjør, med teksten skalert. */
+async function openLongSection(width: number, scale: number): Promise<Scrolled> {
+  await page.setViewport({ width, height: 844, mobile: width < 700 });
+  await page.navigate(`http://localhost:${server.port}/nb/2mos/1`);
+  return run<Scrolled>(
+    `const scale = arg;
+    const opener = document.querySelector('[data-open-studium]');
+    if (opener && opener.offsetParent !== null) opener.click();
+    const block = document.querySelector('.st-block[data-block-id="kommentar"]');
+    if (!block) return { error: 'no commentary block' };
+    block.open = true;
+    if (scale !== 1) {
+      const els = [...document.querySelectorAll('*')];
+      const sizes = els.map((el) => parseFloat(getComputedStyle(el).fontSize));
+      els.forEach((el, i) => { if (sizes[i]) el.style.fontSize = sizes[i] * scale + 'px'; });
+    }
+    const teaser = [...block.querySelectorAll('[data-cm-open]')]
+      .find((a) => a.querySelector('.cm-teaser-label')?.textContent.trim() === 'Vers 1–7');
+    if (!teaser) return { error: 'no teaser «Vers 1–7»' };
+    teaser.click();
+    ${settle}
+    const reader = document.querySelector('[data-cm-reader]');
+    const rr = reader.getBoundingClientRect();
+    const current = reader.querySelector('.cm-read[data-current]');
+    const text = current.querySelector('.cm-read-text');
+    return {
+      pageWide: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      reader: { top: rr.top, bottom: rr.bottom, x: rr.left + rr.width / 2, y: rr.top + rr.height / 2 },
+      vh: window.innerHeight,
+      scrollable: reader.scrollHeight > reader.clientHeight,
+      points: [...current.querySelectorAll('.cm-read-text .cm-point[data-depth="0"]')].map((p) => {
+        const r = p.getClientRects()[0];
+        return { left: r.left, top: r.top, bottom: r.bottom };
+      }),
+      textLeft: text.getBoundingClientRect().left,
+    };`,
+    scale,
+  );
+}
+
+describe('a long commentary part scrolls inside the reader (#293)', () => {
+  const cases: [number, number][] = [[1280, 1], [390, 1], [390, 1.5], [320, 1], [320, 1.5]];
+  for (const [width, scale] of cases) {
+    test(`${width} px at ${scale * 100} % text: never taller than the window, the wheel scrolls it, the end is reachable`, async () => {
+      const m = await openLongSection(width, scale);
+      expect(m.error).toBeUndefined();
+      expect(m.pageWide).toBe(false);
+      expect(m.reader.top).toBeGreaterThanOrEqual(0);
+      expect(m.reader.bottom).toBeLessThanOrEqual(m.vh);
+      expect(m.scrollable).toBe(true);
+      await page.wheel(m.reader.x, m.reader.y, 400);
+      await Bun.sleep(300);
+      const after = await run<{ scrollTop: number; endVisible: boolean; pageScroll: number }>(
+        `const reader = document.querySelector('[data-cm-reader]');
+        const scrollTop = reader.scrollTop;
+        reader.scrollTop = reader.scrollHeight;
+        ${settle}
+        const end = reader.querySelector('.cm-read[data-current] .cm-read-nav');
+        const r = end.getBoundingClientRect();
+        return { scrollTop, endVisible: r.bottom <= window.innerHeight && r.top >= 0, pageScroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };`,
+      );
+      expect(after.scrollTop).toBeGreaterThan(0);
+      expect(after.endVisible).toBe(true);
+      expect(after.pageScroll).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("Henry's numbered points each start their own line, at the text's left edge", async () => {
+    const m = await openLongSection(390, 1);
+    expect(m.error).toBeUndefined();
+    expect(m.points.length).toBeGreaterThanOrEqual(4);
+    for (const [i, p] of m.points.entries()) {
+      expect(Math.abs(p.left - m.textLeft)).toBeLessThanOrEqual(1);
+      if (i > 0) expect(p.top).toBeGreaterThan(m.points[i - 1]!.bottom);
+    }
+  });
 });
 
 test('Back closes the reader', async () => {
