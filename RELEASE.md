@@ -9,7 +9,7 @@
 - On phones, the reading toolbar now shows the whole location: the book name is abbreviated and the chapter number is never cut off.
 
 **Behind the scenes**
-- Deploys now install dependencies strictly from the lockfile, with no fallback, and the MCP server's /version endpoint reports the hash of the lockfile the container was built from. Also: test user IDs are now allocated per test file, and the commentary skill documentation was updated.
+- Deploys now install dependencies strictly from the lockfile, with no fallback, and the MCP server's /version endpoint reports the hash of the lockfile the container was built from. Also: test user IDs are now allocated per test file, the commentary skill documentation was updated, and the psalm title tests for the English KJ and DNB 2024 translations now follow the osmain source.
 ## 2026-11-27 — The text size setting works on every page
 
 **Bug fixes**
