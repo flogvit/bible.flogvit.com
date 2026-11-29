@@ -194,3 +194,93 @@ test('a work switched off is not in the search results either', async () => {
   await run(`localStorage.removeItem('bible-settings');`);
   expect(off).toEqual({ cards: 0, group: false });
 });
+
+// #286, runde 2: prod-sjekken fant at et MUSEKLIKK på en smakebit ikke åpnet
+// lesevisningen. chrome.js lukket hver åpen <details> på pointerdown, også
+// studieblokkene over kommentaren («Sammendrag» er åpen når sida laster), så
+// panelet hoppet ~1500 px mellom trykk og slipp og klikket landet et annet sted.
+// `el.click()` over sender ingen pointerdown og så det aldri; her trykkes det
+// som en mus og som en finger, på koordinatene, med blokkene sida laster med.
+interface Pressed {
+  error?: string;
+  open: boolean;
+  hash: string;
+  blocksOpenBefore: string[];
+  blocksOpenAfter: string[];
+}
+
+async function pressTeaser(width: number, how: 'mouse' | 'touch'): Promise<Pressed> {
+  await page.setViewport({ width, height: 844, mobile: width < 700 });
+  await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
+  const target = await run<{ error?: string; x: number; y: number; before: string[] }>(
+    `const opener = document.querySelector('[data-open-studium]');
+    if (opener && opener.offsetParent !== null) opener.click();
+    const block = document.querySelector('.st-block[data-block-id="kommentar"]');
+    if (!block) return { error: 'no commentary block' };
+    // Telefonen åpner blokkene lukket; åpne den over kommentaren, slik leseren gjør.
+    document.querySelector('.st-block[data-block-id="sammendrag"]').open = true;
+    block.open = true;
+    const before = [...document.querySelectorAll('.st-block[open]')].map((b) => b.dataset.blockId);
+    const teaser = block.querySelectorAll('[data-cm-open]')[1];
+    if (!teaser) return { error: 'fewer than two teasers' };
+    teaser.scrollIntoView({ block: 'center' });
+    ${settle}
+    const r = teaser.getBoundingClientRect();
+    return { x: r.left + Math.min(r.width / 2, 40), y: r.top + Math.min(r.height / 2, 10), before };`,
+  );
+  if (target.error) return { error: target.error, open: false, hash: '', blocksOpenBefore: [], blocksOpenAfter: [] };
+  if (how === 'mouse') await page.mouseClick(target.x, target.y);
+  else await page.tap(target.x, target.y);
+  const after = await run<{ open: boolean; hash: string; after: string[] }>(
+    `await new Promise((r) => setTimeout(r, 200));
+    return {
+      open: document.querySelector('[data-cm-reader]').open,
+      hash: location.hash,
+      after: [...document.querySelectorAll('.st-block[open]')].map((b) => b.dataset.blockId),
+    };`,
+  );
+  return { open: after.open, hash: after.hash, blocksOpenBefore: target.before, blocksOpenAfter: after.after };
+}
+
+test('a mouse press on a teaser opens the reader with «Sammendrag» open above it, and the blocks stay open', async () => {
+  const m = await pressTeaser(1280, 'mouse');
+  expect(m.error).toBeUndefined();
+  expect(m.blocksOpenBefore).toContain('sammendrag');
+  expect(m.open).toBe(true);
+  expect(m.hash).toMatch(/^#cm-mhc-/);
+  expect(m.blocksOpenAfter).toEqual(m.blocksOpenBefore);
+});
+
+test('a finger tap on a teaser opens the reader on a phone with «Sammendrag» open above it', async () => {
+  const m = await pressTeaser(390, 'touch');
+  expect(m.error).toBeUndefined();
+  expect(m.open).toBe(true);
+  expect(m.hash).toMatch(/^#cm-mhc-/);
+  expect(m.blocksOpenAfter).toEqual(m.blocksOpenBefore);
+});
+
+test('the header menus still close on a press outside and on Escape; content <details> do not', async () => {
+  await page.setViewport({ width: 1280, height: 844, mobile: false });
+  await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
+  const state = `return {
+    menu: document.querySelector('details.fvmenu').open,
+    dd: document.querySelector('details.nav-dd').open,
+    block: document.querySelector('.st-block[data-block-id="kommentar"]').open,
+    original: document.querySelector('details.cm-original').open,
+  };`;
+  const openAll = `document.querySelector('details.fvmenu').open = true;
+    document.querySelector('details.nav-dd').open = true;
+    document.querySelector('.st-block[data-block-id="kommentar"]').open = true;
+    document.querySelector('details.cm-original').open = true;`;
+  const p = await run<{ x: number; y: number }>(
+    `${openAll}
+    const r = document.querySelector('.verse-text').getBoundingClientRect();
+    return { x: r.left + 5, y: r.top + 5 };`,
+  );
+  await page.mouseClick(p.x, p.y);
+  expect(await run<Record<string, boolean>>(state)).toEqual({ menu: false, dd: false, block: true, original: true });
+
+  await run(openAll);
+  await page.key('Escape');
+  expect(await run<Record<string, boolean>>(state)).toEqual({ menu: false, dd: false, block: true, original: true });
+});
