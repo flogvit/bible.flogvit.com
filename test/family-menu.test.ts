@@ -55,6 +55,16 @@ describe('KOPIEN er portalens fil', () => {
   );
 });
 
+// Uavhengig av portal-utsjekken (testen over hoppes over uten den): menyen
+// MÅ ha Musikk med FLOGVIT.musicstand (flogvit-com#504, bible.flogvit.com#297).
+describe('Musikk-kategorien med musicstand (#297)', () => {
+  test('kopien har kategorien musikk og musicstand under den', () => {
+    expect(KOPI.categories.some((c: { id: string }) => c.id === 'musikk')).toBe(true);
+    const p = KOPI.products.find((x: { name: string }) => x.name === 'musicstand');
+    expect(p?.category).toBe('musikk');
+  });
+});
+
 interface Oppføring {
   tekst: string;
   href: string | null;
