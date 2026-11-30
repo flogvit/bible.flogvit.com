@@ -306,7 +306,8 @@ button { font-family: var(--font-ui); }
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  min-width: 220px;
+  min-width: min(220px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -351,6 +352,7 @@ button { font-family: var(--font-ui); }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   color: var(--ink);

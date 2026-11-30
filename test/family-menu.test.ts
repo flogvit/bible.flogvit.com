@@ -153,6 +153,13 @@ describe('KATEGORIENE grupperer menyen', () => {
     expect(css).toMatch(/\.fvmenu-panel\s*\{[^}]*max-height:\s*calc\(100dvh - 96px\)[^}]*overflow-y:\s*auto/);
   });
 
+  test('panelet har ingen px-gulv som ikke er klippet mot viewportet (#296)', () => {
+    const css = readFileSync(resolve(ROOT, 'public/styles.css'), 'utf8');
+    expect(css).toMatch(/\.fvmenu-panel\s*\{[^}]*min-width:\s*min\(220px, calc\(100vw - 24px\)\)/);
+    expect(css).toMatch(/\.fvmenu-panel\s*\{[^}]*max-width:\s*calc\(100vw - 24px\)/);
+    expect(css).toMatch(/\.fvmenu-item\s*\{[^}]*min-width:\s*0/);
+  });
+
   test('klikk utenfor lukker menyen, ikke kategorien man trykker i (portal/SETTINGS.md)', () => {
     const js = readFileSync(resolve(ROOT, 'public/js/chrome.js'), 'utf8');
     const closer = /addEventListener\('pointerdown'[\s\S]*?\}\);\n\}\);/.exec(js)?.[0] ?? '';
