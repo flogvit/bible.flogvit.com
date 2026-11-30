@@ -1,5 +1,12 @@
 # Release notes
 
+## 2026-11-30 — The FLOGVIT menu now fits on small screens
+
+### Bug fixes
+- The FLOGVIT menu panel is no longer cut off at the edge of the screen. It now stays within the viewport on narrow phones (around 320 and 390 px wide) and when text size is increased to 150%.
+
+### Behind the scenes
+- Added tests that measure the menu panel width in Chrome at narrow widths and large text sizes, so clipping is caught if it comes back.
 ## 2026-11-29 — Commentary in your own language with a reading view, and a phone toolbar that shows the full location
 
 **New features**
