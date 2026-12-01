@@ -369,6 +369,23 @@ export class Page {
     await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY }, this.sessionId);
   }
 
+  /** Et ekte sveip med fingeren fra (x, y) og `dy` piksler oppover på skjermen (#293). */
+  async swipeUp(x: number, y: number, dy: number) {
+    const send = (type: string, py: number) =>
+      this.chrome.call(
+        'Input.dispatchTouchEvent',
+        { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: py }] },
+        this.sessionId,
+      );
+    await this.chrome.call('Emulation.setTouchEmulationEnabled', { enabled: true }, this.sessionId);
+    await send('touchStart', y);
+    for (let i = 1; i <= 10; i++) {
+      await send('touchMove', y - (dy * i) / 10);
+      await Bun.sleep(16);
+    }
+    await send('touchEnd', y - dy);
+  }
+
   /** Kjører `fn` i siden og gir tilbake returverdien (må være JSON-bar). */
   async evaluate<T, A extends unknown[]>(fn: (...args: A) => T, ...args: A): Promise<T> {
     const expression = `(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(',')})`;

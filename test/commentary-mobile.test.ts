@@ -219,6 +219,18 @@ describe('a long commentary part scrolls inside the reader (#293)', () => {
     });
   }
 
+  for (const [width, scale] of [[390, 1], [390, 1.5], [320, 1.5]] as [number, number][]) {
+    test(`${width} px at ${scale * 100} % text: a finger swipe scrolls the reader`, async () => {
+      const m = await openLongSection(width, scale);
+      expect(m.error).toBeUndefined();
+      expect(m.scrollable).toBe(true);
+      await page.swipeUp(m.reader.x, m.reader.y + 150, 300);
+      await Bun.sleep(500);
+      const top = await run<number>(`return document.querySelector('[data-cm-reader]').scrollTop;`);
+      expect(top).toBeGreaterThan(50);
+    });
+  }
+
   test("Henry's numbered points each start their own line, at the text's left edge", async () => {
     const m = await openLongSection(390, 1);
     expect(m.error).toBeUndefined();
