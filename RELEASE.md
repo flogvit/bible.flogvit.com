@@ -1,6 +1,6 @@
 # Release notes
 
-## 2026-12-01 — Commentary reader fixes and a security update to the MCP server
+## 2026-12-01 — Commentary reader fixes, more reliable chapter links and a security update to the MCP server
 
 **Polish**
 - The FLOGVIT menu lists FLOGVIT.musicstand, under a new Music category, as the other FLOGVIT sites do.
@@ -10,10 +10,12 @@
 - The commentary reader scrolls again, including with a real finger swipe on a phone or tablet.
 - A mouse click on a commentary teaser opens the reader again on desktop.
 - Pressing outside the header menus, or pressing Escape, closes only those menus and nothing else.
+- Chapter links whose addresses have been garbled, such as characters replaced by a question mark or text mangled by repeated encoding errors, are now handled, and a genuine query string on the address is passed on unchanged.
 
 **Behind the scenes**
 - A library under the MCP server (cross-spawn, which the MCP SDK depends on) is updated from 7.0.6 to 7.1.2. The update closes a critical published advisory (CVE-2026-137199, command injection on Windows when spawning batch files).
 - New automated tests cover the commentary reader's scrolling, swipe and click behavior, the numbered-points layout, and closing of the header menus.
+- New automated tests cover the handling of damaged chapter addresses, including the question-mark alias, double encoding errors, and genuine queries being left untouched.
 ## 2026-11-30 — The FLOGVIT menu now fits on small screens
 
 **Bug fixes**
