@@ -153,8 +153,12 @@ function lesninger(url: URL): { adresse: string; query: string }[] {
   const ut = [{ adresse: sti, query: url.search }];
   if (url.search) {
     try {
-      const [hale = '', ...resten] = decodeURIComponent(url.search.slice(1)).split('?');
-      ut.push({ adresse: `${sti}?${hale}`, query: resten.length ? `?${resten.join('?')}` : '' });
+      // Bare halen som er ADRESSE dekodes; den ekte spørringen bæres over som
+      // den kom (`%26` er en verdi, ikke et skille).
+      const rå = url.search.slice(1);
+      const skille = rå.indexOf('?');
+      const hale = decodeURIComponent(skille < 0 ? rå : rå.slice(0, skille));
+      ut.push({ adresse: `${sti}?${hale}`, query: skille < 0 ? '' : rå.slice(skille) });
     } catch {
       /* En spørring vi ikke kan dekode er ikke en adresse vi kan regne tilbake. */
     }
