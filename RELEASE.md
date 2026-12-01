@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-01 — Security update to the MCP server's process spawner
+
+**Behind the scenes**
+- The MCP server's process spawner (cross-spawn, pulled in by the MCP SDK) is updated from 7.0.6 to 7.1.2. The update closes a critical advisory about command injection when spawning batch files on Windows (GHSA-ghv9-86vm-4v8m, CVE-2026-137199). A test now holds the MCP lockfile at or above the fixed version.
+
 ## 2026-11-30 — The FLOGVIT menu now fits on small screens
 
 ### Bug fixes
