@@ -45,6 +45,7 @@
     { "id": "foto", "label": { "en": "Photo", "nb": "Foto", "nn": "Foto", "sv": "Foto", "fr": "Photo", "es": "Fotografía", "fi": "Valokuvaus", "de": "Foto" } },
     { "id": "oppgaver", "label": { "en": "Puzzles", "nb": "Oppgaver", "nn": "Oppgåver", "sv": "Pussel", "fr": "Casse-têtes", "es": "Pasatiempos", "fi": "Pulmat", "de": "Rätsel" } },
     { "id": "bibel", "label": { "en": "Bible", "nb": "Bibel", "nn": "Bibel", "sv": "Bibeln", "fr": "Bible", "es": "Biblia", "fi": "Raamattu", "de": "Bibel" } },
+    { "id": "musikk", "label": { "en": "Music", "nb": "Musikk", "nn": "Musikk", "sv": "Musik", "fr": "Musique", "es": "Música", "fi": "Musiikki", "de": "Musik" } },
     { "id": "boker", "label": { "en": "Books", "nb": "Bøker", "nn": "Bøker", "sv": "Böcker", "fr": "Livres", "es": "Libros", "fi": "Kirjat", "de": "Bücher" } },
     { "id": "verktoy", "label": { "en": "Tools", "nb": "Verktøy", "nn": "Verktøy", "sv": "Verktyg", "fr": "Outils", "es": "Herramientas", "fi": "Työkalut", "de": "Werkzeuge" } }
   ],
@@ -57,6 +58,7 @@
     { "name": "puzzles", "category": "oppgaver", "href": "https://puzzles.flogvit.com/", "accent": "blaa", "dot": { "light": "#2b5bb7", "dark": "#7ea6ec" } },
     { "name": "bible", "category": "bibel", "href": "https://bible.flogvit.com/", "accent": "laer", "dot": { "light": "#7a4a21", "dark": "#d9a06b" } },
     { "name": "music", "category": "bibel", "href": "https://music.flogvit.com/", "accent": "rosentre", "dot": { "light": "#774440", "dark": "#d4918c" } },
+    { "name": "musicstand", "category": "musikk", "href": "https://musicstand.flogvit.com/", "accent": "syrin", "dot": { "light": "#9f1ab7", "dark": "#de87ee" } },
     { "name": "books", "category": "boker", "href": "https://books.flogvit.com/", "accent": "groenn", "dot": { "light": "#2f7d43", "dark": "#85c795" } },
     { "name": "dedup", "category": "verktoy", "href": "https://dedup.flogvit.com/", "accent": "marine", "dot": { "light": "#24407a", "dark": "#b4bff7" } },
     { "name": "lab", "category": "verktoy", "href": "https://lab.flogvit.com/", "accent": "fiolett", "dot": { "light": "#6743b8", "dark": "#b39df0" } }
