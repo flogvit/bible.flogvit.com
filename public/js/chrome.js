@@ -67,17 +67,23 @@ reflectTheme();
 
 // ---- details-menyer: lukk ved klikk utenfor og Escape ----
 
-// A category in the FLOGVIT menu is a <details> too (flogvit-com#481): opening
-// one must not close the others, and closing the menu hides them anyway.
+// Bare chromens NEDTREKK lukkes slik. En <details> i innholdet (studieblokkene,
+// originalteksten, fotnotene …) er noe leseren har åpnet med vilje: å lukke den
+// på pointerdown flyttet alt under den mellom trykk og slipp, og klikket landet
+// et annet sted (#286 — smakebitene i kommentarblokka). A category in the
+// FLOGVIT menu is a <details> too (flogvit-com#481): opening one must not close
+// the others, and closing the menu hides them anyway — Escape closes them too.
+const MENUS = 'details.fvmenu[open], details.nav-dd[open], details.mobile-menu[open]';
+
 document.addEventListener('pointerdown', (e) => {
-  document.querySelectorAll('details[open]:not(.fv-kat)').forEach((d) => {
+  document.querySelectorAll(MENUS).forEach((d) => {
     if (!d.contains(e.target)) d.removeAttribute('open');
   });
 });
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
-  document.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
+  document.querySelectorAll(`${MENUS}, details.fvmenu details[open]`).forEach((d) => d.removeAttribute('open'));
 });
 
 // Bare ett nedtrekk åpent om gangen.

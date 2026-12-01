@@ -164,8 +164,13 @@ describe('KATEGORIENE grupperer menyen', () => {
     const js = readFileSync(resolve(ROOT, 'public/js/chrome.js'), 'utf8');
     const closer = /addEventListener\('pointerdown'[\s\S]*?\}\);\n\}\);/.exec(js)?.[0] ?? '';
     expect(closer).not.toBe('');
-    expect(closer).not.toMatch(/querySelectorAll\('details\[open\]'\)/);
-    expect(closer).toMatch(/:not\(\.fv-kat\)/);
+    // Klikk utenfor lukker bare NEDTREKKENE (#286: innholdets <details> ble
+    // lukket mellom trykk og slipp), og en kategori er ikke et nedtrekk.
+    expect(closer).toMatch(/querySelectorAll\(MENUS\)/);
+    const menus = /const MENUS = '([^']+)'/.exec(js)?.[1] ?? '';
+    expect(menus).toContain('details.fvmenu[open]');
+    expect(menus).not.toContain('fv-kat');
+    expect(menus).not.toMatch(/(^|,\s*)details\[open\]/);
   });
 });
 

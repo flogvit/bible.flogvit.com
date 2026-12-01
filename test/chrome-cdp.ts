@@ -386,6 +386,32 @@ export class Page {
     await send('touchEnd', y - dy);
   }
 
+  /**
+   * Et ekte musetrykk på viewport-punktet (x, y): pointerdown, mouseup og
+   * click slik nettleseren selv sender dem. `el.click()` sender bare `click`,
+   * og da går alt som skjer MELLOM trykk og slipp under radaren (#286: chrome.js
+   * lukket studieblokkene på pointerdown, og klikket landet et annet sted).
+   */
+  async mouseClick(x: number, y: number) {
+    const base = { x, y, button: 'left', clickCount: 1 };
+    await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, this.sessionId);
+    await this.chrome.call('Input.dispatchMouseEvent', { type: 'mousePressed', ...base }, this.sessionId);
+    await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseReleased', ...base }, this.sessionId);
+  }
+
+  /** Et fingertrykk på viewport-punktet (x, y), med touch-emulering slått på. */
+  async tap(x: number, y: number) {
+    await this.chrome.call('Emulation.setTouchEmulationEnabled', { enabled: true }, this.sessionId);
+    await this.chrome.call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }, this.sessionId);
+    await this.chrome.call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, this.sessionId);
+  }
+
+  /** Et tastetrykk (keydown + keyup) på det som har fokus, f.eks. `key('Escape')`. */
+  async key(key: string) {
+    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key }, this.sessionId);
+    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key }, this.sessionId);
+  }
+
   /** Kjører `fn` i siden og gir tilbake returverdien (må være JSON-bar). */
   async evaluate<T, A extends unknown[]>(fn: (...args: A) => T, ...args: A): Promise<T> {
     const expression = `(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(',')})`;
