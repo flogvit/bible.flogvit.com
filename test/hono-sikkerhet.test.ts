@@ -11,6 +11,10 @@
 // som en avhengighet drar inn med sitt eget område — den havner i imaget like
 // mye som toppnivåets. Låsen leses med den samme parseren som
 // `laaste-avhengigheter.test.ts` bruker (`scripts/laaste-avhengigheter.ts`).
+//
+// cross-spawn under 7.1.0 har GHSA-ghv9-86vm-4v8m (CVE-2026-137199, kritisk:
+// kommandoinjeksjon på Windows ved .bat/.cmd). Den kommer bare inn i
+// mcp/bun.lock, gjennom @modelcontextprotocol/sdk (#299).
 
 import { describe, expect, test } from 'bun:test';
 import fs from 'node:fs';
@@ -18,13 +22,14 @@ import path from 'node:path';
 import { lockedVersions } from '../scripts/laaste-avhengigheter.ts';
 
 const HONO_GULV = '4.13.23';
+const CROSS_SPAWN_GULV = '7.1.0';
 const ROT = path.join(import.meta.dir, '..');
 
-/** Versjonene under gulvet. Tom liste = grønt; en lås uten hono er en feil. */
-function underGulvet(lås: string): string[] {
-  const versjoner = lockedVersions(lås, 'hono');
-  if (versjoner.length === 0) throw new Error('fant ikke hono i låsen');
-  return versjoner.filter((v) => Bun.semver.order(v, HONO_GULV) < 0);
+/** Versjonene under gulvet. Tom liste = grønt; en lås uten pakka er en feil. */
+function underGulvet(lås: string, pakke = 'hono', gulv = HONO_GULV): string[] {
+  const versjoner = lockedVersions(lås, pakke);
+  if (versjoner.length === 0) throw new Error(`fant ikke ${pakke} i låsen`);
+  return versjoner.filter((v) => Bun.semver.order(v, gulv) < 0);
 }
 
 /** En minimal lås i buns form (JSONC, etterslepende komma). */
@@ -60,5 +65,17 @@ describe('hono er over gulvet for kjente råd (#276)', () => {
 
   test('en lås uten hono er rød, ikke stille grønn', () => {
     expect(() => underGulvet(låsMed({ zod: 'zod@4.6.7' }))).toThrow('fant ikke hono');
+  });
+});
+
+describe('cross-spawn er over gulvet for kjente råd (#299)', () => {
+  test(`mcp/bun.lock låser cross-spawn ${CROSS_SPAWN_GULV} eller nyere`, () => {
+    const lås = fs.readFileSync(path.join(ROT, 'mcp/bun.lock'), 'utf-8');
+    expect(underGulvet(lås, 'cross-spawn', CROSS_SPAWN_GULV)).toEqual([]);
+  });
+
+  test('7.0.6 er under gulvet', () => {
+    const lås = låsMed({ 'cross-spawn': 'cross-spawn@7.0.6' });
+    expect(underGulvet(lås, 'cross-spawn', CROSS_SPAWN_GULV)).toEqual(['7.0.6']);
   });
 });

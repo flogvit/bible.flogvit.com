@@ -1,12 +1,21 @@
 # Release notes
 
+## 2026-12-01 — Security update to the MCP server
+
+**Polish**
+- The FLOGVIT menu lists FLOGVIT.musicstand, under a new Music category, as the other FLOGVIT sites do.
+
+**Behind the scenes**
+- A library under the MCP server (cross-spawn, which the MCP SDK depends on) is updated from 7.0.6 to 7.1.2. The update closes a critical published advisory (CVE-2026-137199, command injection on Windows when spawning batch files).
+
 ## 2026-11-30 — The FLOGVIT menu now fits on small screens
 
-### Bug fixes
+**Bug fixes**
 - The FLOGVIT menu panel is no longer cut off at the edge of the screen. It now stays within the viewport on narrow phones (around 320 and 390 px wide) and when text size is increased to 150%.
 
-### Behind the scenes
+**Behind the scenes**
 - Added tests that measure the menu panel width in Chrome at narrow widths and large text sizes, so clipping is caught if it comes back.
+
 ## 2026-11-29 — Commentary in your own language with a reading view, and a phone toolbar that shows the full location
 
 **New features**
