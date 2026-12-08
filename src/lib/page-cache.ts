@@ -24,6 +24,7 @@
 import type { Context, Next } from 'hono';
 import { chosenEditionFrom, prefsCookieIn } from './edition-choice.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
+import { senderOf } from './sender.ts';
 
 /** Taket, lest én gang: køens standardlengde er det samme tallet (under). */
 const MAX_CONCURRENT_RENDERS = Number(process.env.RENDER_MAX_CONCURRENT || 6);
@@ -237,23 +238,9 @@ function holdFor(sender: string, delta: number): void {
   else heldBySender.delete(sender);
 }
 
-/**
- * Avsenderen er adressen KANTEN skrev, altså HØYRE ledd i X-Forwarded-For.
- * Caddy (`(klientip)` i driftsrepoet) setter headeren til TCP-motparten og
- * ingenting annet i dag, men leste vi venstre ledd, ville én linje i
- * Caddyfila gjort det til et ledd klienten velger selv — og en fersk bøtte per
- * forespørsel er intet tak (bible.flogvit.com#103).
- *
- * Uten header vet vi ikke hvem det er, og da gjelder bare det felles taket:
- * å samle alle ukjente i én bøtte ville gjort halve taket til hele taket for
- * nettopp den trafikken vi ikke kan skille.
- */
-function senderOf(c: Context): string | null {
-  const xff = c.req.header('x-forwarded-for');
-  if (!xff) return null;
-  const last = xff.split(',').pop()?.trim();
-  return last || null;
-}
+// Avsenderen er `senderOf()` (høyre ledd i X-Forwarded-For, #103). Uten den
+// gjelder bare det felles taket: å samle alle ukjente i én bøtte ville gjort
+// halve taket til hele taket for nettopp den trafikken vi ikke kan skille.
 
 function acquireRenderSlot(sender: string | null): Promise<boolean> {
   if (sender !== null) {

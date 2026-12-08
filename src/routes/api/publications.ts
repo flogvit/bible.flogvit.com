@@ -29,6 +29,7 @@ import {
 import { NO_CACHE } from './util.ts';
 import { registrerMinnekilde } from '../../lib/minne-regnskap.ts';
 import { rateLimiter } from '../../lib/rate-limit.ts';
+import { senderOf } from '../../lib/sender.ts';
 
 const r = new Hono<AppEnv>();
 
@@ -36,14 +37,14 @@ const r = new Hono<AppEnv>();
 // treffe taket — det er løpske klienter det stopper, ikke redigering.
 const submitLimit = rateLimiter<string>(30);
 registrerMinnekilde('publications/submitLimit', submitLimit.maaling);
-// Rapportering er anonym, så nøkkelen er IP-en Caddy setter. Taket er lavt:
-// tallet er et signal til en reviewer, og en enkelt kilde skal ikke kunne
+// Rapportering er anonym, så nøkkelen er avsenderen kanten skrev — høyre ledd
+// i X-Forwarded-For, aldri klientens egen påstand til venstre (#103). Taket er
+// lavt: tallet er et signal til en reviewer, og en enkelt kilde skal ikke kunne
 // blåse det opp.
 const reportLimit = rateLimiter<string>(5);
 registrerMinnekilde('publications/reportLimit', reportLimit.maaling);
 
-const clientKey = (c: Context<AppEnv>): string =>
-  c.req.header('x-forwarded-for')?.split(',')[0]?.trim() || c.req.header('x-real-ip') || 'ukjent';
+const clientKey = (c: Context<AppEnv>): string => senderOf(c) ?? 'ukjent';
 
 async function requireReviewToken(c: Context<AppEnv>, next: Next): Promise<Response | void> {
   const token = process.env.REVIEW_TOKEN;

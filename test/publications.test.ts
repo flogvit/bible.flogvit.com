@@ -271,6 +271,21 @@ describe('rapportering', () => {
     const { reported } = (await res.json()) as { reported: { items: { slug: string; reports: number }[] } };
     expect(reported.items.some((r) => r.reports > 0)).toBe(true);
   });
+
+  // #103: venstre ledd i X-Forwarded-For er klientens egen påstand; bare det
+  // kanten la på til HØYRE er vårt. Nøklet taket på venstre ledd, var hver
+  // forespørsel med et nytt påstått ledd en fersk bøtte — og taket intet tak.
+  test('et klient-satt venstre X-Forwarded-For-ledd gir ingen ny bøtte', async () => {
+    const fra = (paastand: string, kant = '203.0.113.77') =>
+      app.request('/api/publications/report/finnes-ikke', {
+        method: 'POST',
+        headers: { 'x-forwarded-for': `${paastand}, ${kant}` },
+      });
+    for (let i = 0; i < 5; i++) expect((await fra(`10.0.0.${i}`)).status).toBe(200);
+    expect((await fra('10.0.0.99')).status).toBe(429);
+    // En annen avsender ved kanten har sin egen bøtte.
+    expect((await fra('10.0.0.99', '203.0.113.78')).status).toBe(200);
+  });
 });
 
 describe('review-endepunktene', () => {
