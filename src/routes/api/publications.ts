@@ -44,7 +44,7 @@ registrerMinnekilde('publications/submitLimit', submitLimit.maaling);
 const reportLimit = rateLimiter<string>(5);
 registrerMinnekilde('publications/reportLimit', reportLimit.maaling);
 
-const clientKey = (c: Context<AppEnv>): string => senderOf(c) ?? 'ukjent';
+export const clientKey = (c: Context<AppEnv>): string => senderOf(c) ?? 'ukjent';
 
 async function requireReviewToken(c: Context<AppEnv>, next: Next): Promise<Response | void> {
   const token = process.env.REVIEW_TOKEN;
