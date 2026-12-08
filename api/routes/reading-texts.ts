@@ -6,21 +6,13 @@ import {
   getVerse,
 } from '../../src/lib/bible';
 import type { ReadingTextWithSlots, VerseRange } from '../../src/lib/bible';
-import { UkvnMapper, loadUkvnMapping, ukvnEncode, ukvnDecode, sliceVersePart, resolveMappingId } from '@free-bible/kvn';
-import { OSNB_MAPPING_ID } from '../lib/verse-mapper';
+import { ukvnEncode, ukvnDecode, sliceVersePart, resolveMappingId } from '@free-bible/kvn';
+import { OSNB_MAPPING_ID, getMapper } from '../lib/verse-mapper';
 
 export const readingTextsRouter = Router();
 
-const mapperCache = new Map<string, UkvnMapper>();
-function getCachedMapper(mappingId: string): UkvnMapper {
-  if (!mapperCache.has(mappingId)) {
-    mapperCache.set(mappingId, new UkvnMapper(loadUkvnMapping(mappingId)));
-  }
-  return mapperCache.get(mappingId)!;
-}
-
 function osmainTo(bookId: number, chapter: number, verse: number, mappingId: string): { chapter: number; verse: number } {
-  const mapper = getCachedMapper(mappingId);
+  const mapper = getMapper(mappingId);
   const osmainKvn = ukvnEncode(bookId, chapter, verse);
   const tkvn = mapper.toTkvn(osmainKvn);
   const decoded = ukvnDecode(tkvn);

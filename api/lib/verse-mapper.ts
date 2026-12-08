@@ -51,27 +51,31 @@ interface MappingInfo {
   entryCount: number;
 }
 
-// Cached mappers and mapping files
+// Cached mappers and mapping files. EVERY read of a mapping file goes through
+// getKvnMappingRaw(): each file is read and parsed once per process (#102).
+// readFileSync + JSON.parse is synchronous, so each repeat blocks the event
+// loop for everything else in flight.
 const mappingFiles = new Map<string, UkvnMappingFile>();
 const mappers = new Map<string, UkvnMapper>();
 const crossMappers = new Map<string, CrossMapper>();
 
-function getMapper(mappingId: string): UkvnMapper {
-  let mapper = mappers.get(mappingId);
+/** An alias and its canonical name are the same file: cache under the canonical one. */
+function canonicalId(mappingId: string): string {
+  return resolveMappingId(mappingId) ?? mappingId;
+}
+
+export function getMapper(mappingId: string): UkvnMapper {
+  const key = canonicalId(mappingId);
+  let mapper = mappers.get(key);
   if (!mapper) {
-    let file = mappingFiles.get(mappingId);
-    if (!file) {
-      file = loadUkvnMapping(mappingId);
-      mappingFiles.set(mappingId, file);
-    }
-    mapper = new UkvnMapper(file);
-    mappers.set(mappingId, mapper);
+    mapper = new UkvnMapper(getKvnMappingRaw(key));
+    mappers.set(key, mapper);
   }
   return mapper;
 }
 
 function getCrossMapper(mappingId: string): CrossMapper {
-  const key = `${OSNB_MAPPING_ID}->${mappingId}`;
+  const key = `${OSNB_MAPPING_ID}->${canonicalId(mappingId)}`;
   let cross = crossMappers.get(key);
   if (!cross) {
     const osnbMapper = getMapper(OSNB_MAPPING_ID);
@@ -84,22 +88,30 @@ function getCrossMapper(mappingId: string): CrossMapper {
 
 /**
  * Get raw UkvnMappingFile for a given mapping ID (for serving to frontend).
+ * An unknown id throws, as loadUkvnMapping does; a failed load is not cached.
  */
 export function getKvnMappingRaw(mappingId: string): UkvnMappingFile {
-  let file = mappingFiles.get(mappingId);
+  const key = canonicalId(mappingId);
+  let file = mappingFiles.get(key);
   if (!file) {
-    file = loadUkvnMapping(mappingId);
-    mappingFiles.set(mappingId, file);
+    file = loadUkvnMapping(key);
+    mappingFiles.set(key, file);
   }
   return file;
 }
 
+let availableMappings: MappingInfo[] | undefined;
+let availableJson: string | undefined;
+let allJson: string | undefined;
+const kvnDataJson = new Map<string, string>();
+
 /**
- * List available KVN mappings.
+ * List available KVN mappings. The directory does not change inside an image,
+ * so the list is built once.
  */
 export function getAvailableMappings(): MappingInfo[] {
-  return listUkvnMappings().map(id => {
-    const file = loadUkvnMapping(id);
+  availableMappings ??= listUkvnMappings().map(id => {
+    const file = getKvnMappingRaw(id);
     const meta = MAPPING_META[id];
     return {
       id,
@@ -109,6 +121,35 @@ export function getAvailableMappings(): MappingInfo[] {
       entryCount: file.map.length,
     };
   });
+  return availableMappings;
+}
+
+/** `{ mappings }` for GET /kvn, serialised once. */
+export function getAvailableMappingsJson(): string {
+  availableJson ??= JSON.stringify({ mappings: getAvailableMappings() });
+  return availableJson;
+}
+
+/** Every mapping file keyed by id, for GET /kvn/all, serialised once. */
+export function getAllKvnMappingsJson(): string {
+  if (allJson === undefined) {
+    const all: Record<string, UkvnMappingFile> = {};
+    for (const m of getAvailableMappings()) all[m.id] = getKvnMappingRaw(m.id);
+    allJson = JSON.stringify(all);
+  }
+  return allJson;
+}
+
+/** getKvnMappingData() serialised once per mapping, for GET /kvn/:id. */
+export function getKvnMappingDataJson(mappingId: string): string | null {
+  const resolved = resolveMappingId(mappingId);
+  if (!resolved) return null;
+  let json = kvnDataJson.get(resolved);
+  if (json === undefined) {
+    json = JSON.stringify(getKvnMappingData(resolved));
+    kvnDataJson.set(resolved, json);
+  }
+  return json;
 }
 
 /**
@@ -122,7 +163,7 @@ export function getKvnMappingData(mappingId: string): { id: string; name: string
   const resolved = resolveMappingId(mappingId);
   if (!resolved) return null;
 
-  const file = loadUkvnMapping(resolved);
+  const file = getKvnMappingRaw(resolved);
   const meta = MAPPING_META[resolved];
 
   // Build verseMap from the mapping entries using CrossMapper
@@ -136,7 +177,7 @@ export function getKvnMappingData(mappingId: string): { id: string; name: string
   // then the target mapper converts osmain->target.
   // We iterate the osnb2 mapping entries and the target mapping entries
   // to find all verses that differ.
-  const osnb2File = loadUkvnMapping(OSNB_MAPPING_ID);
+  const osnb2File = getKvnMappingRaw(OSNB_MAPPING_ID);
 
   // Collect all book IDs that have any mapping entries
   const allEntries = [...osnb2File.map, ...file.map];
