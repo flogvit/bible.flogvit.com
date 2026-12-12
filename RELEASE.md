@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-12 — Security update to the web framework
+
+**Behind the scenes**
+- The web framework under the site and the MCP server (hono) is updated from 4.13.23 to 4.13.26. The update closes a published security advisory of low severity (GHSA-fchq-xxfc-3c5m) in hono's AWS Lambda adapters, which the site does not use. The test that holds both lockfiles at or above the fixed version now asks for 4.13.26.
+
 ## 2026-12-01 — Commentary reader fixes, more reliable chapter links and a security update to the MCP server
 
 **Polish**

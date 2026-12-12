@@ -1,6 +1,7 @@
-// hono under 4.13.23 har kjente sikkerhetsråd (#276): GHSA-mhwf-w6q6-q58w
-// (getPath dropper første segment på Bun uten Host), GHSA-586x-c76g-h528 og
-// GHSA-656w-x92q-369m (TrieRouter). bibel og bibel-mcp bygges hver fra sin lås,
+// hono under 4.13.26 har kjente sikkerhetsråd: GHSA-fchq-xxfc-3c5m (#305, Host
+// rett inn i URL-en i AWS Lambda-adapterne, som vi ikke bruker), og under 4.13.23
+// GHSA-mhwf-w6q6-q58w (getPath dropper første segment på Bun uten Host),
+// GHSA-586x-c76g-h528 og GHSA-656w-x92q-369m (TrieRouter) (#276). bibel og bibel-mcp bygges hver fra sin lås,
 // så gulvet sjekkes i BEGGE — rotas `bun test` hopper over mcp/, men låsen er
 // bare tekst og kan leses herfra.
 //
@@ -21,7 +22,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { lockedVersions } from '../scripts/laaste-avhengigheter.ts';
 
-const HONO_GULV = '4.13.23';
+const HONO_GULV = '4.13.26';
 const CROSS_SPAWN_GULV = '7.1.0';
 const ROT = path.join(import.meta.dir, '..');
 
@@ -38,7 +39,7 @@ function låsMed(packages: Record<string, string>): string {
   return `{\n  "lockfileVersion": 1,\n  "workspaces": {},\n  "packages": {\n${linjer.join('\n')}\n  }\n}\n`;
 }
 
-describe('hono er over gulvet for kjente råd (#276)', () => {
+describe('hono er over gulvet for kjente råd (#276, #305)', () => {
   for (const lås of ['bun.lock', 'mcp/bun.lock']) {
     test(`${lås} låser hono ${HONO_GULV} eller nyere`, () => {
       expect(underGulvet(fs.readFileSync(path.join(ROT, lås), 'utf-8'))).toEqual([]);
@@ -46,12 +47,12 @@ describe('hono er over gulvet for kjente råd (#276)', () => {
   }
 
   test('vakta fanger en nøstet gammel kopi selv når toppnivået er løftet', () => {
-    const lås = låsMed({ hono: 'hono@4.13.23', '@hono/node-server/hono': 'hono@4.13.18' });
-    expect(underGulvet(lås)).toEqual(['4.13.18']);
+    const lås = låsMed({ hono: 'hono@4.13.26', '@hono/node-server/hono': 'hono@4.13.23' });
+    expect(underGulvet(lås)).toEqual(['4.13.23']);
   });
 
   test('en annen pakke som bare HETER noe på /hono telles ikke', () => {
-    const lås = låsMed({ hono: 'hono@4.13.23', '@scope/hono': '@scope/hono@1.0.0' });
+    const lås = låsMed({ hono: 'hono@4.13.26', '@scope/hono': '@scope/hono@1.0.0' });
     expect(underGulvet(lås)).toEqual([]);
   });
 
@@ -60,7 +61,7 @@ describe('hono er over gulvet for kjente råd (#276)', () => {
     expect(underGulvet(lås('4.13.100'))).toEqual([]);
     expect(underGulvet(lås('4.14.0'))).toEqual([]);
     expect(underGulvet(lås('4.9.99'))).toEqual(['4.9.99']);
-    expect(underGulvet(lås('4.13.23-rc.1'))).toEqual(['4.13.23-rc.1']);
+    expect(underGulvet(lås('4.13.26-rc.1'))).toEqual(['4.13.26-rc.1']);
   });
 
   test('en lås uten hono er rød, ikke stille grønn', () => {
