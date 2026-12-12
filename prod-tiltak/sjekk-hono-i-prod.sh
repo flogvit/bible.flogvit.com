@@ -16,6 +16,8 @@
 # `bash server/deploy-bibel-hono.sh` from the flogvit.com root, then run this again.
 set -euo pipefail
 
+# The same floor as HONO_GULV in test/hono-sikkerhet.test.ts; the test of this
+# script is red when the two part.
 GULV=4.13.26
 VM=flogvit-vm
 COMPOSE=/srv/flogvit.com/server
@@ -25,6 +27,14 @@ stopp() {
   exit 1
 }
 
+# Same comparison as the lock guard (Bun.semver): a prerelease of the floor is
+# below it, and a version that does not parse is never at or above it.
+# `sort -V` puts 4.13.26-rc.1 after 4.13.26 and would let it pass.
+command -v bun >/dev/null || stopp "bun is needed to compare versions; run from a machine with bun"
+over_gulvet() {
+  V="$1" G="$GULV" bun -e 'const { V, G } = process.env; process.exit(Bun.semver.satisfies(V, `>=${G}`) ? 0 : 1)'
+}
+
 ssh -n "$VM" "grep -E '^BIBEL_(HONO|MCP)_TAG=' $COMPOSE/.env" || stopp "could not read the image tags from $VM:$COMPOSE/.env"
 
 for tjeneste in bibel-hono bibel-mcp; do
@@ -32,7 +42,7 @@ for tjeneste in bibel-hono bibel-mcp; do
     || stopp "could not read hono's version in $tjeneste on $VM (is the container running?)"
   versjon="$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' <<<"$pakke" | head -1)"
   [[ -n "$versjon" ]] || stopp "$tjeneste: no version in node_modules/hono/package.json"
-  [[ "$(printf '%s\n%s\n' "$GULV" "$versjon" | sort -V | head -1)" == "$GULV" ]] \
+  over_gulvet "$versjon" \
     || stopp "$tjeneste runs hono $versjon, below $GULV (GHSA-fchq-xxfc-3c5m). Deploy main: bash server/deploy-bibel-hono.sh"
   echo "OK: $tjeneste runs hono $versjon (floor $GULV)"
 done

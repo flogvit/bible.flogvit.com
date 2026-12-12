@@ -39,7 +39,7 @@ beforeEach(() => {
 case "$*" in
   *"exec -T bibel-hono "*) cat "${state}/bibel-hono" 2>/dev/null || exit 1 ;;
   *"exec -T bibel-mcp "*) cat "${state}/bibel-mcp" 2>/dev/null || exit 1 ;;
-  *BIBEL_*_TAG*) printf 'BIBEL_HONO_TAG=20261212-180546-ecfef75\\nBIBEL_MCP_TAG=20261212-180753-ecfef75\\n' ;;
+  *BIBEL_*_TAG*) [ -e "${state}/no-env" ] && exit 1; printf 'BIBEL_HONO_TAG=20261212-180546-ecfef75\\nBIBEL_MCP_TAG=20261212-180753-ecfef75\\n' ;;
   *) exit 1 ;;
 esac`);
   stub(join(bin, 'curl'), `for a in "$@"; do u="$a"; done
@@ -89,11 +89,39 @@ describe('prod-tiltak/sjekk-hono-i-prod.sh (#305)', () => {
     expect(r.err).toContain('bibel-hono runs hono 4.13.23');
   });
 
-  test('the comparison is by version, not text: 4.13.100 passes, 4.9.99 does not', () => {
+  test('the comparison is semver, not text: 4.13.100 passes, 4.9.99 and 4.13.26-rc.1 do not', () => {
     runs('bibel-hono', '4.13.100');
     expect(run().code).toBe(0);
     runs('bibel-hono', '4.9.99');
     expect(run().code).toBe(1);
+    // `sort -V` put the prerelease after the floor and let it pass; the lock
+    // guard (Bun.semver) holds it below, and so must this.
+    runs('bibel-hono', '4.13.26-rc.1');
+    const r = run();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('bibel-hono runs hono 4.13.26-rc.1');
+  });
+
+  test('the floor is the lock guard\'s floor: the two cannot part', () => {
+    const lockFloor = readFileSync(join(import.meta.dir, 'hono-sikkerhet.test.ts'), 'utf8').match(/^const HONO_GULV = '([^']+)';$/m)?.[1];
+    const scriptFloor = readFileSync(SCRIPT, 'utf8').match(/^GULV=(\S+)$/m)?.[1];
+    expect(lockFloor).toBeDefined();
+    expect(scriptFloor).toBe(lockFloor);
+  });
+
+  test('package.json without a version: stops, never passes on silence', () => {
+    writeFileSync(join(state, 'bibel-hono'), '{ "name": "hono" }\n');
+    const r = run();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('bibel-hono: no version');
+  });
+
+  test('the image tags cannot be read: stops before it reports anything as OK', () => {
+    writeFileSync(join(state, 'no-env'), '');
+    const r = run();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('could not read the image tags');
+    expect(r.out).not.toContain('OK');
   });
 
   test('the version cannot be read (container not running): stops, never passes on silence', () => {
