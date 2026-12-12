@@ -142,7 +142,9 @@ adresse vi ikke har.**
   (`src/lib/story-slug-aliases.ts`, begge flatene, oppslag ETTER basen).
 - **`bibel.flogvit.no` er frosset på branch `bibel-no` og får IKKE fikser fra
   `main`.** Lukk aldri en sak meldt på .no fra en commit på `main`; hva flata
-  skal bli er avgjørelsen i #98 (søskensaker #48, #49).
+  skal bli er avgjørelsen i #98 (søskensaker #48, #49). Utrulling av .no:
+  `prod-tiltak/rull-ut-bibel-no.sh` (#304) bygger fra en egen klone av
+  `origin/bibel-no`, så checkouten blir stående på `main`.
 
 ## Språkdimensjon (innhold)
 

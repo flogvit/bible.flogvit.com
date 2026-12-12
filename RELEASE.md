@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-12 — bibel.flogvit.no (.no): verse references show the verses again
+
+**Bug fixes**
+- bibel.flogvit.no (.no), the older edition: verse references in the insight panel, such as Matt 6:9–13, show the verse text and a link again instead of the reference in square brackets. 103 chapter pages were affected. The server now answers the verse lookup the panel asks for.
+
+**Behind the scenes**
+- bibel.flogvit.no is rolled out from branch bibel-no at commit 1c9006f, with a test that checks the route is mounted and answers in the form the panel reads. The rollout builds from a clone of its own, so the shared checkout stays on main.
+
 ## 2026-12-12 — Security update to the web framework
 
 **Behind the scenes**
