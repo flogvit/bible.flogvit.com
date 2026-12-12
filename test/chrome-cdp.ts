@@ -182,6 +182,13 @@ export class Chrome {
         // Overlay-scrollbarer: uten dette stjeler en klassisk scrollbar 15 px
         // av clientWidth, og målingen ville vært systematisk feil.
         '--hide-scrollbars',
+        // Every tab we measure in gets the CPU, also one behind another tab.
+        // Without these, Chrome runs its renderer at background priority on
+        // macOS, and a busy Mac starves it for 30 s and more (#305, the same as
+        // flogvit-image#263). Held by test/chrome-cdp-bakgrunnsfane.test.ts.
+        '--disable-renderer-backgrounding',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-background-timer-throttling',
         ...(noSandbox ? ['--no-sandbox'] : []),
         'about:blank',
       ],
