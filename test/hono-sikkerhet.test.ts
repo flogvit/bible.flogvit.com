@@ -1,9 +1,9 @@
 // hono under 4.13.26 har kjente sikkerhetsråd: GHSA-fchq-xxfc-3c5m (#305, Host
 // rett inn i URL-en i AWS Lambda-adapterne, som vi ikke bruker), og under 4.13.23
 // GHSA-mhwf-w6q6-q58w (getPath dropper første segment på Bun uten Host),
-// GHSA-586x-c76g-h528 og GHSA-656w-x92q-369m (TrieRouter) (#276). bibel og bibel-mcp bygges hver fra sin lås,
-// så gulvet sjekkes i BEGGE — rotas `bun test` hopper over mcp/, men låsen er
-// bare tekst og kan leses herfra.
+// GHSA-586x-c76g-h528 og GHSA-656w-x92q-369m (TrieRouter) (#276). bibel og
+// bibel-mcp bygges hver fra sin lås, så gulvet sjekkes i BEGGE — rotas
+// `bun test` hopper over mcp/, men låsen er bare tekst og kan leses herfra.
 //
 // Vakta står på LÅSEN, ikke på node_modules: imaget installeres fra låsen, og
 // et arbeidstres node_modules kan være delt med andre kloner.
