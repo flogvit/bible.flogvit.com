@@ -66,6 +66,14 @@ UCOMMITTET="$(git -C "$META/free-bible" status --porcelain --untracked-files=no 
 $UCOMMITTET
 $INGENTING"
 
+# The image that runs now is the way back. Without it there is no undo, so no
+# rollout. Every build is an immutable tag in the registry (lib-ship.sh), so
+# the undo pulls it from there.
+FORRIGE="$(ssh -n "$VM" "grep -E '^BIBEL_TAG=' $ENV_FIL | cut -d= -f2-")" \
+  || stopp "could not read BIBEL_TAG from $VM:$ENV_FIL. $INGENTING"
+[[ -n "$FORRIGE" ]] || stopp "BIBEL_TAG is empty in $VM:$ENV_FIL, so there is no image to roll back to. $INGENTING"
+ANGRE="ssh $VM \"sed -i 's|^BIBEL_TAG=.*|BIBEL_TAG=$FORRIGE|' $ENV_FIL && cd /srv/flogvit.com/server && docker compose pull bibel && docker compose up -d bibel\""
+
 ROOT="$(mktemp -d "${TMPDIR:-/tmp}/bibel-no-rot.XXXXXX")"
 trap 'rm -rf "$ROOT"' EXIT
 ln -s "$META/server" "$ROOT/server"
@@ -85,10 +93,7 @@ mkdir -p "$ROOT/bibel/kvn-package"
 cp "$META/free-bible/kvn/package.json" "$ROOT/bibel/kvn-package/package.json"
 (cd "$ROOT/bibel" && npm ci --ignore-scripts --no-audit --no-fund)
 
-FORRIGE="$(ssh -n "$VM" "grep -E '^BIBEL_TAG=' $ENV_FIL | cut -d= -f2-" || true)"
-ANGRE="ssh $VM \"sed -i 's|^BIBEL_TAG=.*|BIBEL_TAG=${FORRIGE:-<previous tag>}|' $ENV_FIL && cd /srv/flogvit.com/server && docker compose pull bibel && docker compose up -d bibel\""
-
-echo "==> Rolling out bibel-no $SHA to bibel.flogvit.no (image before: ${FORRIGE:-unknown})"
+echo "==> Rolling out bibel-no $SHA to bibel.flogvit.no (image before: $FORRIGE)"
 UTRULLING_AV="${UTRULLING_AV:-Dux prod-tiltak, bible.flogvit.com#304}" bash "$ROOT/server/deploy-bibel.sh"
 
 svarer_riktig || stopp "bibel-no $SHA is deployed, but bibel.flogvit.no still does not answer /api/verse-refs. Undo: $ANGRE"

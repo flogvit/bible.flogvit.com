@@ -203,6 +203,23 @@ describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
     expect(existsSync(join(state, 'deploy'))).toBe(false);
   });
 
+  test('the running image cannot be read from the VM: stops, since there would be no undo', () => {
+    stub(join(T, 'bin', 'ssh'), 'echo "ssh: connect to host flogvit-vm: Connection refused" >&2; exit 255');
+    const r = run();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('STOPP');
+    expect(r.err).toContain('BIBEL_TAG');
+    expect(existsSync(join(state, 'deploy'))).toBe(false);
+  });
+
+  test('BIBEL_TAG is empty on the VM: stops', () => {
+    stub(join(T, 'bin', 'ssh'), 'exit 0');
+    const r = run();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('BIBEL_TAG is empty');
+    expect(existsSync(join(state, 'deploy'))).toBe(false);
+  });
+
   test('deployed, but prod still does not answer: exit 1', () => {
     writeFileSync(join(state, 'prod-stays-wrong'), '');
     const r = run();
