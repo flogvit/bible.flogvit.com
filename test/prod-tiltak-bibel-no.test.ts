@@ -161,7 +161,7 @@ describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
     expect(rep.portal).toBe('ja');
     expect(rep.npm).toContain('ci');
     expect(rep.av).toContain('#304');
-    expect(rep.root.startsWith(join(T, 'tmp'))).toBe(true);
+    expect(rep.root).toStartWith(join(T, 'tmp'));
 
     // The work queue's checkout is untouched, and the temporary root is gone.
     expect(git(bibel, 'branch', '--show-current')).toBe('main');
