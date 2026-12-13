@@ -266,7 +266,7 @@ export class Chrome {
   }
 
   /** @internal A new tab on `about:blank`, attached, with `Page.enable`. */
-  async newTab(timeoutMs = 30_000): Promise<{ targetId: string; sessionId: string }> {
+  async newTab(timeoutMs?: number): Promise<{ targetId: string; sessionId: string }> {
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank' }, undefined, timeoutMs);
     const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true }, undefined, timeoutMs);
     await this.send('Page.enable', {}, sessionId, timeoutMs);
