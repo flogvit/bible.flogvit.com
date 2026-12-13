@@ -1,6 +1,6 @@
 # Release notes
 
-## 2026-12-13 — bibel.flogvit.no gets its own safer rollout
+## 2026-12-13 — bibel.flogvit.no gets its own safer rollout, and the merge gate now type-checks
 
 **Behind the scenes**
 - bibel.flogvit.no is now rolled out from a separate clone with its own root, and the rollout refuses to start unless there is a previous image to roll back to. The merge gate now also type-checks, and a root-related error that broke the type check is fixed. Changelog and project docs are updated to match.
