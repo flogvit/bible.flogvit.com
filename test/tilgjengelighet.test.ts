@@ -282,9 +282,11 @@ async function kjørAlle(jobber: Jobb[]): Promise<string[]> {
         sider.map(async (page) => {
           while (neste < gruppe.length) {
             const j = gruppe[neste++]!;
-            // Ett nytt forsøk når NETTLESEREN svikter (CDP-tidsavbrudd på en
-            // travel maskin) — aldri når siden har brudd. Svikter den to
-            // ganger, er det en rød test, ikke et stille hopp.
+            // Ett nytt forsøk når NETTLESEREN svikter etter at siden er lastet
+            // (en måling som går ut på tid) — aldri når siden har brudd. En
+            // fane som låser seg under navigeringen, bytter `navigate()` selv
+            // (#307). Svikter den to ganger, er det en rød test, ikke et
+            // stille hopp.
             try {
               feil.push(...(await kjør(page, j)));
             } catch {

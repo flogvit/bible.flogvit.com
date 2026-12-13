@@ -167,7 +167,20 @@ i ekte Chrome, lys og mørk, utlogget og innlogget med Plus — matrisen står
    tekst på 320/390 px, rett det som er galt, og sett `testet` og `oppdatert`
    til dagens dato. Deploy.
 3. **«kunne ikke måles»** — nettleseren svarte ikke (to forsøk). Det er
-   maskinen, ikke siden: kjør på nytt når lasten er nede.
+   maskinen, ikke siden. Står det «heller ikke i en ny fane», låste to faner
+   seg på rad (se under): kjør på nytt, og blir det rødt igjen på samme side,
+   er det siden som henger.
+
+**En fane som låser seg, byttes (#307).** På en travel Mac kan en fane låse
+seg: rendreren venter på et synkront kall til en annen Chrome-prosess, alle
+Chrome-prosessene står på 0 CPU, og samme fane går så ut på tid på hver side i
+minutter. En ny fane åpner samme adresse på et halvt sekund. `Page.navigate()`
+i `test/chrome-cdp.ts` gir derfor ett forsøk 20 s for navigering og
+stabilitet sammen, lukker fanen fra nettleseren og prøver én gang til i en ny
+fane i samme `Page` (viewport og fokusemulering settes på igjen). Det står én
+linje om byttet i loggen. Låser også den nye fanen seg, er testen rød. Er
+nettleseren borte, er meldingen #275 sin. Vakta er
+`test/chrome-cdp-laast-fane.test.ts`.
 
 Ny sidetype ⇒ legg den i `test/pages.ts` (eller `SIDETYPER` i testen), og
 oppdater `omfang` i datafila. Temaet settes med `fv-prefs`-cookien FØR lasting:
