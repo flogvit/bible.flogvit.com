@@ -109,6 +109,22 @@ export async function launchWithSandboxFallback<T>(
  */
 const RENDERER_PROBE_MS = 10_000;
 
+/**
+ * How long ONE attempt at a navigation may take, navigating and settling
+ * together (#307). It guards against a tab that does not answer; it does not
+ * measure how fast a page is.
+ *
+ * On a busy Mac a tab locked up: its renderer waited in a synchronous call to
+ * another Chrome process, every Chrome process stood at 0 CPU, and the same
+ * tab then timed out on every page for up to six minutes. A new tab opened the
+ * same address in 386 ms. So a locked tab is replaced once, not waited out. Two
+ * attempts (40 s) end red with their own message before a test's 60 s cap.
+ */
+const NAVIGATION_ATTEMPT_MS = 20_000;
+
+/** Closing a tab from the browser: a locked tab may never answer, and it does not have to. */
+const CLOSE_TAB_MS = 5_000;
+
 export class Chrome {
   private constructor(
     private proc: Bun.Subprocess,
@@ -161,6 +177,23 @@ export class Chrome {
     const err = new Error(this.gone);
     for (const { fail } of this.pending.values()) fail(err);
     this.pending.clear();
+  }
+
+  /**
+   * Is the browser gone? Also before Bun has reaped the process (#307): a kill
+   * closes the DevTools connection at once, and a locked tab must not be
+   * replaced in a browser that is not there.
+   */
+  isGone(): boolean {
+    if (!this.gone && (this.ws.readyState !== WebSocket.OPEN || this.proc.exitCode !== null || this.proc.signalCode)) {
+      this.markGone(this.proc.signalCode ? `signal ${this.proc.signalCode}` : 'DevTools-forbindelsen ble lukket');
+    }
+    return this.gone !== null;
+  }
+
+  /** Throws #275's message when the browser is gone, so the first failure is the one named. */
+  assertAlive() {
+    if (this.isGone()) throw new Error(this.gone!);
   }
 
   static launch(): Promise<Chrome> {
@@ -228,15 +261,21 @@ export class Chrome {
 
   /** Kommer rendreren opp i det hele tatt? Samme tre kallene som `open()`. */
   private async probeRenderer(): Promise<void> {
-    const { targetId } = await this.send('Target.createTarget', { url: 'about:blank' }, undefined, RENDERER_PROBE_MS);
-    const { sessionId } = await this.send(
-      'Target.attachToTarget',
-      { targetId, flatten: true },
-      undefined,
-      RENDERER_PROBE_MS,
-    );
-    await this.send('Page.enable', {}, sessionId, RENDERER_PROBE_MS);
-    await this.send('Target.closeTarget', { targetId }, sessionId, RENDERER_PROBE_MS).catch(() => {});
+    const { targetId } = await this.newTab(RENDERER_PROBE_MS);
+    await this.closeTab(targetId);
+  }
+
+  /** @internal A new tab on `about:blank`, attached, with `Page.enable`. */
+  async newTab(timeoutMs?: number): Promise<{ targetId: string; sessionId: string }> {
+    const { targetId } = await this.send('Target.createTarget', { url: 'about:blank' }, undefined, timeoutMs);
+    const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true }, undefined, timeoutMs);
+    await this.send('Page.enable', {}, sessionId, timeoutMs);
+    return { targetId, sessionId };
+  }
+
+  /** @internal Closes a tab from the BROWSER, not through its own session, which a locked tab never answers. */
+  async closeTab(targetId: string) {
+    await this.send('Target.closeTarget', { targetId }, undefined, CLOSE_TAB_MS).catch(() => {});
   }
 
   private onMessage(raw: string) {
@@ -272,17 +311,14 @@ export class Chrome {
 
   /** Åpner en side og gir en håndtak til den. Lukk den med `page.close()`. */
   async open(url: string): Promise<Page> {
-    const { targetId } = await this.send('Target.createTarget', { url: 'about:blank' });
-    const { sessionId } = await this.send('Target.attachToTarget', { targetId, flatten: true });
-    await this.send('Page.enable', {}, sessionId);
-    const page = new Page(this, sessionId, targetId);
+    const page = new Page(this, await this.newTab());
     await page.navigate(url);
     return page;
   }
 
   /** @internal */
-  async call(method: string, params: unknown, sessionId: string) {
-    return this.send(method, params, sessionId);
+  async call(method: string, params: unknown, sessionId: string, timeoutMs?: number) {
+    return this.send(method, params, sessionId, timeoutMs);
   }
 
   async close() {
@@ -299,11 +335,19 @@ export class Chrome {
 }
 
 export class Page {
+  private sessionId: string;
+  private targetId: string;
+  /** What this tab was set up with, put back on a replacement tab (#307). */
+  private viewport: Viewport | null = null;
+  private focus = false;
+
   constructor(
     private chrome: Chrome,
-    private sessionId: string,
-    private targetId: string,
-  ) {}
+    tab: { sessionId: string; targetId: string },
+  ) {
+    this.sessionId = tab.sessionId;
+    this.targetId = tab.targetId;
+  }
 
   /**
    * Navigerer og venter til dokumentet STÅR STILLE — ikke bare til det er
@@ -320,30 +364,68 @@ export class Page {
    * Derfor: vent til `complete`, sett et merke i vinduet, og sjekk at merket
    * fortsatt er der en beat senere. Overlevde det, er dette dokumentet det vi
    * faktisk måler.
+   *
+   * And a tab that does not answer within `NAVIGATION_ATTEMPT_MS` is replaced
+   * once, in this same `Page` (#307). A second locked tab is red with its own
+   * message; a browser that is gone is red with #275's.
    */
   async navigate(url: string) {
-    await this.chrome.call('Page.navigate', { url }, this.sessionId);
-    const deadline = Date.now() + 30_000;
+    try {
+      return await this.attempt(url);
+    } catch (first) {
+      this.chrome.assertAlive();
+      console.warn(
+        `⚠︎ Fanen svarte ikke på ${url} (${(first as Error).message}). ` +
+          'Lukker den og prøver én gang til i en ny fane (#307).',
+      );
+    }
+    await this.replaceTab();
+    try {
+      await this.attempt(url);
+    } catch (second) {
+      this.chrome.assertAlive();
+      throw new Error(`Fanen svarte ikke på ${url}, heller ikke i en ny fane (#307): ${(second as Error).message}`);
+    }
+  }
+
+  /** One attempt: navigate and settle, every call within what is left of the attempt's time. */
+  private async attempt(url: string) {
+    const deadline = Date.now() + NAVIGATION_ATTEMPT_MS;
+    const left = () => Math.max(1, deadline - Date.now());
+    const probe = <T>(fn: () => T) => this.evaluateWithin(left(), fn);
+    await this.chrome.call('Page.navigate', { url }, this.sessionId, left());
     while (Date.now() < deadline) {
       try {
-        if ((await this.evaluate(() => document.readyState)) !== 'complete') {
+        if ((await probe(() => document.readyState)) !== 'complete') {
           await Bun.sleep(25);
           continue;
         }
-        await this.evaluate(() => {
+        await probe(() => {
           (window as unknown as Record<string, unknown>).__layoutProbe = 1;
         });
         await Bun.sleep(150);
-        if (await this.evaluate(() => (window as unknown as Record<string, unknown>).__layoutProbe === 1)) return;
-      } catch {
-        // dokumentet byttes akkurat nå — prøv igjen
+        if (await probe(() => (window as unknown as Record<string, unknown>).__layoutProbe === 1)) return;
+      } catch (err) {
+        // Chrome er borte (#275): ingen vits i å vente ut fristen.
+        if (this.chrome.isGone()) throw err;
+        // ellers byttes dokumentet akkurat nå — prøv igjen
       }
       await Bun.sleep(25);
     }
     throw new Error(`Siden ble aldri stabil: ${url}`);
   }
 
-  async setViewport({ width, height, mobile = true }: Viewport) {
+  /** Closes this tab and puts a new one in its place, set up as this one was. */
+  private async replaceTab() {
+    await this.chrome.closeTab(this.targetId);
+    ({ sessionId: this.sessionId, targetId: this.targetId } = await this.chrome.newTab(RENDERER_PROBE_MS));
+    if (this.viewport) await this.setViewport(this.viewport);
+    if (this.focus) await this.emulateFocus();
+  }
+
+  async setViewport(viewport: Viewport) {
+    const { width, height, mobile = true } = viewport;
+    this.viewport = viewport;
     await this.chrome.call(
       'Emulation.setDeviceMetricsOverride',
       { width, height, deviceScaleFactor: 1, mobile },
@@ -368,6 +450,7 @@ export class Page {
    * (#163).
    */
   async emulateFocus() {
+    this.focus = true;
     await this.chrome.call('Emulation.setFocusEmulationEnabled', { enabled: true }, this.sessionId);
   }
 
@@ -421,11 +504,20 @@ export class Page {
 
   /** Kjører `fn` i siden og gir tilbake returverdien (må være JSON-bar). */
   async evaluate<T, A extends unknown[]>(fn: (...args: A) => T, ...args: A): Promise<T> {
+    return this.evaluateWithin(undefined, fn, ...args);
+  }
+
+  private async evaluateWithin<T, A extends unknown[]>(
+    timeoutMs: number | undefined,
+    fn: (...args: A) => T,
+    ...args: A
+  ): Promise<T> {
     const expression = `(${fn.toString()})(${args.map((a) => JSON.stringify(a)).join(',')})`;
     const res = await this.chrome.call(
       'Runtime.evaluate',
       { expression, returnByValue: true, awaitPromise: true },
       this.sessionId,
+      timeoutMs,
     );
     if (res.exceptionDetails) {
       throw new Error(`Feil i sidekonteksten: ${res.exceptionDetails.exception?.description ?? ''}`);
@@ -452,7 +544,7 @@ export class Page {
   }
 
   async close() {
-    await this.chrome.call('Target.closeTarget', { targetId: this.targetId }, this.sessionId).catch(() => {});
+    await this.chrome.closeTab(this.targetId);
   }
 }
 
