@@ -5,7 +5,7 @@
 # avhengighetene i imaget (bible.flogvit.com#148). Nå bygges den én gang til
 # server/server.mjs, og sluttimaget har Node, bundelen, frontenden og de
 # native modulene bundelen ikke kan bære.
-FROM node:22.23.4-alpine AS bygg
+FROM node:22.24.0-alpine AS bygg
 
 WORKDIR /app
 
@@ -32,7 +32,7 @@ RUN mkdir -p /runtime/node_modules \
       /runtime/node_modules/better-sqlite3/build/Release/obj* /runtime/node_modules/better-sqlite3/build/Release/.deps \
       /runtime/node_modules/better-sqlite3/build/deps
 
-FROM node:22.23.4-alpine
+FROM node:22.24.0-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production
