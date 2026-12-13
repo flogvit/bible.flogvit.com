@@ -1,9 +1,13 @@
 # Release notes
 
-## 2026-12-13 — bibel.flogvit.no gets its own safer rollout, and the merge gate now type-checks
+## 2026-12-13 — Safer bibel.flogvit.no rollouts, a stricter merge gate, and Chrome tests that no longer stall on a locked tab
+
+**Bug fixes**
+- Chrome-based tests no longer get stuck waiting on a locked browser tab. A locked tab is now replaced with a fresh one, so test runs finish instead of hanging.
 
 **Behind the scenes**
 - bibel.flogvit.no is now rolled out from a separate clone with its own root, and the rollout refuses to start unless there is a previous image to roll back to. The merge gate now also type-checks, and a root-related error that broke the type check is fixed. Changelog and project docs are updated to match.
+- Chrome test tooling replaces a locked tab rather than waiting it out, with a new test covering this and a runbook section explaining what the resulting red message means.
 ## 2026-12-12 — bibel.flogvit.no (.no): verse references show the verses again
 
 **Bug fixes**
