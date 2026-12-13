@@ -16,6 +16,7 @@ import { test, expect, describe, mock } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { listUkvnMappings } from '@free-bible/kvn';
+import { bibleStub } from './bible-stub';
 
 const API_DIR = join(import.meta.dir, '..');
 
@@ -33,12 +34,13 @@ const verse = (chapter: number, v: number) => ({
 
 // Kryssmappingen er ren kvn-aritmetikk; versoppslaget mot basen er ikke det
 // som måles her, så det stubbes framfor å kreve en database.
-mock.module('../../src/lib/bible', () => ({
-  getVerses: (_book: number, chapter: number) =>
-    chapter === 1 ? [verse(1, 1), verse(1, 2), verse(1, 3)] : [],
-  getVerse: () => null,
-  toUrlSlug: (s: string) => s,
-}));
+mock.module('../../src/lib/bible', () =>
+  bibleStub({
+    getVerses: (_book: number, chapter: number) =>
+      chapter === 1 ? [verse(1, 1), verse(1, 2), verse(1, 3)] : [],
+    getVerse: () => null,
+  }),
+);
 
 const { mapChapter, getAvailableMappings, OSNB_MAPPING_ID } = await import('./verse-mapper');
 
