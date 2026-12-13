@@ -1,7 +1,10 @@
-import { afterAll, describe, expect, test } from 'bun:test';
+import { afterAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { closeSql } from '../../src/lib/db.ts';
 import { createHandler } from '../src/server.ts';
 import { mcpPost } from './calls.ts';
+import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 // What a client — and a directory like mcptry.com, which scores it — reads
 // before it calls anything: the tool list. A model picks a tool and fills in

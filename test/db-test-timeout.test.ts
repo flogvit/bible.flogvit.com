@@ -69,9 +69,16 @@ function nårDatabasen(entry: string): boolean {
   return false;
 }
 
-const TESTFILER = readdirSync(resolve(ROOT, 'test'))
-  .filter((f) => f.endsWith('.test.ts'))
-  .map((f) => resolve(ROOT, 'test', f));
+// `mcp/test/` er med (#315): MCP-pakkas tester snakker med den samme basen
+// gjennom getterne i `src/lib/`, og `cli.test.ts` startet ~20 node-prosesser
+// mot den i én test under buns 5 s — på en travel Mac ble mcp-porten rød
+// (exit 143) uten at noe i koden var endret.
+const TESTKATALOGER = ['test', 'mcp/test'];
+const TESTFILER = TESTKATALOGER.flatMap((katalog) =>
+  readdirSync(resolve(ROOT, katalog))
+    .filter((f) => f.endsWith('.test.ts'))
+    .map((f) => resolve(ROOT, katalog, f)),
+);
 
 describe('DB-tester oppgir taket sitt (#74)', () => {
   const dbFiler = TESTFILER.filter(nårDatabasen);

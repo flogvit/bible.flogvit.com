@@ -1,6 +1,9 @@
-import { expect, test } from 'bun:test';
+import { expect, setDefaultTimeout, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { ICONS, createHandler, createMcpServer } from '../src/server.ts';
+import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 // #128: /favicon.ico was 404 on mcp.bible.flogvit.com, so connector lists and
 // browser tabs showed an empty icon. The icon is bibel's own — the same bytes

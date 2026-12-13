@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,6 +10,8 @@ import { LOCALES } from '../../src/lib/i18n.ts';
 import { createHandler, SERVER_NAME } from '../src/server.ts';
 import { MAX_VERSES } from '../src/answer.ts';
 import { CALLS, mcpPost } from './calls.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 // Runs against the local database (`../.env`, DB_PORT=3326), like bibel's own
 // DB tests: the point is that the real getters answer, not that a stub does.
@@ -65,7 +67,7 @@ beforeAll(async () => {
     const credits = (await getBibleEditionById(e.id))?.license?.credits ?? [];
     for (const c of credits) LICENCE_SOURCES.push(c.url, ...(c.license_url ? [c.license_url] : []));
   }
-}, DB_TEST_TIMEOUT_MS);
+});
 
 describe.each(CALLS)('%s %j', (name, args) => {
   test('answers without error', async () => {
@@ -132,7 +134,7 @@ test("the editions sentence matches the base's licences", async () => {
   expect(notPublicDomain.length).toBeGreaterThan(0);
   expect(editionsByKind()).not.toMatch(/are public-domain translations/);
   expect(editionsByKind()).toMatch(/list_editions/);
-}, DB_TEST_TIMEOUT_MS);
+});
 
 // #202: hebrew, wlc and tr went out as source texts and asvs as a reading
 // edition; the sentence every client reads must name them as what they are.
@@ -253,7 +255,7 @@ test('get_chapter_study includes the commentary on the chapter', async () => {
   const en = (await call('get_chapter_study', { reference: 'Gen 1', language: 'en' })).text;
   expect(en).toContain('## Commentary:');
   expect(en).not.toContain('Translated and checked by');
-}, DB_TEST_TIMEOUT_MS);
+});
 
 // #276: what the container runs must be readable with a GET, without ssh.
 describe('/version', () => {

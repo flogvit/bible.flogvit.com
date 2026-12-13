@@ -1,10 +1,13 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { closeSql } from '../../src/lib/db.ts';
 import { CLI_USER_AGENT, createHandler } from '../src/server.ts';
 import { MAX_CHECK_TEXT } from '../src/tools.ts';
+import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 // The command line client is its own program, so it is run as one: `node` on
 // the file a user downloads, against a real listening server over HTTP. An

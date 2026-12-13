@@ -1,8 +1,11 @@
-import { expect, test } from 'bun:test';
+import { expect, setDefaultTimeout, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { MCP_REGISTRY_NAME, MCP_TOOL_NAMES, MCP_URL } from '../../src/lib/mcp-info.ts';
 import { ICONS, SERVER_NAME, SERVER_VERSION, createHandler } from '../src/server.ts';
 import { mcpPost } from './calls.ts';
+import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 // #157: the address itself is where many people land — from a directory, a
 // registry listing or a link someone pasted. A browser gets the guide in

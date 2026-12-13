@@ -1,9 +1,12 @@
-import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test';
 import { SQL } from 'bun';
 import { closeSql, DB_NAME, getSql } from '../../src/lib/db.ts';
 import { grantStatements } from '../src/grants.ts';
 import { createHandler } from '../src/server.ts';
 import { CALLS, mcpPost } from './calls.ts';
+import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 // The grants are the security boundary, so they are tested the only way that
 // proves anything: every tool runs as a LOCAL user that has exactly

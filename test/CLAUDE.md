@@ -108,7 +108,7 @@ lavere totaltall som ser grønt ut (799 mot 822 i saken). Én konstant i
 sveip inne i en `test()` arver samme tak. **Ikke skriv et eget tall ved siden
 av** — det setter taket ned igjen uten at noen ser det. Vakta er
 `test/db-test-timeout.test.ts`, og den er formulert på hva filen NÅR: enhver
-testfil som transitivt importerer `src/lib/db.ts` må bære linja, og en fil som
+testfil i `test/` og `mcp/test/` (#315) som transitivt importerer `src/lib/db.ts` må bære linja, og en fil som
 ikke gjør det må la være (ellers ville «sett den overalt» bestått, og de rene
 logikktestene mistet 5 s-taket sitt i stillhet). Fire mutasjoner kjørt.
 

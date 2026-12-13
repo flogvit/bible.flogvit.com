@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from 'bun:test';
+import { afterAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { getVerses } from '../../src/lib/bible.ts';
 import { bookName, getBookInfoById } from '../../src/lib/books-data.ts';
 import { closeSql, getSql } from '../../src/lib/db.ts';
@@ -6,6 +6,9 @@ import { minneRegnskap } from '../../src/lib/minne-regnskap.ts';
 import { listMappingIds, MAPPING_META, mapChapter, osnbToMapping } from '../../src/lib/verse-mapper.ts';
 import { createHandler } from '../src/server.ts';
 import { mcpPost } from './calls.ts';
+import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 // Verse numberings (KVN mappings) in the MCP tools (#169). The tools do no
 // remapping of their own: a reference in a numbering is read through
