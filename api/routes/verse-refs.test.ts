@@ -12,20 +12,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import express from 'express';
 import type { Server } from 'node:http';
-import { booksData } from '../../src/lib/books-data';
-
-const books = booksData.map((b) => ({ ...b, name: b.name_no }));
+import { bibleStub } from '../lib/bible-stub';
 
 // Versoppslaget mot basen er ikke det som måles; det stubbes framfor å kreve en database.
-mock.module('../../src/lib/bible', () => ({
-  getAllBooks: () => books,
-  getBookById: (id: number) => books.find((b) => b.id === id),
-  getBookUrlSlug: (b: { short_name: string }) => b.short_name.toLowerCase(),
-  getVerse: (bookId: number, chapter: number, verse: number, bible: string) =>
-    bookId === 40 && chapter === 6 && verse <= 34
-      ? { id: verse, book_id: bookId, chapter, verse, text: `M6:${verse}/${bible}`, bible }
-      : undefined,
-}));
+mock.module('../../src/lib/bible', () =>
+  bibleStub({
+    getVerse: (bookId: number, chapter: number, verse: number, bible: string) =>
+      bookId === 40 && chapter === 6 && verse <= 34
+        ? { id: verse, book_id: bookId, chapter, verse, text: `M6:${verse}/${bible}`, bible }
+        : undefined,
+  }),
+);
 
 const { verseRefsRouter } = await import('./verse-refs');
 
