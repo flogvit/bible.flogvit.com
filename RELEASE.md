@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-14 — Security update to the web framework
+
+**Behind the scenes**
+- The web framework under the site and the MCP server (hono) is updated from 4.13.26 to 4.13.27. The update closes five published security advisories of medium severity, each a way for a crafted request path or Content-Type to slip past middleware (GHSA-35wx-x9pq-979x, GHSA-4g8q-x826-x59j, GHSA-j3r2-rrfw-mq2r, GHSA-w7f3-43qv-6mx9, GHSA-wc4m-2pcm-27j4). The test that holds both lockfiles at or above the fixed version now asks for 4.13.27.
+
 ## 2026-12-14 — Internal documentation cleanup, no visible changes
 
 **Behind the scenes**
