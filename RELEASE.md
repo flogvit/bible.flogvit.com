@@ -1,5 +1,9 @@
 # Release notes
 
+## 2026-12-14 — Internal documentation cleanup, no visible changes
+
+**Behind the scenes**
+- Reorganized the developer instructions: the root CLAUDE.md is now short, with detail per area moved into separate files under docs/claude/, and a new size check keeps it from growing too large again.
 ## 2026-12-13 — Safer bibel.flogvit.no rollouts, a stricter merge gate, and Chrome and database tests that no longer stall or time out unexpectedly
 
 **Bug fixes**
