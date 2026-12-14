@@ -16,17 +16,21 @@
  * TEGN, ikke bytes: grensene i Claude Code er tegn. `.length` er UTF-16-enheter,
  * som er minst like mange som tegnene, altså strengere enn grensen.
  *
- * Taket er 32 000 per fil og 35 000 for rota med alt den `@`-importerer, så en
- * økt holder seg under ~90 000 totalt. Et `@`-import teller som egen fil mot
- * begge grensene, og derfor følges importene her.
+ * Taket er 32 000 per fil, og 20 000 for rota med alt den `@`-importerer
+ * (#316): de globale instruksjonene med importer er ~70 000 og `../CLAUDE.md`
+ * ~17 500, og eieren vil at en hel økt skal holde seg under 100 000. Med rota
+ * på 31 672 var økta 118 933, én regel unna gulvet på 120 000. Et `@`-import
+ * teller som egen fil mot begge grensene, og derfor følges importene her.
+ * Detaljer pekes på med en vanlig sti til `docs/claude/<emne>.md`, uten `@`,
+ * så de leses når området røres.
  */
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { claudeMdFiler, ROT, skillFiler } from './instruksjonsfiler';
+import { claudeMdFiler, docsClaudeFiler, ROT, skillFiler } from './instruksjonsfiler';
 
 const TAK_PER_FIL = 32_000;
-const TAK_ROT_MED_IMPORTER = 35_000;
+const TAK_ROT_MED_IMPORTER = 20_000;
 
 function les(sti: string): string {
   return readFileSync(sti, 'utf8');
@@ -106,5 +110,22 @@ describe('CLAUDE.md-størrelse (#164)', () => {
     const finnes = new Set(skillFiler().map((f) => f.split('/')[2]));
     expect([...pekt].filter((n) => !finnes.has(n))).toEqual([]);
     expect([...finnes].filter((n) => !pekt.has(n))).toEqual([]);
+  });
+
+  test('hver docs/claude-fil rota peker på finnes, og hver fil der er pekt på (#316)', () => {
+    // Detaljen som er flyttet ut av rota, blir bare funnet om en regel peker
+    // dit; en peker til en fil som ikke finnes, er en regel uten innhold.
+    const rot = les(resolve(ROT, 'CLAUDE.md'));
+    const pekt = new Set([...rot.matchAll(/docs\/claude\/([a-z0-9-]+\.md)/g)].map((m) => m[1]));
+    const finnes = new Set(docsClaudeFiler().map((f) => f.split('/')[2]));
+    expect(pekt.size).toBeGreaterThan(0);
+    expect([...pekt].filter((n) => !finnes.has(n))).toEqual([]);
+    expect([...finnes].filter((n) => !pekt.has(n))).toEqual([]);
+  });
+
+  test('rota importerer ingen docs/claude-fil med @ (#316)', () => {
+    // Et @-import laster fila i hver økt, og da er ingenting spart.
+    const rot = les(resolve(ROT, 'CLAUDE.md'));
+    expect(importer(rot).filter((i) => i.includes('docs/claude/'))).toEqual([]);
   });
 });

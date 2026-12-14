@@ -1,8 +1,9 @@
 /**
  * Instruksjonsfilene i repoet: hver `CLAUDE.md` og hver prosjektskill (#164).
  *
- * Rotas `CLAUDE.md` bærer reglene; sakene bak dem står ordrett i
- * `.claude/skills/<navn>/SKILL.md`, og katalogreglene i `<katalog>/CLAUDE.md`.
+ * Rotas `CLAUDE.md` bærer reglene; detaljene står i `docs/claude/<emne>.md`
+ * (#316), sakene bak dem ordrett i `.claude/skills/<navn>/SKILL.md`, og
+ * katalogreglene i `<katalog>/CLAUDE.md`.
  * Én liste, delt av størrelsesvakta og av `upushet-arbeid.test.ts` — en vakt som
  * bare leste rota, ville blitt blind for alt som flyttet ut.
  *
@@ -29,7 +30,15 @@ export function skillFiler(): string[] {
   return [...new Glob('.claude/skills/*/SKILL.md').scanSync({ cwd: ROT, dot: true })].sort();
 }
 
-/** Begge deler: alt en økt kan lese som instruks. */
+/**
+ * Detaljene rota peker på med en vanlig sti (#316): `docs/claude/<emne>.md`.
+ * Ingen `@`-import, så de lastes bare når noen skal røre området.
+ */
+export function docsClaudeFiler(): string[] {
+  return [...new Glob('docs/claude/*.md').scanSync({ cwd: ROT })].sort();
+}
+
+/** Alt en økt kan lese som instruks. */
 export function instruksjonsfiler(): string[] {
-  return [...claudeMdFiler(), ...skillFiler()];
+  return [...claudeMdFiler(), ...skillFiler(), ...docsClaudeFiler()];
 }
