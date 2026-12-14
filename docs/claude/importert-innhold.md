@@ -1,0 +1,97 @@
+# Innholdsoppdatering, importert innhold og bibel-ID-er
+
+Detaljene bak «Innholdsoppdatering» i `CLAUDE.md` (#316). Sakene står ordrett i skill `importert-innhold` og skill `personadresser`.
+
+## Innholdsoppdatering
+
+Bibeldata er DERIVERT og regenererbart — det ligger aldri i imaget, og importeres
+separat mot databasen:
+
+```bash
+bun scripts/init-db.ts        # opprett/løft skjema
+bun scripts/import-bible.ts   # importer innhold fra free-bible (inkrementell, --full for alt)
+```
+
+Kun import-eide innholdstabeller røres — aldri brukertabeller. Kilden resolveres via
+`FREE_BIBLE_DIR` (default: søsterkatalogen `free-bible`).
+
+> Hvordan FLOGVIT ruller dette ut til sin egen prod er miljøspesifikt og bor i
+> driftsrepoet, ikke her.
+
+### Importert innhold — skill `importert-innhold`
+
+Felles for alle: en rydding kjøres fra `ensureSchema()` (altså **hver deploy**,
+som rydder prod) OG fra slutten av importen, teller som en endring (løfter
+sync-versjonen, ellers serverer mikrocachen det døde i en time), og importen
+RAPPORTERER alltid det den kaster. **Kast aldri innhold vi HAR for å bli kvitt en
+adresse vi ikke har.**
+
+- **#46 Ingen rad peker på et vers som ikke finnes.** `src/lib/verse-refs.ts` eier
+  tabellene; sannheten er `verses` med `bible = 'osnb'`; dødt startvers slettes,
+  sluttvers forbi kapittelslutten klippes (`pruneDanglingRefs()`). Også adresser
+  inne i JSON-blobber (`persons`, `stories` …), med `JSON_ADDRESS_KEYS`. Vakt:
+  `test/verse-integrity.test.ts`. Rotårsaken er free-bible#26.
+- **#73 En blokk lover ikke et skriftsted den ikke leverer.** En hendelse uten
+  vers får `.event-no-verses` (ingen skillelinje), skjules IKKE, og seksjonen
+  rendres bare når den har hendelser. Vakt: `test/key-event-promise.test.ts`.
+- **#58 En innholdstabell hvis KILDEKATALOG er borte rapporteres, ryddes ikke
+  automatisk** (en feilsatt `FREE_BIBLE_DIR` ville tømt basen). Mangler hele
+  kildetreet, avslutter importen med 1. **Sett `FREE_BIBLE_DIR` eksplisitt når du
+  importerer fra et arbeidstre.** En fjernet side svarer 410 (`REMOVED_PAGES`,
+  `GonePage`), og tabellen droppes av `dropRemovedTables()`.
+- **Kapittelantall har ÉN sannhet: `books-data.ts`** (#46, bifunn). Hebraisk
+  versifisering (Joel 4, Malaki 3); `syncBookChapters()` holder `books.chapters` i
+  takt ved hver deploy.
+- **#92 En lesning som krysser et kapittelskille** oversettes ved endene og fylles
+  mot `verse-counts.ts` (`src/lib/reading-ref.ts`); etiketten bygges av VERSENE
+  (`formatVerseRefLabel()`), aldri av markupen med `@mapping`.
+- **#100 En nummerering vi ikke har gir null, ikke et ENOENT-kast** — kastet felte
+  `init-db` og dermed hele deployen. Reparasjonen rapporterer det den lot stå.
+- **#111 En fiks som bare finnes på ÉN disk er ikke levert.**
+  `test/upushet-arbeid.test.ts` krever at hver lokal gren (unntatt `smie/*`,
+  `testsmie/*`) og hver commit-SHA dokumentasjonen peker på finnes på en remote.
+- **#40 En offentlig URL bærer ALDRI en auto_increment-id** — importen
+  renummererer. Lesedager adresseres av datoen; gamle id-er 301-er så lenge raden
+  finnes. Ny detaljside: adresser den med noe kilden eier (dato, slug).
+
+### Personer, rad-id-er og historie-slugs — skill `personadresser`
+- **#61 Ingen rad peker på en person som ikke finnes.** `src/lib/person-refs.ts`
+  (`PERSON_REF_KEYS`) og sannheten `persons.name` gjennom `contentLanguageChain`.
+  Kan adressen RETTES (`PERSON_ID_ALIASES`, `normalizePersonId()` ø→o, æ→ae, å→a,
+  alltid med EKSAKT treff), rettes den; ellers faller lenka og navnet blir stående.
+  **Den gjetter aldri** (`josef` er ingen av de elleve `josef-*`).
+- **Begge personflatene** (`/personer/:personId` og `/api/persons/:id`) honorerer
+  aliasene og ø/æ/å-formen med 301 og bærer queryen over. Samme adresse, samme svar.
+- **API-et deler ut ADRESSEN som `id`, aldri rad-id-en** (`src/lib/api-ids.ts`,
+  `withApiId()` kaster når adressen mangler). Vakt: `test/api-id-graph.test.ts`.
+- **#153 En historie med ny slug fra korrekturen 301-er fra den gamle**
+  (`src/lib/story-slug-aliases.ts`, begge flatene, oppslag ETTER basen).
+- **`bibel.flogvit.no` er frosset på branch `bibel-no` og får IKKE fikser fra
+  `main`.** Lukk aldri en sak meldt på .no fra en commit på `main`; hva flata
+  skal bli er avgjørelsen i #98 (søskensaker #48, #49). Utrulling av .no:
+  `prod-tiltak/rull-ut-bibel-no.sh` (#304) bygger fra en egen klone av
+  `origin/bibel-no`, så checkouten blir stående på `main`.
+
+### Bibel-ID-er: `osnb`/`osnn` (omdøpt fra `osnb2`/`osnn1` 2026-07-26)
+
+free-bible omdøpte de to norske grunntekstene. ID-en er ikke bare en streng i
+koden — den ligger i `verses.bible`, `word4word.bible`, `bible_editions.id`,
+`verse_mappings.id`, `user_bibles.mapping_id`, som prefiks i
+`content_hashes.content_key` (`osnb-1-1`), og i brukerens synkede innstillinger.
+
+- **Basen migreres** av `renameBibleIds()` i `schema.ts` (idempotent, kjøres av
+  `ensureSchema`). `UPDATE IGNORE` + `DELETE`: finnes målraden alt, er den nye
+  autoritativ.
+- **De gamle ID-ene lever videre utenfor basen** — i bokmerker, delte lenker og
+  eldre klienters localStorage. Alt som kommer utenfra går derfor gjennom
+  `normalizeBibleId()` (`bible.ts`); `public/js/sync.js` migrerer den lokale
+  cachen tilsvarende. **Ikke fjern aliasene** uten å vite at ingen lenker igjen.
+- **Rekkefølge ved utrulling:** kode FØR data. Skjemamigreringen og
+  ID-renamingen må kjøre før restart; ruller du data først, får basen nye ID-er
+  mens gammel kode spør etter de gamle → blank side.
+
+### KILDE: pass på riktig free-bible
+Import leser `$FREE_BIBLE_DIR` (default: `flogvit.com/free-bible`, som er en **symlink**
+→ det ekte `../free-bible`-repoet). Historisk felle: `flogvit.com/free-bible` var en
+egen, stale klon — standard-importen leste da feil data og rapporterte «0 endringer».
+Symlinken fikser dette; sett `FREE_BIBLE_DIR` eksplisitt om du er i tvil.

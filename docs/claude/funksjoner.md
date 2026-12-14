@@ -1,0 +1,63 @@
+# Contrib, sanger og funksjonene
+
+Detaljene bak «Funksjoner» i `CLAUDE.md` (#316). Sakene står i skill `funksjoner` og skill `kommentarer`.
+
+## Contrib (bruker-innsendte artikler/bøker)
+
+Brukere melder inn verk med versreferanser på `/bidra` (krever konto, IKKE
+plus); innsendinger lagres i **brukertabellen** `contrib_submissions` og
+reviewes via free-bibles filbaserte skript. Full runbook:
+`../free-bible/contrib/README.md` (pull → check → review → export → apply →
+import). Nøkkelregler:
+
+- **KVN-regelen:** bidragsyter oppgir kun `raw` + `context_translation`;
+  kvnFrom/kvnTo (bit-shift-`encode()`, Esra 3:1 = 15740944 — ALDRI
+  `ukvnEncode`) fylles av free-bibles pipeline/reviewer.
+- Transport mot DB-en er `scripts/contrib-pull.ts`/`contrib-apply.ts` over
+  de token-gatede endepunktene `/api/contrib/pending|apply` —
+  `CONTRIB_TOKEN` må ligge i `bibel.env` (prod) / `.env` (dev). Uten env
+  finnes ikke endepunktene.
+- Godkjente bidrag blir `free-bible/generate/verse_works/<workId>.json`,
+  importeres til innholdstabellene `works`/`work_verse_refs`, og vises som
+  «Litteratur» i versdetaljen (presise treff) og studium-blokka
+  (kapittel-/bok-nivå).
+
+## Sanger fra FLOGVIT.music (#188)
+
+`src/lib/songs.ts` leser `media.flogvit.com/music/index.json` server-side
+(10 min cache, `MUSIC_INDEX_TTL_MS`; `MUSIC_INDEX_URL=` slår av). Feil = ingen
+sanger, aldri en feilside. Testene kjører uten nett (`test/preload.ts`).
+**Sjekk etter en ny sangrunde:** `bun scripts/check-song-tags.ts` — exit 1
+navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
+
+## Funksjoner — skill `funksjoner`
+- **Utgavevalget (#182): leserens valg slår språket.** `bible.edition` leses
+  ETT sted (`src/lib/edition-choice.ts`); `?bible=` slår det, språket avgjør
+  bare uten valg. Innlogget er KONTOEN sannheten, også uten plus. Vakter:
+  `test/edition-choice.test.ts`, `test/edition-pref.test.ts`.
+- **Importløypa (#200, #170):** en utgave i `IMPORTED_BIBLES` må ha lisensen
+  bekreftet (`license.json` → `verification`) og, utenom `OSNB_NUMBERED`,
+  KVN verifisert mot teksten (`textVerification`); ellers ender importen med 1.
+  Teksten flyttes til osnb-numre ved import (`src/lib/edition-import.ts`). CC
+  BY-kreditten står under teksten og i MCP-svaret. Vakt:
+  `test/edition-import.test.ts`. Ny gruppe: `scripts/check-edition-landing.ts` (#216).
+  Alt free-bible godkjenner SKAL stå i lista (samme testfil er rød ellers).
+- **Strong's (#202):** numrene lagres per ord i `verses.strongs`
+  (`src/lib/strongs.ts`), teksten blir ren; et sammenslått eller delt vers mister dem.
+- **Lesesporing (#16):** lesing er en HENDELSE (`{ firstAt, lastAt, count, opens,
+  verses? }`). Kjernen er `public/js/reading-progress.js`, importert av både klient
+  og server. `MERGERS` i `sync.ts` fletter kommutativt; klienten bruker samme
+  funksjon. `readTracking: manual` måler INGENTING. Alt er pull; gamification er
+  et non-goal. En leseplan er et spørsmål mot kartet (`planCoverage()`).
+- **Singletons i sync (#132): fravær er aldri en sletting.** Klienten pusher bare
+  det den HAR; serveren avviser `null` over ekte data uten `baseUpdatedAt`.
+- **Offline (#14, #136):** skallet caches PER SPRÅK (`cacheOfflineShell()`),
+  nedlastingen går forbi SW-cachen (`x-bibel-offline`).
+- **«Ny versjon er lagt ut» (#161):** `public/js/ny-versjon.js` er en byte-kopi av
+  portalens — endres i portalen. `sw.js` kaller ikke `skipWaiting()` ved install.
+- **Verslister (#133):** `public/js/verse-list.js` eier adresseformen
+  (`joh-3-16-18`), som ikke kan byttes.
+- **Bibelkommentarer (#269):** skill `kommentarer`.
+- **API-dokumentasjonen (#114):** `src/lib/openapi.ts` eier operasjonene (OpenAPI
+  3.1, `/api/docs`, vakta); hvert `prove.url` hentes av `test/api-docs.test.ts`.
+  Ny rute ⇒ dokumentert eller rød. Ingen `swagger-ui-dist`, ingen CDN.

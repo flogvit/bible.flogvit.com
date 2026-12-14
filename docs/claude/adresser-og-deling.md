@@ -1,0 +1,45 @@
+# Manuskripter, publiserte adresser og delekortet
+
+Detaljene bak «Adresser og deling» i `CLAUDE.md` (#316). Sakene står i skill `manuskripter`, skill `publiserte-adresser` og skill `delekort`.
+
+## Manuskripter: deling og åpen katalog (#15) — skill `manuskripter`
+
+Runbooken for review er `REVIEW.md`.
+- **`/delt/<token>` er en capability-URL:** tokenet lages på serveren, ett levende
+  per manuskript (ny lenke trekker tilbake den gamle), nøkkelen er sync-item-id-en.
+  Ukjent, tilbaketrukket og slettet gir samme 404; siden er `NEVER_CACHED`,
+  `private, no-store` og `noindex`. Å DELE er plus, å LESE er gratis.
+- **Katalogen er manuelt reviewet**, og teksten FRYSES ved innsending; sletting
+  virker likevel (alle spørringer JOIN-er levende `sync_items`). Adressen er
+  tittel-slug + seks tilfeldige tegn. Rapporter skjuler ingenting av seg selv.
+  Hele katalogen er `NEVER_CACHED`. `catalog.tsx` monteres FØR `user.tsx`.
+- **Et tak på en liste er en oppføring ingen finner (#75, #81):** katalogen
+  pagineres på STI (`/side/N`, total sortering med `slug ASC`, 404 forbi siste
+  side), review-køen på ARGUMENT (`kø 2`), og CLI-en skriver `total`. CLI-en er
+  en egen søm og testes som underprosess; et feilkonfigurert token stopper høylytt.
+
+## Publiserte adresser — skill `publiserte-adresser`
+- **#80 `absoluteUrl()` (`src/lib/site-url.ts`) er eneste vei til en absolutt
+  adresse** og prosentkoder den; `SITE` eksporteres ikke. Ikke kod i
+  `toUrlSlug()` (dobbelkoding, #42).
+- **#84 Kortstien er ASCII-ren** (`cardBookSlug()` translittererer), ruta tar
+  imot begge formene, og under `/og/` svares det aldri som en side (`avkortet()`,
+  catch-all SIST).
+- **#118, #152 En adresse klienten har SKADET (mojibake latin-1/windows-1252, `?`)
+  301-er til den publiserte** (`src/lib/skadet-adresse.ts`), bare ved EKSAKT treff;
+  den gjetter aldri. Verifiseringen i prod er tidsavgrenset til utrullingen og
+  krever at aktøren er sett etterpå — «umålt er ikke grønt».
+
+## Delekortet — skill `delekort`
+- **#65 Kortet står i SIDEMALEN** (`layout.tsx`, `src/lib/share-card.ts`):
+  absolutt `og:image` med mål 1200x630, alt-tekst gjennom ordboka,
+  `twitter:card` = `summary_large_image`. Kilden er `assets/og/card.html`
+  (runbook `assets/og/README.md`).
+- **#66, #87 Bildet til objektlagring** med `bun scripts/upload-og-card.ts`
+  (`sjekk` måler den publiserte adressen; skriptet oppretter ALDRI bøtta).
+  `DELEKORT` er én sannhet med prosjekt, bøtte, region og nøkkel; filnavnet
+  byttes når MOTIVET endres. `OG_IMAGE_URL` er midlertidig.
+- **#68 Kapittelkortet settes sammen per forespørsel** (`src/lib/og-card.ts`,
+  ~10 ms, ingen Chrome i prod); renderen nekter framfor å tegne et halvt kort.
+  `COPY assets/og/generated` i Dockerfilen er en del av det. `/og/` er ikke
+  forbudt i robots.txt.

@@ -1,0 +1,62 @@
+# Database, lastvern og minne
+
+Detaljene bak «Drift» i `CLAUDE.md` (#316). Sakene står i skill `db-avbrudd`, skill `lastvern` og skill `minne`.
+
+## Database: budsjett og avbrudd — skill `db-avbrudd`
+- **#107 Retry-budsjettet er FORESPØRSELENS** (`withRetryBudget`, montert ytterst
+  i `app.ts`); skript utenfor et scope får sitt eget per kall, og
+  versjonssjekken i mikrocachen har budsjett null. `DB_RETRY_BUDGET_MS` leses per
+  kall. `DB_CONNECT_TIMEOUT` er urørt til noen har målt i prod.
+- **#108 Et DB-avbrudd er 503 + `Retry-After`, en defekt er 500**
+  (`app.onError`, klassifisert med `isConnectionError()`); svaret er ren tekst
+  (JSON under `/api/`). `/robots.txt` skal fortsatt svare 200.
+- **#109, #123 Ruter som fanger sitt eget kast logger med `loggFeil()` og svarer
+  med `internFeil()`** (`routes/api/util.ts`); `ensureBooks()` laster bok-cachen
+  på nytt framfor å stå tom ut containerens levetid.
+
+## Lastvern (anonyme sidevisninger)
+
+`src/lib/page-cache.ts` er både mikrocache OG lastavvisning (#4, #14): anonyme
+GET-HTML-sider caches, og render over semafor-taket får utløpt cache-innhold
+(stale) eller 503 + `Retry-After: 30` etter kort kø. Innloggede går alltid
+utenom. Env: `RENDER_MAX_CONCURRENT` (6), `RENDER_QUEUE_MAX` (samme tall som
+taket), `RENDER_QUEUE_WAIT_MS` (3000),
+`PAGE_CACHE_TTL_MS` (1 time), `PAGE_CACHE_VERSION_CHECK_MS` (30 s) og
+`DB_POOL_MAX` (default 5 — sett den etter hva databasen din tåler; en for liten
+pool var nettopp det som ga 502 under samtidighet).
+
+**Taket beskytter RESPONSTIDEN, ikke bare mot kollaps (#19).** 24 samtidige
+render på én delt vCPU betyr at hver enkelt tar 24× så lang tid: natt til
+2026-07-29 svarte vanlige kapittelsider på 8–29 sekunder mens semaforen «holdt».
+Riktig utfall under overlast er raske 503-er til noen få, ikke 20-sekunders svar
+til alle. Standarden er derfor lav og skal MÅLES, ikke gjettes oppover.
+
+### Køen, avsenderen og crawlerne — skill `lastvern`
+- **#19 Køen er like lang som taket**, og plassen går til den FERSKESTE (LIFO);
+  er køen full, svarer forespørselen straks. TTL-en er en time med invalidering
+  på `db_meta.sync_version`.
+- **#126 Én avsender får høyst `RENDER_MAX_PER_SENDER`** (halve taket) plasser,
+  render og kø til sammen; avsenderen er HØYRE ledd i X-Forwarded-For.
+- **#64, #95, #96 Taket verner RENDEREN:** en sti med punktum (`NOT_A_PAGE`) går
+  utenom; katalogmonteringene (`STATIC_MOUNTS`, med og uten skråstrek) svarer 404
+  uten HTML og uten omvei. Ingen siderute får punktum i stien.
+- **#60 En URL med query er en handling:** `relFor(path)` gir `nofollow`,
+  robots.txt forbyr QUERYEN (`Disallow: /*?vers=`, aldri stien), `?q=` er
+  bevisst utelatt, `noindex` på `/bidra?…`. robots.txt kommer fra `seoRoutes`.
+- **#86, #150 `Crawl-delay` per navngitt aktør** (`CRAWL_DELAYS`: PerplexityBot,
+  ClaudeBot) — en navngitt gruppe ERSTATTER `*`, så `group()` gjentar hvert
+  forbud. Ingen blokkering; det neste håndtaket (Caddy) er Vegards valg.
+
+### Minne og kapasitet — skill `minne`
+- **#105 Mikrocachen lagrer kroppen som byte** (`Uint8Array`), så budsjettet er
+  et minnebudsjett; `PAGE_CACHE_MAX_BYTES`/`…_ENTRY_BYTES` er env-styrte.
+- **#106 Mappinglista bygges av KATALOGEN** uten å åpne filene (54 MB RSS spart).
+- **#110 Live-settet står stille; det som vokser er allokator-høyvann.**
+  `heapGulv` i `/api/minne` er tallet å følge. Gettere som leste hele tabeller
+  sjekker råraden med `bookMentionTest()` før de parser, og `persons.ref_books` holder blobben
+  tilbake (`IF(...)`, ikke `WHERE`, så språkvalget står).
+- **#19 Profilér før du skrur på tak.** Mappingfiler går gjennom `mappingFile()`
+  — **kall aldri `loadUkvnMapping` direkte**; per-vers-data hentes PER KAPITTEL.
+- **#104 Et svar større enn heapen strømmes**, én fil om gangen, utenom fil-cachen.
+- **Minnesonder kjøres i et EGET PROGRAM** (`bun test` deler prosess), med
+  `await Bun.sleep(25)` mellom samlingene.
