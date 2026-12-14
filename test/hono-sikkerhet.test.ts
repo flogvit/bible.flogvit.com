@@ -1,8 +1,12 @@
 // hono under 4.13.27 har kjente sikkerhetsråd (#317): GHSA-35wx-x9pq-979x
-// (app.mount() med etterslepende /), GHSA-4g8q-x826-x59j og GHSA-w7f3-43qv-6mx9
-// (TrieRouter, som standardrouteren faller tilbake til), GHSA-j3r2-rrfw-mq2r
-// (validator() og flere medietyper) og GHSA-wc4m-2pcm-27j4 (LinearRouter i
-// hono/quick) — alle middleware-omgåelser. Under 4.13.26: GHSA-fchq-xxfc-3c5m
+// (app.mount() med etterslepende /), GHSA-4g8q-x826-x59j (TrieRouter, som
+// standardrouteren faller tilbake til: et parameterregex som kan matche / og
+// etterslepende /), GHSA-w7f3-43qv-6mx9 (except() i hono/combine, som alltid
+// bruker TrieRouter), GHSA-j3r2-rrfw-mq2r (validator() og flere medietyper) og
+// GHSA-wc4m-2pcm-27j4 (LinearRouter i hono/quick) — alle middleware-omgåelser.
+// Ingen av dem treffer koden slik den er i dag (ingen mount/except/validator/
+// hono/quick, og parameterregexene våre matcher ikke /), men gulvet holder dem
+// ute av imaget uansett. Under 4.13.26: GHSA-fchq-xxfc-3c5m
 // (#305, Host rett inn i URL-en i AWS Lambda-adapterne, som vi ikke bruker), og
 // under 4.13.23 GHSA-mhwf-w6q6-q58w (getPath dropper første segment på Bun uten Host),
 // GHSA-586x-c76g-h528 og GHSA-656w-x92q-369m (TrieRouter) (#276). bibel og
