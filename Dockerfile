@@ -1,7 +1,7 @@
 # bibel.flogvit.com — Hono + Bun. Ingen byggesteg (Bun kjører TS direkte), så
 # dette bygger rent på VM-en. Bibelinnholdet bor i managed MySQL — ingen
 # 170MB bible.db i imaget lenger (import kjøres utenfra, se scripts/).
-FROM oven/bun:1.4.4-slim
+FROM oven/bun:1.4.5-slim
 WORKDIR /app
 # Låsen ved navn og installasjonen uten fallback (#284): prod kjører det
 # bun.lock sier, med integritetshashene, eller så stopper bygget.

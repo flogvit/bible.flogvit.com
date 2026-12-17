@@ -33,16 +33,16 @@ packages:
     language: TypeScript (Bun + Hono)
     runtimes:
       - name: bun
-        version: 1.4.4
-        pinned_in: Dockerfile (FROM oven/bun:1.4.4-slim)
+        version: 1.4.5
+        pinned_in: Dockerfile (FROM oven/bun:1.4.5-slim)
     package_manager: bun
     lockfile: bun.lock
   - path: mcp
     language: TypeScript (Bun, MCP server)
     runtimes:
       - name: bun
-        version: 1.4.4
-        pinned_in: mcp/Dockerfile (FROM oven/bun:1.4.4-slim)
+        version: 1.4.5
+        pinned_in: mcp/Dockerfile (FROM oven/bun:1.4.5-slim)
     package_manager: bun
     lockfile: mcp/bun.lock
 ```
@@ -201,6 +201,6 @@ dependency_patch:
   how: bun update <package> in the root or in mcp/ so the lockfile changes; run the test gate
   rollout: merge to main through the work queue, then bash server/deploy-bibel-hono.sh from the workspace root
 runtime_patch:
-  how: raise oven/bun:1.4.4-slim in Dockerfile and mcp/Dockerfile
+  how: raise oven/bun:1.4.5-slim in Dockerfile and mcp/Dockerfile
   rollout: merge to main, then bash server/deploy-bibel-hono.sh
 ```
