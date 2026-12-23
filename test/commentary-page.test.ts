@@ -203,8 +203,8 @@ describe('the commentary search', () => {
     expect(genesis?.part).toBe('book');
     const page = await html('/nb/sok?q=religionen%20ene%20nyttige');
     expect(page).toContain('/nb/1mos/1#cm-mhc-book');
-    expect(page).toMatch(/data-search-type="commentary" data-commentary-group/);
-    expect(page).toMatch(/class="search-extra-card" data-commentary-work="mhc"/);
+    expect(page).toMatch(/data-search-type="commentary"[^>]* data-works="mhc"/);
+    expect(page).toMatch(/class="sr-row sr-other"[^>]* data-commentary-work="mhc"/);
   });
 
   test('a quote in the query is a word, not SQL', async () => {

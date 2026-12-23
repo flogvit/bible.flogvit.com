@@ -69,6 +69,9 @@ const NOT_IN_SITEMAP: Record<string, string> = {
   // handling, ikke en side. Selve queryen er dessuten crawl-sperret (#60).
   '/tekst': 'verktøy som krever ?refs= — tom uten query, og queryen er sperret (#60)',
 
+  // Part of /sok since #331; the route is a 301 for old links.
+  '/sok/original': '301 to /sok (#331)',
+
   // FJERNET side som fortsatt har en rute, med vilje: `/kjente-vers` svarer 410
   // Gone (#58). Ruta finnes nettopp for å SI at siden er borte — å annonsere den
   // i sitemapen ville vært det motsatte. `removed-pages.test.ts` holder på at
