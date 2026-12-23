@@ -77,7 +77,7 @@ textarea.mv-field { resize: vertical; }
 /* ---- the reading plans ---- */
 .pl-today { margin-bottom: 18px; padding: 14px 16px 6px; border-radius: var(--radius-lg); background: var(--paper-2); }
 .pl-day { margin: 0; font-family: var(--font-ui); font-size: 0.90625rem; font-weight: 600; letter-spacing: 0; color: var(--accent); }
-.pl-what { margin: 4px 0 0; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.pl-what { margin: 4px 0 0; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; line-height: 1.25; hyphens: auto; overflow-wrap: break-word; }
 .pl-do { display: flex; flex-wrap: wrap; gap: 8px; }
 .pl-do .fl-action { flex: 1 1 8rem; justify-content: center; min-height: 48px; font-size: 1rem; text-decoration: none; }
 [data-plan-start] { margin-top: 14px; }
@@ -86,7 +86,7 @@ textarea.mv-field { resize: vertical; }
 .pl-days li { display: flex; align-items: center; gap: 14px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .pl-nr { flex: none; min-width: 4.25rem; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
 .pl-chapters { flex: 1; display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; }
-.pl-chapters a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.03125rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.pl-chapters a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.03125rem; font-weight: 500; color: var(--ink); min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
 .pl-days .is-read a { color: var(--ink-2); }
 .pl-days .is-today a { font-weight: 700; }
 .pl-read { flex: none; padding: 0 6px; font-weight: 700; color: var(--accent); }
@@ -101,7 +101,7 @@ textarea.mv-field { resize: vertical; }
 .ms-title:focus-visible, .ms-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .ms-preview { min-width: 0; padding: 8px 0; font-size: 1.09375rem; overflow-wrap: anywhere; }
 .ms-foot, .ms-verse { position: sticky; bottom: 0; padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--paper); }
-.ms-foot { display: flex; align-items: center; gap: 12px; }
+.ms-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .ms-foot .mv-under { flex: 1; margin: 0; }
 .ms-verse-field { display: flex; align-items: center; gap: 8px; }
 .ms-verse .fl-sheet-close { flex: none; margin: 0; }

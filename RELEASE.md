@@ -1,5 +1,17 @@
 # Release notes
 
+## 2026-12-23 — What you keep, in one place
+
+**New features**
+- “My verses” gathers favourites, notes, topics and lists. A note stands with its verse and can be changed there, and the search covers the verses and your notes.
+- The reading map shows every book with how far you have come. Press a book and its chapters open where it stands, each one a link, and the next unread chapter is one press away.
+- Reading plans: today’s reading on top, the plans sorted by length, and a page for each plan that shows all the days before you start. A plan you leave keeps its progress.
+- Manuscripts are saved while you write. “Put in a verse” finds the verse, and a verse on a line of its own is shown as the verse.
+
+**Bug fixes**
+- Syncing between devices works again for readers who follow a reading plan.
+- “Write about this verse” brings the verse along.
+
 ## 2026-12-23 — The church year, and pages that begin with their content
 
 **New features**
