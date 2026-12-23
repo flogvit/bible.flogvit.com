@@ -1,5 +1,5 @@
-// Behaviour of the shared building blocks (#330): the choice of group, and the
-// verse sheet. The markup is src/views/felles.tsx.
+// Behaviour of the shared building blocks (#330): the choice of group, the list
+// with a search, and the verse sheet. The markup is src/views/felles.tsx.
 
 import { readStrings } from './locale.js';
 import { el } from './dom.js';
@@ -26,6 +26,84 @@ if (select) {
   select.addEventListener('change', apply);
   // The browser keeps the choice when the reader comes back to the page.
   apply();
+}
+
+// ---- a list with a search (#343) ----
+
+// The server makes every answer: the page at `?q=…` has it, and it is put in the
+// place of the list while the reader types. Without JavaScript the form, the
+// choice and «Show more» lead to the same pages.
+
+const search = document.querySelector('form[data-list-search]');
+let asked = 0;
+
+async function pageAt(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return new DOMParser().parseFromString(await res.text(), 'text/html');
+}
+
+/** Put the list at `url` on the page. A later question wins over an earlier answer. */
+async function showList(url) {
+  const mine = ++asked;
+  try {
+    const page = await pageAt(url);
+    if (mine !== asked) return;
+    const next = page.querySelector('[data-list-result]');
+    document.querySelector('[data-list-result]').replaceWith(next);
+    document.title = page.title;
+    history.replaceState(null, '', url);
+    status.textContent = next.querySelector('[data-list-count]')?.textContent ?? '';
+  } catch {
+    // The page itself can say what is wrong, and be tried again.
+    if (mine === asked) location.assign(url);
+  }
+}
+
+const formUrl = (form) => {
+  const url = new URL(form.action);
+  for (const [name, value] of new FormData(form)) if (value.trim()) url.searchParams.set(name, value.trim());
+  return url.href;
+};
+
+const status = el('p', 'sr-only');
+if (document.querySelector('[data-list-result]')) {
+  status.setAttribute('role', 'status');
+  document.body.append(status);
+
+  let wait;
+  search?.addEventListener('input', () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => showList(formUrl(search)), 250);
+  });
+  search?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearTimeout(wait);
+    showList(formUrl(search));
+  });
+
+  document.addEventListener('change', (e) => {
+    if (!e.target.matches?.('[data-list-choose]')) return;
+    if (search) search.elements.q.value = '';
+    showList(formUrl(e.target.form)).then(() => document.querySelector('[data-list-choose]')?.focus());
+  });
+
+  // «Show more» adds the next page below the rows that are there.
+  document.addEventListener('click', async (e) => {
+    const more = e.target.closest?.('[data-list-more]');
+    if (!more || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    try {
+      const page = await pageAt(more.href);
+      const added = page.querySelector('[data-list-rows]');
+      const first = added.firstElementChild;
+      document.querySelector('[data-list-rows]').append(...added.childNodes);
+      more.closest('.fl-pager').replaceWith(page.querySelector('.fl-pager'));
+      first?.focus({ preventScroll: true });
+    } catch {
+      location.assign(more.href);
+    }
+  });
 }
 
 // ---- the sheet ----

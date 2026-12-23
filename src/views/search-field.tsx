@@ -1,15 +1,27 @@
-// The search field on the page itself: on the search page and on the front page.
+// The search field on the page itself: on the search page, on the front page and
+// over a list, where it searches the list (`action`).
 // A plain form, so it works without JavaScript. CSS: `.sr-form` in felles.css.
 
 import { lhref, tCtx } from '../lib/i18n.ts';
 import { Icon } from './icons.tsx';
 
-export function SearchField({ query = '', bible }: { query?: string; bible?: string }) {
+export function SearchField({
+  query = '',
+  bible,
+  action = '/sok',
+  placeholder,
+}: {
+  query?: string;
+  bible?: string;
+  action?: string;
+  placeholder?: string;
+}) {
   const t = tCtx();
+  const label = placeholder ?? t('s.placeholder');
   return (
-    <form class="sr-form" action={lhref('/sok')} method="get" role="search">
+    <form class="sr-form" action={lhref(action)} method="get" role="search" data-list-search={action !== '/sok'}>
       <Icon name="search" size={18} />
-      <input class="sr-input" type="search" name="q" value={query} placeholder={t('s.placeholder')} aria-label={t('s.placeholder')} autocomplete="off" />
+      <input class="sr-input" type="search" name="q" value={query} placeholder={label} aria-label={label} autocomplete="off" />
       {bible && <input type="hidden" name="bible" value={bible} />}
       <button class="sr-submit" type="submit">{t('search.title')}</button>
     </form>

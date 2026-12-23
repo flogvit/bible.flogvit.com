@@ -1183,6 +1183,11 @@ export async function getTimelineEvents(lang = currentContentLanguage()): Promis
   return await timelineEventsOf('bible', lang);
 }
 
+/** The periods of the Bible and what happened in them, in order (#343). */
+export async function getBibleTimeline(lang = currentContentLanguage()): Promise<TimelineData> {
+  return { periods: await timelinePeriodsOf('bible', lang), events: await timelineEventsOf('bible', lang) };
+}
+
 export async function getMultiTimeline(lang = currentContentLanguage()): Promise<MultiTimelineData> {
   const sql = getSql();
 
@@ -1196,10 +1201,7 @@ export async function getMultiTimeline(lang = currentContentLanguage()): Promise
   ` as Promise<{ id: number; name_no: string; short_name: string }[]>);
 
   return {
-    bible: {
-      periods: await timelinePeriodsOf('bible', lang),
-      events: await timelineEventsOf('bible', lang),
-    },
+    bible: await getBibleTimeline(lang),
     world: {
       periods: await timelinePeriodsOf('world', lang),
       events: await timelineEventsOf('world', lang),
@@ -2660,6 +2662,7 @@ export interface TimelineSearchResult {
   description: string | null;
   year_display: string | null;
   timeline_type: string;
+  period_id: string | null;
 }
 
 export async function searchTimelineEvents(
@@ -2682,7 +2685,7 @@ export async function searchTimelineEvents(
   });
 
   return await inLanguage(lang, (language) => sql.unsafe(
-    `SELECT id, title, description, year_display, timeline_type
+    `SELECT id, title, description, year_display, timeline_type, period_id
      FROM timeline_events
      WHERE language = ? AND ${conditions}
      ORDER BY sort_order, seq
