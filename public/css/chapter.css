@@ -114,10 +114,10 @@
 /* ── One verse ── */
 
 .rd-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.rd-actions-free { display: grid; flex: 2 1 6.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 1px; }
-.rd-actions-plus { display: grid; flex: 3 1 10.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; }
+.rd-actions-free { display: grid; flex: 2 1 auto; grid-template-columns: repeat(2, auto); padding-bottom: 1px; }
+.rd-actions-plus { display: grid; flex: 3 1 auto; grid-template-columns: repeat(3, auto); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; }
 .rd-actions-plus legend { margin: 0 14px 0 auto; padding: 0 6px; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1; color: var(--ink-2); }
-.rd-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 4px 2px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 500; line-height: 1.2; cursor: pointer; }
+.rd-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 4px 5px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 500; line-height: 1.2; cursor: pointer; }
 .rd-actions-free .icon { color: var(--accent); }
 .rd-actions-plus .icon { color: var(--ink-2); }
 .rd-action[aria-pressed='true'] .icon { fill: var(--accent); color: var(--accent); }
@@ -192,7 +192,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 
 .rd-group { margin: 18px 0 6px; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
 .rd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(44px, 2.6rem), 1fr)); gap: 4px; }
-.rd-cell { display: grid; place-items: center; min-height: 44px; border-radius: 14px; background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.rd-cell { display: grid; place-items: center; text-align: center; min-height: 44px; border-radius: 14px; background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
 .rd-grid-books .rd-cell { font-size: 0.875rem; font-weight: 500; }
 .rd-cell[aria-current] { background: var(--accent); color: var(--on-accent); }
 .rd-near-title, .rd-full, .rd-all-books { display: none; }

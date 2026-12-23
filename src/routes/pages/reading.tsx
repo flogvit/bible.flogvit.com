@@ -72,7 +72,7 @@ import { mapChapter, resolveMappingId, getAvailableMappings } from '../../lib/ve
 import { getWorksForChapter } from '../../lib/works.ts';
 import { songIndex, songsForPassage } from '../../lib/songs.ts';
 import { getCommentaryForChapter } from '../../lib/commentary-data.ts';
-import { CommentaryReader, commentaryAnchor, sectionCovers, sectionRange } from '../../views/commentary.tsx';
+import { CommentaryParts, CommentaryReader, commentaryAnchor, commentaryPath, sectionCovers, sectionRange } from '../../views/commentary.tsx';
 import { encode as encodeKvn } from '@free-bible/kvn/types';
 import { layoutProps, tCtx, tFor, type Translator, lhref } from '../../lib/i18n.ts';
 import { localeToContentLanguage } from '../../lib/lang.ts';
@@ -274,7 +274,7 @@ async function loadVerse(
   bible: string,
   mapping: string | null,
   lang: string,
-  chapterHref: string,
+  commentaryHref: string,
 ): Promise<VerseDetails | null> {
   const shown = (await displayedVerses(bookId, chapter, bible, mapping))?.find((v) => v.verse.verse === verse);
   if (!shown) return null;
@@ -317,7 +317,7 @@ async function loadVerse(
           work: c.work.id,
           title: c.work.author ?? c.work.title,
           range: sectionRange(osnbChapter, s.from, s.to),
-          href: `${chapterHref}#${commentaryAnchor(c.work.id, s)}`,
+          href: `${commentaryHref}#${commentaryAnchor(c.work.id, s)}`,
         })),
     ),
   };
@@ -772,7 +772,7 @@ r.get('/vers/:ref', async (c) => {
   const query = choice.queryWith();
   const chapterHref = lhref(`/${slug}/${chapter}${query}`);
   for (const served of choice.ssrCandidates) {
-    const data = await loadVerse(book.id, chapter, verse, served.id, choice.mapping, choice.contentLang, chapterHref);
+    const data = await loadVerse(book.id, chapter, verse, served.id, choice.mapping, choice.contentLang, commentaryPath(slug, chapter));
     if (!data) continue;
     const name = verseRefName(book.id, chapter, verse);
     const lang = choice.textLang(served);
@@ -967,7 +967,7 @@ r.get('/:book/:chapter', async (c) => {
           </footer>
 
           {/* Kommentarene leses i hovedspaltens bredde og skrift (#286). */}
-          <CommentaryReader commentary={data.commentary} chapter={chapter} t={t} />
+          {data.commentary.length > 0 && <CommentaryReader src={commentaryPath(canonicalSlug, chapter)} t={t} />}
         </article>
 
         <div class="rd-right">
@@ -988,6 +988,40 @@ r.get('/:book/:chapter', async (c) => {
         <TextSheet mapping={mapping ?? undefined} mappings={getAvailableMappings()} t={t} />
         <BottomBar {...controls} />
       </div>
+    </Layout>,
+  );
+});
+
+// ── The commentary on a chapter ──────────────────────────────────────
+//
+// Read here without JavaScript; the chapter page fetches it into its reading view.
+
+r.get('/:book/:chapter/kommentar', async (c) => {
+  const t = tFor(c);
+  const book = getBookInfoBySlug(c.req.param('book'));
+  const chapter = /^\d+$/.test(c.req.param('chapter')) ? Number(c.req.param('chapter')) : 0;
+  if (!book || chapter < 1 || chapter > book.chapters) return c.notFound();
+  const commentary = await getCommentaryForChapter(book.id, chapter, localeToContentLanguage(c.get('locale')));
+  if (commentary.length === 0) return c.notFound();
+  const slug = toUrlSlug(book.short_name);
+  const chapterHref = lhref(`/${slug}/${chapter}`);
+  const name = `${verseRefName(book.id, chapter)}: ${t('rd.commentary')}`;
+  return c.html(
+    <Layout
+      {...layoutProps(c)}
+      title={`${name} — FLOGVIT.bible`}
+      description={`${name}. ${commentary.map((w) => w.work.title).join(', ')}.`}
+      canonical={absoluteUrl(commentaryPath(slug, chapter))}
+      styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
+      scripts={['ref-preview.js']}
+    >
+      <article class="rd-verse-page">
+        <h1>{name}</h1>
+        <p>
+          <a class="fl-link" href={chapterHref}>{t('fl.readInChapter')}</a>
+        </p>
+        <CommentaryParts commentary={commentary} chapter={chapter} chapterHref={chapterHref} t={t} />
+      </article>
     </Layout>,
   );
 });

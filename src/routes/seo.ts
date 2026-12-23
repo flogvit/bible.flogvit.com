@@ -70,6 +70,8 @@ const CRAWL_BLOCKED_PARAMS = ['vers', 'kap', 'bok', 'ref', 'bible', 'secondary',
 // og stenger `/manuskripter/nytt-liv-a1b2c3` — en publisert tekst i den åpne
 // katalogen (#15). Editoren holdes ute av `noindex`, ikke av robots.
 const DISALLOW = [
+  // One verse at a time, fetched by the chapter page (#337). `/<lang>/verslister` is not `/vers/`.
+  'Disallow: /*/vers/',
   ...CRAWL_BLOCKED_PARAMS.map((p) => `Disallow: /*?${p}=`),
   ...CRAWL_BLOCKED_PARAMS.map((p) => `Disallow: /*&${p}=`),
 ];

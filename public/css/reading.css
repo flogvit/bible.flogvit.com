@@ -611,7 +611,7 @@ a.ins-hero-name:hover {
 }
 
 /* ── Bibelkommentarer (#269, #286) ────────────────────────────────────
-   Studiepanelet er 280 px med liten skrift: der står bare hva som finnes —
+   Studiepanelet er smalt: der står bare hva som finnes —
    hver dels etikett og de første linjene. Teksten leses i lesevisningen
    (.cm-reader), så bred som hovedspalten og i versteksten størrelse. */
 .cm-block { min-width: 0; }
@@ -649,7 +649,7 @@ a.ins-hero-name:hover {
 
 /* Lesevisningen. Med JS: en modal dialog, én del om gangen (data-current),
    lagt over hovedspalten (studium.js måler den); under 768 px hele bredden
-   med sidens innrykk. Uten JS: `:target` viser delen under kapittelteksten. */
+   med sidens innrykk. Uten JS leses delen på kommentarens egen side. */
 .cm-reader {
   box-sizing: border-box;
   margin: 0;
@@ -679,9 +679,7 @@ a.ins-hero-name:hover {
 
 .cm-reader[open] .cm-read:not([data-current]) { display: none; }
 
-.cm-reader:not([open]):has(.cm-read:target) { display: block; position: static; width: auto; margin-top: 2rem; }
-
-.cm-reader:not([open]) .cm-read:not(:target), .cm-reader:not([open]) .cm-reader-close { display: none; }
+.cm-reader-close { display: none; }
 
 .cm-reader-close {
   float: right;

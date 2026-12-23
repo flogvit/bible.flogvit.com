@@ -186,6 +186,22 @@ document.querySelectorAll('[data-text-toggle]').forEach((box) => {
 // leseren har slått av, åpnes ikke.
 const reader = document.querySelector('[data-cm-reader]');
 if (reader instanceof HTMLDialogElement) {
+  // The text is on the commentary's own page, and is fetched the first time it is asked for.
+  const source = new URL(reader.dataset.src, location.href);
+  let loading;
+  const load = () =>
+    (loading ??= fetch(source)
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(String(res.status)))))
+      .then((html) => {
+        const parts = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-cm-parts]');
+        // A link to a verse in this chapter is a jump on this page, whatever edition it shows.
+        parts.querySelectorAll('.cm-read-label a').forEach((a) => a.setAttribute('href', new URL(a.href, source).hash));
+        reader.append(parts);
+      })
+      .catch((err) => {
+        loading = undefined;
+        throw err;
+      }));
   const partFor = (hash) => {
     if (!hash.startsWith('#cm-')) return null;
     const part = document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -204,7 +220,9 @@ if (reader instanceof HTMLDialogElement) {
     reader.style.setProperty('--cm-reader-left', `${Math.round(r.left)}px`);
     reader.style.setProperty('--cm-reader-width', `${Math.round(r.width)}px`);
   };
-  const show = (hash) => {
+  const show = async (hash) => {
+    if (hash.startsWith('#cm-')) await load().catch(() => location.assign(source.href + hash));
+    if (hash !== location.hash) return false;
     const part = partFor(hash);
     if (!part) {
       if (reader.open) reader.close();
@@ -220,9 +238,9 @@ if (reader instanceof HTMLDialogElement) {
   document.addEventListener('click', (e) => {
     const link = e.target instanceof Element ? e.target.closest('[data-cm-open]') : null;
     if (!link) return;
-    // A link from `/vers/` carries the whole address of this chapter.
     const { hash, pathname } = new URL(link.href);
-    if (pathname !== location.pathname || !partFor(hash)) return;
+    if (![source.pathname, location.pathname].includes(pathname) || e.metaKey || e.ctrlKey) return;
+    if (!commentaryOn(readJSON(KEYS.settings, {}), link.closest('[data-commentary-work]')?.dataset.commentaryWork || '')) return;
     e.preventDefault();
     // Bla innen lesevisningen erstatter adressen; å åpne den legger til én.
     if (reader.open) history.replaceState(null, '', hash);

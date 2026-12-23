@@ -9,9 +9,10 @@ import { bookName, GOSPELS, gospelName, type BookInfo } from '../lib/books-data.
 import type { CommentaryForChapter } from '../lib/commentary-data.ts';
 import { lhref, tEnum, type Translator } from '../lib/i18n.ts';
 import type { Song } from '../lib/songs.ts';
+import { toUrlSlug } from '../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
 import type { WorkRef } from '../lib/works.ts';
-import { CommentaryBookIntros, CommentaryPanel, commentaryCount } from './commentary.tsx';
+import { CommentaryBookIntros, CommentaryPanel, commentaryCount, commentaryPath } from './commentary.tsx';
 import { DrillRow } from './felles.tsx';
 import { Icon } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
@@ -99,7 +100,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
             {data.summary && <SummaryItem title={chapterName} content={data.summary} kind="chapter" />}
             {data.bookSummary && <SummaryItem title={`${t('rd.aboutBook')} ${bookName(book)}`} content={data.bookSummary} kind="book" />}
             {/* The commentary's introduction to the book belongs here, not to a verse (#286). */}
-            <CommentaryBookIntros commentary={data.commentary} chapter={chapter} t={t} />
+            <CommentaryBookIntros commentary={data.commentary} chapter={chapter} path={commentaryPath(toUrlSlug(book.short_name), chapter)} t={t} />
           </DrillRow>
         )}
 
@@ -117,7 +118,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
             line={names(data.commentary.map((c) => c.work.author ?? c.work.title))}
             attrs={{ 'data-commentary-group': true }}
           >
-            <CommentaryPanel commentary={data.commentary} chapter={chapter} t={t} />
+            <CommentaryPanel commentary={data.commentary} chapter={chapter} path={commentaryPath(toUrlSlug(book.short_name), chapter)} t={t} />
           </DrillRow>
         )}
 
