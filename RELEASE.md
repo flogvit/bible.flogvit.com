@@ -1,5 +1,16 @@
 # Release notes
 
+## 2026-12-23 — All the books on the front page
+
+**New features**
+- All 66 books are on the first screen. Press one and its chapters open where it stands, so any chapter is two presses away.
+- The next day of the church year stands on the front page with its texts, not only on the day itself.
+- With plus, “Continue with …” stands right under the search.
+
+**Polish**
+- On a computer the books have their full names, in Bible order or A–Z.
+- The front page works without JavaScript.
+
 ## 2026-12-23 — A new reading page
 
 **New features**

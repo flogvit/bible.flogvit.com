@@ -33,6 +33,7 @@
 .home-col { display: contents; }
 .home-book summary { display: grid; place-items: center; box-sizing: border-box; min-height: 44px; border-radius: 13px; background: var(--paper-2); color: var(--ink); font-size: 0.875rem; font-weight: 500; line-height: 1.1; text-align: center; cursor: pointer; list-style: none; }
 .home-book summary::-webkit-details-marker { display: none; }
+.home-book-abbr { letter-spacing: -0.015em; }
 .home-book[open] summary { background: var(--accent); color: var(--on-accent); }
 /* Without ::details-content the open book takes a row of its own. With it, the
    book keeps its place and only the chapters take the row below. */

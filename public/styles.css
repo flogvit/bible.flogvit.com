@@ -69,8 +69,7 @@ body {
 
 /* Lenker i løpende tekst skal kunne skjelnes uten farge (WCAG 1.4.1) */
 p a:not([class]),
-.settings-account a,
-.home-plans-btn {
+.settings-account a {
   text-decoration: underline;
 }
 
