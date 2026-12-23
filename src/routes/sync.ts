@@ -6,6 +6,7 @@ import { Hono } from 'hono';
 import type { SQL } from 'bun';
 import { getSql } from '../lib/db.ts';
 import type { AppEnv } from '../lib/session.ts';
+import { parseData } from '../lib/user-data.ts';
 import { requirePlus } from '../lib/session.ts';
 // @ts-expect-error — delt klient-modul uten typer (samme kjernelogikk som reading.js)
 import { mergeProgress } from '../../public/js/reading-progress.js';
@@ -33,10 +34,6 @@ interface SyncItemRow {
   data: unknown;
   updated_at: number | bigint;
   deleted: number | boolean;
-}
-
-function parseData(raw: unknown): unknown {
-  return typeof raw === 'string' ? JSON.parse(raw) : raw;
 }
 
 interface PlanProgress {

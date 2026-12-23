@@ -335,7 +335,7 @@ describe('axe-sjekken måler faktisk noe', () => {
  * målinger; dette er omtrent 300, med hver komponent dekket.
  */
 const ALLE_SPRÅK = ['/', '/1mos/1', '/1mos/12', '/1mos/1?bible=tanach', '/sok?q=gud', '/innstillinger', '/om', '/offline', '/tilgjengelighet', '/finnes-ikke'];
-const INNLOGGET = ['/', '/1mos/1', '/favoritter', '/notater', '/emner', '/lister', '/innstillinger', '/lesekart', '/leseplan', '/manuskripter', '/mine-bidrag', '/bidra', '/oversettelser', '/offline'];
+const INNLOGGET = ['/', '/1mos/1', '/mine-vers', '/favoritter', '/notater', '/emner', '/lister', '/innstillinger', '/lesekart', '/leseplan', '/leseplan/johannes-skrifter', '/manuskripter', '/mine-bidrag', '/bidra', '/oversettelser', '/offline'];
 
 function jobberFor(plus: boolean): Jobb[] {
   const jobber: Jobb[] = [];

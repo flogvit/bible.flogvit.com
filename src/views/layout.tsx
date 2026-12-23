@@ -72,8 +72,13 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   ],
   'felles.js': ['common.close', 'fl.readInChapter', 'fl.copy', 'fl.copied', 'fl.copyFailed', 'fl.share'],
   'user.js': [
+    // My verses, the reading map, the plans and the manuscripts (#351).
+    'rd.isFavorite', 'common.edit', 'common.save', 'common.cancel', 'rd.note', 'my.removeFromList', 'my.none', 'my.onePlace',
+    'my.places', 'my.empty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
+    'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook',
+    'plan.pause', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.activeCantHide', 'is.importFailed',
-    'is.storageUsed', 'is.storageUnavailable', 'is.untitled', 'is.taggedCount', 'is.verseCount',
+    'is.storageUsed', 'is.storageUnavailable', 'is.untitled',
     // Deling av manuskripter (#15). Glemmer du en nøkkel her, viser øya NØKKELEN.
     'u.share', 'u.shareHint', 'u.shareCreate', 'u.shareCopy', 'u.shareCopied',
     'u.shareNew', 'u.shareRevoke', 'u.shareRevoked', 'u.shareError',
@@ -81,7 +86,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'pub.publish', 'pub.publishHint', 'pub.republish', 'pub.withdraw', 'pub.withdrawn',
     'pub.viewInCatalog', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
     'pub.error',
-    'is.importedDatasets', 'is.noKnownData', 'is.untitledDoc', 'common.edit',
+    'is.importedDatasets', 'is.noKnownData', 'is.untitledDoc',
   ],
   'offline.js': [
     'is.offlineDownload', 'is.downloadProgress', 'is.downloadSkipped', 'is.downloadingSupport',
@@ -294,10 +299,7 @@ const navGroups = (t: Translator): { label: string; links: { href: string; label
   {
     label: t('nav.mine'),
     links: [
-      { href: '/favoritter', label: t('nav.favorites') },
-      { href: '/emner', label: t('nav.topicsMine') },
-      { href: '/notater', label: t('nav.notes') },
-      { href: '/lister', label: t('nav.verseLists') },
+      { href: '/mine-vers', label: t('nav.myVerses') },
       { href: '/leseplan', label: t('nav.readingPlan') },
       { href: '/lesekart', label: t('nav.readingMap') },
       { href: '/manuskripter', label: t('nav.manuscripts') },
