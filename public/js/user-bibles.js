@@ -93,10 +93,12 @@ function extendSwitcher(bibles, userBibleId) {
   const hidden = readJSON('bible-settings', {}).hiddenBibles || [];
   if (box) {
     box.querySelectorAll('.tools-bible-button').forEach((btn) => {
+      const href = btn.getAttribute('href') || '';
+      const value = /bible=osnn/.test(href) ? 'osnn' : 'osnb';
       // SSR markerer osnb aktiv når en egen bibel vises — flytt markeringen.
       if (userBibleId) btn.classList.remove('is-active');
       const active = !userBibleId && btn.classList.contains('is-active');
-      if (hidden.includes(btn.value) && !active) btn.hidden = true;
+      if (hidden.includes(value) && !active) btn.hidden = true;
     });
     // Velgeren tegnes på nytt når synken har endret lista (#134) — de egne
     // knappene fra forrige runde må ut først, ellers dobles de.

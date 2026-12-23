@@ -33,7 +33,9 @@ describe('the edition picker on the chapter page', () => {
       const page = await html(`/${locale}/joh/3`);
       const picker = page.slice(page.indexOf('class="tools-bibles"'), page.indexOf('data-secondary-select'));
       for (const id of ids) {
-        expect(picker, `${locale}: ${id} in the picker`).toContain(`value="${id}"`);
+        // The default edition is linked without ?bible=, the others with it.
+        const linked = picker.includes(`?bible=${id}"`) || picker.includes(`/${locale}/joh/3"`);
+        expect(linked, `${locale}: ${id} in the picker`).toBe(true);
       }
       expect(picker.match(/tools-bible-button/g)?.length, `${locale}: one button per edition`).toBe(ids.length);
     }
@@ -74,7 +76,7 @@ describe('an edition is offered only on chapters it has (#238)', () => {
     expect(await has('tyndale', 23), 'tyndale has no Isaiah').toBe(false);
     for (const path of ['/en/1mos/1', '/en/jona/1']) {
       const page = await html(path);
-      expect(picker(page), path).toContain('value="tyndale"');
+      expect(picker(page), path).toContain('?bible=tyndale"');
       expect(parallel(page), path).toContain('value="tyndale"');
     }
     const isaiah = await html('/en/jes/1');
@@ -83,7 +85,7 @@ describe('an edition is offered only on chapters it has (#238)', () => {
   });
 
   test('an Old-Testament-only edition (jps) is not offered on John 3, and is on Genesis 1', async () => {
-    expect(picker(await html('/en/joh/3'))).not.toContain('value="jps"');
-    expect(picker(await html('/en/1mos/1'))).toContain('value="jps"');
+    expect(picker(await html('/en/joh/3'))).not.toContain('?bible=jps"');
+    expect(picker(await html('/en/1mos/1'))).toContain('?bible=jps"');
   });
 });
