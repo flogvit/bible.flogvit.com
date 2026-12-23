@@ -14,6 +14,8 @@
 
 import { booksData, type BookInfo } from './books-data.ts';
 import { bookAliases } from './book-aliases.ts';
+// @ts-expect-error — shared client module without types (#91)
+import { verseHash } from '../../public/js/verse-hash.js';
 
 export interface RefSegment {
   bookId: number;
@@ -143,7 +145,8 @@ function parseSegment(spec: string, bookId: number, bookShortName: string): RefS
  * Returns an array of RefSegments (one per chapter referenced).
  */
 export function parseStandardRef(input: string): RefSegment[] {
-  const result = extractBookAndRest(input);
+  // A range is written with a hyphen or a dash.
+  const result = extractBookAndRest(input.replace(/–/g, '-'));
   if (!result) return [];
 
   const { book, rest } = result;
@@ -182,14 +185,12 @@ export function refSegmentsToVerseRefs(segments: RefSegment[]): VerseRef[] {
 }
 
 /**
- * Build a URL for the first verse of a RefSegment
+ * Build a URL for the first passage of a RefSegment. The whole range is in the
+ * address, so the reader sees the verses the label promises (#91).
  */
 export function refSegmentToUrl(segment: RefSegment): string {
-  const slug = segment.bookShortName.toLowerCase();
-  let url = `/${slug}/${segment.chapter}`;
-  const firstVerse = segment.verses?.[0] || segment.fromVerse;
-  if (firstVerse) {
-    url += `#v${firstVerse}`;
-  }
-  return url;
+  const first = segment.verses?.[0] ?? segment.fromVerse;
+  let last = first;
+  for (const verse of segment.verses ?? []) if (verse === last! + 1) last = verse;
+  return `/${segment.bookShortName.toLowerCase()}/${segment.chapter}${verseHash(first, last)}`;
 }
