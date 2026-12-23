@@ -83,7 +83,7 @@ describe('InlineRefs', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('href="/en/joh/3#v16"');
-    expect(html).toContain('href="/en/1mos/1#v1"');
+    expect(html).toContain('href="/en/1mos/1#v1-3"');
     expect(html).toContain('data-ref="Joh 3,16"');
     expect(html).toContain('data-ref="1Mos 1,1-3"');
     expect(html.match(/class="inline-ref"/g)?.length).toBe(2);
