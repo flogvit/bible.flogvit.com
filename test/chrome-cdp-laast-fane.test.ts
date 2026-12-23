@@ -100,9 +100,9 @@ test('a browser that dies during a navigation is «Chrome er borte», not a new 
 // else there (#331).
 test('a page that never loaded is red with the reason, not measured as if it had', async () => {
   const chrome = await Chrome.launch();
-  const gone = Bun.serve({ port: 0, fetch: () => page('vanlig') });
-  const address = `http://localhost:${gone.port}/`;
-  gone.stop(true);
+  // Below the ports the system gives out (49152 and up): a port that was just
+  // let go can be another test run's before Chrome asks for it.
+  const address = 'http://localhost:47123/';
   try {
     const tab = await chrome.open(url('/'));
     await expect(tab.navigate(address)).rejects.toThrow(/ERR_CONNECTION_REFUSED/);
