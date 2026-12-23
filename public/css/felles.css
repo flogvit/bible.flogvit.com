@@ -57,12 +57,13 @@
 }
 .fl-chip[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .fl-chip-count { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; }
-.fl-choose { display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.fl-choose { flex: 0 1 auto; display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.fl-choose .fl-select { flex: 0 1 auto; min-width: 0; width: 13rem; }
 .fl-choose .fl-select { max-width: 100%; }
 /* The choice is made at once when felles.js is there. */
 .fl-ready .fl-choose .fl-action { display: none; }
 
-.fl-link-row { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.fl-row.fl-link-row { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .fl-list > .fl-link-row { border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 9px 0; }
 @media (hover: hover) {
   .fl-list > .fl-link-row:hover { background: none; }
@@ -79,7 +80,7 @@
 .fl-group-head .fl-count { flex: 1; margin: 0; }
 .fl-group-head::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .fl-group[open] > .fl-group-head::after { margin-top: 4px; transform: rotate(-135deg); }
-.fl-number-row { align-items: baseline; }
+.fl-row.fl-number-row { align-items: baseline; }
 .fl-number { flex: none; min-width: 2.9rem; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.1; color: var(--accent); }
 .fl-bare { display: flex; flex-wrap: wrap; gap: 6px; }
 .fl-bare .fl-note { flex: 1 0 100%; margin: 14px 0 2px; font-size: 0.9375rem; }

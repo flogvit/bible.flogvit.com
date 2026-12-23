@@ -29,7 +29,7 @@ const ROLE_WORDS = {
 } as const;
 export type RoleKey = keyof typeof ROLE_WORDS;
 export const ROLE_KEYS = Object.keys(ROLE_WORDS) as RoleKey[];
-const roleOf = new Map<string, RoleKey>(ROLE_KEYS.flatMap((k) => ROLE_WORDS[k].map((w) => [w, k] as const)));
+const roleOf = (word: string) => ROLE_KEYS.find((k) => (ROLE_WORDS[k] as readonly string[]).includes(word.toLowerCase()));
 
 /** The periods in the order they came, which is not the alphabet's. */
 export const ERAS = [
@@ -114,7 +114,7 @@ export const personRows = () =>
         name: p.name,
         title: p.title,
         era: p.era,
-        roles: [...new Set(p.roles.map((r) => roleOf.get(r.toLowerCase())).filter((r) => r !== undefined))],
+        roles: [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
         mentions: p.references?.length ?? 0,
         search: [p.title, p.summary, ...p.roles, ...(p.aliases ?? [])].join(' ').toLowerCase(),
       }))

@@ -13,7 +13,7 @@ if (choice) {
   const show = () => {
     const shown = chosen.slice(two?.checked ? -2 : -1);
     for (const tab of tabs) tab.setAttribute('aria-pressed', String(shown.includes(tab.dataset.gospel)));
-    for (const text of texts.children) text.hidden = !shown.includes(text.dataset.gospel);
+    for (const text of texts.children) text.classList.toggle('is-off', !shown.includes(text.dataset.gospel));
     texts.classList.toggle('is-two', shown.length === 2);
   };
   for (const tab of tabs) {

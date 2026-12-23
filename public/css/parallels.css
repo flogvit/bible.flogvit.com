@@ -35,8 +35,8 @@
 .pa-texts.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pa-texts.is-two .fl-verses { font-size: 1rem; }
 
+@media (max-width: 59.99em) { .pa-text.is-off { display: none; } }
 @media (min-width: 60em) {
   .pa-choice { display: none; }
   .pa-texts { grid-auto-flow: column; grid-auto-columns: minmax(0, 40rem); gap: 32px; }
-  .pa-text[hidden] { display: block; }
 }

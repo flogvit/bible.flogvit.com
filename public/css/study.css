@@ -1,5 +1,5 @@
 /* Studie-innhold (temaer/historier/tall/dager) — felles kort/liste/detalj.
-   Bruker token-broen; gjenbruker .persons-filter-button og .person-ref-chip
+   Bruker token-broen; gjenbruker .person-ref-chip
    fra persons.css der de trengs (last begge når det trengs). */
 
 .study-main { padding: 48px 0; }
@@ -17,16 +17,12 @@
 .study-search-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-bg); }
 .study-search-input::placeholder { color: var(--muted); }
 
-.study-filter-buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
-/* .persons-filter-button gjenbrukes (persons.css) */
-
 .study-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(16.25rem, 100%), 1fr));
   gap: 16px;
   margin-top: 20px;
 }
-.study-grid-numbers { grid-template-columns: repeat(auto-fill, minmax(min(9.375rem, 100%), 1fr)); }
 
 .study-card {
   display: block;
@@ -49,21 +45,6 @@
 .study-card-title { font-size: 1.125rem; margin: 0 0 6px; color: var(--ink); }
 .study-card-desc { color: var(--ink-2); font-size: 0.875rem; margin: 0; line-height: 1.5; }
 
-.study-number-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 20px;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-  text-decoration: none;
-  transition: box-shadow 0.12s ease, transform 0.12s ease;
-}
-.study-number-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
 .study-big-number {
   font-family: var(--font-serif);
   font-size: 3rem;
@@ -75,7 +56,6 @@
      brytes (#50) — et tall over to linjer er bedre enn en side som må sveipes. */
   overflow-wrap: anywhere;
 }
-.study-number-meaning { color: var(--ink-2); font-size: 0.875rem; }
 
 .study-empty { color: var(--muted); font-style: italic; margin-top: 16px; }
 

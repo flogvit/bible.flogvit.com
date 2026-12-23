@@ -161,46 +161,29 @@ describe('on a phone', () => {
   });
 });
 
-describe('filter buttons', () => {
-  /** Press every button and count what is left; the list must follow the button. */
-  const sweep = (list: string, card: string, buttons: string) =>
-    page.evaluate(
-      (l, c, b) => {
-        const cards = [...document.querySelectorAll<HTMLElement>(`${l} ${c}`)];
-        return [...document.querySelectorAll<HTMLElement>(b)].map((btn) => {
-          btn.click();
-          return { value: btn.dataset.value, shown: cards.filter((x) => !x.hidden).length, all: cards.length };
-        });
-      },
-      list,
-      card,
-      buttons,
-    );
-
-  for (const path of ['/nb/paralleller', '/nb/historier']) {
-    test(`${path}: every button shows some, never all`, async () => {
+describe('choice of group', () => {
+  /** Make every choice and count what is left; the list must follow it. */
+  for (const path of ['/nb/paralleller', '/nb/profetier', '/nb/historier/kategori/kongetiden']) {
+    test(`${path}: every choice shows some, never all, and as many as it says`, async () => {
       await open(path);
-      const [all, ...rest] = await sweep('[data-card-list]', '[data-cat]', '[data-card-catfilter] button');
-      expect(all!.shown).toBe(all!.all);
-      expect(rest.length).toBeGreaterThan(3);
-      expect(rest.filter((r) => r.shown === 0 || r.shown === r.all)).toEqual([]);
-      // Every card is under a button.
-      expect(rest.reduce((n, r) => n + r.shown, 0)).toBe(all!.all);
+      const { all, groups } = await page.evaluate(() => {
+        const select = document.querySelector<HTMLSelectElement>('[data-group-select]')!;
+        const rows = [...document.querySelectorAll<HTMLElement>('[data-group] .fl-row')];
+        const shown = (value: string) => {
+          select.value = value;
+          select.dispatchEvent(new Event('change'));
+          return rows.filter((r) => r.offsetParent).length;
+        };
+        return {
+          all: shown(''),
+          groups: [...select.options].slice(1).map((o) => ({ value: o.value, says: Number(o.dataset.count), shown: shown(o.value) })),
+        };
+      });
+      expect(groups.length).toBeGreaterThan(3);
+      expect(groups.filter((g) => g.shown === 0 || g.shown === all || g.shown !== g.says)).toEqual([]);
+      expect(groups.reduce((n, g) => n + g.shown, 0)).toBe(all);
     });
   }
-
-  test('/nb/personer: every role has persons', async () => {
-    await open('/nb/personer');
-    const roles = await sweep('#person-list', '.persons-card', '[data-filter="role"] button');
-    expect(roles.length).toBeGreaterThan(100);
-    expect(roles.filter((r) => r.shown === 0)).toEqual([]);
-  });
-
-  test('the story buttons have the same look as elsewhere', async () => {
-    await open('/nb/historier');
-    const radius = await page.evaluate(() => getComputedStyle(document.querySelector('[data-card-catfilter] button')!).borderRadius);
-    expect(radius).not.toBe('0px');
-  });
 });
 
 describe('text', () => {
