@@ -13,7 +13,7 @@ import { closeSql, getSql } from '../src/lib/db.ts';
 import { nextUnread } from '../src/lib/reading-map.ts';
 import { ensureSchema } from '../src/lib/schema.ts';
 // @ts-expect-error — shared client module without types
-import { collectMine, countMine } from '../public/js/mine.js';
+import { collectMine, countMine, mineHtml } from '../public/js/mine.js';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -77,6 +77,12 @@ describe('what is kept on a verse is put together', () => {
   });
   test('something else marked with a topic is kept beside the verses', () => {
     expect(mine.items).toEqual([{ type: 'person', id: 'abraham', topicId: 'a' }]);
+  });
+  test('a topic the reader has made is there before anything is marked with it', () => {
+    const own = collectMine({ favorites: [], notes: [], verseLists: [], topics: { topics: [{ id: 't1', name: 'Nåde' }], verseTopics: [], itemTopics: [] } }, []);
+    const { html } = mineHtml(own, { show: 'topics' }, { t: (k: string) => k, books: [], href: (p: string) => p, texts: new Map(), marks: [',', '–'], itemNames: {} });
+    expect(html).toContain('Nåde');
+    expect(html).toContain('my.topicEmpty');
   });
   test('nothing kept is an empty list', () => {
     expect(countMine(collectMine({ topics: null }, books)).all).toBe(0);

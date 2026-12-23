@@ -410,7 +410,7 @@ describe('user.js — deling av manuskript', () => {
 const MAP_DOM = `
   <strong data-stat-chapters>0</strong><span data-map-meter></span>
   <div data-reading-map data-total="3">
-    <a data-map-book="1" href="#rm-1"><span class="rm-book-bar"><span></span></span></a>
+    <a data-map-book="1" href="#rm-1"><span class="rm-book-name"></span><span class="rm-book-bar"><span></span></span></a>
     <section class="rm-open" id="rm-1" aria-label="1. Mosebok">
       <span data-map-count></span>
       <a data-level="0" data-chapter="1" aria-label="1. Mosebok 1"></a>

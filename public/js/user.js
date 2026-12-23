@@ -966,7 +966,8 @@ if (mapRoot) {
       const n = chapters.filter((c) => Number(c.dataset.level) >= 1).length;
       sum += n;
       book.querySelector('.rm-book-bar span').style.width = `${(n / chapters.length) * 100}%`;
-      book.setAttribute('aria-label', t('map.bookAria', { book: open.getAttribute('aria-label'), n, total: chapters.length }));
+      const [short, name] = [book.querySelector('.rm-book-name').textContent, open.getAttribute('aria-label')];
+      book.setAttribute('aria-label', t('map.bookAria', { book: short === name ? name : `${short}, ${name}`, n, total: chapters.length }));
       open.querySelector('[data-map-count]').textContent =
         n === chapters.length ? t('map.wholeBook') : t('map.bookOf', { n, total: chapters.length });
       open.querySelector('[data-mark-book]').hidden = n === chapters.length;

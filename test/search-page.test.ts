@@ -31,7 +31,8 @@ describe('what the query names comes first', () => {
     ['1 kong 8 27', 'nb', '1. Kongebok 8,27', 'himmel'],
   ])('«%s» (%s) gives the text of the verse', async (q, lang, title, text) => {
     const page = await html(q, '', lang);
-    const card = page.slice(page.indexOf('data-best="passage"'), page.indexOf('</section>'));
+    const best = page.indexOf('data-best="passage"');
+    const card = page.slice(best, page.indexOf('</section>', best));
     expect(card).toContain(`>${title}<`);
     expect(card).toContain(text);
   });

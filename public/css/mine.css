@@ -3,7 +3,7 @@
    user.tsx; the list of verses is made in public/js/mine.js. */
 
 .mv-page { max-width: 44rem; margin: 0 auto; }
-.mv-page h1 { margin: 2px 0 14px; font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
+.mv-page h1 { margin: 0 0 14px; font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
 .mv-page [hidden] { display: none; }
 .mv-lead { margin: 0 0 10px; font-size: 1.1875rem; line-height: 1.45; }
 .mv-under { display: block; margin: 6px 0 0; font-size: 0.90625rem; line-height: 1.45; color: var(--ink-2); }

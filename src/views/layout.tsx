@@ -75,7 +75,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   'user.js': [
     // My verses, the reading map, the plans and the manuscripts (#351).
     'rd.isFavorite', 'common.edit', 'common.save', 'common.cancel', 'rd.note', 'my.removeFromList', 'my.none', 'my.onePlace',
-    'my.places', 'my.empty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
+    'my.places', 'my.empty', 'my.topicEmpty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
     'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook',
     'plan.pause', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.activeCantHide', 'is.importFailed',

@@ -68,6 +68,9 @@ function UserPage(props: {
 // Which chapters the reader has read, book by book (#16, #351). A book opens
 // where it stands, with its chapters as links. Without JavaScript `:target` opens
 // it; user.js opens and closes it, and paints what is not synced yet.
+/** The short name a book shows, and then its name: who speaks «Matt» to the page must reach it. */
+const spoken = (bookId: number, name: string) => (name === verseRefBook(bookId) ? name : `${verseRefBook(bookId)}, ${name}`);
+
 r.get('/lesekart', async (c) => {
   const t = tFor(c);
   const user = c.var.user;
@@ -114,7 +117,7 @@ r.get('/lesekart', async (c) => {
                   return (
                     <>
                       <a class="rm-book" href={`#rm-${b.bookId}`} data-map-book={b.bookId}
-                        aria-label={t('map.bookAria', { book: b.name, n: read, total: b.chapters.length })}>
+                        aria-label={t('map.bookAria', { book: spoken(b.bookId, b.name), n: read, total: b.chapters.length })}>
                         <span class="rm-book-name">{verseRefBook(b.bookId)}</span>
                         <span class="rm-book-bar"><span style={`width:${(read / b.chapters.length) * 100}%`}></span></span>
                       </a>

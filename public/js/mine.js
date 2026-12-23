@@ -200,11 +200,10 @@ ${text ? `<p class="mv-text">${esc(text)}</p>` : ''}${p.notes
       .map((topic) => {
         const marked = mine.places.filter((p) => p.topics.some((x) => x.id === topic.id));
         const others = mine.items.filter((i) => i.topicId === topic.id);
-        if (!marked.length && !others.length) return '';
         const links = others
           .map((i) => `<a class="fl-chip" href="${esc(ctx.href(ITEM_PATHS[i.type](encodeURIComponent(i.id))))}">${esc(ctx.itemNames[`${i.type}:${i.id}`] ?? i.id)}</a>`)
           .join('');
-        return group(esc(topic.name), (links ? `<p class="mv-items">${links}</p>` : '') + cards(marked));
+        return group(esc(topic.name), (links ? `<p class="mv-items">${links}</p>` : '') + cards(marked) || nothing(t('my.topicEmpty')));
       })
       .join('');
     const n = countMine(mine).topics;

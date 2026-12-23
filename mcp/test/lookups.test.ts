@@ -44,7 +44,9 @@ describe('get_church_year_readings', () => {
         const { text, isError } = await call('get_church_year_readings', { date, language: 'nb' });
         expect(isError).toBe(false);
         expect(text).toContain(`— ${date}`);
-        for (const t of texts.filter((x) => x.date === date)) expect(text).toContain(`# ${t.name} — ${date}`);
+        // The source has some days twice, written «Julenatt /Ottesang» and «Julenatt/Ottesang»; they are shown once.
+        const spelled = (name: string) => name.replace(/\s*\/\s*/g, '/');
+        for (const t of texts.filter((x) => x.date === date)) expect(spelled(text)).toContain(`# ${spelled(t.name)} — ${date}`);
         expect(text).toContain(`/nb/lesetekster/${date}`);
       }
       for (const [i, date] of dates.entries()) {
