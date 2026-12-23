@@ -184,7 +184,7 @@ if (rootPage) {
       box.querySelector('[data-w4w-out-pron]').textContent = btn.dataset.pron ? `(${btn.dataset.pron})` : '';
       box.querySelector('[data-w4w-out-expl]').textContent = btn.dataset.expl || t('is.noExplanation');
       const search = box.querySelector('[data-w4w-search]');
-      if (search) search.href = localeHref(`/sok/original?q=${encodeURIComponent(btn.dataset.word || '')}`);
+      if (search) search.href = localeHref(`/sok?q=${encodeURIComponent(btn.dataset.word || '')}`);
       box.hidden = false;
     });
   });

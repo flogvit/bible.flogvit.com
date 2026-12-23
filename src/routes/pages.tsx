@@ -5,7 +5,8 @@
 
 import { Hono } from 'hono';
 import type { AppEnv } from '../lib/session.ts';
-import homeSearch from './pages/home-search.tsx';
+import home from './pages/home.tsx';
+import search from './pages/search.tsx';
 import persons from './pages/persons.tsx';
 import themes from './pages/themes.tsx';
 import overview from './pages/overview.tsx';
@@ -20,7 +21,8 @@ import reading from './pages/reading.tsx';
 
 const pages = new Hono<AppEnv>();
 
-pages.route('/', homeSearch);
+pages.route('/', home);
+pages.route('/', search);
 pages.route('/', persons);
 pages.route('/', themes);
 pages.route('/', overview);

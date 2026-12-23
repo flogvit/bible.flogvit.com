@@ -29,7 +29,6 @@ export const STATIC_PATHS: readonly string[] = [
   '/',
   '/om',
   '/sok',
-  '/sok/original',
   '/tidslinje',
   '/profetier',
   '/personer',

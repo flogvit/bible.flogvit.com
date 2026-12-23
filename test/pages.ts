@@ -54,10 +54,12 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   // Med opphav (#57): brødsmulene får et tredje ledd som ingen annen side
   // rendrer, og rada er den lengste /bidra kan få på en smal skjerm.
   { path: '/bidra?vers=1mos-1-3', name: 'bidra med vei tilbake til verset' },
-  // Med TREFF, ikke uten: treffteksten («2 matches (Hebrew).») er egen kode som
-  // aldri rendres på en tom søkeside, og der lå det hardkodet norsk igjen.
-  { path: '/sok/original?q=%D0%B0%D0%BB', name: 'søk i grunnteksten (uten treff)' },
-  { path: '/sok/original?q=%D7%91%D7%A8%D7%90', name: 'søk i grunnteksten (med treff)' },
+  // Each answer the search gives is its own markup (#331).
+  { path: '/sok?q=john+3+16', name: 'search: a passage' },
+  { path: '/sok?q=jesus', name: 'search: a person' },
+  { path: '/sok?q=jesus&slag=stories', name: 'search: another kind' },
+  { path: '/sok?q=xqzz', name: 'search: nothing found' },
+  { path: '/sok?q=%D7%91%D7%A8%D7%90', name: 'search: a Hebrew word' },
   // Editoren og redigeringsvisningen manglet, og der lå det hardkodet norsk
   // (#43). En side som ikke står her, står utenfor ALLE invariantene.
   { path: '/tekst', name: 'bibelpassasjer (/tekst, tom tilstand)' },

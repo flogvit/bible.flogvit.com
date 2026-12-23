@@ -1033,7 +1033,7 @@ function VerseDetailPanel({
                 <strong data-w4w-out-word></strong>
                 <span class="w4w-pron-inline" data-w4w-out-pron></span>
                 <p data-w4w-out-expl></p>
-                <a class="search-original-button" data-w4w-search href={lhref('/sok/original')}>
+                <a class="search-original-button" data-w4w-search href={lhref('/sok')}>
                   {t('rd.searchAllOccurrences')}
                 </a>
               </div>

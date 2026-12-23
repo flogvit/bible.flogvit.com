@@ -38,7 +38,7 @@ export { DEFAULT_CONTENT_LANGUAGE };
  * genereres per type per språk, så delvis dekning inne i én type er forbigående.
  * For `lang = nb` er kjeden ett ledd, altså én spørring — som før.
  */
-async function inLanguage<T>(lang: string, run: (language: string) => Promise<T[]>): Promise<T[]> {
+export async function inLanguage<T>(lang: string, run: (language: string) => Promise<T[]>): Promise<T[]> {
   const chain = contentLanguageChain(lang);
   for (const language of chain) {
     const rows = await run(language);
