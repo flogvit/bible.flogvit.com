@@ -388,7 +388,7 @@ describe('MINNET — den nye veien koster en brøkdel av den gamle', () => {
   test('oppslaget vokser mindre enn halvparten av det gamle', async () => {
     // Eget program (#104, #105, #106), og BEGGE modusene i hver sin ferske
     // prosess: et absolutt MB-tall er en egenskap ved maskinen, mens FORHOLDET
-    // er en egenskap ved koden. Målt lokalt: 67 MB gammel mot 21 MB ny.
+    // er en egenskap ved koden. Målt lokalt, topp over oppstart: 112–177 MB gammel mot 15–20 MB ny.
     const kjør = async (modus: string) => {
       const p = Bun.spawn(['bun', Bun.fileURLToPath(new URL('blob-forfilter-probe.ts', import.meta.url)), modus], {
         // `new URL('..').pathname` er PROSENTKODET, og arbeidstrærne bor under
