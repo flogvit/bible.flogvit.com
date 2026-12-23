@@ -209,6 +209,10 @@ function etterlatteGrener(
   return lokaleGrener()
     .filter(([, tupp]) => bareHer.has(tupp))
     .map(([gren]) => gren)
+    // Another run's probes go before the costly part. A run killed by the time
+    // limit leaves its probes behind, and judging them made the next run slower
+    // still, until every run was killed. Our own are what the tests measure.
+    .filter((b) => !b.startsWith('probe/') || b.startsWith(`${PROBE}/`))
     .filter(
       (b) =>
         !erArbeidsgren(b) &&
@@ -250,6 +254,12 @@ function shaerIClaudeMd(): string[] {
  * ble rødt uten at noe var galt.
  */
 const PROBE = `probe/${process.pid}-${Date.now()}`;
+
+/**
+ * For the tests that judge branches: a git run per unpushed branch is over Bun's
+ * 5 s on a busy machine (#268), and a test killed there leaves its probes behind.
+ */
+const GIT_TIMEOUT_MS = 30_000;
 
 /**
  * En gren én commit foran `origin/main` der bare `fil` er endret. Bygget med
@@ -375,7 +385,7 @@ describe('upushet arbeid (#111)', () => {
       git('branch', '-D', logg);
       git('branch', '-D', kilde);
     }
-  });
+  }, GIT_TIMEOUT_MS);
 
   test('INGEN STILLE SKIP: det finnes grener og SHA-er å måle', () => {
     expect(git('rev-parse', '--is-inside-work-tree').ut).toBe('true');
@@ -395,7 +405,7 @@ describe('upushet arbeid (#111)', () => {
     } finally {
       git('branch', '-D', fremmed);
     }
-  });
+  }, GIT_TIMEOUT_MS);
 
   test('SESJONSTRÆRNE: bare en levende utsjekk under .claude/worktrees/ er arbeid under utførelse (#278)', () => {
     const tre = (sti: string, gren: string, ekstra = '') =>
@@ -437,9 +447,7 @@ describe('upushet arbeid (#111)', () => {
     } finally {
       git('branch', '-D', kilde);
     }
-    // Fire dommer à en git-kjøring per upushet gren: på en travel maskin er det
-    // over Buns 5 s-tak (#268), og et tidsavbrudd her ville felt porten selv.
-  }, 30_000);
+  }, GIT_TIMEOUT_MS);
 
   test('GRENA: hver lokal gren som ikke er en arbeidsgren finnes på en remote', () => {
     const etterlatte = grenaFunn();
@@ -448,7 +456,7 @@ describe('upushet arbeid (#111)', () => {
       `Grener som bare finnes på denne disken: ${etterlatte.join(', ')}. ` +
         'Push dem, eller slett dem hvis arbeidet er forkastet.',
     ).toEqual([]);
-  });
+  }, GIT_TIMEOUT_MS);
 
   test('DOKUMENTASJONEN: hver commit CLAUDE.md peker på finnes på en remote', () => {
     const alene = påÉnDisk(shaerIClaudeMd(), fakta);

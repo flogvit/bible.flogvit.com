@@ -10,6 +10,13 @@
 - Verse numbers and the choice of edition are buttons, so a chapter no longer lists an address for every verse and every edition to scrapers. Shared links work as before.
 - One sender asking for thousands of pages is slowed down by itself (429) and no longer takes the places of others.
 
+## 2026-12-23 — A chapter your translation does not have
+
+**Bug fixes**
+- A chapter the chosen translation lacks, such as Isaiah in Tyndale or Matthew in the Hebrew Bible, opens in your usual translation with a line that says so. It was “not found”.
+- Next, Previous and the list of books no longer lead to a chapter the translation does not have.
+- Malachi 4 in the King James Version opens at the same verses in our numbering, Malachi 3:19–24.
+
 ## 2026-12-23 — A menu on one screen, and settings that show what applies
 
 **New features**

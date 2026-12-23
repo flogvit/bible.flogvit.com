@@ -35,6 +35,11 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   ETT sted (`src/lib/edition-choice.ts`); `?bible=` slår det, språket avgjør
   bare uten valg. Innlogget er KONTOEN sannheten, også uten plus. Vakter:
   `test/edition-choice.test.ts`, `test/edition-pref.test.ts`.
+- **En utgave uten kapittelet (#334) er aldri en 404:** siden viser det leseren får
+  uten `?bible=`, og sier hvilken utgave som mangler det. Hvem som har det avgjøres
+  av `editionsWithChapter()`, ikke av om det kom rader (`mapChapter()` fyller inn
+  osnb). En lenke til et kapittel tar utgaven med bare når den har det: gå gjennom
+  `queryTo`, aldri en felles query. Vakt: `test/edition-missing-chapter.test.ts`.
 - **Importløypa (#200, #170):** en utgave i `IMPORTED_BIBLES` må ha lisensen
   bekreftet (`license.json` → `verification`) og, utenom `OSNB_NUMBERED`,
   KVN verifisert mot teksten (`textVerification`); ellers ender importen med 1.

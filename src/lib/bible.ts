@@ -2349,6 +2349,25 @@ export async function editionsWithChapter(bookId: number, chapter: number): Prom
 }
 
 /**
+ * Which of these chapters one edition has, as `book-chapter` (#334): the links on
+ * a chapter page name the edition only where it has the chapter they lead to. The
+ * verse numbers make this a lookup in `uq_verses` (3 ms for 190 chapters) instead
+ * of a read of the whole edition. Three of them, because a psalm whose
+ * superscription the edition leaves out begins at verse 2 or 3.
+ */
+export async function chaptersInEdition(
+  bible: string,
+  chapters: { bookId: number; chapter: number }[],
+): Promise<Set<string>> {
+  const rows = (await getSql().unsafe(
+    `SELECT DISTINCT book_id, chapter FROM verses
+     WHERE bible = ? AND verse IN (1, 2, 3) AND (book_id, chapter) IN (${chapters.map(() => '(?, ?)').join(', ')})`,
+    [bible, ...chapters.flatMap((c) => [c.bookId, c.chapter])],
+  )) as { book_id: number; chapter: number }[];
+  return new Set(rows.map((r) => `${r.book_id}-${r.chapter}`));
+}
+
+/**
  * Utgavene offline-nedlastingen og -leseren skal tilby, i språkets rekkefølge
  * (#136): først det `readableBibleCandidates` sier for innholdsspråket, så de
  * øvrige lesbare utgavene. Første element er den som er valgt fra før.

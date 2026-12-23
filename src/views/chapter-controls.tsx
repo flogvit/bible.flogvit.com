@@ -39,8 +39,11 @@ export interface ChapterRef {
 
 const chapterPath = ({ book, chapter }: ChapterRef, query: string) => `/${toUrlSlug(book.short_name)}/${chapter}${query}`;
 
+/** The query of a link to a chapter: it names the edition only when the edition has that chapter (#334). */
+type QueryTo = (to: ChapterRef) => string;
+
 export interface ControlsProps extends ChapterRef {
-  query: string;
+  queryTo: QueryTo;
   prev: ChapterRef | null;
   next: ChapterRef | null;
   /** The edition shown; null for a text that is not one of ours. */
@@ -48,7 +51,7 @@ export interface ControlsProps extends ChapterRef {
   t: Translator;
 }
 
-function Step({ to, query, label, icon, unavailable }: { to: ChapterRef | null; query: string; label: string; icon: 'back' | 'forward'; unavailable: string }) {
+function Step({ to, queryTo, label, icon, unavailable }: { to: ChapterRef | null; queryTo: QueryTo; label: string; icon: 'back' | 'forward'; unavailable: string }) {
   const cls = `rd-step rd-step-${icon}`;
   if (!to) {
     return (
@@ -57,7 +60,7 @@ function Step({ to, query, label, icon, unavailable }: { to: ChapterRef | null; 
       </span>
     );
   }
-  const path = chapterPath(to, query);
+  const path = chapterPath(to, queryTo(to));
   return (
     <a class={cls} href={lhref(path)} rel={relFor(path)} aria-label={`${label}: ${verseRefName(to.book.id, to.chapter)}`}>
       <Icon name={icon} />
@@ -112,24 +115,24 @@ function TextButton({ t }: Pick<ControlsProps, 't'>) {
 }
 
 /** Beside the heading, from 1100 px. */
-export function TopControls({ query, prev, next, edition, t }: ControlsProps) {
+export function TopControls({ queryTo, prev, next, edition, t }: ControlsProps) {
   return (
     <div class="rd-top-controls">
       <EditionButton edition={edition} t={t} />
       <TextButton t={t} />
       <span class="rd-steps">
-        <Step to={prev} query={query} label={t('rd.prevChapter')} icon="back" unavailable={t('rd.unavailable')} />
-        <Step to={next} query={query} label={t('rd.nextChapter')} icon="forward" unavailable={t('rd.unavailable')} />
+        <Step to={prev} queryTo={queryTo} label={t('rd.prevChapter')} icon="back" unavailable={t('rd.unavailable')} />
+        <Step to={next} queryTo={queryTo} label={t('rd.nextChapter')} icon="forward" unavailable={t('rd.unavailable')} />
       </span>
     </div>
   );
 }
 
 /** At the bottom of the screen, under 1100 px. */
-export function BottomBar({ book, chapter, query, prev, next, edition, t }: ControlsProps) {
+export function BottomBar({ book, chapter, queryTo, prev, next, edition, t }: ControlsProps) {
   return (
     <nav class="rd-bar" data-bottom-bar aria-label={t('rd.chapterNavAria')}>
-      <Step to={prev} query={query} label={t('rd.prevChapter')} icon="back" unavailable={t('rd.unavailable')} />
+      <Step to={prev} queryTo={queryTo} label={t('rd.prevChapter')} icon="back" unavailable={t('rd.unavailable')} />
       <div class="rd-pill">
         <button type="button" class="rd-chapter-button" popovertarget="rd-picker">
           <span>
@@ -144,7 +147,7 @@ export function BottomBar({ book, chapter, query, prev, next, edition, t }: Cont
       <button type="button" class="rd-study-button" popovertarget="rd-study">
         {t('rd.study')}
       </button>
-      <Step to={next} query={query} label={t('rd.nextChapter')} icon="forward" unavailable={t('rd.unavailable')} />
+      <Step to={next} queryTo={queryTo} label={t('rd.nextChapter')} icon="forward" unavailable={t('rd.unavailable')} />
     </nav>
   );
 }
@@ -163,13 +166,17 @@ function Sheet({ id, title, titleAttrs, t, children }: { id: string; title: stri
   );
 }
 
-export function PickerSheet({ book, chapter, query, t }: ChapterRef & { query: string; t: Translator }) {
+export function PickerSheet({ book, chapter, queryTo, t }: ChapterRef & { queryTo: QueryTo; t: Translator }) {
   const group = GROUPS.find((g) => book.id >= g.from && book.id <= g.to)!;
+  const link = (to: ChapterRef) => {
+    const path = chapterPath(to, queryTo(to));
+    return { href: lhref(path), rel: relFor(path) };
+  };
   return (
     <Sheet id="rd-picker" title={bookName(book)} titleAttrs={{ 'data-picker-book': true }} t={t}>
-      <div class="rd-grid" data-picker-grid data-current-slug={toUrlSlug(book.short_name)} data-current-chapter={String(chapter)} data-query={query}>
+      <div class="rd-grid" data-picker-grid data-current-slug={toUrlSlug(book.short_name)} data-current-chapter={String(chapter)}>
         {Array.from({ length: book.chapters }, (_, i) => i + 1).map((ch) => (
-          <a href={lhref(chapterPath({ book, chapter: ch }, query))} rel={relFor(query)} class="rd-cell" aria-current={ch === chapter ? 'page' : undefined}>
+          <a {...link({ book, chapter: ch })} class="rd-cell" aria-current={ch === chapter ? 'page' : undefined}>
             {ch}
           </a>
         ))}
@@ -184,8 +191,7 @@ export function PickerSheet({ book, chapter, query, t }: ChapterRef & { query: s
               .filter((b) => b.testament === testament)
               .map((b) => (
                 <a
-                  href={lhref(chapterPath({ book: b, chapter: 1 }, query))}
-                  rel={relFor(query)}
+                  {...link({ book: b, chapter: 1 })}
                   class={`rd-cell ${b.id >= group.from && b.id <= group.to ? 'is-near' : ''}`}
                   aria-current={b.id === book.id ? 'true' : undefined}
                   data-picker-slug={toUrlSlug(b.short_name)}

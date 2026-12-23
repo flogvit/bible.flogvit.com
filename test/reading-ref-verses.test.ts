@@ -72,6 +72,13 @@ function expectedVerses(markup: string): string[] {
   return out;
 }
 
+/**
+ * Verses a reading names and our own text does not have: it ends Romans at 16:24,
+ * so `Rom 16,25-27` has no text to show. Listed one by one, so an address that
+ * points past a chapter by mistake is still red.
+ */
+const NOT_IN_OUR_TEXT = new Set(['45:16:25', '45:16:26', '45:16:27']);
+
 interface StoredRef {
   reading_text_id: number;
   slot_index: number;
@@ -132,10 +139,19 @@ describe('every reading shows the verses its address names', () => {
     for (const rows of stored.values()) {
       const markup = rows[0]!.display_ref;
       const shown = (await shownVerses(rows)).join(' ');
-      const expected = expectedVerses(markup).join(' ');
+      const expected = expectedVerses(markup)
+        .filter((v) => !NOT_IN_OUR_TEXT.has(`${rows[0]!.book_id}:${v}`))
+        .join(' ');
       if (shown !== expected) wrong.push({ markup, shown, expected });
     }
     expect(wrong).toEqual([]);
+  });
+
+  test('the verses listed as missing from our text are missing', () => {
+    for (const address of NOT_IN_OUR_TEXT) {
+      const [book, chapter, verse] = address.split(':').map(Number);
+      expect(getChapterVerseCount(book!, chapter!), address).toBeLessThan(verse!);
+    }
   });
 
   test('a psalm begins with its first verse, not with its title', async () => {
