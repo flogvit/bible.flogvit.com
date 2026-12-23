@@ -101,3 +101,12 @@ const kbd = document.getElementById('cmdk-kbd');
 if (kbd && /Mac|iP(hone|ad|od)/.test(navigator.platform)) {
   kbd.textContent = '⌘ K';
 }
+
+// The header's real height, for what sticks below it (felles.css). It is two
+// rows on a narrow phone and grows with the reader's text size.
+const siteHeader = document.querySelector('.site-header');
+if (siteHeader && 'ResizeObserver' in window) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--header-h', `${siteHeader.offsetHeight}px`);
+  }).observe(siteHeader);
+}

@@ -498,8 +498,11 @@ export class Page {
 
   /** Et tastetrykk (keydown + keyup) på det som har fokus, f.eks. `key('Escape')`. */
   async key(key: string) {
-    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key }, this.sessionId);
-    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key }, this.sessionId);
+    // The browser's own handling (Esc closes a <dialog>) goes by the key code, not the name.
+    const windowsVirtualKeyCode = { Escape: 27, Enter: 13, Tab: 9 }[key];
+    const event = { key, code: key, windowsVirtualKeyCode };
+    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyDown', ...event }, this.sessionId);
+    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyUp', ...event }, this.sessionId);
   }
 
   /** Kjører `fn` i siden og gir tilbake returverdien (må være JSON-bar). */

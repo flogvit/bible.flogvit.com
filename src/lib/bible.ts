@@ -3039,6 +3039,10 @@ export async function getReadingTextById(id: number): Promise<ReadingTextWithSlo
   return { ...text, slots: buildSlots(refs) };
 }
 
+/** The name of a reading day without its spacing: the source writes «Julenatt/Ottesang» two ways. */
+export const readingNameKey = (name: string) => name.replace(/\s+/g, '').toLowerCase();
+
+/** The readings of one date. The same day entered twice in the source is given once. */
 export async function getReadingTextsByDate(
   date: string,
   lang = currentContentLanguage(),
@@ -3048,10 +3052,14 @@ export async function getReadingTextsByDate(
     SELECT * FROM reading_texts WHERE date = ${date} AND language = ${language} ORDER BY id
   ` as Promise<ReadingText[]>);
   const result: ReadingTextWithSlots[] = [];
+  const seen = new Set<string>();
   for (const text of texts) {
     const refs = await sql`
       SELECT * FROM reading_text_refs WHERE reading_text_id = ${text.id} ORDER BY slot_index, option_index, part_index, sort_order
     ` as ReadingTextRef[];
+    const key = [readingNameKey(text.name), text.series, ...refs.map((r) => r.display_ref)].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
     result.push({ ...text, slots: buildSlots(refs) });
   }
   return result;

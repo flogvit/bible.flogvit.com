@@ -69,6 +69,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'rd.markRead', 'rd.read', 'rd.lastRead',
     'is.noExplanation', 'is.untitled',
   ],
+  'felles.js': ['common.close', 'fl.readInChapter', 'fl.copy', 'fl.copied', 'fl.copyFailed', 'fl.share'],
   'user.js': [
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.activeCantHide', 'is.importFailed',
     'is.storageUsed', 'is.storageUnavailable', 'is.untitled', 'is.taggedCount', 'is.verseCount',

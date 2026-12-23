@@ -11,12 +11,15 @@ import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { EditionCredit } from '../../views/edition-credit.tsx';
 import { ItemTagging } from '../../views/item-tagging.tsx';
-import { VerseRefList, verseUrl } from '../../views/verse-display.tsx';
+import { verseUrl } from '../../views/verse-display.tsx';
+import { ExpandRow, FELLES_CSS, FELLES_JS, GroupSelect, RunningVerses, Section } from '../../views/felles.tsx';
+import { verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { bookAbbrByShort, gospelName, GOSPELS } from '../../lib/books-data.ts';
 import {
   getAllReadingTexts,
   getReadingTextById,
   getReadingTextsByDate,
+  readingNameKey,
   getReadingTextLanguages,
   getReadingTextContentLanguages,
   getProphecies,
@@ -30,7 +33,6 @@ import {
   getBibleEditionById,
   getTopWords,
   type ProphecyReference,
-  type VerseRef,
   normalizeBibleId,
   defaultBibleForLanguage,
 } from '../../lib/bible.ts';
@@ -44,14 +46,30 @@ import { pickLocalisedText, localesWithContent, localeToContentLanguage } from '
 
 const r = new Hono<AppEnv>();
 
-// Prophecy/fulfillment-referanse → VerseRef (eksplisitt versliste).
-function toVerseRef(ref: ProphecyReference): VerseRef {
-  const verses: number[] = [];
-  for (let v = ref.verse_start; v <= ref.verse_end; v++) verses.push(v);
-  return { bookId: ref.book_id, chapter: ref.chapter, verses };
+function prophecyRefLabel(ref: ProphecyReference): string {
+  return verseRefLabel(ref.book_id, ref.chapter, ref.verse_start, ref.verse_end);
 }
-function prophecyRefUrl(ref: ProphecyReference): string {
-  return verseUrl(ref.book_short_name || '', ref.chapter, ref.verse_start, ref.verse_end);
+
+/** One side of a prophecy: what it is, where it stands, and the text. */
+function ProphecyPassage({ what, passage }: { what: string; passage: ProphecyReference }) {
+  const shortName = passage.book_short_name || '';
+  return (
+    <div class="fl-passage">
+      <div class="fl-passage-head">
+        <h3 class="fl-passage-what">{what}</h3>
+        <a class="fl-passage-ref" href={lhref(verseUrl(shortName, passage.chapter, passage.verse_start, passage.verse_end))}>
+          {prophecyRefLabel(passage)}
+        </a>
+      </div>
+      <RunningVerses
+        bookId={passage.book_id}
+        bookShortName={shortName}
+        chapter={passage.chapter}
+        start={passage.verse_start}
+        end={passage.verse_end}
+      />
+    </div>
+  );
 }
 
 // ---------- /oversettelser/:id (info per oversettelse) ----------
@@ -337,7 +355,7 @@ function formatMonth(yearMonth: string): string {
 export function readingDayNames(texts: { name: string }[]): string {
   const names = new Map<string, string>();
   for (const { name } of texts) {
-    const key = name.replace(/\s+/g, '').toLowerCase();
+    const key = readingNameKey(name);
     if (!names.has(key)) names.set(key, name.replace(/\s*\/\s*/g, ' / ').replace(/\s+/g, ' ').trim());
   }
   return [...names.values()].join(' · ');
@@ -607,91 +625,60 @@ r.get('/profetier', async (c) => {
   const t = tFor(c);
   const categories = await getProphecyCategories();
   const prophecies = await getProphecies();
-  const catName = new Map(categories.map((cat) => [cat.id, cat.name]));
+  const groups = categories
+    .map((cat) => ({ id: cat.id, name: cat.name, rows: prophecies.filter((p) => p.category_id === cat.id) }))
+    .filter((g) => g.rows.length > 0);
 
   return c.html(
     <Layout {...layoutProps(c)}
       title={`${t('pr.title')} — FLOGVIT.bible`}
       description={t('pr.meta')}
-      styles={['overview.css', 'persons.css']}
-      scripts={['card-filter.js', 'tagging.js']}
+      styles={[FELLES_CSS, 'persons.css']}
+      scripts={[FELLES_JS, 'tagging.js']}
     >
-      <div class="overview-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.prophecies') }]} />
-          <h1>{t('pr.title')}</h1>
-          <p class="overview-intro">
-            {t('pr.intro')}
+      <div class="reading-container">
+        <Breadcrumbs items={[{ label: tCtx()('nav.prophecies') }]} />
+        <h1>{t('nav.prophecies')}</h1>
+        <div class="fl-head">
+          <p class="fl-count" role="status" data-group-count={t('pr.count')}>
+            {t('pr.count', { n: prophecies.length })}
           </p>
-
-          <div class="study-filter-buttons" data-card-catfilter>
-            <button type="button" class="persons-filter-button active" data-value="">
-              {t('common.allCategories')}
-            </button>
-            {categories.filter((cat) => prophecies.some((p) => p.category_id === cat.id)).map((cat) => (
-              <button type="button" class="persons-filter-button" data-value={cat.id}>
-                {cat.name}
-              </button>
-            ))}
-          </div>
-
-          <div class="prophecy-list" data-card-list>
-            {prophecies.map((p) => (
-              <details class="prophecy-card" data-cat={p.category_id} data-search={p.title.toLowerCase()}>
-                <summary class="prophecy-summary">
-                  <span class="prophecy-title">{p.title}</span>
-                  <span class="prophecy-cat">{catName.get(p.category_id) || p.category_id}</span>
-                </summary>
-                <div class="prophecy-body">
-                  <div class="prophecy-refs">
-                    <span class="prophecy-ref">
-                      <span class="prophecy-ref-label">{t('pr.prophecy')}</span>{' '}
-                      <a href={lhref(prophecyRefUrl(p.prophecy))}>{p.prophecy.reference}</a>
-                    </span>
-                    <span class="prophecy-arrow" aria-hidden="true">→</span>
-                    <span class="prophecy-ref">
-                      <span class="prophecy-ref-label">
-                        {p.category_id === 'endtimes' ? t('pr.ntReference') : t('pr.fulfilled')}
-                      </span>{' '}
-                      {p.fulfillments.map((f, i) => (
-                        <>
-                          {i > 0 && ', '}
-                          <a href={lhref(prophecyRefUrl(f))}>{f.reference}</a>
-                        </>
-                      ))}
-                    </span>
-                  </div>
-
-                  {p.explanation && (
-                    <p class="prophecy-explanation">
-                      <InlineRefs text={p.explanation} />
-                    </p>
-                  )}
-
-                  <div class="study-tagging">
-                    <ItemTagging itemType="prophecy" itemId={p.id} />
-                  </div>
-
-                  <details class="prophecy-verses">
-                    <summary>{t('pr.showVerses')}</summary>
-                    <div class="prophecy-verse-section">
-                      <h4>{t('pr.prophecy')} {p.prophecy.reference}</h4>
-                      <VerseRefList refs={[toVerseRef(p.prophecy)]} />
-                    </div>
-                    {p.fulfillments.map((f) => (
-                      <div class="prophecy-verse-section">
-                        <h4>
-                          {p.category_id === 'endtimes' ? t('pr.ntReference') : t('pr.fulfilled')} {f.reference}
-                        </h4>
-                        <VerseRefList refs={[toVerseRef(f)]} />
-                      </div>
-                    ))}
-                  </details>
-                </div>
-              </details>
-            ))}
-          </div>
+          <GroupSelect
+            label={t('pr.topic')}
+            all={t('pr.allTopics')}
+            groups={groups.map((g) => ({ id: g.id, name: g.name, count: g.rows.length }))}
+          />
         </div>
+
+        {groups.map((g) => (
+          <Section title={g.name} group={g.id}>
+            {g.rows.map((p) => (
+              <ExpandRow
+                name={p.title}
+                line={
+                  <>
+                    {prophecyRefLabel(p.prophecy)} <span class="fl-arrow" aria-hidden="true">→</span>
+                    <span class="sr-only"> {t('pr.fulfilledIn')} </span>{' '}
+                    {p.fulfillments.map(prophecyRefLabel).join(' · ')}
+                  </>
+                }
+              >
+                <ProphecyPassage what={t('pr.theProphecy')} passage={p.prophecy} />
+                {p.fulfillments.map((f) => (
+                  <ProphecyPassage what={g.id === 'endtimes' ? t('pr.inNt') : t('pr.fulfilledHead')} passage={f} />
+                ))}
+                {p.explanation && (
+                  <p class="fl-note">
+                    <InlineRefs text={p.explanation} />
+                  </p>
+                )}
+                <div class="study-tagging">
+                  <ItemTagging itemType="prophecy" itemId={p.id} />
+                </div>
+              </ExpandRow>
+            ))}
+          </Section>
+        ))}
       </div>
     </Layout>,
   );

@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-23 — Prophecies at a glance
+
+**New features**
+- Prophecies: every row shows where the prophecy stands and where it is fulfilled. One press opens both texts, and you can choose a topic.
+- Press a verse on Prophecies to read it in its chapter, copy it or share it.
+
+**Bug fixes**
+- Christmas Day no longer lists the readings for Christmas night twice.
+
 ## 2026-12-23 — Faults on phones, filters that work, and headings in your language
 
 **Bug fixes**

@@ -180,7 +180,7 @@ describe('filter buttons', () => {
       buttons,
     );
 
-  for (const path of ['/nb/profetier', '/nb/paralleller', '/nb/historier']) {
+  for (const path of ['/nb/paralleller', '/nb/historier']) {
     test(`${path}: every button shows some, never all`, async () => {
       await open(path);
       const [all, ...rest] = await sweep('[data-card-list]', '[data-cat]', '[data-card-catfilter] button');
@@ -220,6 +220,13 @@ describe('text', () => {
   test('one name per reading day, however the source spaces it', () => {
     expect(readingDayNames([{ name: 'Julenatt /Ottesang' }, { name: 'Julenatt / Ottesang' }])).toBe('Julenatt / Ottesang');
     expect(readingDayNames([{ name: 'Julenatt' }, { name: 'Juledag' }])).toBe('Julenatt · Juledag');
+  });
+
+  test('a day the source has twice shows its readings once', async () => {
+    const page = await html('/nb/lesetekster/2026-12-25');
+    expect(page.match(/Mika 5,1-4a/g)).toHaveLength(1);
+    // The other service that day is still there.
+    expect(page).toContain('Joh 1,1-14');
   });
 
   test('the last chapter leads to the next book by its name in the page language, also in the bottom bar', async () => {
