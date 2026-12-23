@@ -63,11 +63,13 @@ describe('the data and the page', () => {
 
   test('OSEN Psalm 23:4: the verse is the verse, and the note is a footnote under it', async () => {
     const html = await (await createApp().request('http://x/en/ps/23?bible=osen')).text();
-    const verse = html.match(/data-verse-num="4"[\s\S]*?<\/details>/)?.[0] ?? '';
+    const verse = html.slice(html.indexOf('data-verse-num="4"'), html.indexOf('data-verse-num="5"'));
     const plain = verse.match(/<span data-verse-plain="true"[^>]*>([\s\S]*?)<\/span>/)?.[1] ?? '';
     expect(plain).toContain('the shadow of death, I fear no evil');
     expect(plain).not.toMatch(/Footnote|\*/);
-    expect(verse).toContain('class="footnotes"');
-    expect(verse).toContain('the darkest valley');
+    // The footnote is in what opens under the verse (#337).
+    const opened = await (await createApp().request('http://x/en/vers/sal-23-4?bible=osen')).text();
+    const notes = opened.slice(opened.indexOf('data-block-id="footnotes"'));
+    expect(notes.slice(0, notes.indexOf('</details>'))).toContain('the darkest valley');
   });
 });
