@@ -10,8 +10,6 @@
 - Verse numbers and the choice of edition are buttons, so a chapter no longer lists an address for every verse and every edition to scrapers. Shared links work as before.
 - One sender asking for thousands of pages is slowed down by itself (429) and no longer takes the places of others.
 
-## 2026-12-23 — The church year
-
 ## 2026-12-23 — The church year, and pages that begin with their content
 
 **New features**
