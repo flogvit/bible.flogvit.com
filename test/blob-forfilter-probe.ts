@@ -44,16 +44,24 @@ async function gammelVei(bookId: number, chapter: number, lang: string): Promise
   return 0;
 }
 
+/** The highest RSS this process has had, in bytes. */
+const peakRss = () => process.resourceUsage().maxRSS * 1024; // Bun reports KB on macOS too
+
 await initBooks();
 
-// Oppvarming: moduler, JIT, pool og alt annet engangsarbeid skal ligge under
-// utgangspunktet, ellers måler vi oppstart og ikke oppslaget.
+// PEAK above the start, not «RSS now». The baseline used to be taken after two
+// warm-up calls, and in `gammel` those calls had already read the whole table
+// (78 MB against 23): the growth measured after that was only whether the
+// collector happened to have run, and came out between -38 and +99 MB on
+// unchanged code. Both modes start from the same place here, so what the start
+// costs is the same in both.
+const før = peakRss();
+
 const kall = (bok: number, kap: number, språk: string) =>
   modus === 'gammel' ? gammelVei(bok, kap, språk) : getPersonsByChapter(bok, kap, språk).then((p) => p.length);
 
 await kall(45, 1, 'en');
 await kall(45, 1, 'nb');
-const før = process.memoryUsage.rss();
 
 // Ulike kapitler og språk — som en crawler går dem.
 const BØKER = [1, 40, 42, 43, 45];
@@ -70,8 +78,8 @@ console.log(
     modus,
     runder: RUNDER,
     rssFør: før,
-    rssEtter: process.memoryUsage.rss(),
-    vekst: process.memoryUsage.rss() - før,
+    rssEtter: peakRss(),
+    vekst: peakRss() - før,
     // Uten treff måler probet ingenting — vakta krever at tallet er over null.
     treff,
   }),

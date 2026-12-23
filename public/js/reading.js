@@ -1,8 +1,7 @@
-// Lesesiden-øy: versdetaljer (toggle + faner + ord-for-ord + favoritt/notat/
-// manuskript/versjons-paner), layout-modus (klikk + 'bibel:layout-mode' fra
-// shortcuts.js), leseposisjon (IntersectionObserver → 'bible-reading-position')
-// og kopiering med referanse. Samme localStorage-nøkler/JSON-former som gamle
-// appen (datakompatibelt). Sidebar/panelfaner/mobil bor i studium.js.
+// The reading page's island: reading mode, the reader's settings, reading
+// position (IntersectionObserver → 'bible-reading-position'), reading tracking,
+// copying with a reference and the jump to a verse. What opens when a verse is
+// pressed is verse-panel.js; the study panel and the sheets are studium.js.
 
 import {
   dwellFloorMs,
@@ -14,22 +13,16 @@ import {
   recordOpen,
   emptyProgress,
 } from './reading-progress.js';
-import { readStrings, intlLocale, localeHref } from './locale.js';
+import { readStrings, intlLocale } from './locale.js';
 import { parseVerseHash } from './verse-hash.js';
-import { withRef } from './verse-list.js';
-import { el } from './dom.js';
 import { readJSON, writeJSON } from './store.js';
 import { hideCommentariesTurnedOff } from './commentary-render.js';
+import { initVersePanel } from './verse-panel.js';
 
 const t = readStrings(document.body);
 
 const KEYS = {
-  favorites: 'bible-favorites',
-  notes: 'bible-notes',
   settings: 'bible-settings',
-  devotionals: 'bible-devotionals',
-  verseLists: 'bible-verse-lists',
-  verseVersions: 'bible-verse-versions',
   position: 'bible-reading-position',
   progress: 'bible-reading-progress',
 };
@@ -42,30 +35,27 @@ if (rootPage) {
   const bookSlug = document.body.dataset.bookSlug || '';
   const bookName = document.body.dataset.bookName || '';
 
-  // ── Layout-modus (normal/reading/panel) ──────────────────────────
-  const MODES = ['normal', 'reading', 'panel'];
-  function applyMode(mode) {
-    if (!MODES.includes(mode)) mode = 'normal';
-    rootPage.classList.toggle('reading-mode', mode === 'reading');
-    rootPage.classList.toggle('panel-mode', mode === 'panel');
-    document.querySelectorAll('[data-layout-modes] [data-mode]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.dataset.mode === mode ? 'true' : 'false');
-    });
+  // ── Reading mode, and the text and the panel side by side (P) ─────
+  // On <html>, where the page has already put the saved choice (VIEW_SCRIPT in
+  // reading.tsx) before it was drawn.
+  const view = document.documentElement.classList;
+  function paintMode() {
+    document.querySelectorAll('[data-reading-mode]').forEach((b) => b.setAttribute('aria-pressed', String(view.contains('rd-reading'))));
   }
   function setMode(mode) {
-    applyMode(mode);
+    view.toggle('rd-reading', mode === 'reading');
+    view.toggle('rd-half', mode === 'panel');
+    paintMode();
     const s = settings();
     s.layoutMode = mode;
     writeJSON(KEYS.settings, s);
   }
-  applyMode(settings().layoutMode || 'normal');
-  // Knappene er av/på, ikke bare på: klikker du modusen du alt står i, går du
-  // tilbake til normal. Det er det `aria-pressed` allerede lover — og på mobil
-  // er det ENESTE veien ut, fordi ☰ og ▥ er skjult der (#51).
-  document.querySelectorAll('[data-layout-modes] [data-mode]').forEach((btn) => {
+  paintMode();
+  // The button is on and off: on a phone it is the only way out (#51).
+  document.querySelectorAll('[data-reading-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const mode = btn.dataset.mode;
-      setMode(btn.getAttribute('aria-pressed') === 'true' && mode !== 'normal' ? 'normal' : mode);
+      setMode(view.contains('rd-reading') ? 'normal' : 'reading');
+      btn.closest('[popover]')?.hidePopover?.();
     });
   });
   document.addEventListener('bibel:layout-mode', (e) => setMode(e.detail));
@@ -75,7 +65,7 @@ if (rootPage) {
 
   // ── Innstillinger som standardvalg for lesesiden ─────────────────
   // bible/secondaryBible/verseMapping fra /innstillinger brukes når URL-en
-  // ikke sier noe annet. Knappene på siden (rail-chips, hjelpemidler) setter
+  // ikke sier noe annet. Valgene på siden (utgavearket) setter
   // et sesjonsflagg så de vinner for resten av økten.
   const OVERRIDE_FLAG = 'bibel-url-override';
   const overridden = () => {
@@ -85,7 +75,7 @@ if (rootPage) {
       return false;
     }
   };
-  document.querySelectorAll('.rail-chip, [data-secondary-select], [data-mapping-select], .tools-bible-button').forEach((elm) => {
+  document.querySelectorAll('[data-own-choice]').forEach((elm) => {
     elm.addEventListener(elm.tagName === 'SELECT' ? 'change' : 'click', () => {
       try {
         sessionStorage.setItem(OVERRIDE_FLAG, '1');
@@ -117,247 +107,17 @@ if (rootPage) {
     const s = settings();
     const hide = (sel) => document.querySelectorAll(sel).forEach((n) => (n.style.display = 'none'));
     if (s.showChapterInsights === false) hide('.insights-panel');
-    if (s.showParallels === false) hide('.parallels-container');
-    if (s.showTimeline === false) hide('.st-block[data-block-id="tidslinje"]');
-    if (s.showBookSummary === false && s.showChapterSummary === false) hide('.st-block[data-block-id="sammendrag"]');
+    if (s.showParallels === false) hide('[data-block-id="paralleller"]');
+    if (s.showTimeline === false) hide('[data-block-id="tidslinje"]');
+    if (s.showBookSummary === false && s.showChapterSummary === false) hide('[data-block-id="sammendrag"]');
     if (s.showChapterSummary === false) hide('[data-summary-kind="chapter"]');
     if (s.showBookSummary === false) hide('[data-summary-kind="book"]');
-    if (s.showChapterContext === false) hide('[data-summary-kind="context"]');
-    if (s.showImportantWords === false) hide('.st-block[data-block-id="viktige-ord"]');
+    if (s.showChapterContext === false) hide('[data-block-id="kontekst"]');
+    if (s.showImportantWords === false) hide('[data-block-id="viktige-ord"]');
     // Ett bryter per kommentarverk (#286): panelet, bokas innledning,
-    // versdetaljenes lenker og lesevisningen bærer data-commentary-work.
+    // versets rad (verse-panel.js) og lesevisningen bærer data-commentary-work.
     hideCommentariesTurnedOff(s);
-    if (s.showVerseFootnotes === false) hide('.footnotes');
   }
-
-  // ── Versdetaljer: åpne/lukk (én åpen om gangen, som gamle appen) ──
-  document.querySelectorAll('[data-verse-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (settings().showVerseDetails === false) return;
-      const verse = btn.closest('.verse');
-      const detail = verse && verse.querySelector('.verse-detail');
-      if (!detail) return;
-      const open = detail.hidden;
-      document.querySelectorAll('.verse-detail:not([hidden])').forEach((d) => {
-        d.hidden = true;
-        const t = d.closest('.verse')?.querySelector('[data-verse-toggle]');
-        if (t) t.setAttribute('aria-expanded', 'false');
-      });
-      detail.hidden = !open;
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) initDetail(detail);
-    });
-  });
-
-  // ── Faner i versdetaljen ─────────────────────────────────────────
-  document.querySelectorAll('.verse-detail').forEach((detail) => {
-    detail.querySelectorAll('[data-vd-tab]').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const name = tab.dataset.vdTab;
-        detail.querySelectorAll('[data-vd-tab]').forEach((t) => {
-          t.classList.toggle('is-active', t === tab);
-          t.setAttribute('aria-selected', String(t === tab));
-        });
-        detail.querySelectorAll('[data-vd-pane]').forEach((p) => {
-          const active = p.dataset.vdPane === name;
-          p.hidden = !active;
-          p.classList.toggle('is-active', active);
-        });
-      });
-    });
-  });
-
-  // ── Ord for ord: forklaring ved klikk ────────────────────────────
-  document.querySelectorAll('[data-w4w-word-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const pane = btn.closest('[data-vd-pane]');
-      const box = pane && pane.querySelector('[data-w4w-explain]');
-      if (!box) return;
-      const same = btn.getAttribute('aria-pressed') === 'true';
-      pane.querySelectorAll('[data-w4w-word-btn]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-      if (same) {
-        box.hidden = true;
-        return;
-      }
-      btn.setAttribute('aria-pressed', 'true');
-      box.querySelector('[data-w4w-out-word]').textContent = btn.dataset.word || '';
-      box.querySelector('[data-w4w-out-pron]').textContent = btn.dataset.pron ? `(${btn.dataset.pron})` : '';
-      box.querySelector('[data-w4w-out-expl]').textContent = btn.dataset.expl || t('is.noExplanation');
-      const search = box.querySelector('[data-w4w-search]');
-      if (search) search.href = localeHref(`/sok/original?q=${encodeURIComponent(btn.dataset.word || '')}`);
-      box.hidden = false;
-    });
-  });
-
-  // ── Favoritter (bible-favorites: [{bookId, chapter, verse}]) ─────
-  function favKeyOf(verse) {
-    return { bookId, chapter: parseInt(verse.dataset.verseId.split('-')[1], 10), verse: parseInt(verse.dataset.verseNum, 10) };
-  }
-  function isFav(f, favs) {
-    return favs.some((x) => x.bookId === f.bookId && x.chapter === f.chapter && x.verse === f.verse);
-  }
-  function paintFav(btn, on) {
-    btn.textContent = on ? t('is.favOn') : t('is.favOff');
-    btn.classList.toggle('is-active', on);
-  }
-  document.querySelectorAll('[data-fav-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!window.fvPlus?.gate(t('nav.favorites'))) return;
-      const f = favKeyOf(btn.closest('.verse'));
-      let favs = readJSON(KEYS.favorites, []);
-      const on = isFav(f, favs);
-      favs = on
-        ? favs.filter((x) => !(x.bookId === f.bookId && x.chapter === f.chapter && x.verse === f.verse))
-        : [...favs, { ...f, addedAt: Date.now() }];
-      writeJSON(KEYS.favorites, favs);
-      paintFav(btn, !on);
-    });
-  });
-
-  // ── Init av panerinnhold når en detalj åpnes ─────────────────────
-  function initDetail(detail) {
-    if (detail.dataset.inited) return;
-    detail.dataset.inited = '1';
-    const verse = detail.closest('.verse');
-    const favBtn = detail.querySelector('[data-fav-toggle]');
-    if (favBtn) paintFav(favBtn, isFav(favKeyOf(verse), readJSON(KEYS.favorites, [])));
-    renderNotes(detail);
-    renderDevotionals(detail);
-    renderVerseLists(detail);
-  }
-
-  // ── Verslister (bible-verse-lists: [{id, name, refs: ['joh-3-16'], …}]) (#133) ─
-  // Én avkrysning per liste: et vers er med eller ikke, og samme vers to ganger
-  // er ett vers. Uten lister står SSR-teksten med lenka til /lister.
-  function renderVerseLists(detail) {
-    const box = detail.querySelector('[data-verse-lists]');
-    const items = box && box.querySelector('[data-verse-lists-items]');
-    if (!items) return;
-    const ref = box.dataset.verseRef;
-    const lists = readJSON(KEYS.verseLists, []);
-    const empty = box.querySelector('[data-verse-lists-empty]');
-    if (empty) empty.hidden = lists.length > 0;
-    items.textContent = '';
-    lists
-      .slice()
-      .sort((a, b) => String(a.name).localeCompare(String(b.name)))
-      .forEach((l) => {
-        const label = el('label', 'vd-list-option');
-        const cb = el('input');
-        cb.type = 'checkbox';
-        cb.checked = (l.refs || []).includes(ref);
-        cb.addEventListener('change', () => {
-          if (!window.fvPlus?.gate(t('nav.verseLists'))) {
-            cb.checked = !cb.checked;
-            return;
-          }
-          const all = readJSON(KEYS.verseLists, []);
-          writeJSON(KEYS.verseLists, all.map((x) => (x.id === l.id ? withRef(x, ref, cb.checked) : x)));
-        });
-        label.appendChild(cb);
-        label.appendChild(el('span', null, l.name));
-        items.appendChild(label);
-      });
-  }
-
-  // ── Notater (bible-notes: [{id, bookId, chapter, verse, content, createdAt, updatedAt}]) ─
-  function noteRef(detail) {
-    const [b, c2, v] = detail.dataset.verseKey.split('-').map(Number);
-    return { bookId: b, chapter: c2, verse: v };
-  }
-  function renderNotes(detail) {
-    const listBox = detail.querySelector('[data-notes-list]');
-    if (!listBox) return;
-    const { bookId: b, chapter: c2, verse: v } = noteRef(detail);
-    listBox.textContent = '';
-    readJSON(KEYS.notes, [])
-      .filter((n) => n.bookId === b && n.chapter === c2 && n.verse === v)
-      .sort((a, x) => x.updatedAt - a.updatedAt)
-      .forEach((n) => {
-        const card = el('div', 'note-item');
-        card.appendChild(el('p', 'note-content', n.content));
-        const meta = el('div', 'note-meta', new Date(n.updatedAt).toLocaleDateString(intlLocale()));
-        const del = el('button', 'note-delete', t('is.delete'));
-        del.type = 'button';
-        del.addEventListener('click', () => {
-          writeJSON(KEYS.notes, readJSON(KEYS.notes, []).filter((x) => x.id !== n.id));
-          renderNotes(detail);
-        });
-        meta.appendChild(del);
-        card.appendChild(meta);
-        listBox.appendChild(card);
-      });
-  }
-  document.querySelectorAll('[data-verse-notes]').forEach((box) => {
-    const input = box.querySelector('[data-note-input]');
-    const add = box.querySelector('[data-note-add]');
-    if (!input || !add) return;
-    input.addEventListener('input', () => {
-      add.disabled = input.value.trim() === '';
-    });
-    add.addEventListener('click', () => {
-      if (!window.fvPlus?.gate(t('nav.notes'))) return;
-      const detail = box.closest('.verse-detail');
-      const { bookId: b, chapter: c2, verse: v } = noteRef(detail);
-      const now = Date.now();
-      const notes = readJSON(KEYS.notes, []);
-      notes.push({ id: `note-${now}`, bookId: b, chapter: c2, verse: v, content: input.value.trim(), createdAt: now, updatedAt: now });
-      writeJSON(KEYS.notes, notes);
-      input.value = '';
-      add.disabled = true;
-      renderNotes(detail);
-    });
-  });
-
-  // ── Manuskripter for verset (bible-devotionals, verses: ['joh-3-16']) ─
-  function renderDevotionals(detail) {
-    const box = detail.querySelector('[data-verse-devotionals]');
-    const listBox = box && box.querySelector('[data-devotionals-list]');
-    if (!listBox) return;
-    const ref = box.dataset.verseRef;
-    const devs = readJSON(KEYS.devotionals, []).filter((d) => (d.verses || []).includes(ref));
-    if (devs.length === 0) return;
-    listBox.textContent = '';
-    devs.forEach((d) => {
-      const a = el('a', 'vd-devotional-link', d.title || t('is.untitled'));
-      a.href = localeHref(`/manuskripter/${d.slug}`);
-      listBox.appendChild(a);
-    });
-  }
-
-  // ── Versjoner (bible-verse-versions: {'40-1-1': index}) ──────────
-  const versionChoices = readJSON(KEYS.verseVersions, {});
-  document.querySelectorAll('.verse-detail').forEach((detail) => {
-    const box = detail.querySelector('[data-versions]');
-    if (!box) return;
-    const key = detail.dataset.verseKey;
-    let texts;
-    try {
-      texts = JSON.parse(box.dataset.versions);
-    } catch {
-      return;
-    }
-    const plain = detail.closest('.verse').querySelector('[data-verse-plain]');
-    const standard = plain.textContent;
-    const apply = (val) => {
-      plain.textContent = val === '' ? standard : texts[parseInt(val, 10)] ?? standard;
-    };
-    const saved = versionChoices[key];
-    if (saved != null && saved !== '') {
-      apply(String(saved));
-      const radio = box.querySelector(`[data-version-radio][value="${saved}"]`);
-      if (radio) radio.checked = true;
-    }
-    box.querySelectorAll('[data-version-radio]').forEach((radio) => {
-      radio.addEventListener('change', () => {
-        apply(radio.value);
-        const cur = readJSON(KEYS.verseVersions, {});
-        if (radio.value === '') delete cur[key];
-        else cur[key] = radio.value;
-        writeJSON(KEYS.verseVersions, cur);
-      });
-    });
-  });
 
   // ── Leseposisjon ({bookSlug, bookName, chapter, verse}) ──────────
   const verseEls = document.querySelectorAll('.verse[data-verse-num]');
@@ -452,13 +212,6 @@ if (rootPage) {
     });
   }
 
-  // Vers-markering: samme mønster som favoritt-knappen i versdetaljene.
-  function paintVerseRead(btn, on) {
-    const read = btn.dataset.labelRead || t('rd.read');
-    btn.textContent = on ? `● ${read}` : `○ ${read}`;
-    btn.classList.toggle('is-active', on);
-  }
-
   function markVersesRead(nums) {
     if (!nums.length) return;
     if (!window.fvPlus?.gate(t('is.readTracking'))) return;
@@ -472,13 +225,9 @@ if (rootPage) {
     }
   }
 
-  document.querySelectorAll('[data-verse-read-toggle]').forEach((btn) => {
-    const n = parseInt(btn.dataset.verseNum, 10);
-    paintVerseRead(btn, rangesToVerses(progressEntry().verses).includes(n) || (progressEntry().count ?? 0) > 0);
-    btn.addEventListener('click', () => {
-      markVersesRead([n]);
-      paintVerseRead(btn, true);
-    });
+  initVersePanel({
+    isRead: (n) => (progressEntry().count ?? 0) > 0 || rangesToVerses(progressEntry().verses).includes(n),
+    markRead: (n) => markVersesRead([n]),
   });
 
   // Marker et tekstUTVALG som lest — «jeg leste Matt 5:1-20 i dag».
@@ -490,6 +239,7 @@ if (rootPage) {
       const inside =
         sel && !sel.isCollapsed && versesRoot && versesRoot.contains(sel.anchorNode) && versesRoot.contains(sel.focusNode);
       selectionBtn.hidden = !inside;
+      if (inside) selectionBtn.style.top = `${(document.querySelector('.site-header')?.offsetHeight ?? 0) + 8}px`;
     });
     selectionBtn.addEventListener('click', () => {
       const sel = window.getSelection();
@@ -610,9 +360,10 @@ if (rootPage) {
     const startV = inVerses(range.startContainer);
     const endV = inVerses(range.endContainer);
     if (!startV || !endV) return;
-    const v1 = startV.dataset.verseNum;
-    const v2 = endV.dataset.verseNum;
-    const ref = `${bookName} ${chapter},${v1 === v2 ? v1 : `${v1}-${v2}`}`;
+    // «Joh 3,16–18»: the label of the first verse, with the last one's number.
+    const to = endV.dataset.verseNum;
+    const dash = /^n[bn]/.test(document.documentElement.lang) ? '–' : '-';
+    const ref = startV.dataset.ref + (startV === endV ? '' : `${dash}${to}`);
     e.clipboardData.setData('text/plain', `${sel.toString().trim()}\n— ${ref}`);
     e.preventDefault();
   });

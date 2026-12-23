@@ -155,11 +155,11 @@ test('lastet opp på A kan velges på lesesiden på B uten /oversettelser, og sl
   const b = await device();
   await b.navigate(`${base()}/nb/1mos/1`);
   await waitFor(b, `velgeren på lesesiden tilbyr «${NAME}»`, () =>
-    [...document.querySelectorAll('.tools-bible-button')].some((el) => el.textContent === 'Testbibel 134'),
+    [...document.querySelectorAll('.rd-edition')].some((el) => el.querySelector('.rd-edition-title')?.textContent === 'Testbibel 134'),
   );
   const href = await b.evaluate(() =>
-    [...document.querySelectorAll<HTMLAnchorElement>('.tools-bible-button')]
-      .find((el) => el.textContent === 'Testbibel 134')!
+    [...document.querySelectorAll<HTMLAnchorElement>('.rd-edition')]
+      .find((el) => el.querySelector('.rd-edition-title')?.textContent === 'Testbibel 134')!
       .getAttribute('href'),
   );
   expect(href).toContain(`bible=${encodeURIComponent(id)}`);
@@ -191,7 +191,7 @@ test('lastet opp på A kan velges på lesesiden på B uten /oversettelser, og sl
   expect(copy).toEqual({ deleted: true, chapters: 0 });
   expect(
     await b.evaluate(() =>
-      [...document.querySelectorAll('.tools-bible-button')].some((el) => el.textContent === 'Testbibel 134'),
+      [...document.querySelectorAll('.rd-edition')].some((el) => el.querySelector('.rd-edition-title')?.textContent === 'Testbibel 134'),
     ),
   ).toBe(false);
 }, 180_000);

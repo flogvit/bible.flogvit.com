@@ -22,6 +22,7 @@ import { LOCALES, type Locale } from '../src/lib/i18n.ts';
 import { localeToContentLanguage } from '../src/lib/lang.ts';
 import { booksData, bookName, bookAbbr, type BookInfo } from '../src/lib/books-data.ts';
 import { BOOK_NAMES, BOOK_ABBRS } from '../src/lib/book-names.ts';
+import { verseRefName } from '../src/lib/verse-ref-label.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -136,9 +137,8 @@ describe('boknavn per språk (#69)', () => {
         const name = ownName(lang, MATT)!;
 
         expect(html).toContain(`<title>${name} 5 — FLOGVIT.bible</title>`);
-        // Kapitteloverskriften og brødsmulen bruker samme navn — begge sto
-        // engelske i saken.
-        expect(html).toContain(`<span class="chapter-book">${name}</span>`);
+        // Overskriften bruker samme navn — den sto engelsk i saken.
+        expect(html).toMatch(new RegExp(`<h1 class="rd-title[^"]*">${name} 5</h1>`));
       });
 
       // Kommandopaletten (⌘K) og oppslaget i studiepanelet skriver
@@ -150,7 +150,8 @@ describe('boknavn per språk (#69)', () => {
         const res = await app.request(`/api/reference?q=${encodeURIComponent('matt 5,3')}&lang=${locale}`);
         expect(res.status).toBe(200);
         const data = (await res.json()) as { reference?: { formatted?: string } };
-        expect(data.reference?.formatted).toBe(`${ownName(lang, MATT)} 5:3`);
+        expect(data.reference?.formatted).toStartWith(ownName(lang, MATT)!);
+        expect(data.reference?.formatted).toBe(verseRefName(MATT.id, 5, 3, 3, lang));
       });
     }
   });

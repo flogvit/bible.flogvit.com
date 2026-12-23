@@ -10,3 +10,6 @@ export function el(tag, cls, text) {
 
 /** Escape for verdier som flettes inn i en HTML-streng (tekst og attributt). */
 export const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+/** From here the chapter page has its panels beside the text (#337). The same number is in chapter.css. */
+export const WIDE = '(min-width: 68.75em)';

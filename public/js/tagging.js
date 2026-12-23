@@ -96,7 +96,8 @@ function el(tag, className, text) {
   return node;
 }
 
-function initContainer(container) {
+/** Build the topics of one item into its `.item-tagging` container. */
+export function initTagging(container) {
   const itemType = container.dataset.itemType;
   const itemId = container.dataset.itemId;
   if (!itemType || !itemId) return;
@@ -232,5 +233,5 @@ function initContainer(container) {
 }
 
 for (const container of document.querySelectorAll('.item-tagging[data-item-type][data-item-id]')) {
-  initContainer(container);
+  initTagging(container);
 }

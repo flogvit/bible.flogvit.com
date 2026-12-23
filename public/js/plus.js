@@ -53,6 +53,11 @@ function showCta(what) {
   close.addEventListener('click', () => cta.remove());
   cta.append(close);
   document.body.append(cta);
+  // Above an open sheet: the sheets are popovers, in the browser's top layer.
+  if (cta.showPopover) {
+    cta.popover = 'manual';
+    cta.showPopover();
+  }
 }
 
 window.fvPlus = {

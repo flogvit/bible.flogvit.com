@@ -2,8 +2,8 @@
 // lastes fra layout på alle sider). Kapittelnavigasjon leser data-attributter
 // som lesesiden setter på <body>: data-book-slug, data-chapter,
 // data-max-chapter, data-next-book-slug, data-bible-query.
-// Layout-modus (R/N/P) og panelfaner (1-4) sendes som CustomEvent
-// ('bibel:layout-mode' / 'bibel:panel-tab') som lesesiden lytter på.
+// Layout-modus (R/N/P) sendes som CustomEvent (bibel:layout-mode), som
+// lesesiden lytter på.
 
 import { localeHref, readStrings } from './locale.js';
 import { esc } from './dom.js';
@@ -70,8 +70,7 @@ function buildOverlay() {
           <dl class="kbd-shortcuts">
             <div class="kbd-shortcut"><dt><kbd>←</kbd></dt><dd>${esc(t('kbd.prevChapter'))}</dd></div>
             <div class="kbd-shortcut"><dt><kbd>→</kbd></dt><dd>${esc(t('kbd.nextChapter'))}</dd></div>
-            <div class="kbd-shortcut"><dt><kbd>1</kbd>-<kbd>4</kbd></dt><dd>${esc(t('kbd.switchPanelTab'))}</dd></div>
-            <div class="kbd-shortcut"><dt><kbd>5</kbd>-<kbd>9</kbd></dt><dd>${esc(t('kbd.jumpToVerse'))}</dd></div>
+            <div class="kbd-shortcut"><dt><kbd>1</kbd>-<kbd>9</kbd></dt><dd>${esc(t('kbd.jumpToVerse'))}</dd></div>
           </dl>
         </section>
         <section class="kbd-section">
@@ -163,12 +162,6 @@ document.addEventListener('keydown', (e) => {
       return;
     }
     if (!e.metaKey && !e.ctrlKey && !e.altKey && /^[1-9]$/.test(e.key)) {
-      const n = parseInt(e.key, 10);
-      if (n <= 4 && document.querySelector('[data-panel-tabs]')) {
-        e.preventDefault();
-        document.dispatchEvent(new CustomEvent('bibel:panel-tab', { detail: n }));
-        return;
-      }
       const verseEl = document.getElementById(`v${e.key}`);
       if (verseEl) {
         e.preventDefault();

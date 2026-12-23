@@ -36,6 +36,20 @@ interface Segment {
   value: string;
 }
 
+/**
+ * The text without the bracket codes, for a place that cannot hold a link: a
+ * card that is itself a link, or `<meta name="description">`. A code that closes
+ * a sentence is dropped; one in the middle of it is read as its label.
+ */
+export function withoutRefCodes(text: string): string {
+  const code = String.raw`\[(?:vers|ref|manuskript|andakt|tema|person|profeti|parallell|historie):([^\]]+)\]`;
+  return text
+    .replace(new RegExp(String.raw`\s*\(${code}\)`, 'g'), '')
+    .replace(new RegExp(String.raw`(?<=[.!?»”"])\s*${code}(?=\s|$)`, 'g'), '')
+    .replace(new RegExp(code, 'g'), (_, value: string) => value.split('|').pop()!.trim())
+    .trim();
+}
+
 // ── Klammer-parsing (identisk logikk med gamle parseSegments) ──
 
 function parseSegments(content: string): Segment[] {

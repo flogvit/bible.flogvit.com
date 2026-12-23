@@ -1,0 +1,348 @@
+/* The chapter as the offline reader shows it (public/js/offline-reader.js builds
+   it from IndexedDB): the verse's details under the verse, with tabs, and the
+   summaries as blocks under the text. */
+
+.chapter-header {
+  margin-bottom: 14px;
+}
+
+.chapter-book {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.chapter-title {
+  font-family: var(--serif);
+  font-size: 2.75rem;
+  font-weight: 600;
+  margin: 4px 0 8px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.chapter-number {
+  display: block;
+}
+
+.chapter-rail {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0 28px;
+  flex-wrap: wrap;
+}
+
+.rail-chip {
+  font-size: 0.78125rem;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  background: var(--paper-2);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.rail-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.rail-chip.is-on {
+  background: var(--gold-bg);
+  color: var(--gold-text);
+  border-color: var(--gold-soft);
+}
+
+.verse-number {
+  display: inline-block;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: bold;
+  color: var(--verse-num);
+  cursor: pointer;
+  margin-right: 8px;
+  user-select: none;
+  min-width: 1.5em;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.verse-number:hover {
+  text-decoration: underline;
+}
+
+/* ── Versdetalj-panelet ── */
+.verse-detail {
+  margin: 14px 0 18px 0;
+  background: var(--paper-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  font-family: var(--sans, system-ui, sans-serif);
+  font-size: 0.9rem;
+}
+
+.vd-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--paper);
+}
+
+.vd-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.vd-tab {
+  font-size: 0.78125rem;
+  background: transparent;
+  border: 0;
+  padding: 8px 11px;
+  border-radius: 8px 8px 0 0;
+  color: var(--muted);
+  cursor: pointer;
+  /* The row scrolls; a tab that may shrink lays its text over its neighbour (#327). */
+  flex: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.vd-tab:hover {
+  color: var(--ink);
+}
+
+.vd-tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+  font-weight: 500;
+}
+
+.vd-pane {
+  padding: 16px;
+}
+
+.vd-section-title {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin: 16px 0 8px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.full-original-text {
+  font-size: 1.25rem;
+  line-height: 1.8;
+  color: var(--ink);
+  padding: 8px;
+  background: var(--paper);
+  border-radius: var(--radius-sm);
+}
+
+.full-original-text.hebrew {
+  font-family: 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
+  font-size: 1.75rem;
+}
+
+.full-original-text.greek {
+  font-family: 'SBL Greek', 'Gentium Plus', 'Times New Roman', serif;
+}
+
+.w4w-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.w4w-words.hebrew-words {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+.w4w-word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+}
+
+.w4w-word:hover {
+  background: var(--paper);
+}
+
+.w4w-word[aria-pressed='true'] {
+  background: var(--gold-bg);
+}
+
+.w4w-script {
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.w4w-translit {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.w4w-explain {
+  background: var(--paper);
+  padding: 16px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-top: 8px;
+}
+
+.w4w-explain strong {
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.w4w-pron-inline {
+  color: var(--muted);
+  font-style: italic;
+  margin-left: 4px;
+}
+
+.w4w-explain p {
+  margin: 8px 0 0 0;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.vd-references {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vd-reference {
+  display: block;
+  padding: 8px;
+  border-left: 3px solid var(--gold-soft);
+  background: var(--paper);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  text-decoration: none;
+}
+
+.vd-reference:hover {
+  border-left-color: var(--gold);
+}
+
+.vd-ref-link {
+  font-weight: 500;
+  color: var(--gold-text);
+  display: block;
+}
+
+.vd-ref-description {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  display: block;
+  margin-top: 4px;
+}
+
+/* ── Studium-blokker ── */
+.st-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.st-block-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.st-block-head::-webkit-details-marker {
+  display: none;
+}
+
+.st-block-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.st-block-count {
+  font-size: 0.7rem;
+  background: var(--gold-bg);
+  color: var(--gold-text);
+  border-radius: var(--radius-pill);
+  padding: 1px 7px;
+  font-weight: 600;
+}
+
+.st-block-chevron {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+
+.st-block[open] .st-block-chevron {
+  transform: rotate(90deg);
+}
+
+.st-block-body {
+  padding: 0 12px 12px;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+/* Sammendrag */
+.st-summary-item {
+  margin-bottom: 12px;
+}
+
+.st-summary-sub {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.st-summary-text {
+  line-height: 1.55;
+}
+
+@media (max-width: 768px) {
+  .chapter-title { font-size: 2rem; }
+  /* Skinna er borte på mobil (#56). */
+  .chapter-rail { display: none; }
+}

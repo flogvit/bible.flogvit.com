@@ -20,6 +20,8 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   // gjennom kontrakten. Disse to drar inn de betingede blokkene.
   { path: '/1mos/12', name: 'kapittel med personer og profetier' },
   { path: '/matt/1', name: 'kapittel med evangelieparalleller' },
+  { path: '/vers/joh-3-16', name: 'ett vers (radene versarket henter)' },
+  { path: '/joh/3/kommentar', name: 'kommentaren til et kapittel' },
   { path: '/profetier', name: 'profetier' },
   { path: '/paralleller', name: 'evangelieparalleller' },
   { path: '/statistikk', name: 'statistikk' },
@@ -33,6 +35,14 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/temaer', name: 'temaer (studiekort)' },
   { path: '/historier', name: 'historier' },
   { path: '/tidslinje', name: 'tidslinje' },
+  // The pages under the lists, and a list as a search leaves it (#343).
+  { path: '/personer/rolle/profet', name: 'persons: one role, with more pages' },
+  { path: '/personer?q=david', name: 'persons: a search' },
+  { path: '/historier/kategori/landnaam', name: 'stories: one part' },
+  { path: '/tidslinje/exile', name: 'timeline: one period' },
+  { path: '/tidslinje?q=david', name: 'timeline: a search' },
+  { path: '/tall?q=xqzz', name: 'numbers: nothing found' },
+  { path: '/paralleller/genealogy', name: 'one parallel' },
   { path: '/dager', name: 'dager' },
   { path: '/oversettelser', name: 'oversettelser' },
   { path: '/leseplan', name: 'leseplan' },
@@ -54,10 +64,12 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   // Med opphav (#57): brødsmulene får et tredje ledd som ingen annen side
   // rendrer, og rada er den lengste /bidra kan få på en smal skjerm.
   { path: '/bidra?vers=1mos-1-3', name: 'bidra med vei tilbake til verset' },
-  // Med TREFF, ikke uten: treffteksten («2 matches (Hebrew).») er egen kode som
-  // aldri rendres på en tom søkeside, og der lå det hardkodet norsk igjen.
-  { path: '/sok/original?q=%D0%B0%D0%BB', name: 'søk i grunnteksten (uten treff)' },
-  { path: '/sok/original?q=%D7%91%D7%A8%D7%90', name: 'søk i grunnteksten (med treff)' },
+  // Each answer the search gives is its own markup (#331).
+  { path: '/sok?q=john+3+16', name: 'search: a passage' },
+  { path: '/sok?q=jesus', name: 'search: a person' },
+  { path: '/sok?q=jesus&slag=stories', name: 'search: another kind' },
+  { path: '/sok?q=xqzz', name: 'search: nothing found' },
+  { path: '/sok?q=%D7%91%D7%A8%D7%90', name: 'search: a Hebrew word' },
   // Editoren og redigeringsvisningen manglet, og der lå det hardkodet norsk
   // (#43). En side som ikke står her, står utenfor ALLE invariantene.
   { path: '/tekst', name: 'bibelpassasjer (/tekst, tom tilstand)' },
@@ -67,6 +79,13 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/changes', name: 'endringslogg' },
   // MCP-veiledningen (#157): kodeblokkene er den bredeste flata på sida.
   { path: '/mcp', name: 'MCP-veiledning' },
+  // One of each detail page (#327): their headings were Norwegian in every language.
+  { path: '/dager/juledag', name: 'dag (detalj)' },
+  { path: '/historier/debora-og-barak', name: 'historie (detalj)' },
+  { path: '/temaer/abraham', name: 'tema (detalj)' },
+  { path: '/personer/abagta', name: 'person (detalj)' },
+  // Typed the way a reader writes it, with a verse range and two books.
+  { path: '/tekst?refs=Joh+3%2C16%3B+Rom+8%2C28-30', name: 'bibelpassasjer (skrevet referanse)' },
   { path: '/finnes-ikke', name: '404-siden', status: 404 },
   // 410-siden (#58). En fjernet side RENDRES fortsatt — den skal si at den er
   // borte — og en side som ikke står her står utenfor alle invariantene.

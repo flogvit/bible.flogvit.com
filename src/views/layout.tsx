@@ -32,9 +32,8 @@ import familyMenu from '../lib/family-menu.json' with { type: 'json' };
 const CHROME_ISLAND_KEYS = [
   'plus.requires', 'plus.readAbout', 'chrome.login', 'common.close', 'chrome.settings',
   'cmdk.aria', 'cmdk.placeholder', 'cmdk.select', 'cmdk.open', 'cmdk.close', 'cmdk.empty',
-  'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.searchOriginalFor', 'cmdk.fulltext',
-  'cmdk.hebrewGreek', 'cmdk.goToVerse', 'cmdk.downloadBible', 'cmdk.accountSync',
-  'cmdk.searchGroup', 'nav.searchOriginal',
+  'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.downloadBible', 'cmdk.accountSync',
+  'cmdk.searchGroup',
   'nav.mine', 'nav.studies', 'nav.overview', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
   'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
@@ -46,7 +45,7 @@ const CHROME_ISLAND_KEYS = [
   // Hurtigtast-hjelpen (shortcuts.js) — «?» virker på hver side.
   'kbd.title', 'kbd.general', 'kbd.toggleHelp', 'kbd.gotoSearch', 'kbd.normalView',
   'kbd.readingMode', 'kbd.panelMode', 'kbd.closeDialogs', 'kbd.chapterNav',
-  'kbd.chapterPagesOnly', 'kbd.prevChapter', 'kbd.nextChapter', 'kbd.switchPanelTab',
+  'kbd.chapterPagesOnly', 'kbd.prevChapter', 'kbd.nextChapter',
   'kbd.jumpToVerse', 'kbd.quickNav', 'kbd.useModMac', 'kbd.useModPc', 'kbd.homeBookList',
   'nav.days',
   // sync.js sin statuslinje.
@@ -61,14 +60,17 @@ const CHROME_ISLAND_KEYS = [
  * de fleste sidene aldri bruker.
  */
 export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
+  // With verse-panel.js, which it imports.
   'reading.js': [
-    'is.favOn', 'is.favOff', 'is.delete', 'nav.favorites', 'nav.notes', 'is.readTracking',
-    'nav.verseLists',
+    'is.delete', 'nav.favorites', 'nav.notes', 'is.readTracking', 'nav.verseLists', 'about.lbl.versions',
     // Fallbacker når en data-label mangler. De MÅ ligge her, ellers viser øya
     // nøkkelen — som er meningen, men bare hvis nøkkelen faktisk er en glipp.
     'rd.markRead', 'rd.read', 'rd.lastRead',
-    'is.noExplanation', 'is.untitled',
+    'is.untitled', 'fl.copied', 'fl.copyFailed', 'common.loading', 'rd.detailsFailed',
+    // tagging.js: «Mine emner» for the verse.
+    'is.removeTopic', 'is.newTopic', 'is.addTopic', 'is.addTopicPlaceholder', 'is.taggedCount',
   ],
+  'felles.js': ['common.close', 'fl.readInChapter', 'fl.copy', 'fl.copied', 'fl.copyFailed', 'fl.share'],
   'user.js': [
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.activeCantHide', 'is.importFailed',
     'is.storageUsed', 'is.storageUnavailable', 'is.untitled', 'is.taggedCount', 'is.verseCount',
@@ -101,7 +103,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     // Bibelkommentarene (#269).
     'rd.commentary', 'cm.intro', 'cm.bookIntro', 'cm.verses', 'cm.models', 'cm.license', 'cm.sourceOnly', 'cm.showOriginal',
   ],
-  'studium.js': ['is.noManuscriptsHere', 'is.searchTextFor', 'is.searchStudyFor', 'is.untitled'],
+  'studium.js': ['is.untitled', 'rd.noEditions'],
   'tagging.js': [
     'is.removeTopic', 'is.newTopic', 'nav.topicsMine', 'is.addTopic', 'is.addTopicPlaceholder',
     'is.taggedCount',
@@ -114,7 +116,6 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   ],
   'statistics.js': ['common.loading', 'is.noWords'],
   'publication.js': ['pub.reported', 'pub.reportFailed'],
-  'person-filter.js': ['is.personCount'],
   'user-bibles.js': ['is.chapterMissingInOwn', 'is.showingOwn', 'is.ownTranslation'],
 };
 

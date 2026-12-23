@@ -11,26 +11,34 @@ import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { EditionCredit } from '../../views/edition-credit.tsx';
 import { ItemTagging } from '../../views/item-tagging.tsx';
-import { VerseRefList, verseUrl } from '../../views/verse-display.tsx';
-import { bookAbbrByShort } from '../../lib/books-data.ts';
+import { verseUrl } from '../../views/verse-display.tsx';
+import { ExpandRow, FELLES_CSS, FELLES_JS, GroupSelect, Hits, LinkRow, ListResult, RunningVerses, Section } from '../../views/felles.tsx';
+import { SearchField } from '../../views/search-field.tsx';
+import { find } from '../../lib/study-lists.ts';
+import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
+import { bookAbbrByShort, gospelName, GOSPELS } from '../../lib/books-data.ts';
 import {
   getAllReadingTexts,
   getReadingTextById,
   getReadingTextsByDate,
+  readingNameKey,
   getReadingTextLanguages,
   getReadingTextContentLanguages,
   getProphecies,
   getProphecyCategories,
+  getGospelParallelById,
   getGospelParallels,
   getGospelParallelSections,
   getVerses,
-  getMultiTimeline,
+  getBibleTimeline,
   getBibleStatistics,
   getBibleEditions,
   getBibleEditionById,
   getTopWords,
+  type GospelParallel,
+  type GospelParallelPassage,
   type ProphecyReference,
-  type VerseRef,
+  type TimelineEvent,
   normalizeBibleId,
   defaultBibleForLanguage,
 } from '../../lib/bible.ts';
@@ -38,20 +46,36 @@ import { GonePage } from './misc.tsx';
 import { enrichWithVerseText, readingTypeKey, formatVerseRefLabel, refTextWithoutSystem } from '../../lib/reading-text-enrich.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { absoluteUrl } from '../../lib/site-url.ts';
-import { layoutProps, tFor, lhref, href, currentIntlTag, langName, scriptName } from '../../lib/i18n.ts';
+import { layoutProps, tFor, lhref, href, currentIntlTag, langName, scriptName, type Translator } from '../../lib/i18n.ts';
 import { tCtx, tEnum } from '../../lib/i18n.ts';
 import { pickLocalisedText, localesWithContent, localeToContentLanguage } from '../../lib/lang.ts';
 
 const r = new Hono<AppEnv>();
 
-// Prophecy/fulfillment-referanse → VerseRef (eksplisitt versliste).
-function toVerseRef(ref: ProphecyReference): VerseRef {
-  const verses: number[] = [];
-  for (let v = ref.verse_start; v <= ref.verse_end; v++) verses.push(v);
-  return { bookId: ref.book_id, chapter: ref.chapter, verses };
+function prophecyRefLabel(ref: ProphecyReference): string {
+  return verseRefLabel(ref.book_id, ref.chapter, ref.verse_start, ref.verse_end);
 }
-function prophecyRefUrl(ref: ProphecyReference): string {
-  return verseUrl(ref.book_short_name || '', ref.chapter, ref.verse_start, ref.verse_end);
+
+/** One side of a prophecy: what it is, where it stands, and the text. */
+function ProphecyPassage({ what, passage }: { what: string; passage: ProphecyReference }) {
+  const shortName = passage.book_short_name || '';
+  return (
+    <div class="fl-passage">
+      <div class="fl-passage-head">
+        <h3 class="fl-passage-what">{what}</h3>
+        <a class="fl-passage-ref" href={lhref(verseUrl(shortName, passage.chapter, passage.verse_start, passage.verse_end))}>
+          {prophecyRefLabel(passage)}
+        </a>
+      </div>
+      <RunningVerses
+        bookId={passage.book_id}
+        bookShortName={shortName}
+        chapter={passage.chapter}
+        start={passage.verse_start}
+        end={passage.verse_end}
+      />
+    </div>
+  );
 }
 
 // ---------- /oversettelser/:id (info per oversettelse) ----------
@@ -333,6 +357,16 @@ function formatMonth(yearMonth: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+/** The day's names, once each: the source spells «Julenatt / Ottesang» with and without spaces. */
+export function readingDayNames(texts: { name: string }[]): string {
+  const names = new Map<string, string>();
+  for (const { name } of texts) {
+    const key = readingNameKey(name);
+    if (!names.has(key)) names.set(key, name.replace(/\s*\/\s*/g, ' / ').replace(/\s+/g, ' ').trim());
+  }
+  return [...names.values()].join(' · ');
+}
+
 r.get('/lesetekster', async (c) => {
   const t = tFor(c);
   const { locale } = layoutProps(c);
@@ -406,7 +440,7 @@ r.get('/lesetekster', async (c) => {
                   {group.map(([date, dayTexts]) => (
                     <a href={lhref(`/lesetekster/${date}`)} class="reading-text-card">
                       <span class="reading-text-name">
-                        {dayTexts.map((x) => x.name).join(' · ')}
+                        {readingDayNames(dayTexts)}
                         {dayTexts[0]!.series && <span class="reading-text-series">{dayTexts[0]!.series}</span>}
                       </span>
                       <span class="reading-text-date">{formatDate(date)}</span>
@@ -478,7 +512,7 @@ r.get('/lesetekster/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}', async (c) => {
   const enriched: Awaited<ReturnType<typeof enrichWithVerseText>>[] = [];
   for (const text of texts) enriched.push(await enrichWithVerseText(text, bible, mapping));
 
-  const names = texts.map((x) => x.name).join(' · ');
+  const names = readingDayNames(texts);
 
   // Hreflang skal bare oppgi språkene dagen FINNES på (#45). Lesetekstene er
   // norsk-spesifikke, så klyngen blir nb + nn — de øvrige seks er 404.
@@ -597,91 +631,60 @@ r.get('/profetier', async (c) => {
   const t = tFor(c);
   const categories = await getProphecyCategories();
   const prophecies = await getProphecies();
-  const catName = new Map(categories.map((cat) => [cat.id, cat.name]));
+  const groups = categories
+    .map((cat) => ({ id: cat.id, name: cat.name, rows: prophecies.filter((p) => p.category_id === cat.id) }))
+    .filter((g) => g.rows.length > 0);
 
   return c.html(
     <Layout {...layoutProps(c)}
       title={`${t('pr.title')} — FLOGVIT.bible`}
       description={t('pr.meta')}
-      styles={['overview.css', 'persons.css']}
-      scripts={['card-filter.js', 'tagging.js']}
+      styles={[FELLES_CSS, 'persons.css']}
+      scripts={[FELLES_JS, 'tagging.js']}
     >
-      <div class="overview-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.prophecies') }]} />
-          <h1>{t('pr.title')}</h1>
-          <p class="overview-intro">
-            {t('pr.intro')}
+      <div class="reading-container">
+        <Breadcrumbs items={[{ label: tCtx()('nav.prophecies') }]} />
+        <h1>{t('nav.prophecies')}</h1>
+        <div class="fl-head">
+          <p class="fl-count" role="status" data-group-count={t('pr.count')}>
+            {t('pr.count', { n: prophecies.length })}
           </p>
-
-          <div class="study-filter-buttons" data-card-catfilter>
-            <button type="button" class="persons-filter-button active" data-value="">
-              {t('common.allCategories')}
-            </button>
-            {categories.map((cat) => (
-              <button type="button" class="persons-filter-button" data-value={cat.id}>
-                {cat.name}
-              </button>
-            ))}
-          </div>
-
-          <div class="prophecy-list" data-card-list>
-            {prophecies.map((p) => (
-              <details class="prophecy-card" data-cat={p.category_id}>
-                <summary class="prophecy-summary">
-                  <span class="prophecy-title">{p.title}</span>
-                  <span class="prophecy-cat">{catName.get(p.category_id) || p.category_id}</span>
-                </summary>
-                <div class="prophecy-body">
-                  <div class="prophecy-refs">
-                    <span class="prophecy-ref">
-                      <span class="prophecy-ref-label">{t('pr.prophecy')}</span>{' '}
-                      <a href={lhref(prophecyRefUrl(p.prophecy))}>{p.prophecy.reference}</a>
-                    </span>
-                    <span class="prophecy-arrow" aria-hidden="true">→</span>
-                    <span class="prophecy-ref">
-                      <span class="prophecy-ref-label">
-                        {p.category_id === 'endtimes' ? t('pr.ntReference') : t('pr.fulfilled')}
-                      </span>{' '}
-                      {p.fulfillments.map((f, i) => (
-                        <>
-                          {i > 0 && ', '}
-                          <a href={lhref(prophecyRefUrl(f))}>{f.reference}</a>
-                        </>
-                      ))}
-                    </span>
-                  </div>
-
-                  {p.explanation && (
-                    <p class="prophecy-explanation">
-                      <InlineRefs text={p.explanation} />
-                    </p>
-                  )}
-
-                  <div class="study-tagging">
-                    <ItemTagging itemType="prophecy" itemId={p.id} />
-                  </div>
-
-                  <details class="prophecy-verses">
-                    <summary>{t('pr.showVerses')}</summary>
-                    <div class="prophecy-verse-section">
-                      <h4>Profetien ({p.prophecy.reference})</h4>
-                      <VerseRefList refs={[toVerseRef(p.prophecy)]} />
-                    </div>
-                    {p.fulfillments.map((f) => (
-                      <div class="prophecy-verse-section">
-                        <h4>
-                          {p.category_id === 'endtimes' ? 'NT-referanse' : 'Oppfyllelse'} ({f.reference})
-                        </h4>
-                        <VerseRefList refs={[toVerseRef(f)]} />
-                      </div>
-                    ))}
-                  </details>
-                </div>
-              </details>
-            ))}
-          </div>
+          <GroupSelect
+            label={t('pr.topic')}
+            all={t('pr.allTopics')}
+            groups={groups.map((g) => ({ id: g.id, name: g.name, count: g.rows.length }))}
+          />
         </div>
+
+        {groups.map((g) => (
+          <Section title={g.name} group={g.id}>
+            {g.rows.map((p) => (
+              <ExpandRow
+                name={p.title}
+                line={
+                  <>
+                    {prophecyRefLabel(p.prophecy)} <span class="fl-arrow" aria-hidden="true">→</span>
+                    <span class="sr-only"> {t('pr.fulfilledIn')} </span>{' '}
+                    {p.fulfillments.map(prophecyRefLabel).join(' · ')}
+                  </>
+                }
+              >
+                <ProphecyPassage what={t('pr.theProphecy')} passage={p.prophecy} />
+                {p.fulfillments.map((f) => (
+                  <ProphecyPassage what={g.id === 'endtimes' ? t('pr.inNt') : t('pr.fulfilledHead')} passage={f} />
+                ))}
+                {p.explanation && (
+                  <p class="fl-note">
+                    <InlineRefs text={p.explanation} />
+                  </p>
+                )}
+                <div class="study-tagging">
+                  <ItemTagging itemType="prophecy" itemId={p.id} />
+                </div>
+              </ExpandRow>
+            ))}
+          </Section>
+        ))}
       </div>
     </Layout>,
   );
@@ -689,105 +692,105 @@ r.get('/profetier', async (c) => {
 
 // ---------- /paralleller ----------
 
-const GOSPEL_NAMES: Record<string, string> = {
-  matthew: 'Matteus', mark: 'Markus', luke: 'Lukas', john: 'Johannes',
-};
-const GOSPEL_ORDER = ['matthew', 'mark', 'luke', 'john'];
+const passagesOf = (p: GospelParallel) => GOSPELS.flatMap((g) => (p.passages?.[g] ? [{ ...p.passages[g], gospel: g }] : []));
+const passageLabel = (p: GospelParallelPassage) => verseRefLabel(p.book_id, p.chapter, p.verse_start, p.verse_end);
 
 r.get('/paralleller', async (c) => {
   const t = tFor(c);
-  const sections = await getGospelParallelSections();
   const parallels = await getGospelParallels();
-  const sectionName = new Map(sections.map((s) => [s.id, s.name]));
-
-  // SSR av selve tekstene (som gamle appen lazy-lastet per parallell):
-  // hent hvert kapittel bare én gang — mange passasjer deler kapittel.
-  const chapterCache = new Map<string, Awaited<ReturnType<typeof getVerses>>>();
-  for (const p of parallels) {
-    for (const passage of Object.values(p.passages ?? {})) {
-      const key = `${passage.book_id}-${passage.chapter}`;
-      if (!chapterCache.has(key)) {
-        chapterCache.set(key, await getVerses(passage.book_id, passage.chapter));
-      }
-    }
-  }
-  const passageVerses = (passage: { book_id: number; chapter: number; verse_start: number; verse_end: number }) =>
-    (chapterCache.get(`${passage.book_id}-${passage.chapter}`) ?? []).filter(
-      (v) => v.verse >= passage.verse_start && v.verse <= passage.verse_end,
-    );
+  const sections = (await getGospelParallelSections())
+    .map((s) => ({ id: s.id, name: s.name, rows: parallels.filter((p) => p.section_id === s.id) }))
+    .filter((s) => s.rows.length > 0);
 
   return c.html(
     <Layout {...layoutProps(c)}
       title={`${t('pa.title')} — FLOGVIT.bible`}
       description={t('pa.meta')}
-      styles={['overview.css', 'persons.css']}
-      scripts={['card-filter.js']}
+      styles={[FELLES_CSS]}
+      scripts={[FELLES_JS]}
     >
-      <div class="overview-main">
-        <div class="container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.parallels') }]} />
-          <h1>{t('pa.title')}</h1>
-          <p class="overview-intro">
-            {t('pa.introFull')}
-          </p>
+      <div class="reading-container">
+        <Breadcrumbs items={[{ label: t('nav.parallels') }]} />
+        <h1>{t('nav.parallels')}</h1>
+        <p class="fl-note">{t('pa.lead')}</p>
+        <div class="fl-head">
+          <p class="fl-count" role="status" data-group-count={t('pa.count')}>{t('pa.count', { n: parallels.length })}</p>
+          <GroupSelect
+            label={t('common.allParts')}
+            all={t('common.allParts')}
+            groups={sections.map((s) => ({ id: s.id, name: s.name, count: s.rows.length }))}
+          />
+        </div>
+        {sections.map((s) => (
+          <Section title={s.name} group={s.id}>
+            <div class="fl-list">
+              {s.rows.map((p) => (
+                <LinkRow path={`/paralleller/${p.id}`} name={p.title} line={passagesOf(p).map(passageLabel).join(' · ')} />
+              ))}
+            </div>
+          </Section>
+        ))}
+      </div>
+    </Layout>,
+  );
+});
 
-          <div class="study-filter-buttons" data-card-catfilter>
-            <button type="button" class="persons-filter-button active" data-value="">
-              {t('common.allParts')}
-            </button>
-            {sections.map((s) => (
-              <button type="button" class="persons-filter-button" data-value={s.id}>
-                {s.name}
+/**
+ * One event in the gospels that have it, and only those (#343). Everything is on
+ * the page; parallels.js shows one gospel at a time on a narrow screen, or two
+ * beside each other.
+ */
+r.get('/paralleller/:id', async (c) => {
+  const t = tFor(c);
+  const parallel = await getGospelParallelById(c.req.param('id'));
+  if (!parallel) return c.notFound();
+  const passages = passagesOf(parallel);
+
+  return c.html(
+    <Layout {...layoutProps(c)}
+      title={`${parallel.title} — ${t('pa.title')} — FLOGVIT.bible`}
+      description={parallel.notes?.slice(0, 155) || t('pa.meta')}
+      wide
+      styles={[FELLES_CSS, 'parallels.css']}
+      scripts={[FELLES_JS, 'parallels.js']}
+    >
+      <div class="container">
+        <Breadcrumbs items={[{ label: t('nav.parallels'), href: '/paralleller' }, { label: parallel.title }]} />
+        <h1>{parallel.title}</h1>
+        {parallel.notes && <p class="fl-note"><InlineRefs text={parallel.notes} /></p>}
+        <div class="pa-choice" data-parallel-choice hidden>
+          <div class="pa-tabs" role="group" aria-label={t('pa.gospel')}>
+            {passages.map((p) => (
+              <button type="button" class="pa-tab" aria-pressed="false" data-gospel={p.gospel}>
+                <span class="pa-tab-name">{gospelName(p.gospel)}</span>
+                <span class="pa-tab-ref">{passageLabel(p).replace(/^\D+/, '')}</span>
               </button>
             ))}
           </div>
-
-          <div class="parallel-list" data-card-list>
-            {parallels.map((p) => (
-              <details class="parallel-card" data-cat={p.section_id}>
-                <summary class="parallel-summary">
-                  <span class="parallel-title">{p.title}</span>
-                  <span class="parallel-section">{sectionName.get(p.section_id) || ''}</span>
-                </summary>
-                <div class="parallel-body">
-                  {p.notes && (
-                    <p class="parallel-notes">
-                      <InlineRefs text={p.notes} />
-                    </p>
-                  )}
-                  <div class="parallel-columns">
-                    {GOSPEL_ORDER.map((g) => {
-                      const passage = p.passages?.[g];
-                      return (
-                        <div class={`parallel-column parallel-${g}`}>
-                          <span class="parallel-gospel">{GOSPEL_NAMES[g]}</span>
-                          {passage ? (
-                            <>
-                              <a
-                                href={lhref(verseUrl(passage.book_short_name || '', passage.chapter, passage.verse_start, passage.verse_end))}
-                                class="parallel-passage-ref"
-                              >
-                                {passage.reference}
-                              </a>
-                              <div class="parallel-verses">
-                                {passageVerses(passage).map((v) => (
-                                  <p class="parallel-verse">
-                                    <span class="parallel-verse-num">{v.verse}</span> {v.text}
-                                  </p>
-                                ))}
-                              </div>
-                            </>
-                          ) : (
-                            <span class="parallel-no-passage">{t('rd.notInGospel', { gospel: GOSPEL_NAMES[g] ?? g })}</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </details>
-            ))}
-          </div>
+          {passages.length > 1 && (
+            <label class="pa-two">
+              {t('pa.twoSideBySide')}
+              <input type="checkbox" role="switch" data-parallel-two />
+            </label>
+          )}
+        </div>
+        <div class="pa-texts">
+          {passages.map((p) => (
+            <section class="pa-text" data-gospel={p.gospel}>
+              <h2 class="pa-gospel">{gospelName(p.gospel)}</h2>
+              <RunningVerses
+                bookId={p.book_id}
+                bookShortName={p.book_short_name || ''}
+                chapter={p.chapter}
+                start={p.verse_start}
+                end={p.verse_end}
+                max={Infinity}
+              />
+              <a class="fl-link" href={lhref(verseUrl(p.book_short_name || '', p.chapter, p.verse_start, p.verse_end))}>
+                {t('pa.readIn', { ref: verseRefName(p.book_id, p.chapter) })}
+              </a>
+            </section>
+          ))}
         </div>
       </div>
     </Layout>,
@@ -795,100 +798,118 @@ r.get('/paralleller', async (c) => {
 });
 
 // ---------- /tidslinje ----------
-// SSR-innhold: periodene med sine hendelser (kronologisk). Den grafiske
-// tidslinje-visualiseringen (MultiTimelineView) kan legges på som øy senere;
-// dette innholdet er fullt lesbart og SEO-vennlig uten JS.
 
+/** What happened, under the year it did. A row opens to the story and the passages. */
+function EventRows({ events, minorToo }: { events: TimelineEvent[]; minorToo?: boolean }) {
+  return (
+    <>
+      {events.map((e, i) => {
+        const major = minorToo || e.importance === 'major';
+        return (
+          <>
+            {e.year_display && e.year_display !== events[i - 1]?.year_display && (
+              <h2 class={major || events.slice(i).some((x) => x.year_display === e.year_display && x.importance === 'major') ? 'tl-year' : 'tl-year is-minor'}>
+                {e.year_display}
+              </h2>
+            )}
+            <ExpandRow id={e.id} name={e.title} minor={!major}>
+              {e.description && <p class="tl-text">{e.description}</p>}
+              <p class="tl-refs">
+                {(e.references ?? []).map((ref) => (
+                  <a class="fl-link" href={lhref(verseUrl(ref.book_short_name || '', ref.chapter, ref.verse_start, ref.verse_end))}>
+                    {verseRefLabel(ref.book_id, ref.chapter, ref.verse_start, ref.verse_end)}
+                  </a>
+                ))}
+              </p>
+            </ExpandRow>
+          </>
+        );
+      })}
+    </>
+  );
+}
+
+/** The years a period spans, as the data writes them: «2091–1805 f.Kr.». */
+function periodYears(t: Translator, events: TimelineEvent[]): string {
+  const years = events.map((e) => e.year).filter((y) => y !== null);
+  if (!years.length) return t('tl.fromTheBeginning');
+  const from = Math.min(...years);
+  const to = Math.max(...years);
+  const year = (y: number) => t(y < 0 ? 'tl.bc' : 'tl.ad', { year: Math.abs(y) });
+  return from < 0 === to < 0 ? `${Math.abs(from)}–${year(to)}` : `${year(from)} – ${year(to)}`;
+}
+
+/** /tidslinje: the periods (#343), or what a search finds in all of them. */
 r.get('/tidslinje', async (c) => {
   const t = tFor(c);
-  const data = await getMultiTimeline();
-  // Gruppér bibelhendelsene under periodene (rekkefølge fra periods-lista).
-  const byPeriod = new Map<string, typeof data.bible.events>();
-  for (const p of data.bible.periods) byPeriod.set(p.id, []);
-  const orphans: typeof data.bible.events = [];
-  for (const e of data.bible.events) {
-    const bucket = e.period_id ? byPeriod.get(e.period_id) : undefined;
-    if (bucket) bucket.push(e);
-    else orphans.push(e);
-  }
+  const query = c.req.query('q')?.trim() ?? '';
+  const { periods, events } = await getBibleTimeline();
+  const hits = query ? find(events, query, (e) => e.title, (e) => (e.description ?? '').toLowerCase()) : [];
 
   return c.html(
     <Layout {...layoutProps(c)}
       title={`${t('tl.title')} — FLOGVIT.bible`}
       description={t('tl.meta')}
-      styles={['overview.css']}
-      scripts={['timeline-filter.js']}
+      noindex={query.length > 0}
+      styles={[FELLES_CSS, 'timeline.css']}
+      scripts={[FELLES_JS]}
     >
-      <div class="overview-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.timeline') }]} />
-          <h1>{t('tl.title')}</h1>
-          <p class="overview-intro">
-            {t('tl.intro')}
-          </p>
-
-          {/* Periodefilter (GitHub #6) — uten JS vises alle periodene. */}
-          <div class="timeline-filter" data-timeline-filter hidden>
-            <button type="button" class="timeline-filter-btn is-active" data-value="">{t('tl.allPeriods')}</button>
-            {data.bible.periods
-              .filter((p) => (byPeriod.get(p.id) || []).length > 0)
-              .map((p) => (
-                <button type="button" class="timeline-filter-btn" data-value={p.id}>{p.name}</button>
-              ))}
-          </div>
-
-          {data.bible.periods.map((period) => {
-            const events = byPeriod.get(period.id) || [];
-            if (events.length === 0) return null;
-            return (
-              <section class="timeline-period" data-period={period.id}>
-                <h2 class="timeline-period-name" style={period.color ? `border-left-color: ${period.color}` : ''}>
-                  {period.name}
-                </h2>
-                {period.description && <p class="timeline-period-desc">{period.description}</p>}
-                <ol class="timeline-events">
-                  {events.map((e) => (
-                    <li class="timeline-event">
-                      <div class="timeline-event-head">
-                        <span class="timeline-event-title">{e.title}</span>
-                        {e.year_display && <span class="timeline-event-year">{e.year_display}</span>}
-                      </div>
-                      {e.description && <p class="timeline-event-desc">{e.description}</p>}
-                      {e.references && e.references.length > 0 && (
-                        <div class="timeline-event-refs">
-                          {e.references.map((ref) => (
-                            <a
-                              href={lhref(verseUrl(ref.book_short_name || '', ref.chapter, ref.verse_start, ref.verse_end))}
-                              class="person-ref-chip"
-                            >
-                              {bookAbbrByShort(ref.book_short_name)} {ref.chapter}:{ref.verse_start}
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            );
-          })}
-          {orphans.length > 0 && (
-            <section class="timeline-period">
-              <h2 class="timeline-period-name">{t('tl.otherEvents')}</h2>
-              <ol class="timeline-events">
-                {orphans.map((e) => (
-                  <li class="timeline-event">
-                    <div class="timeline-event-head">
-                      <span class="timeline-event-title">{e.title}</span>
-                      {e.year_display && <span class="timeline-event-year">{e.year_display}</span>}
-                    </div>
-                    {e.description && <p class="timeline-event-desc">{e.description}</p>}
-                  </li>
-                ))}
-              </ol>
-            </section>
+      <div class="reading-container">
+        <Breadcrumbs items={[{ label: t('nav.timeline') }]} />
+        <h1>{t('nav.timeline')}</h1>
+        <SearchField action="/tidslinje" query={query} placeholder={t('tl.searchAmong', { n: events.length })} />
+        <ListResult>
+          {query ? (
+            <>
+              <Hits n={hits.length} none={t('tl.noMatch')} />
+              <EventRows events={hits} minorToo />
+            </>
+          ) : (
+            <div class="fl-list tl-periods">
+              {periods.map((p) => {
+                const own = events.filter((e) => e.period_id === p.id);
+                return own.length > 0 && (
+                  <LinkRow path={`/tidslinje/${p.id}`} name={p.name} line={periodYears(t, own)} end={own.length} />
+                );
+              })}
+            </div>
           )}
+        </ListResult>
+      </div>
+    </Layout>,
+  );
+});
+
+/** One period: the important events, and the rest when the reader asks for them. */
+r.get('/tidslinje/:period', async (c) => {
+  const t = tFor(c);
+  const { periods, events } = await getBibleTimeline();
+  const at = periods.findIndex((p) => p.id === c.req.param('period'));
+  const period = periods[at];
+  if (!period) return c.notFound();
+  const own = events.filter((e) => e.period_id === period.id);
+  const next = periods[at + 1];
+
+  return c.html(
+    <Layout {...layoutProps(c)}
+      title={`${period.name} — ${t('tl.title')} — FLOGVIT.bible`}
+      description={`${period.name}. ${period.description ?? ''}`}
+      styles={[FELLES_CSS, 'timeline.css']}
+      scripts={[FELLES_JS]}
+    >
+      <div class="reading-container tl-period">
+        <Breadcrumbs items={[{ label: t('nav.timeline'), href: '/tidslinje' }, { label: period.name }]} />
+        <h1>{period.name}</h1>
+        <div class="fl-head">
+          <p class="fl-count">{periodYears(t, own)}</p>
+          <label class="tl-all">
+            <input type="checkbox" class="tl-all-box" /> {t('fl.showAll', { n: own.length })}
+          </label>
         </div>
+        <EventRows events={own} />
+        {next && (
+          <a class="fl-action fl-wide" href={lhref(`/tidslinje/${next.id}`)}>{next.name}</a>
+        )}
       </div>
     </Layout>,
   );
@@ -1008,7 +1029,7 @@ r.get('/statistikk', async (c) => {
             <ol class="stat-word-list" id="stat-words" data-bible={bible}>
               {topWords.map((w) => (
                 <li class="stat-word-item">
-                  <span class="stat-word">{w.word}</span>
+                  <a class="stat-word" href={lhref(`/sok?q=${encodeURIComponent(w.word)}`)} rel="nofollow">{w.word}</a>
                   <span class="stat-word-count">{nf(w.count)}</span>
                 </li>
               ))}

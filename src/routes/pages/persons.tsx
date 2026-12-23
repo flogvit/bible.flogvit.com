@@ -1,9 +1,9 @@
-// Personsider: /personer (liste med filter/søk-øy) og /personer/:personId
+// Personsider: /personer (lista, #343) og /personer/:personId
 // (detalj). Portert fra bibel/src/components/PersonsContent + PersonList +
 // PersonContent. Forbedring: familie/relaterte slås opp server-side (gamle
 // appen gjorde N+1 klient-fetch).
 
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { PERSON_ID_ALIASES, normalizedPersonId } from '../../lib/person-id-aliases.ts';
 import { Layout } from '../../views/layout.tsx';
@@ -11,15 +11,16 @@ import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { ItemTagging } from '../../views/item-tagging.tsx';
 import { KeyEventList } from '../../views/verse-display.tsx';
+import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager } from '../../views/felles.tsx';
+import { SearchField } from '../../views/search-field.tsx';
 import { SongSection } from '../../views/songs.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import {
-  getAllPersonsData,
   getPersonData,
   getBookById,
   getBookUrlSlug,
-  type PersonData,
 } from '../../lib/bible.ts';
+import { ERAS, find, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
 import { bookNameById } from '../../lib/books-data.ts';
 import { layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
 import { tCtx } from '../../lib/i18n.ts';
@@ -42,117 +43,123 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/** /personer — full liste SSR; filter/søk er en øy over data-attributtene. */
-r.get('/personer', async (c) => {
+/** Shown at first; the rest is one press away. */
+const TOP = 12;
+const PAGE_SIZE = 100;
+
+const roleLabel = (t: Translator, role: RoleKey) => t(`role.${role}`);
+
+function PersonList({ rows }: { rows: PersonRow[] }) {
+  return (
+    <div class="fl-list" data-list-rows>
+      {rows.map((p) => (
+        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.mentions || undefined} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * /personer: the most mentioned, and a way to every other (#343). The roles and
+ * the pages are paths, so a crawler reaches all 2032; the period and the search
+ * are queries, made by a form.
+ */
+async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number | null) {
   const t = tFor(c);
-  const persons = await getAllPersonsData();
+  const all = await personRows();
+  const query = c.req.query('q')?.trim() ?? '';
+  const asked = c.req.query('tid') ?? '';
+  const era = ERAS.includes(asked) ? asked : '';
 
-  const eras = [...new Set(persons.map((p) => p.era))].sort();
-  const roles = [...new Set(persons.flatMap((p) => p.roles))].sort();
+  const ofRole = role ? all.filter((p) => p.roles.includes(role)) : all;
+  const chosen = query
+    ? find(all, query, (p) => p.name, (p) => `${p.search} ${eraLabel(t, p.era).toLowerCase()}`)
+    : ofRole.filter((p) => !era || p.era === era);
 
-  function searchText(p: PersonData): string {
-    return [
-      p.name,
-      p.title,
-      p.summary,
-      p.roles.join(' '),
-      eraLabel(t, p.era),
-      ...(p.aliases || []),
-    ].join(' ');
-  }
+  const base = role ? `/personer/rolle/${role}` : '/personer';
+  const top = !query && !role && !era && page === null;
+  const at = page ?? 1;
+  const pages = Math.ceil(chosen.length / PAGE_SIZE);
+  if (at > Math.max(1, pages)) return c.notFound();
+  const pathOf = (n: number) => {
+    const path = n === 1 && role ? base : `${base}/side/${n}`;
+    const params = new URLSearchParams({ ...(query && { q: query }), ...(era && !query && { tid: era }) }).toString();
+    return params ? `${path}?${params}` : path;
+  };
+  const rows = top ? chosen.slice(0, TOP) : chosen.slice((at - 1) * PAGE_SIZE, at * PAGE_SIZE);
+  const title = role ? `${roleLabel(t, role)} — ${t('nav.persons')}` : t('persons.title');
 
   return c.html(
     <Layout {...layoutProps(c)}
-      title={`${t('persons.title')} — FLOGVIT.bible`}
+      title={`${title}${at > 1 ? ` · ${t('pub.pageN', { page: String(at) })}` : ''} — FLOGVIT.bible`}
       description={t('persons.meta')}
-      styles={['persons.css']}
-      scripts={['person-filter.js']}
+      noindex={query.length > 0}
+      styles={[FELLES_CSS]}
+      scripts={[FELLES_JS]}
     >
-      <div class="persons-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: t('persons.title') }]} />
-
-          <h1>{t('persons.title')}</h1>
-          <p class="persons-intro">
-            {t('persons.intro')}
-          </p>
-
-          <div class="persons-search-container">
-            <input
-              type="text"
-              class="persons-search-input"
-              id="person-search"
-              placeholder={t('persons.searchPh')}
-              aria-label={t('persons.searchAria')}
-              autocomplete="off"
-            />
+      <div class="reading-container">
+        <Breadcrumbs
+          items={role ? [{ label: t('nav.persons'), href: '/personer' }, { label: roleLabel(t, role) }] : [{ label: t('nav.persons') }]}
+        />
+        <h1>{t('nav.persons')}</h1>
+        <SearchField action="/personer" query={query} placeholder={t('persons.searchAmong', { n: all.length })} />
+        <ListResult>
+          <ChipRow
+            label={t('persons.role')}
+            chips={[
+              { name: t('common.all'), path: '/personer', on: !role && !query },
+              ...ROLE_KEYS.map((k) => ({
+                name: roleLabel(t, k),
+                count: all.filter((p) => p.roles.includes(k)).length,
+                path: `/personer/rolle/${k}`,
+                on: k === role && !query,
+              })),
+            ]}
+          />
+          <div class="fl-head">
+            <h2 class="fl-count" data-list-count>
+              {top ? t('persons.mostMentioned') : t(query ? 'fl.hits' : 'persons.count', { n: chosen.length })}
+            </h2>
+            <form class="fl-choose" action={lhref(base)} method="get">
+              <select class="fl-select" name="tid" aria-label={t('persons.era')} data-list-choose>
+                <option value="">{t('persons.allEras')}</option>
+                {ERAS.map((e) => {
+                  const n = ofRole.filter((p) => p.era === e).length;
+                  return n > 0 && <option value={e} selected={e === era && !query}>{`${eraLabel(t, e)} (${n})`}</option>;
+                })}
+              </select>
+              <button class="fl-action" type="submit">{t('fl.show')}</button>
+            </form>
           </div>
-
-          <div class="persons-filter-section">
-            <div class="persons-filter-group">
-              <span class="persons-filter-label">{t('persons.era')}</span>
-              <div class="persons-filter-buttons" data-filter="era">
-                <button type="button" class="persons-filter-button active" data-value="">
-                  {t('common.all')}
-                </button>
-                {eras.map((e) => (
-                  <button type="button" class="persons-filter-button" data-value={e}>
-                    {eraLabel(t, e)}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div class="persons-filter-group">
-              <span class="persons-filter-label">{t('persons.role')}</span>
-              <div class="persons-filter-buttons" data-filter="role">
-                <button type="button" class="persons-filter-button active" data-value="">
-                  {t('common.all')}
-                </button>
-                {roles.map((role) => (
-                  <button type="button" class="persons-filter-button" data-value={role}>
-                    {capitalize(role)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <p class="persons-search-info" id="person-count" hidden></p>
-
-          <div class="persons-list" id="person-list">
-            {persons.map((p) => (
-              <a
-                href={lhref(`/personer/${p.id}`)}
-                class="persons-card"
-                data-era={p.era}
-                data-roles={p.roles.join(' ')}
-                data-name={p.name.toLowerCase()}
-                data-search={searchText(p).toLowerCase()}
-              >
-                <div class="persons-card-header">
-                  <h2 class="persons-card-name">{p.name}</h2>
-                </div>
-                <p class="persons-card-title">{p.title}</p>
-                <div class="persons-card-meta">
-                  <span class="persons-era-badge">{eraLabel(t, p.era)}</span>
-                  {p.roles.map((role) => (
-                    <span class="persons-role-badge">{capitalize(role)}</span>
-                  ))}
-                </div>
-                <p class="persons-card-summary">
-                  {p.summary.length > 150 ? p.summary.slice(0, 150) + '...' : p.summary}
-                </p>
-              </a>
-            ))}
-          </div>
-          <p class="persons-no-results" id="person-empty" hidden>
-            {t('persons.noMatch')}
-          </p>
-        </div>
+          {chosen.length === 0 ? <p class="fl-note">{t('persons.noMatch')}</p> : <PersonList rows={rows} />}
+          {top ? (
+            <a class="fl-action fl-wide" href={lhref('/personer/side/1')}>{t('fl.showAll', { n: all.length })}</a>
+          ) : (
+            <Pager page={at} pages={pages} pathOf={pathOf} />
+          )}
+        </ListResult>
       </div>
     </Layout>,
   );
+}
+
+r.get('/personer', (c) => personList(c, null, c.req.query('q') || c.req.query('tid') ? 1 : null));
+
+r.get('/personer/side/:page', (c) => {
+  const page = pageNumber(c.req.param('page'));
+  return page ? personList(c, null, page) : c.notFound();
 });
+
+for (const path of ['/personer/rolle/:role', '/personer/rolle/:role/side/:page'] as const) {
+  r.get(path, (c) => {
+    const role = ROLE_KEYS.find((k) => k === c.req.param('role'));
+    const raw = (c.req.param() as { page?: string }).page;
+    // The first page has one address, the short one.
+    if (role && raw === '1') return c.redirect(lhref(`/personer/rolle/${role}`), 301);
+    const page = pageNumber(raw ?? '1');
+    return role && page ? personList(c, role, page) : c.notFound();
+  });
+}
 
 /** /personer/:personId — detalj. Familie/relaterte slås opp server-side. */
 r.get('/personer/:personId', async (c) => {

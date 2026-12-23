@@ -88,7 +88,6 @@ export const VERSE_REF_TABLES: VerseRefTable[] = [
   { table: 'prophecy_fulfillments', book: 'book_id', chapter: 'chapter', start: 'verse_start', end: 'verse_end' },
   { table: 'daily_verses', book: 'book_id', chapter: 'chapter', start: 'verse_start', end: 'verse_end' },
   { table: 'gospel_parallel_passages', book: 'book_id', chapter: 'chapter', start: 'verse_start', end: 'verse_end' },
-  { table: 'reading_text_refs', book: 'book_id', chapter: 'chapter', start: 'verse_start', end: 'verse_end' },
 ];
 
 export const CHAPTER_REF_TABLES: ChapterRefTable[] = [
@@ -102,6 +101,12 @@ export const CHAPTER_REF_TABLES: ChapterRefTable[] = [
 export const UNCHECKED_TABLES: UncheckedTable[] = [
   { table: 'verses', why: 'ER sannheten sveipen måler mot' },
   { table: 'word4word', why: 'scopet av `bible`, ikke av den kanoniske versifiseringen — følger sin egen utgave' },
+  {
+    table: 'reading_text_refs',
+    why:
+      'holds OSMAIN addresses, not osnb: Jonah 2:1 is 1:17 there and 2 Cor 13:13 is 13:14. Measured against osnb they ' +
+      'look dead, and the pruning deleted verses the readings need (#325). `repairReadingRefs()` keeps every row equal to its address',
+  },
   {
     table: 'work_verse_refs',
     why: 'adresserer med KVN (bit-shiftet bok/kapittel/vers), ikke med kolonner — egen akse, se contrib-runbooken',

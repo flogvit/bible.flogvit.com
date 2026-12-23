@@ -393,7 +393,10 @@ export class Page {
     const deadline = Date.now() + NAVIGATION_ATTEMPT_MS;
     const left = () => Math.max(1, deadline - Date.now());
     const probe = <T>(fn: () => T) => this.evaluateWithin(left(), fn);
-    await this.chrome.call('Page.navigate', { url }, this.sessionId, left());
+    const { errorText } = (await this.chrome.call('Page.navigate', { url }, this.sessionId, left())) as { errorText?: string };
+    // Chrome shows a page of its own when a load fails, and that page settles too: the
+    // test then went on in it and failed on `localStorage`, 16 tests in a row (#331).
+    if (errorText) throw new Error(errorText);
     while (Date.now() < deadline) {
       try {
         if ((await probe(() => document.readyState)) !== 'complete') {
@@ -498,8 +501,11 @@ export class Page {
 
   /** Et tastetrykk (keydown + keyup) på det som har fokus, f.eks. `key('Escape')`. */
   async key(key: string) {
-    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key }, this.sessionId);
-    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key }, this.sessionId);
+    // The browser's own handling (Esc closes a <dialog>) goes by the key code, not the name.
+    const windowsVirtualKeyCode = { Escape: 27, Enter: 13, Tab: 9 }[key];
+    const event = { key, code: key, windowsVirtualKeyCode };
+    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyDown', ...event }, this.sessionId);
+    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyUp', ...event }, this.sessionId);
   }
 
   /** Kjører `fn` i siden og gir tilbake returverdien (må være JSON-bar). */

@@ -1,0 +1,406 @@
+// One lookup for the search page and the quick search (#331): what a query
+// names (a passage, a person, a theme, an original word), and the verses that
+// have it.
+
+import { getSql } from './db.ts';
+import { bookName, booksData, getBookInfoById, type BookInfo } from './books-data.ts';
+import {
+  defaultBibleForLanguage, getVerse, getVerseCount, inLanguage, themeTitle, type Person, type SearchResult, type Theme,
+} from './bible.ts';
+import { currentContentLanguage } from './lang.ts';
+import { greekKey, hebrewKey, hebrewPattern, latinAsGreek, latinIsHebrew, plainGreek } from './original-letters.ts';
+import { parseReference } from './reference-parser.ts';
+import { verseRefName } from './verse-ref-label.ts';
+
+export type Testament = 'ot' | 'nt';
+const TESTAMENTS: Record<Testament, [number, number]> = { ot: [1, 39], nt: [40, 66] };
+export const inTestament = (bookId: number, t: Testament) => bookId >= TESTAMENTS[t][0] && bookId <= TESTAMENTS[t][1];
+
+const same = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' }) === 0;
+const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+// ---------- a passage ----------
+
+export interface PassageHit {
+  title: string;
+  book: BookInfo;
+  /** Missing when the query named only the book, or a chapter it does not have. */
+  chapter?: number;
+  verse?: number;
+  url: string;
+  verses: { verse: number; text: string }[];
+  /** What was asked for does not exist: how far the book or the chapter goes. */
+  tooFar?: 'chapter' | 'verse';
+  verseCount?: number;
+}
+
+const MAX_PASSAGE = 5;
+
+async function passage(bookId: number, chapter: number, from: number, to: number, bible: string): Promise<PassageHit['verses']> {
+  const verses: PassageHit['verses'] = [];
+  for (let v = from; v <= Math.min(to, from + MAX_PASSAGE - 1); v++) {
+    const row = await getVerse(bookId, chapter, v, bible);
+    if (row) verses.push({ verse: v, text: row.text });
+  }
+  return verses;
+}
+
+/** «joh 3 16», «rom 8» or «salmene». Null when the query is not a place in the Bible. */
+export async function findPassage(query: string, bible?: string): Promise<PassageHit | null> {
+  const parsed = parseReference(query);
+  const found = parsed.reference?.book ?? (parsed.error && !parsed.suggestions ? parsed.partial?.book : undefined);
+  const book = found && getBookInfoById(found.id);
+  if (!book) return null;
+  const slug = `/${book.short_name.toLowerCase()}`;
+  if (!parsed.reference) {
+    const tooFar = parsed.error?.key === 'ref.err.chapterCount' ? ('chapter' as const) : undefined;
+    return { title: bookName(book), book, url: `${slug}/1`, verses: [], tooFar };
+  }
+  const { chapter, verseStart, verseEnd } = parsed.reference;
+  const url = `${slug}/${chapter}`;
+  if (!verseStart) return { title: verseRefName(book.id, chapter), book, chapter, url, verses: [] };
+  const verses = await passage(book.id, chapter, verseStart, verseEnd ?? verseStart, bible ?? (await defaultBibleForLanguage()));
+  if (!verses.length) {
+    const verseCount = await getVerseCount(book.id, chapter);
+    return { title: verseRefName(book.id, chapter), book, chapter, url, verses, tooFar: verseStart > verseCount ? 'verse' : undefined, verseCount };
+  }
+  return { title: verseRefName(book.id, chapter, verseStart, verseEnd), book, chapter, verse: verseStart, url: `${url}#v${verseStart}`, verses };
+}
+
+const JOHN = 43;
+const FIRST_JOHN = 62;
+
+/** «joh 3 16» can be meant for the letter: its verse at the same place, when it has one. */
+export async function neighbour(hit: PassageHit, bible?: string): Promise<PassageHit | null> {
+  if (hit.book.id !== JOHN || !hit.chapter || !hit.verse) return null;
+  return findPassageIn(FIRST_JOHN, hit.chapter, hit.verse, bible);
+}
+
+async function findPassageIn(bookId: number, chapter: number, verse: number, bible?: string): Promise<PassageHit | null> {
+  const book = getBookInfoById(bookId)!;
+  const verses = await passage(bookId, chapter, verse, verse, bible ?? (await defaultBibleForLanguage()));
+  const url = `/${book.short_name.toLowerCase()}/${chapter}#v${verse}`;
+  return verses.length ? { title: verseRefName(bookId, chapter, verse), book, chapter, verse, url, verses } : null;
+}
+
+// ---------- a name ----------
+
+export interface NamedHit {
+  title: string;
+  line: string;
+  url: string;
+}
+
+/** The person the query is the name of: the one called that, or the only one whose name begins with it. */
+export async function findPerson(query: string, lang = currentContentLanguage()): Promise<NamedHit | null> {
+  const rows = await inLanguage(lang, (language) => getSql()`
+    SELECT content FROM persons WHERE language = ${language}
+      AND (content LIKE ${`%"name": "${likeEscape(query)}%`} OR content LIKE ${`%"name":"${likeEscape(query)}%`})
+  ` as Promise<Pick<Person, 'content'>[]>);
+  const people = rows.flatMap((r) => {
+    try {
+      return [JSON.parse(r.content) as { id: string; name: string; title?: string; summary?: string }];
+    } catch {
+      return [];
+    }
+  });
+  const exact = people.filter((p) => same(p.name, query));
+  const first = people.filter((p) => same(p.name.split(/[\s,(]/)[0]!, query));
+  const hit = exact[0] ?? (first.length === 1 ? first[0] : undefined);
+  return hit ? { title: hit.name, line: [hit.title, hit.summary].filter(Boolean).join('. '), url: `/personer/${hit.id}` } : null;
+}
+
+/** The theme with the query as its title. */
+export async function findTheme(query: string, lang = currentContentLanguage()): Promise<NamedHit | null> {
+  const rows = await inLanguage(lang, (language) => getSql()`
+    SELECT name, content FROM themes WHERE language = ${language}
+  ` as Promise<Pick<Theme, 'name' | 'content'>[]>);
+  const hit = rows.find((th) => same(themeTitle(th), query) || same(th.name, query));
+  return hit ? { title: themeTitle(hit), line: '', url: `/temaer/${encodeURIComponent(hit.name)}` } : null;
+}
+
+// ---------- the quick search ----------
+
+export interface TopHit {
+  kind: 'passage' | 'person' | 'theme';
+  title: string;
+  line: string;
+  url: string;
+}
+
+/** What the query names, best first. The verses that mention it are the search page's work. */
+export async function topHits(query: string, bible?: string): Promise<TopHit[]> {
+  const passage = await findPassage(query, bible);
+  const hits: TopHit[] = passage
+    ? [{ kind: 'passage', title: passage.title, line: passage.verses.map((v) => v.text).join(' '), url: passage.url }]
+    : [];
+  if (passage?.chapter) {
+    const near = await neighbour(passage, bible);
+    if (near) hits.push({ kind: 'passage', title: near.title, line: near.verses[0]!.text, url: near.url });
+    return hits;
+  }
+  if (query.length < 2) return hits;
+  const [person, theme] = await Promise.all([findPerson(query), findTheme(query)]);
+  if (person) hits.push({ kind: 'person', ...person });
+  if (theme) hits.push({ kind: 'theme', ...theme });
+  return hits;
+}
+
+// ---------- a word in the original ----------
+
+export interface OriginalWord {
+  /** As it is written most often. */
+  word: string;
+  language: 'greek' | 'hebrew';
+  /** Every spelling in the text that is this word. */
+  forms: string[];
+  verses: number;
+}
+
+const EDITION = {
+  greek: { words: 'sblgnt-nb', text: 'sblgnt' },
+  hebrew: { words: 'tanach-nb', text: 'tanach' },
+} as const;
+
+const HEBREW_LETTER = /[\u0590-\u05FF]/;
+const GREEK_LETTER = /[\u0370-\u03FF\u1F00-\u1FFF]/;
+const consonants = (s: string) => s.replace(/[\u0591-\u05C7]/g, '');
+export const isOriginalScript = (s: string) => HEBREW_LETTER.test(s) || GREEK_LETTER.test(s);
+
+/** A word on its own has no grave accent: λόγος, not λόγὸς. */
+const acute = (word: string) => word.normalize('NFD').replace(/\u0300/g, '\u0301').normalize('NFC');
+
+interface GreekEntry { word: string; forms: string[]; verses: number }
+let greekWords: Promise<Map<string, GreekEntry>> | undefined;
+
+/** Every Greek word by its plain letters, read once: 17,000 of them. */
+function greekIndex(): Promise<Map<string, GreekEntry>> {
+  greekWords ??= (async () => {
+    const rows = await getSql()`
+      SELECT word, COUNT(DISTINCT book_id, chapter, verse) AS verses FROM word4word
+      WHERE bible = ${EDITION.greek.words} GROUP BY word
+    ` as { word: string; verses: number | bigint }[];
+    const spellings = await getSql()`
+      SELECT word COLLATE utf8mb4_bin AS word, COUNT(*) AS n FROM word4word
+      WHERE bible = ${EDITION.greek.words} GROUP BY 1 ORDER BY n DESC
+    ` as { word: string }[];
+    // The most frequent spelling, before one with the mark of the dative: ἀγάπη, not ἀγάπῃ.
+    const shown = new Map<string, string>();
+    for (const dative of [false, true]) {
+      for (const { word } of spellings) {
+        const key = plainGreek(word);
+        if (!shown.has(key) && (dative || !word.normalize('NFD').includes('\u0345'))) shown.set(key, acute(word));
+      }
+    }
+    const index = new Map<string, GreekEntry>();
+    for (const row of rows) {
+      if (!GREEK_LETTER.test(row.word)) continue;
+      const key = plainGreek(row.word);
+      const entry = index.get(key);
+      if (entry) {
+        entry.forms.push(row.word);
+        entry.verses += Number(row.verses);
+      } else index.set(key, { word: shown.get(key) ?? row.word, forms: [row.word], verses: Number(row.verses) });
+    }
+    return index;
+  })().catch((error) => {
+    greekWords = undefined; // Ask again next time instead of remembering the failure.
+    throw error;
+  });
+  return greekWords;
+}
+
+const greekHit = (e: GreekEntry): OriginalWord => ({ word: e.word, language: 'greek', forms: e.forms, verses: e.verses });
+
+/** The Hebrew word: as typed, or the most frequent word our letters can stand for. */
+async function hebrewWord(query: string): Promise<OriginalWord | null> {
+  const typed = HEBREW_LETTER.test(query);
+  const pattern = typed ? '.' : hebrewPattern(query);
+  if (!pattern) return null;
+  const rows = await getSql()`
+    SELECT word COLLATE utf8mb4_bin AS word, COUNT(*) AS n FROM word4word
+    WHERE bible = ${EDITION.hebrew.words} AND word REGEXP ${pattern} GROUP BY 1
+  ` as { word: string; n: number | bigint }[];
+  const want = consonants(query);
+  const isIt = latinIsHebrew(query);
+  const groups = new Map<string, { forms: string[]; n: number; top: number; word: string }>();
+  for (const { word, n } of rows) {
+    // A typed word also counts with its prefixes: «and», «the» and «in» are written on to it.
+    const bare = consonants(word).replace(/[^\u05D0-\u05EA]/g, '');
+    if (typed ? !bare.endsWith(want) : !isIt(hebrewKey(word))) continue;
+    const key = typed ? want : bare;
+    const g = groups.get(key) ?? { forms: [], n: 0, top: 0, word };
+    g.forms.push(word);
+    g.n += Number(n);
+    if (Number(n) > g.top) Object.assign(g, { top: Number(n), word });
+    groups.set(key, g);
+  }
+  const best = [...groups.values()].sort((a, b) => b.n - a.n)[0];
+  if (!best) return null;
+  const hit = { language: 'hebrew', forms: best.forms } as const;
+  const word = typed ? query : best.word.replace(/[\u0591-\u05AF\u05BD\u05C0\u05C3]/g, '');
+  return { ...hit, word, verses: (await versesOf(hit)).length };
+}
+
+/** Shorter words in our letters are nearly always our own: «men» is not μέν. */
+const MIN_LATIN = 4;
+
+/** The original word the query writes, in its own letters or in ours. */
+export async function findOriginalWord(query: string): Promise<OriginalWord | null> {
+  if (HEBREW_LETTER.test(query)) return hebrewWord(query);
+  const index = await greekIndex();
+  if (GREEK_LETTER.test(query)) {
+    const entry = index.get(plainGreek(query));
+    return entry ? { ...greekHit(entry), word: query } : null;
+  }
+  if (query.length < MIN_LATIN || !/^\p{L}+$/u.test(query)) return null;
+  const key = latinAsGreek(query);
+  let best: GreekEntry | undefined;
+  for (const [plain, entry] of index) {
+    if (greekKey(plain) === key && (!best || entry.verses > best.verses)) best = entry;
+  }
+  return best ? greekHit(best) : hebrewWord(query);
+}
+
+const RELATED_MIN = 0.4;
+const RELATED_MAX_VERSES = 700;
+
+/**
+ * The Greek word that stands in the same verses as the query: ἀγάπη for
+ * «kjærlighet», in any language. The measure is Dice: 1 when the two are always
+ * together. Below RELATED_MIN it is more often a neighbour than the word itself.
+ */
+export async function relatedGreek(query: string, bible: string, ntVerses: number): Promise<OriginalWord | null> {
+  if (ntVerses < 5 || ntVerses > RELATED_MAX_VERSES || !/^\p{L}+$/u.test(query)) return null;
+  const index = await greekIndex();
+  const rows = await getSql()`
+    SELECT w.word, COUNT(DISTINCT w.book_id, w.chapter, w.verse) AS n
+    FROM (SELECT book_id, chapter, verse FROM verses FORCE INDEX (idx_verses_bible)
+          WHERE bible = ${bible} AND book_id > 39 AND text LIKE ${`%${likeEscape(query)}%`}) v
+    JOIN word4word w ON w.book_id = v.book_id AND w.chapter = v.chapter AND w.verse = v.verse AND w.bible = ${EDITION.greek.words}
+    GROUP BY w.word
+  ` as { word: string; n: number | bigint }[];
+  let best: { entry: GreekEntry; dice: number } | undefined;
+  for (const row of rows) {
+    const entry = index.get(plainGreek(row.word));
+    if (!entry) continue;
+    const dice = (2 * Number(row.n)) / (ntVerses + entry.verses);
+    if (dice >= RELATED_MIN && (!best || dice > best.dice)) best = { entry, dice };
+  }
+  return best ? greekHit(best.entry) : null;
+}
+
+// ---------- verses ----------
+
+export interface VerseHit extends SearchResult {
+  original?: string;
+}
+
+export interface VerseHits {
+  /** Verses in each book, whatever is chosen. */
+  byBook: Map<number, number>;
+  /** Verses in what is chosen. */
+  total: number;
+  verses: VerseHit[];
+  /** What to mark in the text. */
+  marks: string[];
+}
+
+export interface Within {
+  testament?: Testament;
+  bookId?: number;
+}
+
+const range = ({ testament, bookId }: Within): [number, number] =>
+  bookId ? [bookId, bookId] : testament ? TESTAMENTS[testament] : [1, 66];
+
+const sum = (byBook: Map<number, number>, [from, to]: [number, number]) => {
+  let n = 0;
+  for (const [id, count] of byBook) if (id >= from && id <= to) n += count;
+  return n;
+};
+
+// FORCE INDEX: reads the edition, not the whole table (#282).
+const VERSES_FROM = 'FROM verses v FORCE INDEX (idx_verses_bible)';
+
+/** Verses with the query as it stands; without any, verses with all of its words. */
+export async function versesWith(query: string, bible: string, within: Within, limit: number, offset: number): Promise<VerseHits> {
+  const words = query.split(/\s+/).filter((w) => w.length >= 2);
+  let last: VerseHits | undefined;
+  for (const marks of words.length > 1 ? [[query], words] : [[query]]) {
+    const where = `v.bible = ? AND ${marks.map(() => 'v.text LIKE ?').join(' AND ')}`;
+    const params = [bible, ...marks.map((m) => `%${likeEscape(m)}%`)];
+    const counts = (await getSql().unsafe(
+      `SELECT v.book_id, COUNT(*) AS n ${VERSES_FROM} WHERE ${where} GROUP BY v.book_id`, params,
+    )) as unknown as { book_id: number; n: number | bigint }[];
+    last = await page(counts, marks, within, async ([from, to]) =>
+      (await getSql().unsafe(
+        `SELECT v.book_id, b.name_no AS book_name_no, b.short_name AS book_short_name, v.chapter, v.verse, v.text
+         ${VERSES_FROM} JOIN books b ON b.id = v.book_id
+         WHERE ${where} AND v.book_id BETWEEN ? AND ? ORDER BY v.book_id, v.chapter, v.verse LIMIT ? OFFSET ?`,
+        [...params, from, to, limit, offset],
+      )) as unknown as VerseHit[]);
+    if (last.byBook.size) break;
+  }
+  return last!;
+}
+
+interface Place { book_id: number; chapter: number; verse: number }
+
+/** Where an original word stands. Hebrew is compared letter by letter with its vowels: Saul is not Sheol. */
+async function versesOf({ language, forms }: Pick<OriginalWord, 'language' | 'forms'>): Promise<Place[]> {
+  const word = language === 'hebrew' ? 'word COLLATE utf8mb4_bin' : 'word';
+  return (await getSql().unsafe(
+    `SELECT DISTINCT book_id, chapter, verse FROM word4word WHERE bible = ? AND ${word} IN (${forms.map(() => '?').join(',')})
+     ORDER BY book_id, chapter, verse`,
+    [EDITION[language].words, ...forms],
+  )) as unknown as Place[];
+}
+
+/** Verses with an original word, in the reader's edition with the original beside it. */
+export async function versesWithOriginalWord(hit: OriginalWord, bible: string, within: Within, limit: number, offset: number): Promise<VerseHits> {
+  const places = await versesOf(hit);
+  const counts = new Map<number, number>();
+  for (const p of places) counts.set(p.book_id, (counts.get(p.book_id) ?? 0) + 1);
+  return page([...counts].map(([book_id, n]) => ({ book_id, n })), [], within, ([from, to]) =>
+    Promise.all(
+      places.filter((p) => p.book_id >= from && p.book_id <= to).slice(offset, offset + limit).map(async (p) => {
+        const [verse, original] = await Promise.all([
+          getVerse(p.book_id, p.chapter, p.verse, bible),
+          getVerse(p.book_id, p.chapter, p.verse, EDITION[hit.language].text),
+        ]);
+        const book = getBookInfoById(p.book_id)!;
+        return { ...p, book_name_no: book.name_no, book_short_name: book.short_name, text: verse?.text ?? '', original: original?.text };
+      }),
+    ));
+}
+
+async function page(
+  counts: { book_id: number; n: number | bigint }[],
+  marks: string[],
+  within: Within,
+  read: (range: [number, number]) => Promise<VerseHit[]>,
+): Promise<VerseHits> {
+  const byBook = new Map(counts.map((c) => [c.book_id, Number(c.n)] as const).sort((a, b) => a[0] - b[0]));
+  const total = sum(byBook, range(within));
+  return { byBook, total, verses: total ? await read(range(within)) : [], marks };
+}
+
+/** The text cut at what was searched for, so it can be marked. */
+export function markedParts(text: string, marks: string[]): { text: string; hit: boolean }[] {
+  if (!marks.length) return [{ text, hit: false }];
+  const any = new RegExp(`(${marks.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'giu');
+  return text.split(any).map((part, i) => ({ text: part, hit: i % 2 === 1 })).filter((p) => p.text);
+}
+
+export const bookBySlug = (slug: string | undefined): BookInfo | undefined =>
+  slug ? booksData.find((b) => b.short_name.toLowerCase() === slug.toLowerCase()) : undefined;
+
+/** Whether a word in the original text is the one found, whatever its accents. */
+export function originalMatcher(hit: OriginalWord): (word: string) => boolean {
+  const plain = hit.language === 'greek'
+    ? (s: string) => plainGreek(s).replace(/[^\u03B1-\u03C9]/g, '')
+    : (s: string) => consonants(s).replace(/[^\u05D0-\u05EA]/g, '');
+  const forms = new Set(hit.forms.map(plain));
+  return (word) => forms.has(plain(word));
+}

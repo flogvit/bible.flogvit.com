@@ -4,7 +4,7 @@
 // nedlastet innhold.
 //
 // Kapittelet tegnes i SAMME FORM som lesesiden (#136): samme markup og klasser
-// (reading.css og studium.css lastes av fallback-siden), med grunntekst,
+// (reading.css og offline-chapter.css lastes av fallback-siden), med grunntekst,
 // ord-for-ord, kryssreferanser, sammendrag, historisk kontekst og innsikt — alt
 // som ligger i det nedlastede kapittelet. Første utgave rendret bare
 // `stored.verses`, så det Plus lover («med grunntekst og studiedata») lå i

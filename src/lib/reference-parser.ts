@@ -1,7 +1,8 @@
 import type { Book } from './bible.ts';
 import { getAllBooks, getBookById, getBookUrlSlug } from './bible.ts';
 import { bookAliases } from './book-aliases.ts';
-import { bookNameById } from './books-data.ts';
+import { bookAbbrById, bookNameById } from './books-data.ts';
+import { verseRefName } from './verse-ref-label.ts';
 import type { MessageKey, Translator } from './i18n.ts';
 
 export interface ParsedReference {
@@ -91,7 +92,14 @@ export function findBook(input: string): Book | undefined {
   const nameMatch = books.find(b => b.name_no.toLowerCase() === normalized);
   if (nameMatch) return nameMatch;
 
-  return undefined;
+  // The name or abbreviation the page itself shows, on the reader's language (#331)
+  const key = nameKey(normalized);
+  return books.find(b => nameKey(bookNameById(b.id)) === key || nameKey(bookAbbrById(b.id)) === key);
+}
+
+/** «1. Könige», «1 konige» and «1Könige» are the same name. */
+function nameKey(name: string): string {
+  return name.normalize('NFD').replace(/[\u0300-\u036f.\s]/g, '').toLowerCase();
 }
 
 /**
@@ -149,7 +157,7 @@ export function parseReference(input: string): ParseResult {
 
   // Pattern to match book name (with optional number prefix) and chapter/verse
   // Examples: "1 mos 3,16", "matt 4:5", "sal 23", "joh 3:16-17"
-  const pattern = /^(\d?\s*\.?\s*[a-zæøå]+)\s*(\d+)?(?:[,:.\s]+(\d+))?(?:\s*[-–]\s*(\d+))?$/i;
+  const pattern = /^(\d?\s*\.?\s*\p{L}(?:[\p{L}\p{M}\s.]*\p{L})?)\.?\s*(\d+)?(?:[,:.\s]+(\d+))?(?:\s*[-–]\s*(\d+))?$/iu;
   const match = normalized.match(pattern);
 
   if (!match) {
@@ -233,11 +241,11 @@ export function looksLikeReference(input: string): boolean {
   if (!normalized) return false;
 
   // Check if it starts with something that could be a book name
-  const bookPattern = /^(\d?\s*\.?\s*)?[a-zæøå]{2,}/i;
+  const bookPattern = /^(\d?\s*\.?\s*)?\p{L}{2,}/iu;
   if (!bookPattern.test(normalized)) return false;
 
   // Check if there's a number after the potential book name
-  const hasNumber = /[a-zæøå]\s*\d/.test(normalized);
+  const hasNumber = /\p{L}\.?\s*\d/u.test(normalized);
 
   // Or check if the input matches known book aliases/names
   const suggestions = getBookSuggestions(normalized.split(/[\s\d]/)[0]!);
@@ -257,12 +265,5 @@ export function looksLikeReference(input: string): boolean {
  * bedre enn en tom streng.
  */
 export function formatParsedReference(ref: ParsedReference): string {
-  let result = `${bookNameById(ref.book.id) || ref.book.name_no} ${ref.chapter}`;
-  if (ref.verseStart) {
-    result += `:${ref.verseStart}`;
-    if (ref.verseEnd && ref.verseEnd !== ref.verseStart) {
-      result += `-${ref.verseEnd}`;
-    }
-  }
-  return result;
+  return verseRefName(ref.book.id, ref.chapter, ref.verseStart, ref.verseEnd);
 }

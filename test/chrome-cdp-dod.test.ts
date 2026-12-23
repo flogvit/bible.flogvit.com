@@ -6,13 +6,15 @@
 // 30 s og feilet som et navnløst «CDP-tidsavbrudd», så én rød test i
 // `tilgjengelighet.test.ts` ble seks, og ingen av de fem siste sa hvorfor.
 //
-// Testene under har Buns standardtak (5 s). Venter et kall på 30-sekunders-
-// timeren i stedet for å avvises, går testen ut på tid — og meldingen de krever
-// («Chrome er borte») kan uansett ikke komme fra timeren, som sier
-// «CDP-tidsavbrudd». Ingen klokke i påstandene.
+// Taket er 25 s: under CDP-timerens 30, så et kall som venter på den i stedet for
+// å avvises, går ut på tid. Buns standard på 5 s holdt ikke til å STARTE Chrome
+// på en travel maskin (#327). Meldingen testene krever («Chrome er borte») kan
+// uansett ikke komme fra timeren, som sier «CDP-tidsavbrudd».
 
-import { expect, test } from 'bun:test';
+import { expect, setDefaultTimeout, test } from 'bun:test';
 import { Chrome } from './chrome-cdp.ts';
+
+setDefaultTimeout(25_000);
 
 /** Chrome tar SIGTERM pent og avslutter med 0; Bun kan også drepe hardere. */
 const BORTE = /Chrome er borte \((signal SIG[A-Z]+|exit-kode \d+)\)/;

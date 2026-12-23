@@ -31,6 +31,8 @@ import { initBooks } from '../src/lib/bible.ts';
 import { getSql } from '../src/lib/db.ts';
 import { IMPORTED_BIBLES } from '../src/lib/editions.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
+import { getBookInfoById } from '../src/lib/books-data.ts';
+import { toUrlSlug } from '../src/lib/url-utils.ts';
 import pages from '../src/routes/pages.tsx';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -87,6 +89,26 @@ const SMALEST_FØRST: Record<string, { sti: (nøkkel: string) => string; smalest
     smalest: () =>
       getSql()`SELECT id k FROM days GROUP BY id ORDER BY COUNT(DISTINCT language) ASC, id ASC LIMIT 1`,
   },
+  '/tidslinje/:period': {
+    sti: (k) => `/tidslinje/${k}`,
+    smalest: () =>
+      getSql()`SELECT id k FROM timeline_periods WHERE timeline_type = 'bible' GROUP BY id ORDER BY COUNT(DISTINCT language) ASC, id ASC LIMIT 1`,
+  },
+  '/paralleller/:id': {
+    sti: (k) => `/paralleller/${k}`,
+    smalest: () =>
+      getSql()`SELECT id k FROM gospel_parallels GROUP BY id ORDER BY COUNT(DISTINCT language) ASC, id ASC LIMIT 1`,
+  },
+  // The commentary of a chapter (#337): the chapter that has it in the fewest languages.
+  '/:book/:chapter/kommentar': {
+    sti: (k) => `/${k}/kommentar`,
+    smalest: async () => {
+      const [row] = (await getSql()`
+        SELECT book_id b, osnb_chapter_from c FROM commentary_sections GROUP BY book_id, osnb_chapter_from
+        ORDER BY COUNT(DISTINCT language) ASC, book_id ASC, osnb_chapter_from ASC LIMIT 1`) as { b: number; c: number }[];
+      return row ? [{ k: `${toUrlSlug(getBookInfoById(row.b)!.short_name)}/${row.c}` }] : [];
+    },
+  },
   // Lesedagen — sakens egen side. Datoen er adressen (#40), og settet importeres
   // på nytt ved hver innholdsoppdatering, så den hentes ut av basen som resten.
   '/lesetekster/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}': {
@@ -104,6 +126,11 @@ const FAST_ADRESSE: Record<string, string> = {
   // Kapittelsiden er den tyngste flata vi har, og teksten er edition-scopet
   // (`verses.bible`), ikke språk-scopet.
   '/:book/:chapter': '/1mos/1',
+  // The ways to every person and story (#343): keys and page numbers in the code.
+  '/personer/side/:page': '/personer/side/2',
+  '/personer/rolle/:role': '/personer/rolle/dommer',
+  '/personer/rolle/:role/side/:page': '/personer/rolle/prest/side/2',
+  '/historier/kategori/:part': '/historier/kategori/skapelsen',
 };
 
 /**
@@ -122,6 +149,7 @@ const IKKE_MÅLT: Record<string, string> = {
   '/manuskripter/katalog/side/:page': 'paginering av katalogen (#75) — ingen språkakse',
   // Capability-URL: lenken ER tilgangen, sida er `noindex` og utenfor sitemapen.
   '/delt/:token': 'delt manuskript (#15) — noindex, capability-URL uten token å teste med',
+  '/vers/:ref': 'one verse as the panel shows it (#337) — noindex, canonical is the chapter',
   // Bare en 301 til datoadressen (#40) — den rendrer ingen klynge.
   '/lesetekster/:id{[0-9]+}': 'gammel numerisk adresse — 301 til datoen (#40), rendrer ingen HTML',
   '/:book': 'bok uten kapittel — 301 til kapittel 1 (#217), rendrer ingen HTML',

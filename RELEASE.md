@@ -1,5 +1,93 @@
 # Release notes
 
+## 2026-12-23 — Lists you can find something in
+
+**New features**
+- People, stories, numbers and the timeline open as a short list with a search on top. The list of people was 581 phone screens long; now it is just over two.
+- People: the most mentioned first. Choose among eight roles and the periods of the Bible, and see how many are left.
+- Stories: sixteen parts in the order of the Bible, then book by book, each with its reference.
+- Timeline: one page per period, with the most important events first and the rest one press away.
+- Numbers: type a number and that number comes first.
+- Gospel parallels: each has a page of its own. Read one gospel at a time or two beside each other on a phone, and all of them on a computer.
+
+**Polish**
+- A hit for a parallel or an event in the search opens that parallel or event, not the top of a list.
+
+**Behind the scenes**
+- The list of people is 25 kB instead of 2.1 MB.
+
+## 2026-12-23 — All the books on the front page
+
+**New features**
+- All 66 books are on the first screen. Press one and its chapters open where it stands, so any chapter is two presses away.
+- The next day of the church year stands on the front page with its texts, not only on the day itself.
+- With plus, “Continue with …” stands right under the search.
+
+**Polish**
+- On a computer the books have their full names, in Bible order or A–Z.
+- The front page works without JavaScript.
+
+## 2026-12-23 — A new reading page
+
+**New features**
+- The text comes first: the first verse is at the top of the screen, on a phone and on a computer.
+- Press anywhere in a verse to open it. References with their text, the original word by word, footnotes, prophecies, commentary and songs are rows you open one at a time.
+- Copy and Share stand on every verse and are free. Favourite, Note and List are marked “plus” before you press them.
+- “About John 3” gathers the summary, the people, the key words and the rest in one list that shows what is inside each row.
+- On a phone, one bar at the bottom has the chapter, the edition, the text size, the study list and the next chapter.
+- Search among the editions, and choose running text or a page without verse numbers.
+- The commentary on a chapter has an address of its own.
+
+**Polish**
+- The end of a chapter says what the next one is about.
+- Footnote stars no longer stand in the text. The footnotes are in the verse you open.
+
+**Behind the scenes**
+- A chapter page is about half the size it was: what there is about a verse, and the commentary, is fetched when you open it.
+
+## 2026-12-23 — One search
+
+**New features**
+- One field finds a verse, a word, a person, a topic and a Greek or Hebrew word. Type “john 3 16” and the verse is there with its text; type a name and the person comes first.
+- The first verse is at the top of the page. People, topics, stories and the rest are behind buttons that say how many there are.
+- Choose the Old or the New Testament, and on a wide screen see how many verses each book has, and choose one.
+- Greek and Hebrew words can be written with our letters: “agape” finds ἀγάπη and “shalom” finds שָׁלוֹם. Search for “love”, and the Greek word behind it is a press away.
+
+**Polish**
+- The quick search shows the text of the verse, and Enter opens it.
+
+## 2026-12-23 — Prophecies at a glance
+
+**New features**
+- Prophecies: every row shows where the prophecy stands and where it is fulfilled. One press opens both texts, and you can choose a topic.
+- Press a verse on Prophecies to read it in its chapter, copy it or share it.
+
+**Bug fixes**
+- Christmas Day no longer lists the readings for Christmas night twice.
+
+## 2026-12-23 — Faults on phones, filters that work, and headings in your language
+
+**Bug fixes**
+- Quick search on a phone shows the text of every hit again.
+- The filter buttons on Prophecies and Gospel parallels work, and all roles on People lead to the people who had them. Before, 222 of 382 roles gave an empty list.
+- The notice about FLOGVIT.plus no longer puts its buttons on top of each other or covers the bar at the bottom.
+- «Mark selection as read» is below the header, where it can be pressed.
+- Settings show the text size that applies, and their labels are no longer broken inside words. The same goes for the names on Reading texts.
+- Bible stories no longer show codes such as [ref:…] in the text, and the stories from the wisdom literature have their own button.
+- Headings on days, numbers, prophecies, gospel parallels and the reading map, and the name of the next book at the end of a chapter, are in the language of the page.
+
+**Polish**
+- The arrow at the bottom of the screen goes on to the next book after the last chapter.
+- Bible passages has a field where you write the references, such as «John 3,16; Romans 8,28-30».
+- The words in Statistics lead to a search, and the table of books fits on a phone.
+- «Chronological» on the front page is gone: it showed the ordinary order of the books.
+
+## 2026-12-23 — The right verses in the readings for Christmas
+
+**Bug fixes**
+- The readings for Christmas Eve begin with «The people walking in darkness» (Isaiah 9) again, and Christmas night begins with «But you, Bethlehem Ephrathah» (Micah 5). Several other church days up to 2028 showed a wrong verse or lacked one, and now show the verses the lectionary names.
+- Readings from the Psalms start with the first verse of the psalm instead of its title, and readings that start in the middle of a verse no longer lose that verse.
+
 ## 2026-12-14 — Security update to the web framework
 
 **Behind the scenes**

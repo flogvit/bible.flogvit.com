@@ -577,6 +577,19 @@ export const API_OPERATIONS: ApiOperation[] = [
     prove: { url: '/api/search?q=n%C3%A5de&limit=5', forventet: [200] },
   },
   {
+    route: '/api/search/top',
+    method: 'get',
+    tag: 'Search',
+    summary: 'What a query names',
+    description:
+      'The passage («joh 3 16», with its text), the person or the topic the query is the name of, best first. ' +
+      'Verses that only mention it are in `/api/search`.',
+    params: [qp('q', 'A reference or a name.', { required: true, example: 'joh 3 16' }), BIBLE],
+    lang: true,
+    responses: { 200: '`{ hits: [{ kind, title, line, url }] }`, where `kind` is `passage`, `person` or `theme`.', 500: SERVER_ERROR },
+    prove: { url: '/api/search/top?q=nikodemus', forventet: [200] },
+  },
+  {
     route: '/api/search/all',
     method: 'get',
     tag: 'Search',

@@ -2,7 +2,7 @@
 // hentes lazy fra API-et ved klikk (som gamle appen). Uten JS vises
 // oversettelses-ordene.
 
-import { readStrings } from './locale.js';
+import { readStrings, localeHref } from './locale.js';
 
 const t = readStrings(document.body);
 
@@ -21,15 +21,17 @@ if (tabs.length && listEl) {
   // Behold SSR-oversettelseslista så vi slipper å hente den på nytt.
   const cache = { translation: listEl.innerHTML };
 
-  function render(words) {
+  function render(words, tab) {
     listEl.innerHTML = words
       .map(
         (w) =>
-          `<li class="stat-word-item"><span class="stat-word"></span><span class="stat-word-count"></span></li>`,
+          `<li class="stat-word-item"><a class="stat-word" rel="nofollow"></a><span class="stat-word-count"></span></li>`,
       )
       .join('');
     listEl.querySelectorAll('.stat-word-item').forEach((li, i) => {
-      li.querySelector('.stat-word').textContent = words[i].word;
+      const link = li.querySelector('.stat-word');
+      link.textContent = words[i].word;
+      link.href = localeHref(`/sok?q=${encodeURIComponent(words[i].word)}`);
       li.querySelector('.stat-word-count').textContent = String(words[i].count).replace(
         /\B(?=(\d{3})+(?!\d))/g,
         ' ',
@@ -51,7 +53,7 @@ if (tabs.length && listEl) {
     try {
       const res = await fetch(url);
       const data = await res.json();
-      render(data.words || []);
+      render(data.words || [], tab);
       cache[tab] = listEl.innerHTML;
     } catch {
       listEl.textContent = '';

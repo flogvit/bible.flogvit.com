@@ -6,16 +6,17 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
-import { InlineRefs } from '../../views/inline-refs.tsx';
+import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
 import { ItemTagging } from '../../views/item-tagging.tsx';
+import { FELLES_CSS, FELLES_JS, GroupSelect, Hits, LinkRow, ListResult, Section } from '../../views/felles.tsx';
+import { SearchField } from '../../views/search-field.tsx';
 import { VerseRefList, verseUrl } from '../../views/verse-display.tsx';
 import { SongSection } from '../../views/songs.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import {
   getAllThemes,
   getThemeByName,
-  getAllStories,
   getStoryBySlug,
   getAllNumberSymbolism,
   getNumberSymbolismByNumber,
@@ -28,23 +29,18 @@ import {
   type DayData,
   themeTitle,
 } from '../../lib/bible.ts';
-import { getBookInfoById, bookName } from '../../lib/books-data.ts';
+import { getBookInfoById, bookAbbrById, bookName, bookNameById } from '../../lib/books-data.ts';
+import { find, STORY_PARTS, storyRows } from '../../lib/study-lists.ts';
+import { verseSpan } from '../../lib/verse-ref-label.ts';
 import { STORY_SLUG_ALIASES } from '../../lib/story-slug-aliases.ts';
 import { layoutProps, tFor, lhref, currentIntlTag, tEnum, type Translator } from '../../lib/i18n.ts';
 import { tCtx } from '../../lib/i18n.ts';
 
 const r = new Hono<AppEnv>();
 
-// Kategoriene er enum-nøkler i dataene og like på alle språk. Etikettene bor i
-// ordboka (`story.cat.*`, `day.cat.*`, #21) — her ligger bare REKKEFØLGEN, som
-// er redaksjonell (kronologisk gjennom Bibelen) og ikke kan utledes av en
-// alfabetisk sortering på et vilkårlig språk.
-const STORY_CATEGORY_ORDER = [
-  'skapelsen', 'patriarkene', 'moses', 'oerkenvandringen', 'landnaam', 'dommerne',
-  'kongetiden', 'profetene', 'eksil', 'jesus-liv', 'jesu-mirakler', 'jesu-lignelser',
-  'jesu-lidelse', 'urkirken', 'paulus',
-];
-
+// The parts of the stories are keys in the data, equal in every language. The
+// labels are in the dictionary (`story.cat.*`, `day.cat.*`, #21), the order in
+// study-lists.ts.
 const storyCat = (t: Translator, key: string) => tEnum(t, 'story.cat.', key);
 const dayCat = (t: Translator, key: string) => tEnum(t, 'day.cat.', key);
 
@@ -67,48 +63,36 @@ function refLabel(ref: ChapterVerseRef): string {
 
 r.get('/temaer', async (c) => {
   const t = tFor(c);
-  const themes = await getAllThemes();
-  const items = themes.map((t) => {
+  const query = c.req.query('q')?.trim() ?? '';
+  const themes = (await getAllThemes()).map((theme) => {
+    let line = '';
+    let search = theme.content;
     try {
-      const parsed = JSON.parse(t.content) as ThemeData;
-      const parts = [parsed.title, parsed.introduction ?? ''];
-      for (const s of parsed.sections || []) parts.push(s.title, s.description ?? '');
-      return {
-        id: t.name,
-        title: themeTitle(t),
-        introduction: parsed.introduction || tCtx()('themes.studyFallback'),
-        search: parts.join(' ').toLowerCase(),
-      };
+      const parsed = JSON.parse(theme.content) as ThemeData;
+      line = parsed.introduction ?? '';
+      search = [line, ...(parsed.sections || []).flatMap((s) => [s.title, s.description ?? ''])].join(' ');
     } catch {
-      const lines = t.content.split('\n').filter((l) => l.trim());
-      return {
-        id: t.name,
-        title: themeTitle(t),
-        introduction: lines[0]?.split(':')[0] || '',
-        search: t.content.toLowerCase(),
-      };
+      // A theme in the old text format: its first line says what it is about.
+      line = theme.content.split('\n').find((l) => l.trim())?.split(':')[0] ?? '';
     }
+    return { id: theme.name, title: themeTitle(theme), line: withoutRefCodes(line), search: search.toLowerCase() };
   });
+  const shown = query ? find(themes, query, (th) => th.title, (th) => th.search) : themes;
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} styles={['study.css']} scripts={['card-filter.js']}>
-      <div class="study-main">
-        <div class="container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.themes') }]} />
-          <h1>{t('themes.title')}</h1>
-          <div class="study-search-container">
-            <input type="text" class="study-search-input" data-card-search placeholder={t('themes.searchPh')} aria-label={t('themes.searchPh')} autocomplete="off" />
-          </div>
-          <div class="study-grid" data-card-list>
-            {items.map((t) => (
-              <a href={lhref(`/temaer/${t.id}`)} class="study-card" data-search={t.search}>
-                <h2 class="study-card-title">{t.title}</h2>
-                <p class="study-card-desc">{t.introduction}</p>
-              </a>
+    <Layout {...layoutProps(c)} title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="reading-container">
+        <Breadcrumbs items={[{ label: t('nav.themes') }]} />
+        <h1>{t('nav.themes')}</h1>
+        <SearchField action="/temaer" query={query} placeholder={t('themes.searchPh')} />
+        <ListResult>
+          {query && <Hits n={shown.length} none={t('themes.noMatch')} />}
+          <div class="fl-list">
+            {shown.map((th) => (
+              <LinkRow path={`/temaer/${encodeURIComponent(th.id)}`} name={th.title} line={th.line && <span class="fl-clamp">{th.line}</span>} />
             ))}
           </div>
-          <p class="study-empty" data-card-empty hidden>{t('themes.noMatch')}</p>
-        </div>
+        </ListResult>
       </div>
     </Layout>,
   );
@@ -191,43 +175,87 @@ r.get('/temaer/:tema', async (c) => {
 
 // ---------- /historier ----------
 
+const STORY_HITS = 100;
+
+/** The books a part of the stories is about: «1. Mosebok 4–50», «Josva – Dommerne». */
+function partBooks({ books: [first, last], chapters }: (typeof STORY_PARTS)[number]): string {
+  return first === last ? `${bookNameById(first)} ${chapters?.join('–')}` : `${bookNameById(first)} – ${bookNameById(last)}`;
+}
+
+/** /historier: the 16 parts in the order of the Bible (#343), or what a search finds. */
 r.get('/historier', async (c) => {
   const t = tFor(c);
-  const stories = await getAllStories();
-  const cats = new Set(stories.map((s) => s.category));
-  const availableCategories = STORY_CATEGORY_ORDER.filter((k) => cats.has(k));
+  const query = c.req.query('q')?.trim() ?? '';
+  const stories = await storyRows();
+  const hits = query ? find(stories, query, (s) => s.title, (s) => s.search) : [];
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} styles={['study.css']} scripts={['card-filter.js']}>
-      <div class="study-main">
-        <div class="container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.stories') }]} />
-          <h1>{t('stories.title')}</h1>
-          <div class="study-search-container">
-            <input type="text" class="study-search-input" data-card-search placeholder={t('stories.searchPh')} aria-label={t('stories.searchPh')} autocomplete="off" />
-          </div>
-          <div class="study-filter-buttons" data-card-catfilter>
-            <button type="button" class="persons-filter-button active" data-value="">{t('common.all')}</button>
-            {availableCategories.map((key) => (
-              <button type="button" class="persons-filter-button" data-value={key}>{storyCat(t, key)}</button>
-            ))}
-          </div>
-          <div class="study-grid" data-card-list>
-            {stories.map((s) => (
-              <a
-                href={lhref(`/historier/${s.slug}`)}
-                class="study-card"
-                data-cat={s.category}
-                data-search={`${s.title} ${s.keywords} ${s.description ?? ''}`.toLowerCase()}
-              >
-                <span class="study-card-cat">{storyCat(t, s.category)}</span>
-                <h2 class="study-card-title">{s.title}</h2>
-                {s.description && <p class="study-card-desc">{s.description}</p>}
-              </a>
-            ))}
-          </div>
-          <p class="study-empty" data-card-empty hidden>{t('stories.noMatch')}</p>
+    <Layout {...layoutProps(c)} title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="reading-container">
+        <Breadcrumbs items={[{ label: t('nav.stories') }]} />
+        <h1>{t('stories.title')}</h1>
+        <SearchField action="/historier" query={query} placeholder={t('stories.searchAmong', { n: stories.length })} />
+        <ListResult>
+          {query ? (
+            <>
+              <Hits n={hits.length} shown={STORY_HITS} none={t('stories.noMatch')} />
+              <div class="fl-list">
+                {hits.slice(0, STORY_HITS).map((s) => (
+                  <LinkRow path={`/historier/${s.slug}`} name={s.title} end={s.ref && `${bookAbbrById(s.ref.bookId)} ${verseSpan(s.ref)}`} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <div class="fl-list">
+              {STORY_PARTS.map((part) => (
+                <LinkRow
+                  path={`/historier/kategori/${part.key}`}
+                  name={storyCat(t, part.key)}
+                  line={partBooks(part)}
+                  end={stories.filter((s) => s.category === part.key).length}
+                />
+              ))}
+            </div>
+          )}
+        </ListResult>
+      </div>
+    </Layout>,
+  );
+});
+
+/** One part of the stories, book by book. */
+r.get('/historier/kategori/:part', async (c) => {
+  const t = tFor(c);
+  const part = STORY_PARTS.find((p) => p.key === c.req.param('part'));
+  if (!part) return c.notFound();
+  const stories = (await storyRows()).filter((s) => s.category === part.key);
+  const books = [...new Set(stories.map((s) => s.ref?.bookId))].map((id) => ({
+    id: String(id ?? 'none'),
+    name: id ? bookNameById(id) : t('stories.otherBooks'),
+    rows: stories.filter((s) => s.ref?.bookId === id),
+  }));
+  const name = storyCat(t, part.key);
+
+  return c.html(
+    <Layout {...layoutProps(c)} title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="reading-container">
+        <Breadcrumbs items={[{ label: t('nav.stories'), href: '/historier' }, { label: name }]} />
+        <h1>{name}</h1>
+        <div class="fl-head">
+          <p class="fl-count" role="status" data-group-count={t('stories.count')}>{t('stories.count', { n: stories.length })}</p>
+          {books.length > 1 && (
+            <GroupSelect label={t('st.book')} all={t('stories.allBooks')} groups={books.map((b) => ({ id: b.id, name: b.name, count: b.rows.length }))} />
+          )}
         </div>
+        {books.map((b) => (
+          <Section title={b.name} group={b.id}>
+            <div class="fl-list">
+              {b.rows.map((s) => (
+                <LinkRow path={`/historier/${s.slug}`} name={s.title} end={s.ref && verseSpan(s.ref)} />
+              ))}
+            </div>
+          </Section>
+        ))}
       </div>
     </Layout>,
   );
@@ -254,7 +282,7 @@ r.get('/historier/:slug', async (c) => {
   const songs = songsTagged(await songIndex(), 'stories', story.slug);
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${data.title} — FLOGVIT.bible`} description={data.description?.slice(0, 155)} styles={['study.css']} scripts={['tagging.js']}>
+    <Layout {...layoutProps(c)} title={`${data.title} — FLOGVIT.bible`} description={data.description && withoutRefCodes(data.description).slice(0, 155)} styles={['study.css']} scripts={['tagging.js']}>
       <div class="study-main">
         <div class="reading-container">
           <Breadcrumbs items={[{ label: tCtx()('nav.stories'), href: '/historier' }, { label: data.title }]} />
@@ -304,37 +332,81 @@ r.get('/historier/:slug', async (c) => {
 
 // ---------- /tall ----------
 
+interface NumberRow {
+  number: number;
+  meaning: string;
+  search: string;
+}
+
+const NUMBER_GROUPS: [number, number][] = [[1, 12], [13, 99], [100, 999], [1000, Infinity]];
+
+function NumberRows({ rows }: { rows: NumberRow[] }) {
+  const t = tCtx();
+  const bare = rows.filter((n) => !n.meaning);
+  return (
+    <>
+      <div class="fl-list">
+        {rows.filter((n) => n.meaning).map((n) => (
+          <a class="fl-row fl-link-row fl-number-row" href={lhref(`/tall/${n.number}`)}>
+            <span class="fl-number">{n.number}</span>
+            <span class="fl-link-text fl-clamp">{n.meaning}</span>
+          </a>
+        ))}
+      </div>
+      {bare.length > 0 && (
+        <div class="fl-bare">
+          <p class="fl-note">{t('numbers.onlyCount')}</p>
+          {bare.map((n) => <a class="fl-chip" href={lhref(`/tall/${n.number}`)}>{n.number}</a>)}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** /tall: 1–12 open and the rest in groups (#343). A number in the search gives that number first. */
 r.get('/tall', async (c) => {
   const t = tFor(c);
-  const numbers = await getAllNumberSymbolism();
-  const items = numbers.map((n) => {
+  const query = c.req.query('q')?.trim() ?? '';
+  const numbers: NumberRow[] = (await getAllNumberSymbolism()).map((n) => {
     try {
       const d = JSON.parse(n.content) as NumberSymbolismData;
-      return { number: n.number, meaning: d.meaning, search: `${n.number} ${d.meaning} ${d.description}`.toLowerCase() };
+      return { number: n.number, meaning: d.meaning ?? '', search: `${d.meaning} ${d.description}`.toLowerCase() };
     } catch {
-      return { number: n.number, meaning: '', search: String(n.number) };
+      return { number: n.number, meaning: '', search: '' };
     }
   });
+  const digits = query.replace(/[\s.,]/g, '');
+  const hits = /^\d+$/.test(digits)
+    ? numbers.filter((n) => String(n.number).startsWith(digits)).sort((a, b) => a.number - b.number)
+    : find(numbers, query, (n) => n.meaning, (n) => n.search);
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('nav.numbers')} — FLOGVIT.bible`} description={t('numbers.meta')} styles={['study.css']} scripts={['card-filter.js']}>
-      <div class="study-main">
-        <div class="container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.numbers') }]} />
-          <h1>{t('numbers.title')}</h1>
-          <div class="study-search-container">
-            <input type="text" class="study-search-input" data-card-search placeholder={t('numbers.searchPh')} aria-label={t('search.title')} autocomplete="off" />
-          </div>
-          <div class="study-grid study-grid-numbers" data-card-list>
-            {items.map((n) => (
-              <a href={lhref(`/tall/${n.number}`)} class="study-number-card" data-search={n.search}>
-                <span class="study-big-number">{n.number}</span>
-                <span class="study-number-meaning">{n.meaning}</span>
-              </a>
-            ))}
-          </div>
-          <p class="study-empty" data-card-empty hidden>{t('numbers.noMatch')}</p>
-        </div>
+    <Layout {...layoutProps(c)} title={`${t('nav.numbers')} — FLOGVIT.bible`} description={t('numbers.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="reading-container">
+        <Breadcrumbs items={[{ label: t('nav.numbers') }]} />
+        <h1>{t('numbers.title')}</h1>
+        <SearchField action="/tall" query={query} placeholder={t('numbers.searchPh')} />
+        <ListResult>
+          {query ? (
+            <>
+              <Hits n={hits.length} none={t('numbers.noMatch')} />
+              <NumberRows rows={hits} />
+            </>
+          ) : (
+            NUMBER_GROUPS.map(([from, to]) => {
+              const rows = numbers.filter((n) => n.number >= from && n.number <= to);
+              return (
+                <details class="fl-group" open={from === 1}>
+                  <summary class="fl-group-head">
+                    <h2 class="fl-count">{to === Infinity ? t('numbers.from', { n: from }) : `${from}–${to}`}</h2>
+                    <span class="fl-row-end">{rows.length}</span>
+                  </summary>
+                  <NumberRows rows={rows} />
+                </details>
+              );
+            })
+          )}
+        </ListResult>
       </div>
     </Layout>,
   );
@@ -371,7 +443,7 @@ r.get('/tall/:number', async (c) => {
           </div>
           {data.references.length > 0 && (
             <div class="study-refs">
-              <h2>Bibelreferanser ({data.references.length})</h2>
+              <h2>{t('numbers.references', { n: data.references.length })}</h2>
               <div class="study-ref-list">
                 {data.references.map((ref) => (
                   <a href={lhref(refUrl(ref))} class="person-ref-chip">{refLabel(ref)}</a>
@@ -488,11 +560,11 @@ r.get('/dager/:dayId', async (c) => {
   const primary = (data.references || []).filter((ref) => ref.relevance === 'primary');
   const secondary = (data.references || []).filter((ref) => ref.relevance === 'secondary');
   const sections: { title: string; text: string }[] = [];
-  if (data.biblicalBasis) sections.push({ title: 'Bibelsk grunnlag', text: data.biblicalBasis });
-  if (data.significance) sections.push({ title: 'Betydning', text: data.significance });
-  if (data.otConnections) sections.push({ title: 'GT-forbindelser', text: data.otConnections });
-  if (data.liturgicalContext) sections.push({ title: 'Liturgisk kontekst', text: data.liturgicalContext });
-  if (data.history) sections.push({ title: 'Historie', text: data.history });
+  if (data.biblicalBasis) sections.push({ title: t('days.basis'), text: data.biblicalBasis });
+  if (data.significance) sections.push({ title: t('days.significance'), text: data.significance });
+  if (data.otConnections) sections.push({ title: t('days.otConnections'), text: data.otConnections });
+  if (data.liturgicalContext) sections.push({ title: t('days.liturgical'), text: data.liturgicalContext });
+  if (data.history) sections.push({ title: t('days.history'), text: data.history });
 
   return c.html(
     <Layout {...layoutProps(c)} title={`${data.name} — FLOGVIT.bible`} description={data.description.slice(0, 155)} styles={['study.css']} scripts={['tagging.js']}>
@@ -548,7 +620,7 @@ r.get('/dager/:dayId', async (c) => {
           )}
           {Object.keys(data.dates).length > 0 && (
             <section class="study-refs">
-              <h2>Datoer</h2>
+              <h2>{t('days.dates')}</h2>
               <div class="study-date-list">
                 {Object.entries(data.dates)
                   .sort(([a], [b]) => a.localeCompare(b))

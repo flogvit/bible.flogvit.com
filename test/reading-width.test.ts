@@ -65,15 +65,17 @@ function measure() {
     right: hr.right - parseFloat(hcs.paddingRight),
   };
 
-  const contentEl = document.querySelector('.chapter-content');
+  const contentEl = document.querySelector('[data-reading-column]');
   const ccs = contentEl ? getComputedStyle(contentEl) : null;
 
   return {
     header,
-    layout: box('.chapter-layout'),
-    toc: box('.chapter-toc'),
-    sidebar: box('.reading-sidebar'),
-    content: box('.chapter-content'),
+    /** The air between the columns (#337); there is one on each side of the text. */
+    gap: parseFloat(getComputedStyle(document.querySelector('.rd-page')!).columnGap),
+    layout: box('.rd-page'),
+    toc: box('.rd-left'),
+    sidebar: box('.rd-right'),
+    content: box('[data-reading-column]'),
     // Den LESBARE bredden: kolonnen minus sitt eget innrykk. Det er dette
     // tallet leseren faktisk får tekst i.
     readable:
@@ -110,10 +112,10 @@ describe('kapittelsida bruker headerens bredde (#78)', () => {
       expect(m!.content).not.toBeNull();
 
       // Halvdelen over er oppfylt av enhver fiks som brer SIDA ut. Denne
-      // krever at gevinsten når TEKSTDELEN: et tak på `.chapter-content` ville
+      // krever at gevinsten når TEKSTDELEN: et tak på tekstkolonnen ville
       // gitt de ekstra pikslene til margen i stedet, og leseren merket
       // ingenting.
-      const rest = m!.layout!.width - m!.toc!.width - m!.sidebar!.width;
+      const rest = m!.layout!.width - m!.toc!.width - m!.sidebar!.width - 2 * m!.gap;
       expect(m!.content!.width).toBeGreaterThanOrEqual(rest - TOLERANCE);
 
       // Og at det faktisk er tekst det er blitt plass til: den lesbare

@@ -140,47 +140,21 @@ bare den som sitter foran den ser at teksten er trang mens plassen står tom.
   KANTENE (de tre delene spenner nøyaktig headerens innhold, verken smalere
   eller bredere) og TEKSTEN (hele gevinsten havner i tekstdelen, og den lesbare
   kolonnen er over 500 px). Den andre finnes fordi den første alene ville
-  bestått både av et tak på `.chapter-content` — sida brer seg ut, pikslene går
+  bestått både av et tak på tekstkolonnen — sida brer seg ut, pikslene går
   til margen, leseren merker ingenting — og av å krympe HEADEREN i stedet. Fire
   mutasjoner kjørt.
 - Motsatt akse av `mobile-layout.test.ts`, som måler at ingenting er for BREDT
   for skjermen. Denne feilen er bare synlig der det er plass til overs, altså
   aldri på en telefon.
 
-### DEKOR ligger bak innholdet — rekkefølgen i markupen er ikke en avgjørelse (#90)
+### BØKENE står på første skjerm, og kapitlene åpner seg der boka står (#340)
 
-Velkommenboksen på forsiden har en gyllen glød i hjørnet
-(`.home-continue::after`). Både gløden og innholdet er posisjonert UTEN
-`z-index`, og da avgjør DOM-rekkefølgen hva som havner øverst — et
-pseudo-element er sist, altså over alt annet. Gløden er dessuten ugjennomsiktig
-i midten (`--gold-soft` er en BLANDET farge, ikke en alfa), så den la et slør
-over teksten fra høyre hjørne og nedover. Målt: 73 kanaltrinn på
-`.home-continue-sub`, og «Start med 1. Mosebok 1» på den gylne knappen var knapt
-lesbar.
-
-- **Mobil er verst, men feilen er ikke mobilens.** Sirkelen er 380 px bred; på
-  390 px viewport er kortet ~350 px, altså dekker dekoren nesten hele boksen. På
-  1280 px traff den fortsatt undertittelen. En fiks bak et brekkpunkt ville latt
-  halve feilen stå — den er mutasjonstestet nettopp slik.
-- **Fiksen er å gjøre lagdelingen eksplisitt** (`z-index: 0` på gløden, `1` på
-  barna), ikke å krympe eller fjerne dekoren. Kortet er den første flata en ny
-  leser ser, og en glød som er borte er ikke en penere glød.
-- **Utslaget er stille, som #45, #65 og #70:** sida svarer 200, ingen loggrad, og
-  bare den som ser på skjermen merker at teksten er blass. `mobile-layout`
-  måler BREDDE og kunne per konstruksjon ikke se det.
-- **Vakta er `test/welcome-box-glow.test.ts`, og den er formulert på UTFALLET:**
-  ikke ett piksel som ER tekst blir farget om av dekoren. Den måler i ekte
-  Chrome, tar to skjermbilder av samme flate (med dekoren og uten), og
-  sammenligner bare GLYFKJERNENE — piksler som uten dekoren treffer elementets
-  egen `color`. Kantutjevning holdes utenfor: et kantpiksel er blandet med
-  bakgrunnen og SKAL endre seg når en glød ligger bak det; det er nettopp
-  forskjellen på «bak» og «over». Elementene velges av SIDA (alle i boksen som
-  bærer en tekstnode), så et nytt element arver målingen. PNG-en dekodes i
-  sidas eget canvas framfor i en egen dekoder. Andre halvdel krever at gløden
-  fortsatt MALER kortet, ellers ville «slett dekoren» bestått; en tredje at det
-  finnes glyfkjerner å måle, ellers ville en for streng terskel gjort de to
-  andre til tom påstand. Fire mutasjoner kjørt (dekoren fjernet, fiks bare
-  under 768 px, tom måling, og feilen gjeninnført med `z-index: auto`).
+Forsiden er `<details name="home-book">` per bok, så alt virker uten JavaScript.
+På telefon er bøkene et rutenett: `::details-content` tar raden under, og
+`grid-auto-flow: dense` fyller resten av bokas egen rad. En nettleser uten
+`::details-content` gir den åpne boka en egen rad. Fra `68.75em` er bøkene
+kolonner, og kapitlene ligger over sida (`z-index` satt, se #90: dekor og lag får
+alltid en eksplisitt rekkefølge). Vakta er `test/front-page.test.ts`.
 
 ### ADRESSEN bærer rekka — ellers kan sida ikke markere den (#91)
 
@@ -248,50 +222,23 @@ fiksen: venstrekant 239 av en 350 px rad på 390 px, 169 av 280 på 320 px.
   rettet telefonen ved å legge om desktop. ROLLENE og «raden brekkes faktisk»
   finnes for at de tre andre ikke skal måle ingenting. Seks mutasjoner kjørt.
 
-### HJELPEMIDLENE ER ENTEN EN KOLONNE ELLER ÉN TAPP UNNA (#94)
+### HJELPEMIDLENE ER ENTEN EN KOLONNE ELLER ÉTT TRYKK UNNA (#94, #337)
 
-Studiepanelet (oppslag, sammendrag, personer, viktige ord, tidslinje) er en
-kolonne i `.chapter-layout` på desktop. Under 1100 px har grid-en to spor og
-tre barn, så panelet falt ned UNDER teksten: 792 px hjelpemidler 4632 px nede
-på en 390 px-skjerm, altså etter hele kapittelet. ▥ i bunnlinja åpnet det
-samme innholdet i et overlegg — som lå under headeren og ikke lot seg lukke.
+Studiepanelet, versarket og bokvelgeren er ETT element hver (`.rd-panel`), i
+`chapter.css`: kolonner fra 1100 px, ark fra bunnlinja under. Før #94 lå panelet
+under hele kapittelet på en telefon, og overlegget som viste det lå bak headeren
+og lot seg ikke lukke.
 
-- **Regelen som skulle skjult panelet sto der fra før og VIRKET IKKE.**
-  `@media (max-width: 1100px) { .reading-sidebar { display: none } }` i
-  `reading.css` har samme spesifisitet som `.reading-sidebar { display: flex }`
-  i `studium.css`, og studium.css lastes ETTERPÅ — altså taper den på
-  REKKEFØLGE. Media-spørringen legger ikke til spesifisitet. Kvalifisert med
-  forelderen (`.chapter-layout .reading-sidebar`) vinner den. Ordrett samme
-  felle som #55, og den er stille: regelen ser riktig ut i stilarket.
-- **Verktøylinja tar over ved NØYAKTIG samme bredde.** Den sto på 768 px mens
-  panelet forsvant på 1100, så mellom 769 og 1100 fantes verken kolonnen eller
-  knappen — hjelpemidlene lå bare som en klump under teksten. De to
-  brekkpunktene er én avgjørelse: er panelet ute av layouten, ER ▥ veien inn.
-- **Overlegget dekker sida, altså også chromen.** `z-index: 80` mot headerens
-  klebende `500` gjorde at headeren la seg over overleggets øverste 53 px —
-  nettopp der tittelen og ✕ står. Målt med treffprøve: fingeren på ✕ traff
-  headerens hamburgermeny. Panelet lot seg åpne og ikke lukke, som saken sier.
-  Laget er nå 900, samme som hurtigtast-hjelpen, under kommandopaletten (2000).
-- **Fanerada blir med inn i overlegget.** Den er skjult i sidebaren (vises bare
-  i panelmodus på desktop), og når sidebaren er borte på mobil er overlegget
-  eneste vei inn — uten fanene ser leseren studium-seksjonen og ALDRI
-  tidslinje, paralleller eller innsikt. Tre av fire seksjoner var rendret og
-  uoppnåelige på telefon. `activateTab` slår derfor opp i DOKUMENTET framfor i
-  sidebaren: en fane som er flyttet ut ville ellers sluttet å bytte seksjon
-  uten å se annerledes ut.
-- **Fanerada leveres tilbake PÅ SIN PLASS**, som søsken før `[data-sidebar-content]`
-  og ikke inni det: inne i det rullende innholdet mister den plassen sin over
-  seksjonene i panelmodus på desktop. Målt som egen mutasjon.
-- **⚙-arket er urørt.** Det er bunnforankret, så ✕ ligger godt under headeren —
-  målt treffbar på 320 og 390 px ved 100 % og 150 % tekst, også på en 500 px høy
-  skjerm. Samme z-index-klasse, men ingen målt defekt, og vi retter ikke noe vi
-  ikke har målt.
-- **Vakta er `test/study-panel-mobile.test.ts`, i ekte Chrome** — SSR-HTML og
-  happy-dom har ingen layout-motor og kan per konstruksjon verken se plassering
-  eller overlapping. Tre halvdeler: VEIEN (ved 320/390/900 er panelet ute av
-  flyten OG åpneren synlig; ved 1280 er panelet fortsatt en kolonne ved siden av
-  teksten, ellers ville «slett panelet» bestått), FLATA (treffprøve med
-  `elementFromPoint` på ✕ og på overleggets header — et `z-index`-tall sier
-  ingenting om hva fingeren treffer, #55-fella) og INNHOLDET (hver fane viser
-  sin egen seksjon, og innholdet er tilbake på sin plass etter lukking). Åtte
-  mutasjoner kjørt.
+- **Brekkpunktet er `68.75em`, ett tall to steder:** `chapter.css` og `WIDE` i
+  `public/js/dom.js`. Kolonnene, bunnlinja og JS-en skifter ved samme bredde;
+  ellers finnes verken kolonnen eller knappen et sted imellom.
+- **Arkene er `popover`**, altså i nettleserens topplag: ingen `z-index` mot
+  headeren, og de åpnes uten JavaScript.
+- **En åpen rad er alene i lista** (`.fl-drills:has(> .fl-drill[open])` i
+  `felles.css`), og raden selv er veien tilbake.
+- **Det om ett vers og kommentarteksten hentes når de åpnes** (`/vers/<ref>`,
+  `/<bok>/<kap>/kommentar`), og er egne sider uten JavaScript. Legg ikke noe per
+  vers inn i kapittelsida: taket er 100 kB komprimert.
+- **Vaktene er `test/study-panel-mobile.test.ts` og `test/reading-page.test.ts`**,
+  i ekte Chrome, med treffprøve på det fingeren faktisk trykker på.
+

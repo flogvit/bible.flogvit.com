@@ -1913,7 +1913,10 @@ if (fs.existsSync(leseteksterPath)) {
 
   // Check if any files changed
   const allContent = jsonFiles.map((f) => fs.readFileSync(path.join(leseteksterPath, f), 'utf-8'));
-  const combinedHash = computeHash(allContent.join(''));
+  // The suffix is the version of `reading-ref.ts`: the source files stay the same
+  // for years, so readings an earlier version lost come back only when the hash
+  // changes. Raise it when the parsing changes what is stored (#325).
+  const combinedHash = computeHash(`${allContent.join('')}reading-ref:2`);
 
   if (isFullImport || hasContentChangedCached('readingTexts', 'all', combinedHash)) {
     await sql.begin(async (tx) => {

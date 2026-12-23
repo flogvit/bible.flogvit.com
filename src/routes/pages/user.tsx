@@ -21,6 +21,7 @@ import { verseHash } from '../../../public/js/verse-hash.js';
 import { getUserItems, getUserSingleton, getReadingProgress } from '../../lib/user-data.ts';
 import { summarizeProgress, fullHeat, stalestBooks, suggestedPlans, planCoverage } from '../../lib/reading-map.ts';
 import { getBibleEditions, offlineEditions, getFavoriteVerses, getVersesWithOriginal, getAllReadingPlansList, getReadingPlanChapterSets, type BibleEdition } from '../../lib/bible.ts';
+import { editionLabel } from '../../lib/edition-label.ts';
 import { getAvailableMappings } from '../../lib/verse-mapper.ts';
 import { getCommentaryWorks } from '../../lib/commentary-data.ts';
 import { layoutProps, makeT, tFor, tEnum, type Locale, type MessageKey, lhref } from '../../lib/i18n.ts';
@@ -280,11 +281,11 @@ r.get('/lesekart', async (c) => {
         </div>
         <div class="map-stat">
           <strong>{summary.otRead}</strong>
-          <span>GT</span>
+          <span>{t('ed.otShort')}</span>
         </div>
         <div class="map-stat">
           <strong>{summary.ntRead}</strong>
-          <span>NT</span>
+          <span>{t('ed.ntShort')}</span>
         </div>
         {summary.lastReadAt != null && (
           <div class="map-stat">
@@ -495,16 +496,6 @@ r.get('/manuskripter/:slug', (c) => {
   );
 });
 
-/**
- * Etiketten for en utgave i velgerne. Navnet står på utgavens EGET språk
- * («Open Source Norsk Bokmål»), for det er slik utgaven heter — ikke noe som
- * skal oversettes. Forkortelsen tas med fordi den er det brukeren ser i
- * URL-er og delte lenker.
- */
-function editionLabel(e: BibleEdition): string {
-  return e.abbreviation ? `${e.name_native} (${e.abbreviation})` : e.name_native;
-}
-
 // ---------- /innstillinger ----------
 const TOGGLE_KEYS = [
   'showBookSummary', 'showChapterSummary', 'showChapterContext', 'showChapterInsights',
@@ -600,7 +591,7 @@ r.get('/innstillinger', async (c) => {
             <span>{t('u.fontSize')}</span>
             <select data-setting="fontSize" class="user-input">
               <option value="small">{t('u.small')}</option>
-              <option value="medium">{t('u.medium')}</option>
+              <option value="medium" selected>{t('u.medium')}</option>
               <option value="large">{t('u.large')}</option>
             </select>
           </label>

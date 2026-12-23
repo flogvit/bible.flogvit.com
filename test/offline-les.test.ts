@@ -142,6 +142,8 @@ test('nedlastet kapittel som aldri er besøkt, leses uten nett — med grunnteks
   // ── Kutt nettet ─────────────────────────────────────────────────────
   server.stop(true);
   await page.navigate(`${base}${PATH}`);
+  // The chapter is drawn from IndexedDB after the page has loaded; on a busy machine that is not at once.
+  await waitFor('kapittelet er tegnet', () => !!document.querySelector('.chapter-title')?.textContent);
 
   const shown = await page.evaluate(() => ({
     title: document.querySelector('.chapter-title')?.textContent ?? '',

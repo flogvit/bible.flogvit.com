@@ -114,7 +114,10 @@ a.user-card:hover { border-color: var(--gold); }
 .settings-group { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
 .settings-group legend { padding: 0 8px; font-weight: 600; color: var(--ink); }
 .settings-hint { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
-.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; }
+.settings-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 0; }
+/* The field moves below its label before the label is broken inside a word. */
+.settings-row > span:first-child { flex: 1 1 max-content; min-width: min(max-content, 100%); }
+.settings-row > select { max-width: 100%; }
 .settings-toggle { display: flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer; }
 
 /* editor */

@@ -1,0 +1,42 @@
+/* One event in the gospels that have it (#343): one at a time on a narrow
+   screen, all beside each other on a wide one. */
+.pa-choice {
+  position: sticky;
+  top: var(--header-h, 3.5rem);
+  z-index: 1;
+  padding: 8px 0 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.pa-tabs { display: flex; gap: 6px; }
+.pa-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 50px;
+  padding: 4px 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.pa-tab[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.pa-tab-name { display: block; font-size: 0.90625rem; font-weight: 600; line-height: 1.25; }
+.pa-tab-ref { display: block; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.3; }
+.pa-two { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 0.96875rem; cursor: pointer; }
+.pa-two input { flex: none; width: 24px; height: 24px; margin: 0 10px; accent-color: var(--accent); }
+
+.pa-texts { display: grid; gap: 18px; align-items: start; margin-top: 14px; }
+.pa-text { min-width: 0; }
+.pa-text .fl-verses { overflow-wrap: break-word; hyphens: auto; }
+.pa-gospel { margin: 0 0 6px; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
+.pa-texts.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pa-texts.is-two .fl-verses { font-size: 1rem; }
+
+@media (max-width: 59.99em) { .pa-text.is-off { display: none; } }
+@media (min-width: 60em) {
+  .pa-choice { display: none; }
+  .pa-texts { grid-auto-flow: column; grid-auto-columns: minmax(0, 40rem); gap: 32px; }
+}

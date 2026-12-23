@@ -14,6 +14,7 @@ import { toUrlSlug } from './url-utils.ts';
 import { getBibleEditions, getReadingTextContentLanguages } from './bible.ts';
 import { LOCALES, type Locale } from './i18n.ts';
 import { localesWithContent } from './lang.ts';
+import { ROLE_KEYS, STORY_PARTS } from './study-lists.ts';
 
 /**
  * Sider utenom kapitlene. Uprefiksede — seo.ts legger på språket.
@@ -29,7 +30,6 @@ export const STATIC_PATHS: readonly string[] = [
   '/',
   '/om',
   '/sok',
-  '/sok/original',
   '/tidslinje',
   '/profetier',
   '/personer',
@@ -127,7 +127,12 @@ export function localesForPath(path: string, scoped: Map<string, readonly Locale
  * ga 237 URL-er appen ikke løste opp (#1).
  */
 export function sitemapPaths(): string[] {
-  const paths = [...STATIC_PATHS];
+  const paths = [
+    ...STATIC_PATHS,
+    // The parts of the two longest lists (#343): the way to every person and story.
+    ...ROLE_KEYS.map((role) => `/personer/rolle/${role}`),
+    ...STORY_PARTS.map((part) => `/historier/kategori/${part.key}`),
+  ];
   for (const book of booksData) {
     const slug = toUrlSlug(book.short_name);
     if (!getBookInfoBySlug(slug)) throw new Error(`Slug løses ikke opp av appen: ${slug}`);

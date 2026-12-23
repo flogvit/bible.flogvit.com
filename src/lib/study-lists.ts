@@ -1,0 +1,160 @@
+// The persons and the stories as the lists need them (#343): name, reference,
+// period, and the text a search reads. The rows in the database carry the whole
+// story of each (8 MB for the persons), so a list or a search that read them on
+// every request would read them again for every letter typed.
+//
+// Kept per content language, and read again when an import has changed the
+// content (`sync_version`), looked at no more often than every 30 seconds.
+
+import { getAllPersonsData, getAllStories, type StoryData, type StoryReference } from './bible.ts';
+import { getSql } from './db.ts';
+import { currentContentLanguage } from './lang.ts';
+import { registrerMinnekilde } from './minne-regnskap.ts';
+
+/**
+ * The eight roles a reader can choose. In the data a role is free text, already
+ * in the language of the row: 382 different ones in Norwegian. The words here
+ * are what these eight are called there; the key is the address
+ * (`/personer/rolle/konge`) and the dictionary has the label.
+ */
+const ROLE_WORDS = {
+  konge: ['konge', 'king'],
+  profet: ['profet', 'prophet'],
+  prest: ['prest', 'priest', 'øversteprest', 'yppersteprest', 'high priest'],
+  dommer: ['dommer', 'judge'],
+  disippel: ['disippel', 'disciple'],
+  apostel: ['apostel', 'apostle'],
+  patriark: ['patriark', 'patriarch'],
+  matriark: ['matriark', 'matriarch'],
+} as const;
+export type RoleKey = keyof typeof ROLE_WORDS;
+export const ROLE_KEYS = Object.keys(ROLE_WORDS) as RoleKey[];
+const roleOf = (word: string) => ROLE_KEYS.find((k) => (ROLE_WORDS[k] as readonly string[]).includes(word.toLowerCase()));
+
+/** The periods in the order they came, which is not the alphabet's. */
+export const ERAS = [
+  'creation', 'patriarchs', 'exodus', 'conquest', 'judges', 'united-kingdom', 'divided-kingdom', 'exile', 'return',
+  'intertestamental', 'jesus', 'early-church',
+];
+
+/** The parts the stories are in, in the order of the Bible, and the books each is about. */
+export const STORY_PARTS: { key: string; books: [number, number]; chapters?: [number, number] }[] = [
+  { key: 'skapelsen', books: [1, 1], chapters: [1, 10] },
+  { key: 'patriarkene', books: [1, 1], chapters: [4, 50] },
+  { key: 'moses', books: [2, 5] },
+  { key: 'oerkenvandringen', books: [2, 5] },
+  { key: 'landnaam', books: [6, 7] },
+  { key: 'dommerne', books: [7, 9] },
+  { key: 'kongetiden', books: [9, 14] },
+  { key: 'visdomslitteratur', books: [18, 22] },
+  { key: 'profetene', books: [23, 39] },
+  { key: 'eksil', books: [15, 27] },
+  { key: 'jesus-liv', books: [40, 43] },
+  { key: 'jesu-mirakler', books: [40, 43] },
+  { key: 'jesu-lignelser', books: [40, 42] },
+  { key: 'jesu-lidelse', books: [40, 43] },
+  { key: 'urkirken', books: [44, 66] },
+  { key: 'paulus', books: [44, 57] },
+];
+
+export interface PersonRow {
+  id: string;
+  name: string;
+  title: string;
+  era: string;
+  roles: RoleKey[];
+  /** How many places in the Bible name the person. */
+  mentions: number;
+  search: string;
+}
+
+export interface StoryRow {
+  slug: string;
+  title: string;
+  category: string;
+  /** Where the story begins; one story (Susanna) is not in our books. */
+  ref: StoryReference | null;
+  search: string;
+}
+
+const lists = new Map<string, { version: string | undefined; rows: Promise<unknown[]> }>();
+let version: string | undefined;
+let versionReadAt = 0;
+
+async function contentVersion(): Promise<string | undefined> {
+  if (Date.now() - versionReadAt > 30_000) {
+    versionReadAt = Date.now();
+    const rows = (await getSql()`SELECT value FROM db_meta WHERE \`key\` = 'sync_version'`) as { value: string }[];
+    version = rows[0]?.value;
+  }
+  return version;
+}
+
+async function kept<T>(name: string, load: (lang: string) => Promise<T[]>): Promise<T[]> {
+  const lang = currentContentLanguage();
+  const key = `${name}:${lang}`;
+  const now = await contentVersion();
+  const have = lists.get(key);
+  if (have && have.version === now) return have.rows as Promise<T[]>;
+  const rows = load(lang);
+  lists.set(key, { version: now, rows });
+  // A load that failed is not kept: the next request tries again.
+  rows.catch(() => lists.get(key)?.rows === rows && lists.delete(key));
+  return rows;
+}
+
+registrerMinnekilde('study-lists/lists', () => ({ oppforinger: lists.size }));
+
+/** Every person, the most mentioned first. */
+export const personRows = () =>
+  kept<PersonRow>('persons', async (lang) =>
+    (await getAllPersonsData(lang))
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        title: p.title,
+        era: p.era,
+        roles: [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
+        mentions: p.references?.length ?? 0,
+        search: [p.title, p.summary, ...p.roles, ...(p.aliases ?? [])].join(' ').toLowerCase(),
+      }))
+      .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, lang) || (a.id < b.id ? -1 : 1)));
+
+/** Every story, in the order of the Bible. */
+export const storyRows = () =>
+  kept<StoryRow>('stories', async (lang) =>
+    (await getAllStories(lang))
+      .map((s) => ({
+        slug: s.slug,
+        title: s.title,
+        category: s.category,
+        ref: (JSON.parse(s.content) as StoryData).references[0] ?? null,
+        search: `${s.keywords} ${s.description ?? ''}`.toLowerCase(),
+      }))
+      .sort((a, b) => place(a) - place(b) || (a.slug < b.slug ? -1 : 1)));
+
+const place = ({ ref }: StoryRow) => (ref ? ref.bookId * 1e6 + ref.startChapter * 1e3 + ref.startVerse : Infinity);
+
+/**
+ * The rows a search finds, best first: the name itself, a name that begins with
+ * it, a name that has it, then the rows whose text has every word. Rows that
+ * are equally good keep the order they came in.
+ */
+export function find<T>(rows: readonly T[], query: string, nameOf: (row: T) => string, textOf: (row: T) => string): T[] {
+  const q = query.trim().toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const rank = (row: T) => {
+    const name = nameOf(row).toLowerCase();
+    if (name === q) return 0;
+    if (name.startsWith(q)) return 1;
+    if (name.includes(q)) return 2;
+    const text = `${name} ${textOf(row)}`;
+    return words.every((w) => text.includes(w)) ? 3 : -1;
+  };
+  return rows
+    .map((row) => ({ row, rank: rank(row) }))
+    .filter((r) => r.rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
+    .map((r) => r.row);
+}
