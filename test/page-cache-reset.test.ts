@@ -105,13 +105,16 @@ describe('resetPageCache() setter modulen tilbake til det vi ruller ut', () => {
     expect(TAK).toBeGreaterThan(1);
   });
 
+  // Every place is only ever given to readers (#332).
+  const READER = { headers: { cookie: 'fv-prefs=1' } };
+
   // KNAPPENE: dette er sakens eget symptom, målt i én prosess.
   test('et tak satt for en måling gjelder ikke etterpå', async () => {
     configurePageCache({ maxConcurrentRenders: 1, queueWaitMs: 10, ttlMs: 5 * 60 * 1000 });
     resetPageCache();
 
     const { app, gates, getRenders } = buildGatedApp();
-    const svar = Array.from({ length: TAK }, (_, i) => app.request(`/side?knapp=${i}`));
+    const svar = Array.from({ length: TAK }, (_, i) => app.request(`/side?knapp=${i}`, READER));
     await ventPå(() => gates.length === TAK);
     expect(getRenders()).toBe(TAK);
 
@@ -132,7 +135,7 @@ describe('resetPageCache() setter modulen tilbake til det vi ruller ut', () => {
     resetPageCache(); // porten åpnes ALDRI: plassen må frigjøres av nullstillingen
 
     const { app: app2, gates: gates2, getRenders } = buildGatedApp();
-    const svar = Array.from({ length: TAK }, (_, i) => app2.request(`/side?plass=${i}`));
+    const svar = Array.from({ length: TAK }, (_, i) => app2.request(`/side?plass=${i}`, READER));
     await ventPå(() => gates2.length === TAK);
     expect(getRenders()).toBe(TAK);
 
@@ -156,7 +159,7 @@ describe('resetPageCache() setter modulen tilbake til det vi ruller ut', () => {
 
     configurePageCache({ queueWaitMs: 20 }); // ellers står den avviste i kø i 3 s
     const { app: app2, gates: gates2, getRenders } = buildGatedApp();
-    const svar = Array.from({ length: TAK + 1 }, (_, i) => app2.request(`/side?tak=${i}`));
+    const svar = Array.from({ length: TAK + 1 }, (_, i) => app2.request(`/side?tak=${i}`, READER));
     await Bun.sleep(60); // køtiden + slakk: den som ikke fikk plass er avvist nå
     expect(getRenders()).toBe(TAK);
 

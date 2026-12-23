@@ -34,3 +34,38 @@ export function rateLimiter<K>(max: number, windowMs = 60_000): RateLimiter<K> {
   };
   return Object.assign(tillat, { maaling: () => ({ oppforinger: seen.size }) });
 }
+
+export interface PaceLimiter<K> {
+  /** 0 when the key may go on (and is counted), else the seconds until it may. */
+  (key: K): number;
+  maaling: () => Minnemaaling;
+}
+
+/**
+ * At most `burst` at once and `perSecond` over time, per key (#332).
+ *
+ * Not a fixed window like `rateLimiter`: a sender that goes on asking is slowed
+ * to the pace, instead of getting a whole window's worth in one go and then
+ * nothing, and it can be told how long to wait. The page views see far more
+ * senders than the API routes do, so this one also forgets: a key is one number
+ * (when its allowance is full again), gone once that time has passed, and there
+ * are never more than `maxRemembered`. A forgotten key has a full allowance, no more.
+ */
+export function paceLimiter<K>(burst: number, perSecond: number, maxRemembered = 50_000): PaceLimiter<K> {
+  const fullAgainAt = new Map<K, number>();
+  const step = 1000 / perSecond;
+  const pace = (key: K): number => {
+    const now = Date.now();
+    const next = Math.max(now, fullAgainAt.get(key) ?? 0) + step;
+    const over = next - now - burst * step;
+    if (over > 0) return Math.ceil(over / 1000);
+    fullAgainAt.delete(key); // last in line again: the front is who asked longest ago
+    fullAgainAt.set(key, next);
+    for (const [k, at] of fullAgainAt) {
+      if (at > now && fullAgainAt.size <= maxRemembered) break;
+      fullAgainAt.delete(k);
+    }
+    return 0;
+  };
+  return Object.assign(pace, { maaling: () => ({ oppforinger: fullAgainAt.size }) });
+}

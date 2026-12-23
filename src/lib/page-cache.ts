@@ -23,7 +23,9 @@
 
 import type { Context, Next } from 'hono';
 import { chosenEditionFrom, prefsCookieIn } from './edition-choice.ts';
+import { clearContentCache } from './content-cache.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
+import { paceLimiter } from './rate-limit.ts';
 import { senderOf } from './sender.ts';
 
 /** Taket, lest én gang: køens standardlengde er det samme tallet (under). */
@@ -67,13 +69,22 @@ export const PAGE_CACHE_DEFAULTS = Object.freeze({
   maxRendersPerSender: Number(
     process.env.RENDER_MAX_PER_SENDER || Math.max(1, Math.floor(MAX_CONCURRENT_RENDERS / 2)),
   ),
+  /**
+   * Hvor mange sider ÉN avsender får rendret: så mange på rad, og så mange i
+   * sekundet over tid (#332). Sider fra cachen teller ikke. Farten er den vi ber
+   * crawlerne om i robots.txt (`Crawl-delay: 2`). Forrådet er romslig fordi et
+   * menighetshus eller et mobilnett kan være én adresse, og røyktesten henter
+   * ~250 sider fra én; den som ber om tusenvis, er over det på noen minutter.
+   */
+  senderBurst: Number(process.env.RENDER_SENDER_BURST || 600),
+  senderPerSecond: Number(process.env.RENDER_SENDER_PER_SECOND || 0.5),
   /** Hvor sjelden innholdsversjonen sjekkes (én liten spørring per intervall). */
   versionCheckMs: Number(process.env.PAGE_CACHE_VERSION_CHECK_MS || 30 * 1000),
   /**
    * Minnet cachen får bruke — og fra #105 er det EKTE byte, ikke tegn.
    *
    * Tallet er uendret (48 MB), men det betyr nå det det alltid sa: før holdt
-   * cachen 48 M TEGN, altså ~96 MB, på en container med 288 MiB.
+   * cachen 48 M TEGN, altså ~96 MB.
    *
    * ENV-styrt fordi det må kunne settes mot containerens minnetak uten en
    * kodeendring — minnebudsjettet i driftsrepoet er oppbrukt, så den dagen
@@ -82,19 +93,26 @@ export const PAGE_CACHE_DEFAULTS = Object.freeze({
   maxTotalBytes: Number(process.env.PAGE_CACHE_MAX_BYTES || 48 * 1024 * 1024),
   /**
    * Taket for ÉN side. Sal 119 er den største vi serverer — 1,20 MB målt
-   * 2026-08-28 — og den skal fortsatt få plass: en side som er dyr å rendre er
+   * 2026-08-28, over 2 MB i desember og dermed rendret på nytt for hver eneste
+   * leser (#332) — og den skal fortsatt få plass: en side som er dyr å rendre er
    * nettopp den cachen finnes for, og en side som stille faller ut av cachen
    * ser helt lik ut i loggen.
    */
-  maxEntryBytes: Number(process.env.PAGE_CACHE_MAX_ENTRY_BYTES || 2 * 1024 * 1024),
+  maxEntryBytes: Number(process.env.PAGE_CACHE_MAX_ENTRY_BYTES || 4 * 1024 * 1024),
 });
 
 let config = { ...PAGE_CACHE_DEFAULTS };
+let pace = paceLimiter<string>(config.senderBurst, config.senderPerSecond);
+registrerMinnekilde('page-cache/pace', () => pace.maaling());
 
 /** Kun for tester. */
 export function configurePageCache(next: Partial<typeof PAGE_CACHE_DEFAULTS>): void {
   config = { ...PAGE_CACHE_DEFAULTS, ...next };
+  pace = paceLimiter(config.senderBurst, config.senderPerSecond);
 }
+
+/** Det vi ber om når vi ikke vet når det blir plass. */
+const RETRY_AFTER_S = 30;
 
 const cacheControl = () =>
   `public, max-age=${Math.round(config.ttlMs / 1000)}, stale-while-revalidate=86400`;
@@ -163,15 +181,43 @@ interface CacheEntry {
   expires: number;
 }
 
+/** I bruksrekkefølge: den ingen har spurt om på lengst, først. */
 const cache = new Map<string, CacheEntry>();
 let totalBytes = 0;
 
-function evictUntilRoom(needed: number): void {
-  for (const [key, entry] of cache) {
-    if (totalBytes + needed <= config.maxTotalBytes) break;
-    cache.delete(key);
-    totalBytes -= entry.body.byteLength;
+/** Renderne som er i gang og HAR plassen sin, så den neste som spør om samme side venter på svaret. */
+const rendering = new Map<string, Promise<CacheEntry | null>>();
+
+function forget(key: string): void {
+  totalBytes -= cache.get(key)?.body.byteLength ?? 0;
+  cache.delete(key);
+}
+
+/**
+ * Legger siden i cachen, og sier om den fikk plass.
+ *
+ * En adresse med query gir plass først, og tar aldri plassen fra en uten (#332):
+ * parene av oversettelser er tusenvis per kapittel og spørres nesten aldri om to
+ * ganger, og de presset ut nettopp sidene alle ber om (`/bidra`, forsiden).
+ */
+function keep(key: string, entry: CacheEntry): boolean {
+  const needed = entry.body.byteLength;
+  if (needed > config.maxEntryBytes) return false;
+  forget(key);
+  const hasQuery = (k: string) => k.includes('?');
+  const fits = () => totalBytes + needed <= config.maxTotalBytes;
+  for (const k of cache.keys()) {
+    if (fits()) break;
+    if (hasQuery(k)) forget(k);
   }
+  for (const k of cache.keys()) {
+    if (fits() || hasQuery(key)) break;
+    forget(k);
+  }
+  if (!fits()) return false;
+  cache.set(key, entry);
+  totalBytes += needed;
+  return true;
 }
 
 /**
@@ -195,9 +241,11 @@ registrerMinnekilde('page-cache/cache', () => {
   return { oppforinger: s.entries, byte: s.bytes };
 });
 
-/** Kun for tester. */
+/** Ved en import (og i tester): alt som er lest fra det gamle innholdet, slippes. */
 export function clearPageCache(): void {
   cache.clear();
+  rendering.clear();
+  clearContentCache();
   totalBytes = 0;
 }
 
@@ -225,69 +273,129 @@ export function clearPageCache(): void {
 // betjene er det samme; det er fordelingen av ventetid som endres, og under
 // overlast er det den som er problemet. Er det ikke overlast, er køen tom eller
 // én lang, og de to rekkefølgene er samme sak.
+//
+// EN LESER GÅR FORAN EN SKRAPER (#332). 20.–22. desember avviste taket opptil
+// 160 000 forespørsler i døgnet: tusenvis av adresser med noen få forespørsler
+// hver fylte plassene, så per-avsender-taket (#126) så ingen av dem. Avvisningen
+// spurte aldri hvem den avviste. En leser er den som bærer en cookie av oss
+// eller kommer fra en av våre egne sider — aldri nettleserstrengen, den er ekte
+// Chrome og byttes av skraperen. Alle andre får høyst to tredeler av plassene
+// og står bak leserne i køen. Et første besøk fra et søk ser ut som en skraper
+// og får plass som en; fra side to er det en leser.
+interface Visitor {
+  sender: string | null;
+  reader: boolean;
+}
+
+const OUR_COOKIE = /(?:^|;\s*)fv-[^=;\s]+=/;
+
+function visitorOf(c: Context): Visitor {
+  const referer = URL.parse(c.req.header('referer') ?? '');
+  return {
+    sender: senderOf(c),
+    reader: OUR_COOKIE.test(c.req.header('cookie') ?? '') || referer?.host === new URL(c.req.url).host,
+  };
+}
+
 let active = 0;
-const waiters: Array<(ok: boolean) => void> = [];
+/** Hvor mange av `active` som ikke er lesere. */
+let activeOthers = 0;
+
+interface Waiter {
+  reader: boolean;
+  settle: (ok: boolean) => void;
+}
+/** I ankomstrekkefølge. */
+const waiters: Waiter[] = [];
+
+const hasPlace = (reader: boolean) =>
+  active < config.maxConcurrentRenders &&
+  (reader || activeOthers < config.maxConcurrentRenders - Math.floor(config.maxConcurrentRenders / 3));
+
+function takePlace(reader: boolean): void {
+  active++;
+  if (!reader) activeOthers++;
+}
 
 // Plasser (render + kø) per avsender, se `maxRendersPerSender`. En avsender
 // står her bare så lenge den holder noe, så kartet vokser ikke med trafikken.
 const heldBySender = new Map<string, number>();
 
-function holdFor(sender: string, delta: number): void {
-  const n = (heldBySender.get(sender) ?? 0) + delta;
-  if (n > 0) heldBySender.set(sender, n);
-  else heldBySender.delete(sender);
+/** Lesere og andre telles hver for seg: på mobilnett deler de adresse (#332). */
+const bucket = (sender: string, reader: boolean) => `${reader ? 'reader' : 'other'} ${sender}`;
+
+function holdFor({ sender, reader }: Visitor, delta: number): void {
+  if (sender === null) return;
+  const id = bucket(sender, reader);
+  const n = (heldBySender.get(id) ?? 0) + delta;
+  if (n > 0) heldBySender.set(id, n);
+  else heldBySender.delete(id);
 }
 
-// Avsenderen er `senderOf()` (høyre ledd i X-Forwarded-For, #103). Uten den
-// gjelder bare det felles taket: å samle alle ukjente i én bøtte ville gjort
-// halve taket til hele taket for nettopp den trafikken vi ikke kan skille.
+/**
+ * Sekundene ÉN avsender må vente fordi den ber om for mye selv; 0 når den ikke gjør det.
+ *
+ * Avsenderen er `senderOf()` (høyre ledd i X-Forwarded-For, #103). Uten den
+ * gjelder bare det felles taket: å samle alle ukjente i én bøtte ville gjort
+ * halve taket til hele taket for nettopp den trafikken vi ikke kan skille.
+ */
+function senderMustWait({ sender, reader }: Visitor): number {
+  if (sender === null) return 0;
+  const mine = heldBySender.get(bucket(sender, reader)) ?? 0;
+  const both = mine + (heldBySender.get(bucket(sender, !reader)) ?? 0);
+  // Begge slag til sammen: aldri alle plassene (#126).
+  const most = Math.max(config.maxRendersPerSender, config.maxConcurrentRenders - 1);
+  if (mine >= config.maxRendersPerSender || both >= most) return RETRY_AFTER_S;
+  return pace(bucket(sender, reader));
+}
 
-function acquireRenderSlot(sender: string | null): Promise<boolean> {
-  if (sender !== null) {
-    if ((heldBySender.get(sender) ?? 0) >= config.maxRendersPerSender) {
-      return Promise.resolve(false);
-    }
-    holdFor(sender, 1);
+/**
+ * En plass til renderen. Svarer uten løfte når svaret er kjent med en gang, så
+ * den som får plassen kan melde seg i `rendering` før noen andre slipper til.
+ */
+function acquireRenderSlot(visitor: Visitor, mayQueue: boolean): boolean | Promise<boolean> {
+  const { reader } = visitor;
+  if (hasPlace(reader)) {
+    takePlace(reader);
+    holdFor(visitor, 1);
+    return true;
   }
-  const giveBack = () => {
-    if (sender !== null) holdFor(sender, -1);
-  };
-  if (active < config.maxConcurrentRenders) {
-    active++;
-    return Promise.resolve(true);
-  }
+  if (!mayQueue) return false;
   if (waiters.length >= config.maxQueuedRenders) {
-    giveBack();
-    return Promise.resolve(false);
+    // Full kø: en leser tar plassen til den eldste som ikke er det.
+    const oldest = reader ? waiters.find((w) => !w.reader) : undefined;
+    if (!oldest) return false;
+    oldest.settle(false);
   }
+  holdFor(visitor, 1);
   return new Promise((resolve) => {
-    const waiter = (ok: boolean) => {
-      clearTimeout(timer);
-      if (!ok) giveBack();
-      resolve(ok);
+    const waiter: Waiter = {
+      reader,
+      settle: (ok) => {
+        clearTimeout(timer);
+        const i = waiters.indexOf(waiter);
+        if (i !== -1) waiters.splice(i, 1);
+        if (ok) takePlace(reader);
+        else holdFor(visitor, -1);
+        resolve(ok);
+      },
     };
-    const timer = setTimeout(() => {
-      const i = waiters.indexOf(waiter);
-      if (i !== -1) waiters.splice(i, 1);
-      giveBack();
-      resolve(false);
-    }, config.queueWaitMs);
+    const timer = setTimeout(() => waiter.settle(false), config.queueWaitMs);
     waiters.push(waiter);
   });
 }
 
-function releaseRenderSlot(sender: string | null): void {
-  if (sender !== null) holdFor(sender, -1);
-  const next = waiters.pop(); // ferskest først, se begrunnelsen over
-  if (next) {
-    next(true); // plassen går videre, active står
-  } else if (active > 0) {
-    // Gulvet på null er ikke pynt: `resetPageCache()` nuller telleren mens en
-    // render kan være i gang, og uten gulvet ville dens release tatt `active`
-    // til -1 — altså et STØRRE tak enn det som er konfigurert, permanent og
-    // stille. En teller som beskriver kapasiteten kan ikke være negativ.
-    active--;
-  }
+function releaseRenderSlot(visitor: Visitor): void {
+  holdFor(visitor, -1);
+  // Gulvet på null er ikke pynt: `resetPageCache()` nuller tellerne mens en
+  // render kan være i gang, og uten gulvet ville dens release tatt `active`
+  // til -1 — altså et STØRRE tak enn det som er konfigurert, permanent og
+  // stille. En teller som beskriver kapasiteten kan ikke være negativ.
+  active = Math.max(0, active - 1);
+  if (!visitor.reader) activeOthers = Math.max(0, activeOthers - 1);
+  // Lesere først, og ferskest først blant like, se begrunnelsen over.
+  const next = waiters.findLast((w) => w.reader) ?? waiters.at(-1);
+  if (next && hasPlace(next.reader)) next.settle(true);
 }
 
 /**
@@ -307,11 +415,12 @@ function releaseRenderSlot(sender: string | null): void {
  * ingen av dem slipper en de ikke har.
  */
 export function resetPageCache(): void {
-  config = { ...PAGE_CACHE_DEFAULTS };
+  configurePageCache({});
   clearPageCache();
   setContentVersionReader(null);
   active = 0;
-  for (const waiter of waiters.splice(0)) waiter(false);
+  activeOthers = 0;
+  for (const waiter of waiters.splice(0)) waiter.settle(false);
   heldBySender.clear();
 }
 
@@ -401,46 +510,74 @@ export async function withPageCache(c: Context, next: Next): Promise<Response | 
   const edition = chosenEditionFrom(prefsCookieIn(c.req.header('cookie')));
   const key = url.pathname + url.search + (edition ? `#edition=${edition}` : '');
   const hit = cache.get(key);
-  if (hit && hit.expires > Date.now()) {
-    return serveEntry(c, hit, 'hit');
+  if (hit) {
+    // Sist i rekka igjen: det som ryker først, er det ingen har spurt om.
+    cache.delete(key);
+    cache.set(key, hit);
+    if (hit.expires > Date.now()) return serveEntry(c, hit, 'hit');
   }
-  // Utløpte entries beholdes til de re-rendres eller evictes på plass —
-  // ved overlast er en stale side bedre enn 503.
+  // Utløpte entries beholdes til de re-rendres eller evictes på plass — en side
+  // vi HAR, svares aldri med et nei (#332): er det ikke en ledig plass med en
+  // gang, holder noen alt på med den, eller feiler renderen, serveres den gamle.
 
-  const sender = senderOf(c);
-  if (!(await acquireRenderSlot(sender))) {
+  const running = rendering.get(key);
+  if (running) {
+    const shared = hit ?? (await running);
+    if (shared) return serveEntry(c, shared, hit ? 'stale' : 'hit');
+    // Den lot seg ikke dele (404, for stor, …): da spør vi for egen regning.
+  }
+
+  const visitor = visitorOf(c);
+  const wait = senderMustWait(visitor);
+  if (wait > 0) {
     if (hit) return serveEntry(c, hit, 'stale');
-    return c.body('Service overloaded, try again shortly.\n', 503, {
-      'content-type': 'text/plain; charset=utf-8',
-      'retry-after': '30',
-    });
+    return refuse(c, 429, 'Too many pages at once from your address, try again shortly.\n', wait);
+  }
+  const place = acquireRenderSlot(visitor, !hit);
+  if (!(typeof place === 'boolean' ? place : await place)) {
+    if (hit) return serveEntry(c, hit, 'stale');
+    return refuse(c, 503, 'Service overloaded, try again shortly.\n', RETRY_AFTER_S);
   }
 
+  let kept: CacheEntry | null = null;
+  let finish!: (entry: CacheEntry | null) => void;
+  const mine = new Promise<CacheEntry | null>((resolve) => (finish = resolve));
+  rendering.set(key, mine);
   try {
     await next();
+    if (hit && c.res.status >= 500) {
+      c.res = undefined; // ellers flettes feilsvarets hoder inn i siden
+      c.res = serveEntry(c, hit, 'stale');
+      return;
+    }
+    const entry = await cacheable(c.res);
+    // Er cachen tømt imens, kan siden være lest fra det gamle innholdet.
+    if (entry && rendering.get(key) === mine && keep(key, entry)) kept = entry;
   } finally {
-    releaseRenderSlot(sender);
+    releaseRenderSlot(visitor);
+    if (rendering.get(key) === mine) rendering.delete(key);
+    finish(kept);
   }
+}
 
-  const res = c.res;
+function refuse(c: Context, status: 429 | 503, text: string, retryAfter: number): Response {
+  return c.body(text, status, {
+    'content-type': 'text/plain; charset=utf-8',
+    'retry-after': String(retryAfter),
+  });
+}
+
+/** Siden slik den kan ligge i cachen, eller null når den ikke skal dit. */
+async function cacheable(res: Response): Promise<CacheEntry | null> {
   const contentType = res.headers.get('content-type') ?? '';
-  if (res.status !== 200 || !contentType.includes('text/html')) return;
+  if (res.status !== 200 || !contentType.includes('text/html')) return null;
   // Sider som satte sin egen Set-Cookie skal ikke deles på tvers.
-  if (res.headers.get('set-cookie')) return;
+  if (res.headers.get('set-cookie')) return null;
 
   // `arrayBuffer()` framfor `text()`: kroppen skal ligge som byte, og en
   // omvei om en JS-streng ville både doblet minnet og kostet en dekoding.
   const body = new Uint8Array(await res.clone().arrayBuffer());
-  const bytes = body.byteLength;
-  c.res.headers.set('cache-control', cacheControl());
-  c.res.headers.set('vary', VARY);
-  if (bytes > config.maxEntryBytes) return;
-  if (hit) {
-    cache.delete(key);
-    totalBytes -= hit.body.byteLength;
-  }
-  evictUntilRoom(bytes);
-  if (totalBytes + bytes > config.maxTotalBytes) return;
-  cache.set(key, { body, contentType, expires: Date.now() + config.ttlMs });
-  totalBytes += bytes;
+  res.headers.set('cache-control', cacheControl());
+  res.headers.set('vary', VARY);
+  return { body, contentType, expires: Date.now() + config.ttlMs };
 }

@@ -89,6 +89,7 @@ import { encode as encodeKvn } from '@free-bible/kvn/types';
 import { layoutProps, tFor, type Translator, type MessageKey, lhref } from '../../lib/i18n.ts';
 import { localeToContentLanguage, originalScriptLang } from '../../lib/lang.ts';
 import { relFor } from '../../lib/crawl.ts';
+import { remembered } from '../../lib/content-cache.ts';
 import { chapterShareCard } from '../../lib/share-card.ts';
 import { absoluteUrl } from '../../lib/site-url.ts';
 
@@ -198,6 +199,52 @@ function versesInProphecy(p: Prophecy, bookId: number, chapter: number, verse: n
   return p.fulfillments.some(hit);
 }
 
+/**
+ * What stands beside the text, the same whatever editions the reader chose, so it
+ * is read once per chapter and language (#332). Trimmed to what the page shows.
+ * Commentary, references and word-for-word are not here: large, and cheap to read.
+ */
+const loadStudy = (bookId: number, chapter: number, lang: string) =>
+  remembered(`study/${bookId}/${chapter}/${lang}`, async () => {
+    const [summary, context, insight, importantWords, timelineEvents, chapterProphecies, parallels] = await Promise.all([
+      getChapterSummary(bookId, chapter, lang),
+      getChapterContext(bookId, chapter, lang),
+      getChapterInsight(bookId, chapter, lang),
+      getImportantWords(bookId, chapter, lang),
+      getTimelineEventsForChapter(bookId, chapter, lang),
+      getPropheciesForChapter(bookId, chapter, lang),
+      getGospelParallelsForChapter(bookId, chapter, lang),
+    ]);
+    // Same calls as /api/search/chapter-resources.
+    const [persons, themes, stories, numbers, readingTexts] = await Promise.all([
+      getPersonsByChapter(bookId, chapter, lang),
+      getThemesByChapter(bookId, chapter, lang),
+      getStoriesByChapter(bookId, chapter, lang),
+      getNumberSymbolismByChapter(bookId, chapter, lang),
+      getReadingTextsByChapter(bookId, chapter, lang),
+    ]);
+    return {
+      summary,
+      context,
+      insight,
+      importantWords,
+      timelineEvents,
+      chapterProphecies,
+      parallels,
+      persons: persons.map((p) => ({
+        id: p.id,
+        name: p.name,
+        verses: (p.references || [])
+          .filter((ref) => ref.bookId === bookId && ref.chapterId === chapter)
+          .map((ref) => ref.verseId),
+      })),
+      themes: themes.map((t) => ({ id: t.id, name: t.name, title: t.title, verses: t.verses })),
+      stories: stories.map((s) => ({ slug: s.slug, title: s.title, category: s.category })),
+      numbers: numbers.map((n) => ({ number: n.number, meaning: n.meaning })),
+      readingTexts: readingTexts.map((rt) => ({ id: rt.id, name: rt.name, date: rt.date })),
+    };
+  });
+
 async function loadChapterData(
   bookId: number,
   chapter: number,
@@ -230,47 +277,24 @@ async function loadChapterData(
   // Kapittelmetadata bruker osnb-kapittelet (primærinnholdet).
   const primaryChapter = base[0]?.osnbChapter ?? chapter;
 
-  const [bookSummary, summary, context, insight, importantWords, timelineEvents, chapterProphecies, commentary] =
-    await Promise.all([
-      chapter === 1 ? getBookSummary(bookId, lang) : Promise.resolve(null),
-      getChapterSummary(bookId, primaryChapter, lang),
-      getChapterContext(bookId, primaryChapter, lang),
-      getChapterInsight(bookId, primaryChapter, lang),
-      getImportantWords(bookId, primaryChapter, lang),
-      getTimelineEventsForChapter(bookId, primaryChapter, lang),
-      getPropheciesForChapter(bookId, primaryChapter, lang),
-      getCommentaryForChapter(bookId, primaryChapter, lang),
-    ]);
-
-  // Studium-ressurser (samme kall som /api/search/chapter-resources).
-  const [personsRaw, themesRaw, storiesRaw, numbersRaw, readingTextsRaw, parallels, allWorks, music] = await Promise.all([
-    getPersonsByChapter(bookId, primaryChapter, lang),
-    getThemesByChapter(bookId, primaryChapter, lang),
-    getStoriesByChapter(bookId, primaryChapter, lang),
-    getNumberSymbolismByChapter(bookId, primaryChapter, lang),
-    getReadingTextsByChapter(bookId, primaryChapter, lang),
-    getGospelParallelsForChapter(bookId, primaryChapter, lang),
+  const [study, bookSummary, commentary, allWorks, allMusic] = await Promise.all([
+    loadStudy(bookId, primaryChapter, lang),
+    chapter === 1 ? getBookSummary(bookId, lang) : Promise.resolve(null),
+    getCommentaryForChapter(bookId, primaryChapter, lang),
     getWorksForChapter(bookId, primaryChapter),
     songIndex(),
   ]);
+  // Asked about once per verse below, so only this book's songs (#332).
+  const music = allMusic && {
+    ...allMusic,
+    songs: allMusic.songs.filter((s) => s.references.some((ref) => ref.bookId === bookId)),
+  };
   // Presise treff (vers/passasje) legges paa hvert vers; kapittel-/bok-nivaa
   // samles i studium-blokka saa de ikke drukner de presise paa hvert vers.
   const preciseWorks = allWorks.filter((w) => w.level === 'verse' || w.level === 'passage');
   const chapterWorks = allWorks
     .filter((w) => w.level === 'chapter' || w.level === 'book')
     .filter((w, i, arr) => arr.findIndex((o) => o.work_id === w.work_id) === i);
-
-  const persons = personsRaw.map((p) => ({
-    id: p.id,
-    name: p.name,
-    verses: (p.references || [])
-      .filter((ref) => ref.bookId === bookId && ref.chapterId === primaryChapter)
-      .map((ref) => ref.verseId),
-  }));
-  const themes = themesRaw.map((t) => ({ id: t.id, name: t.name, title: t.title, verses: t.verses }));
-  const stories = storiesRaw.map((s) => ({ slug: s.slug, title: s.title, category: s.category }));
-  const numbers = numbersRaw.map((n) => ({ number: n.number, meaning: n.meaning }));
-  const readingTexts = readingTextsRaw.map((rt) => ({ id: rt.id, name: rt.name, date: rt.date }));
 
   // Per-vers data: grunntekst, undertekst, ord-for-ord, referanser, profetier.
   //
@@ -310,7 +334,7 @@ async function loadChapterData(
       secondaryText: ch.secondary.get(b.osnbVerse) ?? null,
       word4word: ch.word4word.get(b.osnbVerse) ?? [],
       references: ch.references.get(b.osnbVerse) ?? [],
-      prophecies: chapterProphecies.filter((p) => versesInProphecy(p, bookId, b.osnbChapter, b.osnbVerse)),
+      prophecies: study.chapterProphecies.filter((p) => versesInProphecy(p, bookId, b.osnbChapter, b.osnbVerse)),
       works: preciseWorks.filter((w) => {
         const k = encodeKvn(bookId, b.osnbChapter, b.osnbVerse);
         return w.kvn_from <= k + 15 && w.kvn_to >= k;
@@ -336,19 +360,8 @@ async function loadChapterData(
     // A display chapter can span two osnb chapters (see perChapter above).
     songs: [...new Set(osnbChapters.flatMap((ch) => songsForPassage(music, bookId, ch)))],
     bookSummary,
-    summary,
-    context,
-    insight,
-    importantWords,
-    timelineEvents,
-    persons,
-    themes,
-    stories,
-    numbers,
-    readingTexts,
-    parallels,
-    chapterProphecies,
     commentary,
+    ...study,
   };
 }
 

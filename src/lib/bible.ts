@@ -191,6 +191,14 @@ export function normalizeBibleId(id?: string): string | undefined {
 }
 
 /**
+ * One chapter of one edition. The hint is there because MySQL otherwise intersects
+ * two of the other indexes and reads every verse of the edition, 31 147 rows for
+ * the 23 of Psalm 94 (#332): `uq_verses` leads straight to them.
+ */
+export const CHAPTER_VERSES_SQL =
+  'SELECT /*+ INDEX(verses uq_verses) */ * FROM verses WHERE book_id = ? AND chapter = ? AND bible = ? ORDER BY verse';
+
+/**
  * Versene i et kapittel. Utgaven er valgfri: uten den følger den språket
  * (#26) framfor et hardkodet `'osnb'`, som var grunnen til at
  * evangelieparallellene og profetiene siterte norsk tekst på engelske sider.
@@ -198,11 +206,8 @@ export function normalizeBibleId(id?: string): string | undefined {
  * den eksplisitt og er uendret.
  */
 export async function getVerses(bookId: number, chapter: number, bible?: string): Promise<Verse[]> {
-  const sql = getSql();
   bible = bible ?? (await defaultBibleForLanguage());
-  const rows = await sql`
-    SELECT * FROM verses WHERE book_id = ${bookId} AND chapter = ${chapter} AND bible = ${bible} ORDER BY verse
-  ` as VerseRow[];
+  const rows = (await getSql().unsafe(CHAPTER_VERSES_SQL, [bookId, chapter, bible])) as VerseRow[];
 
   return rows.map(row => ({
     ...row,
@@ -213,11 +218,7 @@ export async function getVerses(bookId: number, chapter: number, bible?: string)
 }
 
 export async function getOriginalVerses(bookId: number, chapter: number): Promise<Verse[]> {
-  const sql = getSql();
-  const bible = originalBibleId(bookId);
-  return await sql`
-    SELECT * FROM verses WHERE book_id = ${bookId} AND chapter = ${chapter} AND bible = ${bible} ORDER BY verse
-  ` as Verse[];
+  return (await getSql().unsafe(CHAPTER_VERSES_SQL, [bookId, chapter, originalBibleId(bookId)])) as Verse[];
 }
 
 export function getOriginalLanguage(bookId: number): 'hebrew' | 'greek' {
@@ -2286,8 +2287,8 @@ export async function readableBibleCandidates(requested: string): Promise<BibleC
   // språkets standard uten at noen valgte det: elberfelder_1905 (#230) kom
   // foran luther_1912, og en tysk leser fikk en annen bibel dagen etter.
   const own = OWN_EDITIONS as readonly string[];
-  const listed = IMPORTED_BIBLES as readonly string[];
-  const rank = (id: string) => (listed.includes(id) ? listed.indexOf(id) : listed.length);
+  const listed = new Map<string, number>(IMPORTED_BIBLES.map((id, i) => [id, i]));
+  const rank = (id: string) => listed.get(id) ?? listed.size;
   rows.sort(
     (a, b) =>
       Number(own.includes(b.id)) - Number(own.includes(a.id)) ||
