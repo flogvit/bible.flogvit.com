@@ -162,6 +162,15 @@ export function initVersePanel(tracking) {
     if (hadFocus) verse.querySelector('[data-verse-open]').focus({ preventScroll: true });
   }
 
+  /** The sheet must not cover the verse it is about; the top of the verse stays on the screen. */
+  function uncover(verse) {
+    if (wide.matches) return;
+    const { top, bottom } = verse.getBoundingClientRect();
+    const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+    const covered = bottom + 12 - panel.getBoundingClientRect().top;
+    if (covered > 0) window.scrollBy({ top: Math.min(covered, top - header - 8) });
+  }
+
   function open(verse, byKeyboard) {
     if (current) mark(current, false);
     current = verse;
@@ -176,11 +185,7 @@ export function initVersePanel(tracking) {
     place();
     drills.scrollTop = 0;
     if (byKeyboard) title.focus({ preventScroll: true });
-    // The sheet must not cover the verse it is about.
-    if (!wide.matches) {
-      const covered = verse.getBoundingClientRect().bottom + 12 - panel.getBoundingClientRect().top;
-      if (covered > 0) window.scrollBy({ top: Math.min(covered, verse.getBoundingClientRect().top - 72) });
-    }
+    uncover(verse);
 
     const waiting = setTimeout(() => current === verse && (status.textContent = t('common.loading')), 400);
     rowsOf(verse)
@@ -202,6 +207,7 @@ export function initVersePanel(tracking) {
     if (s.showVerseFootnotes === false) drop('footnotes');
     // Footnotes and versions belong to our own text, not to an uploaded one.
     if (document.body.dataset.userBible) ['footnotes', 'versions'].forEach(drop);
+    uncover(verse);
 
     const key = verse.dataset.verseId;
     const texts = versionTexts(panel);

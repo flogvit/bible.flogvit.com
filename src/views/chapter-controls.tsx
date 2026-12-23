@@ -37,6 +37,8 @@ export interface ChapterRef {
   chapter: number;
 }
 
+const capitalized = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 const chapterPath = ({ book, chapter }: ChapterRef, query: string) => `/${toUrlSlug(book.short_name)}/${chapter}${query}`;
 
 export interface ControlsProps extends ChapterRef {
@@ -197,13 +199,16 @@ export interface EditionSheetProps {
 
 export function EditionSheet({ editions, ownLanguages, bible, secondary, editionPath, secondaryPath, t }: EditionSheetProps) {
   const langOf = (e: BibleEdition) => e.lang_iso639_1 || e.lang_iso639_3 || '';
-  const own = editions.filter((e) => ownLanguages.includes(langOf(e)));
+  // Our own editions before older ones in the same language.
+  const own = editions
+    .filter((e) => ownLanguages.includes(langOf(e)))
+    .sort((a, b) => Number(b.id in OWN_NAMES) - Number(a.id in OWN_NAMES));
   const byLanguage = new Map<string, BibleEdition[]>();
   for (const e of editions) {
     if (ownLanguages.includes(langOf(e))) continue;
     byLanguage.set(langOf(e), [...(byLanguage.get(langOf(e)) ?? []), e]);
   }
-  const languages = [...byLanguage].map(([code, list]) => ({ code, name: langName(t, code), list }));
+  const languages = [...byLanguage].map(([code, list]) => ({ code, name: capitalized(langName(t, code)), list }));
   languages.sort((a, b) => b.list.length - a.list.length || a.name.localeCompare(b.name));
   const other = own.find((e) => e.id !== bible);
   const choices = [

@@ -114,8 +114,8 @@
 /* ── One verse ── */
 
 .rd-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.rd-actions-free { display: grid; flex: 2 1 8rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 1px; }
-.rd-actions-plus { display: grid; flex: 3 1 12rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; }
+.rd-actions-free { display: grid; flex: 2 1 6.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 1px; }
+.rd-actions-plus { display: grid; flex: 3 1 10.5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; }
 .rd-actions-plus legend { margin: 0 14px 0 auto; padding: 0 6px; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1; color: var(--ink-2); }
 .rd-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 4px 2px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 500; line-height: 1.2; cursor: pointer; }
 .rd-actions-free .icon { color: var(--accent); }
@@ -177,6 +177,8 @@
 .rd-down { flex: none; line-height: 0; color: var(--ink-2); }
 .rd-text-button { min-width: 40px; min-height: 44px; padding: 0; font-family: var(--font-serif) !important; font-size: 1.1875rem !important; font-weight: 600 !important; }
 .rd-study-button { min-height: 44px; padding: 0 6px; font-size: 0.9375rem !important; font-weight: 600 !important; }
+/* On a phone the pill says what it is without arrows. */
+@media (max-width: 30em) { .rd-pill .rd-down { display: none; } }
 /* Little room or large text: the pill gets a line of its own. */
 @media (max-width: 23em) {
   .rd-bar { grid-template-columns: 44px auto auto 44px; justify-content: space-between; }
@@ -216,8 +218,9 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-segment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: var(--paper-2); }
 .rd-segment > * { display: grid; place-items: center; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 22px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
 .rd-segment > [aria-current], .rd-segment > [aria-pressed='true'] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
-.rd-select { box-sizing: border-box; min-height: 44px; border-radius: 22px; background-color: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; }
-.rd-segment + .rd-select { width: 100%; margin-top: 8px; }
+.rd-select { box-sizing: border-box; min-height: 44px; padding: 0 36px 0 16px; border: 1px solid var(--line); text-overflow: ellipsis; border-radius: 22px; background-color: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; }
+.rd-segment + .rd-select, .rd-mapping .rd-select { width: 100%; }
+.rd-segment + .rd-select { margin-top: 8px; }
 
 /* ── Text ── */
 
@@ -227,7 +230,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-sizes > :nth-child(2) { font-size: 1.25rem; }
 .rd-sizes > :nth-child(3) { font-size: 1.5625rem; }
 .rd-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; min-height: 50px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.rd-mapping { flex-wrap: wrap; }
+.rd-mapping { flex-wrap: wrap; padding: 10px 0 12px; }
 
 /* ── Reading mode: the text and nothing else ── */
 
@@ -240,12 +243,6 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-verse-quote { font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.6; }
 
 /* ── Wide screens: three columns ── */
-
-@media (max-width: 68.74em) {
-  /* A browser without popovers still reaches the text and the links. */
-  .rd-left:not(:has(:popover-open)), .rd-resize { display: contents; }
-  .rd-resize { display: none; }
-}
 
 @media (min-width: 68.75em) {
   .site-main:has(.rd-page) { padding: 0 24px; }
@@ -284,7 +281,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-left .rd-panel { display: block; position: static; width: auto; height: 100%; margin: 0; padding: 26px 0 24px; overflow-y: auto; border: 0; background: none; }
   .rd-left .rd-panel-head { position: static; min-height: 0; margin-bottom: 8px; }
   .rd-left .rd-panel-title { font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
-  .rd-left .rd-close, .rd-left .rd-group:not(.rd-near-title), .rd-left .rd-cell:not(.is-near):not(.rd-grid:not(.rd-grid-books) > *) { display: none; }
+  .rd-left .rd-close, .rd-left .rd-group:not(.rd-near-title), .rd-left .rd-grid-books .rd-cell:not(.is-near) { display: none; }
   .rd-left .rd-near-title { display: block; margin-top: 24px; }
   .rd-left .rd-grid { grid-template-columns: repeat(auto-fill, minmax(max(30px, 1.9rem), 1fr)); gap: 2px; }
   .rd-left .rd-cell { min-height: 34px; border-radius: 10px; background: none; font-size: 0.875rem; font-weight: 500; }
