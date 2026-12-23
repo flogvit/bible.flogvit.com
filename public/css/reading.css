@@ -301,7 +301,10 @@
   flex-wrap: wrap;
 }
 
+/* The form is only there to submit; its chips stand in the rail with the others. */
+.rail-choices { display: contents; }
 .rail-chip {
+  font: inherit;
   font-size: 0.78125rem;
   padding: 5px 10px;
   border-radius: var(--radius-pill);
@@ -822,6 +825,12 @@
 .write-devotional-link {
   display: inline-block;
   margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
   color: var(--gold-text);
   text-decoration: none;
   font-size: 0.875rem;
@@ -1506,6 +1515,7 @@ a.ins-hero-name:hover {
 }
 .tools-bible-button,
 .tools-font-button {
+  font: inherit;
   padding: 6px 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);

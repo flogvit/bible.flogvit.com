@@ -88,6 +88,8 @@ const UTELATT: Record<string, string> = {
   'skadet-adresse/CP1252_TIL_BYTE': 'de 32 tegnene windows-1252 har i 0x80–0x9F, bygget ved import (#152)',
   'page-cache/heldBySender':
     'en avsender står bare der mens den holder en render- eller køplass — høyst tak + kø oppføringer (#126)',
+  'page-cache/rendering': 'en side står der bare mens den rendres, så høyst like mange som det er renderplasser (#332)',
+  'content-cache/loading': 'en last står der bare mens den pågår, høyst én per render som er i gang (#332)',
 };
 
 /** Navnene `registrerMinnekilde()` kalles med, lest ut av kildekoden. */

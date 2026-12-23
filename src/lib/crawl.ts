@@ -13,7 +13,8 @@
  * ~420 ganger større enn innholdet. GPTBot sto for 68 % av all trafikk i
  * målevinduet, 72 % av den mot `/bidra?vers=`, på 1,7 req/s — permanent rett
  * under de 1,8 req/s #19 slo fast at velter siden. Resultatet var 12 × 503 på
- * én time og 6,7 s til Googlebot på en helt vanlig kapittelside.
+ * én time og 6,7 s til Googlebot på en helt vanlig kapittelside. De to
+ * verslenkene er skjemaknapper nå, uten en adresse i siden (#332).
  *
  * `robots.txt` (routes/seo.ts) er den andre halvdelen: `nofollow` stopper
  * OPPDAGELSE, robots stopper HENTING av det crawleren allerede kjenner.

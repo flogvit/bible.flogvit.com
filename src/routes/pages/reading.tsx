@@ -13,6 +13,7 @@
 // 'bibel:layout-mode' og 'bibel:panel-tab' ([data-panel-tabs]-container).
 
 import { Hono } from 'hono';
+import type { PropsWithChildren } from 'hono/jsx';
 import { raw } from 'hono/html';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
@@ -97,20 +98,44 @@ const r = new Hono<AppEnv>();
 
 // ── Hjelpere ──────────────────────────────────────────────────────────
 
-/** Bevar bible/mapping/secondary i lenker (som gamle bibleQuery, utvidet). */
-function buildQuery(
-  bible: string,
+/** Valgene leseren har gjort (bible/mapping/secondary), slik adressen bærer dem. */
+function choices(
+  bible: string | undefined,
   mapping: string | undefined,
   secondary: string | undefined,
   defaultBible: string,
-): string {
-  const params = new URLSearchParams();
-  if (bible && bible !== defaultBible) params.set('bible', bible);
-  if (mapping && mapping !== 'osnb') params.set('mapping', mapping);
-  if (secondary) params.set('secondary', secondary);
-  const s = params.toString();
+): [name: string, value: string][] {
+  const chosen: [string, string][] = [];
+  if (bible && bible !== defaultBible) chosen.push(['bible', bible]);
+  if (mapping && mapping !== 'osnb') chosen.push(['mapping', mapping]);
+  if (secondary) chosen.push(['secondary', secondary]);
+  return chosen;
+}
+
+/** Bevar valgene i lenker videre (som gamle bibleQuery, utvidet). */
+function buildQuery(...args: Parameters<typeof choices>): string {
+  const s = new URLSearchParams(choices(...args)).toString();
   return s ? `?${s}` : '';
 }
+
+/**
+ * Another way to see this chapter is a button in a GET form, not a link (#332):
+ * the reader gets the same address, with a keyboard and without JS, but the page
+ * no longer lists one per translation and pair for a scraper to fetch.
+ */
+function ChoiceForm(props: PropsWithChildren<{ path: string; keep: [string, string][]; class: string }>) {
+  return (
+    <form action={lhref(props.path)} rel="nofollow" class={props.class}>
+      {props.keep.map(([name, value]) => (
+        <input type="hidden" name={name} value={value} />
+      ))}
+      {props.children}
+    </form>
+  );
+}
+
+/** The buttons under each verse belong to these, one per page (`form=`), for the same reason. */
+const VERSE_FORMS = { suggestWork: 'suggest-work', writeManuscript: 'write-manuscript' };
 
 /**
  * «Bidra» med kapittelet som opphav. Bygges ett sted fordi den står to steder:
@@ -1085,9 +1110,9 @@ function VerseDetailPanel({
             ) : (
               <p class="text-muted">{t('rd.noRefs')}</p>
             )}
-            <a href={lhref(`/bidra?vers=${verseRef}`)} rel="nofollow" class="write-devotional-link">
+            <button form={VERSE_FORMS.suggestWork} name="vers" value={verseRef} class="write-devotional-link">
               {t('contrib.suggestWork')}
-            </a>
+            </button>
           </div>
         </div>
 
@@ -1163,9 +1188,9 @@ function VerseDetailPanel({
             <div data-devotionals-list>
               <p class="text-muted">{t('rd.noManuscripts')}</p>
             </div>
-            <a href={lhref(`/manuskripter/ny?vers=${verseRef}`)} rel="nofollow" class="write-devotional-link">
+            <button form={VERSE_FORMS.writeManuscript} name="vers" value={verseRef} class="write-devotional-link">
               {t('rd.noManuscripts')}
-            </a>
+            </button>
           </div>
         </div>
 
@@ -1662,17 +1687,11 @@ function MobileToolbar({
   const mappings = getAvailableMappings();
   const otBooks = booksData.filter((b) => b.testament === 'OT');
   const ntBooks = booksData.filter((b) => b.testament === 'NT');
-  // Utgavebryterne — samme kapittel, annen utgave. Hoistet ut av JSX-en fordi
-  // `rel` avhenger av om stien endte opp med en query (#60, relFor). Utgavene
-  // er de lesbare i basen, språkets egne først (offlineEditions, #136): de var
-  // hardkodet til OSNB/OSNN, så en leser på /en/ eller /es/ nådde verken
+  // Utgavebryterne — samme kapittel, annen utgave. Utgavene er de lesbare i
+  // basen, språkets egne først (offlineEditions, #136): de var hardkodet til OSNB/OSNN, så en leser på /en/ eller /es/ nådde verken
   // sin egen eller de høstede utgavene herfra (#202).
   // The editions are already the ones that have this chapter (#238, editionsWithChapter).
   const offered = editions;
-  const editionLinks = offered.map((e) => ({
-    ...e,
-    href: `/${bookSlug}/${chapter}${buildQuery(e.id, mapping, secondary, defaultBible)}`,
-  }));
   const contribHref = contribChapterHref(bookSlug, chapter);
 
   return (
@@ -1780,17 +1799,21 @@ function MobileToolbar({
           </div>
           <div class="tools-section">
             <span class="tools-section-title">{t('rd.translation')}</span>
-            <div class="tools-bibles">
-              {editionLinks.map((e) => (
-                <a
-                  href={lhref(e.href)}
-                  rel={relFor(e.href)}
+            <ChoiceForm
+              class="tools-bibles"
+              path={`/${bookSlug}/${chapter}`}
+              keep={choices(undefined, mapping, secondary, defaultBible)}
+            >
+              {offered.map((e) => (
+                <button
+                  name={e.id === defaultBible ? undefined : 'bible'}
+                  value={e.id}
                   class={`tools-bible-button ${bible === e.id ? 'is-active' : ''}`}
                 >
                   <span data-proper-names lang={originalScriptLang(e.label)}>{e.label}</span>
-                </a>
+                </button>
               ))}
-            </div>
+            </ChoiceForm>
           </div>
           <div class="tools-section">
             <span class="tools-section-title">{t('rd.subtext')}</span>
@@ -1955,11 +1978,6 @@ r.get('/:book/:chapter', async (c) => {
   const grunntekstOn = secondary === 'original';
   const otherNorwegian = bible === 'osnn' ? 'osnb' : 'osnn';
 
-  // Skinnebryterne — samme kapittel, annet visningsvalg. Hoistet ut av JSX-en
-  // fordi `rel` avhenger av om stien endte opp med en query (#60, relFor).
-  const railUndertekst = `/${canonicalSlug}/${chapter}${buildQuery(requestedBible, mapping ?? undefined, undertekstOn ? undefined : otherNorwegian, localeDefault.id)}`;
-  const railGrunntekst = `/${canonicalSlug}/${chapter}${buildQuery(requestedBible, mapping ?? undefined, grunntekstOn ? undefined : 'original', localeDefault.id)}`;
-
   // Kontrakten mot shortcuts.js: data-attributter på <body>.
   const bodyData = `(function(d){d.bookSlug=${JSON.stringify(canonicalSlug)};d.chapter='${chapter}';d.maxChapter='${maxChapter}';${
     nextBookSlug ? `d.nextBookSlug=${JSON.stringify(nextBookSlug)};` : ''
@@ -2056,23 +2074,30 @@ r.get('/:book/:chapter', async (c) => {
             )}
 
             <div class="chapter-rail">
-              <a
-                href={lhref(railUndertekst)}
-                rel={relFor(railUndertekst)}
-                class={`rail-chip ${undertekstOn ? 'is-on' : ''}`}
-                aria-current={undertekstOn ? 'true' : undefined}
-                title={t('rd.secondaryUnderVerse')}
+              <ChoiceForm
+                class="rail-choices"
+                path={`/${canonicalSlug}/${chapter}`}
+                keep={choices(requestedBible, mapping ?? undefined, undefined, localeDefault.id)}
               >
-                + {t('rd.subtext')}
-              </a>
-              <a
-                href={lhref(railGrunntekst)}
-                rel={relFor(railGrunntekst)}
-                class={`rail-chip ${grunntekstOn ? 'is-on' : ''}`}
-                aria-current={grunntekstOn ? 'true' : undefined}
-              >
-                {t('u.originalText')}
-              </a>
+                {/* Uten navn sendes knappen ikke med: den som er på, skrur av. */}
+                <button
+                  name={undertekstOn ? undefined : 'secondary'}
+                  value={otherNorwegian}
+                  class={`rail-chip ${undertekstOn ? 'is-on' : ''}`}
+                  aria-current={undertekstOn ? 'true' : undefined}
+                  title={t('rd.secondaryUnderVerse')}
+                >
+                  + {t('rd.subtext')}
+                </button>
+                <button
+                  name={grunntekstOn ? undefined : 'secondary'}
+                  value="original"
+                  class={`rail-chip ${grunntekstOn ? 'is-on' : ''}`}
+                  aria-current={grunntekstOn ? 'true' : undefined}
+                >
+                  {t('u.originalText')}
+                </button>
+              </ChoiceForm>
               {chapter > 1 && (
                 <a href={lhref(`/${canonicalSlug}/${chapter - 1}${query}`)} rel={relFor(query)} class="rail-chip">
                   ← {t('rd.prevShort')}
@@ -2098,6 +2123,9 @@ r.get('/:book/:chapter', async (c) => {
                 {t('contrib.title')}
               </a>
             </div>
+
+            <form id={VERSE_FORMS.suggestWork} action={lhref('/bidra')} rel="nofollow" />
+            <form id={VERSE_FORMS.writeManuscript} action={lhref('/manuskripter/ny')} rel="nofollow" />
 
             <ChapterInsights t={t} insight={data.insight} />
 
