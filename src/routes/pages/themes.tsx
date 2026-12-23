@@ -6,7 +6,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
-import { InlineRefs } from '../../views/inline-refs.tsx';
+import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
 import { ItemTagging } from '../../views/item-tagging.tsx';
 import { VerseRefList, verseUrl } from '../../views/verse-display.tsx';
@@ -42,7 +42,7 @@ const r = new Hono<AppEnv>();
 const STORY_CATEGORY_ORDER = [
   'skapelsen', 'patriarkene', 'moses', 'oerkenvandringen', 'landnaam', 'dommerne',
   'kongetiden', 'profetene', 'eksil', 'jesus-liv', 'jesu-mirakler', 'jesu-lignelser',
-  'jesu-lidelse', 'urkirken', 'paulus',
+  'jesu-lidelse', 'urkirken', 'paulus', 'visdomslitteratur',
 ];
 
 const storyCat = (t: Translator, key: string) => tEnum(t, 'story.cat.', key);
@@ -198,7 +198,7 @@ r.get('/historier', async (c) => {
   const availableCategories = STORY_CATEGORY_ORDER.filter((k) => cats.has(k));
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} styles={['study.css']} scripts={['card-filter.js']}>
+    <Layout {...layoutProps(c)} title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} styles={['study.css', 'persons.css']} scripts={['card-filter.js']}>
       <div class="study-main">
         <div class="container">
           <Breadcrumbs items={[{ label: tCtx()('nav.stories') }]} />
@@ -222,7 +222,7 @@ r.get('/historier', async (c) => {
               >
                 <span class="study-card-cat">{storyCat(t, s.category)}</span>
                 <h2 class="study-card-title">{s.title}</h2>
-                {s.description && <p class="study-card-desc">{s.description}</p>}
+                {s.description && <p class="study-card-desc">{withoutRefCodes(s.description)}</p>}
               </a>
             ))}
           </div>
@@ -254,7 +254,7 @@ r.get('/historier/:slug', async (c) => {
   const songs = songsTagged(await songIndex(), 'stories', story.slug);
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${data.title} — FLOGVIT.bible`} description={data.description?.slice(0, 155)} styles={['study.css']} scripts={['tagging.js']}>
+    <Layout {...layoutProps(c)} title={`${data.title} — FLOGVIT.bible`} description={data.description && withoutRefCodes(data.description).slice(0, 155)} styles={['study.css']} scripts={['tagging.js']}>
       <div class="study-main">
         <div class="reading-container">
           <Breadcrumbs items={[{ label: tCtx()('nav.stories'), href: '/historier' }, { label: data.title }]} />
@@ -371,7 +371,7 @@ r.get('/tall/:number', async (c) => {
           </div>
           {data.references.length > 0 && (
             <div class="study-refs">
-              <h2>Bibelreferanser ({data.references.length})</h2>
+              <h2>{t('numbers.references', { n: data.references.length })}</h2>
               <div class="study-ref-list">
                 {data.references.map((ref) => (
                   <a href={lhref(refUrl(ref))} class="person-ref-chip">{refLabel(ref)}</a>
@@ -488,11 +488,11 @@ r.get('/dager/:dayId', async (c) => {
   const primary = (data.references || []).filter((ref) => ref.relevance === 'primary');
   const secondary = (data.references || []).filter((ref) => ref.relevance === 'secondary');
   const sections: { title: string; text: string }[] = [];
-  if (data.biblicalBasis) sections.push({ title: 'Bibelsk grunnlag', text: data.biblicalBasis });
-  if (data.significance) sections.push({ title: 'Betydning', text: data.significance });
-  if (data.otConnections) sections.push({ title: 'GT-forbindelser', text: data.otConnections });
-  if (data.liturgicalContext) sections.push({ title: 'Liturgisk kontekst', text: data.liturgicalContext });
-  if (data.history) sections.push({ title: 'Historie', text: data.history });
+  if (data.biblicalBasis) sections.push({ title: t('days.basis'), text: data.biblicalBasis });
+  if (data.significance) sections.push({ title: t('days.significance'), text: data.significance });
+  if (data.otConnections) sections.push({ title: t('days.otConnections'), text: data.otConnections });
+  if (data.liturgicalContext) sections.push({ title: t('days.liturgical'), text: data.liturgicalContext });
+  if (data.history) sections.push({ title: t('days.history'), text: data.history });
 
   return c.html(
     <Layout {...layoutProps(c)} title={`${data.name} — FLOGVIT.bible`} description={data.description.slice(0, 155)} styles={['study.css']} scripts={['tagging.js']}>
@@ -548,7 +548,7 @@ r.get('/dager/:dayId', async (c) => {
           )}
           {Object.keys(data.dates).length > 0 && (
             <section class="study-refs">
-              <h2>Datoer</h2>
+              <h2>{t('days.dates')}</h2>
               <div class="study-date-list">
                 {Object.entries(data.dates)
                   .sort(([a], [b]) => a.localeCompare(b))

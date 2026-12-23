@@ -19,7 +19,7 @@ if (list) {
 
   function score(card) {
     if (selectedEra && card.dataset.era !== selectedEra) return -1;
-    if (selectedRole && !card.dataset.roles.split(' ').includes(selectedRole)) return -1;
+    if (selectedRole && !card.dataset.roles.split('|').includes(selectedRole)) return -1;
     const q = query.trim().toLowerCase();
     if (!q) return 0;
     const name = card.dataset.name;

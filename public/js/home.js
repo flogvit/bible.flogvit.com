@@ -223,11 +223,6 @@ function bookIdForSlug(slug) {
         // Sorter på navnet som VISES, ikke på det norske: ellers står den
         // engelske lista i norsk rekkefølge.
         renderGroups([{ label: btn.dataset.groupLabel, items: [...books].sort(byName) }]);
-      } else if (view === 'chronological') {
-        renderGroups([
-          { label: btn.dataset.otLabel, items: books.filter((b) => b.dataset.testament === 'OT') },
-          { label: btn.dataset.ntLabel, items: books.filter((b) => b.dataset.testament === 'NT') },
-        ]);
       } else {
         groups.textContent = '';
         for (const group of categoryView) groups.appendChild(group);

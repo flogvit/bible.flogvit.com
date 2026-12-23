@@ -183,3 +183,12 @@ export function bookAbbrByShort(short: string | null | undefined, lang = current
   const book = short ? getBookInfoBySlug(short) : undefined;
   return book ? bookAbbr(book, lang) : (short ?? '');
 }
+
+export type Gospel = 'matthew' | 'mark' | 'luke' | 'john';
+export const GOSPELS: Gospel[] = ['matthew', 'mark', 'luke', 'john'];
+/**
+ * Evangelienavnene ER boknavn (40–43). De sto som en hardkodet norsk tabell, så
+ * badgene og kolonnene i evangelieparallellene het «Matteus» på alle åtte
+ * språk — samme klasse som #20: navnet skal komme fra bokdataene.
+ */
+export const gospelName = (g: Gospel) => bookNameById(40 + GOSPELS.indexOf(g));

@@ -490,6 +490,7 @@ if (rootPage) {
       const inside =
         sel && !sel.isCollapsed && versesRoot && versesRoot.contains(sel.anchorNode) && versesRoot.contains(sel.focusNode);
       selectionBtn.hidden = !inside;
+      if (inside) selectionBtn.style.top = `${(document.querySelector('.site-header')?.offsetHeight ?? 0) + 8}px`;
     });
     selectionBtn.addEventListener('click', () => {
       const sel = window.getSelection();

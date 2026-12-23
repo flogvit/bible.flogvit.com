@@ -170,3 +170,5 @@
   margin: 0 0 12px;
 }
 .study-card-date { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gold-text); margin: 8px 0 0; }
+
+.study-section { margin-top: 28px; }

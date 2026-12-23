@@ -303,10 +303,6 @@ r.get('/', async (c) => {
                 data-group-label={t('grp.allAlphabetical')}>
                 {t('home.viewAlphabetical')}
               </button>
-              <button type="button" class="home-book-view" data-view="chronological" role="tab" aria-selected="false"
-                data-ot-label={t('grp.otBookOrder')} data-nt-label={t('grp.ntBookOrder')}>
-                {t('home.viewChronological')}
-              </button>
             </div>
           </div>
           <div class="home-book-groups" id="home-book-groups">
