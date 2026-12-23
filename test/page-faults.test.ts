@@ -180,7 +180,7 @@ describe('filter buttons', () => {
       buttons,
     );
 
-  for (const path of ['/nb/profetier', '/nb/paralleller', '/nb/historier']) {
+  for (const path of ['/nb/paralleller', '/nb/historier']) {
     test(`${path}: every button shows some, never all`, async () => {
       await open(path);
       const [all, ...rest] = await sweep('[data-card-list]', '[data-cat]', '[data-card-catfilter] button');

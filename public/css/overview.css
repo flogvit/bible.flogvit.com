@@ -30,47 +30,6 @@
 }
 .reading-text-date { color: var(--muted); font-size: 0.875rem; }
 
-/* --- profetier --- */
-.prophecy-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-.prophecy-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-/* Tittel + meta-etikett på samme rad: rada BRYTES framfor at etiketten presser
-   kortet ut av skjermen (#50).
-   `nowrap` beholdes bare der verdien er ATOMÆR — et årstall, en dato. En
-   kategori er en FRASE, og på engelsk er «The Resurrection and Exaltation of
-   the Messiah» 252 px alene: da hjelper det ikke at rada brytes, for etiketten
-   er bredere enn skjermen i seg selv. Norsk skjulte det, engelsk avslørte det. */
-.prophecy-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  cursor: pointer;
-  list-style: none;
-}
-.prophecy-summary::-webkit-details-marker { display: none; }
-.prophecy-summary:hover { background: var(--paper-2); }
-.prophecy-title { font-family: var(--font-serif); font-size: 1.0625rem; color: var(--ink); }
-.prophecy-cat { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
-.prophecy-body { padding: 0 18px 18px; }
-.prophecy-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
-.prophecy-ref-label { font-size: 0.8125rem; color: var(--muted); }
-.prophecy-arrow { color: var(--gold); }
-.prophecy-explanation { color: var(--ink-2); line-height: 1.6; margin-bottom: 12px; }
-.prophecy-verses > summary {
-  cursor: pointer;
-  color: var(--gold-text);
-  font-size: 0.875rem;
-  padding: 6px 0;
-}
-.prophecy-verse-section { margin-top: 12px; }
-.prophecy-verse-section h4 { font-size: 0.875rem; color: var(--muted); margin-bottom: 6px; }
 
 /* --- paralleller --- */
 .parallel-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
