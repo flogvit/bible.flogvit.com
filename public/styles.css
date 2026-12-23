@@ -690,6 +690,7 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
     color: var(--ink-2);
     font-size: 1.03125rem;
   }
+  .menu-search .icon { flex: none; }
   .menu-read {
     display: flex;
     align-items: center;

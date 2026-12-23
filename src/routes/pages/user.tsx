@@ -481,7 +481,7 @@ r.get('/innstillinger', async (c) => {
           </span>
         </div>
 
-        <h2 class="set-title">{t('set.text')}</h2>
+        <h2 class="set-title">{t('set.bibleText')}</h2>
         <Choice setting="bible" label={t('u.bibleEdition')} names>
           {/* No choice: the interface language decides (#182). */}
           <option value="">{t('u.editionFollowsLanguage')}</option>
@@ -691,16 +691,16 @@ r.get('/oversettelser', async (c) => {
           {t('u.uploadHelp')}
         </p>
         <div class="trans-form">
-          <label class="settings-row">
+          <label class="trans-field">
             <span>{t('u.versification')}</span>
             <select class="user-input" data-trans-mapping></select>
           </label>
-          <label class="settings-row">
+          <label class="trans-field">
             <span>{t('u.name')}</span>
             <input type="text" class="user-input" data-trans-name placeholder={t('u.transNamePh')} />
           </label>
           <div class="trans-file-row">
-            <label class="user-btn-ghost settings-import-label">
+            <label class="user-btn-ghost">
               {t('u.chooseFile')}
               <input type="file" accept=".txt,.text,text/plain" data-trans-file hidden />
             </label>

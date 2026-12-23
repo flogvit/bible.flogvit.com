@@ -63,25 +63,16 @@ r.get('/om', (c) => {
               <li><strong>{t('about.lbl.versions')}</strong> - {t('about.vi.versions')}</li>
             </ul>
 
-            <h3>{t('nav.verseLists')}</h3>
+            <h3>{t('nav.myVerses')}</h3>
             <p>
-              {t('about.under')} <a href={lhref('/lister')}>{t('nav.verseLists')}</a> {t('about.verseListsBody')}
+              {t('about.under')} <a href={lhref('/mine-vers')}>{t('nav.myVerses')}</a> {t('about.verseListsBody')}
             </p>
 
             <h3>{t('nav.manuscripts')}</h3>
             <p>
               {t('about.under')} <a href={lhref('/manuskripter')}>{t('nav.manuscripts')}</a>{' '}
-              {t('about.manuscriptsBody1')} <code>[ref:Joh 3,16]</code> {t('about.manuscriptsBody2')}
+              {t('about.manuscriptsBody1')}
             </p>
-            <ul>
-              <li><strong>{t('home.bible')}</strong> - {t('about.ms.bible')}</li>
-              <li><strong>{t('nav.manuscripts')}</strong> - {t('about.ms.manuscripts')}</li>
-              <li><strong>{t('about.lbl.context')}</strong> - {t('about.ms.context')}</li>
-              <li><strong>{t('nav.timeline')}</strong> - {t('about.ms.timeline')}</li>
-            </ul>
-
-            <h3>{t('about.aidsPanel')}</h3>
-            <p>{t('about.aidsPanelBody')}</p>
           </section>
 
           <section id="offline" class="about-section">

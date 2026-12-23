@@ -1,5 +1,21 @@
 # Release notes
 
+## 2026-12-23 — A menu on one screen, and settings that show what applies
+
+**New features**
+- The menu on a phone fits on one screen in every language, with the search and the Bible first.
+- Every row in the settings shows the choice that applies. What is shown on the chapter page, on the front page, in search and under a verse has a page each, and the row says how many are on.
+- Bible editions are grouped by language, yours first, wherever you choose one: in the settings, on the editions page and for reading offline. The editions page has a search and marks the one in use.
+- “Read offline” lists only what you have downloaded.
+- “What’s new” shows the ten latest in full, and the rest by month.
+
+**Polish**
+- The feast day and its readings on the front page are one choice, “Church year”. If you had turned both off, it is still off.
+- The help comes first on the About page, and describes the pages as they are now.
+
+**Bug fixes**
+- Turning off the original text in the settings works again.
+
 ## 2026-12-23 — What you keep, in one place
 
 **New features**

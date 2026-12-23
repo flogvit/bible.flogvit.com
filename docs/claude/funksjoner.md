@@ -62,6 +62,12 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   `[ref:<norsk referanse>|<etikett>]`, og alene på en linje vises det som verset
   (`views/markdown.tsx` med `quotes`, `renderMarkdown` i `user.js`). En verdi i
   `sync_items.data` kan VÆRE en streng: les den med `parseData()`.
+- **Meny, innstillinger og utgaver (#353):** telefonmenyen (`phoneMenu` i
+  `layout.tsx`) skal få plass på 390 × 844 på alle åtte språk; en ny lenke må
+  altså ta plassen til en annen. Utgavene grupperes ett sted,
+  `src/lib/edition-groups.ts`, for velgeren, innstillingene, `/oversettelser` og
+  `/offline`. En ny bryter er en rad i `SWITCHES` (`user.tsx`), og leses med
+  `settingOn()` i `store.js`. Vakt: `test/menu-settings.test.ts`.
 - **Verslister (#133):** `public/js/verse-list.js` eier adresseformen
   (`joh-3-16-18`), som ikke kan byttes.
 - **Bibelkommentarer (#269):** skill `kommentarer`.

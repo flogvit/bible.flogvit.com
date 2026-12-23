@@ -30,6 +30,7 @@
 select.user-input { padding-right: 36px; }
 .user-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-bg); }
 .user-btn {
+  min-height: 44px;
   display: inline-block;
   padding: 10px 18px;
   background: var(--gold);
@@ -42,6 +43,7 @@ select.user-input { padding-right: 36px; }
   text-decoration: none;
 }
 .user-btn-ghost {
+  min-height: 44px;
   display: inline-block;
   /* Som <button> fikk den nettleserens lysegrå knappefarge under temaets
      tekstfarge — 1,02:1 i mørk modus (1.4.3, #163). */

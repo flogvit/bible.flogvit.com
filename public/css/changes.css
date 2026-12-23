@@ -3,7 +3,7 @@
 
 .changes-lang-note {
   margin: 0 0 28px;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -17,7 +17,7 @@
 .changes-date {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--gold-text);
   margin-bottom: 4px;
 }
@@ -31,7 +31,7 @@
 .changes-section { margin-bottom: 20px; }
 .changes-months { margin-top: 32px; border-top: 1px solid var(--line); }
 .changes-section h3 {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
