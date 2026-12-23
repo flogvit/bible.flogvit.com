@@ -1,6 +1,7 @@
 /* Search (#331). Rows, the sheet and the round buttons are in felles.css. */
 
-.sr-page { padding: 14px 0 40px; }
+.sr-page { padding: 0 0 40px; }
+@media (min-width: 769px) { .sr-page { padding-top: 14px; } }
 
 .sr-form {
   position: relative;

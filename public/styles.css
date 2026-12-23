@@ -741,8 +741,8 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
    tatt hadde sett brødsmulestien — og brødsmulen er navigasjon, ikke innhold.
    Sidetypene sprikte dessuten fra 62 til 80 px uten grunn.
 
-   Desktop røres ikke: der er de 78–80 px en bevisst luftig innledning, og et
-   1280 px vindu har råd til den.
+   Gjelder bare mobil. På skjerm eier hver side luften selv; det nye designet
+   (#330, #331) legger innholdet høyere der også.
 
    Selektorene er kvalifisert med `.site-main` med vilje. Sidenes egne stilark
    lastes ETTER denne fila (`layout.tsx`), så en uspesifisert `.user-main` ville

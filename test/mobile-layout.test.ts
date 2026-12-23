@@ -387,8 +387,6 @@ describe('mobil-chrome: bare kontroller som betyr noe (#51)', () => {
 describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
   /** Under dette er «rett under headeren». `.site-main` eier 32 px selv. */
   const MOBILE_MAX = 40;
-  /** Desktop skal beholde sin luft — 64–80 px i dag. */
-  const DESKTOP_MIN = 60;
   /** Kapittelsidas brødsmule står midtstilt i en rad med knapper: +6 px. */
   const SPREAD = 8;
 
@@ -466,11 +464,6 @@ describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
         if (gap === null) return; // sider uten brødsmule (forsiden, 404) — eierskapet er sjekket over
         gaps.set(p.path, gap);
         expect([p.path, gap <= MOBILE_MAX]).toEqual([p.path, true]);
-
-        // Desktop har råd til luften, og skal ikke miste den av denne fiksen.
-        await page.setViewport({ width: 1280, height: 900 });
-        const wide = await page.evaluate(crumbGap);
-        expect([p.path, (wide ?? 0) >= DESKTOP_MIN]).toEqual([p.path, true]);
       },
       60_000,
     );
