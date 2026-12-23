@@ -1,0 +1,166 @@
+// The front page (#340): all 66 books on the first screen, and a chapter in two
+// presses. Measured in Chrome: what is on the screen, and what a press reaches.
+
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { createApp } from '../src/app.ts';
+import { getNextDays, getNextReadingTexts, initBooks } from '../src/lib/bible.ts';
+import { booksData } from '../src/lib/books-data.ts';
+import { LOCALES } from '../src/lib/i18n.ts';
+import { verseRefList } from '../src/lib/verse-ref-label.ts';
+import { Chrome, type Page } from './chrome-cdp.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
+
+const PHONE = { width: 390, height: 844 };
+const WIDE = { width: 1440, height: 900, mobile: false };
+
+let server: ReturnType<typeof Bun.serve>;
+let chrome: Chrome;
+let page: Page;
+
+beforeAll(async () => {
+  await initBooks();
+  server = Bun.serve({ port: 0, idleTimeout: 60, fetch: createApp().fetch });
+  chrome = await Chrome.launch();
+  page = await chrome.open('about:blank');
+}, 60_000);
+
+afterAll(async () => {
+  await page?.close();
+  await chrome?.close();
+  server?.stop(true);
+}, 30_000);
+
+const url = (path: string) => `http://localhost:${server.port}${path}`;
+const html = async (path: string) => (await fetch(url(path))).text();
+const run = <T>(body: string) =>
+  page.evaluate((code: string) => new Function(`return (async () => { ${code} })()`)() as Promise<unknown>, body) as Promise<T>;
+const MATTHEW = 40;
+
+/** Press book `id` and say what a finger meets on its fifth chapter, without scrolling. */
+const pressBook = (id: number) => `
+  const book = document.querySelector('.home-book[data-book-id="${id}"]');
+  const before = book.querySelector('summary').getBoundingClientRect();
+  book.querySelector('summary').click();
+  await new Promise((r) => setTimeout(r, 200));
+  const link = book.querySelectorAll('.home-chapters a')[4];
+  const box = link.getBoundingClientRect();
+  const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  const after = book.querySelector('summary').getBoundingClientRect();`;
+
+describe('two presses to a chapter', () => {
+  for (const [name, viewport] of [['phone', PHONE], ['wide screen', WIDE]] as const) {
+    test(`${name}: all 66 books are on the first screen, and Matthew 5 is two presses away without scrolling`, async () => {
+      await page.setViewport(viewport);
+      await page.navigate(url('/nb/'));
+      const seen = await run<number>(`
+        return [...document.querySelectorAll('.home-book summary')].filter((s) => {
+          const r = s.getBoundingClientRect();
+          return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;
+        }).length;`);
+      expect(seen).toBe(66);
+      const m = await run<{ href: string | null; scrolled: number; moved: number }>(`
+        ${pressBook(MATTHEW)}
+        return { href: hit?.closest('a')?.getAttribute('href') ?? null, scrolled: scrollY, moved: after.top - before.top + after.left - before.left };`);
+      expect(m).toEqual({ href: '/nb/matt/5', scrolled: 0, moved: 0 });
+    });
+
+    test(`${name}: one book is open at a time, Escape closes it, and no open book reaches past the edge`, async () => {
+      await page.setViewport(viewport);
+      await page.navigate(url('/nb/'));
+      const m = await run<{ open: string[]; wide: number; closed: number }>(`
+        const wide = [];
+        for (const book of document.querySelectorAll('.home-book')) {
+          book.querySelector('summary').click();
+          await new Promise((r) => setTimeout(r, 0));
+          const r = book.querySelector('.home-chapters').getBoundingClientRect();
+          if (r.left < 0 || r.right > document.documentElement.clientWidth) wide.push(book.dataset.name);
+        }
+        await new Promise((r) => setTimeout(r, 200));
+        const open = [...document.querySelectorAll('.home-book[open]')].map((b) => b.dataset.bookId);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        return { open, wide: wide.length, closed: document.querySelectorAll('.home-book[open]').length };`);
+      expect(m).toEqual({ open: ['66'], wide: 0, closed: 0 });
+    });
+  }
+
+  test('no short name is cut or runs out of its button, in any language, at 320 px and with large text', async () => {
+    const out: string[] = [];
+    for (const locale of LOCALES) {
+      for (const [width, scale] of [[320, 1], [390, 1], [320, 1.5], [390, 1.5]] as const) {
+        await page.setViewport({ width, height: 844 });
+        await page.navigate(url(`/${locale}/`));
+        out.push(...(await run<string[]>(`
+          document.documentElement.style.fontSize = '${scale * 100}%';
+          await new Promise((r) => setTimeout(r, 50));
+          return [...document.querySelectorAll('.home-book summary')]
+            .filter((s) => { const a = s.querySelector('.home-book-abbr').getBoundingClientRect(), b = s.getBoundingClientRect(); return a.left < b.left || a.right > b.right || a.bottom > b.bottom; })
+            .map((s) => '/${locale}/ ${width} px ${scale}: ' + s.textContent);`)));
+      }
+    }
+    expect(out).toEqual([]);
+  });
+
+  test('every chapter of every book is a link in the page itself, in every language', async () => {
+    const chapters = booksData.reduce((n, b) => n + b.chapters, 0);
+    for (const locale of LOCALES) {
+      const books = (await html(`/${locale}/`)).split('id="home-books"')[1]!.split('class="home-band"')[0]!;
+      expect(new Set([...books.matchAll(/<a href="(\/[a-z]+\/[^"/]+\/\d+)"/g)].map((m) => m[1])).size, locale).toBe(chapters);
+    }
+  });
+});
+
+describe('the order of the books', () => {
+  test('A–Z puts 1 Samuel under S, keeps all 66, and Bible order comes back', async () => {
+    await page.setViewport(WIDE);
+    await page.navigate(url('/en/'));
+    const m = await run<{ az: string[]; back: string[] }>(`
+      const names = () => [...document.querySelectorAll('#home-books .home-book')].map((b) => b.dataset.name);
+      document.querySelector('[data-order="alphabetical"]').click();
+      const az = names();
+      document.querySelector('[data-order="bible"]').click();
+      return { az, back: names() };`);
+    expect(m.az).toHaveLength(66);
+    expect(m.az[0]).toBe('Acts');
+    expect(m.az.indexOf('1 Samuel')).toBe(m.az.indexOf('Ruth') + 1);
+    expect(m.back[0]).toBe('Genesis');
+    expect(m.back.at(-1)).toBe('Revelation');
+    expect(m.back).toHaveLength(66);
+  });
+});
+
+describe('below the books', () => {
+  test('the next church day: from the lectionary in Norwegian, from the days of the year elsewhere', async () => {
+    const [text] = await getNextReadingTexts('nb');
+    expect(text!.date >= new Date().toISOString().slice(0, 10)).toBe(true);
+    const nb = await html('/nb/');
+    expect(nb).toContain(`<a href="/nb/lesetekster/${text!.date}">${text!.name}</a>`);
+    const { days } = await getNextDays('en');
+    expect(days.length).toBeGreaterThan(0);
+    expect(await html('/en/')).toContain(`href="/en/dager/${days[0]!.id}"`);
+  });
+
+  test('with plus, where the reader stopped stands right under the search, and only when there is a place', async () => {
+    await page.setViewport(PHONE);
+    await page.navigate(url('/nb/'));
+    const without = await run<number>(`return document.getElementById('home-continue').getClientRects().length;`);
+    // The place is kept with plus only (plus.js); fv-auth=2 is how the server says so.
+    await run(`document.cookie = 'fv-auth=2; path=/'; localStorage.setItem('bible-reading-position', JSON.stringify({ bookSlug: 'joh', bookName: 'Johannes', chapter: 3, verse: 16 }));`);
+    await page.navigate(url('/nb/'));
+    const m = await run<{ text: string; href: string; above: boolean }>(`
+      const a = document.getElementById('home-continue');
+      localStorage.removeItem('bible-reading-position');
+      document.cookie = 'fv-auth=; path=/; max-age=0';
+      return { text: a.textContent.trim(), href: a.getAttribute('href'), above: a.getBoundingClientRect().bottom <= document.getElementById('home-books').getBoundingClientRect().top };`);
+    expect(without).toBe(0);
+    expect(m).toEqual({ text: 'Fortsett med Johannes 3', href: '/nb/joh/3#v16', above: true });
+  });
+});
+
+test('a reading in several places is one label: passages that follow on are joined, the book is said once', () => {
+  const r = (chapter: number, verse_start: number, verse_end: number | null, book_id = 23) => ({ book_id, chapter, verse_start, verse_end });
+  expect(verseRefList([r(9, 1, null), r(9, 2, null), r(9, 6, 7)], 'nb')).toBe('Jes 9,1–2; 9,6–7');
+  expect(verseRefList([r(3, 16, 16, 43)], 'en')).toBe('John 3:16');
+  expect(verseRefList([r(1, 1, 2), r(1, 3, 4, 40)], 'en')).toBe('Isa 1:1-2; Matt 1:3-4');
+});

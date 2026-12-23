@@ -10,6 +10,7 @@
 import './verse-rows.js';
 import { hideCommentariesTurnedOff } from './commentary-render.js';
 import { el, WIDE } from './dom.js';
+import { shareOrCopy } from './share.js';
 import { hasPlus } from './fv-auth.js';
 import { intlLocale, localeHref, readStrings } from './locale.js';
 import { readJSON, writeJSON } from './store.js';
@@ -263,13 +264,8 @@ export function initVersePanel(tracking) {
   }
   const quoted = () => `${textOf(current)} (${current.dataset.ref})`;
   actions.copy.addEventListener('click', () => copy(actions.copy, quoted()));
-  actions.share.addEventListener('click', async () => {
-    const url = addressOf(current);
-    if (!navigator.share) return copy(actions.share, url);
-    try {
-      await navigator.share({ title: current.dataset.ref, text: quoted(), url });
-    } catch {} // The reader closed the system's own sheet.
-  });
+  actions.share.addEventListener('click', () =>
+    shareOrCopy({ title: current.dataset.ref, text: quoted(), url: addressOf(current) }, (url) => copy(actions.share, url)));
 
   // ---- the reader's own: plus ----
 

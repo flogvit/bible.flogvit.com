@@ -33,6 +33,29 @@ export function verseRefName(
   return numbered(bookNameById(bookId, lang), chapter, start, end, lang);
 }
 
+/**
+ * A reading in several places as one label: «Jes 9,1–2; 9,6–7». Passages that
+ * follow on from each other are one, and a book already named is not repeated.
+ */
+export function verseRefList(
+  ranges: { book_id: number; chapter: number; verse_start: number; verse_end: number | null }[],
+  lang = currentContentLanguage(),
+): string {
+  const joined: { book: number; chapter: number; start: number; end: number }[] = [];
+  for (const r of ranges) {
+    const end = r.verse_end ?? r.verse_start;
+    const last = joined.at(-1);
+    if (last && last.book === r.book_id && last.chapter === r.chapter && r.verse_start === last.end + 1) last.end = end;
+    else joined.push({ book: r.book_id, chapter: r.chapter, start: r.verse_start, end });
+  }
+  return joined
+    .map((r, i) =>
+      joined[i - 1]?.book === r.book
+        ? numbered('', r.chapter, r.start, r.end, lang).trim()
+        : verseRefLabel(r.book, r.chapter, r.start, r.end, lang))
+    .join('; ');
+}
+
 function numbered(book: string, chapter: number, start: number | undefined, end: number | null | undefined, lang: string): string {
   const norwegian = isNorwegian(lang);
   if (!start) return `${book} ${chapter}`;

@@ -1,330 +1,107 @@
-/* Forside — port av home.module.scss + HomeHero/BookCategories/DiscoverGrid
-   sine SCSS-moduler via token-broen. */
+/* The front page (src/routes/pages/home.tsx). On a phone the books are a grid of
+   short names; from 68.75em (WIDE in dom.js) they are columns with whole names. */
 
-.home-wrap { padding: 32px 0 64px; display: flex; flex-direction: column; gap: 44px; }
+.site-main:has(.home-wrap) { padding-top: 14px; }
+.home-wrap { display: flex; flex-direction: column; }
+.home-wrap h1, .home-wrap h2 { font-family: var(--font-ui); letter-spacing: 0; }
+.home-wrap ul, .home-wrap ol { margin: 0; padding: 0; list-style: none; }
 
-/* hero */
-/* Kolonnene skal være LIKE HØYE. Første forsøk på å fjerne tomrommet i hero
-   gjorde kortet like høyt som innholdet, og da ble hero og sidekolonnen ujevne
-   (217 px mot 426 px). Den gamle appen strekker begge og lar gløden bære
-   flaten — det er den som gjør at rommet leser som komposisjon, ikke som hull. */
-.home-hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: stretch; }
-.home-continue {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 32px;
-  background: var(--paper-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-/* Gløden er DEKOR, og den skal ligge BAK innholdet. Både den og barna er
-   posisjonert uten z-index, og da avgjør DOM-rekkefølgen — et pseudo-element
-   som `::after` er sist, altså ØVERST. Den er ugjennomsiktig i midten
-   (`--gold-soft` er en blandet farge, ikke en alfa), så den la et slør over
-   teksten fra høyre hjørne og nedover: på mobil dekker sirkelen nesten hele
-   kortet, og «Start med 1. Mosebok 1» ble knapt lesbar (#90). z-index gjør
-   rekkefølgen eksplisitt framfor å arve den fra hvor i markupen dekoren står. */
-.home-continue::after {
-  content: '';
-  position: absolute;
-  z-index: 0;
-  top: -110px;
-  right: -90px;
-  width: 380px;
-  height: 380px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--gold-soft) 0%, transparent 70%);
-  opacity: 0.85;
-  pointer-events: none;
-}
-.home-continue > * { position: relative; z-index: 1; }
-.home-continue-verse {
-  margin-top: 12px;
-  font-family: var(--font-serif);
-  color: var(--ink-2);
-  line-height: 1.6;
-  max-width: 52ch;
-}
-.home-clear-btn {
-  margin-left: auto;
-  padding: 4px 10px;
-  background: none;
-  border: none;
-  color: var(--muted);
-  font-size: 1.125rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.home-clear-btn:hover { color: var(--ink); }
-.home-continue-title { font-family: var(--font-serif); font-size: 1.875rem; margin: 4px 0; }
-.home-continue-sub { color: var(--ink-2); }
-.home-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.home-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 16px;
-  border-radius: var(--radius);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-decoration: none;
-}
-.home-btn-primary { background: var(--gold); color: var(--on-accent); }
-.home-btn-primary:hover { color: var(--on-accent); filter: brightness(1.05); }
-.home-btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--ink); }
-.home-btn-ghost:hover { border-color: var(--gold); color: var(--ink); }
+.home-search .sr-form { max-width: none; min-height: 52px; margin: 0 -6px; border-radius: 26px; }
 
-.home-side { display: flex; flex-direction: column; gap: 16px; }
-.home-card {
-  padding: 18px 20px;
-  background: var(--paper-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-}
-.home-card h3 { font-size: 0.9375rem; margin-bottom: 10px; }
-.home-vod-text { font-family: var(--font-serif); line-height: 1.6; color: var(--ink); margin: 0; }
-/* Lange vers klippes med uttoning framfor å skyve kortet ut. `has-more`
-   settes av home.js først når teksten faktisk flommer over. */
-.home-vod-scroll { position: relative; max-height: 8.5em; overflow: hidden; }
-.home-vod-scroll.is-open { max-height: none; }
-.home-vod-scroll.has-more:not(.is-open)::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 3em;
-  background: linear-gradient(to bottom, transparent, var(--paper-2));
-  pointer-events: none;
-}
-.home-vod-more {
-  margin-top: 6px;
-  padding: 0;
-  background: none;
-  border: none;
-  color: var(--gold-text);
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-.home-vod-more:hover { text-decoration: underline; }
-.home-vod-foot { margin-top: 12px; font-size: 0.875rem; display: flex; align-items: center; gap: 10px; }
-.home-vod-ref { flex: 1; min-width: 0; }
-.home-vod-foot a { color: var(--gold-text); font-family: var(--font-mono); font-size: 0.8125rem; }
-.home-vod-note { color: var(--muted); }
-.home-vod-actions { display: flex; gap: 4px; }
-.home-vod-fav {
-  display: inline-flex;
-  padding: 5px;
-  background: none;
-  border: none;
-  color: var(--muted);
-  cursor: pointer;
-  border-radius: var(--radius-sm);
-}
-.home-vod-fav:hover { color: var(--gold-text); background: var(--gold-bg); }
-.home-vod-fav.is-on { color: var(--gold-text); }
-.home-vod-empty { color: var(--muted); font-style: italic; }
-.home-plans-head { display: flex; align-items: baseline; justify-content: space-between; }
-.home-plans-count { font-size: 0.75rem; color: var(--muted); font-family: var(--font-mono); }
-.home-plans-empty p { color: var(--ink-2); margin: 10px 0; }
-.home-plans-btn {
-  display: inline-block;
-  padding: 7px 14px;
-  background: var(--gold-bg);
-  color: var(--gold-text);
-  border-radius: var(--radius);
-  font-size: 0.875rem;
-  text-decoration: none;
-}
-/* Aktiv plan (#35) — fylles av home.js. */
-.home-plans-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.home-plans-tab {
-  padding: 4px 10px;
-  font-size: 0.8125rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  color: var(--ink-2);
-  text-decoration: none;
-}
-.home-plans-tab.is-on { background: var(--gold-bg); color: var(--gold-text); border-color: transparent; }
-.home-plans-tab-add:hover { border-color: var(--gold); }
-.home-plans-streak { display: flex; align-items: baseline; gap: 8px; }
-.home-plans-streak-num { font-family: var(--font-serif); font-size: 1.625rem; color: var(--ink); }
-.home-plans-streak small { color: var(--muted); font-size: 0.75rem; }
-.home-plans-prog {
-  margin: 10px 0;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--border);
-  overflow: hidden;
-}
-.home-plans-prog span { display: block; height: 100%; background: var(--gold); }
-.home-plans-today { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 0.8125rem; }
-.home-plans-what { color: var(--ink-2); }
-.home-plans-when { color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; }
+.home-top { display: contents; }
+.home-top h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.home-order { display: none; }
+.home-books { order: 1; }
+.home-hint { order: 2; }
+.home-band { order: 3; }
 
-/* dagens lesetekst */
-.home-lesetekster { display: flex; flex-direction: column; gap: 12px; }
-.home-todays-reading {
-  padding: 16px 22px;
-  background: var(--paper-2);
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--gold);
-}
-.home-todays-eyebrow {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--gold-text);
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.home-todays-reading h3 { font-size: 1.125rem; }
-.home-todays-reading a { color: var(--ink); }
-.home-todays-reading a:hover { color: var(--gold-text); }
-/* Selve lesningene (#36): etikett + referansechips per slot. */
-.home-todays-slots { display: flex; flex-direction: column; gap: 5px; margin: 10px 0; }
-.home-todays-slot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-.home-todays-slot-label {
-  min-width: 90px;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-family: var(--font-mono);
-}
-.home-todays-slot-refs { display: flex; flex-wrap: wrap; gap: 6px; }
-.home-todays-ref {
-  padding: 2px 9px;
-  font-size: 0.8125rem;
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--gold-text);
-  text-decoration: none;
-}
-.home-todays-ref:hover { background: var(--gold-bg); }
-.home-todays-reading .home-todays-ref { color: var(--gold-text); }
+.home-continue { display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; margin: 8px -6px 0; padding: 8px 18px; border-radius: 28px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+.home-continue > span { flex: 1; min-width: 0; }
+.home-continue .icon { flex: none; }
+.home-plan { display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; color: var(--accent); }
+.home-continue[hidden], .home-plan[hidden] { display: none; }
 
-/* seksjoner */
-.home-section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
-.home-section-sub { color: var(--muted); font-size: 0.875rem; }
+.home-hint { margin: 6px 0 0; font-size: 0.90625rem; color: var(--ink-2); }
+.home-hint a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--accent); }
 
-/* bøker — rammeløst typografisk rutenett. Én ramme per bok ga 66 bokser som
-   druknet gruppeoverskriftene og gjorde forsiden dobbelt så lang (#37). */
-/* Segmentkontrollen BRYTER framfor å presse forsiden bred (#50): ved 150 %
-   tekst er «Chronological» alene bredere enn halve skjermen på 320 px. */
-.home-book-views {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  margin-left: auto;
-  padding: 4px;
-  background: var(--paper-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
-.home-book-view {
-  padding: 5px 14px;
-  font-size: 0.8125rem;
-  background: none;
-  border: none;
-  border-radius: 999px;
-  color: var(--muted);
-  cursor: pointer;
-}
-.home-book-view:hover { color: var(--ink); }
-.home-book-view.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
-.home-book-group { margin-bottom: 24px; }
-.home-book-group-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  padding-bottom: 6px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-}
-.home-book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 100%), 1fr)); gap: 4px 16px; }
-.home-book {
-  display: flex;
-  flex-direction: column;
-  padding: 7px 8px;
-  border-radius: var(--radius-sm);
-  text-decoration: none;
-}
-.home-book:hover { background: var(--gold-bg); }
-.home-book-name { color: var(--ink); }
-.home-book:hover .home-book-name { color: var(--gold-text); }
-.home-book-meta { color: var(--muted); font-size: 0.75rem; font-family: var(--font-mono); }
-.home-book.is-current { background: var(--gold-bg); box-shadow: inset 2px 0 0 var(--gold); }
-.home-book.is-current .home-book-name { color: var(--gold-text); font-weight: 500; }
+/* ── The books ── */
 
-/* utforsk */
-.home-discover-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(13.75rem, 100%), 1fr)); gap: 12px; }
-.home-disc {
-  display: block;
-  padding: 16px 18px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  text-decoration: none;
-  transition: box-shadow 0.12s ease, transform 0.12s ease;
-}
-.home-disc:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
-.home-disc-icon { display: block; color: var(--gold-text); margin-bottom: 10px; }
-.home-disc h4 { font-size: 1rem; margin-bottom: 4px; color: var(--ink); }
-.home-disc p { color: var(--ink-2); font-size: 0.875rem; line-height: 1.5; margin: 0; }
+.home-testament h2, .home-group { margin: 14px 0 7px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.home-group, .home-book-name { display: none; }
 
-@media (max-width: 768px) {
-  .home-hero { grid-template-columns: 1fr; }
-  .home-section-head { flex-wrap: wrap; }
-  .home-book-views { margin-left: 0; }
+.home-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(44px, 3rem), 1fr)); grid-auto-flow: row dense; gap: 4px; margin: 0 -6px; }
+.home-col { display: contents; }
+.home-book summary { display: grid; place-items: center; box-sizing: border-box; min-height: 44px; border-radius: 13px; background: var(--paper-2); color: var(--ink); font-size: 0.875rem; font-weight: 500; line-height: 1.1; text-align: center; cursor: pointer; list-style: none; }
+.home-book summary::-webkit-details-marker { display: none; }
+.home-book-abbr { letter-spacing: -0.015em; }
+.home-book[open] summary { background: var(--accent); color: var(--on-accent); }
+/* Without ::details-content the open book takes a row of its own. With it, the
+   book keeps its place and only the chapters take the row below. */
+.home-book[open] { grid-column: 1 / -1; }
+.home-chapters { box-sizing: border-box; margin: 2px 0; padding: 6px 10px 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); scroll-margin: calc(var(--header-h, 3.5rem) + 60px) 0 16px; }
+.home-chapters-head { display: flex; align-items: baseline; gap: 9px; margin: 0; padding: 6px 4px; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; }
+.home-chapters-head span { font-family: var(--font-ui); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+.home-chapters ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(44px, 2.6rem), 1fr)); gap: 3px; }
+.home-chapters a { display: grid; place-items: center; min-height: 44px; border-radius: 13px; color: var(--ink); font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .home-chapters a:hover { background: var(--paper-2); } }
+
+@supports selector(details::details-content) {
+  @media (max-width: 68.74em) {
+    .home-book { display: contents; }
+    .home-book::details-content { grid-column: 1 / -1; }
+    .home-book:not([open])::details-content { display: none; }
+  }
 }
 
-/* Dagens helligdag (GitHub #3) — samme kortspråk som dagens lesetekst */
-.home-todays-days { display: flex; flex-direction: column; gap: 12px; }
-.home-todays-day {
-  padding: 16px 20px;
-  background: var(--paper-2);
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
+/* ── Below the books ── */
+
+.home-band section { position: relative; margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.home-band h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.home-verse-text { margin: 8px 0 0; font-family: var(--font-serif); font-size: 1.1875rem; line-height: 1.55; }
+.home-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+.home-link:hover { text-decoration: underline; }
+.home-share { position: absolute; top: 6px; right: -10px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
+.home-church { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+.home-church a { color: inherit; text-decoration: none; }
+.home-church a:hover { text-decoration: underline; }
+.home-church time { font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+.home-rows + .home-church { margin-top: 18px; }
+.home-rows a { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 12px; min-height: 54px; padding: 4px 0; box-sizing: border-box; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.home-row-title { flex: 1 1 10rem; font-family: var(--font-serif); font-size: 1.125rem; }
+.home-row-ref { font-size: 0.90625rem; color: var(--ink-2); }
+.home-explore { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); column-gap: 20px; }
+.home-explore a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 500; text-decoration: none; }
+@media (hover: hover) { .home-rows a:hover, .home-explore a:hover { color: var(--accent); } }
+
+/* ── Wide screens: all the names, and the chapters over the page ── */
+
+@media (min-width: 68.75em) {
+  .home-search { display: none; }
+  .home-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 48px; }
+  .home-top h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-family: var(--font-serif); font-size: 2.125rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .home-hint { order: 0; flex: 1 1 15rem; margin: 5px 0 0; }
+  .home-continue { min-height: 44px; margin: 0; padding: 4px 20px; font-size: 0.9375rem; }
+  .home-order:not([hidden]) { display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--paper-2); }
+  .home-order button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: none; color: var(--ink); font: inherit; font-size: 0.90625rem; font-weight: 600; cursor: pointer; }
+  .home-order [aria-pressed='true'] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+
+  .home-testament h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .home-cols { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row; gap: 0 20px; margin: 12px 0 0; }
+  .home-col { display: block; }
+  .home-group { display: block; height: 1.25rem; margin: 0 0 4px; line-height: 1.25rem; white-space: nowrap; }
+  .home-book { position: relative; }
+  .home-book-abbr { display: none; }
+  .home-book-name { display: block; }
+  .home-book summary { display: flex; align-items: center; min-height: 30px; margin: 0 -10px; padding: 2px 10px; border-radius: 16px; background: none; font-size: 0.96875rem; line-height: 1.25; text-align: left; }
+  .home-book[open] summary { font-weight: 600; }
+  .home-chapters { position: absolute; z-index: 3; top: calc(100% + 4px); left: -10px; width: 20.625rem; margin: 0; border-radius: 22px; box-shadow: var(--shadow-lg); }
+  .home-col:nth-child(n + 5) .home-chapters { left: auto; right: -10px; }
+  .home-chapters ol { max-height: 18.5rem; overflow-y: auto; }
+  .home-chapters a { min-height: 40px; }
+
+  .home-band { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; margin-top: 20px; border-top: 1px solid var(--line); }
+  .home-band section { margin: 0; border: 0; }
+  .home-rows a { min-height: 40px; }
+  .home-explore a { min-height: 36px; border: 0; }
 }
-/* Rada bryter: dagnavn + kategori får ikke plass ved siden av hverandre når
-   teksten forstørres (#50 — «Rader med tittel + meta bryter»). */
-.home-todays-day-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; justify-content: space-between; }
-.home-todays-day-head h3 { font-size: 1.125rem; margin: 0; }
-.home-todays-day-head a { color: var(--ink); }
-.home-todays-day-head a:hover { color: var(--gold-text); }
-.home-todays-day-cat {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  /* Ingen `nowrap`: kategorien er en FRASE, ikke en atomær verdi (#50).
-     «Trefaldighetstiden» og «Kolminaisuuden aika» er bredere enn en 320 px
-     skjerm ved 150 % tekst, og da hjelper ingen radbryting rundt den. */
-}
-.home-todays-day-desc { color: var(--ink-2); font-size: 0.875rem; margin: 6px 0 10px; line-height: 1.5; }
-.home-todays-day-refs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
-.home-todays-day-reflabel { font-size: 0.8125rem; color: var(--muted); }
-.home-todays-day-ref {
-  padding: 3px 10px;
-  font-size: 0.8125rem;
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--gold-text);
-  text-decoration: none;
-}
-.home-todays-day-ref:hover { background: var(--gold-bg); color: var(--ink); }
-.home-todays-day-ref.is-secondary { color: var(--ink-2); }
-.home-todays-day-more { font-size: 0.875rem; color: var(--gold-text); text-decoration: none; }
-.home-todays-day-more:hover { text-decoration: underline; }
+@media (min-width: 68.75em) and (hover: hover) { .home-book:not([open]) summary:hover { background: var(--paper-2); } }

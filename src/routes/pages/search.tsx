@@ -5,6 +5,7 @@
 
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
+import { SearchField } from '../../views/search-field.tsx';
 import { Layout } from '../../views/layout.tsx';
 import {
   defaultBibleForLanguage, normalizeBibleId, searchDays, searchGospelParallels, searchImportantWords,
@@ -103,21 +104,6 @@ async function otherKinds(query: string): Promise<Kind[]> {
 // ---------- parts of the page ----------
 
 type Link = (change: Record<string, string | undefined>) => string;
-
-function Field({ query, bible }: { query: string; bible?: string }) {
-  const t = tCtx();
-  return (
-    <form class="sr-form" action={lhref('/sok')} method="get" role="search">
-      <svg class="sr-glass" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7" />
-        <path d="M21 21l-4.3-4.3" />
-      </svg>
-      <input class="sr-input" type="search" name="q" value={query} placeholder={t('s.placeholder')} aria-label={t('s.placeholder')} autocomplete="off" />
-      {bible && <input type="hidden" name="bible" value={bible} />}
-      <button class="sr-submit" type="submit">{t('search.title')}</button>
-    </form>
-  );
-}
 
 function Examples() {
   const t = tCtx();
@@ -301,7 +287,7 @@ r.get('/sok', async (c) => {
         scripts={['search.js']}
       >
         <div class="sr-page">
-          <Field query={query} bible={askedBible} />
+          <SearchField query={query} bible={askedBible} />
           {body as never}
         </div>
       </Layout>,
