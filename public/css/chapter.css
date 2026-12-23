@@ -1,0 +1,324 @@
+/* The chapter page (#337) and `/vers/`. Markup: src/routes/pages/reading.tsx,
+   src/views/chapter-controls.tsx, study-panel.tsx and verse-panel.tsx.
+
+   Under 1100 px (68.75em, so that it follows the reader's text size) the page is
+   the text alone, with a bar at the bottom; what the bar opens are sheets. From
+   1100 px it is three columns, and the same elements stand in the outer two.
+   The number is in public/js/verse-panel.js (`WIDE`) too. */
+
+/* ── The page ── */
+
+.rd-page { --rd-gap: 44px; }
+.site-main:has(.rd-page) { padding-top: 12px; padding-bottom: 24px; }
+
+.rd-top { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 48px; }
+.rd-title { margin: 0; font-family: var(--font-serif); font-size: 2rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
+.rd-title.is-long { font-size: 1.625rem; }
+.rd-mode, .rd-close { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+.rd-mode { margin-right: -8px; }
+.rd-mode[aria-pressed='true'] { background: var(--gold-bg); color: var(--ink); }
+.rd-top-controls { display: none; }
+
+/* The chapter's insight: one quiet row between two thin lines. */
+.rd-main .insights-panel { margin: 4px 0 14px; padding: 0; border: solid var(--line); border-width: 1px 0; border-radius: 0; background: none; box-shadow: none; }
+.rd-main .insights-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 0 9px; min-height: 44px; padding: 6px 0; font-size: 0.9375rem; font-weight: 500; }
+.rd-main .insights-toggle-icon { width: auto; transform: none; color: var(--accent); font-weight: 700; }
+.rd-main .insights-toggle-icon::before { content: '+'; }
+.rd-main .insights-panel[open] .insights-toggle-icon { transform: none; }
+.rd-main .insights-panel[open] .insights-toggle-icon::before { content: '−'; }
+.rd-main .insights-toggle-hint { margin-left: auto; font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+.rd-main .insights-content { padding: 2px 0 14px; }
+
+/* ── The verses ── */
+
+.rd-page .verses { margin: 0; font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.68; }
+/* The colour of a pressed verse reaches 10 px outside the text on each side. */
+.rd-page .verse { margin: 0 -10px; padding: 5px 10px; border: 0; border-radius: 12px; line-height: inherit; cursor: pointer; transition: background-color 0.16s; }
+.rd-page .verse-text { font-size: inherit; }
+.rd-page .verse-number {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 5px;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--accent);
+  text-decoration: none;
+}
+@media (hover: hover) { .rd-page .verse:hover { background: var(--paper-2); } }
+.rd-page .verse.is-open, .rd-page .verse.is-jump-target { background: var(--gold-bg); }
+.rd-page .original-verse, .rd-page .secondary-verse { padding-left: 1.8em; }
+.rd-page .undertekst-label { font-size: 0.875rem; text-transform: none; letter-spacing: 0; }
+
+.rd-no-numbers .rd-page .verse-number:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); }
+/* Running text: the verses follow each other in the line. */
+.rd-flow .rd-page .verse { display: inline; margin: 0; padding: 2px 0; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.rd-flow .rd-page .verse-number { display: inline; min-width: 0; margin-right: 3px; }
+
+/* ── The end of the chapter ── */
+
+.rd-end { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
+.rd-end .read-suggestion { margin: 0; font-size: 1rem; }
+.rd-end .read-suggestion button { min-height: 44px; padding: 4px 18px; font: inherit; }
+.rd-mark-read { min-height: 50px; padding: 8px 20px; border: 1px solid var(--line); border-radius: 26px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
+.rd-mark-read.is-read { background: var(--gold-bg); }
+.rd-mark-read.is-read .rd-plus { display: none; }
+.rd-plus { margin-left: 4px; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
+.rd-next { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; border-radius: 22px; background: var(--accent); color: var(--on-accent); text-decoration: none; }
+.rd-next .icon { flex: none; }
+.rd-next-name { display: block; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
+.rd-next-theme { display: block; margin-top: 4px; font-size: 0.9375rem; line-height: 1.4; }
+
+/* ── Panels and sheets ── */
+
+.rd-panel { box-sizing: border-box; color: var(--ink); font-family: var(--font-ui); }
+.rd-panel-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; min-height: 52px; background: inherit; }
+.rd-panel-title { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; outline: none; }
+.rd-close { margin-right: -12px; }
+
+.rd-panel:popover-open {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 40rem;
+  max-height: 88dvh;
+  margin: 0 auto;
+  padding: 6px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: rd-sheet 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.rd-panel::backdrop { background: rgb(27 27 24 / 0.42); }
+/* The verse's sheet leaves the text in sight and in reach. */
+.rd-verse:popover-open { max-height: 58dvh; }
+.rd-verse::backdrop { display: none; }
+@keyframes rd-sheet { from { transform: translateY(48px); opacity: 0; } }
+
+.rd-theme { margin: 0; padding: 2px 0 14px; border-bottom: 1px solid var(--line); font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.45; }
+.rd-sub { margin: 0 0 4px; font-family: var(--font-ui); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.rd-summary + .rd-summary, .rd-summary + .cm-book-intro { margin-top: 20px; }
+.rd-list { margin: 0; padding: 0; list-style: none; }
+.rd-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; border-bottom: 1px solid var(--line); }
+.rd-list a { padding: 11px 0; font-weight: 600; color: var(--ink); text-decoration: none; }
+.rd-list a:hover { color: var(--accent); }
+.rd-list-note { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+.rd-refs { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; }
+.rd-refs a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--accent); }
+.rd-contribute { margin-top: 6px; }
+
+/* ── One verse ── */
+
+.rd-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.rd-actions-free { display: grid; flex: 2 1 8rem; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 1px; }
+.rd-actions-plus { display: grid; flex: 3 1 12rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; }
+.rd-actions-plus legend { margin: 0 14px 0 auto; padding: 0 6px; font-family: var(--font-mono); font-size: 0.875rem; line-height: 1; color: var(--ink-2); }
+.rd-action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 58px; padding: 4px 2px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 500; line-height: 1.2; cursor: pointer; }
+.rd-actions-free .icon { color: var(--accent); }
+.rd-actions-plus .icon { color: var(--ink-2); }
+.rd-action[aria-pressed='true'] .icon { fill: var(--accent); color: var(--accent); }
+.rd-verse-status { margin: 0; padding: 10px 0; font-size: 0.9375rem; color: var(--ink-2); }
+.rd-verse-status:empty { padding: 0; }
+.rd-read-toggle { min-height: 44px; margin-top: 12px; padding: 6px 18px; border: 1px solid var(--line); border-radius: 22px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; cursor: pointer; }
+.rd-read-toggle[aria-pressed='true'] { background: var(--gold-bg); }
+
+.w4w-words { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 0; font-family: var(--font-serif); font-size: 1.3125rem; }
+.w4w-word { min-height: 46px; padding: 0 11px; border: 0; border-radius: 14px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.w4w-word[aria-pressed='true'] { background: var(--gold-bg); }
+.w4w-explain { margin-top: 16px; line-height: 1.55; }
+.w4w-explain p { margin: 0 0 6px; }
+.w4w-explain strong { font-family: var(--font-serif); font-size: 1.1875rem; }
+.w4w-pron-inline { color: var(--ink-2); }
+
+.vd-versions { margin: 0; padding: 0; border: 0; }
+.vd-versions legend { padding: 0 0 6px; font-size: 0.9375rem; color: var(--ink-2); }
+.version-label { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.version-label input, .vd-list-option input, .rd-toggle input { flex: none; width: 21px; height: 21px; margin: 0; accent-color: var(--accent); }
+.version-title { display: block; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.version-preview { display: block; font-family: var(--font-serif); line-height: 1.5; }
+.version-explanation { display: block; margin-top: 4px; font-size: 0.875rem; color: var(--ink-2); }
+
+.note-item { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.note-content { margin: 0; white-space: pre-wrap; }
+.note-meta { display: flex; align-items: center; justify-content: space-between; font-size: 0.875rem; color: var(--ink-2); }
+.note-delete { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.note-textarea { box-sizing: border-box; width: 100%; margin: 12px 0 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; }
+.fl-action:disabled { opacity: 0.55; cursor: default; }
+.vd-list-option { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); cursor: pointer; }
+
+/* ── The bar at the bottom ── */
+
+.rd-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto 44px;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  font-family: var(--font-ui);
+}
+.rd-bar button, .rd-top-controls button { border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.rd-step { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); }
+.rd-step[aria-disabled] { opacity: 0.35; }
+.rd-bar .rd-step-forward { background: var(--accent); color: var(--on-accent); }
+.rd-pill { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 44px; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.rd-pill button { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; font-size: 0.9375rem; }
+.rd-pill .rd-chapter-button { padding-left: 12px; font-weight: 700; white-space: nowrap; }
+.rd-pill .rd-edition-button { border-left: 1px solid var(--line); }
+.rd-edition-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-down { flex: none; line-height: 0; color: var(--ink-2); }
+.rd-text-button { min-width: 40px; min-height: 44px; padding: 0; font-family: var(--font-serif) !important; font-size: 1.1875rem !important; font-weight: 600 !important; }
+.rd-study-button { min-height: 44px; padding: 0 6px; font-size: 0.9375rem !important; font-weight: 600 !important; }
+/* Little room or large text: the pill gets a line of its own. */
+@media (max-width: 23em) {
+  .rd-bar { grid-template-columns: 44px auto auto 44px; justify-content: space-between; }
+  .rd-pill { grid-row: 1; grid-column: 1 / -1; }
+}
+.site-main:has(.rd-page) ~ .site-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+/* The plus notice stands above the bottom bar, not on it. */
+body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+
+/* ── Book and chapter ── */
+
+.rd-group { margin: 18px 0 6px; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
+.rd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(44px, 2.6rem), 1fr)); gap: 4px; }
+.rd-cell { display: grid; place-items: center; min-height: 44px; border-radius: 14px; background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.rd-grid-books .rd-cell { font-size: 0.875rem; font-weight: 500; }
+.rd-cell[aria-current] { background: var(--accent); color: var(--on-accent); }
+.rd-near-title, .rd-full, .rd-all-books { display: none; }
+
+/* ── Edition ── */
+
+.rd-search { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); color: var(--ink-2); }
+.rd-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.rd-search input { flex: 1; min-height: 44px; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 1rem; }
+.rd-search .icon { flex: none; }
+.rd-none { margin: 16px 0; color: var(--ink-2); }
+.rd-editions { margin: 0; padding: 0; list-style: none; }
+.rd-edition { display: flex; align-items: center; gap: 13px; min-height: 54px; padding: 4px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.rd-radio { box-sizing: border-box; flex: none; width: 21px; height: 21px; border: 2px solid var(--ink-2); border-radius: 50%; }
+.rd-edition[aria-current] .rd-radio { border: 6px solid var(--accent); }
+.rd-edition-label { flex: 1; }
+.rd-edition-title { display: block; font-weight: 600; line-height: 1.3; }
+.rd-edition-line { display: block; font-size: 0.875rem; color: var(--ink-2); }
+.rd-edition-code { font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
+.rd-language { border-bottom: 1px solid var(--line); }
+.rd-language summary { min-height: 48px; padding: 12px 0; font-weight: 500; cursor: pointer; }
+.rd-language .rd-edition:last-child { border-bottom: 0; }
+.rd-segment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: var(--paper-2); }
+.rd-segment > * { display: grid; place-items: center; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 22px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
+.rd-segment > [aria-current], .rd-segment > [aria-pressed='true'] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.rd-select { box-sizing: border-box; min-height: 44px; border-radius: 22px; background-color: var(--surface); color: var(--ink); font: inherit; font-size: 1rem; }
+.rd-segment + .rd-select { width: 100%; margin-top: 8px; }
+
+/* ── Text ── */
+
+.rd-sizes { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 4px 0 8px; }
+.rd-sizes > * { min-height: 54px; font-family: var(--font-serif); }
+.rd-sizes > :nth-child(1) { font-size: 1rem; }
+.rd-sizes > :nth-child(2) { font-size: 1.25rem; }
+.rd-sizes > :nth-child(3) { font-size: 1.5625rem; }
+.rd-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; min-height: 50px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.rd-mapping { flex-wrap: wrap; }
+
+/* ── Reading mode: the text and nothing else ── */
+
+.rd-reading .site-header, .rd-reading .rd-bar, .rd-reading .insights-panel, .rd-reading .site-footer { display: none; }
+
+/* ── One verse as a page (`/vers/`) ── */
+
+.rd-verse-page { max-width: 42rem; margin: 0 auto; }
+.rd-verse-page h1 { font-family: var(--font-serif); font-size: 2rem; }
+.rd-verse-quote { font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.6; }
+
+/* ── Wide screens: three columns ── */
+
+@media (max-width: 68.74em) {
+  /* A browser without popovers still reaches the text and the links. */
+  .rd-left:not(:has(:popover-open)), .rd-resize { display: contents; }
+  .rd-resize { display: none; }
+}
+
+@media (min-width: 68.75em) {
+  .site-main:has(.rd-page) { padding: 0 24px; }
+  .rd-page {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) var(--rd-side, 344px);
+    gap: 0 var(--rd-gap);
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  .rd-left, .rd-right { position: sticky; top: var(--header-h, 3.5rem); align-self: start; height: calc(100dvh - var(--header-h, 3.5rem)); }
+
+  .rd-bar { display: none; }
+  .site-main:has(.rd-page) ~ .site-footer { padding-bottom: 0; }
+  body:has(.rd-page) .plus-cta { bottom: 16px; }
+
+  .rd-top { position: sticky; top: var(--header-h, 3.5rem); z-index: 2; flex-wrap: wrap; padding: 20px 0 10px; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .rd-title { flex: 1 1 200px; font-size: 2.125rem; }
+  .rd-title.is-long { font-size: 1.75rem; }
+  .rd-mode { display: none; }
+  .rd-top-controls { display: flex; align-items: center; gap: 6px; }
+  .rd-top-controls .rd-edition-button { display: flex; align-items: center; gap: 7px; min-height: 44px; max-width: 14rem; padding: 0 15px; border: 1px solid var(--line); border-radius: 22px; font-size: 0.9375rem; font-weight: 600; }
+  .rd-steps { display: flex; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+  .rd-steps .rd-step { border-radius: 0; }
+  .rd-steps .rd-step + .rd-step { border-left: 1px solid var(--line); }
+  @media (hover: hover) { .rd-top-controls button:hover, a.rd-step:hover, .rd-left .rd-cell:not([aria-current='page']):hover { background: var(--paper-2); } }
+
+  .rd-main .insights-panel { margin: 0 0 12px; border-top: 0; }
+  .rd-page .verses { font-size: 1.25rem; line-height: 1.7; }
+  .rd-main { padding-bottom: 48px; }
+  .rd-end { flex-flow: row wrap; align-items: stretch; }
+  .rd-end .read-suggestion { flex: 1 0 100%; box-sizing: border-box; }
+  .rd-next { flex: 1 1 17rem; }
+
+  /* The chapters and the books of the group, always in sight. */
+  .rd-left .rd-panel { display: block; position: static; width: auto; height: 100%; margin: 0; padding: 26px 0 24px; overflow-y: auto; border: 0; background: none; }
+  .rd-left .rd-panel-head { position: static; min-height: 0; margin-bottom: 8px; }
+  .rd-left .rd-panel-title { font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
+  .rd-left .rd-close, .rd-left .rd-group:not(.rd-near-title), .rd-left .rd-cell:not(.is-near):not(.rd-grid:not(.rd-grid-books) > *) { display: none; }
+  .rd-left .rd-near-title { display: block; margin-top: 24px; }
+  .rd-left .rd-grid { grid-template-columns: repeat(auto-fill, minmax(max(30px, 1.9rem), 1fr)); gap: 2px; }
+  .rd-left .rd-cell { min-height: 34px; border-radius: 10px; background: none; font-size: 0.875rem; font-weight: 500; }
+  .rd-left .rd-cell[aria-current='page'] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+  .rd-left .rd-grid-books { grid-template-columns: minmax(0, 1fr); }
+  .rd-left .rd-grid-books .rd-cell { grid-template-columns: minmax(0, 1fr) auto; place-items: center start; min-height: 36px; padding: 0 6px; }
+  .rd-left .rd-grid-books .rd-cell[aria-current] { background: none; color: var(--ink); font-weight: 700; }
+  .rd-abbr { display: none; }
+  .rd-full { display: inline; }
+  .rd-all-books { display: inline-flex; }
+
+  /* The study panel, or the verse that is open. */
+  .rd-right .rd-panel { position: static; width: auto; max-height: calc(100% - 40px); margin: 20px 0; padding: 4px 20px 22px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); }
+  .rd-study, .rd-verse:not([hidden]) { display: block; }
+  .rd-right:has(.rd-verse:not([hidden])) .rd-study { display: none; }
+  .rd-study .rd-close { display: none; }
+  .rd-resize { position: absolute; inset: 20px auto 20px -26px; width: 16px; cursor: col-resize; touch-action: none; }
+  .rd-resize:hover { background: linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat; }
+
+  /* The edition and the text open under their buttons. */
+  .rd-sheet:popover-open { inset: calc(var(--header-h, 3.5rem) + 76px) max(24px, calc((100vw - 1240px) / 2 + var(--rd-side, 344px) + var(--rd-gap))) auto auto; width: 22rem; max-height: calc(100dvh - var(--header-h, 3.5rem) - 100px); margin: 0; padding: 6px 18px 18px; border: 1px solid var(--line); border-radius: 22px; }
+  .rd-sheet::backdrop { background: none; }
+
+  /* The text and the panel side by side (P). */
+  .rd-half .rd-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: none; }
+  .rd-half .rd-left { display: none; }
+
+  .rd-reading .rd-page { grid-template-columns: minmax(0, 42rem); justify-content: center; }
+  .rd-reading .rd-left, .rd-reading .rd-right, .rd-reading .rd-top-controls { display: none; }
+  .rd-reading .rd-mode { display: grid; }
+  .rd-reading .rd-top { top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-panel:popover-open { animation: none; }
+  .rd-page .verse { transition: none; }
+}

@@ -37,7 +37,7 @@ async function applyUserPrimary(userBibleId, bibles) {
   const stored = await getChapter(bookId, chapter, userBibleId);
   const meta = bibles.find((b) => b.id === userBibleId);
   const name = meta ? meta.name : t('is.ownTranslation');
-  const rail = document.querySelector('.chapter-rail');
+  const verses = document.querySelector('[data-verses]');
   // Kan kjøres to ganger: først fra den lokale kopien, så igjen når synken
   // har hentet bibelen (#134). Notatet fra første runde skal ikke bli stående.
   document.querySelector('.user-bible-note')?.remove();
@@ -45,7 +45,7 @@ async function applyUserPrimary(userBibleId, bibles) {
   note.className = 'user-bible-note';
   if (!stored) {
     note.textContent = t('is.chapterMissingInOwn', { name, fallback: fallbackName() });
-    rail?.after(note);
+    verses?.before(note);
     return;
   }
   const byVerse = new Map(stored.verses.map((v) => [v.verse, v.text]));
@@ -58,13 +58,12 @@ async function applyUserPrimary(userBibleId, bibles) {
       plain.textContent = text;
       // `lang` var osnb-tekstens; en egen bibels språk vet vi ikke (3.1.2, #163).
       plain.removeAttribute('lang');
-      verseEl.querySelector('.footnotes')?.remove(); // fotnotene hører til osnb-teksten
     } else {
       verseEl.classList.add('user-bible-missing');
     }
   });
   note.textContent = t('is.showingOwn', { name, fallback: fallbackName() });
-  rail?.after(note);
+  verses?.before(note);
 }
 
 async function applyUserSecondary(userSecondaryId, bibles) {
@@ -89,29 +88,40 @@ async function applyUserSecondary(userSecondaryId, bibles) {
 }
 
 function extendSwitcher(bibles, userBibleId) {
-  const box = document.querySelector('.tools-bibles');
+  const list = document.querySelector('[data-own-editions]');
   const hidden = readJSON('bible-settings', {}).hiddenBibles || [];
-  if (box) {
-    box.querySelectorAll('.tools-bible-button').forEach((btn) => {
-      const href = btn.getAttribute('href') || '';
-      const value = /bible=osnn/.test(href) ? 'osnn' : 'osnb';
-      // SSR markerer osnb aktiv når en egen bibel vises — flytt markeringen.
-      if (userBibleId) btn.classList.remove('is-active');
-      const active = !userBibleId && btn.classList.contains('is-active');
-      if (hidden.includes(value) && !active) btn.hidden = true;
+  if (list) {
+    document.querySelectorAll('[data-edition]').forEach((row) => {
+      if (hidden.includes(row.dataset.edition) && !row.querySelector('[aria-current]')) row.remove();
     });
     // Velgeren tegnes på nytt når synken har endret lista (#134) — de egne
-    // knappene fra forrige runde må ut først, ellers dobles de.
-    box.querySelectorAll('[data-user-bible]').forEach((a) => a.remove());
+    // radene fra forrige runde må ut først, ellers dobles de.
+    list.querySelectorAll('[data-user-bible]').forEach((row) => row.remove());
     for (const bible of bibles) {
       if (hidden.includes(bible.id) && bible.id !== userBibleId) continue;
+      const row = document.createElement('li');
+      row.dataset.edition = bible.id;
+      row.dataset.userBible = bible.id;
+      row.dataset.search = bible.name.toLowerCase();
       const a = document.createElement('a');
-      a.className = `tools-bible-button ${bible.id === userBibleId ? 'is-active' : ''}`;
-      a.dataset.userBible = bible.id;
+      a.className = 'rd-edition';
       a.href = currentQueryWith('bible', bible.id);
-      a.textContent = bible.name;
-      box.append(a);
+      if (bible.id === userBibleId) a.setAttribute('aria-current', 'true');
+      const radio = document.createElement('span');
+      radio.className = 'rd-radio';
+      radio.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = 'rd-edition-label';
+      const title = document.createElement('span');
+      title.className = 'rd-edition-title';
+      title.textContent = bible.name;
+      label.append(title);
+      a.append(radio, label);
+      row.append(a);
+      list.append(row);
     }
+    const shown = bibles.find((b) => b.id === userBibleId);
+    if (shown) document.querySelectorAll('[data-edition-name]').forEach((n) => (n.textContent = shown.name));
   }
   const select = document.querySelector('[data-secondary-select]');
   if (select) {

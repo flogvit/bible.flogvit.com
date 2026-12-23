@@ -8,7 +8,7 @@ import type { BibleEdition } from '../lib/bible.ts';
 import { bookAbbr, bookName, booksData, type BookInfo } from '../lib/books-data.ts';
 import { relFor } from '../lib/crawl.ts';
 import { editionLabel } from '../lib/edition-label.ts';
-import { langName, lhref, type Translator } from '../lib/i18n.ts';
+import { langName, lhref, type MessageKey, type Translator } from '../lib/i18n.ts';
 import { originalScriptLang } from '../lib/lang.ts';
 import { toUrlSlug } from '../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
@@ -16,6 +16,17 @@ import { Icon } from './icons.tsx';
 
 /** Our own editions go by the name of their language; it is the same in every interface. */
 const OWN_NAMES: Record<string, string> = { osnb: 'Bokmål', osnn: 'Nynorsk', osen: 'English', oses: 'Español' };
+
+/** The books that belong together, as on the front page: a wide screen shows only the book's own group. */
+const GROUPS: { key: MessageKey; from: number; to: number }[] = [
+  { key: 'grp.pentateuch', from: 1, to: 5 },
+  { key: 'grp.historical', from: 6, to: 17 },
+  { key: 'grp.poetic', from: 18, to: 22 },
+  { key: 'grp.prophets', from: 23, to: 39 },
+  { key: 'grp.gospels', from: 40, to: 44 },
+  { key: 'grp.pauline', from: 45, to: 57 },
+  { key: 'grp.other', from: 58, to: 66 },
+];
 
 /** What the edition is called where there is little room: «Bokmål», «KJV», «Diodati». */
 export const editionShortName = (e: Pick<BibleEdition, 'id' | 'name_native' | 'abbreviation'>): string =>
@@ -130,6 +141,7 @@ function Sheet({ id, title, titleAttrs, t, children }: { id: string; title: stri
 }
 
 export function PickerSheet({ book, chapter, query, t }: ChapterRef & { query: string; t: Translator }) {
+  const group = GROUPS.find((g) => book.id >= g.from && book.id <= g.to)!;
   return (
     <Sheet id="rd-picker" title={bookName(book)} titleAttrs={{ 'data-picker-book': true }} t={t}>
       <div class="rd-grid" data-picker-grid data-current-slug={toUrlSlug(book.short_name)} data-current-chapter={String(chapter)} data-query={query}>
@@ -139,6 +151,8 @@ export function PickerSheet({ book, chapter, query, t }: ChapterRef & { query: s
           </a>
         ))}
       </div>
+      {/* «Det nye testamente · Evangeliene & Apg»: the part after the testament. */}
+      <h3 class="rd-group rd-near-title">{t(group.key).split(' · ').at(-1)}</h3>
       {(['OT', 'NT'] as const).map((testament) => (
         <>
           <h3 class="rd-group">{t(testament === 'OT' ? 'st.ot' : 'st.nt')}</h3>
@@ -149,18 +163,21 @@ export function PickerSheet({ book, chapter, query, t }: ChapterRef & { query: s
                 <a
                   href={lhref(chapterPath({ book: b, chapter: 1 }, query))}
                   rel={relFor(query)}
-                  class="rd-cell"
+                  class={`rd-cell ${b.id >= group.from && b.id <= group.to ? 'is-near' : ''}`}
                   aria-label={bookName(b)}
                   aria-current={b.id === book.id ? 'true' : undefined}
                   data-picker-slug={toUrlSlug(b.short_name)}
                   data-picker-chapters={String(b.chapters)}
                 >
-                  {bookAbbr(b)}
+                  <span class="rd-abbr">{bookAbbr(b)}</span>
+                  <span class="rd-full">{bookName(b)}</span>
+                  <span class="rd-full rd-count">{b.chapters}</span>
                 </a>
               ))}
           </div>
         </>
       ))}
+      <a href={lhref('/')} class="fl-link rd-all-books">{t('rd.allBooks')}</a>
     </Sheet>
   );
 }
