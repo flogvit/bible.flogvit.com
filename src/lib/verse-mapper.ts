@@ -127,6 +127,24 @@ export function osnbToMapping(mappingId: string, bookId: number, chapter: number
   return { chapter: target.chapter, verse: isFoldedTitle(cross, bookId, chapter, verse, target) ? 0 : target.verse };
 }
 
+/**
+ * The verses of a book's last chapter that stand in `chapter` in another
+ * numbering, where we have no such chapter: KJV's Malachi 4 is our 3:19–24
+ * (#334). Null when that numbering does not have it either.
+ */
+export function versesOfExtraChapter(
+  mappingId: string,
+  bookId: number,
+  chapter: number,
+): { chapter: number; start: number; end: number } | null {
+  const counts = verseCounts[bookId]!;
+  const last = counts.length;
+  const verses = Array.from({ length: counts[last - 1]! }, (_, i) => i + 1).filter(
+    (verse) => osnbToMapping(mappingId, bookId, last, verse).chapter === chapter,
+  );
+  return verses.length > 0 ? { chapter: last, start: verses[0]!, end: verses.at(-1)! } : null;
+}
+
 /** Rå UkvnMappingFile for en mapping-id (serveres til frontend). */
 export function getKvnMappingRaw(mappingId: string): UkvnMappingFile {
   return mappingFile(mappingId);

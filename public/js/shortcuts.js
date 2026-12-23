@@ -1,7 +1,7 @@
 // Tastatursnarveier — port av KeyboardShortcuts.tsx til vanilla (global øy,
 // lastes fra layout på alle sider). Kapittelnavigasjon leser data-attributter
 // som lesesiden setter på <body>: data-book-slug, data-chapter,
-// data-max-chapter, data-next-book-slug, data-bible-query.
+// data-max-chapter, data-next-book-slug, data-prev-query, data-next-query.
 // Layout-modus (R/N/P) sendes som CustomEvent (bibel:layout-mode), som
 // lesesiden lytter på.
 
@@ -144,21 +144,20 @@ document.addEventListener('keydown', (e) => {
   }
 
   // Kapittelnavigasjon (kun på kapittelsider — data-attributter fra lesesiden).
-  const { bookSlug, chapter, maxChapter, nextBookSlug, bibleQuery } = document.body.dataset;
+  const { bookSlug, chapter, maxChapter, nextBookSlug, prevQuery = '', nextQuery = '' } = document.body.dataset;
   if (bookSlug && chapter && maxChapter) {
     const cur = parseInt(chapter, 10);
     const max = parseInt(maxChapter, 10);
-    const q = bibleQuery || '';
 
     if (e.key === 'ArrowLeft' && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
-      if (cur > 1) location.href = localeHref(`/${bookSlug}/${cur - 1}${q}`);
+      if (cur > 1) location.href = localeHref(`/${bookSlug}/${cur - 1}${prevQuery}`);
       return;
     }
     if (e.key === 'ArrowRight' && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
-      if (cur < max) location.href = localeHref(`/${bookSlug}/${cur + 1}${q}`);
-      else if (nextBookSlug) location.href = localeHref(`/${nextBookSlug}/1${q}`);
+      if (cur < max) location.href = localeHref(`/${bookSlug}/${cur + 1}${nextQuery}`);
+      else if (nextBookSlug) location.href = localeHref(`/${nextBookSlug}/1${nextQuery}`);
       return;
     }
     if (!e.metaKey && !e.ctrlKey && !e.altKey && /^[1-9]$/.test(e.key)) {

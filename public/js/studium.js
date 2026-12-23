@@ -77,7 +77,7 @@ if (resizer && page) {
 // ── Book and chapter: a book shows its chapters before it leads away ─
 const grid = document.querySelector('[data-picker-grid]');
 if (grid) {
-  const { currentSlug, currentChapter, query } = grid.dataset;
+  const { currentSlug, currentChapter } = grid.dataset;
   const books = document.querySelectorAll('[data-picker-slug]');
   books.forEach((book) => {
     book.addEventListener('click', (e) => {
@@ -89,7 +89,8 @@ if (grid) {
       grid.replaceChildren(
         ...Array.from({ length: Number(book.dataset.pickerChapters) }, (_, i) => {
           const a = el('a', 'rd-cell', String(i + 1));
-          a.href = localeHref(`/${slug}/${i + 1}${query}`);
+          // The book's own link names the edition only when the edition has the book (#334).
+          a.href = localeHref(`/${slug}/${i + 1}${book.search}`);
           if (slug === currentSlug && String(i + 1) === currentChapter) a.setAttribute('aria-current', 'page');
           return a;
         }),

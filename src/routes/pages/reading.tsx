@@ -8,8 +8,8 @@
 // every choice that changes the page is a link. studium.js owns the panel, the
 // sheets and the commentary's reading view.
 // The contract with shortcuts.js: <body data-book-slug data-chapter
-// data-max-chapter data-next-book-slug data-bible-query> and the CustomEvent
-// 'bibel:layout-mode'.
+// data-max-chapter data-next-book-slug data-prev-query data-next-query> and
+// the CustomEvent 'bibel:layout-mode'.
 
 import { Hono, type Context } from 'hono';
 import { raw } from 'hono/html';
@@ -31,7 +31,8 @@ import {
   TopControls,
   type ChapterRef,
 } from '../../views/chapter-controls.tsx';
-import { getBookInfoBySlug, getBookInfoById, bookName, bookNameById, bookAbbrById } from '../../lib/books-data.ts';
+import { booksData, getBookInfoBySlug, getBookInfoById, bookName, bookNameById, bookAbbrById } from '../../lib/books-data.ts';
+import { editionLabel } from '../../lib/edition-label.ts';
 import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { parseStandardRef, refSegmentToUrl, refSegmentsToVerseRefs } from '../../lib/standard-ref-parser.ts';
@@ -63,12 +64,15 @@ import {
   offlineEditions,
   defaultBibleForLanguage,
   editionLang,
+  chaptersInEdition,
   editionsWithChapter,
   langDir,
 } from '../../lib/bible.ts';
 import { currentChosenEdition } from '../../lib/edition-choice.ts';
-import type { BibleCandidate, Verse, Reference, Prophecy, VerseRef } from '../../lib/bible.ts';
-import { mapChapter, resolveMappingId, getAvailableMappings } from '../../lib/verse-mapper.ts';
+import type { BibleCandidate, BibleEdition, Verse, Reference, Prophecy, VerseRef } from '../../lib/bible.ts';
+import { mapChapter, resolveMappingId, getAvailableMappings, versesOfExtraChapter } from '../../lib/verse-mapper.ts';
+// @ts-expect-error — shared client module without types (#91)
+import { verseHash } from '../../../public/js/verse-hash.js';
 import { getWorksForChapter } from '../../lib/works.ts';
 import { songIndex, songsForPassage } from '../../lib/songs.ts';
 import { getCommentaryForChapter } from '../../lib/commentary-data.ts';
@@ -697,18 +701,24 @@ function VerseBlock({
 
 // ── Which edition, mapping and secondary text the page shows ─────────
 
-async function readingChoice(c: Context<AppEnv>, bookId: number) {
+async function readingChoice(c: Context<AppEnv>, bookId: number, chapter: number) {
   // Utgavevalget følger locale (GitHub #13): kandidatene kommer fra
   // contentLanguageChain over importerte utgaver, så /en/ serverer osen den
   // dagen den finnes og faller til osnb (med hint) til da — per kapittel.
-  // Et eksplisitt ?bible=-valg overstyrer og fallbacker ikke.
+  // Et eksplisitt ?bible=-valg overstyrer. Mangler utgaven kapittelet, vises
+  // det samme som uten valget, og siden sier det (#334).
   const contentLang = localeToContentLanguage(c.get('locale'));
   // The reader's chosen edition (#182) goes first, whatever the interface
   // language; the language's editions stay behind it for a chapter the chosen
   // one does not have. The choice is the default, so it is kept out of the
   // URLs like the language's default is.
   const chosen = currentChosenEdition();
-  const languageCandidates = await readableBibleCandidates(contentLang);
+  const [languageCandidates, allEditions, withChapter] = await Promise.all([
+    readableBibleCandidates(contentLang),
+    getBibleEditions(),
+    editionsWithChapter(bookId, chapter),
+  ]);
+  const editionById = new Map(allEditions.map((e) => [e.id, e]));
   const candidates: BibleCandidate[] = chosen
     ? [
         { id: chosen, lang: (await editionLang(chosen)) ?? contentLang },
@@ -726,11 +736,17 @@ async function readingChoice(c: Context<AppEnv>, bookId: number) {
   const mappingParam = normalizeBibleId(c.req.query('mapping'));
   const mapping = (mappingParam && mappingParam !== 'osnb' ? resolveMappingId(mappingParam) : null) ?? null;
   const requestedSecondary = c.req.query('secondary') || undefined;
+  // The edition asked for, when it is one of ours and lacks this chapter. An id
+  // we do not know stays the only candidate, and so a 404.
+  const requested = explicitBible ?? chosen;
+  const missing = requested && !withChapter.has(requested) ? editionById.get(requested) : undefined;
   const ssrCandidates: BibleCandidate[] =
     userBible ? [{ id: 'osnb', lang: 'nb' }]
-    : explicitBible
+    : explicitBible && !missing
       ? [{ id: explicitBible, lang: (await editionLang(explicitBible)) ?? contentLang }]
-    : candidates;
+    // Asked here, not by whether rows came back: with a mapping, mapChapter()
+    // fills in osnb's text for what the edition lacks.
+    : candidates.filter((x) => withChapter.has(x.id));
   // Språket versteksten står på (3.1.2, #163). Grunntekstene har faste koder
   // (de samme som `lang` på grunnteksten ellers på sida); en leseutgave har
   // språket fra `bible_editions`, som kandidatlista alt har lest.
@@ -738,18 +754,38 @@ async function readingChoice(c: Context<AppEnv>, bookId: number) {
     served.id === 'tanach' ? 'he'
     : served.id === 'sblgnt' ? 'el'
     : (candidates.find((x) => x.id === served.id)?.lang ?? served.lang);
-  /** Lenker bevarer det FORESPURTE valget (inkl. user:-bibler). */
+  /** Lenker til dette kapittelet bevarer det FORESPURTE valget (inkl. user:-bibler), når utgaven har det. */
   const queryWith = (over: { bible?: string; secondary?: string | null } = {}) =>
     buildQuery(
-      over.bible ?? requestedBible,
+      over.bible ?? (missing ? localeDefault.id : requestedBible),
       mapping ?? undefined,
       over.secondary === undefined ? requestedSecondary : (over.secondary ?? undefined),
       localeDefault.id,
     );
+  /** The query of a link to any of `links`: the edition is named only where it has the chapter (#334). */
+  const queryForLinks = async (links: ChapterRef[]) => {
+    const has =
+      explicitBible && editionById.has(explicitBible)
+        ? await chaptersInEdition(explicitBible, links.map((l) => ({ bookId: l.book.id, chapter: l.chapter })))
+        : null;
+    return (to: ChapterRef) =>
+      queryWith({ bible: !has || has.has(`${to.book.id}-${to.chapter}`) ? requestedBible : localeDefault.id });
+  };
   return {
     contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, ssrCandidates, textLang, queryWith,
+    queryForLinks, editionById, withChapter, missing,
     hebrew: getOriginalLanguage(bookId) === 'hebrew',
   };
+}
+
+/** One line that says which translation lacks the chapter, and which one is shown (#334). */
+function EditionMissing({ missing, shown, t }: { missing: BibleEdition | undefined; shown: BibleEdition | undefined; t: Translator }) {
+  if (!missing || !shown) return null;
+  return (
+    <p class="chapter-untranslated" data-edition-missing>
+      {t('is.chapterMissingInOwn', { name: editionLabel(missing), fallback: editionLabel(shown) })}
+    </p>
+  );
 }
 
 // ── What there is about one verse ────────────────────────────────────
@@ -767,7 +803,7 @@ r.get('/vers/:ref', async (c) => {
   const verse = Number(match![3]);
   if (chapter < 1 || chapter > book.chapters || verse < 1) return c.notFound();
 
-  const choice = await readingChoice(c, book.id);
+  const choice = await readingChoice(c, book.id, chapter);
   const slug = toUrlSlug(book.short_name);
   const query = choice.queryWith();
   const chapterHref = lhref(`/${slug}/${chapter}${query}`);
@@ -788,6 +824,7 @@ r.get('/vers/:ref', async (c) => {
       >
         <article class="rd-verse-page">
           <h1>{name}</h1>
+          <EditionMissing missing={choice.missing} shown={choice.editionById.get(served.id)} t={t} />
           <p class="rd-verse-quote" lang={lang} dir={langDir(lang)}>{data.verse.text}</p>
           <p>
             <a class="fl-link" href={`${chapterHref}#v${verse}`}>{t('fl.readInChapter')}</a>
@@ -822,10 +859,20 @@ r.get('/:book/:chapter', async (c) => {
 
   const chapter = parseInt(chapterStr, 10);
   if (isNaN(chapter) || chapter < 1 || !/^\d+$/.test(chapterStr)) return c.notFound();
-  if (chapter > book.chapters) return c.notFound();
+  if (chapter > book.chapters) {
+    // A chapter only another numbering has: KJV's Malachi 4 (#334).
+    const numbering = resolveMappingId(normalizeBibleId(c.req.query('mapping') || c.req.query('bible')) ?? '');
+    const ours = numbering && versesOfExtraChapter(numbering, book.id, chapter);
+    if (!ours) return c.notFound();
+    // The target is in our numbering; with `mapping` those verses would not be there.
+    const url = new URL(c.req.url);
+    url.searchParams.delete('mapping');
+    const target = encodeURI(lhref(`/${toUrlSlug(book.short_name)}/${ours.chapter}`));
+    return c.redirect(target + url.search + verseHash(ours.start, ours.end), 301);
+  }
 
-  const choice = await readingChoice(c, book.id);
-  const { contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, queryWith } = choice;
+  const choice = await readingChoice(c, book.id, chapter);
+  const { contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, queryWith, editionById, withChapter } = choice;
   const userSecondary = requestedSecondary?.startsWith('user:') ? requestedSecondary : undefined;
   const secondary = userSecondary ? undefined : requestedSecondary;
   const { data, bible: served } = await loadChapterWithFallback(
@@ -849,15 +896,18 @@ r.get('/:book/:chapter', async (c) => {
     chapter > 1 ? { book, chapter: chapter - 1 } : prevBook ? { book: prevBook, chapter: prevBook.chapters } : null;
 
   // The sheet offers only editions that have this chapter (#221, #238): Tyndale
-  // on Isaiah, or JPS on John 3, led to a 404.
-  const [inOrder, allEditions, withChapter, nextSummary] = await Promise.all([
+  // on Isaiah, or JPS on John 3, led to a 404. `next` is a chapter of this book
+  // or the first of another, so it is among the links already.
+  const [inOrder, queryTo, nextSummary] = await Promise.all([
     offlineEditions(contentLang),
-    getBibleEditions(),
-    editionsWithChapter(book.id, chapter),
+    choice.queryForLinks([
+      ...booksData.map((b) => ({ book: b, chapter: 1 })),
+      ...Array.from({ length: book.chapters }, (_, i) => ({ book, chapter: i + 1 })),
+      ...(prev ? [prev] : []),
+    ]),
     next ? getChapterSummary(next.book.id, next.chapter, contentLang) : null,
   ]);
-  const byId = new Map(allEditions.map((e) => [e.id, e]));
-  const editions = inOrder.flatMap((e) => (withChapter.has(e.id) ? (byId.get(e.id) ?? []) : []));
+  const editions = inOrder.flatMap((e) => (withChapter.has(e.id) ? (editionById.get(e.id) ?? []) : []));
   const locale = c.get('locale');
   const ownLanguages = locale === 'nb' || locale === 'nn' ? ['nb', 'nn', 'no'] : [locale];
 
@@ -872,12 +922,12 @@ r.get('/:book/:chapter', async (c) => {
   // Kontrakten mot shortcuts.js: data-attributter på <body>.
   const bodyData = `(function(d){d.bookSlug=${JSON.stringify(canonicalSlug)};d.chapter='${chapter}';d.maxChapter='${book.chapters}';${
     nextBook ? `d.nextBookSlug=${JSON.stringify(toUrlSlug(nextBook.short_name))};` : ''
-  }d.bibleQuery=${JSON.stringify(query)};d.bookId='${book.id}';d.bookName=${JSON.stringify(bookName(book))};d.bibleName=${JSON.stringify(bible.toUpperCase())};d.totalVerses='${data.verses.length}';${
+  }d.prevQuery=${JSON.stringify(prev ? queryTo(prev) : '')};d.nextQuery=${JSON.stringify(next ? queryTo(next) : '')};d.bookId='${book.id}';d.bookName=${JSON.stringify(bookName(book))};d.bibleName=${JSON.stringify(bible.toUpperCase())};d.totalVerses='${data.verses.length}';${
     userBible ? `d.userBible=${JSON.stringify(userBible)};` : ''
   }${userSecondary ? `d.userSecondary=${JSON.stringify(userSecondary)};` : ''}})(document.body.dataset);`;
 
   const props = layoutProps(c);
-  const controls = { book, chapter, query, prev, next, edition: byId.get(bible) ?? null, t };
+  const controls = { book, chapter, queryTo, prev, next, edition: editionById.get(bible) ?? null, t };
 
   return c.html(
     <Layout {...props}
@@ -897,7 +947,7 @@ r.get('/:book/:chapter', async (c) => {
       {raw(`<script>${VIEW_SCRIPT}${bodyData}</script>`)}
       <div class="rd-page" data-reading-root>
         <div class="rd-left">
-          <PickerSheet book={book} chapter={chapter} query={query} t={t} />
+          <PickerSheet book={book} chapter={chapter} queryTo={queryTo} t={t} />
         </div>
 
         <article class="rd-main" data-reading-column>
@@ -909,6 +959,7 @@ r.get('/:book/:chapter', async (c) => {
             <TopControls {...controls} />
           </header>
 
+          <EditionMissing missing={choice.missing} shown={editionById.get(bible)} t={t} />
           {untranslated && (
             <p class="chapter-untranslated" data-untranslated>
               {t('rd.untranslated')}
@@ -956,7 +1007,7 @@ r.get('/:book/:chapter', async (c) => {
               <span data-crr-label>{t('rd.markRead')}</span> <span class="rd-plus">plus</span>
             </button>
             {next && (
-              <a class="rd-next" href={lhref(`/${toUrlSlug(next.book.short_name)}/${next.chapter}${query}`)} rel={relFor(query)}>
+              <a class="rd-next" href={lhref(`/${toUrlSlug(next.book.short_name)}/${next.chapter}${queryTo(next)}`)} rel={relFor(queryTo(next))}>
                 <span>
                   <span class="rd-next-name">{verseRefName(next.book.id, next.chapter)}</span>
                   {nextTheme && <span class="rd-next-theme">{nextTheme}</span>}
