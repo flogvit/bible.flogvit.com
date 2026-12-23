@@ -45,7 +45,7 @@ const CHROME_ISLAND_KEYS = [
   // Hurtigtast-hjelpen (shortcuts.js) — «?» virker på hver side.
   'kbd.title', 'kbd.general', 'kbd.toggleHelp', 'kbd.gotoSearch', 'kbd.normalView',
   'kbd.readingMode', 'kbd.panelMode', 'kbd.closeDialogs', 'kbd.chapterNav',
-  'kbd.chapterPagesOnly', 'kbd.prevChapter', 'kbd.nextChapter', 'kbd.switchPanelTab',
+  'kbd.chapterPagesOnly', 'kbd.prevChapter', 'kbd.nextChapter',
   'kbd.jumpToVerse', 'kbd.quickNav', 'kbd.useModMac', 'kbd.useModPc', 'kbd.homeBookList',
   'nav.days',
   // sync.js sin statuslinje.

@@ -1,44 +1,53 @@
-// Lesesiden — port av bibel/src/pages/ChapterPage.tsx + ChapterContent og
-// komponentene i bibel/src/components/bible/ (VerseDisplay, ChapterToc,
-// Summary, ImportantWords, ChapterInsightsPanel, ChapterParallelsView,
-// ReadingSidebar/sidebar/StudyPanel, MobileToolbar/MobileSidebarOverlay,
-// LayoutModeButtons) + TextPage.tsx (/tekst).
+// The reading page (#337): the chapter, `/vers/<ref>` with what there is about
+// one verse, and `/tekst` (passages gathered on one page).
 //
-// Alt innhold SSR-es (vers, grunntekst, undertekst, ord-for-ord, referanser,
-// profetier, sammendrag, TOC, Studium-sidebar). Interaktivitet er øyer:
-// public/js/reading.js (versdetaljer, layout-modus, leseposisjon, kopiering)
-// og public/js/studium.js (sidebar-blokker, panelfaner, mobil-verktøylinje).
-// Kontrakten mot shortcuts.js: <body data-book-slug data-chapter
-// data-max-chapter data-next-book-slug data-bible-query> + CustomEvents
-// 'bibel:layout-mode' og 'bibel:panel-tab' ([data-panel-tabs]-container).
+// The chapter carries its text and the study panel. What belongs to a single
+// verse is fetched from `/vers/<ref>` when the verse is opened (reading.js), and
+// the number of the verse is a link to the same page, so it is reachable without
+// JavaScript. The bar and the sheets (chapter-controls.tsx) are popovers, and
+// every choice that changes the page is a link. studium.js owns the panel, the
+// sheets and the commentary's reading view.
+// The contract with shortcuts.js: <body data-book-slug data-chapter
+// data-max-chapter data-next-book-slug data-bible-query> and the CustomEvent
+// 'bibel:layout-mode'.
 
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { raw } from 'hono/html';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
-import { Footnotes } from '../../views/footnotes.tsx';
 import { StrongsText } from '../../views/strongs-text.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
-import { Markdown } from '../../views/markdown.tsx';
-import { ItemTagging } from '../../views/item-tagging.tsx';
 import { OriginalVerseStrip, VerseView, verseUrl } from '../../views/verse-display.tsx';
-import { GOSPELS, gospelName, type Gospel, booksData, getBookInfoBySlug, getBookInfoById, bookName, bookNameById, bookAbbr, bookAbbrById } from '../../lib/books-data.ts';
-import type { BookInfo } from '../../lib/books-data.ts';
+import { FELLES_CSS } from '../../views/felles.tsx';
+import { Icon } from '../../views/icons.tsx';
+import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-panel.tsx';
+import { StudyPanel, chapterTheme, type StudyData } from '../../views/study-panel.tsx';
+import {
+  BottomBar,
+  EditionSheet,
+  PickerSheet,
+  TextSheet,
+  TopControls,
+  type ChapterRef,
+} from '../../views/chapter-controls.tsx';
+import { getBookInfoBySlug, getBookInfoById, bookName, bookNameById, bookAbbrById } from '../../lib/books-data.ts';
+import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { parseStandardRef, refSegmentToUrl, refSegmentsToVerseRefs } from '../../lib/standard-ref-parser.ts';
 import { parseVerseTemplate } from '../../lib/verse-template.ts';
-import { tCtx, tEnum } from '../../lib/i18n.ts';
 import {
   getVerses,
+  getOriginalVerse,
   getOriginalVerses,
+  getOriginalWord4Word,
   getOriginalLanguage,
+  getReferences,
+  getBibleEditions,
   getBookSummary,
   getChapterSummary,
   getChapterContext,
   getChapterInsight,
-  getOriginalWord4WordByVerse,
-  getReferencesByVerse,
   getImportantWords,
   getTimelineEventsForChapter,
   getPropheciesForChapter,
@@ -49,45 +58,24 @@ import {
   getReadingTextsByChapter,
   getGospelParallelsForChapter,
   getVersesWithOriginal,
-  formatReference,
   normalizeBibleId,
   readableBibleCandidates,
   offlineEditions,
-  type OfflineEdition,
   defaultBibleForLanguage,
   editionLang,
   editionsWithChapter,
   langDir,
 } from '../../lib/bible.ts';
 import { currentChosenEdition } from '../../lib/edition-choice.ts';
-import type {
-  BibleCandidate,
-  Verse,
-  Word4Word,
-  Reference,
-  Prophecy,
-  TimelineEvent,
-  GospelParallel,
-  GospelParallelPassage,
-  VerseRef,
-} from '../../lib/bible.ts';
+import type { BibleCandidate, Verse, Reference, Prophecy, VerseRef } from '../../lib/bible.ts';
 import { mapChapter, resolveMappingId, getAvailableMappings } from '../../lib/verse-mapper.ts';
-import { getWorksForChapter, workHref, type WorkRef } from '../../lib/works.ts';
-import { songIndex, songsForPassage, type Song } from '../../lib/songs.ts';
-import { SongList } from '../../views/songs.tsx';
-import { getCommentaryForChapter, type CommentaryForChapter } from '../../lib/commentary-data.ts';
-import {
-  CommentaryBookIntros,
-  CommentaryPanel,
-  CommentaryReader,
-  commentaryAnchor,
-  commentaryCount,
-  sectionCovers,
-  sectionRange,
-} from '../../views/commentary.tsx';
+import { getWorksForChapter } from '../../lib/works.ts';
+import { songIndex, songsForPassage } from '../../lib/songs.ts';
+import { getCommentaryForChapter } from '../../lib/commentary-data.ts';
+import { CommentaryReader, commentaryAnchor, sectionCovers, sectionRange } from '../../views/commentary.tsx';
 import { encode as encodeKvn } from '@free-bible/kvn/types';
-import { layoutProps, tFor, type Translator, type MessageKey, lhref } from '../../lib/i18n.ts';
-import { localeToContentLanguage, originalScriptLang } from '../../lib/lang.ts';
+import { layoutProps, tCtx, tFor, type Translator, lhref } from '../../lib/i18n.ts';
+import { localeToContentLanguage } from '../../lib/lang.ts';
 import { relFor } from '../../lib/crawl.ts';
 import { chapterShareCard } from '../../lib/share-card.ts';
 import { absoluteUrl } from '../../lib/site-url.ts';
@@ -111,12 +99,6 @@ function buildQuery(
   return s ? `?${s}` : '';
 }
 
-/**
- * «Bidra» med kapittelet som opphav. Bygges ett sted fordi den står to steder:
- * i skinna (desktop) og i ⚙-arket (mobil) — se #56.
- */
-const contribChapterHref = (bookSlug: string, chapter: number) => `/bidra?kap=${bookSlug}-${chapter}`;
-
 /** Kort etikett over undertekst-stripen (som undertekstShortLabel). */
 function undertekstShortLabel(id: string | undefined): string {
   if (!id) return '';
@@ -139,56 +121,20 @@ function excerpt(text: string, max = 160): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 80))}…`;
 }
 
-// Samme bokgrupper som gamle ChapterToc
-// Samme gruppenøkler som forsidens bokliste — etikettene bor ett sted.
-const TOC_CATEGORIES: { key: MessageKey; range: [number, number] }[] = [
-  { key: 'grp.pentateuch', range: [1, 5] },
-  { key: 'grp.historical', range: [6, 17] },
-  { key: 'grp.poetic', range: [18, 22] },
-  { key: 'grp.prophets', range: [23, 39] },
-  { key: 'grp.gospels', range: [40, 44] },
-  { key: 'grp.pauline', range: [45, 57] },
-  { key: 'grp.other', range: [58, 66] },
-];
-
 // ── Datamodell for SSR-kapittelet ────────────────────────────────────
 
 interface DisplayVerse {
   verse: Verse; // verse.chapter/verse.verse er visningsnummerering
   osnbChapter: number;
   osnbVerse: number;
+  /** Only when the reader has asked for the original text under each verse. */
   originalText: string | null;
   secondaryText: string | null;
-  word4word: Word4Word[];
-  references: Reference[];
-  prophecies: Prophecy[];
-  works: WorkRef[];
-  /** Songs with a passage that contains this verse (#188). */
-  songs: Song[];
-  /** Commentary sections on this verse (#269), per work (#286: a work can be switched off). */
-  commentary: { work: string; links: { href: string; label: string }[] }[];
 }
 
-interface ChapterData {
+interface ChapterData extends StudyData {
   verses: DisplayVerse[];
-  bookSummary: string | null;
-  summary: string | null;
-  context: string | null;
   insight: unknown | null;
-  importantWords: { word: string; explanation: string }[];
-  timelineEvents: TimelineEvent[];
-  persons: { id: string; name: string; verses: number[] }[];
-  themes: { id: number; name: string; title: string; verses: number[] }[];
-  stories: { slug: string; title: string; category: string }[];
-  numbers: { number: number; meaning: string }[];
-  readingTexts: { id: number; name: string; date: string }[];
-  parallels: GospelParallel[];
-  chapterProphecies: Prophecy[];
-  chapterWorks: WorkRef[];
-  /** Songs with a passage anywhere in the chapter. */
-  songs: Song[];
-  /** Bible commentaries on this chapter, work by work (#269). */
-  commentary: CommentaryForChapter[];
 }
 
 function versesInProphecy(p: Prophecy, bookId: number, chapter: number, verse: number): boolean {
@@ -196,6 +142,27 @@ function versesInProphecy(p: Prophecy, bookId: number, chapter: number, verse: n
     ref.book_id === bookId && ref.chapter === chapter && verse >= ref.verse_start && verse <= ref.verse_end;
   if (hit(p.prophecy)) return true;
   return p.fulfillments.some(hit);
+}
+
+/** The verses as the reader sees them, with the osnb verse each one is. Null when the edition lacks the chapter. */
+async function displayedVerses(
+  bookId: number,
+  chapter: number,
+  bible: string,
+  mapping: string | null,
+): Promise<{ verse: Verse; osnbChapter: number; osnbVerse: number }[] | null> {
+  if (mapping && mapping !== 'osnb') {
+    const mapped = await mapChapter(bookId, chapter, mapping, bible);
+    return mapped.length === 0
+      ? null
+      : mapped.map((m) => ({
+          verse: { ...m.verse, chapter: m.displayChapter, verse: m.displayVerse },
+          osnbChapter: m.osnbChapter,
+          osnbVerse: m.osnbVerse,
+        }));
+  }
+  const verses = await getVerses(bookId, chapter, bible);
+  return verses.length === 0 ? null : verses.map((v) => ({ verse: v, osnbChapter: v.chapter, osnbVerse: v.verse }));
 }
 
 async function loadChapterData(
@@ -211,21 +178,8 @@ async function loadChapterData(
   // contentLanguageChain når språket mangler.
   const lang = contentLang;
 
-  // Vers (med ev. KVN-mapping) — samme oppsett som /api/chapter.
-  let base: { verse: Verse; osnbChapter: number; osnbVerse: number }[];
-  if (mapping && mapping !== 'osnb') {
-    const mapped = await mapChapter(bookId, chapter, mapping, bible);
-    if (mapped.length === 0) return null;
-    base = mapped.map((m) => ({
-      verse: { ...m.verse, chapter: m.displayChapter, verse: m.displayVerse },
-      osnbChapter: m.osnbChapter,
-      osnbVerse: m.osnbVerse,
-    }));
-  } else {
-    const versesRaw = await getVerses(bookId, chapter, bible);
-    if (versesRaw.length === 0) return null;
-    base = versesRaw.map((v) => ({ verse: v, osnbChapter: v.chapter, osnbVerse: v.verse }));
-  }
+  const base = await displayedVerses(bookId, chapter, bible, mapping);
+  if (!base) return null;
 
   // Kapittelmetadata bruker osnb-kapittelet (primærinnholdet).
   const primaryChapter = base[0]?.osnbChapter ?? chapter;
@@ -253,9 +207,7 @@ async function loadChapterData(
     getWorksForChapter(bookId, primaryChapter),
     songIndex(),
   ]);
-  // Presise treff (vers/passasje) legges paa hvert vers; kapittel-/bok-nivaa
-  // samles i studium-blokka saa de ikke drukner de presise paa hvert vers.
-  const preciseWorks = allWorks.filter((w) => w.level === 'verse' || w.level === 'passage');
+  // Works on a single verse or passage belong to that verse (/vers).
   const chapterWorks = allWorks
     .filter((w) => w.level === 'chapter' || w.level === 'book')
     .filter((w, i, arr) => arr.findIndex((o) => o.work_id === w.work_id) === i);
@@ -272,63 +224,22 @@ async function loadChapterData(
   const numbers = numbersRaw.map((n) => ({ number: n.number, meaning: n.meaning }));
   const readingTexts = readingTextsRaw.map((rt) => ({ id: rt.id, name: rt.name, date: rt.date }));
 
-  // Per-vers data: grunntekst, undertekst, ord-for-ord, referanser, profetier.
-  //
-  // Hentes PER KAPITTEL, ikke per vers (#19). Løkka gjorde fire spørringer per
-  // vers — 704 rundturer på Sal 119. Lokalt mot DBngin målte det 8–33 ms og var
-  // altså ikke flaskehalsen, men mot en managed database over nett er latensen
-  // en annen, og da er antallet rundturer selve kostnaden.
-  //
-  // Nøkkelen er OSNB-kapittelet, ikke det viste: med en KVN-mapping kan ett
-  // visningskapittel spenne over to osnb-kapitler (og gjør det i Salmene). Vi
-  // batcher derfor per distinkt osnb-kapittel — normalt ett, av og til to.
-  const wantSecondary = !!secondary && secondary !== 'original' && secondary !== bible;
+  // The text under each verse, when the reader has asked for one. Fetched per
+  // chapter, not per verse (#19). The key is the osnb chapter: with a mapping one
+  // displayed chapter can span two of them (it does in the Psalms).
   const osnbChapters = [...new Set(base.map((b) => b.osnbChapter))];
-  const perChapter = new Map(
-    await Promise.all(
-      osnbChapters.map(async (ch) => {
-        const [original, sec, word4word, references] = await Promise.all([
-          getOriginalVerses(bookId, ch),
-          wantSecondary ? getVerses(bookId, ch, secondary) : Promise.resolve([]),
-          getOriginalWord4WordByVerse(bookId, ch, lang),
-          getReferencesByVerse(bookId, ch, lang),
-        ]);
-        const text = (rows: Verse[]) => new Map(rows.map((v) => [v.verse, v.text] as const));
-        return [ch, { original: text(original), secondary: text(sec), word4word, references }] as const;
-      }),
-    ),
-  );
-
-  const verses: DisplayVerse[] = [];
-  for (const b of base) {
-    const ch = perChapter.get(b.osnbChapter)!;
-    verses.push({
-      verse: b.verse,
-      osnbChapter: b.osnbChapter,
-      osnbVerse: b.osnbVerse,
-      originalText: ch.original.get(b.osnbVerse) ?? null,
-      secondaryText: ch.secondary.get(b.osnbVerse) ?? null,
-      word4word: ch.word4word.get(b.osnbVerse) ?? [],
-      references: ch.references.get(b.osnbVerse) ?? [],
-      prophecies: chapterProphecies.filter((p) => versesInProphecy(p, bookId, b.osnbChapter, b.osnbVerse)),
-      works: preciseWorks.filter((w) => {
-        const k = encodeKvn(bookId, b.osnbChapter, b.osnbVerse);
-        return w.kvn_from <= k + 15 && w.kvn_to >= k;
-      }),
-      songs: songsForPassage(music, bookId, b.osnbChapter, b.osnbVerse),
-      commentary: commentary
-        .map((c) => ({
-          work: c.work.id,
-          links: c.sections
-            .filter((s) => sectionCovers(s, b.osnbChapter, b.osnbVerse))
-            .map((s) => ({
-              href: `#${commentaryAnchor(c.work.id, s)}`,
-              label: `${c.work.author ?? c.work.title}, ${sectionRange(b.osnbChapter, s.from, s.to)}`,
-            })),
-        }))
-        .filter((c) => c.links.length > 0),
-    });
+  const under = secondary && secondary !== bible ? secondary : undefined;
+  const underText = new Map<string, string>();
+  if (under) {
+    const rows = await Promise.all(
+      osnbChapters.map((ch) => (under === 'original' ? getOriginalVerses(bookId, ch) : getVerses(bookId, ch, under))),
+    );
+    rows.forEach((list, i) => list.forEach((v) => underText.set(`${osnbChapters[i]}-${v.verse}`, v.text)));
   }
+  const verses: DisplayVerse[] = base.map((b) => {
+    const text = underText.get(`${b.osnbChapter}-${b.osnbVerse}`) ?? null;
+    return { ...b, originalText: under === 'original' ? text : null, secondaryText: under === 'original' ? null : text };
+  });
 
   return {
     verses,
@@ -349,6 +260,66 @@ async function loadChapterData(
     parallels,
     chapterProphecies,
     commentary,
+  };
+}
+
+/** The longest text shown under a reference; the reference leads to the rest. */
+const REFERENCE_VERSES = 4;
+
+/** Everything about one displayed verse, for `/vers/<ref>`. Null when it does not exist in `bible`. */
+async function loadVerse(
+  bookId: number,
+  chapter: number,
+  verse: number,
+  bible: string,
+  mapping: string | null,
+  lang: string,
+  chapterHref: string,
+): Promise<VerseDetails | null> {
+  const shown = (await displayedVerses(bookId, chapter, bible, mapping))?.find((v) => v.verse.verse === verse);
+  if (!shown) return null;
+  const { osnbChapter, osnbVerse } = shown;
+  const [original, words, references, prophecies, works, music, commentary] = await Promise.all([
+    getOriginalVerse(bookId, osnbChapter, osnbVerse),
+    getOriginalWord4Word(bookId, osnbChapter, osnbVerse, lang),
+    getReferences(bookId, osnbChapter, osnbVerse, lang),
+    getPropheciesForChapter(bookId, osnbChapter, lang),
+    getWorksForChapter(bookId, osnbChapter),
+    songIndex(),
+    getCommentaryForChapter(bookId, osnbChapter, lang),
+  ]);
+  const texts = new Map<string, Verse[]>();
+  await Promise.all(
+    [...new Set(references.map((r) => `${r.to_book_id}-${r.to_chapter}`))].map(async (key) => {
+      const [b, ch] = key.split('-').map(Number);
+      texts.set(key, await getVerses(b!, ch!, bible));
+    }),
+  );
+  const textOf = (r: Reference) => {
+    const end = r.to_verse_end ?? r.to_verse_start;
+    const found = (texts.get(`${r.to_book_id}-${r.to_chapter}`) ?? []).filter((v) => v.verse >= r.to_verse_start && v.verse <= end);
+    if (found.length === 0) return null;
+    return found.slice(0, REFERENCE_VERSES).map((v) => v.text).join(' ') + (found.length > REFERENCE_VERSES ? ' …' : '');
+  };
+  const kvn = encodeKvn(bookId, osnbChapter, osnbVerse);
+  return {
+    verse: shown.verse,
+    originalText: original?.text ?? null,
+    word4word: words,
+    references: references.map((r) => ({ ...r, text: textOf(r) })),
+    prophecies: prophecies.filter((p) => versesInProphecy(p, bookId, osnbChapter, osnbVerse)),
+    works: works.filter((w) => (w.level === 'verse' || w.level === 'passage') && w.kvn_from <= kvn + 15 && w.kvn_to >= kvn),
+    songs: songsForPassage(music, bookId, osnbChapter, osnbVerse),
+    commentary: commentary.flatMap((c) =>
+      c.sections
+        .filter((s) => sectionCovers(s, osnbChapter, osnbVerse))
+        .map((s) => ({
+          work: c.work.id,
+          title: c.work.author ?? c.work.title,
+          range: sectionRange(osnbChapter, s.from, s.to),
+          href: `${chapterHref}#${commentaryAnchor(c.work.id, s)}`,
+        })),
+    ),
   };
 }
 
@@ -401,64 +372,6 @@ async function TemplateText({ text }: { text: string }) {
   return <span>{rendered}</span>;
 }
 
-// ── ChapterToc (venstre sidekolonne) ─────────────────────────────────
-
-function ChapterToc({
-  book,
-  bookSlug,
-  chapter,
-  query,
-  t,
-}: {
-  book: BookInfo;
-  bookSlug: string;
-  chapter: number;
-  query: string;
-  t: Translator;
-}) {
-  const category = TOC_CATEGORIES.find((c) => book.id >= c.range[0] && book.id <= c.range[1]);
-  const siblings = category ? booksData.filter((b) => b.id >= category.range[0] && b.id <= category.range[1]) : [];
-
-  return (
-    <nav class="chapter-toc-nav" aria-label={t('rd.chapterNavAria')}>
-      <div class="toc-group-label">{bookName(book)}</div>
-      <div class="toc-chapter-grid">
-        {Array.from({ length: book.chapters }, (_, i) => i + 1).map((ch) => (
-          <a
-            href={lhref(`/${bookSlug}/${ch}${query}`)}
-            rel={relFor(query)}
-            class={`toc-chapter-cell ${ch === chapter ? 'is-active' : ''}`}
-            aria-current={ch === chapter ? 'page' : undefined}
-          >
-            {ch}
-          </a>
-        ))}
-      </div>
-
-      {category && siblings.length > 1 && (
-        <>
-          <div class="toc-group-label">{tCtx()(category.key)}</div>
-          {siblings.map((b) => (
-            <a
-              href={lhref(`/${toUrlSlug(b.short_name)}/1${query}`)}
-              rel={relFor(query)}
-              class={`toc-item ${b.id === book.id ? 'is-active' : ''}`}
-            >
-              <span class="toc-item-name">{bookName(b)}</span>
-              <span class="toc-item-chapters">{b.chapters}</span>
-            </a>
-          ))}
-        </>
-      )}
-
-      <div class="toc-group-label">{t('rd.allBooks')}</div>
-      <a href={lhref('/')} class="toc-item">
-        <span class="toc-item-name">{t('rd.toFrontPage')}</span>
-      </a>
-    </nav>
-  );
-}
-
 // ── Kapittelinnsikt (port av ChapterInsightsPanel) ───────────────────
 // Data er JSON fra chapter_insights — samme typer som gamle
 // data/chapterInsightTypes.ts (genealogy/list/two-column/person-list/
@@ -470,9 +383,7 @@ function ChapterInsights({ t, insight }: { t: Translator; insight: any }) {
   return (
     <details class="insights-panel">
       <summary class="insights-toggle">
-        <span class="insights-toggle-icon" aria-hidden="true">
-          +
-        </span>
+        <span class="insights-toggle-icon" aria-hidden="true"></span>
         <span>{insight.buttonText}</span>
         <span class="insights-toggle-hint">{insight.hint}</span>
       </summary>
@@ -703,140 +614,7 @@ function FaithHeroesContent({ insight }: { insight: any }) {
 }
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-// ── Parallelle tekster (port av ChapterParallelsView, SSR-utgave) ────
-
-const GOSPEL_COLORS: Record<Gospel, string> = {
-  matthew: 'blue',
-  mark: 'green',
-  luke: 'orange',
-  john: 'purple',
-};
-const BOOK_ID_TO_GOSPEL: Record<number, Gospel> = { 40: 'matthew', 41: 'mark', 42: 'luke', 43: 'john' };
-
-async function GospelColumn({
-  gospel,
-  passage,
-  bible,
-  lang,
-  isCurrentGospel,
-}: {
-  gospel: Gospel;
-  passage: GospelParallelPassage | undefined;
-  bible: string;
-  /** Utgavens språk, som versteksten (3.1.2, #163). */
-  lang: string;
-  isCurrentGospel: boolean;
-}) {
-  const t = tCtx();
-  if (!passage) {
-    return (
-      <div class={`gospel-column gospel-${gospel}`}>
-        <div class="gospel-column-header">
-          <span class="gospel-badge">{gospelName(gospel)}</span>
-        </div>
-        <div class="gospel-no-passage">{t('rd.notInGospel', { gospel: gospelName(gospel) ?? gospel })}</div>
-      </div>
-    );
-  }
-  const chapterVerses = await getVerses(passage.book_id, passage.chapter, bible);
-  const verses = chapterVerses.filter((v) => v.verse >= passage.verse_start && v.verse <= passage.verse_end);
-  return (
-    <div class={`gospel-column gospel-${gospel} ${isCurrentGospel ? 'is-current' : ''}`}>
-      <div class="gospel-column-header">
-        <span class="gospel-badge">
-          {gospelName(gospel)}
-          {isCurrentGospel && <span class="gospel-current-label">({t('rd.youAreReading')})</span>}
-        </span>
-        {!isCurrentGospel && (
-          <a href={lhref(verseUrl(passage.book_short_name || '', passage.chapter, passage.verse_start, passage.verse_end))} class="gospel-reference-link">
-            {passage.reference}
-          </a>
-        )}
-      </div>
-      <div class="gospel-verses">
-        {verses.map((v) => (
-          <p class="gospel-verse">
-            <span class="gospel-verse-num">{v.verse}</span>
-            <span lang={lang}>{v.text}</span>
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ChapterParallels({
-  bookId,
-  chapter,
-  parallels,
-  bible,
-  lang,
-  t,
-}: {
-  bookId: number;
-  chapter: number;
-  parallels: GospelParallel[];
-  bible: string;
-  lang: string;
-  t: Translator;
-}) {
-  const currentGospel = BOOK_ID_TO_GOSPEL[bookId];
-  if (!currentGospel) return null;
-  const relevant = parallels.filter((p) => {
-    const passage = p.passages?.[currentGospel];
-    return passage && passage.chapter === chapter;
-  });
-  if (relevant.length === 0) return null;
-
-  return (
-    <details class="parallels-container">
-      <summary class="parallels-header">
-        <span class="parallels-title">{t('rd.parallels')}</span>
-        <span class="parallels-subtitle">
-          {t('rd.parallelsInChapter', { n: relevant.length })}
-        </span>
-      </summary>
-      <div class="parallels-list">
-        {relevant.map((parallel) => {
-          const gospelsIn = GOSPELS.filter((g) => parallel.passages?.[g]);
-          return (
-            <details class="parallel-item">
-              <summary class="parallel-item-header">
-                <span class="parallel-item-title">{parallel.title}</span>
-                <span class="parallel-gospel-badges">
-                  {gospelsIn.map((g) => (
-                    <span
-                      class={`parallel-badge parallel-${GOSPEL_COLORS[g]} ${g === currentGospel ? 'is-current' : ''}`}
-                      title={gospelName(g)}
-                    >
-                      {gospelName(g).charAt(0)}
-                    </span>
-                  ))}
-                </span>
-              </summary>
-              <div class="parallel-content">
-                {parallel.notes && <p class="parallel-notes">{parallel.notes}</p>}
-                <div class="parallel-columns" style={`--parallel-cols: ${gospelsIn.length}`}>
-                  {gospelsIn.map((g) => (
-                    <GospelColumn
-                      gospel={g}
-                      passage={parallel.passages?.[g]}
-                      bible={bible}
-                      lang={lang}
-                      isCurrentGospel={g === currentGospel}
-                    />
-                  ))}
-                </div>
-              </div>
-            </details>
-          );
-        })}
-      </div>
-    </details>
-  );
-}
-
-// ── Versblokk (port av VerseDisplay) ─────────────────────────────────
+// ── Verses ───────────────────────────────────────────────────────────
 
 function VerseStrip({
   originalText,
@@ -865,367 +643,23 @@ function VerseStrip({
   return null;
 }
 
-const WORK_KIND_ORDER: Record<string, number> = { cites: 0, discusses: 1, covers_passage: 2 };
-
-function WorkItem({ work, t }: { work: WorkRef; t: Translator }) {
-  const target = workHref(work);
-  const label = work.title || work.doi || work.isbn13 || work.work_id;
-  const meta = [work.authors, work.year, work.container].filter(Boolean).join(' · ');
-  return (
-    <div class="vd-work">
-      {target ? (
-        <a href={target} rel="noopener" target="_blank" class="vd-work-title">{label}</a>
-      ) : (
-        <span class="vd-work-title">{label}</span>
-      )}
-      {meta && <span class="vd-work-meta">{meta}</span>}
-      {work.where_page && (
-        <span class="vd-work-meta">{t('contrib.worksPage')} {work.where_page}</span>
-      )}
-    </div>
-  );
-}
-
-function VerseDetailPanel({
-  data,
-  bookId,
-  hebrew,
-  t,
-}: {
-  data: DisplayVerse;
-  bookId: number;
-  hebrew: boolean;
-  t: Translator;
-}) {
-  const v = data.verse;
-  const n = v.verse;
-  const key = `${bookId}-${v.chapter}-${n}`;
-  const selectableVersions = (v.versions || []).filter((ver) => ver.type !== 'error');
-  const hasVersions = selectableVersions.length > 0;
-  const hasFootnotes = !!v.footnotes && v.footnotes.length > 0;
-  const book = getBookInfoById(bookId);
-  const verseRef = book ? `${book.short_name.toLowerCase()}-${v.chapter}-${n}` : '';
-
-  return (
-    <div class="verse-detail" id={`v${n}-detail`} hidden data-verse-key={key}>
-      <div class="vd-header">
-        <button type="button" class="favorite-toggle" data-fav-toggle>
-          ☆ {t('rd.addFavorite')}
-        </button>
-        <button
-          type="button"
-          class="verse-read-toggle"
-          data-verse-read-toggle
-          data-verse-num={n}
-          data-label-read={t('rd.read')}
-        >
-          ○ {t('rd.read')}
-        </button>
-        {/* Verslister (#133) — avkrysningene bygges av reading.js fra
-            localStorage 'bible-verse-lists'. */}
-        {verseRef && (
-          <details class="vd-lists" data-verse-lists data-verse-ref={verseRef}>
-            <summary>{t('rd.addToList')}</summary>
-            <div class="vd-lists-items" data-verse-lists-items></div>
-            <div class="vd-lists-empty" data-verse-lists-empty>
-              {t('u.noLists')} <a href={lhref('/lister')}>{t('nav.verseLists')}</a>
-            </div>
-          </details>
-        )}
-      </div>
-
-      {/* Kommentaren til verset (#269): lenka åpner den i lesevisningen (#286).
-          Én linje per verk, så et verk leseren har slått av forsvinner alene. */}
-      {data.commentary.map((c) => (
-        <p class="vd-commentary" data-commentary-work={c.work}>
-          {t('cm.jump')}:{' '}
-          {c.links.map((l, i) => (
-            <>
-              {i > 0 && ', '}
-              <a href={l.href} data-cm-open>
-                {l.label}
-              </a>
-            </>
-          ))}
-        </p>
-      ))}
-
-      <div class="vd-tabs" role="tablist" aria-label={`${t('rd.verseDetails')} ${n}`}>
-        <button type="button" role="tab" aria-selected="true" class="vd-tab is-active" data-vd-tab="original">
-          {t('u.originalText')}
-        </button>
-        <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="references">
-          {t('common.references')} {data.references.length > 0 && `(${data.references.length})`}
-        </button>
-        {data.works.length > 0 && (
-          <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="works">
-            {t('contrib.worksTab')} ({data.works.length})
-          </button>
-        )}
-        {data.songs.length > 0 && (
-          <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="songs">
-            {t('songs.title')} ({data.songs.length})
-          </button>
-        )}
-        {data.prophecies.length > 0 && (
-          <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="prophecies">
-            {t('nav.prophecies')} ({data.prophecies.length})
-          </button>
-        )}
-        <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="topics">
-          {t('nav.topicsMine')}
-        </button>
-        <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="notes">
-          {t('nav.notes')}
-        </button>
-        <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="devotionals">
-          {t('nav.manuscripts')}
-        </button>
-        {hasVersions && (
-          <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="versions">
-            {t('about.lbl.versions')}
-          </button>
-        )}
-        {hasFootnotes && (
-          <button type="button" role="tab" aria-selected="false" class="vd-tab" data-vd-tab="footnotes">
-            {t('common.footnotes')} ({v.footnotes!.length})
-          </button>
-        )}
-      </div>
-
-      <div class="vd-panes">
-        {/* Grunntekst + Ord for ord — data ligger i DOM-et (data-attributter) */}
-        <div class="vd-pane is-active" role="tabpanel" data-vd-pane="original">
-          {data.originalText && (
-            <div
-              class={`full-original-text ${hebrew ? 'hebrew' : 'greek'}`}
-              dir={hebrew ? 'rtl' : 'ltr'}
-              lang={hebrew ? 'he' : 'el'}
-            >
-              {data.originalText}
-            </div>
-          )}
-          {data.word4word.length > 0 ? (
-            <>
-              <h3 class="vd-section-title">{t('rd.wordByWord')}</h3>
-              <div
-                class={`w4w-words ${hebrew ? 'hebrew-words' : ''}`}
-                dir={hebrew ? 'rtl' : 'ltr'}
-                lang={hebrew ? 'he' : 'el'}
-              >
-                {data.word4word.map((w) => (
-                  <button
-                    type="button"
-                    class="w4w-word"
-                    data-w4w-word-btn
-                    data-word={w.word}
-                    data-pron={w.pronunciation || ''}
-                    data-expl={w.explanation || ''}
-                    aria-pressed="false"
-                    aria-label={`${w.word}${w.pronunciation ? ` (${w.pronunciation})` : ''}. Klikk for forklaring`}
-                  >
-                    <span class="w4w-script">{w.word}</span>
-                    {w.pronunciation && <span class="w4w-translit">{w.pronunciation}</span>}
-                  </button>
-                ))}
-              </div>
-              <div class="w4w-explain" hidden data-w4w-explain>
-                <strong data-w4w-out-word></strong>
-                <span class="w4w-pron-inline" data-w4w-out-pron></span>
-                <p data-w4w-out-expl></p>
-                <a class="search-original-button" data-w4w-search href={lhref('/sok')}>
-                  {t('rd.searchAllOccurrences')}
-                </a>
-              </div>
-            </>
-          ) : (
-            <p class="text-muted">{t('rd.noWordData')}</p>
-          )}
-        </div>
-
-        {/* Referanser */}
-        <div class="vd-pane" role="tabpanel" data-vd-pane="references" hidden>
-          <div class="vd-references">
-            {data.references.length > 0 ? (
-              data.references.map((ref) => (
-                <a
-                  href={lhref(verseUrl(ref.book_short_name || '', ref.to_chapter, ref.to_verse_start, ref.to_verse_end))}
-                  class="vd-reference"
-                >
-                  <span class="vd-ref-link">{formatReference(ref)}</span>
-                  {ref.description && (
-                    <span class="vd-ref-description">
-                      <InlineRefs text={ref.description} />
-                    </span>
-                  )}
-                </a>
-              ))
-            ) : (
-              <p class="text-muted">{t('rd.noRefs')}</p>
-            )}
-            <a href={lhref(`/bidra?vers=${verseRef}`)} rel="nofollow" class="write-devotional-link">
-              {t('contrib.suggestWork')}
-            </a>
-          </div>
-        </div>
-
-        {/* Litteratur — verk fra contrib-pipelinen som treffer dette verset presist */}
-        {data.works.length > 0 && (
-          <div class="vd-pane" role="tabpanel" data-vd-pane="works" hidden>
-            <div class="vd-works">
-              {data.works
-                .slice()
-                .sort((a, b) => (WORK_KIND_ORDER[a.ref_kind] ?? 3) - (WORK_KIND_ORDER[b.ref_kind] ?? 3))
-                .map((work) => (
-                  <WorkItem work={work} t={t} />
-                ))}
-            </div>
-          </div>
-        )}
-
-        {data.songs.length > 0 && (
-          <div class="vd-pane" role="tabpanel" data-vd-pane="songs" hidden>
-            <SongList songs={data.songs} />
-          </div>
-        )}
-
-        {/* Profetier */}
-        {data.prophecies.length > 0 && (
-          <div class="vd-pane" role="tabpanel" data-vd-pane="prophecies" hidden>
-            <div class="vd-prophecies">
-              {data.prophecies.map((prophecy) => (
-                <a href={lhref(`/profetier#${prophecy.id}`)} class="vd-prophecy">
-                  <span class="vd-prophecy-title">{prophecy.title}</span>
-                  <span class="vd-prophecy-category">{prophecy.category?.name}</span>
-                  {prophecy.explanation && (
-                    <p class="vd-prophecy-explanation">
-                      <InlineRefs text={prophecy.explanation} />
-                    </p>
-                  )}
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Emner — item-tagging-skallet + tagging.js */}
-        <div class="vd-pane" role="tabpanel" data-vd-pane="topics" hidden>
-          <ItemTagging itemType="verse" itemId={key} />
-        </div>
-
-        {/* Notater — bygges av reading.js (localStorage 'bible-notes') */}
-        <div class="vd-pane" role="tabpanel" data-vd-pane="notes" hidden>
-          <div class="verse-notes" data-verse-notes>
-            <div class="notes-list" data-notes-list></div>
-            <div class="note-input-wrapper">
-              <textarea
-                class="note-textarea"
-                rows={3}
-                placeholder={t('rd.notePh')}
-                aria-label={t('rd.noteAria')}
-                data-note-input
-              ></textarea>
-              <button type="button" class="note-add-button" data-note-add disabled>
-                {t('rd.addNote')}
-              </button>
-            </div>
-            <noscript>
-              <p class="text-muted">{t('rd.notesNeedJs')}</p>
-            </noscript>
-          </div>
-        </div>
-
-        {/* Manuskripter — lokale (localStorage 'bible-devotionals'), fylles av reading.js */}
-        <div class="vd-pane" role="tabpanel" data-vd-pane="devotionals" hidden>
-          <div class="vd-devotionals" data-verse-devotionals data-verse-ref={verseRef}>
-            <div data-devotionals-list>
-              <p class="text-muted">{t('rd.noManuscripts')}</p>
-            </div>
-            <a href={lhref(`/manuskripter/ny?vers=${verseRef}`)} rel="nofollow" class="write-devotional-link">
-              {t('rd.writeManuscriptVerse')}
-            </a>
-          </div>
-        </div>
-
-        {/* Versjoner */}
-        {hasVersions && (
-          <div class="vd-pane" role="tabpanel" data-vd-pane="versions" hidden>
-            <div class="vd-versions" data-versions={JSON.stringify(selectableVersions.map((ver) => ver.text))}>
-              <p class="versions-intro">{t('rd.chooseVersion')}</p>
-              <div class="version-option">
-                <label class="version-label">
-                  <input type="radio" name={`version-${key}`} value="" checked data-version-radio />
-                  <span class="version-text">
-                    <span class="version-title">{t('rd.defaultVersion')}</span>
-                    <span class="version-preview">{v.text}</span>
-                  </span>
-                </label>
-              </div>
-              {selectableVersions.map((version, index) => (
-                <div class="version-option">
-                  <label class="version-label">
-                    <input type="radio" name={`version-${key}`} value={String(index)} data-version-radio />
-                    <span class="version-text">
-                      <span class="version-header">
-                        <span class="version-title">{t('rd.alternative', { n: index + 1 })}</span>
-                        {version.type && (
-                          <span class={`version-badge badge-${version.type}`}>
-                            {tEnum(t, 'rd.vtype.', version.type)}
-                          </span>
-                        )}
-                        {version.severity && (
-                          <span class={`version-severity severity-${version.severity}`}>
-                            {tEnum(t, 'rd.vsev.', version.severity)}
-                          </span>
-                        )}
-                      </span>
-                      <span class="version-preview">{version.text}</span>
-                      {version.explanation && <span class="version-explanation">{version.explanation}</span>}
-                    </span>
-                  </label>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Fotnoter */}
-        {hasFootnotes && (
-          <div class="vd-pane" role="tabpanel" data-vd-pane="footnotes" hidden>
-            <div class="vd-footnotes">
-              {v.footnotes!.map((fn) => (
-                <div class="vd-footnote">
-                  {fn.source && (
-                    <span class="vd-footnote-source">{tEnum(t, 'fn.', fn.source.toLowerCase())}</span>
-                  )}
-                  <p>{fn.text}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 function VerseBlock({
-  t,
   data,
   bookId,
   secondary,
   lang,
+  detailsPath,
 }: {
-  t: Translator;
   data: DisplayVerse;
   bookId: number;
   secondary: string | undefined;
-  /** Utgavens språk (3.1.2, #163) — på selve versteksten, ikke på knappene rundt. */
+  /** Utgavens språk (3.1.2, #163) — på selve versteksten, ikke på det rundt. */
   lang?: string;
+  /** Where what there is about the verse lives, without the verse's number. */
+  detailsPath: (verse: number) => string;
 }) {
   const v = data.verse;
   const n = v.verse;
-  const hebrew = getOriginalLanguage(bookId) === 'hebrew';
 
   // Vers 0 er en salmeoverskrift i en nummerering som trykker den uten nummer
   // (#173): over vers 1, uten nummer og uten anker.
@@ -1238,617 +672,144 @@ function VerseBlock({
   }
 
   return (
-    <div id={`v${n}`} class="verse" data-verse-num={n} data-verse-id={`${bookId}-${v.chapter}-${n}`}>
-      <button
-        type="button"
-        class="verse-number"
-        data-verse-toggle
-        aria-expanded="false"
-        aria-controls={`v${n}-detail`}
-        aria-label={tCtx()('rd.verseAria', { n })}
-      >
+    <div
+      id={`v${n}`}
+      class="verse"
+      data-verse-num={n}
+      data-verse-id={`${bookId}-${v.chapter}-${n}`}
+      data-ref={verseRefLabel(bookId, v.chapter, n)}
+    >
+      <a class="verse-number" href={lhref(detailsPath(n))} rel="nofollow" data-verse-open aria-label={verseRefName(bookId, v.chapter, n)}>
         {n}
-      </button>
+      </a>
       <span class="verse-text" data-verse-text>
         <span data-verse-plain lang={lang} dir={langDir(lang)}><StrongsText text={v.text} strongs={v.strongs} /></span>
-        {v.footnotes && v.footnotes.length > 0 && <Footnotes footnotes={v.footnotes} />}
-      </span>
+      </span>{' '}
       <VerseStrip
         originalText={data.originalText}
         secondaryText={data.secondaryText}
         secondary={secondary}
-        hebrew={hebrew}
+        hebrew={getOriginalLanguage(bookId) === 'hebrew'}
       />
-      <VerseDetailPanel t={t} data={data} bookId={bookId} hebrew={hebrew} />
     </div>
   );
 }
 
-// ── Studium-sidebar (port av ReadingSidebar/StudyPanel) ──────────────
+// ── Which edition, mapping and secondary text the page shows ─────────
 
-function StudyBlock({
-  id,
-  title,
-  count,
-  defaultOpen,
-  commentaryGroup,
-  children,
-}: {
-  id: string;
-  title: string;
-  count?: number;
-  defaultOpen?: boolean;
-  /** Blokka viser bare kommentarverk: den skjules når leseren har slått av alle (#286). */
-  commentaryGroup?: boolean;
-  children?: unknown;
-}) {
-  return (
-    <details class="st-block" data-block-id={id} open={defaultOpen} data-commentary-group={commentaryGroup || undefined}>
-      <summary class="st-block-head">
-        <span class="st-block-title">{title}</span>
-        {count !== undefined && count > 0 && <span class="st-block-count">{count}</span>}
-        <span class="st-block-chevron" aria-hidden="true">
-          ▸
-        </span>
-      </summary>
-      <div class="st-block-body">{children}</div>
-    </details>
-  );
+async function readingChoice(c: Context<AppEnv>, bookId: number) {
+  // Utgavevalget følger locale (GitHub #13): kandidatene kommer fra
+  // contentLanguageChain over importerte utgaver, så /en/ serverer osen den
+  // dagen den finnes og faller til osnb (med hint) til da — per kapittel.
+  // Et eksplisitt ?bible=-valg overstyrer og fallbacker ikke.
+  const contentLang = localeToContentLanguage(c.get('locale'));
+  // The reader's chosen edition (#182) goes first, whatever the interface
+  // language; the language's editions stay behind it for a chapter the chosen
+  // one does not have. The choice is the default, so it is kept out of the
+  // URLs like the language's default is.
+  const chosen = currentChosenEdition();
+  const languageCandidates = await readableBibleCandidates(contentLang);
+  const candidates: BibleCandidate[] = chosen
+    ? [
+        { id: chosen, lang: (await editionLang(chosen)) ?? contentLang },
+        ...languageCandidates.filter((x) => x.id !== chosen),
+      ]
+    : languageCandidates;
+  const localeDefault = candidates[0] ?? { id: 'osnb', lang: 'nb' };
+
+  // Egne opplastede bibler ('user:<uuid>') bor i IndexedDB på klienten: SSR
+  // rendrer osnb som grunnlag (studieverktøyene hentes derfra uansett), og
+  // user-bibles.js bytter ut versteksten fra IndexedDB (#14).
+  const explicitBible = normalizeBibleId(c.req.query('bible')) || undefined;
+  const requestedBible = explicitBible || localeDefault.id;
+  const userBible = requestedBible.startsWith('user:') ? requestedBible : undefined;
+  const mappingParam = normalizeBibleId(c.req.query('mapping'));
+  const mapping = (mappingParam && mappingParam !== 'osnb' ? resolveMappingId(mappingParam) : null) ?? null;
+  const requestedSecondary = c.req.query('secondary') || undefined;
+  const ssrCandidates: BibleCandidate[] =
+    userBible ? [{ id: 'osnb', lang: 'nb' }]
+    : explicitBible
+      ? [{ id: explicitBible, lang: (await editionLang(explicitBible)) ?? contentLang }]
+    : candidates;
+  // Språket versteksten står på (3.1.2, #163). Grunntekstene har faste koder
+  // (de samme som `lang` på grunnteksten ellers på sida); en leseutgave har
+  // språket fra `bible_editions`, som kandidatlista alt har lest.
+  const textLang = (served: BibleCandidate) =>
+    served.id === 'tanach' ? 'he'
+    : served.id === 'sblgnt' ? 'el'
+    : (candidates.find((x) => x.id === served.id)?.lang ?? served.lang);
+  /** Lenker bevarer det FORESPURTE valget (inkl. user:-bibler). */
+  const queryWith = (over: { bible?: string; secondary?: string | null } = {}) =>
+    buildQuery(
+      over.bible ?? requestedBible,
+      mapping ?? undefined,
+      over.secondary === undefined ? requestedSecondary : (over.secondary ?? undefined),
+      localeDefault.id,
+    );
+  return {
+    contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, ssrCandidates, textLang, queryWith,
+    hebrew: getOriginalLanguage(bookId) === 'hebrew',
+  };
 }
 
-function SummaryItem({ title, content, kind }: { title: string; content: string; kind?: string }) {
-  return (
-    <div class="st-summary-item" data-summary-kind={kind}>
-      <h4 class="st-summary-sub">{title}</h4>
-      <div class="st-summary-text">
-        <Markdown text={content} />
-      </div>
-    </div>
-  );
-}
+// ── What there is about one verse ────────────────────────────────────
+//
+// A page of its own, fetched by the chapter page when a verse is opened. Not in
+// the index and not crawled: 31 000 verses in eight languages are the chapter
+// pages once more (#60).
 
-function StudyPanel({
-  data,
-  book,
-  chapter,
-  t,
-}: {
-  data: ChapterData;
-  book: BookInfo;
-  chapter: number;
-  t: Translator;
-}) {
-  const bookIntros = data.commentary.filter((c) => c.bookIntro).length;
-  const summaryCount = [data.bookSummary, data.summary, data.context].filter(Boolean).length + bookIntros;
-  const newManuscriptRef = `${book.short_name.toLowerCase()}-${chapter}-1`;
+r.get('/vers/:ref', async (c) => {
+  const t = tFor(c);
+  const match = c.req.param('ref').match(/^(.+)-(\d{1,3})-(\d{1,3})$/);
+  const book = match && getBookInfoBySlug(match[1]!);
+  if (!book) return c.notFound();
+  const chapter = Number(match![2]);
+  const verse = Number(match![3]);
+  if (chapter < 1 || chapter > book.chapters || verse < 1) return c.notFound();
 
-  return (
-    <div class="study-panel">
-      <StudyBlock id="oppslag" title={t('rd.lookup')} defaultOpen={false}>
-        <div class="st-lookup" data-lookup>
-          <input
-            type="search"
-            class="st-lookup-input"
-            placeholder={tCtx()('rd.refPlaceholder')}
-            aria-label={t('rd.lookup')}
-            data-lookup-input
-          />
-          <div data-lookup-results></div>
-          <noscript>
-            <p class="st-empty">
-              {t('rd.lookupNeedsJs')} <a href={lhref('/sok')}>{t('rd.toSearchPage')}</a>.
-            </p>
-          </noscript>
-        </div>
-      </StudyBlock>
-
-      <StudyBlock id="sammendrag" title={t('rd.summary')} count={summaryCount} defaultOpen>
-        {data.summary && <SummaryItem title={`${t('common.chapter')} ${chapter}`} content={data.summary} kind="chapter" />}
-        {data.bookSummary && <SummaryItem title={`${t('rd.aboutBook')} ${bookName(book)}`} content={data.bookSummary} kind="book" />}
-        {/* Bokas innledning fra kommentarene (forordet i 1 Mos) hører her, ikke under en versrekke (#286). */}
-        <CommentaryBookIntros commentary={data.commentary} chapter={chapter} t={t} />
-        {data.context && <SummaryItem title={t('rd.historicalContext')} content={data.context} kind="context" />}
-        {summaryCount === 0 && <p class="st-empty">{t('rd.noSummary')}</p>}
-      </StudyBlock>
-
-      {commentaryCount(data.commentary) > 0 && (
-        <StudyBlock id="kommentar" title={t('rd.commentary')} count={commentaryCount(data.commentary)} defaultOpen commentaryGroup>
-          <CommentaryPanel commentary={data.commentary} chapter={chapter} t={t} />
-        </StudyBlock>
-      )}
-
-      <StudyBlock id="personer" title={t('nav.persons')} count={data.persons.length} defaultOpen>
-        {data.persons.length > 0 ? (
-          <>
-            <div class="st-chip-row">
-              {data.persons.map((p) => (
-                <a href={lhref(`/personer/${p.id}`)} class="st-chip">
-                  {p.name}
-                  {p.verses.length > 0 && <span class="st-chip-num">{p.verses.length}</span>}
-                </a>
-              ))}
-            </div>
-            <a href={lhref('/personer')} class="st-see-all">
-              {t('st.allOf', { what: t('nav.persons').toLowerCase() })} →
-            </a>
-          </>
-        ) : (
-          <p class="st-empty">{t('rd.noPersons')}</p>
-        )}
-      </StudyBlock>
-
-      <StudyBlock id="viktige-ord" title={t('rd.keyWords')} count={data.importantWords.length} defaultOpen={false}>
-        {data.importantWords.length > 0 ? (
-          <ul class="st-word-list">
-            {data.importantWords.slice(0, 8).map((w) => (
-              <li class="st-word-item">
-                <strong class="st-word-term">{w.word}</strong>
-                {w.explanation && (
-                  <span class="st-word-expl">
-                    {' '}
-                    — <InlineRefs text={w.explanation} />
-                  </span>
-                )}
-              </li>
-            ))}
-            {data.importantWords.length > 8 && (
-              <li class="st-word-more">{t('rd.andMore', { n: data.importantWords.length - 8 })}</li>
-            )}
-          </ul>
-        ) : (
-          <p class="st-empty">{t('rd.noKeyWords')}</p>
-        )}
-      </StudyBlock>
-
-      <StudyBlock id="tidslinje" title={t('nav.timeline')} count={data.timelineEvents.length} defaultOpen={false}>
-        {data.timelineEvents.length > 0 && (
-          <ol class="st-timeline-list">
-            {data.timelineEvents.slice(0, 6).map((e) => (
-              <li class="st-timeline-item">
-                <span class="st-timeline-year">{e.year_display || ''}</span>
-                <a href={lhref(`/tidslinje#${e.id}`)} class="st-timeline-title">
-                  {e.title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        )}
-        <a href={lhref('/tidslinje')} class="st-see-all">
-          {t('rd.seeWholeTimeline')} →
-        </a>
-      </StudyBlock>
-
-      <StudyBlock id="temaer" title={t('nav.themes')} count={data.themes.length} defaultOpen={false}>
-        {data.themes.length > 0 && (
-          <div class="st-chip-row">
-            {data.themes.map((t) => (
-              <a href={lhref(`/temaer/${t.name || String(t.id)}`)} class="st-chip">
-                {t.title || t.name}
-                {t.verses.length > 0 && <span class="st-chip-num">{t.verses.length}</span>}
-              </a>
-            ))}
+  const choice = await readingChoice(c, book.id);
+  const slug = toUrlSlug(book.short_name);
+  const query = choice.queryWith();
+  const chapterHref = lhref(`/${slug}/${chapter}${query}`);
+  for (const served of choice.ssrCandidates) {
+    const data = await loadVerse(book.id, chapter, verse, served.id, choice.mapping, choice.contentLang, chapterHref);
+    if (!data) continue;
+    const name = verseRefName(book.id, chapter, verse);
+    const lang = choice.textLang(served);
+    return c.html(
+      <Layout
+        {...layoutProps(c)}
+        title={`${name} — FLOGVIT.bible`}
+        description={excerpt(data.verse.text)}
+        canonical={absoluteUrl(lhref(`/${slug}/${chapter}`))}
+        styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
+        scripts={['ref-preview.js', 'verse-rows.js']}
+        noindex
+      >
+        <article class="rd-verse-page">
+          <h1>{name}</h1>
+          <p class="rd-verse-quote" lang={lang} dir={langDir(lang)}>{data.verse.text}</p>
+          <p>
+            <a class="fl-link" href={`${chapterHref}#v${verse}`}>{t('fl.readInChapter')}</a>
+          </p>
+          <div class="fl-drills" data-verse-rows>
+            <VerseRows data={data} bookId={book.id} hebrew={choice.hebrew} lang={lang} t={t} />
           </div>
-        )}
-        <a href={lhref('/temaer')} class="st-see-all">
-          {t('st.allOf', { what: t('nav.themes').toLowerCase() })} →
-        </a>
-      </StudyBlock>
-
-      <StudyBlock id="profetier" title={t('nav.prophecies')} count={data.chapterProphecies.length} defaultOpen={false}>
-        {data.chapterProphecies.length > 0 && (
-          <ul class="st-prop-list">
-            {data.chapterProphecies.slice(0, 6).map((p) => (
-              <li class="st-prop-item">
-                <a href={lhref(`/profetier#${p.id}`)} class="st-prop-title">
-                  {p.title}
-                </a>
-                {p.category?.name && <span class="st-prop-cat">{p.category.name}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-        <a href={lhref('/profetier')} class="st-see-all">
-          {t('st.allOf', { what: t('nav.prophecies').toLowerCase() })} →
-        </a>
-      </StudyBlock>
-
-      <StudyBlock id="historier" title={t('nav.stories')} count={data.stories.length} defaultOpen={false}>
-        {data.stories.length > 0 && (
-          <ul class="st-prop-list">
-            {data.stories.map((s) => (
-              <li class="st-prop-item">
-                <a href={lhref(`/historier/${s.slug}`)} class="st-prop-title">
-                  {s.title}
-                </a>
-                {s.category && <span class="st-prop-cat">{tEnum(t, 'story.cat.', s.category)}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-        <a href={lhref('/historier')} class="st-see-all">
-          {t('st.allOf', { what: t('nav.stories').toLowerCase() })} →
-        </a>
-      </StudyBlock>
-
-      <StudyBlock id="paralleller" title={t('rd.parallels')} count={data.parallels.length} defaultOpen={false}>
-        {data.parallels.length > 0 && (
-          <ul class="st-prop-list">
-            {data.parallels.map((p) => {
-              const gospels = GOSPELS.filter((g) => p.passages?.[g]).map((g) => gospelName(g));
-              return (
-                <li class="st-prop-item">
-                  <a href={lhref('/paralleller')} class="st-prop-title">
-                    {p.title}
-                  </a>
-                  {gospels.length > 0 && <span class="st-prop-cat">{gospels.join(' · ')}</span>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <a href={lhref('/paralleller')} class="st-see-all">
-          {t('st.allOf', { what: t('nav.parallels').toLowerCase() })} →
-        </a>
-      </StudyBlock>
-
-      <StudyBlock id="tall" title={t('nav.numbers')} count={data.numbers.length} defaultOpen={false}>
-        {data.numbers.length > 0 && (
-          <div class="st-chip-row">
-            {data.numbers.map((n) => (
-              <a href={lhref(`/tall/${n.number}`)} class="st-chip">
-                {n.number}
-                {n.meaning && <span class="st-chip-num">{n.meaning}</span>}
-              </a>
-            ))}
-          </div>
-        )}
-        <a href={lhref('/tall')} class="st-see-all">
-          {t('st.allOf', { what: t('nav.numbers').toLowerCase() })} →
-        </a>
-      </StudyBlock>
-
-      <StudyBlock id="lesetekster" title={t('nav.readingTexts')} count={data.readingTexts.length} defaultOpen={false}>
-        {data.readingTexts.length > 0 && (
-          <ul class="st-ms-list">
-            {data.readingTexts.map((rt) => (
-              <li class="st-ms-item">
-                <a href={lhref(`/lesetekster/${rt.date}`)} class="st-ms-title">
-                  {rt.name}
-                </a>
-                {rt.date && <span class="st-ms-type">{rt.date}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-        <a href={lhref('/lesetekster')} class="st-see-all">
-          {t('st.allOf', { what: t('nav.readingTexts').toLowerCase() })} →
-        </a>
-      </StudyBlock>
-
-      {data.chapterWorks.length > 0 && (
-        <StudyBlock id="litteratur" title={t('contrib.worksChapter')} count={data.chapterWorks.length} defaultOpen={false}>
-          <div class="vd-works">
-            {data.chapterWorks.map((work) => (
-              <div class="vd-work-row">
-                <WorkItem work={work} t={t} />
-                <span class="vd-work-level">
-                  {work.level === 'book' ? t('contrib.worksBook') : t('contrib.worksChapterLevel')}
-                </span>
-              </div>
-            ))}
-          </div>
-        </StudyBlock>
-      )}
-
-      {data.songs.length > 0 && (
-        <StudyBlock id="sanger" title={t('songs.title')} count={data.songs.length} defaultOpen>
-          <SongList songs={data.songs} />
-        </StudyBlock>
-      )}
-
-      <StudyBlock id="manuskripter" title={t('nav.manuscripts')} defaultOpen>
-        {/* Lokale manuskripter (localStorage) fylles inn av studium.js */}
-        <ul class="st-ms-list" data-chapter-devotionals data-chapter-prefix={`${book.short_name.toLowerCase()}-${chapter}-`}></ul>
-        <a href={lhref(`/manuskripter/ny?ref=${encodeURIComponent(newManuscriptRef)}`)} rel="nofollow" class="st-new-ms-link">
-          + {`${t('rd.newManuscriptAbout')} ${bookName(book)} ${chapter}`}
-        </a>
-      </StudyBlock>
-    </div>
-  );
-}
-
-// ── Panelfaner (høyre sidebar i panelmodus, kontrakt bibel:panel-tab) ─
-
-function PanelTimeline({ t, events, bookId, chapter }: { t: Translator; events: TimelineEvent[]; bookId: number; chapter: number }) {
-  if (events.length === 0) {
-    return (
-      <div class="panel-timeline">
-        <p class="st-empty">{t('rd.noTimelineEvents')}</p>
-        <a href={lhref('/tidslinje')} class="st-see-all">
-          {t('rd.seeWholeTimeline')} →
-        </a>
-      </div>
+        </article>
+      </Layout>,
     );
   }
-  return (
-    <div class="panel-timeline">
-      {events.map((event) => (
-        <div class="pt-event" style={`--period-color: ${event.period?.color || 'var(--gold)'}`}>
-          <div class="pt-event-header">
-            <span class="pt-event-dot" aria-hidden="true" />
-            <span class="pt-event-year">{event.year_display}</span>
-            <h4 class="pt-event-title">{event.title}</h4>
-          </div>
-          {event.description && (
-            <p class="pt-event-description">
-              <InlineRefs text={event.description} />
-            </p>
-          )}
-          {event.references && event.references.length > 0 && (
-            <div class="pt-event-refs">
-              {event.references.map((ref) => {
-                const isCurrent = ref.book_id === bookId && ref.chapter === chapter;
-                const range =
-                  ref.verse_start === ref.verse_end ? `${ref.verse_start}` : `${ref.verse_start}-${ref.verse_end}`;
-                return (
-                  <a
-                    href={lhref(verseUrl(ref.book_short_name || '', ref.chapter, ref.verse_start, ref.verse_end))}
-                    class={`pt-ref-link ${isCurrent ? 'is-current' : ''}`}
-                  >
-                    {bookAbbrById(ref.book_id)} {ref.chapter}:{range}
-                    {isCurrent && <span class="pt-here"> ← {t('rd.youAreHere')}</span>}
-                  </a>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      ))}
-      <a href={lhref('/tidslinje')} class="st-see-all">
-        {t('rd.seeWholeTimeline')} →
-      </a>
-    </div>
-  );
-}
-
-// ── Mobil verktøylinje + overlegg (port av MobileToolbar) ────────────
-
-function MobileToolbar({
-  book,
-  bookSlug,
-  chapter,
-  query,
-  mapping,
-  bible,
-  secondary,
-  defaultBible,
-  editions,
-  nextBook,
-  t,
-}: {
-  book: BookInfo;
-  bookSlug: string;
-  chapter: number;
-  query: string;
-  nextBook: BookInfo | undefined;
-  mapping: string | undefined;
-  bible: string;
-  secondary: string | undefined;
-  defaultBible: string;
-  editions: OfflineEdition[];
-  t: Translator;
-}) {
-  const maxChapter = book.chapters;
-  const mappings = getAvailableMappings();
-  const otBooks = booksData.filter((b) => b.testament === 'OT');
-  const ntBooks = booksData.filter((b) => b.testament === 'NT');
-  // Utgavebryterne — samme kapittel, annen utgave. Hoistet ut av JSX-en fordi
-  // `rel` avhenger av om stien endte opp med en query (#60, relFor). Utgavene
-  // er de lesbare i basen, språkets egne først (offlineEditions, #136): de var
-  // hardkodet til OSNB/OSNN, så en leser på /en/ eller /es/ nådde verken
-  // sin egen eller de høstede utgavene herfra (#202).
-  // The editions are already the ones that have this chapter (#238, editionsWithChapter).
-  const offered = editions;
-  const editionLinks = offered.map((e) => ({
-    ...e,
-    href: `/${bookSlug}/${chapter}${buildQuery(e.id, mapping, secondary, defaultBible)}`,
-  }));
-  const contribHref = contribChapterHref(bookSlug, chapter);
-  // The last chapter of a book leads on to the next book, as at the chapter's end.
-  const next =
-    chapter < maxChapter
-      ? { slug: bookSlug, chapter: chapter + 1, name: bookName(book) }
-      : nextBook && { slug: toUrlSlug(nextBook.short_name), chapter: 1, name: bookName(nextBook) };
-
-  return (
-    <>
-      <div class="mobile-toolbar" data-mobile-toolbar>
-        <a
-          href={chapter > 1 ? lhref(`/${bookSlug}/${chapter - 1}${query}`) : undefined}
-          rel={relFor(query)}
-          class={`mt-nav ${chapter === 1 ? 'is-disabled' : ''}`}
-          aria-label={`${t('rd.prevChapter')}${chapter > 1 ? `: ${bookName(book)} ${chapter - 1}` : ` (${t('rd.unavailable')})`}`}
-          aria-disabled={chapter === 1 ? 'true' : undefined}
-        >
-          ←
-        </a>
-        <button type="button" class="mt-title" data-open-picker>
-          <abbr title={bookName(book)}>{bookAbbr(book)}</abbr>{' '}
-          <span class="mt-chapter">
-            {chapter} <span class="mt-title-arrow" aria-hidden="true">▼</span>
-          </span>
-        </button>
-        <button type="button" class="mt-sidebar" data-open-studium title={t('rd.studyPanel')} aria-label={t('rd.openStudyPanel')}>
-          ▥
-        </button>
-        <button type="button" class="mt-tools" data-open-tools title={t('rd.aids')} aria-label={t('rd.openAids')}>
-          ⚙
-        </button>
-        <a
-          href={next ? lhref(`/${next.slug}/${next.chapter}${query}`) : undefined}
-          rel={relFor(query)}
-          class={`mt-nav ${next ? '' : 'is-disabled'}`}
-          aria-label={`${t('rd.nextChapter')}${next ? `: ${next.name} ${next.chapter}` : ` (${t('rd.unavailable')})`}`}
-          aria-disabled={next ? undefined : 'true'}
-        >
-          →
-        </a>
-      </div>
-
-      {/* Kapittelvelger */}
-      <div class="mt-overlay" data-picker-overlay hidden>
-        <div class="mt-sheet mt-picker-sheet">
-          <div class="mt-sheet-header">
-            <h3 data-picker-book-name>{bookName(book)}</h3>
-            <button type="button" class="mt-sheet-close" data-close-overlay aria-label={t('common.close')}>
-              ✕
-            </button>
-          </div>
-          <div
-            class="mt-chapter-grid"
-            data-picker-grid
-            data-current-slug={bookSlug}
-            data-current-chapter={chapter}
-            data-query={query}
-          >
-            {Array.from({ length: maxChapter }, (_, i) => i + 1).map((ch) => (
-              <a
-                href={lhref(`/${bookSlug}/${ch}${query}`)}
-                rel={relFor(query)}
-                class={`mt-chapter-cell ${ch === chapter ? 'is-active' : ''}`}
-              >
-                {ch}
-              </a>
-            ))}
-          </div>
-          <div class="mt-book-picker">
-            <h4>{t('st.ot')}</h4>
-            <div class="mt-book-grid">
-              {otBooks.map((b) => (
-                <button
-                  type="button"
-                  class={`mt-book-cell ${b.id === book.id ? 'is-active' : ''}`}
-                  data-book-slug={toUrlSlug(b.short_name)}
-                  data-book-name={bookName(b)}
-                  data-book-chapters={b.chapters}
-                >
-                  {bookAbbr(b)}
-                </button>
-              ))}
-            </div>
-            <h4>{t('st.nt')}</h4>
-            <div class="mt-book-grid">
-              {ntBooks.map((b) => (
-                <button
-                  type="button"
-                  class={`mt-book-cell ${b.id === book.id ? 'is-active' : ''}`}
-                  data-book-slug={toUrlSlug(b.short_name)}
-                  data-book-name={bookName(b)}
-                  data-book-chapters={b.chapters}
-                >
-                  {bookAbbr(b)}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Hjelpemidler — URL-styrte valg (bible/undertekst/nummerering) + skriftstørrelse */}
-      <div class="mt-overlay" data-tools-overlay hidden>
-        <div class="mt-sheet mt-tools-sheet" role="region" aria-label={t('rd.aids')}>
-          <div class="mt-sheet-header">
-            <h3>{t('rd.aids')}</h3>
-            <button type="button" class="mt-sheet-close" data-close-overlay aria-label={t('common.close')}>
-              ✕
-            </button>
-          </div>
-          <div class="tools-section">
-            <span class="tools-section-title">{t('rd.translation')}</span>
-            <div class="tools-bibles">
-              {editionLinks.map((e) => (
-                <a
-                  href={lhref(e.href)}
-                  rel={relFor(e.href)}
-                  class={`tools-bible-button ${bible === e.id ? 'is-active' : ''}`}
-                >
-                  <span data-proper-names lang={originalScriptLang(e.label)}>{e.label}</span>
-                </a>
-              ))}
-            </div>
-          </div>
-          <div class="tools-section">
-            <span class="tools-section-title">{t('rd.subtext')}</span>
-            <select class="tools-select" data-secondary-select aria-label={t('rd.secondaryText')} data-proper-names>
-              <option value="" selected={!secondary}>
-                {t('common.none')}
-              </option>
-              <option value="original" selected={secondary === 'original'}>
-                {t('u.originalText')}
-              </option>
-              {offered.filter((e) => e.id !== bible).map((e) => (
-                <option value={e.id} selected={secondary === e.id} lang={originalScriptLang(e.label)}>
-                  {e.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          {mappings.length > 0 && (
-            <div class="tools-section">
-              <span class="tools-section-title">{t('u.versification')}</span>
-              <select class="tools-select" data-mapping-select aria-label={t('rd.versification')} data-proper-names>
-                {mappings.map((m) => (
-                  <option value={m.id} selected={(mapping || 'osnb') === m.id}>
-                    {m.displayName}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <div class="tools-section">
-            <span class="tools-section-title">{t('u.fontSize')}</span>
-            <div class="tools-font-sizes">
-              <button type="button" class="tools-font-button" data-font-size="small">
-                {t('u.small')}
-              </button>
-              <button type="button" class="tools-font-button" data-font-size="medium">
-                {t('u.medium')}
-              </button>
-              <button type="button" class="tools-font-button" data-font-size="large">
-                {t('u.large')}
-              </button>
-            </div>
-          </div>
-          {/* Å bidra er ikke det leseren gjør mest, og skal ikke stå sidestilt
-              med lesingen (#56). Her er den én tapp unna uten å konkurrere. */}
-          <div class="tools-section">
-            <a href={lhref(contribHref)} rel={relFor(contribHref)} class="tools-settings-link">
-              {t('contrib.title')} →
-            </a>
-          </div>
-          <div class="tools-section">
-            <a href={lhref('/innstillinger')} class="tools-settings-link">
-              {t('u.allSettings')} →
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Studium-overlegg — studium.js flytter sidebar-innholdet hit */}
-      <div class="studium-overlay" data-studium-overlay hidden>
-        <div class="studium-overlay-header">
-          <div class="studium-overlay-title">{t('rd.study')}</div>
-          <button type="button" class="mt-sheet-close" data-close-overlay aria-label={t('rd.closePanel')}>
-            ✕
-          </button>
-        </div>
-        <div class="studium-overlay-content" data-studium-overlay-content></div>
-      </div>
-    </>
-  );
-}
+  return c.notFound();
+});
 
 // ── Kapittelsiden ────────────────────────────────────────────────────
+
+/**
+ * The view the reader has chosen, on <html> before the page is drawn, so the
+ * text does not move once it is on the screen. studium.js changes the same
+ * classes.
+ */
+const VIEW_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('bible-settings')||'{}')||{},h=document.documentElement.classList;h.toggle('rd-reading',s.layoutMode==='reading');h.toggle('rd-half',s.layoutMode==='panel');h.toggle('rd-no-numbers',s.showVerseNumbers===false);h.toggle('rd-flow',s.flowingText===true)}catch(e){}`;
 
 r.get('/:book/:chapter', async (c) => {
   const t = tFor(c);
@@ -1863,340 +824,169 @@ r.get('/:book/:chapter', async (c) => {
   if (isNaN(chapter) || chapter < 1 || !/^\d+$/.test(chapterStr)) return c.notFound();
   if (chapter > book.chapters) return c.notFound();
 
-  // Utgavevalget følger locale (GitHub #13): kandidatene kommer fra
-  // contentLanguageChain over importerte utgaver, så /en/ serverer osen den
-  // dagen den finnes og faller til osnb (med hint) til da — per kapittel.
-  // Et eksplisitt ?bible=-valg overstyrer og fallbacker ikke.
-  const contentLang = localeToContentLanguage(c.get('locale'));
-  // The reader's chosen edition (#182) goes first, whatever the interface
-  // language; the language's editions stay behind it for a chapter the chosen
-  // one does not have. The choice is the default, so it is kept out of the
-  // URLs like the language's default is.
-  const chosen = currentChosenEdition();
-  const [languageCandidates, allEditions, withChapter] = await Promise.all([
-    readableBibleCandidates(contentLang),
-    offlineEditions(contentLang),
-    editionsWithChapter(book.id, chapter),
-  ]);
-  // The picker and the parallel list offer only editions that have this
-  // chapter (#221, #238): Tyndale on Isaiah, or JPS on John 3, led to a 404.
-  const toolEditions = allEditions.filter((e) => withChapter.has(e.id));
-  const candidates: BibleCandidate[] = chosen
-    ? [
-        { id: chosen, lang: (await editionLang(chosen)) ?? contentLang },
-        ...languageCandidates.filter((x) => x.id !== chosen),
-      ]
-    : languageCandidates;
-  const localeDefault = candidates[0] ?? { id: 'osnb', lang: 'nb' };
-
-  // Egne opplastede bibler ('user:<uuid>') bor i IndexedDB på klienten: SSR
-  // rendrer osnb som grunnlag (studieverktøyene hentes derfra uansett, som i
-  // gamle appen), og reading.js bytter ut versteksten fra IndexedDB (#14).
-  const explicitBible = normalizeBibleId(c.req.query('bible')) || undefined;
-  const requestedBible = explicitBible || localeDefault.id;
-  const userBible = requestedBible.startsWith('user:') ? requestedBible : undefined;
-  const mappingParam = normalizeBibleId(c.req.query('mapping'));
-  const mapping = (mappingParam && mappingParam !== 'osnb' ? resolveMappingId(mappingParam) : null) ?? null;
-  const requestedSecondary = c.req.query('secondary') || undefined;
+  const choice = await readingChoice(c, book.id);
+  const { contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, queryWith } = choice;
   const userSecondary = requestedSecondary?.startsWith('user:') ? requestedSecondary : undefined;
   const secondary = userSecondary ? undefined : requestedSecondary;
-
-  const canonicalSlug = toUrlSlug(book.short_name);
-  const ssrCandidates: BibleCandidate[] =
-    userBible ? [{ id: 'osnb', lang: 'nb' }]
-    : explicitBible
-      ? [{ id: explicitBible, lang: (await editionLang(explicitBible)) ?? contentLang }]
-    : candidates;
   const { data, bible: served } = await loadChapterWithFallback(
-    book.id, chapter, ssrCandidates, mapping, secondary, contentLang,
+    book.id, chapter, choice.ssrCandidates, mapping, secondary, contentLang,
   );
   if (!data) return c.notFound();
   const bible = served.id;
-  // Språket versteksten står på (3.1.2, #163). Grunntekstene har faste koder
-  // (de samme som `lang` på grunnteksten ellers på sida); en leseutgave har
-  // språket fra `bible_editions`, som kandidatlista alt har lest — ingen ny
-  // spørring. En egen bibel (user:) er osnb på serveren.
-  const verseLang =
-    bible === 'tanach' ? 'he'
-    : bible === 'sblgnt' ? 'el'
-    : (candidates.find((x) => x.id === bible)?.lang ?? served.lang);
+  const verseLang = choice.textLang(served);
   // Hint når leseren ba om ett språk og fikk et annet (utgaven/kapittelet
   // er ikke oversatt ennå). Aldri ved eksplisitt valg.
   const untranslated = !explicitBible && !chosen && !userBible && served.lang !== contentLang;
 
-  const maxChapter = book.chapters;
+  const canonicalSlug = toUrlSlug(book.short_name);
+  const query = queryWith();
   const nextBook = getBookInfoById(book.id + 1);
-  const nextBookSlug = nextBook ? toUrlSlug(nextBook.short_name) : undefined;
-  // Lenker bevarer det FORESPURTE valget (inkl. user:-bibler); locale-
-  // defaulten holdes ute av URL-ene så fallbacken virker per kapittel.
-  const query = buildQuery(requestedBible, mapping ?? undefined, requestedSecondary, localeDefault.id);
+  const prevBook = getBookInfoById(book.id - 1);
+  // The last chapter of a book leads on to the next book, and back again.
+  const next: ChapterRef | null =
+    chapter < book.chapters ? { book, chapter: chapter + 1 } : nextBook ? { book: nextBook, chapter: 1 } : null;
+  const prev: ChapterRef | null =
+    chapter > 1 ? { book, chapter: chapter - 1 } : prevBook ? { book: prevBook, chapter: prevBook.chapters } : null;
 
+  // The sheet offers only editions that have this chapter (#221, #238): Tyndale
+  // on Isaiah, or JPS on John 3, led to a 404.
+  const [inOrder, allEditions, withChapter, nextSummary] = await Promise.all([
+    offlineEditions(contentLang),
+    getBibleEditions(),
+    editionsWithChapter(book.id, chapter),
+    next ? getChapterSummary(next.book.id, next.chapter, contentLang) : null,
+  ]);
+  const byId = new Map(allEditions.map((e) => [e.id, e]));
+  const editions = inOrder.flatMap((e) => (withChapter.has(e.id) ? (byId.get(e.id) ?? []) : []));
+  const locale = c.get('locale');
+  const ownLanguages = locale === 'nb' || locale === 'nn' ? ['nb', 'nn', 'no'] : [locale];
+
+  const chapterName = verseRefName(book.id, chapter);
+  const path = `/${canonicalSlug}/${chapter}`;
   const title = `${bookName(book)} ${chapter} — FLOGVIT.bible`;
   const description = data.summary
     ? excerpt(data.summary)
     : t('rd.chapterMeta', { book: bookName(book), chapter });
-
-  const undertekstOn = !!secondary && secondary !== 'original';
-  const grunntekstOn = secondary === 'original';
-  const otherNorwegian = bible === 'osnn' ? 'osnb' : 'osnn';
-
-  // Skinnebryterne — samme kapittel, annet visningsvalg. Hoistet ut av JSX-en
-  // fordi `rel` avhenger av om stien endte opp med en query (#60, relFor).
-  const railUndertekst = `/${canonicalSlug}/${chapter}${buildQuery(requestedBible, mapping ?? undefined, undertekstOn ? undefined : otherNorwegian, localeDefault.id)}`;
-  const railGrunntekst = `/${canonicalSlug}/${chapter}${buildQuery(requestedBible, mapping ?? undefined, grunntekstOn ? undefined : 'original', localeDefault.id)}`;
+  const nextTheme = chapterTheme(nextSummary);
 
   // Kontrakten mot shortcuts.js: data-attributter på <body>.
-  const bodyData = `(function(d){d.bookSlug=${JSON.stringify(canonicalSlug)};d.chapter='${chapter}';d.maxChapter='${maxChapter}';${
-    nextBookSlug ? `d.nextBookSlug=${JSON.stringify(nextBookSlug)};` : ''
+  const bodyData = `(function(d){d.bookSlug=${JSON.stringify(canonicalSlug)};d.chapter='${chapter}';d.maxChapter='${book.chapters}';${
+    nextBook ? `d.nextBookSlug=${JSON.stringify(toUrlSlug(nextBook.short_name))};` : ''
   }d.bibleQuery=${JSON.stringify(query)};d.bookId='${book.id}';d.bookName=${JSON.stringify(bookName(book))};d.bibleName=${JSON.stringify(bible.toUpperCase())};d.totalVerses='${data.verses.length}';${
     userBible ? `d.userBible=${JSON.stringify(userBible)};` : ''
   }${userSecondary ? `d.userSecondary=${JSON.stringify(userSecondary)};` : ''}})(document.body.dataset);`;
 
   const props = layoutProps(c);
+  const controls = { book, chapter, query, prev, next, edition: byId.get(bible) ?? null, t };
 
   return c.html(
     <Layout {...props}
       title={title}
       description={description}
-      canonical={absoluteUrl(lhref(`/${canonicalSlug}/${chapter}`))}
+      canonical={absoluteUrl(lhref(path))}
       // Delekortet sier hvilket kapittel lenken peker på (#68). Det er
       // kapittellenkene folk deler, og det generiske kortet gjorde en delt
       // `/en/matt/5` umulig å skille fra en delt forside.
       shareCard={chapterShareCard(book.id, chapter, props.locale)}
-      styles={['reading.css', 'studium.css']}
+      styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
       scripts={['reading.js', 'studium.js', 'ref-preview.js', 'tagging.js', 'user-bibles.js']}
       // Sida er tre deler som deler bredden, ikke én spalte (#78) — lesebredden
       // `--maxw` ville tatt pikslene fra teksten og gitt dem til margen.
       wide
     >
-      {raw(`<script>${bodyData}</script>`)}
-      <div class="chapter-page" data-reading-root>
-        <div class="chapter-layout" data-chapter-layout>
-          <aside class="chapter-toc" aria-label={t('rd.chapterNavAria')}>
-            <ChapterToc t={t} book={book} bookSlug={canonicalSlug} chapter={chapter} query={query} />
-          </aside>
+      {raw(`<script>${VIEW_SCRIPT}${bodyData}</script>`)}
+      <div class="rd-page" data-reading-root>
+        <div class="rd-left">
+          <PickerSheet book={book} chapter={chapter} query={query} t={t} />
+        </div>
 
-          <article class="chapter-content">
-            <div class="chapter-meta">
-              <Breadcrumbs
-                items={[
-                  { label: bookName(book), href: `/${canonicalSlug}/1${query}` },
-                  { label: tCtx()('rd.chapterCrumb', { n: chapter }) },
-                ]}
+        <article class="rd-main" data-reading-column>
+          <header class="rd-top">
+            <h1 class={`rd-title ${bookName(book).length > 12 ? 'is-long' : ''}`}>{chapterName}</h1>
+            <button type="button" class="rd-mode" data-reading-mode aria-pressed="false" aria-label={t('u.readingMode')} title={t('u.readingMode')}>
+              <Icon name="book" size={22} />
+            </button>
+            <TopControls {...controls} />
+          </header>
+
+          {untranslated && (
+            <p class="chapter-untranslated" data-untranslated>
+              {t('rd.untranslated')}
+            </p>
+          )}
+
+          <ChapterInsights t={t} insight={data.insight} />
+
+          {/* Vises kun mens et utvalg står inne i versene (reading.js). */}
+          <button type="button" class="mark-selection-read" data-mark-selection-read hidden>
+            {t('rd.markSelectionRead')}
+          </button>
+
+          <section class="verses" data-verses>
+            {data.verses.map((v) => (
+              <VerseBlock
+                data={v}
+                bookId={book.id}
+                secondary={secondary}
+                lang={verseLang}
+                detailsPath={(n) => `/vers/${canonicalSlug}-${v.verse.chapter}-${n}${query}`}
               />
-              <span class="chapter-meta-actions">
-                <span class="layout-modes" role="group" aria-label={tCtx()('rd.layoutModesAria')} data-layout-modes>
-                  <button type="button" class="layout-mode-btn" data-mode="normal" aria-pressed="true" title={`${tCtx()('kbd.normalView')} (N)`}>
-                    <span aria-hidden="true">☰</span>
-                    <span class="sr-only">Normal</span>
-                  </button>
-                  <button type="button" class="layout-mode-btn" data-mode="reading" aria-pressed="false" title={`${tCtx()('kbd.readingMode')} (R)`}>
-                    <span aria-hidden="true">📖</span>
-                    <span class="sr-only">{t('u.readingMode')}</span>
-                  </button>
-                  <button type="button" class="layout-mode-btn" data-mode="panel" aria-pressed="false" title={`${tCtx()('kbd.panelMode')} (P)`}>
-                    <span aria-hidden="true">▥</span>
-                    <span class="sr-only">{t('u.panelMode')}</span>
-                  </button>
-                </span>
-              </span>
-            </div>
+            ))}
+          </section>
 
-            <header class="chapter-header">
-              {/* Én h1 med bok + kapittel (SEO/skjermleser); visuelt to linjer som før. */}
-              <h1 class="chapter-title">
-                <span class="chapter-book">{bookName(book)}</span>
-                <span class="chapter-number">{t('common.chapter')} {chapter}</span>
-              </h1>
-              {/* Progresjonsringen ER knappen (#16): den fyller seg selv i
-                  auto/foreslå-modus, og klikkes i manuell. Skjult til
-                  reading.js har bekreftet plus — ingen død knapp for gratis. */}
-              <button
-                type="button"
-                class="chapter-read-ring"
-                data-chapter-read
-                hidden
-                aria-pressed="false"
-                data-label-mark={t('rd.markRead')}
-                data-label-read={t('rd.read')}
-                data-label-last-read={t('rd.lastRead')}
-                data-label-times={t('rd.times')}
-              >
-                <span class="crr-dial" data-crr-dial aria-hidden="true"></span>
-                <span class="crr-label" data-crr-label>{t('rd.markRead')}</span>
-              </button>
-            </header>
-
+          <footer class="rd-end">
             {/* Foreslå-modus: heuristikken spør i stedet for å markere selv. */}
             <div class="read-suggestion" data-read-suggestion hidden>
-              <span>{t('rd.markReadPrompt').replace('%s', `${bookName(book)} ${chapter}`)}</span>
+              <span>{t('rd.markReadPrompt').replace('%s', chapterName)}</span>
               <button type="button" class="rs-yes" data-suggestion-yes>{t('rd.yes')}</button>
               <button type="button" class="rs-no" data-suggestion-no>{t('common.close')}</button>
             </div>
-
-            {untranslated && (
-              <p class="chapter-untranslated" data-untranslated>
-                {t('rd.untranslated')}
-              </p>
-            )}
-
-            <div class="chapter-rail">
-              <a
-                href={lhref(railUndertekst)}
-                rel={relFor(railUndertekst)}
-                class={`rail-chip ${undertekstOn ? 'is-on' : ''}`}
-                aria-current={undertekstOn ? 'true' : undefined}
-                title={t('rd.secondaryUnderVerse')}
-              >
-                + {t('rd.subtext')}
-              </a>
-              <a
-                href={lhref(railGrunntekst)}
-                rel={relFor(railGrunntekst)}
-                class={`rail-chip ${grunntekstOn ? 'is-on' : ''}`}
-                aria-current={grunntekstOn ? 'true' : undefined}
-              >
-                {t('u.originalText')}
-              </a>
-              {chapter > 1 && (
-                <a href={lhref(`/${canonicalSlug}/${chapter - 1}${query}`)} rel={relFor(query)} class="rail-chip">
-                  ← {t('rd.prevShort')}
-                </a>
-              )}
-              {chapter < maxChapter ? (
-                <a href={lhref(`/${canonicalSlug}/${chapter + 1}${query}`)} rel={relFor(query)} class="rail-chip">
-                  {t('rd.nextShort')} →
-                </a>
-              ) : (
-                nextBook &&
-                nextBookSlug && (
-                  <a href={lhref(`/${nextBookSlug}/1${query}`)} rel={relFor(query)} class="rail-chip">
-                    {bookName(nextBook)} →
-                  </a>
-                )
-              )}
-              <a
-                href={lhref(contribChapterHref(canonicalSlug, chapter))}
-                rel={relFor(contribChapterHref(canonicalSlug, chapter))}
-                class="rail-chip"
-              >
-                {t('contrib.title')}
-              </a>
-            </div>
-
-            <ChapterInsights t={t} insight={data.insight} />
-
-            <ChapterParallels t={t} bookId={book.id} chapter={chapter} parallels={data.parallels} bible={bible} lang={verseLang} />
-
-            {/* Vises kun mens et utvalg står inne i versene (reading.js). */}
-            <button type="button" class="mark-selection-read" data-mark-selection-read hidden>
-              {t('rd.markSelectionRead')}
+            {/* Shown by reading.js. What is remembered requires plus (#16). */}
+            <button
+              type="button"
+              class="rd-mark-read"
+              data-chapter-read
+              hidden
+              aria-pressed="false"
+              data-label-mark={t('rd.markRead')}
+              data-label-read={t('rd.read')}
+              data-label-last-read={t('rd.lastRead')}
+              data-label-times={t('rd.times')}
+            >
+              <span data-crr-label>{t('rd.markRead')}</span> <span class="rd-plus">plus</span>
             </button>
+            {next && (
+              <a class="rd-next" href={lhref(`/${toUrlSlug(next.book.short_name)}/${next.chapter}${query}`)} rel={relFor(query)}>
+                <span>
+                  <span class="rd-next-name">{verseRefName(next.book.id, next.chapter)}</span>
+                  {nextTheme && <span class="rd-next-theme">{nextTheme}</span>}
+                </span>
+                <Icon name="forward" size={22} />
+              </a>
+            )}
+          </footer>
 
-            <section class="verses" data-verses>
-              {data.verses.map((v) => (
-                <VerseBlock t={t} data={v} bookId={book.id} secondary={secondary} lang={verseLang} />
-              ))}
-            </section>
+          {/* Kommentarene leses i hovedspaltens bredde og skrift (#286). */}
+          <CommentaryReader commentary={data.commentary} chapter={chapter} t={t} />
+        </article>
 
-            <footer class="chapter-footer">
-              <div class="nav-buttons">
-                {chapter > 1 && (
-                  <a href={lhref(`/${canonicalSlug}/${chapter - 1}${query}`)} rel={relFor(query)} class="nav-button">
-                    ← {t('rd.prevChapter')}
-                  </a>
-                )}
-                {chapter < maxChapter ? (
-                  <a href={lhref(`/${canonicalSlug}/${chapter + 1}${query}`)} rel={relFor(query)} class="nav-button">
-                    {t('rd.nextChapter')} →
-                  </a>
-                ) : (
-                  nextBook &&
-                  nextBookSlug && (
-                    <a href={lhref(`/${nextBookSlug}/1${query}`)} rel={relFor(query)} class="nav-button">
-                      {bookName(nextBook)} →
-                    </a>
-                  )
-                )}
-              </div>
-            </footer>
-
-            {/* Kommentarene leses i hovedspaltens bredde og skrift (#286). */}
-            <CommentaryReader commentary={data.commentary} chapter={chapter} t={t} />
-          </article>
-
-          <aside class="reading-sidebar" aria-label={tCtx()('rd.toolPanelAria')} data-panel-tabs>
-            <div
-              class="sidebar-resize"
-              data-sidebar-resize
-              title={t('rd.resizeHint')}
-            ></div>
-            {/* studium.js flytter fanerada med inn i mobil-overlegget (#94) */}
-            <div class="panel-tabbar" role="tablist" data-panel-tabbar aria-label={tCtx()('rd.panelTabsAria')}>
-              <button type="button" role="tab" aria-selected="true" class="panel-tab is-active" data-panel-tab="1">
-                {t('rd.study')}
-              </button>
-              <button type="button" role="tab" aria-selected="false" class="panel-tab" data-panel-tab="2">
-                {t('nav.timeline')}
-              </button>
-              <button type="button" role="tab" aria-selected="false" class="panel-tab" data-panel-tab="3">
-                {t('nav.parallels')}
-              </button>
-              <button type="button" role="tab" aria-selected="false" class="panel-tab" data-panel-tab="4">
-                {t('rd.insight')}
-              </button>
-            </div>
-            <div class="sidebar-content" data-sidebar-content>
-              <section class="panel-section is-active" role="tabpanel" data-panel-section="1">
-                <StudyPanel t={t} data={data} book={book} chapter={chapter} />
-              </section>
-              <section class="panel-section" role="tabpanel" data-panel-section="2" hidden>
-                <PanelTimeline t={t} events={data.timelineEvents} bookId={book.id} chapter={chapter} />
-              </section>
-              <section class="panel-section" role="tabpanel" data-panel-section="3" hidden>
-                {data.parallels.length > 0 ? (
-                  <ul class="st-prop-list">
-                    {data.parallels.map((p) => {
-                      const gospels = GOSPELS.filter((g) => p.passages?.[g]).map((g) => gospelName(g));
-                      return (
-                        <li class="st-prop-item">
-                          <a href={lhref('/paralleller')} class="st-prop-title">
-                            {p.title}
-                          </a>
-                          {gospels.length > 0 && <span class="st-prop-cat">{gospels.join(' · ')}</span>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  <p class="st-empty">{t('rd.noParallels')}</p>
-                )}
-              </section>
-              <section class="panel-section" role="tabpanel" data-panel-section="4" hidden>
-                {data.insight ? (
-                  <div class="insights-content">
-                    <InsightContent t={t} insight={data.insight} />
-                  </div>
-                ) : (
-                  <p class="st-empty">{t('rd.noInsight')}</p>
-                )}
-              </section>
-            </div>
-          </aside>
+        <div class="rd-right">
+          <div class="rd-resize" data-sidebar-resize title={t('rd.resizeHint')}></div>
+          <StudyPanel data={data} book={book} chapter={chapter} t={t} />
+          <VersePanel t={t} />
         </div>
 
-        <MobileToolbar t={t}
-          book={book}
-          bookSlug={canonicalSlug}
-          chapter={chapter}
-          query={query}
-          mapping={mapping ?? undefined}
-          bible={bible}
-          secondary={secondary}
-          defaultBible={localeDefault.id}
-          editions={toolEditions}
-          nextBook={nextBook}
+        <EditionSheet
+          editions={editions}
+          ownLanguages={ownLanguages}
+          bible={userBible ?? bible}
+          secondary={requestedSecondary}
+          editionPath={(id) => `${path}${queryWith({ bible: id })}`}
+          secondaryPath={(id) => `${path}${queryWith({ secondary: id ?? null })}`}
+          t={t}
         />
+        <TextSheet mapping={mapping ?? undefined} mappings={getAvailableMappings()} t={t} />
+        <BottomBar {...controls} />
       </div>
     </Layout>,
   );
