@@ -4,10 +4,13 @@
 // stille slutter å parse gir en tom side — og en tom endringslogg ser ut som
 // «ingenting har skjedd», ikke som en feil.
 
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, setDefaultTimeout } from 'bun:test';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseReleaseNotes } from '../src/routes/pages/changes.tsx';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const SAMPLE = `# Release notes
 

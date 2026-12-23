@@ -4,6 +4,9 @@
 // *kursiv*; all øvrig tekst går gjennom InlineRefs (klammer-refs + frie
 // bibelreferanser). Samme dialekt som klient-rendereren i public/js/user.js.
 
+import { passages } from '../lib/passages.ts';
+import type { VerseRef } from '../lib/bible.ts';
+import { parseStandardRef, refSegmentsToVerseRefs } from '../lib/standard-ref-parser.ts';
 import { InlineRefs } from './inline-refs.tsx';
 
 const INLINE_RE = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
@@ -34,7 +37,22 @@ function Inline({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
-export function Markdown({ text }: { text: string }) {
+/** Async: a reference alone on its line in a manuscript is the verse itself (#351). */
+async function Quote({ line }: { line: string }) {
+  const ref = line.slice(5, -1).split('|')[0]!.split('@')[0]!;
+  // Without a verse it is a whole chapter: that stays a reference.
+  const found = /\d[,:]\d/.test(ref) ? await passages(refSegmentsToVerseRefs(parseStandardRef(ref)) as VerseRef[]) : [];
+  if (found.length === 0) return <p><Inline text={line} /></p>;
+  return (
+    <blockquote class="ms-quote">
+      <p class="mv-text">{found.flatMap((p) => p.verses.map((v) => v.text)).join(' ')}</p>
+      <Inline text={line} />
+    </blockquote>
+  );
+}
+
+/** `quotes`: a manuscript, where a reference alone on its line is shown as the verse. */
+export function Markdown({ text, quotes }: { text: string; quotes?: boolean }) {
   const lines = String(text || '').split('\n');
   const blocks: unknown[] = [];
   let list: string[] | null = null;
@@ -74,9 +92,13 @@ export function Markdown({ text }: { text: string }) {
     flushList();
     if (line.trim() === '') continue;
     blocks.push(
-      <p>
-        <Inline text={line} />
-      </p>,
+      quotes && /^\[ref:[^\]]+\]$/.test(line.trim()) ? (
+        <Quote line={line.trim()} />
+      ) : (
+        <p>
+          <Inline text={line} />
+        </p>
+      ),
     );
   }
   flushList();

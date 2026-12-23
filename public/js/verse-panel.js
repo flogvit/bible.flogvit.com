@@ -208,6 +208,7 @@ export function initVersePanel(tracking) {
     hideCommentariesTurnedOff(s, panel);
     const drop = (id) => panel.querySelector(`[data-fetched][data-block-id="${id}"]`)?.remove();
     if (s.showVerseFootnotes === false) drop('footnotes');
+    if (s.showOriginalText === false) drop('original');
     // Footnotes and versions belong to our own text, not to an uploaded one.
     if (document.body.dataset.userBible) ['footnotes', 'versions'].forEach(drop);
 

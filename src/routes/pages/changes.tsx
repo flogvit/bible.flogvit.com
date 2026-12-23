@@ -14,6 +14,7 @@ import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { layoutProps, tFor, lhref, currentIntlTag } from '../../lib/i18n.ts';
+import { FELLES_CSS } from '../../views/felles.tsx';
 import { absoluteUrl } from '../../lib/site-url.ts';
 
 const r = new Hono<AppEnv>();
@@ -164,15 +165,47 @@ function formatDate(iso: string): string {
   }
 }
 
+/** What a reader of the site can see: the technical points are in RELEASE.md. */
+const forReaders = (entries: Entry[]): Entry[] =>
+  entries
+    .map((e) => ({ ...e, sections: e.sections.filter((s) => s.heading !== 'Behind the scenes') }))
+    .filter((e) => e.sections.length > 0);
+
+const NEWEST = 10;
+
+function formatMonth(month: string): string {
+  return new Intl.DateTimeFormat(currentIntlTag(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
+}
+
+function EntryBlock({ entry }: { entry: Entry }) {
+  return (
+    <article class="changes-entry">
+      <header class="changes-entry-head">
+        <time class="changes-date" datetime={entry.date}>{formatDate(entry.date)}</time>
+        <h2 lang="en">{namedLetterParts(entry.title) as never}</h2>
+      </header>
+      {entry.sections.map((section) => (
+        <section class="changes-section">
+          <h3 lang="en">{section.heading}</h3>
+          <ul>
+            {section.items.map((line) => <li lang="en"><Inline text={line} /></li>)}
+          </ul>
+        </section>
+      ))}
+    </article>
+  );
+}
+
 r.get('/changes', async (c) => {
   const t = tFor(c);
-  const entries = await releaseNotes();
+  const entries = forReaders(await releaseNotes());
+  const months = Map.groupBy(entries.slice(NEWEST), (e) => e.date.slice(0, 7));
 
   return c.html(
     <Layout {...layoutProps(c)}
       title={`${t('ch.title')} — FLOGVIT.bible`}
       description={t('ch.meta')}
-      styles={['about.css', 'changes.css']}
+      styles={['about.css', FELLES_CSS, 'settings.css', 'changes.css']}
       canonical={absoluteUrl(lhref('/changes'))}
     >
       <div class="about-main">
@@ -186,22 +219,19 @@ r.get('/changes', async (c) => {
           ) : (
             <>
               <p class="changes-lang-note">{t('ch.englishOnly')}</p>
-              {entries.map((entry) => (
-                <article class="changes-entry">
-                  <header class="changes-entry-head">
-                    <time class="changes-date" datetime={entry.date}>{formatDate(entry.date)}</time>
-                    <h2 lang="en">{namedLetterParts(entry.title) as never}</h2>
-                  </header>
-                  {entry.sections.map((section) => (
-                    <section class="changes-section">
-                      <h3 lang="en">{section.heading}</h3>
-                      <ul>
-                        {section.items.map((line) => <li lang="en"><Inline text={line} /></li>)}
-                      </ul>
-                    </section>
-                  ))}
-                </article>
+              {entries.slice(0, NEWEST).map((entry) => (
+                <EntryBlock entry={entry} />
               ))}
+              <div class="changes-months">
+                {[...months].map(([month, list]) => (
+                  <details class="set-language">
+                    <summary>{formatMonth(month)} <span class="fl-drill-count">{list.length}</span></summary>
+                    {list.map((entry) => (
+                      <EntryBlock entry={entry} />
+                    ))}
+                  </details>
+                ))}
+              </div>
             </>
           )}
         </div>

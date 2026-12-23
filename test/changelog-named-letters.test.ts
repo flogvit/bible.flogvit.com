@@ -19,8 +19,11 @@
 // den NEGATIVE: et norsk ORD skal fortsatt fanges. Regelen er tokenet — en
 // bokstav ALENE — ikke tegnet.
 
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, test, setDefaultTimeout } from 'bun:test';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { namedLetterParts } from '../src/routes/pages/changes.tsx';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 /** Samme sveip `page-contract.test.ts` gjør: `lang="nb"` er sitert norsk. */
 const synligTekst = (html: string) =>

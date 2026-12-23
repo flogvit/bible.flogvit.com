@@ -30,7 +30,6 @@ function ref(bookId: number, chapter: number, from: number, to: number): string 
 }
 
 const rows = <T>(q: Promise<unknown>) => q as Promise<T[]>;
-const unspaced = (s: string) => s.replace(/\s+/g, '');
 
 afterAll(() => closeSql());
 
@@ -45,8 +44,9 @@ describe('get_church_year_readings', () => {
         const { text, isError } = await call('get_church_year_readings', { date, language: 'nb' });
         expect(isError).toBe(false);
         expect(text).toContain(`— ${date}`);
-        // The source writes «Julenatt/Ottesang» with and without a space, and the day is given once.
-        for (const t of texts.filter((x) => x.date === date)) expect(unspaced(text)).toContain(unspaced(`# ${t.name} — ${date}`));
+        // The source has some days twice, written «Julenatt /Ottesang» and «Julenatt/Ottesang»; they are shown once.
+        const spelled = (name: string) => name.replace(/\s*\/\s*/g, '/');
+        for (const t of texts.filter((x) => x.date === date)) expect(spelled(text)).toContain(`# ${spelled(t.name)} — ${date}`);
         expect(text).toContain(`/nb/lesetekster/${date}`);
       }
       for (const [i, date] of dates.entries()) {

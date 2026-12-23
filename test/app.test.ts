@@ -35,10 +35,10 @@ describe('skjelett', () => {
     expect(html).toContain(`<a class="account-chip" href="${href.replaceAll('&', '&amp;')}"`);
   });
 
-  test('utlogget på innstillingene lenker «FLOGVIT-konto» tilbake til innstillingene', async () => {
+  test('utlogget på innstillingene lenker innloggingen tilbake til innstillingene', async () => {
     const html = await (await app.request(L('/innstillinger'))).text();
     const back = encodeURIComponent('https://bible.flogvit.com' + L('/innstillinger'));
-    expect(html).toContain(`<a href="https://flogvit.com/konto/?return=${back}">FLOGVIT-konto</a>`);
+    expect(html).toContain(`<a href="https://flogvit.com/konto/?return=${back}">Log in</a>`);
   });
 
   test('ukjent side gir 404', async () => {

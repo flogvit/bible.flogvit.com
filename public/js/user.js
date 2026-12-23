@@ -5,11 +5,14 @@
 // TODO(#14): offline-nedlasting + service worker.
 
 import { recordRead, mergeProgress, heatLevel } from './reading-progress.js';
-import { readStrings, localeHref } from './locale.js';
+import { readStrings, localeHref, langParam } from './locale.js';
 import { el } from './dom.js';
-import { parseVerseListRef, withRef } from './verse-list.js';
+import { parseVerseListRef, verseListRef, withRef } from './verse-list.js';
 import { verseHash } from './verse-hash.js';
-import { readJSON, writeJSON } from './store.js';
+import { collectMine, countMine, mineHtml, refsOf } from './mine.js';
+import * as plan from './reading-plan.js';
+import { hasPlus } from './fv-auth.js';
+import { readJSON, settingOn, writeJSON } from './store.js';
 import { chooseEdition, chosenEdition } from './edition-pref.js';
 import { commentaryOn } from './commentary-render.js';
 
@@ -22,8 +25,6 @@ const KEYS = {
   settings: 'bible-settings',
   verseLists: 'bible-verse-lists',
   devotionals: 'bible-devotionals',
-  activePlan: 'activeReadingPlan',
-  planProgress: 'readingPlanProgress',
   progress: 'bible-reading-progress',
 };
 
@@ -32,242 +33,310 @@ function showList(root, hasItems) {
   if (empty) empty.hidden = hasItems;
 }
 
+// The reader's own pages say what FLOGVIT.plus gives when there is nothing kept
+// to show (#351). The browser may know better than the server: the account service
+// did not answer, or the plus time is over and the data is still here.
+{
+  const out = document.querySelector('[data-mine-out]');
+  const kept = [KEYS.favorites, KEYS.notes, KEYS.topics, KEYS.verseLists, KEYS.devotionals, KEYS.progress];
+  if (out && (hasPlus() || kept.some((key) => Object.keys(readJSON(key, null) ?? {}).length > 0))) {
+    out.hidden = true;
+    document.querySelector('[data-mine-in]').hidden = false;
+  }
+}
+
+/** The text of verses, as a Map of `book-chapter-verse`. Asked once per verse on this page. */
+const verseTexts = new Map();
+async function readTexts(refs) {
+  const missing = refs.filter((r) => r.verses.some((v) => !verseTexts.has(`${r.bookId}-${r.chapter}-${v}`)));
+  if (missing.length > 0) {
+    const res = await fetch(`/api/verses?${langParam()}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ refs: missing }),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    for (const r of missing) for (const v of r.verses) verseTexts.set(`${r.bookId}-${r.chapter}-${v}`, '');
+    for (const { verse } of await res.json()) verseTexts.set(`${verse.book_id}-${verse.chapter}-${verse.verse}`, verse.text);
+  }
+  return verseTexts;
+}
+
 const root = document.querySelector('[data-user-page]');
+
+// ---- references in a manuscript: `[ref:Joh 3,16]`, or `[ref:Joh 3,16|John 3:16]` ----
+// The reference is written the way the server's parser reads it (Norwegian); the
+// label is what the reader sees when that is something else.
+const REF_TAG = /\[ref:([^\]]+)\]/g;
+const refBooks = pageData('books').map(([slug, id, name, abbr, written]) => ({ slug, id, name, abbr, written }));
+const [mark, dash] = pageData('marks');
+function pageData(name) {
+  try {
+    return JSON.parse(root?.dataset[name] ?? '[]');
+  } catch {
+    return [];
+  }
+}
+const plain = (s) => String(s).toLowerCase().replace(/[\s.]/g, '');
+const refLabel = (book, chapter, start, end) => `${book.abbr} ${chapter}${mark}${start}${end > start ? dash + end : ''}`;
+function refTag(book, chapter, start, end) {
+  const ref = `${book.written} ${chapter},${start}${end > start ? `-${end}` : ''}`;
+  const label = refLabel(book, chapter, start, end);
+  return label.replace('–', '-') === ref ? `[ref:${ref}]` : `[ref:${ref}|${label}]`;
+}
+/** What stands inside the brackets → the place, or null when it is not one passage of verses. */
+function readRef(inside) {
+  const m = /^(.+?)\s+(\d+)[,:](\d+)(?:[-–](\d+))?$/.exec(inside.split('|')[0].split('@')[0].trim());
+  const book = m && refBooks.find((b) => [b.written, b.abbr, b.name, b.slug].some((n) => plain(n) === plain(m[1])));
+  if (!book) return null;
+  const start = Number(m[3]);
+  return { book, chapter: Number(m[2]), start, end: Math.max(start, Number(m[4]) || 0) };
+}
+function refLink(inside) {
+  const [ref, label] = inside.split('|');
+  const r = readRef(inside);
+  const a = el('a', 'inline-ref', label || ref.split('@')[0]);
+  a.href = localeHref(r ? `/${r.book.slug}/${r.chapter}${verseHash(r.start, r.end)}` : `/sok?q=${encodeURIComponent(ref.split('@')[0])}`);
+  a.dataset.ref = ref.split('@')[0];
+  return a;
+}
+async function textOf({ book, chapter, start, end }) {
+  const verses = Array.from({ length: Math.min(end - start + 1, 200) }, (_, i) => start + i);
+  const texts = await readTexts([{ bookId: book.id, chapter, verses }]);
+  return verses.map((v) => texts.get(`${book.id}-${chapter}-${v}`)).filter(Boolean).join(' ');
+}
+/** Without a network the reference stands alone. */
+function fillQuotes(node) {
+  for (const quote of node.querySelectorAll('[data-quote]')) {
+    textOf(readRef(quote.dataset.quote)).then((text) => (quote.querySelector('p').textContent = text)).catch(() => {});
+  }
+}
+
 if (root) {
   const page = root.dataset.userPage;
   const list = root.querySelector('[data-list]');
 
-  // ---- favoritter (henter verstekst fra /api/favorites) ----
-  if (page === 'favorites' && list) {
-    const renderFavorites = () => {
-    const favs = readJSON(KEYS.favorites, []);
-    showList(root, favs.length > 0);
-    if (!favs.length) { list.textContent = ''; return; }
-    {
-      fetch('/api/favorites', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ favorites: favs }),
-      })
-        .then((r) => r.json())
-        .then((verses) => {
-          list.textContent = '';
-          for (const v of verses) {
-            const a = el('a', 'user-card');
-            a.href = localeHref(`/${v.bookShortName.toLowerCase()}/${v.chapter}#v${v.verse}`);
-            a.appendChild(el('span', 'user-card-ref', `${v.bookName} ${v.chapter}:${v.verse}`));
-            a.appendChild(el('p', 'user-card-text', v.text));
-            list.appendChild(a);
-          }
-        })
-        .catch(() => {});
-    }
-    };
-    renderFavorites();
-    document.addEventListener('bibel:sync-rebuilt', renderFavorites);
-  }
+  // ---- my verses: favourites, notes, topics and lists (#351) ----
+  if (page === 'mine') {
+    const books = JSON.parse(root.dataset.books);
+    const place = root.querySelector('[data-mv-list]');
+    const search = root.querySelector('[data-mv-search]');
+    const order = root.querySelector('[data-mv-order]');
+    const count = root.querySelector('[data-mv-count]');
+    const view = { show: root.dataset.show, listId: root.dataset.listId, query: '', byBible: false };
+    const collect = () =>
+      collectMine({
+        favorites: readJSON(KEYS.favorites, []),
+        notes: readJSON(KEYS.notes, []),
+        topics: readJSON(KEYS.topics, null),
+        verseLists: readJSON(KEYS.verseLists, []),
+      }, books);
+    let mine = collect();
+    const chosen = root.querySelector('.fl-chip[aria-current]');
+    if (chosen) chosen.parentElement.scrollLeft = chosen.offsetLeft - chosen.parentElement.offsetLeft - 90;
 
-  // ---- notater ----
-  if (page === 'notes' && list) {
-    const renderNotes = () => {
-      list.textContent = '';
-      const notes = readJSON(KEYS.notes, []);
-      showList(root, notes.length > 0);
-      notes
-        .slice()
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-        .forEach((n) => {
-          const card = el('div', 'user-card');
-          card.appendChild(el('span', 'user-card-ref', `${n.bookId}-${n.chapter}-${n.verse}`));
-          card.appendChild(el('p', 'user-card-text', n.content));
-          list.appendChild(card);
-        });
-    };
-    renderNotes();
-    document.addEventListener('bibel:sync-rebuilt', renderNotes);
-  }
-
-  // ---- emner ----
-  if (page === 'topics' && list) {
-    const renderTopics = () => {
-      list.textContent = '';
-      const data = readJSON(KEYS.topics, { topics: [], verseTopics: [], itemTopics: [] });
-      const topics = data.topics || [];
-      showList(root, topics.length > 0);
-      // `topic`, ikke `t`: `t` er oversetteren, og skygget den, kastet
-      // `t('is.taggedCount')` på første emne — lista ble tom for alle som hadde ett.
-      topics.forEach((topic) => {
-        const count =
-          (data.itemTopics || []).filter((it) => it.topicId === topic.id).length +
-          (data.verseTopics || []).filter((vt) => vt.topicId === topic.id).length;
-        const card = el('div', 'user-card');
-        card.appendChild(el('span', 'user-card-title', topic.name));
-        card.appendChild(el('span', 'user-card-meta', t('is.taggedCount', { n: count })));
-        list.appendChild(card);
+    const paint = () => {
+      const result = mineHtml(mine, view, {
+        t, books, href: localeHref, texts: verseTexts, edit: true,
+        marks: JSON.parse(root.dataset.marks), itemNames: JSON.parse(root.dataset.itemNames),
       });
+      place.innerHTML = result.html;
+      count.textContent = result.count;
+      order.textContent = view.byBible ? order.dataset.bible : order.dataset.recent;
+      order.hidden = view.show === 'list' || !result.count;
+      search.hidden = mine.places.length === 0;
+      const counts = countMine(mine);
+      for (const chip of root.querySelectorAll('[data-mv-view]')) {
+        chip.querySelector('.fl-chip-count').textContent = ` ${counts[chip.dataset.mvView]}`;
+      }
     };
-    renderTopics();
-    document.addEventListener('bibel:sync-rebuilt', renderTopics);
-  }
+    const load = async () => {
+      mine = collect();
+      const own = mine.lists.find((l) => l.id === view.listId);
+      const heading = document.querySelector('[data-list-name]');
+      if (own && heading) heading.textContent = own.name;
+      // What the server showed stands until the text is here, and without a
+      // network the list is shown without it.
+      if (mine.places.length > 0) await readTexts(refsOf(mine.places)).catch(() => {});
+      paint();
+    };
+    // The synced copy may not be in this browser yet; then the server's list stands.
+    const hasOwn = () => [KEYS.favorites, KEYS.notes, KEYS.topics, KEYS.verseLists].some((key) => readJSON(key, null) !== null);
+    if (hasOwn()) load();
+    document.addEventListener('bibel:sync-rebuilt', load);
 
-  // ---- verslister ----
-  if (page === 'verselists' && list) {
-    const render = () => {
-      list.textContent = '';
-      const lists = readJSON(KEYS.verseLists, []);
-      showList(root, lists.length > 0);
-      lists
-        .slice()
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-        .forEach((l) => {
-          const card = el('a', 'user-card');
-          card.href = localeHref(`/lister/${encodeURIComponent(l.id)}`);
-          card.appendChild(el('span', 'user-card-title', l.name));
-          card.appendChild(el('span', 'user-card-meta', t('is.verseCount', { n: (l.refs || []).length })));
-          list.appendChild(card);
-        });
+    search.querySelector('input').addEventListener('input', (e) => {
+      view.query = e.target.value;
+      paint();
+    });
+    order.addEventListener('click', () => {
+      view.byBible = !view.byBible;
+      paint();
+    });
+
+    const placeOf = (node) => mine.places.find((p) => p.key === node.closest('[data-place]').dataset.place);
+    const actions = {
+      // The verse stays on the page, so a press by mistake can be taken back.
+      mvFavorite(button) {
+        const p = placeOf(button);
+        const on = button.getAttribute('aria-pressed') !== 'true';
+        const others = readJSON(KEYS.favorites, []).filter((f) => !(f.bookId === p.bookId && f.chapter === p.chapter && f.verse === p.start));
+        writeJSON(KEYS.favorites, on ? [...others, { bookId: p.bookId, chapter: p.chapter, verse: p.start, addedAt: Date.now() }] : others);
+        button.setAttribute('aria-pressed', String(on));
+      },
+      mvUnlist(button) {
+        const { ref } = placeOf(button).lists.find((l) => l.id === view.listId);
+        writeJSON(KEYS.verseLists, readJSON(KEYS.verseLists, []).map((x) => (x.id === view.listId ? withRef(x, ref, false) : x)));
+        load();
+      },
+      mvEdit(button) {
+        const box = button.closest('[data-note]');
+        const note = readJSON(KEYS.notes, []).find((n) => n.id === box.dataset.note);
+        if (!note) return;
+        const field = el('textarea', 'mv-field');
+        field.value = note.content;
+        field.rows = Math.max(3, note.content.split('\n').length + 1);
+        field.setAttribute('aria-label', t('rd.note'));
+        const act = (label, cls, press) => {
+          const b = el('button', cls, label);
+          b.type = 'button';
+          b.addEventListener('click', press);
+          return b;
+        };
+        const save = (change) => {
+          if (!window.fvPlus?.gate(t('nav.notes'))) return;
+          writeJSON(KEYS.notes, change(readJSON(KEYS.notes, [])));
+          load();
+        };
+        const row = el('div', 'mv-note-do');
+        row.append(
+          act(t('common.save'), 'fl-action is-main', () => {
+            const content = field.value.trim();
+            if (content) save((all) => all.map((n) => (n.id === note.id ? { ...n, content, updatedAt: Date.now() } : n)));
+          }),
+          act(t('common.cancel'), 'fl-action', paint),
+          act(t('is.delete'), 'fl-action', () => save((all) => all.filter((n) => n.id !== note.id))),
+        );
+        box.replaceChildren(field, row);
+        field.focus();
+      },
     };
-    render();
-    document.addEventListener('bibel:sync-rebuilt', render);
+    place.addEventListener('click', (e) => {
+      const button = e.target.closest('button');
+      for (const [name, act] of Object.entries(actions)) if (button && name in button.dataset) act(button);
+    });
+
     const form = root.querySelector('[data-create-list]');
     if (form) {
+      form.hidden = false;
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const input = form.querySelector('input');
         const name = input.value.trim();
         if (!name) return;
         if (!window.fvPlus?.gate(t('nav.verseLists'))) return;
-        const lists = readJSON(KEYS.verseLists, []);
         const now = Date.now();
-        lists.push({ id: `list-${now}`, name, refs: [], createdAt: now, updatedAt: now });
-        writeJSON(KEYS.verseLists, lists);
+        writeJSON(KEYS.verseLists, [...readJSON(KEYS.verseLists, []), { id: `list-${now}`, name, refs: [], createdAt: now, updatedAt: now }]);
         input.value = '';
-        render();
+        load();
       });
     }
   }
 
-  // ---- én verslist (#133) ----
-  // Rendres fra den lokale kopien, så en liste som ikke er synket ennå også
-  // vises. Finnes den ikke her, står det serveren rendret. Verstekstene hentes i
-  // ett kall; boktabellen (slug → id, navn) la serveren på sida.
-  if (page === 'verselist' && list) {
-    const id = root.dataset.listId;
-    let books = new Map();
-    try {
-      books = new Map(JSON.parse(root.dataset.books || '[]').map(([slug, bookId, name]) => [slug, { id: bookId, name }]));
-    } catch {}
-    const render = () => {
-      const l = readJSON(KEYS.verseLists, []).find((x) => x.id === id);
-      if (!l) return;
-      const heading = document.querySelector('[data-list-name]');
-      if (heading) heading.textContent = l.name;
-      list.textContent = '';
-      const refs = l.refs || [];
-      showList(root, refs.length > 0);
-      const wanted = [];
-      refs.forEach((ref) => {
-        const p = parseVerseListRef(ref);
-        const book = p && books.get(p.slug);
-        const card = el('div', 'user-card');
-        const span = p && p.end > p.start ? `${p.start}-${p.end}` : p && `${p.start}`;
-        if (book) {
-          const a = el('a', 'user-card-ref', `${book.name} ${p.chapter}:${span}`);
-          a.href = localeHref(`/${p.slug}/${p.chapter}${verseHash(p.start, p.end)}`);
-          card.appendChild(a);
-          const verses = [];
-          for (let v = p.start; v <= p.end && verses.length < 200; v++) verses.push(v);
-          wanted.push({ ref: { bookId: book.id, chapter: p.chapter, verses }, card });
-        } else {
-          card.appendChild(el('span', 'user-card-ref', ref));
-        }
-        const text = el('p', 'user-card-text');
-        text.hidden = true;
-        card.appendChild(text);
-        const del = el('button', 'user-card-remove', t('is.delete'));
-        del.type = 'button';
-        del.addEventListener('click', () => {
-          const all = readJSON(KEYS.verseLists, []);
-          writeJSON(KEYS.verseLists, all.map((x) => (x.id === id ? withRef(x, ref, false) : x)));
-          render();
-        });
-        card.appendChild(del);
-        list.appendChild(card);
-      });
-      if (wanted.length === 0) return;
-      fetch('/api/verses', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ refs: wanted.map((w) => w.ref) }),
-      })
-        .then((r) => r.json())
-        .then((verses) => {
-          const byKey = new Map(verses.map((v) => [`${v.verse.book_id}-${v.verse.chapter}-${v.verse.verse}`, v.verse.text]));
-          for (const { ref, card } of wanted) {
-            const text = ref.verses.map((v) => byKey.get(`${ref.bookId}-${ref.chapter}-${v}`)).filter(Boolean).join(' ');
-            const p = card.querySelector('.user-card-text');
-            p.textContent = text;
-            p.hidden = text === '';
-          }
-        })
-        .catch(() => {});
-    };
-    render();
-    document.addEventListener('bibel:sync-rebuilt', render);
-  }
-
   // ---- manuskripter (liste) ----
   if (page === 'devotionals' && list) {
-    // Husking er plus — stopp ved inngangen, ikke etter at teksten er skrevet.
-    root.querySelectorAll('a[href$="/manuskripter/ny"]').forEach((a) => {
-      a.addEventListener('click', (e) => {
-        if (window.fvPlus?.has()) return;
-        e.preventDefault();
-        window.fvPlus?.cta(t('nav.manuscripts'));
-      });
-    });
     const renderDevotionals = () => {
-      list.textContent = '';
-      const devs = readJSON(KEYS.devotionals, []);
+      const devs = readJSON(KEYS.devotionals, null);
+      if (!devs) return;
       showList(root, devs.length > 0);
-      devs
-        .slice()
-        .sort((a, b) => b.updatedAt - a.updatedAt)
-        .forEach((d) => {
-          const a = el('a', 'user-card');
-          a.href = localeHref(`/manuskripter/${d.slug}`);
-          a.appendChild(el('span', 'user-card-title', d.title || t('is.untitled')));
-          a.appendChild(el('span', 'user-card-meta', d.type || ''));
-          list.appendChild(a);
-        });
+      list.replaceChildren(
+        ...devs
+          .slice()
+          .sort((a, b) => b.updatedAt - a.updatedAt)
+          .map((d) => {
+            const a = el('a', 'fl-row fl-link-row');
+            a.href = localeHref(`/manuskripter/${d.slug}`);
+            const text = el('span', 'fl-link-text');
+            text.append(el('span', 'fl-row-name', d.title || t('is.untitled')));
+            a.append(text);
+            return a;
+          }),
+      );
     };
     renderDevotionals();
     document.addEventListener('bibel:sync-rebuilt', renderDevotionals);
   }
 
-  // ---- leseplan (marker aktiv) ----
+  // ---- reading plans (#351) ----
+  // The days are read from the plan's own page, so what a day is called and
+  // where it leads is made in one place.
   if (page === 'readingplan') {
-    const active = readJSON(KEYS.activePlan, null);
-    root.querySelectorAll('.plan-card').forEach((card) => {
-      const id = card.dataset.planId;
-      const badge = card.querySelector('.plan-active-badge');
-      const btn = card.querySelector('.plan-activate');
-      if (id === active) {
-        if (badge) badge.hidden = false;
-        if (btn && btn.dataset.activeLabel) btn.textContent = btn.dataset.activeLabel;
+    const here = root.dataset.planId;
+    const today = root.querySelector('[data-plan-today]');
+
+    const pageOf = async (id) => {
+      if (id === here) return root;
+      const res = await fetch(localeHref(`/leseplan/${encodeURIComponent(id)}`));
+      if (!res.ok) return null;
+      return new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('[data-plan-id]');
+    };
+
+    const paint = async () => {
+      const id = plan.activePlanId();
+      const progress = id && plan.planProgress(id);
+      const of = progress && (await pageOf(id).catch(() => null));
+
+      const start = root.querySelector('[data-plan-start]');
+      if (start) {
+        start.hidden = id === here;
+        const pause = start.querySelector('[data-plan-pause]');
+        pause.hidden = !of || id === here;
+        if (of) pause.textContent = t('plan.pause', { name: of.dataset.planName });
       }
-      if (btn) {
-        btn.addEventListener('click', async () => {
-          if (!window.fvPlus?.gate(btn.dataset.gateLabel || '')) return;
-          // START planen, ikke bare merk den aktiv: framdriftsraden er det som
-          // gir `startDate`, og uten den kan forsidens panel hverken vise «dag
-          // X av Y» eller dagens lesning (#35).
-          const plan = await import('./reading-plan.js');
-          plan.startPlan(id);
-          location.reload();
-        });
+
+      const rows = of ? [...of.querySelectorAll('[data-day]')] : [];
+      const days = Number(of?.dataset.planDays);
+      const next = of && plan.todaysReading({ days, readings: rows.map((row) => ({ day: Number(row.dataset.day), row })) }, progress);
+      // On the page of another plan, that plan is what the reader looks at.
+      today.hidden = !next || Boolean(here && here !== id);
+      if (next) {
+        const links = [...next.row.querySelectorAll('a')];
+        today.querySelector('[data-plan-day]').textContent = [t('is.offlineDay', { n: `${next.day}/${days}` }), !here && of.dataset.planName].filter(Boolean).join(' · ');
+        today.querySelector('[data-plan-what]').textContent = links.map((a) => a.textContent).join(' · ');
+        today.querySelector('[data-plan-meter]').style.width = `${plan.completionPercentage(progress, days)}%`;
+        today.querySelector('[data-plan-read]').href = links[0]?.getAttribute('href') ?? '';
+        today.querySelector('[data-plan-done]').onclick = () => {
+          if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+          plan.markDay(id, next.day);
+          paint();
+        };
+        const all = today.querySelector('[data-plan-all]');
+        all.hidden = Boolean(here);
+        all.href = localeHref(`/leseplan/${encodeURIComponent(id)}`);
       }
+
+      if (!here) return;
+      const done = new Set(plan.planProgress(here)?.completedDays ?? []);
+      for (const row of root.querySelectorAll('[data-day]')) {
+        const day = Number(row.dataset.day);
+        row.classList.toggle('is-today', here === id && day === next?.day);
+        row.classList.toggle('is-read', done.has(day));
+        row.querySelector('.pl-read')?.remove();
+        if (!done.has(day)) continue;
+        const mark = el('span', 'pl-read', '✓');
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', t('rd.read'));
+        row.append(mark);
+      }
+    };
+
+    root.querySelector('[data-plan-start] button')?.addEventListener('click', () => {
+      if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+      plan.startPlan(here);
+      paint();
     });
+    paint();
+    document.addEventListener('bibel:sync-rebuilt', paint);
   }
 
   // ---- innstillinger ----
@@ -284,6 +353,14 @@ if (root) {
       }
       o[keys[keys.length - 1]] = value;
     };
+    // A row says how many of its switches are on.
+    const countSwitches = () => {
+      for (const row of root.querySelectorAll('.fl-drill')) {
+        const switches = [...row.querySelectorAll('[role="switch"]')];
+        const on = switches.filter((x) => x.checked).length;
+        row.querySelector('.fl-drill-line').textContent = on === switches.length ? t('set.allOn') : t('set.someOn', { n: on, total: switches.length });
+      }
+    };
     root.querySelectorAll('[data-setting]').forEach((input) => {
       const key = input.dataset.setting;
       // The edition is the reader's choice for the whole site, read by the
@@ -296,30 +373,47 @@ if (root) {
       const cur = getPath(s, key);
       // Et kommentarverk (#286) følger den gamle felles bryteren til leseren velger selv.
       if (key.startsWith('commentaries.')) input.checked = commentaryOn(s, key.slice('commentaries.'.length));
-      else if (input.type === 'checkbox') input.checked = cur !== false;
+      else if (input.type === 'checkbox') input.checked = settingOn(s, key);
+      else if (input.type === 'radio') input.checked = input.value === (cur || 'medium');
       else if (cur !== undefined) input.value = cur;
       input.addEventListener('change', () => {
         const next = readJSON(KEYS.settings, {});
         setPath(next, key, input.type === 'checkbox' ? input.checked : input.value);
         writeJSON(KEYS.settings, next);
+        countSwitches();
         // Tekststørrelsen vises med én gang, også her (#271, text-size.js).
         if (key === 'fontSize') document.dispatchEvent(new CustomEvent('bibel:font-size', { detail: input.value }));
       });
     });
 
-    // Egne bibler i primær/sekundær-valgene + synlighets-toggles per
-    // oversettelse (settings.hiddenBibles, #14). Egne bibler bor i IndexedDB.
+    // Which editions the picker on the chapter page offers (settings.hiddenBibles, #14).
+    const box = root.querySelector('[data-bible-visibility]');
+    const inUse = chosenEdition();
+    const wireEdition = (input) => {
+      const id = input.dataset.editionShown;
+      input.checked = id === inUse || !(s.hiddenBibles || []).includes(id);
+      input.disabled = id === inUse;
+      if (input.disabled) input.title = t('is.activeCantHide');
+      input.addEventListener('change', () => {
+        const next = readJSON(KEYS.settings, {});
+        const hidden = new Set(next.hiddenBibles || []);
+        if (input.checked) hidden.delete(id);
+        else hidden.add(id);
+        next.hiddenBibles = [...hidden];
+        writeJSON(KEYS.settings, next);
+        countSwitches();
+      });
+    };
+    box.querySelectorAll('[data-edition-shown]').forEach(wireEdition);
+    countSwitches();
+
+    // The reader's own editions, which live in IndexedDB.
     (async () => {
       let userBibles = [];
       try {
         const idb = await import('./offline-db.js');
         userBibles = await idb.getUserBibles();
       } catch {}
-      // Fanges FØR løkka under, som legger egne bibler inn i samme select —
-      // ellers ville de talt to ganger i synlighets-togglene.
-      const fromServer = [...root.querySelectorAll('[data-setting="bible"] option')]
-        .map((o) => ({ value: o.value, label: o.textContent, lang: o.lang }))
-        .filter((o) => o.value);
       for (const sel of ['bible', 'secondaryBible']) {
         const select = root.querySelector(`[data-setting="${sel}"]`);
         if (!select) continue;
@@ -332,46 +426,18 @@ if (root) {
         const cur = sel === 'bible' ? chosenEdition() : getPath(s, sel);
         if (cur !== undefined) select.value = cur;
       }
-      const box = root.querySelector('[data-bible-visibility]');
-      if (box) {
-        box.textContent = '';
-        // Utgavene kommer fra bibelvelgeren serveren allerede har rendret
-        // (fra bible_editions) — ikke fra en egen liste her. Den lista var
-        // hardkodet til osnb/osnn, så OSEN manglet i togglene selv når den
-        // sto i velgeren rett over (#28). Én kilde, ingen drift.
-        const versions = [
-          ...fromServer,
-          ...userBibles.map((b) => ({ value: b.id, label: b.name })),
-        ];
-        const hidden = new Set((readJSON(KEYS.settings, {}).hiddenBibles || []));
-        for (const v of versions) {
-          const label = el('label');
-          label.className = 'settings-toggle';
-          const input = el('input');
-          input.type = 'checkbox';
-          input.checked = !hidden.has(v.value);
-          const active = (readJSON(KEYS.settings, {}).bible || 'osnb') === v.value;
-          if (active) {
-            input.checked = true;
-            input.disabled = true;
-            input.title = t('is.activeCantHide');
-          }
-          input.addEventListener('change', () => {
-            const next = readJSON(KEYS.settings, {});
-            const set = new Set(next.hiddenBibles || []);
-            if (input.checked) set.delete(v.value);
-            else set.add(v.value);
-            next.hiddenBibles = [...set];
-            writeJSON(KEYS.settings, next);
-          });
-          const span = el('span');
-          span.textContent = v.label;
-          // The option's lang goes with its name (WCAG 3.1.2, #221): «תנ ך עברי מודרני» is Hebrew.
-          if (v.lang) span.lang = v.lang;
-          label.append(input, ' ', span);
-          box.append(label);
-        }
+      // The reader's own uploaded ones stand on top.
+      for (const b of userBibles.toReversed()) {
+        const row = el('label', 'set-switch');
+        const input = el('input');
+        input.type = 'checkbox';
+        input.setAttribute('role', 'switch');
+        input.dataset.editionShown = b.id;
+        row.append(el('span', null, b.name), input);
+        box.prepend(row);
+        wireEdition(input);
       }
+      countSwitches();
     })();
 
     // Eksport/import av alle brukerdata (samme localStorage-nøkler).
@@ -417,88 +483,149 @@ if (root) {
     });
   }
 
-  // ---- offline-status ----
-  if (page === 'offline') {
-    const box = root.querySelector('[data-offline-status]');
-    if (box && navigator.storage && navigator.storage.estimate) {
-      navigator.storage.estimate().then((est) => {
-        const usedMb = Math.round((est.usage || 0) / 1e6);
-        box.textContent = t('is.storageUsed', { mb: usedMb });
-      });
-    } else if (box) {
-      box.textContent = t('is.storageUnavailable');
-    }
-  }
-
-  // ---- oversettelser (list brukerbibler fra localStorage-cache om noen) ----
-  if (page === 'translations' && list) {
-    showList(root, false);
-  }
-
-  // ---- manuskript-editor ----
+  // ---- writing a manuscript ----
   if (page === 'devotional-editor') {
-    const slug = root.dataset.slug || '';
     const titleEl = root.querySelector('[data-editor-title]');
     const contentEl = root.querySelector('[data-editor-content]');
     const previewEl = root.querySelector('[data-editor-preview]');
-    const saveBtn = root.querySelector('[data-editor-save]');
+    const savedEl = root.querySelector('[data-ms-saved]');
+    const slug = root.dataset.slug;
+    const isNew = !slug;
+    let current = (slug && readJSON(KEYS.devotionals, []).find((d) => d.slug === slug)) || null;
 
-    let current = null;
-    if (slug) {
-      current = readJSON(KEYS.devotionals, []).find((d) => d.slug === slug) || null;
-      if (current) {
-        titleEl.value = current.title || '';
-        const draft = (current.versions || []).find((v) => !v.locked) || current.versions?.[0];
-        contentEl.value = draft?.content || '';
-      }
+    if (current) {
+      titleEl.value = current.title || '';
+      const draft = (current.versions || []).find((v) => !v.locked) || current.versions?.[0];
+      contentEl.value = draft?.content || '';
+    } else {
+      // «Write a manuscript about this» on a chapter or a verse brings the place along.
+      const { vers, ref } = Object.fromEntries(new URLSearchParams(location.search));
+      const p = parseVerseListRef(vers);
+      const book = p && refBooks.find((b) => b.slug === p.slug);
+      if (book) contentEl.value = `${refTag(book, p.chapter, p.start, p.end)}\n\n`;
+      else if (ref) contentEl.value = `[ref:${ref.replace(/[[\]]/g, '')}]\n\n`;
     }
 
-    const renderPreview = () => {
-      previewEl.innerHTML = '';
-      previewEl.appendChild(renderMarkdown(contentEl.value));
+    const paint = () => {
+      previewEl.replaceChildren(renderMarkdown(contentEl.value));
+      fillQuotes(previewEl);
     };
-    contentEl.addEventListener('input', renderPreview);
-    renderPreview();
 
-    // Uten plus: si fra MED EN GANG (før noen skriver en hel andakt) og
-    // deaktiver Lagre — den stille lagringsgaten ville ellers latt «Lagre»
-    // se ut som den virket.
-    if (!window.fvPlus?.has()) {
-      window.fvPlus?.cta(t('nav.manuscripts'));
-      saveBtn.disabled = true;
-      saveBtn.title = t('plus.requires', { what: t('nav.manuscripts') });
-    }
-    saveBtn.addEventListener('click', () => {
-      if (!window.fvPlus?.gate(t('nav.manuscripts'))) return;
-      const devs = readJSON(KEYS.devotionals, []);
-      const now = Date.now();
-      const title = titleEl.value.trim() || t('is.untitledDoc');
+    const save = () => {
       const content = contentEl.value;
-      if (current) {
-        current.title = title;
-        current.updatedAt = now;
-        const draft = (current.versions || []).find((v) => !v.locked);
-        if (draft) draft.content = content;
-        else (current.versions = current.versions || []).push({ id: `v-${now}`, name: '', content, createdAt: now, locked: false, presentations: [] });
-      } else {
-        const s = slugify(title) + '-' + now.toString(36);
-        devs.push({
-          id: `dev-${now}`,
-          slug: s,
-          title,
-          date: new Date(now).toISOString().slice(0, 10),
-          tags: [],
-          verses: [],
-          type: 'andakt',
-          versions: [{ id: `v-${now}`, name: '', content, createdAt: now, locked: false, presentations: [] }],
-          createdAt: now,
-          updatedAt: now,
-        });
-        current = devs[devs.length - 1];
-      }
-      writeJSON(KEYS.devotionals, devs);
-      location.href = localeHref(`/manuskripter/${current.slug}`);
+      const title = titleEl.value.trim();
+      if (!window.fvPlus?.has() || (!title && !content.trim())) return;
+      const now = Date.now();
+      const all = readJSON(KEYS.devotionals, []);
+      // Another tab, or the sync, may have changed the rest of it.
+      const dev = (current && all.find((d) => d.id === current.id)) || {
+        id: `dev-${now}`, date: new Date(now).toISOString().slice(0, 10), tags: [], type: 'andakt', versions: [], createdAt: now,
+      };
+      dev.title = title || t('is.untitledDoc');
+      dev.updatedAt = now;
+      dev.verses = [...new Set([...contentEl.value.matchAll(REF_TAG)].map((m) => readRef(m[1])).filter((r) => r?.start).map((r) =>
+        r.end > r.start ? `${r.book.slug}-${r.chapter}-${r.start}-${r.end}` : verseListRef(r.book.slug, r.chapter, r.start)))];
+      // The address follows the title until the page is left for the first time.
+      if (isNew) dev.slug = `${slugify(dev.title)}-${dev.createdAt.toString(36)}`;
+      const draft = (dev.versions ??= []).find((v) => !v.locked);
+      if (draft) draft.content = content;
+      else dev.versions.push({ id: `v-${now}`, name: '', content, createdAt: now, locked: false, presentations: [] });
+      writeJSON(KEYS.devotionals, [...all.filter((d) => d.id !== dev.id), dev]);
+      current = dev;
+      if (isNew) history.replaceState(null, '', localeHref(`/manuskripter/${dev.slug}/rediger`));
+      savedEl.textContent = t('ms.saved');
+    };
+
+    let waiting = 0;
+    const changed = () => {
+      savedEl.textContent = '';
+      clearTimeout(waiting);
+      waiting = setTimeout(() => {
+        save();
+        paint();
+      }, 600);
+    };
+    contentEl.addEventListener('input', changed);
+    titleEl.addEventListener('input', changed);
+    addEventListener('pagehide', () => {
+      if (savedEl.textContent === '' && waiting) save();
     });
+    paint();
+
+    // The plus time is over: what is here can be read, and nothing new is kept.
+    // Said before anything is written.
+    if (!window.fvPlus?.has() && document.querySelector('[data-mine-out]')?.hidden) window.fvPlus?.cta(t('nav.manuscripts'));
+
+    root.querySelector('[data-editor-save]').addEventListener('click', () => {
+      if (!window.fvPlus?.gate(t('nav.manuscripts'))) return;
+      clearTimeout(waiting);
+      save();
+      location.href = localeHref(current ? `/manuskripter/${current.slug}` : '/manuskripter');
+    });
+
+    // One at a time on a phone; the wide screen shows both (mine.css).
+    const verse = root.querySelector('[data-ms-verse]');
+    const foot = root.querySelector('[data-ms-foot]');
+    const openVerse = (open) => {
+      verse.hidden = !open;
+      foot.hidden = open;
+      if (open) verse.querySelector('input').focus();
+    };
+    for (const tab of root.querySelectorAll('[data-ms-show]')) {
+      tab.addEventListener('click', () => {
+        root.dataset.show = tab.dataset.msShow;
+        for (const other of root.querySelectorAll('[data-ms-show]')) other.setAttribute('aria-pressed', String(other === tab));
+        openVerse(false);
+        paint();
+      });
+    }
+
+    // ---- put in a verse ----
+    const field = root.querySelector('[data-ms-ref]');
+    const found = root.querySelector('[data-ms-found]');
+    const insert = (tag) => {
+      const at = contentEl.selectionStart;
+      const before = contentEl.value.slice(0, at).trimEnd();
+      const text = `${before}${before ? '\n\n' : ''}${tag}\n\n`;
+      contentEl.value = text + contentEl.value.slice(at).trimStart();
+      openVerse(false);
+      contentEl.focus();
+      contentEl.setSelectionRange(text.length, text.length);
+      field.value = '';
+      found.replaceChildren();
+      changed();
+      paint();
+    };
+    let asked = 0;
+    const look = async () => {
+      const mine = ++asked;
+      const q = field.value.trim();
+      if (!q) return found.replaceChildren();
+      const res = await fetch(`/api/reference?q=${encodeURIComponent(q)}&${langParam()}`);
+      const answer = await res.json();
+      const r = answer.reference;
+      const book = r && refBooks.find((b) => b.id === r.book.id);
+      if (!book || !r.verseStart) {
+        if (mine === asked) found.replaceChildren(...(answer.isReference && answer.error ? [el('p', 'mv-under', answer.error)] : []));
+        return;
+      }
+      const end = Math.max(r.verseStart, r.verseEnd || 0);
+      const text = await textOf({ book, chapter: r.chapter, start: r.verseStart, end });
+      if (mine !== asked) return;
+      const choose = el('button', 'ms-choose');
+      choose.type = 'button';
+      choose.append(el('span', 'mv-ref', refLabel(book, r.chapter, r.verseStart, end)), el('span', 'mv-text', text));
+      choose.addEventListener('click', () => insert(refTag(book, r.chapter, r.verseStart, end)));
+      found.replaceChildren(choose);
+    };
+    field.addEventListener('input', () => look().catch(() => {}));
+    verse.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await look().catch(() => {});
+      found.querySelector('button')?.click();
+    });
+    root.querySelector('[data-ms-insert]').addEventListener('click', () => openVerse(true));
+    root.querySelector('[data-ms-close]').addEventListener('click', () => openVerse(false));
   }
 
   // ---- manuskript-visning ----
@@ -514,7 +641,8 @@ if (root) {
       article.appendChild(h1);
       const draft = (dev.versions || []).find((v) => !v.locked) || dev.versions?.[0];
       article.appendChild(renderMarkdown(draft?.content || ''));
-      const editLink = el('a', 'user-btn-ghost', t('common.edit'));
+      fillQuotes(article);
+      const editLink = el('a', 'fl-action', t('common.edit'));
       editLink.href = localeHref(`/manuskripter/${slug}/rediger`);
       article.appendChild(editLink);
       root.appendChild(shareBlock(dev));
@@ -767,6 +895,15 @@ function renderMarkdown(text) {
     }
     flushList();
     if (line.trim() === '') continue;
+    // A reference alone on its line is the verse itself.
+    const alone = /^\[ref:([^\]]+)\]$/.exec(line.trim());
+    if (alone && readRef(alone[1])?.start) {
+      const quote = el('blockquote', 'ms-quote');
+      quote.dataset.quote = alone[1];
+      quote.append(el('p', 'mv-text'), refLink(alone[1]));
+      frag.appendChild(quote);
+      continue;
+    }
     frag.appendChild(inlineInto(el('p'), line));
   }
   flushList();
@@ -782,13 +919,7 @@ function inlineInto(node, text) {
     if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
     if (m[1]) node.appendChild(el('strong', null, m[1]));
     else if (m[2]) node.appendChild(el('em', null, m[2]));
-    else if (m[3]) {
-      const ref = m[3].split('@')[0].split('|')[0];
-      const a = el('a', 'inline-ref', ref);
-      a.href = localeHref(`/sok?q=${encodeURIComponent(ref)}`);
-      a.dataset.ref = ref;
-      node.appendChild(a);
-    }
+    else if (m[3]) node.appendChild(refLink(m[3]));
     last = re.lastIndex;
   }
   if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
@@ -816,30 +947,68 @@ if (mapRoot) {
   }
 
   /**
-   * Male cellene fra lokal framdrift. SSR-en rendrer fra SERVEREN, så et
-   * kapittel du nettopp markerte ville vært usynlig her til neste sidelast
-   * etter at sync har gått. Hydreringen fjerner det etterslepet.
+   * Paint what is read from the browser's own copy. The server paints from the
+   * synced one, so a book just marked would not be seen here before the next sync.
    */
   function hydrate() {
     const all = readJSON(KEYS.progress, {}) || {};
-    for (const [key, entry] of Object.entries(all)) {
-      const [bookId, chapter] = key.split('-');
-      const cell = mapRoot.querySelector(`[data-map-book="${bookId}"] .map-cell[data-chapter="${chapter}"]`);
-      if (!cell) continue;
-      const level = heatLevel(entry);
-      if (level > (parseFloat(cell.dataset.level) || 0)) cell.dataset.level = String(level);
+    for (const chapter of mapRoot.querySelectorAll('[data-chapter]')) {
+      const bookId = chapter.closest('.rm-open').id.slice(3);
+      const level = heatLevel(all[`${bookId}-${chapter.dataset.chapter}`]);
+      if (level <= Number(chapter.dataset.level)) continue;
+      chapter.dataset.level = String(level);
+      if (level >= 1) chapter.setAttribute('aria-label', t('map.chapterRead', { chapter: chapter.getAttribute('aria-label') }));
     }
+    let sum = 0;
+    for (const book of mapRoot.querySelectorAll('[data-map-book]')) {
+      const open = document.getElementById(`rm-${book.dataset.mapBook}`);
+      const chapters = [...open.querySelectorAll('[data-chapter]')];
+      const n = chapters.filter((c) => Number(c.dataset.level) >= 1).length;
+      sum += n;
+      book.querySelector('.rm-book-bar span').style.width = `${(n / chapters.length) * 100}%`;
+      const [short, name] = [book.querySelector('.rm-book-name').textContent, open.getAttribute('aria-label')];
+      book.setAttribute('aria-label', t('map.bookAria', { book: short === name ? name : `${short}, ${name}`, n, total: chapters.length }));
+      open.querySelector('[data-map-count]').textContent =
+        n === chapters.length ? t('map.wholeBook') : t('map.bookOf', { n, total: chapters.length });
+      open.querySelector('[data-mark-book]').hidden = n === chapters.length;
+    }
+    document.querySelector('[data-stat-chapters]').textContent = String(sum);
+    document.querySelector('[data-map-meter]').style.width = `${(sum / Number(mapRoot.dataset.total)) * 100}%`;
   }
   hydrate();
+  document.addEventListener('bibel:sync-rebuilt', hydrate);
+
+  // One book open at a time, where it stands. A second press closes it.
+  mapRoot.classList.add('is-ready');
+  const openBook = (link) => {
+    for (const book of mapRoot.querySelectorAll('[data-map-book]')) {
+      const on = book === link && book.getAttribute('aria-expanded') !== 'true';
+      book.setAttribute('aria-expanded', String(on));
+      document.getElementById(`rm-${book.dataset.mapBook}`).classList.toggle('is-open', on);
+    }
+    if (whenBar) whenBar.hidden = true;
+  };
+  for (const book of mapRoot.querySelectorAll('[data-map-book]')) {
+    book.setAttribute('role', 'button');
+    book.setAttribute('aria-expanded', 'false');
+    book.addEventListener('click', (e) => {
+      e.preventDefault();
+      openBook(book);
+    });
+    book.addEventListener('keydown', (e) => {
+      if (e.key !== ' ') return;
+      e.preventDefault();
+      openBook(book);
+    });
+  }
+  const asked = location.hash.startsWith('#rm-') && mapRoot.querySelector(`[data-map-book="${CSS.escape(location.hash.slice(4))}"]`);
+  if (asked) openBook(asked);
 
   function applyBook(bookId, at) {
     if (!window.fvPlus?.gate(t('is.readingMap'))) return;
-    const section = mapRoot.querySelector(`[data-map-book="${bookId}"]`);
-    if (!section) return;
-    const chapters = parseInt(section.dataset.bookChapters, 10) || 0;
     const all = readJSON(KEYS.progress, {}) || {};
-    for (let ch = 1; ch <= chapters; ch++) {
-      const key = `${bookId}-${ch}`;
+    for (const { dataset } of document.getElementById(`rm-${bookId}`).querySelectorAll('[data-chapter]')) {
+      const key = `${bookId}-${dataset.chapter}`;
       all[key] = mergeProgress(all[key], recordRead(all[key], at));
     }
     writeJSON(KEYS.progress, all);
@@ -849,8 +1018,8 @@ if (mapRoot) {
   mapRoot.querySelectorAll('[data-mark-book]').forEach((btn) => {
     btn.addEventListener('click', () => {
       pendingBookId = btn.dataset.markBook;
-      if (whenBar) whenBar.hidden = false;
-      else applyBook(pendingBookId, Date.now());
+      btn.after(whenBar);
+      whenBar.hidden = false;
     });
   });
 

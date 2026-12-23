@@ -77,7 +77,7 @@ async function otherKinds(query: string): Promise<Kind[]> {
       rows: numbers.map((n) => ({ href: `/tall/${n.number}`, title: t('num.theNumber', { n: n.number }), line: line(n.meaning) })),
     },
     { key: 'days', name: t('nav.days'), rows: days.map((d) => ({ href: `/dager/${d.id}`, title: d.name, line: line(d.description) })) },
-    { key: 'plans', name: t('set.type.plans'), rows: plans.map((p) => ({ href: '/leseplan', title: p.name, line: line(p.category, p.description) })) },
+    { key: 'plans', name: t('set.type.plans'), rows: plans.map((p) => ({ href: `/leseplan/${p.id}`, title: p.name, line: line(p.category, p.description) })) },
     {
       key: 'commentary',
       name: t('set.type.commentary'),

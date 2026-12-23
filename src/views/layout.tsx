@@ -9,6 +9,7 @@
 // innstillinger-knapp. Source Serif 4 beholdes som langlesningstypografi
 // (STYLE.md tillater det for langlesnings-produkter).
 
+import { Icon } from './icons.tsx';
 import { STI, lenketekst } from '../lib/tilgjengelighet.ts';
 import { raw } from 'hono/html';
 import type { Child } from 'hono/jsx';
@@ -72,8 +73,13 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   ],
   'felles.js': ['common.close', 'fl.readInChapter', 'fl.copy', 'fl.copied', 'fl.copyFailed', 'fl.share'],
   'user.js': [
+    // My verses, the reading map, the plans and the manuscripts (#351).
+    'rd.isFavorite', 'common.edit', 'common.save', 'common.cancel', 'rd.note', 'my.removeFromList', 'my.none', 'my.onePlace',
+    'my.places', 'my.empty', 'my.topicEmpty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
+    'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook',
+    'plan.pause', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.activeCantHide', 'is.importFailed',
-    'is.storageUsed', 'is.storageUnavailable', 'is.untitled', 'is.taggedCount', 'is.verseCount',
+    'set.allOn', 'set.someOn', 'is.untitled',
     // Deling av manuskripter (#15). Glemmer du en nøkkel her, viser øya NØKKELEN.
     'u.share', 'u.shareHint', 'u.shareCreate', 'u.shareCopy', 'u.shareCopied',
     'u.shareNew', 'u.shareRevoke', 'u.shareRevoked', 'u.shareError',
@@ -81,14 +87,12 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'pub.publish', 'pub.publishHint', 'pub.republish', 'pub.withdraw', 'pub.withdrawn',
     'pub.viewInCatalog', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
     'pub.error',
-    'is.importedDatasets', 'is.noKnownData', 'is.untitledDoc', 'common.edit',
+    'is.importedDatasets', 'is.noKnownData', 'is.untitledDoc',
   ],
   'offline.js': [
     'is.offlineDownload', 'is.downloadProgress', 'is.downloadSkipped', 'is.downloadingSupport',
-    'is.downloadDone', 'is.downloadPaused', 'is.downloadFailed', 'is.nothingDownloaded',
-    'is.downloadedChapters', 'is.supportData', 'is.lastDownloaded', 'is.contentVersion',
-    'is.deleteAllConfirm', 'is.storageUsedOf',
-    'nav.timeline', 'nav.prophecies', 'nav.persons', 'nav.readingPlan',
+    'is.downloadDone', 'is.downloadPaused', 'is.downloadFailed', 'is.lastDownloaded', 'is.storageUsed',
+    'is.deleteAllConfirm', 'off.chapters',
   ],
   'offline-reader.js': [
     'is.chapterNotDownloaded', 'is.chapterN', 'is.offlineNotice', 'is.nothingDownloadedYet',
@@ -109,6 +113,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'is.taggedCount',
   ],
   'translations.js': [
+    'my.none',
     'is.ownTranslations', 'is.delete', 'is.noTextToParse', 'is.noVersesFound', 'is.parseFailed',
     'is.uploadingToAccount', 'is.syncedToAccount', 'is.uploadFailedRetry',
     'is.uploadedMeta', 'is.numberingsFailed', 'is.parsedSummary', 'is.ownTranslation',
@@ -294,10 +299,7 @@ const navGroups = (t: Translator): { label: string; links: { href: string; label
   {
     label: t('nav.mine'),
     links: [
-      { href: '/favoritter', label: t('nav.favorites') },
-      { href: '/emner', label: t('nav.topicsMine') },
-      { href: '/notater', label: t('nav.notes') },
-      { href: '/lister', label: t('nav.verseLists') },
+      { href: '/mine-vers', label: t('nav.myVerses') },
       { href: '/leseplan', label: t('nav.readingPlan') },
       { href: '/lesekart', label: t('nav.readingMap') },
       { href: '/manuskripter', label: t('nav.manuscripts') },
@@ -323,6 +325,45 @@ const navGroups = (t: Translator): { label: string; links: { href: string; label
       { href: '/dager', label: t('nav.days') },
       { href: '/statistikk', label: t('nav.statistics') },
       { href: '/oversettelser', label: t('nav.translations') },
+    ],
+  },
+];
+
+/** The menu on a phone (#353): everything on one screen. The first is the Bible itself. */
+const phoneMenu = (t: Translator): { label: string; links: { href: string; label: string }[] }[] => [
+  {
+    label: t('menu.lookUp'),
+    links: [
+      { href: '/personer', label: t('nav.persons') },
+      { href: '/temaer', label: t('nav.themes') },
+      { href: '/historier', label: t('nav.stories') },
+      { href: '/tidslinje', label: t('nav.timeline') },
+      { href: '/profetier', label: t('nav.prophecies') },
+      { href: '/paralleller', label: t('menu.parallels') },
+      { href: '/dager', label: t('nav.days') },
+      { href: '/tall', label: t('nav.numbers') },
+      { href: '/statistikk', label: t('nav.statistics') },
+      { href: '/manuskripter/katalog', label: t('pub.catalog') },
+    ],
+  },
+  {
+    label: t('nav.mine'),
+    links: [
+      { href: '/mine-vers', label: t('nav.myVerses') },
+      { href: '/lesekart', label: t('nav.readingMap') },
+      { href: '/leseplan', label: t('home.readingPlans') },
+      { href: '/manuskripter', label: t('nav.manuscripts') },
+    ],
+  },
+  {
+    label: t('menu.site'),
+    links: [
+      { href: '/oversettelser', label: t('nav.translations') },
+      { href: '/innstillinger', label: t('chrome.settings') },
+      { href: '/offline', label: t('nav.offline') },
+      { href: '/om', label: t('menu.help') },
+      { href: '/bidra', label: t('contrib.title') },
+      { href: '/changes', label: t('foot.changes') },
     ],
   },
 ];
@@ -450,15 +491,26 @@ function Header({ t, locale }: { t: Translator; locale: Locale }) {
               <span class="hamburger" aria-hidden="true" />
             </summary>
             <nav class="mobile-panel" aria-label={t('chrome.mainNavAria')}>
-              {navGroups(t).map((g) => (
-                <div class="mobile-group">
-                  <span class="mobile-group-title">{g.label}</span>
-                  {g.links.map((l) => (
-                    <a href={lhref(l.href)} class="mobile-link">
-                      {l.label}
-                    </a>
-                  ))}
-                </div>
+              {/* cmdk.js opens the search here; without it the link does. */}
+              <a href={lhref('/sok')} class="menu-search" data-cmdk-open>
+                <Icon name="search" size={18} />
+                {t('chrome.searchPlaceholder')}
+              </a>
+              <a href={lhref('/')} class="menu-read">
+                {t('menu.read')}
+                <Icon name="forward" />
+              </a>
+              {phoneMenu(t).map((g) => (
+                <section>
+                  <h2 class="menu-title">{g.label}</h2>
+                  <ul class="menu-links">
+                    {g.links.map((l) => (
+                      <li>
+                        <a href={lhref(l.href)}>{l.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
             </nav>
           </details>

@@ -10,14 +10,12 @@ import type { BibleEdition } from '../lib/bible.ts';
 import { bookAbbr, bookName, booksData, type BookInfo } from '../lib/books-data.ts';
 import { relFor } from '../lib/crawl.ts';
 import { editionLabel } from '../lib/edition-label.ts';
-import { langName, lhref, type MessageKey, type Translator } from '../lib/i18n.ts';
+import { editionGroups, editionLanguage, OWN_NAMES } from '../lib/edition-groups.ts';
+import { langName, lhref, type Locale, type MessageKey, type Translator } from '../lib/i18n.ts';
 import { originalScriptLang } from '../lib/lang.ts';
 import { toUrlSlug } from '../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
 import { Icon } from './icons.tsx';
-
-/** Our own editions go by the name of their language; it is the same in every interface. */
-const OWN_NAMES: Record<string, string> = { osnb: 'Bokmål', osnn: 'Nynorsk', osen: 'English', oses: 'Español' };
 
 /** The books that belong together, as on the front page: a wide screen shows only the book's own group. */
 const GROUPS: { key: MessageKey; from: number; to: number }[] = [
@@ -38,8 +36,6 @@ export interface ChapterRef {
   book: BookInfo;
   chapter: number;
 }
-
-const capitalized = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const chapterPath = ({ book, chapter }: ChapterRef, query: string) => `/${toUrlSlug(book.short_name)}/${chapter}${query}`;
 
@@ -211,8 +207,7 @@ export function PickerSheet({ book, chapter, query, t }: ChapterRef & { query: s
 export interface EditionSheetProps {
   /** The editions that have this chapter, the language's own first. */
   editions: BibleEdition[];
-  /** The languages the reader reads: Norwegian readers get both forms. */
-  ownLanguages: readonly string[];
+  locale: Locale;
   bible: string;
   secondary: string | undefined;
   /** The edition the address does not name. */
@@ -224,19 +219,10 @@ export interface EditionSheetProps {
   t: Translator;
 }
 
-export function EditionSheet({ editions, ownLanguages, bible, secondary, defaultBible, path, keepWithEdition, keepWithSecondary, t }: EditionSheetProps) {
-  const langOf = (e: BibleEdition) => e.lang_iso639_1 || e.lang_iso639_3 || '';
-  // Our own editions before older ones in the same language.
-  const own = editions
-    .filter((e) => ownLanguages.includes(langOf(e)))
-    .sort((a, b) => Number(b.id in OWN_NAMES) - Number(a.id in OWN_NAMES));
-  const byLanguage = new Map<string, BibleEdition[]>();
-  for (const e of editions) {
-    if (ownLanguages.includes(langOf(e))) continue;
-    byLanguage.set(langOf(e), [...(byLanguage.get(langOf(e)) ?? []), e]);
-  }
-  const languages = [...byLanguage].map(([code, list]) => ({ code, name: capitalized(langName(t, code)), list }));
-  languages.sort((a, b) => b.list.length - a.list.length || a.name.localeCompare(b.name));
+export function EditionSheet({ editions, locale, bible, secondary, defaultBible, path, keepWithEdition, keepWithSecondary, t }: EditionSheetProps) {
+  const groups = editionGroups(editions, locale, t);
+  const own = groups.find((g) => g.own)?.editions ?? [];
+  const languages = groups.filter((g) => !g.own);
   const other = own.find((e) => e.id !== bible);
   const choices = [
     { id: undefined, name: t('common.none') as string, proper: false },
@@ -248,7 +234,7 @@ export function EditionSheet({ editions, ownLanguages, bible, secondary, default
   const Row = ({ e }: { e: BibleEdition }) => {
     const label = editionLabel(e);
     return (
-      <li data-edition={e.id} data-search={`${label} ${editionShortName(e)} ${langName(t, langOf(e))}`.toLowerCase()}>
+      <li data-edition={e.id} data-search={`${label} ${editionShortName(e)} ${langName(t, editionLanguage(e))}`.toLowerCase()}>
         {/* A button without a name adds nothing to the address: the default needs no parameter. */}
         <button name={e.id === defaultBible ? undefined : 'bible'} value={e.id} class="rd-edition" aria-current={e.id === bible ? 'true' : undefined} data-own-choice>
           <span class="rd-radio" aria-hidden="true"></span>
@@ -278,12 +264,12 @@ export function EditionSheet({ editions, ownLanguages, bible, secondary, default
           <div data-other-editions>
             <h3 class="rd-group">{t('rd.otherLanguages')}</h3>
             {languages.map((l) => (
-              <details class="rd-language" name="rd-language" open={l.list.some((e) => e.id === bible)}>
+              <details class="rd-language" name="rd-language" open={l.editions.some((e) => e.id === bible)}>
                 <summary>
-                  {l.name} <span class="rd-count">{l.list.length}</span>
+                  {l.name} <span class="rd-count">{l.editions.length}</span>
                 </summary>
                 <ul class="rd-editions">
-                  {l.list.map((e) => (
+                  {l.editions.map((e) => (
                     <Row e={e} />
                   ))}
                 </ul>

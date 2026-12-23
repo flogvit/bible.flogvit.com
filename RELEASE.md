@@ -10,6 +10,34 @@
 - Verse numbers and the choice of edition are buttons, so a chapter no longer lists an address for every verse and every edition to scrapers. Shared links work as before.
 - One sender asking for thousands of pages is slowed down by itself (429) and no longer takes the places of others.
 
+## 2026-12-23 — A menu on one screen, and settings that show what applies
+
+**New features**
+- The menu on a phone fits on one screen in every language, with the search and the Bible first.
+- Every row in the settings shows the choice that applies. What is shown on the chapter page, on the front page, in search and under a verse has a page each, and the row says how many are on.
+- Bible editions are grouped by language, yours first, wherever you choose one: in the settings, on the editions page and for reading offline. The editions page has a search and marks the one in use.
+- “Read offline” lists only what you have downloaded.
+- “What’s new” shows the ten latest in full, and the rest by month.
+
+**Polish**
+- The feast day and its readings on the front page are one choice, “Church year”. If you had turned both off, it is still off.
+- The help comes first on the About page, and describes the pages as they are now.
+
+**Bug fixes**
+- Turning off the original text in the settings works again.
+
+## 2026-12-23 — What you keep, in one place
+
+**New features**
+- “My verses” gathers favourites, notes, topics and lists. A note stands with its verse and can be changed there, and the search covers the verses and your notes.
+- The reading map shows every book with how far you have come. Press a book and its chapters open where it stands, each one a link, and the next unread chapter is one press away.
+- Reading plans: today’s reading on top, the plans sorted by length, and a page for each plan that shows all the days before you start. A plan you leave keeps its progress.
+- Manuscripts are saved while you write. “Put in a verse” finds the verse, and a verse on a line of its own is shown as the verse.
+
+**Bug fixes**
+- Syncing between devices works again for readers who follow a reading plan.
+- “Write about this verse” brings the verse along.
+
 ## 2026-12-23 — The church year, and pages that begin with their content
 
 **New features**

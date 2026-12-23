@@ -866,7 +866,6 @@ r.get('/:book/:chapter', async (c) => {
   const byId = new Map(allEditions.map((e) => [e.id, e]));
   const editions = inOrder.flatMap((e) => (withChapter.has(e.id) ? (byId.get(e.id) ?? []) : []));
   const locale = c.get('locale');
-  const ownLanguages = locale === 'nb' || locale === 'nn' ? ['nb', 'nn', 'no'] : [locale];
 
   const chapterName = verseRefName(book.id, chapter);
   const path = `/${canonicalSlug}/${chapter}`;
@@ -986,7 +985,7 @@ r.get('/:book/:chapter', async (c) => {
 
         <EditionSheet
           editions={editions}
-          ownLanguages={ownLanguages}
+          locale={locale}
           bible={userBible ?? bible}
           secondary={requestedSecondary}
           defaultBible={choice.defaultBible}
