@@ -1,5 +1,22 @@
 # Release notes
 
+## 2026-12-23 — Faults on phones, filters that work, and headings in your language
+
+**Bug fixes**
+- Quick search on a phone shows the text of every hit again.
+- The filter buttons on Prophecies and Gospel parallels work, and all roles on People lead to the people who had them. Before, 222 of 382 roles gave an empty list.
+- The notice about FLOGVIT.plus no longer puts its buttons on top of each other or covers the bar at the bottom.
+- «Mark selection as read» is below the header, where it can be pressed.
+- Settings show the text size that applies, and their labels are no longer broken inside words. The same goes for the names on Reading texts.
+- Bible stories no longer show codes such as [ref:…] in the text, and the stories from the wisdom literature have their own button.
+- Headings on days, numbers, prophecies, gospel parallels and the reading map, and the name of the next book at the end of a chapter, are in the language of the page.
+
+**Polish**
+- The arrow at the bottom of the screen goes on to the next book after the last chapter.
+- Bible passages has a field where you write the references, such as «John 3,16; Romans 8,28-30».
+- The words in Statistics lead to a search, and the table of books fits on a phone.
+- «Chronological» on the front page is gone: it showed the ordinary order of the books.
+
 ## 2026-12-23 — The right verses in the readings for Christmas
 
 **Bug fixes**

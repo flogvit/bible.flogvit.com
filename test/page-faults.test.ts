@@ -56,6 +56,21 @@ function covered(root: string): string[] {
   return out;
 }
 
+/** Words inside `selector` that run over more than one line. */
+function brokenWords(selector: string): string[] {
+  const out: string[] = [];
+  for (const el of document.querySelectorAll(selector)) {
+    const node = el.firstChild!;
+    for (const m of node.textContent!.matchAll(/\S+/g)) {
+      const r = document.createRange();
+      r.setStart(node, m.index);
+      r.setEnd(node, m.index + m[0].length);
+      if (new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size > 1) out.push(m[0]);
+    }
+  }
+  return out;
+}
+
 describe('on a phone', () => {
   test('quick search shows the text of every hit', async () => {
     await open('/nb');
@@ -110,14 +125,19 @@ describe('on a phone', () => {
     expect(overlaps.cut).toEqual([]);
   });
 
-  test('a reading day keeps its date inside the card', async () => {
+  test('a reading day keeps its date inside the card, and its name in whole words', async () => {
     await open('/nb/lesetekster', { width: 320, height: 693 });
+    // 150 % text, the size that pushed the date out.
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '24px';
+    });
     const out = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('.reading-text-card')]
         .filter((c) => [...c.children].some((k) => k.getBoundingClientRect().right > c.getBoundingClientRect().right))
         .map((c) => c.textContent),
     );
     expect(out).toEqual([]);
+    expect(await page.evaluate(brokenWords, '.reading-text-name')).toEqual([]);
   });
 
   test('settings show the text size that applies', async () => {
@@ -128,19 +148,7 @@ describe('on a phone', () => {
   test('no label in settings is broken inside a word', async () => {
     for (const width of [320, 390]) {
       await open('/nb/innstillinger', { width, height: 844 });
-      const broken = await page.evaluate(() => {
-        const out: string[] = [];
-        for (const label of document.querySelectorAll('.settings-row > span:first-child')) {
-          const node = label.firstChild!;
-          for (const m of node.textContent!.matchAll(/\S+/g)) {
-            const r = document.createRange();
-            r.setStart(node, m.index);
-            r.setEnd(node, m.index + m[0].length);
-            if (new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size > 1) out.push(m[0]);
-          }
-        }
-        return out;
-      });
+      const broken = await page.evaluate(brokenWords, '.settings-row > span:first-child');
       expect(broken).toEqual([]);
     }
   });
