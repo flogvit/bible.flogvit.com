@@ -697,31 +697,6 @@ export async function getTodaysDays(lang = currentContentLanguage()): Promise<Da
     .filter((d): d is DayData => d !== null && d.dates[year] === today);
 }
 
-/** The days of the year that fall on the first date from today and on: usually one. Empty when none is dated. */
-export async function getNextDays(lang = currentContentLanguage()): Promise<{ date: string; days: DayData[] }> {
-  const sql = getSql();
-  const today = new Date().toISOString().substring(0, 10);
-  const rows = await inLanguage(lang, (language) => sql`
-    SELECT content FROM days WHERE language = ${language}
-  ` as Promise<{ content: string }[]>);
-  let date = '';
-  let days: DayData[] = [];
-  for (const row of rows) {
-    let day: DayData;
-    try {
-      day = JSON.parse(row.content) as DayData;
-    } catch {
-      continue;
-    }
-    const next = Object.values(day.dates ?? {}).filter((d) => d >= today).sort()[0];
-    if (!next || (date && next > date)) continue;
-    if (next !== date) days = [];
-    date = next;
-    days.push(day);
-  }
-  return { date, days };
-}
-
 export async function searchDays(
   query: string,
   lang = currentContentLanguage(),
@@ -3068,9 +3043,24 @@ export async function getReadingTextById(id: number): Promise<ReadingTextWithSlo
 }
 
 /** The name of a reading day without its spacing: the source writes «Julenatt/Ottesang» two ways. */
-export const readingNameKey = (name: string) => name.replace(/\s+/g, '').toLowerCase();
+const readingNameKey = (name: string) => name.replace(/\s+/g, '').toLowerCase();
 
-/** The readings of one date. The same day entered twice in the source is given once. */
+/** Readings with their references. The same day entered twice in the source is given once. */
+function withSlots(texts: ReadingText[], refs: ReadingTextRef[]): ReadingTextWithSlots[] {
+  const byText = Map.groupBy(refs, (r) => r.reading_text_id);
+  const result: ReadingTextWithSlots[] = [];
+  const seen = new Set<string>();
+  for (const text of texts) {
+    const own = byText.get(text.id) ?? [];
+    const key = [text.date, readingNameKey(text.name), text.series, ...own.map((r) => r.display_ref)].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ ...text, slots: buildSlots(own) });
+  }
+  return result;
+}
+
+/** The readings of one date. */
 export async function getReadingTextsByDate(
   date: string,
   lang = currentContentLanguage(),
@@ -3079,18 +3069,22 @@ export async function getReadingTextsByDate(
   const texts = await inLanguage(lang, (language) => sql`
     SELECT * FROM reading_texts WHERE date = ${date} AND language = ${language} ORDER BY id
   ` as Promise<ReadingText[]>);
-  const result: ReadingTextWithSlots[] = [];
-  const seen = new Set<string>();
-  for (const text of texts) {
-    const refs = await sql`
-      SELECT * FROM reading_text_refs WHERE reading_text_id = ${text.id} ORDER BY slot_index, option_index, part_index, sort_order
-    ` as ReadingTextRef[];
-    const key = [readingNameKey(text.name), text.series, ...refs.map((r) => r.display_ref)].join('|');
-    if (seen.has(key)) continue;
-    seen.add(key);
-    result.push({ ...text, slots: buildSlots(refs) });
-  }
-  return result;
+  if (texts.length === 0) return [];
+  const refs = await sql`
+    SELECT r.* FROM reading_text_refs r JOIN reading_texts t ON t.id = r.reading_text_id
+    WHERE t.date = ${date} ORDER BY r.slot_index, r.option_index, r.part_index, r.sort_order
+  ` as ReadingTextRef[];
+  return withSlots(texts, refs);
+}
+
+/** Every reading, with its references. */
+export async function getReadingTextsWithSlots(lang = currentContentLanguage()): Promise<ReadingTextWithSlots[]> {
+  const texts = await getAllReadingTexts(lang);
+  if (texts.length === 0) return [];
+  const refs = await getSql()`
+    SELECT * FROM reading_text_refs ORDER BY slot_index, option_index, part_index, sort_order
+  ` as ReadingTextRef[];
+  return withSlots(texts, refs);
 }
 
 /**
@@ -3128,16 +3122,6 @@ export async function getReadingTextContentLanguages(): Promise<string[]> {
 export async function getTodaysReadingTexts(lang = currentContentLanguage()): Promise<ReadingTextWithSlots[]> {
   const today = new Date().toISOString().substring(0, 10);
   return getReadingTextsByDate(today, lang);
-}
-
-/** The readings of the first church day from today and on. Empty where the language has none. */
-export async function getNextReadingTexts(lang = currentContentLanguage()): Promise<ReadingTextWithSlots[]> {
-  const sql = getSql();
-  const today = new Date().toISOString().substring(0, 10);
-  const [next] = await inLanguage(lang, (language) => sql`
-    SELECT MIN(date) AS date FROM reading_texts WHERE date >= ${today} AND language = ${language} HAVING MIN(date) IS NOT NULL
-  ` as Promise<{ date: string }[]>);
-  return next ? getReadingTextsByDate(next.date, lang) : [];
 }
 
 export async function getReadingTextsByChapter(bookId: number, chapter: number, lang = currentContentLanguage()): Promise<{

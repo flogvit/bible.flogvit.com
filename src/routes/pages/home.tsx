@@ -9,10 +9,11 @@ import { Icon } from '../../views/icons.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
-import { getDailyVerse, getNextDays, getNextReadingTexts } from '../../lib/bible.ts';
-import { readingTypeKey } from '../../lib/reading-text-enrich.ts';
+import { getDailyVerse } from '../../lib/bible.ts';
+import { churchDayPath, comingChurchDays } from '../../lib/church-year.ts';
+import { readingPlace, readingTypeKey } from '../../lib/reading-text-enrich.ts';
 import { bookAbbr, bookName, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
-import { verseRefLabel, verseRefList, verseRefName } from '../../lib/verse-ref-label.ts';
+import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { currentIntlTag, islandStrings, layoutProps, lhref, tCtx, tFor, type MessageKey, type Translator } from '../../lib/i18n.ts';
 
@@ -110,52 +111,46 @@ function Books() {
   );
 }
 
-interface ChurchDay {
+interface DayTexts {
   href: string;
   name: string;
   rows: { href: string; title: string; ref: string }[];
 }
 
-/**
- * The next church day: from the lectionary where the language has one, and
- * otherwise (or when it comes first) from the days of the year.
- */
-async function nextChurchDay(t: Translator): Promise<{ date: string; setting: string; days: ChurchDay[] } | null> {
-  const [texts, year] = await Promise.all([getNextReadingTexts(), getNextDays()]);
-  const date = texts[0]?.date;
-  if (date && (!year.date || date <= year.date)) {
-    const days = texts.map((text) => {
-      const href = `/lesetekster/${text.date}`;
-      const parts = text.slots.map((slot) => slot.options[0]?.parts ?? []).flat().filter((p) => p.ranges.length > 0);
+/** The next church day: with the lectionary where the language has it, else with the main texts of the day. */
+async function nextChurchDay(t: Translator): Promise<{ date: string; setting: string; days: DayTexts[] } | null> {
+  const coming = await comingChurchDays();
+  const [next] = coming;
+  if (!next) return null;
+  const days = coming
+    .filter((entry) => entry.date === next.date)
+    .map((entry) => {
+      const href = churchDayPath(entry);
+      const read = entry.readings.flatMap((text) => text.slots.flatMap((slot) => slot.options[0]?.parts ?? [])).filter((p) => p.ranges.length > 0);
       return {
         href,
-        name: text.name,
-        rows: parts.map(({ title, ranges }) => {
-          const [first] = ranges;
-          return {
-            // A reading in several places is only whole on the page of the day.
-            href: ranges.length > 1 ? href : verseUrl(getBookInfoById(first!.book_id)?.short_name ?? '', first!.chapter, first!.verse_start, first!.verse_end),
-            title: title || t(readingTypeKey(first!.book_id)),
-            ref: verseRefList(ranges),
-          };
-        }),
+        name: entry.name,
+        rows: read.length
+          ? read.map(({ title, ranges }) => {
+              const bookId = ranges[0]!.book_id;
+              const { label, span } = readingPlace(ranges);
+              return {
+                // A reading in several places is only whole on the page of the day.
+                href: span ? verseUrl(getBookInfoById(bookId)?.short_name ?? '', span.chapter, span.from, span.to) : href,
+                title: title || t(readingTypeKey(bookId)),
+                ref: label,
+              };
+            })
+          : (entry.day?.references ?? [])
+              .filter((ref) => ref.relevance === 'primary')
+              .map((ref) => ({
+                href: verseUrl(getBookInfoById(ref.bookId)?.short_name ?? '', ref.chapterId, ref.fromVerseId, ref.toVerseId),
+                title: '',
+                ref: verseRefName(ref.bookId, ref.chapterId, ref.fromVerseId, ref.toVerseId),
+              })),
       };
     });
-    return { date, setting: 'showReadingTexts', days };
-  }
-  if (!year.date) return null;
-  const days = year.days.map((day) => ({
-    href: `/dager/${day.id}`,
-    name: day.name,
-    rows: (day.references ?? [])
-      .filter((ref) => ref.relevance === 'primary')
-      .map((ref) => ({
-        href: verseUrl(getBookInfoById(ref.bookId)?.short_name ?? '', ref.chapterId, ref.fromVerseId, ref.toVerseId),
-        title: '',
-        ref: verseRefName(ref.bookId, ref.chapterId, ref.fromVerseId, ref.toVerseId),
-      })),
-  }));
-  return { date: year.date, setting: 'showTodaysDay', days };
+  return { date: next.date, setting: next.readings.length ? 'showReadingTexts' : 'showTodaysDay', days };
 }
 
 const longDate = (date: string) =>
@@ -231,11 +226,9 @@ r.get('/', async (c) => {
                   </ul>
                 </>
               ))}
-              {church.setting === 'showReadingTexts' && (
-                <a class="home-link" href={lhref('/lesetekster')}>
-                  {t('home.allReadingTexts')} <Icon name="forward" size={16} />
-                </a>
-              )}
+              <a class="home-link" href={lhref('/dager')}>
+                {t('nav.days')} <Icon name="forward" size={16} />
+              </a>
             </section>
           )}
           <section>

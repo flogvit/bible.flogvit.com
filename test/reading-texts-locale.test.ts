@@ -7,11 +7,10 @@
 // at hreflang ANNONSERTE de sju døde adressene. Igjen sto det leseren møter:
 //
 //   GET /en/lesetekster/2026-12-25   404   <- delt lenke fra en norsk venn
-//   GET /en/lesetekster              200   <- men lista er tom, uten en vei ut
 //
 // Vaktene under er formulert på UTFALLET for leseren, ikke på mekanismen: en
-// lenke til en lesedag skal ende i teksten uansett hvilket prefiks den bærer,
-// og menypunktet skal aldri føre til en side uten en vei videre. En fiks som
+// lenke til en lesedag skal ende i teksten uansett hvilket prefiks den bærer.
+// Lista er nå Kirkeåret, som finnes på alle språk (church-year.test.ts). En fiks som
 // oversetter lesetekstene i stedet ville bestått like gjerne som en som
 // redirecter — og det er riktig, for da er ingenting en blindvei.
 //
@@ -90,49 +89,5 @@ describe('en delt lenke til en lesedag virker på alle åtte språk (#76)', () =
     const res = await app.request(`${href(UTEN_INNHOLD[0]!, `/lesetekster/${date}`)}?bible=osen`);
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe(`${href('nb', `/lesetekster/${date}`)}?bible=osen`);
-  });
-});
-
-describe('menypunktet fører aldri til en blindvei (#76)', () => {
-  // Beslutningen i #76: seksjonen SKJULES IKKE på de seks andre språkene. En
-  // locale-betinget meny er en ny akse i navigasjonen, og den koster mer enn
-  // den ene siden — så prisen betales der problemet er, på siden selv.
-  test('/lesetekster står i HOVEDMENYEN på alle åtte språk', async () => {
-    // Målt inne i `<nav class="site-nav">`, ikke i sidas HTML som helhet:
-    // forsiden lenker også til lesetekstene fra oppdagelseskortene, så en
-    // sveip over hele dokumentet ville bestått med menypunktet fjernet.
-    for (const locale of LOCALES) {
-      const html = await (await app.request(href(locale, '/'))).text();
-      const meny = /<nav class="site-nav"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
-      expect({ locale, iMenyen: meny.includes(`href="${href(locale, '/lesetekster')}"`) }).toEqual({
-        locale,
-        iMenyen: true,
-      });
-    }
-  });
-
-  test('lista viser enten lesedager eller veien til utgaven som har dem', async () => {
-    const blindveier: string[] = [];
-    for (const locale of LOCALES) {
-      const res = await app.request(href(locale, '/lesetekster'));
-      expect({ locale, status: res.status }).toEqual({ locale, status: 200 });
-      const html = await res.text();
-
-      // Enten står lesedagene der …
-      const dager = html.match(/href="\/[a-z]{2}\/lesetekster\/\d{4}-\d{2}-\d{2}"/g) ?? [];
-      if (dager.length > 0) continue;
-
-      // … eller så peker siden på et språk som HAR dem, og den lenken lever.
-      const annen = [...html.matchAll(/href="\/([a-z]{2})\/lesetekster"/g)]
-        .map((m) => m[1]!)
-        .find((l) => l !== locale);
-      if (!annen) {
-        blindveier.push(`${locale}: tom liste uten vei videre`);
-        continue;
-      }
-      const mål = await app.request(href(annen as (typeof LOCALES)[number], '/lesetekster'));
-      if (mål.status !== 200) blindveier.push(`${locale} → /${annen}/lesetekster (${mål.status})`);
-    }
-    expect(blindveier).toEqual([]);
   });
 });

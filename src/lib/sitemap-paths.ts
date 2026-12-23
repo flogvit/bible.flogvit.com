@@ -11,7 +11,7 @@
 // og kodingen skjer på ETT sted — der URL-en skrives ut i seo.ts.
 import { booksData, getBookInfoBySlug } from './books-data.ts';
 import { toUrlSlug } from './url-utils.ts';
-import { getBibleEditions, getReadingTextContentLanguages } from './bible.ts';
+import { getAllReadingTexts, getBibleEditions, getReadingTextContentLanguages } from './bible.ts';
 import { LOCALES, type Locale } from './i18n.ts';
 import { localesWithContent } from './lang.ts';
 import { ROLE_KEYS, STORY_PARTS } from './study-lists.ts';
@@ -57,9 +57,6 @@ export const STATIC_PATHS: readonly string[] = [
   // Hvordan man kobler en KI-assistent til MCP-serveren (#157). Lenket fra
   // bunnteksten og fra /om, på alle åtte språk.
   '/mcp',
-  // Lesetekstene (#77). Den er IKKE en side på alle åtte språk — se
-  // `LANGUAGE_SCOPED_PATHS` under, som avgjør hvilke sitemaps den havner i.
-  '/lesetekster',
   // Utgavesidene (#30). De er ferdig oversatt til alle åtte språk med hreflang
   // og canonical, og beskriver akkurat det en ny leser søker etter. LISTA står
   // her; de enkelte utgavene kommer fra basen — se `editionPaths()`.
@@ -80,37 +77,20 @@ export async function editionPaths(): Promise<string[]> {
 }
 
 /**
- * Stier som ikke finnes på alle åtte språk — med KILDEN til språkaksen, aldri
- * lista (GitHub #77).
- *
- * `STATIC_PATHS` er uprefikset, og seo.ts sendte hver sti under hvert språk.
- * Sitemapen kunne dermed ikke uttrykke «denne stien finnes på nb og nn, ikke på
- * de seks andre», og `/lesetekster` — en ekte, offentlig side med 236 lesedager
- * bak seg — ble stående helt utenfor alle åtte framfor å annonsere seks tomme
- * sider for å få med én ekte. Begge er feil: det siste er #45 om igjen, det
- * første er en side søkemotorene bare finner ved å følge en intern lenke (#47).
- *
- * Verdien er en spørring mot BASEN, ikke en liste noen vedlikeholder: samme
- * mekanikk som hreflang-klyngen (#45), så et importert språk slår gjennom uten
- * kodeendring — og et språk som forsvinner gjør det samme.
+ * The addresses that are not in all eight languages, with the languages they are
+ * in (#77): the coming dates of the lectionary, which only Norwegian has. Both
+ * are read from the database, so a language that is imported is there at once.
+ * Every address that is not in the map is in all eight.
  */
-const LANGUAGE_SCOPED_PATHS: Record<string, () => Promise<readonly string[]>> = {
-  '/lesetekster': getReadingTextContentLanguages,
-};
-
-/**
- * Språkaksen for stiene som har en, slått opp på sti (#77).
- *
- * Bare de scopede stiene står i kartet; alt som ikke er der gjelder alle åtte.
- * Det holder spørringene nede på antallet unntak framfor på antallet stier —
- * i dag er `reading_texts` den eneste innholdstabellen uten engelske rader.
- */
-export async function sitemapLocales(): Promise<Map<string, readonly Locale[]>> {
-  const scoped = new Map<string, readonly Locale[]>();
-  for (const [path, languages] of Object.entries(LANGUAGE_SCOPED_PATHS)) {
-    scoped.set(path, localesWithContent(await languages()));
+export async function languageScopedPaths(): Promise<Map<string, readonly Locale[]>> {
+  const today = new Date().toISOString().slice(0, 10);
+  const languages = new Map<string, Set<string>>();
+  for (const language of await getReadingTextContentLanguages()) {
+    for (const { date } of await getAllReadingTexts(language)) {
+      if (date >= today) languages.set(date, (languages.get(date) ?? new Set()).add(language));
+    }
   }
-  return scoped;
+  return new Map([...languages].map(([date, langs]) => [`/lesetekster/${date}`, localesWithContent([...langs])]));
 }
 
 /** Locale-ene en sti skal annonseres under. Uten språkakse: alle åtte. */

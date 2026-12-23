@@ -79,16 +79,12 @@ const NOT_IN_SITEMAP: Record<string, string> = {
   // side som stille sluttet å virke.
   '/kjente-vers': 'fjernet (#58) — ruta svarer 410 Gone, kilden finnes ikke lenger',
 
+  '/lesetekster': '301 to /dager (#346); the coming dates are in the sitemap, see sitemap-locales.test.ts',
+
   // Teknisk flate for service workeren, ikke en side noen leser.
   '/offline': 'nedlastingsflate for offline-bruk, bak innlogging',
   '/offline-fallback': 'service worker-fallback, ikke en leserside',
 };
-
-// `/lesetekster` sto her fram til #77, med den ærlige begrunnelsen at sitemapen
-// ikke hadde noen språkakse: `STATIC_PATHS` er uprefikset, og seo.ts sendte hver
-// sti under hvert språk. Nå har den det (`sitemapLocales()`), så siden ligger i
-// sitemapene til de språkene som faktisk HAR lesetekstene og ingen andre.
-// Vakta for det er `test/sitemap-locales.test.ts`.
 
 /** GET-ruter uten parameter, lest ut av ruteren selv. */
 function parameterlessRoutes(): string[] {

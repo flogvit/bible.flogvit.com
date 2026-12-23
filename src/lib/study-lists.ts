@@ -90,8 +90,7 @@ async function contentVersion(): Promise<string | undefined> {
   return version;
 }
 
-async function kept<T>(name: string, load: (lang: string) => Promise<T[]>): Promise<T[]> {
-  const lang = currentContentLanguage();
+export async function keptPerLanguage<T>(name: string, load: (lang: string) => Promise<T[]>, lang = currentContentLanguage()): Promise<T[]> {
   const key = `${name}:${lang}`;
   const now = await contentVersion();
   const have = lists.get(key);
@@ -107,7 +106,7 @@ registrerMinnekilde('study-lists/lists', () => ({ oppforinger: lists.size }));
 
 /** Every person, the most mentioned first. */
 export const personRows = () =>
-  kept<PersonRow>('persons', async (lang) =>
+  keptPerLanguage<PersonRow>('persons', async (lang) =>
     (await getAllPersonsData(lang))
       .map((p) => ({
         id: p.id,
@@ -122,7 +121,7 @@ export const personRows = () =>
 
 /** Every story, in the order of the Bible. */
 export const storyRows = () =>
-  kept<StoryRow>('stories', async (lang) =>
+  keptPerLanguage<StoryRow>('stories', async (lang) =>
     (await getAllStories(lang))
       .map((s) => ({
         slug: s.slug,
