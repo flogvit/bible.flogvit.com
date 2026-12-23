@@ -24,6 +24,8 @@ const html = async (path: string) => (await app.request(`http://x${path}`)).text
 const readable = async () => (await getBibleEditions()).filter((e) => e.philosophy !== 'source_text');
 // John 3 is in the New Testament: an Old-Testament-only edition (jps) is not offered there (#221).
 const readableForNT = async () => (await readable()).filter((e) => (e.testament ?? '').toLowerCase() !== 'ot');
+/** «Also show under each verse»: the buttons and the list. */
+const parallelOf = (page: string) => page.slice(page.indexOf('id="rd-under"'), page.indexOf('</select>', page.indexOf('data-secondary-select')));
 
 describe('the edition picker on the chapter page', () => {
   test('offers every readable edition that has the book, on every language', async () => {
@@ -31,22 +33,23 @@ describe('the edition picker on the chapter page', () => {
     expect(ids.length).toBeGreaterThan(2);
     for (const locale of ['en', 'es', 'nb']) {
       const page = await html(`/${locale}/joh/3`);
-      const picker = page.slice(page.indexOf('class="tools-bibles"'), page.indexOf('data-secondary-select'));
+      const picker = page.slice(page.indexOf('data-own-editions'), page.indexOf('id="rd-under"'));
       for (const id of ids) {
         // The default edition is linked without ?bible=, the others with it.
         const linked = picker.includes(`?bible=${id}"`) || picker.includes(`/${locale}/joh/3"`);
         expect(linked, `${locale}: ${id} in the picker`).toBe(true);
       }
-      expect(picker.match(/tools-bible-button/g)?.length, `${locale}: one button per edition`).toBe(ids.length);
+      expect(picker.match(/class="rd-edition"/g)?.length, `${locale}: one button per edition`).toBe(ids.length);
     }
   });
 
   test('the parallel text can be any readable edition but the one shown', async () => {
     const ids = (await readableForNT()).map((e) => e.id);
     const page = await html('/en/joh/3?bible=kjv');
-    const select = page.slice(page.indexOf('data-secondary-select'), page.indexOf('</select>', page.indexOf('data-secondary-select')));
-    for (const id of ids.filter((x) => x !== 'kjv')) expect(select, id).toContain(`value="${id}"`);
-    expect(select).not.toContain('value="kjv"');
+    // One edition is a button of its own; the rest are in the list.
+    const offered = parallelOf(page);
+    for (const id of ids.filter((x) => x !== 'kjv')) expect(offered, id).toMatch(new RegExp(`(value|data-secondary)="${id}"`));
+    expect(offered).not.toMatch(/(value|data-secondary)="kjv"/);
   });
 
   test('an edition picked in the URL marks its verses in its own language', async () => {
@@ -65,9 +68,7 @@ describe('the edition picker on the chapter page', () => {
 // the parallel list offer an edition only on a chapter it has; the books an
 // edition has are read from `verses` here too, independently of the page.
 describe('an edition is offered only on chapters it has (#238)', () => {
-  const picker = (page: string) => page.slice(page.indexOf('class="tools-bibles"'), page.indexOf('data-secondary-select'));
-  const parallel = (page: string) =>
-    page.slice(page.indexOf('data-secondary-select'), page.indexOf('</select>', page.indexOf('data-secondary-select')));
+  const picker = (page: string) => page.slice(page.indexOf('data-own-editions'), page.indexOf('id="rd-under"'));
   const has = async (bible: string, book: number) =>
     ((await getSql()`SELECT 1 FROM verses WHERE bible = ${bible} AND book_id = ${book} LIMIT 1`) as unknown[]).length > 0;
 
@@ -77,11 +78,11 @@ describe('an edition is offered only on chapters it has (#238)', () => {
     for (const path of ['/en/1mos/1', '/en/jona/1']) {
       const page = await html(path);
       expect(picker(page), path).toContain('?bible=tyndale"');
-      expect(parallel(page), path).toContain('value="tyndale"');
+      expect(parallelOf(page), path).toContain('value="tyndale"');
     }
     const isaiah = await html('/en/jes/1');
     expect(picker(isaiah)).not.toContain('tyndale');
-    expect(parallel(isaiah)).not.toContain('tyndale');
+    expect(parallelOf(isaiah)).not.toContain('tyndale');
   });
 
   test('an Old-Testament-only edition (jps) is not offered on John 3, and is on Genesis 1', async () => {

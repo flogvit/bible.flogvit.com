@@ -30,10 +30,10 @@ async function books(): Promise<{ translated: number; untranslated: number }> {
   return { translated: rows[0]!.book_id, untranslated };
 }
 
-/** Lesevisningen (#286): hele teksten, del for del. */
+/** Hele teksten, del for del, på kommentarens egen side (#286, #337). */
 const readerOf = (page: string) => {
-  const a = page.indexOf('data-cm-reader');
-  return a < 0 ? '' : page.slice(a, page.indexOf('</dialog>', a));
+  const a = page.indexOf('data-cm-parts');
+  return a < 0 ? '' : page.slice(a, page.lastIndexOf('</article>'));
 };
 /** Én del i lesevisningen, ved adressen. */
 const partOf = (page: string, id: string) => {
@@ -45,7 +45,7 @@ const outsideOriginal = (reader: string) => reader.replace(/<details class="cm-o
 
 describe('the commentary on the chapter page (#286)', () => {
   test('/nb: only Norwegian is shown; the English is behind one closed toggle per part', async () => {
-    const reader = readerOf(await html('/nb/1mos/1'));
+    const reader = readerOf(await html('/nb/1mos/1/kommentar'));
     expect(reader).toMatch(/<div class="cm-p[^"]*" lang="nb">/);
     // The rendering is not the work's own text, so it never carries data-verbatim.
     expect(reader).not.toMatch(/lang="nb" data-verbatim/);
@@ -64,33 +64,35 @@ describe('the commentary on the chapter page (#286)', () => {
 
   test("/nb: the work's title is Norwegian, in the panel and the reader", async () => {
     const page = await html('/nb/1mos/1');
+    const text = await html('/nb/1mos/1/kommentar');
     expect(block(page)).toContain('Matthew Henrys kommentar til hele Bibelen');
-    expect(readerOf(page)).toContain('Matthew Henrys kommentar til hele Bibelen');
-    expect(page).not.toContain('Complete Commentary on the Whole Bible');
+    expect(readerOf(text)).toContain('Matthew Henrys kommentar til hele Bibelen');
+    expect(page + text).not.toContain('Complete Commentary on the Whole Bible');
   });
 
   test('the preface to the Pentateuch is the book introduction, in «Sammendrag», never under «Vers 1–2»', async () => {
     const page = await html('/nb/1mos/1');
-    const verses12 = partOf(page, 'cm-mhc-1-0');
+    const text = await html('/nb/1mos/1/kommentar');
+    const verses12 = partOf(text, 'cm-mhc-1-0');
     expect(verses12).toContain('Vers 1–2');
     expect(verses12).not.toContain('FORORD');
     expect(verses12).not.toContain('Første Mosebok til Femte Mosebok');
     expect(verses12).not.toContain('tre ting');
-    const book = partOf(page, 'cm-mhc-book');
+    const book = partOf(text, 'cm-mhc-book');
     expect(book).toContain('FORORD');
     expect(book).toContain('Innledning til boka');
     expect(book.match(/Første Mosebok til Femte Mosebok/g)?.length).toBe(1);
     // «Dette kapittelet inneholder tre ting» is the chapter's introduction.
-    expect(partOf(page, 'cm-mhc-1-0-intro')).toContain('tre ting');
+    expect(partOf(text, 'cm-mhc-1-0-intro')).toContain('tre ting');
     // The teaser for it stands in «Sammendrag», with the book summary.
     const summary = page.slice(page.indexOf('data-block-id="sammendrag"'), page.indexOf('</details>', page.indexOf('data-block-id="sammendrag"')));
     expect(summary).toMatch(/data-summary-kind="commentary-intro" data-commentary-work="mhc"/);
-    expect(summary).toContain('href="#cm-mhc-book"');
+    expect(summary).toContain('href="/nb/1mos/1/kommentar#cm-mhc-book"');
     expect(block(page)).not.toContain('#cm-mhc-book');
   });
 
   test('the Bible text is not repeated: no part quotes the verses', async () => {
-    const reader = readerOf(await html('/nb/1mos/1'));
+    const reader = readerOf(await html('/nb/1mos/1/kommentar'));
     expect(reader).not.toContain('I begynnelsen skapte Gud himmelen og jorden');
     expect(reader).not.toMatch(/<div class="cm-p[^"]*" lang="nb"><sup>\d+<\/sup>/);
   });
@@ -98,9 +100,11 @@ describe('the commentary on the chapter page (#286)', () => {
   test('the side panel shows each part’s label and first lines, and opens it in the reader; no full text', async () => {
     const page = await html('/nb/1mos/1');
     const b = block(page);
-    const teasers = [...b.matchAll(/<a class="cm-teaser" href="#(cm-mhc-[^"]+)" data-cm-open(?:="true")?>/g)].map((m) => m[1]);
+    const teasers = [...b.matchAll(/<a class="cm-teaser" href="\/nb\/1mos\/1\/kommentar#(cm-mhc-[^"]+)" data-cm-open(?:="true")?>/g)].map((m) => m[1]);
     expect(teasers.length).toBeGreaterThan(5);
-    for (const id of teasers) expect(page).toContain(`<article class="cm-read" id="${id}"`);
+    expect(page).not.toContain('<article class="cm-read"');
+    const text = await html('/nb/1mos/1/kommentar');
+    for (const id of teasers) expect(text).toContain(`<article class="cm-read" id="${id}"`);
     expect(b).toContain('<span class="cm-teaser-label">Innledning</span>');
     expect(b).toContain('<span class="cm-teaser-label">Vers 1–2</span>');
     expect(b).not.toContain('class="cm-p');
@@ -109,9 +113,9 @@ describe('the commentary on the chapter page (#286)', () => {
   test('every place that shows a work says which, so it can be switched off', async () => {
     const page = await html('/nb/1mos/1');
     expect(block(page)).toContain('data-commentary-work="mhc"');
-    expect(page).toMatch(/<p class="vd-commentary" data-commentary-work="mhc">/);
-    for (const m of readerOf(page).matchAll(/<article class="cm-read"[^>]*>/g)) expect(m[0]).toContain('data-commentary-work="mhc"');
-    expect(page).toMatch(/data-block-id="kommentar" open="" data-commentary-group/);
+    expect(await html('/nb/vers/1mos-1-1')).toMatch(/<a class="fl-drill fl-drill-head"[^>]* data-commentary-work="mhc"/);
+    for (const m of readerOf(await html('/nb/1mos/1/kommentar')).matchAll(/<article class="cm-read"[^>]*>/g)) expect(m[0]).toContain('data-commentary-work="mhc"');
+    expect(page).toMatch(/data-block-id="kommentar" data-commentary-group/);
   });
 
   test('a book with no Norwegian yet shows the source, and says so', async () => {
@@ -123,12 +127,13 @@ describe('the commentary on the chapter page (#286)', () => {
 
   test('in English the source is the text, with no toggle and nothing marked', async () => {
     const page = await html('/en/1mos/1');
-    const reader = readerOf(page);
+    const text = await html('/en/1mos/1/kommentar');
+    const reader = readerOf(text);
     expect(reader).toMatch(/<div class="cm-p[^"]*" lang="en" data-verbatim="true">/);
     expect(reader).not.toContain('cm-original');
     expect(reader).not.toContain('Translated and checked by');
-    expect(partOf(page, 'cm-mhc-book')).toContain('PREFACE');
-    expect(partOf(page, 'cm-mhc-1-0')).not.toContain('PREFACE');
+    expect(partOf(text, 'cm-mhc-book')).toContain('PREFACE');
+    expect(partOf(text, 'cm-mhc-1-0')).not.toContain('PREFACE');
     expect(block(page)).toContain('Complete Commentary on the Whole Bible');
   });
 
@@ -146,10 +151,9 @@ describe('the commentary on the chapter page (#286)', () => {
   });
 
   test('the verse details link to the sections on the verse, which open in the reader', async () => {
-    const page = await html('/nb/1mos/1');
-    const link = page.match(/<p class="vd-commentary" data-commentary-work="mhc">[^<]*<a href="#(cm-[a-z0-9-]+)" data-cm-open(?:="true")?>/);
+    const link = (await html('/nb/vers/1mos-1-1')).match(/<a class="fl-drill fl-drill-head" href="\/nb\/1mos\/1\/kommentar#(cm-[a-z0-9-]+)"/);
     expect(link).not.toBeNull();
-    expect(readerOf(page)).toContain(`id="${link![1]}"`);
+    expect(readerOf(await html('/nb/1mos/1/kommentar'))).toContain(`id="${link![1]}"`);
   });
 
 });

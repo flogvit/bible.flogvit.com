@@ -106,7 +106,7 @@ describe('LIVE-SETTET vokser ikke med antall render (#110)', () => {
     // ingenting — nøyaktig den formen «grønt av stillhet» har.
     expect(m.avvik, 'hver måleside skal ha svart 200 med en ekte kropp').toBe(0);
     expect(m.render).toBeGreaterThanOrEqual(200);
-    expect(m.bytes, 'renderne skal ha produsert ekte sider').toBeGreaterThan(50 * MB);
+    expect(m.bytes, 'renderne skal ha produsert ekte sider').toBeGreaterThan(25 * MB); // about 160 kB a page since #337
     expect(m.heapFør).toBeGreaterThan(0);
 
     expect(

@@ -20,8 +20,8 @@ beforeAll(async () => {
     <details class="nav-dd"><summary>Studier</summary></details>
     <details class="mobile-menu"><summary>Meny</summary></details>
     <aside>
-      <details class="st-block" data-block-id="sammendrag"><summary>Sammendrag</summary></details>
-      <details class="st-block" data-block-id="kommentar"><summary>Kommentar</summary>
+      <details class="fl-drill" data-block-id="sammendrag"><summary>Sammendrag</summary></details>
+      <details class="fl-drill" data-block-id="kommentar"><summary>Kommentar</summary>
         <a id="teaser" href="#cm-mhc-1-0">Vers 1–2</a>
         <details class="cm-original"><summary>Vis originalteksten</summary></details>
       </details>
@@ -37,7 +37,7 @@ afterAll(async () => {
 });
 
 const MENU = ['details.fvmenu', 'details.nav-dd', 'details.mobile-menu'];
-const CONTENT = ['.st-block[data-block-id="sammendrag"]', '.st-block[data-block-id="kommentar"]', 'details.cm-original'];
+const CONTENT = ['.fl-drill[data-block-id="sammendrag"]', '.fl-drill[data-block-id="kommentar"]', 'details.cm-original'];
 const q = (sel: string) => document.querySelector(sel) as HTMLDetailsElement;
 const openAll = () => [...MENU, ...CONTENT].forEach((sel) => (q(sel).open = true));
 const openState = (sels: string[]) => Object.fromEntries(sels.map((sel) => [sel, q(sel).open]));

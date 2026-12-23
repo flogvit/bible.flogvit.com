@@ -6,6 +6,7 @@
 // the notice was there and lay on top of the bottom bar.
 
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { LOCALES } from '../src/lib/i18n.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
@@ -109,20 +110,16 @@ describe('on a phone', () => {
     });
   }
 
-  test('the tabs in the verse details do not lie on top of each other', async () => {
-    await open('/nb/1mos/1');
-    const overlaps = await page.evaluate(() => {
-      const row = document.querySelector<HTMLElement>('.vd-tabs')!;
-      for (let p: HTMLElement | null = row; p; p = p.parentElement) p.hidden = false;
-      const box = document.createElement('div');
-      box.style.width = '350px';
-      document.body.append(box);
-      box.append(row);
-      const tabs = [...row.querySelectorAll<HTMLElement>('.vd-tab')];
-      return { n: tabs.length, cut: tabs.filter((t) => t.scrollWidth > t.clientWidth + 1).map((t) => t.textContent) };
-    });
-    expect(overlaps.n).toBeGreaterThan(3);
-    expect(overlaps.cut).toEqual([]);
+  test('what one can do with a verse stands side by side, uncut, in every language', async () => {
+    for (const locale of LOCALES) {
+      await open(`/${locale}/1mos/1`, { width: 320, height: 693 });
+      const cut = await page.evaluate(() => {
+        (document.querySelector('#v1 .verse-text') as HTMLElement).click();
+        const all = [...document.querySelectorAll<HTMLElement>('.rd-action')];
+        return { n: all.filter((b) => b.getClientRects().length).length, cut: all.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) };
+      });
+      expect(cut, locale).toEqual({ n: 5, cut: [] });
+    }
   });
 
   test('a reading day keeps its date inside the card, and its name in whole words', async () => {
@@ -230,11 +227,11 @@ describe('text', () => {
   });
 
   test('the last chapter leads to the next book by its name in the page language, also in the bottom bar', async () => {
-    const exodus = booksData.find((b) => b.id === 2)!;
     const page = await html('/de/1mos/50');
-    const footer = page.slice(page.indexOf('chapter-footer'));
-    expect(footer).toContain(`${bookName(exodus, 'de')} →`);
-    expect(page).toMatch(/href="\/de\/2mos\/1[^"]*"[^>]*class="mt-nav\s*"/);
+    const end = page.slice(page.indexOf('class="rd-end"'));
+    expect(end).toMatch(/<a class="rd-next" href="\/de\/2mos\/1"/);
+    expect(end).toContain('<span class="rd-next-name">2. Mose 1</span>');
+    expect(page).toMatch(/<a [^>]*class="rd-step rd-step-forward"[^>]*aria-label="[^"]*2\. Mose 1"/);
     // Revelation 22 is the end: no next book.
     expect(await html('/de/åp/22')).toContain('aria-disabled="true"');
   });

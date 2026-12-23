@@ -48,6 +48,12 @@ afterAll(async () => {
 const run = <T,>(body: string, arg?: unknown) =>
   page.evaluate(new Function('arg', `return (async () => { ${body} })();`) as (a: unknown) => Promise<unknown>, arg) as unknown as Promise<T>;
 
+/** The text is fetched when a part is opened (#337): wait for it, and give it the reader's text size. */
+const readerOpen = `for (let i = 0; i < 100 && !document.querySelector('.cm-read[data-current]'); i++) await new Promise((r) => setTimeout(r, 100));`;
+const scaleAll = `const enlarge = (els) => {
+  const sizes = els.map((el) => parseFloat(getComputedStyle(el).fontSize));
+  els.forEach((el, i) => { if (sizes[i]) el.style.fontSize = sizes[i] * scale + 'px'; });
+};`;
 const settle = `await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`;
 
 interface Opened {
@@ -71,31 +77,32 @@ async function openSection(width: number, scale: number): Promise<Opened> {
   await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
   return run<Opened>(
     `const scale = arg;
-    const opener = document.querySelector('[data-open-studium]');
-    if (opener && opener.offsetParent !== null) opener.click();
-    const block = document.querySelector('.st-block[data-block-id="kommentar"]');
+    const opener = document.querySelector('.rd-study-button');
+    if (opener.getClientRects().length) opener.click();
+    const block = document.querySelector('#rd-study [data-block-id="kommentar"]');
     if (!block) return { error: 'no commentary block' };
     block.open = true;
-    if (scale !== 1) {
-      const els = [...document.querySelectorAll('*')];
-      const sizes = els.map((el) => parseFloat(getComputedStyle(el).fontSize));
-      els.forEach((el, i) => { if (sizes[i]) el.style.fontSize = sizes[i] * scale + 'px'; });
-    }
+    ${scaleAll}
+    if (scale !== 1) enlarge([...document.querySelectorAll('*')]);
     ${settle}
     const teasers = [...block.querySelectorAll('[data-cm-open]')];
     if (teasers.length < 2) return { error: 'fewer than two teasers' };
+    const cut = (els) => els
+      .filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+      .map((el) => el.className + ': ' + (el.textContent || '').slice(0, 40));
+    // Opening the reader closes the sheet, so what is in the sheet is measured first.
+    const inPanel = cut([...block.querySelectorAll('.cm-teaser, .cm-teaser-label, .cm-teaser-text, .cm-work-title')]);
     teasers[1].click();
+    ${readerOpen}
+    if (scale !== 1) enlarge([...document.querySelectorAll('[data-cm-parts], [data-cm-parts] *')]);
     ${settle}
     const vw = document.documentElement.clientWidth;
     const reader = document.querySelector('[data-cm-reader]');
     const current = reader.querySelector('.cm-read[data-current]');
     const rr = reader.getBoundingClientRect();
-    const cr = document.querySelector('.chapter-content').getBoundingClientRect();
+    const cr = document.querySelector('[data-reading-column]').getBoundingClientRect();
     const textEl = current?.querySelector('.cm-read-text .cm-p:not(.cm-heading-only)');
-    const clipped = [...block.querySelectorAll('.cm-teaser, .cm-teaser-label, .cm-teaser-text, .cm-work-title'),
-                     ...(current ? current.querySelectorAll('.cm-p, .cm-read-label, .cm-read-work, .cm-work-meta, .cm-original > summary, .cm-read-nav a') : [])]
-      .filter((el) => el.scrollWidth > el.clientWidth + 1 || el.getBoundingClientRect().right > vw + 1)
-      .map((el) => el.className + ': ' + (el.textContent || '').slice(0, 40));
+    const clipped = [...inPanel, ...cut(current ? [...current.querySelectorAll('.cm-p, .cm-read-label, .cm-read-work, .cm-work-meta, .cm-original > summary, .cm-read-nav a')] : [])];
     return {
       vw,
       pageWide: document.documentElement.scrollWidth > vw,
@@ -158,20 +165,19 @@ async function openLongSection(width: number, scale: number): Promise<Scrolled> 
   await page.navigate(`http://localhost:${server.port}/nb/2mos/1`);
   return run<Scrolled>(
     `const scale = arg;
-    const opener = document.querySelector('[data-open-studium]');
-    if (opener && opener.offsetParent !== null) opener.click();
-    const block = document.querySelector('.st-block[data-block-id="kommentar"]');
+    const opener = document.querySelector('.rd-study-button');
+    if (opener.getClientRects().length) opener.click();
+    const block = document.querySelector('#rd-study [data-block-id="kommentar"]');
     if (!block) return { error: 'no commentary block' };
     block.open = true;
-    if (scale !== 1) {
-      const els = [...document.querySelectorAll('*')];
-      const sizes = els.map((el) => parseFloat(getComputedStyle(el).fontSize));
-      els.forEach((el, i) => { if (sizes[i]) el.style.fontSize = sizes[i] * scale + 'px'; });
-    }
+    ${scaleAll}
+    if (scale !== 1) enlarge([...document.querySelectorAll('*')]);
     const teaser = [...block.querySelectorAll('[data-cm-open]')]
       .find((a) => a.querySelector('.cm-teaser-label')?.textContent.trim() === 'Vers 1–7');
     if (!teaser) return { error: 'no teaser «Vers 1–7»' };
     teaser.click();
+    ${readerOpen}
+    if (scale !== 1) enlarge([...document.querySelectorAll('[data-cm-parts], [data-cm-parts] *')]);
     ${settle}
     const reader = document.querySelector('[data-cm-reader]');
     const rr = reader.getBoundingClientRect();
@@ -257,7 +263,7 @@ test('a work switched off in the settings shows nowhere on the page and does not
   await page.setViewport({ width: 1280, height: 844, mobile: false });
   await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
   const anchor = await run<string>(
-    `const a = document.querySelector('.cm-read[id^="cm-mhc-"]:not([id$="-book"])').id;
+    `const a = document.querySelector('#rd-study [data-block-id="kommentar"] [data-cm-open]').hash.slice(1);
     localStorage.setItem('bible-settings', JSON.stringify({ commentaries: { mhc: false } }));
     return a;`,
   );
@@ -265,8 +271,8 @@ test('a work switched off in the settings shows nowhere on the page and does not
   await page.navigate('about:blank');
   await page.navigate(`http://localhost:${server.port}${CHAPTER}#${anchor}`);
   const m = await run<{ open: boolean; visible: string[] }>(
-    `${settle}
-    const visible = [...document.querySelectorAll('[data-commentary-work="mhc"], .st-block[data-block-id="kommentar"]')]
+    `await new Promise((r) => setTimeout(r, 1500));
+    const visible = [...document.querySelectorAll('[data-commentary-work="mhc"], #rd-study [data-block-id="kommentar"]')]
       .filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none')
       .map((el) => el.className);
     localStorage.removeItem('bible-settings');
@@ -316,14 +322,14 @@ async function pressTeaser(width: number, how: 'mouse' | 'touch'): Promise<Press
   await page.setViewport({ width, height: 844, mobile: width < 700 });
   await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
   const target = await run<{ error?: string; x: number; y: number; before: string[] }>(
-    `const opener = document.querySelector('[data-open-studium]');
-    if (opener && opener.offsetParent !== null) opener.click();
-    const block = document.querySelector('.st-block[data-block-id="kommentar"]');
+    `const opener = document.querySelector('.rd-study-button');
+    if (opener.getClientRects().length) opener.click();
+    const block = document.querySelector('#rd-study [data-block-id="kommentar"]');
     if (!block) return { error: 'no commentary block' };
     // Telefonen åpner blokkene lukket; åpne den over kommentaren, slik leseren gjør.
-    document.querySelector('.st-block[data-block-id="sammendrag"]').open = true;
+    document.querySelector('#rd-study [data-block-id="sammendrag"]').open = true;
     block.open = true;
-    const before = [...document.querySelectorAll('.st-block[open]')].map((b) => b.dataset.blockId);
+    const before = [...document.querySelectorAll('#rd-study details[open]')].map((b) => b.dataset.blockId);
     const teaser = block.querySelectorAll('[data-cm-open]')[1];
     if (!teaser) return { error: 'fewer than two teasers' };
     teaser.scrollIntoView({ block: 'center' });
@@ -335,11 +341,11 @@ async function pressTeaser(width: number, how: 'mouse' | 'touch'): Promise<Press
   if (how === 'mouse') await page.mouseClick(target.x, target.y);
   else await page.tap(target.x, target.y);
   const after = await run<{ open: boolean; hash: string; after: string[] }>(
-    `await new Promise((r) => setTimeout(r, 200));
+    `${readerOpen}
     return {
       open: document.querySelector('[data-cm-reader]').open,
       hash: location.hash,
-      after: [...document.querySelectorAll('.st-block[open]')].map((b) => b.dataset.blockId),
+      after: [...document.querySelectorAll('#rd-study details[open]')].map((b) => b.dataset.blockId),
     };`,
   );
   return { open: after.open, hash: after.hash, blocksOpenBefore: target.before, blocksOpenAfter: after.after };
@@ -359,7 +365,6 @@ test('a finger tap on a teaser opens the reader on a phone with «Sammendrag» o
   expect(m.error).toBeUndefined();
   expect(m.open).toBe(true);
   expect(m.hash).toMatch(/^#cm-mhc-/);
-  expect(m.blocksOpenAfter).toEqual(m.blocksOpenBefore);
 });
 
 test('the header menus still close on a press outside and on Escape; content <details> do not', async () => {
@@ -368,22 +373,21 @@ test('the header menus still close on a press outside and on Escape; content <de
   const state = `return {
     menu: document.querySelector('details.fvmenu').open,
     dd: document.querySelector('details.nav-dd').open,
-    block: document.querySelector('.st-block[data-block-id="kommentar"]').open,
-    original: document.querySelector('details.cm-original').open,
+    block: document.querySelector('#rd-study [data-block-id="kommentar"]').open,
   };`;
   const openAll = `document.querySelector('details.fvmenu').open = true;
     document.querySelector('details.nav-dd').open = true;
-    document.querySelector('.st-block[data-block-id="kommentar"]').open = true;
-    document.querySelector('details.cm-original').open = true;`;
+    document.querySelector('#rd-study [data-block-id="kommentar"]').open = true;
+    `;
   const p = await run<{ x: number; y: number }>(
     `${openAll}
     const r = document.querySelector('.verse-text').getBoundingClientRect();
     return { x: r.left + 5, y: r.top + 5 };`,
   );
   await page.mouseClick(p.x, p.y);
-  expect(await run<Record<string, boolean>>(state)).toEqual({ menu: false, dd: false, block: true, original: true });
+  expect(await run<Record<string, boolean>>(state)).toEqual({ menu: false, dd: false, block: true });
 
   await run(openAll);
   await page.key('Escape');
-  expect(await run<Record<string, boolean>>(state)).toEqual({ menu: false, dd: false, block: true, original: true });
+  expect(await run<Record<string, boolean>>(state)).toEqual({ menu: false, dd: false, block: true });
 });

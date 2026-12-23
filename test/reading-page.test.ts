@@ -1,0 +1,155 @@
+// The reading page (#337): the text comes first, a verse opens where it is
+// pressed, and what there is about it is fetched then. Measured in Chrome, since
+// where the text starts and what a press does are not in the HTML.
+
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { createApp } from '../src/app.ts';
+import { initBooks } from '../src/lib/bible.ts';
+import { LOCALES } from '../src/lib/i18n.ts';
+import { Chrome, type Page } from './chrome-cdp.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
+
+const PHONE = { width: 390, height: 844 };
+const WIDE = { width: 1440, height: 900, mobile: false };
+
+let server: ReturnType<typeof Bun.serve>;
+let chrome: Chrome;
+let page: Page;
+
+beforeAll(async () => {
+  await initBooks();
+  server = Bun.serve({ port: 0, idleTimeout: 60, fetch: createApp().fetch });
+  chrome = await Chrome.launch();
+  page = await chrome.open('about:blank');
+}, 60_000);
+
+afterAll(async () => {
+  await page?.close();
+  await chrome?.close();
+  server?.stop(true);
+}, 30_000);
+
+const url = (path: string) => `http://localhost:${server.port}${path}`;
+const html = async (path: string) => (await fetch(url(path))).text();
+const run = <T>(body: string) =>
+  page.evaluate((code: string) => new Function(`return (async () => { ${code} })()`)() as Promise<unknown>, body) as Promise<T>;
+/** Until `condition` holds in the page, at most 20 s. */
+const until = (condition: string) => `for (let i = 0; i < 200 && !(${condition}); i++) await new Promise((r) => setTimeout(r, 100));`;
+
+describe('the text comes first', () => {
+  for (const [name, viewport] of [['phone', PHONE], ['wide screen', WIDE]] as const) {
+    test(`${name}: the first verse starts within 200 px, with and without an insight above it`, async () => {
+      await page.setViewport(viewport);
+      for (const path of ['/nb/joh/3', '/nb/joh/4', '/en/ps/23']) {
+        await page.navigate(url(path));
+        const top = await run<number>(`return document.querySelector('#v1').getBoundingClientRect().top;`);
+        expect(top, path).toBeLessThan(200);
+        expect(top, path).toBeGreaterThan(50);
+      }
+    });
+  }
+
+  test('a chapter page is under 100 kB compressed, also the longest', async () => {
+    for (const path of ['/nb/joh/3', '/nb/sal/119', '/nb/jes/1']) {
+      expect(Bun.gzipSync(Buffer.from(await html(path))).length, path).toBeLessThan(100_000);
+    }
+  });
+});
+
+describe('a verse opens where it is pressed', () => {
+  const OPEN = `document.querySelector('#v16 .verse-text').click(); ${until(`document.querySelector('[data-verse-panel] [data-block-id="references"]')`)}`;
+
+  for (const [name, viewport] of [['phone', PHONE], ['wide screen', WIDE]] as const) {
+    test(`${name}: a press in the text opens it with its references; the same press closes it`, async () => {
+      await page.setViewport(viewport);
+      await page.navigate(url('/nb/joh/3'));
+      const before = await run<boolean>(`return document.querySelector('[data-verse-panel]').getClientRects().length > 0;`);
+      const m = await run<{ title: string; marked: string[]; rows: string[]; top: number; covered: number; closed: boolean }>(`
+        ${OPEN}
+        const panel = document.querySelector('[data-verse-panel]');
+        const verse = document.querySelector('#v16').getBoundingClientRect();
+        const box = panel.getBoundingClientRect();
+        const m = {
+          title: panel.querySelector('[data-verse-title]').textContent,
+          marked: [...document.querySelectorAll('.verse.is-open')].map((v) => v.id),
+          rows: [...panel.querySelectorAll('.fl-drill')].filter((r) => r.getClientRects().length).map((r) => r.dataset.blockId ?? 'commentary'),
+          top: verse.top,
+          covered: box.left < verse.right && box.top < verse.bottom ? verse.bottom - box.top : 0,
+        };
+        document.querySelector('#v16 .verse-text').click();
+        return { ...m, closed: panel.getClientRects().length === 0 };`);
+      expect(before).toBe(false);
+      expect(m.title).toBe('Johannes 3,16');
+      expect(m.marked).toEqual(['v16']);
+      expect(m.rows).toContain('references');
+      expect(m.rows).toContain('original');
+      expect(m.top).toBeGreaterThanOrEqual(0);
+      expect(m.covered).toBe(0);
+      expect(m.closed).toBe(true);
+    });
+  }
+
+  test('nothing about a verse is in the page before it is opened', async () => {
+    const chapter = await html('/nb/joh/3');
+    expect(chapter).not.toContain('data-block-id="references"');
+    expect(chapter).not.toContain('data-cm-parts');
+  });
+
+  test('copy and share stand outside what is marked plus; favourite, note and list inside', async () => {
+    const chapter = await html('/nb/joh/3');
+    const panel = chapter.slice(chapter.indexOf('data-verse-panel'));
+    const plus = panel.slice(panel.indexOf('<fieldset'), panel.indexOf('</fieldset>'));
+    const actions = (s: string) => [...s.matchAll(/data-verse-action="(\w+)"/g)].map((m) => m[1]);
+    expect(plus).toContain('<legend>plus</legend>');
+    expect(actions(plus)).toEqual(['favorite', 'note', 'lists']);
+    expect(actions(panel)).toEqual(['copy', 'share', 'favorite', 'note', 'lists']);
+  });
+
+  test('without JavaScript the verse number leads to the same rows, in every language', async () => {
+    for (const locale of LOCALES) {
+      const chapter = await html(`/${locale}/joh/3`);
+      const href = /<div id="v16"[^>]*><a class="verse-number" href="([^"]+)"/.exec(chapter)?.[1];
+      expect(href, locale).toBe(`/${locale}/vers/joh-3-16`);
+      expect(await html(href!), locale).toContain('data-block-id="references"');
+    }
+  });
+
+  test('a verse that does not exist is 404', async () => {
+    for (const ref of ['joh-3-99', 'joh-99-1', 'finnesikke-1-1', 'joh-3']) {
+      expect((await fetch(url(`/nb/vers/${ref}`))).status, ref).toBe(404);
+    }
+  });
+});
+
+test('crawlers are asked to leave the verse pages, and nothing else on the way', async () => {
+  const robots = await html('/robots.txt');
+  expect(robots).toContain('Disallow: /*/vers/');
+  expect('/nb/verslister').not.toMatch(/\/vers\//);
+});
+
+describe('the commentary is fetched when a part is opened', () => {
+  test('a shared link to a part opens it in the chapter', async () => {
+    await page.setViewport(PHONE);
+    const part = /kommentar#(cm-mhc-[\w-]+)"/.exec(await html('/nb/joh/3'))![1]!;
+    await page.navigate('about:blank');
+    await page.navigate(url(`/nb/joh/3#${part}`));
+    const m = await run<{ open: boolean; id: string; length: number }>(`
+      ${until(`document.querySelector('.cm-read[data-current]')`)}
+      const now = document.querySelector('.cm-read[data-current]');
+      return { open: document.querySelector('[data-cm-reader]').open, id: now?.id, length: now?.textContent.length ?? 0 };`);
+    expect(m.open).toBe(true);
+    expect(m.id).toBe(part);
+    expect(m.length).toBeGreaterThan(500);
+  });
+
+  test('without JavaScript the link leads to the text on its own page', async () => {
+    const link = /href="(\/nb\/joh\/3\/kommentar)#(cm-mhc-[\w-]+)"/.exec(await html('/nb/joh/3'))!;
+    expect(await html(link[1]!)).toContain(`id="${link[2]}"`);
+  });
+
+  test('a chapter that does not exist has no commentary page', async () => {
+    expect((await fetch(url('/nb/joh/99/kommentar'))).status).toBe(404);
+  });
+});

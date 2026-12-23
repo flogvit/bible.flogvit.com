@@ -16,8 +16,14 @@
 // Modulene i public/js kjører ved import (topp-nivå side-effekter), så DOM-en
 // må bygges FØR `await import(...)`, og importen må cache-bustes per test.
 
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test, setDefaultTimeout } from 'bun:test';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { makeT } from '../src/lib/i18n.ts';
+import { VersePanel } from '../src/views/verse-panel.tsx';
+
+// The panel's markup comes from the page's own view, which reaches the database module.
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 let bust = 0;
 
@@ -50,7 +56,10 @@ class FakeIntersectionObserver {
 
 function setupDom(body: string, opts: { lang?: string; plus?: boolean } = {}) {
   document.documentElement.lang = opts.lang ?? 'nb';
+  document.documentElement.className = '';
   document.body.innerHTML = body;
+  // What the server has about a verse is not what is tested here.
+  globalThis.fetch = (() => Promise.reject(new Error('no network'))) as unknown as typeof fetch;
   localStorage.clear();
   FakeIntersectionObserver.instances = [];
   (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = FakeIntersectionObserver;
@@ -87,6 +96,14 @@ afterEach(async () => {
 
 // ── reading.js: kapittel-ringen ─────────────────────────────────────
 
+/** Open each verse and press «Marker som lest» in its panel. */
+function markVerses(...nums: number[]) {
+  for (const n of nums) {
+    (document.querySelector(`.verse[data-verse-num="${n}"] .verse-text`) as HTMLElement).click();
+    (document.querySelector('[data-verse-read-toggle]') as HTMLButtonElement).click();
+  }
+}
+
 const CHAPTER_DOM = (verses: number) => `
   <div data-reading-root>
     <button data-chapter-read hidden aria-pressed="false"
@@ -100,12 +117,11 @@ const CHAPTER_DOM = (verses: number) => `
     <section class="verses" data-verses>
       ${Array.from({ length: verses }, (_, i) => `
         <div class="verse" data-verse-num="${i + 1}" data-verse-id="x-1-${i + 1}">
+          <a class="verse-number" href="/nb/vers/1mos-1-${i + 1}" data-verse-open aria-label="1. Mosebok 1,${i + 1}">${i + 1}</a>
           <span class="verse-text" data-verse-text>Et vers med noen få ord i seg her.</span>
-          <div class="verse-detail">
-            <button data-verse-read-toggle data-verse-num="${i + 1}" data-label-read="Lest">○ Lest</button>
-          </div>
         </div>`).join('')}
     </section>
+    ${VersePanel({ t: makeT('nb') })}
   </div>`;
 
 function withBodyData(bookId = 1, chapter = 1, totalVerses = 10) {
@@ -178,60 +194,39 @@ describe('reading.js — kapittel-ringen', () => {
 describe('reading.js — visningsmodus (#51)', () => {
   const MODE_DOM = `
     <div data-reading-root>
-      <span data-layout-modes>
-        <button data-mode="normal" aria-pressed="true">☰</button>
-        <button data-mode="reading" aria-pressed="false">📖</button>
-        <button data-mode="panel" aria-pressed="false">▥</button>
-      </span>
+      <button data-reading-mode aria-pressed="false">Lesemodus</button>
       <section class="verses" data-verses></section>
     </div>`;
+  const button = () => document.querySelector('[data-reading-mode]') as HTMLButtonElement;
+  const view = () => document.documentElement.classList;
+  const saved = () => JSON.parse(localStorage.getItem('bible-settings')!).layoutMode;
 
-  const pressed = (mode: string) =>
-    document.querySelector(`[data-mode="${mode}"]`)!.getAttribute('aria-pressed');
-
-  test('lesemodus slår seg AV igjen ved nytt klikk', async () => {
-    // På mobil er ☰ og ▥ skjult, så 📖 er eneste vei ut. Uten av/på ville
-    // leseren stått fast i en modus som skjuler både skinne og bunnlinje.
+  test('lesemodus slår seg AV igjen ved nytt klikk, og valget huskes', async () => {
+    // Modusen skjuler headeren og bunnlinja, så knappen er eneste vei ut.
     setupDom(MODE_DOM);
     withBodyData();
     await loadIsland('reading');
 
-    const reading = document.querySelector('[data-mode="reading"]') as HTMLButtonElement;
-    const root = document.querySelector('[data-reading-root]')!;
+    button().click();
+    expect(view().contains('rd-reading')).toBe(true);
+    expect(button().getAttribute('aria-pressed')).toBe('true');
+    expect(saved()).toBe('reading');
 
-    reading.click();
-    expect(root.classList.contains('reading-mode')).toBe(true);
-    expect(pressed('reading')).toBe('true');
-
-    reading.click();
-    expect(root.classList.contains('reading-mode')).toBe(false);
-    expect(pressed('normal')).toBe('true');
+    button().click();
+    expect(view().contains('rd-reading')).toBe(false);
+    expect(button().getAttribute('aria-pressed')).toBe('false');
+    expect(saved()).toBe('normal');
   });
 
-  test('☰ Normal er idempotent — den slår ikke om til noe annet', async () => {
+  test('tekst og panel side om side (P) og lesemodus utelukker hverandre', async () => {
     setupDom(MODE_DOM);
     withBodyData();
     await loadIsland('reading');
 
-    const normal = document.querySelector('[data-mode="normal"]') as HTMLButtonElement;
-    normal.click();
-    normal.click();
-    const root = document.querySelector('[data-reading-root]')!;
-    expect(root.classList.contains('reading-mode')).toBe(false);
-    expect(root.classList.contains('panel-mode')).toBe(false);
-    expect(pressed('normal')).toBe('true');
-  });
-
-  test('valget huskes, og av/på lagrer normal tilbake', async () => {
-    setupDom(MODE_DOM);
-    withBodyData();
-    await loadIsland('reading');
-
-    const reading = document.querySelector('[data-mode="reading"]') as HTMLButtonElement;
-    reading.click();
-    expect(JSON.parse(localStorage.getItem('bible-settings')!).layoutMode).toBe('reading');
-    reading.click();
-    expect(JSON.parse(localStorage.getItem('bible-settings')!).layoutMode).toBe('normal');
+    document.dispatchEvent(new CustomEvent('bibel:layout-mode', { detail: 'panel' }));
+    expect([view().contains('rd-half'), view().contains('rd-reading')]).toEqual([true, false]);
+    button().click();
+    expect([view().contains('rd-half'), view().contains('rd-reading')]).toEqual([false, true]);
   });
 });
 
@@ -241,10 +236,7 @@ describe('reading.js — vers- og utvalgsmarkering', () => {
     withBodyData(1, 1, 10);
     await loadIsland('reading');
 
-    const toggles = [...document.querySelectorAll('[data-verse-read-toggle]')] as HTMLButtonElement[];
-    toggles[0]!.click();
-    toggles[1]!.click();
-    toggles[2]!.click();
+    markVerses(1, 2, 3);
 
     const entry = JSON.parse(localStorage.getItem('bible-reading-progress')!)['1-1'];
     expect(entry.verses).toBe('1-3');
@@ -256,8 +248,7 @@ describe('reading.js — vers- og utvalgsmarkering', () => {
     withBodyData(1, 1, 10);
     await loadIsland('reading');
 
-    const toggles = [...document.querySelectorAll('[data-verse-read-toggle]')] as HTMLButtonElement[];
-    toggles.slice(0, 9).forEach((b) => b.click());
+    markVerses(1, 2, 3, 4, 5, 6, 7, 8, 9);
 
     const entry = JSON.parse(localStorage.getItem('bible-reading-progress')!)['1-1'];
     expect(entry.count).toBe(1);

@@ -4,7 +4,7 @@
    Under 1100 px (68.75em, so that it follows the reader's text size) the page is
    the text alone, with a bar at the bottom; what the bar opens are sheets. From
    1100 px it is three columns, and the same elements stand in the outer two.
-   The number is in public/js/verse-panel.js (`WIDE`) too. */
+   The number is in public/js/dom.js (`WIDE`) too. */
 
 /* ── The page ── */
 
@@ -48,6 +48,7 @@
 }
 @media (hover: hover) { .rd-page .verse:hover { background: var(--paper-2); } }
 .rd-page .verse.is-open, .rd-page .verse.is-jump-target { background: var(--gold-bg); }
+.rd-page .verse.is-jump-target { padding-left: 6px; border-left: 4px solid var(--accent); }
 .rd-page .original-verse, .rd-page .secondary-verse { padding-left: 1.8em; }
 .rd-page .undertekst-label { font-size: 0.875rem; text-transform: none; letter-spacing: 0; }
 
@@ -171,7 +172,9 @@
 .rd-bar .rd-step-forward { background: var(--accent); color: var(--on-accent); }
 .rd-pill { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 44px; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
 .rd-pill button { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; font-size: 0.9375rem; }
-.rd-pill .rd-chapter-button { padding-left: 12px; font-weight: 700; white-space: nowrap; }
+.rd-pill .rd-chapter-button { position: relative; padding-left: 12px; font-weight: 700; line-height: 1.2; }
+.rd-pill .rd-edition-button { position: relative; }
+.rd-pill abbr { text-decoration: none; white-space: nowrap; }
 .rd-pill .rd-edition-button { border-left: 1px solid var(--line); }
 .rd-edition-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-down { flex: none; line-height: 0; color: var(--ink-2); }
@@ -271,7 +274,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   @media (hover: hover) { .rd-top-controls button:hover, a.rd-step:hover, .rd-left .rd-cell:not([aria-current='page']):hover { background: var(--paper-2); } }
 
   .rd-main .insights-panel { margin: 0 0 12px; border-top: 0; }
-  .rd-page .verses { font-size: 1.25rem; line-height: 1.7; }
+  .rd-page .verses, .rd-page .cm-read-text { font-size: 1.25rem; line-height: 1.7; }
   .rd-main { padding-bottom: 48px; }
   .rd-end { flex-flow: row wrap; align-items: stretch; }
   .rd-end .read-suggestion { flex: 1 0 100%; box-sizing: border-box; }

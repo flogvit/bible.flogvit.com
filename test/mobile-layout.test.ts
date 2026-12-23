@@ -307,50 +307,47 @@ describe('mobil-layout: UI-strengene på hvert språks verste side (#70)', () =>
 });
 
 /**
- * #51: på mobil er `.chapter-layout` én kolonne uansett modus, så ▥ Panel
- * endret ingenting i layouten — den la bare på en fanerad, og bunnlinjas ▥ gjør
- * allerede det samme. ☰ Normal var bare «angre». Begge er skjult under 768 px;
- * 📖 Lesemodus står igjen som av/på-knapp, og den gjør noe reelt (skjuler
- * sidepanel, skinne og bunnlinje).
- *
- * Vakta sjekker BEGGE kantene av brekkpunktet. Bare mobil-siden ville bestått
- * like fint om noen skjulte knappene overalt — og da hadde desktop mistet tre
- * layouter som faktisk er forskjellige der.
+ * #51, #56: a control stands on a screen only where it does something there, and
+ * what a wide screen offers a phone offers too (#337). Both halves are needed:
+ * «hide it everywhere» would pass the first alone.
  */
-describe('mobil-chrome: bare kontroller som betyr noe (#51)', () => {
-  const modeButtons = () => {
-    const seen: Record<string, boolean> = {};
-    for (const btn of document.querySelectorAll('[data-layout-modes] [data-mode]')) {
-      seen[(btn as HTMLElement).dataset.mode!] = getComputedStyle(btn).display !== 'none';
-    }
-    return seen;
+describe('the reading page has one set of controls at a time (#51, #56, #337)', () => {
+  /** What the reader can reach: the sheets that have an opener on the screen, and the links outside them. */
+  const reach = () => {
+    const shown = (el: Element) => el.getClientRects().length > 0;
+    const sheets = new Set([...document.querySelectorAll('.rd-page [popovertarget]')].filter(shown).map((b) => b.getAttribute('popovertarget')!));
+    for (const id of ['rd-picker', 'rd-study']) if (shown(document.getElementById(id)!)) sheets.add(id);
+    const steps = [...document.querySelectorAll('.rd-step')].filter(shown).map((a) => a.getAttribute('href'));
+    return { sheets: [...sheets].sort(), steps, bar: shown(document.querySelector('[data-bottom-bar]')!), modes: [...document.querySelectorAll('[data-reading-mode]')].filter(shown).length };
   };
+  const ALL = ['rd-edition', 'rd-picker', 'rd-study', 'rd-text'];
 
-  test('☰ og ▥ er skjult på mobil, 📖 står igjen', async () => {
-    await page.navigate(`http://localhost:${server.port}${href(DEFAULT_LOCALE, '/1mos/1')}`);
+  test('phone and wide screen reach the same four things and the same neighbours, each in one place', async () => {
+    await page.navigate(pageUrl(DEFAULT_LOCALE, '/1mos/12'));
+    await page.setViewport({ width: 1280, height: 900 });
+    const wide = await page.evaluate(reach);
+    expect(wide).toMatchObject({ sheets: ALL, bar: false });
+    expect(wide.steps).toHaveLength(2);
     for (const width of [320, 390, 768]) {
-      await page.setViewport({ width, height: 800 });
-      const vis = await page.evaluate(modeButtons);
-      expect([width, vis]).toEqual([width, { normal: false, reading: true, panel: false }]);
+      await page.setViewport({ width, height: 844 });
+      const narrow = await page.evaluate(reach);
+      expect([width, narrow.sheets, narrow.bar, narrow.modes]).toEqual([width, ALL, true, 1]);
+      expect(narrow.steps).toEqual(wide.steps);
     }
   }, 60_000);
 
-  test('alle tre finnes fortsatt på desktop, der modusene ER forskjellige', async () => {
-    await page.navigate(`http://localhost:${server.port}${href(DEFAULT_LOCALE, '/1mos/1')}`);
+  test('normal, reading mode and side by side are three layouts on a wide screen', async () => {
+    await page.navigate(pageUrl(DEFAULT_LOCALE, '/1mos/1'));
     await page.setViewport({ width: 1280, height: 900 });
-    expect(await page.evaluate(modeButtons)).toEqual({ normal: true, reading: true, panel: true });
-
-    // Og de gir faktisk tre ULIKE layouter der — ellers er knappene like
-    // meningsløse på desktop som de var på mobil.
-    const columns = await page.evaluate(() => {
-      const out: string[] = [];
-      for (const mode of ['normal', 'reading', 'panel']) {
-        (document.querySelector(`[data-layout-modes] [data-mode="${mode}"]`) as HTMLElement).click();
-        out.push(getComputedStyle(document.querySelector('.chapter-layout')!).gridTemplateColumns);
-      }
-      (document.querySelector('[data-layout-modes] [data-mode="normal"]') as HTMLElement).click();
-      return out;
-    });
+    const columns = await page.evaluate(() =>
+      ['', 'rd-reading', 'rd-half'].map((mode) => {
+        document.documentElement.classList.remove('rd-reading', 'rd-half');
+        if (mode) document.documentElement.classList.add(mode);
+        const c = getComputedStyle(document.querySelector('.rd-page')!).gridTemplateColumns;
+        document.documentElement.classList.remove('rd-reading', 'rd-half');
+        return c;
+      }),
+    );
     expect(new Set(columns).size).toBe(3);
   }, 60_000);
 });
@@ -432,8 +429,7 @@ describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
       const cs = getComputedStyle(node);
       // Et KORT — ramme, hjørneradius eller skygge — eier sin egen innvendige
       // luft, og der stopper gjennomgangen. En bar `background` teller IKKE:
-      // `.chapter-page` maler bare sidebakgrunnen og er ellers ren layout, og
-      // det var nettopp under den kapittelsidas 24 px lå.
+      // en flate kan male sidebakgrunnen og ellers være ren layout.
       const card = parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderTopLeftRadius) > 0 || cs.boxShadow !== 'none';
       if (card) break;
       if (parseFloat(cs.paddingTop) > 0 || parseFloat(cs.marginTop) > 0) {
@@ -478,113 +474,6 @@ describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
   });
 });
 
-/**
- * #56: på mobil vises BÅDE den faste verktøylinja og kapittel-skinna, og fire
- * av skinnas fem brikker fantes allerede i verktøylinja eller ⚙-arket. Skinna
- * kostet altså en hel rad med sidelengs scroll for å tilby ÉN ting som ikke
- * fantes fra før — «Bidra» — og nettopp den trenger leseren sjeldnest.
- *
- * Vakta har to halvdeler, og de holder hverandre ærlige:
- *
- *   SKINNA er borte under 768 px og står igjen over. Bare mobil-siden ville
- *   bestått like fint om noen skjulte skinna overalt — og på desktop er den
- *   ikke duplikat, for der er verktøylinja skjult.
- *
- *   HANDLINGENE overlever flyttingen. For hver brikke i skinna (målt på
- *   desktop, der den finnes) må mobilens chrome — verktøylinja og arkene, som
- *   er én tapp unna selv når de er `hidden` — tilby det samme: enten nøyaktig
- *   samme adresse, eller, når brikka bare skrur en query-parameter av eller på,
- *   det samme valget i en `<select>`. Den halvdelen kjenner ingen brikker ved
- *   navn, så en NY brikke i skinna må også finne en plass på mobil — ellers
- *   forsvinner den for telefonleseren uten at noen merker det.
- */
-describe('mobil-chrome: skinna gjentar ikke verktøylinja (#56)', () => {
-  const railDisplay = () => {
-    const rail = document.querySelector('.chapter-rail');
-    return rail ? getComputedStyle(rail).display : '(finnes ikke)';
-  };
-
-  /**
-   * Hva hver brikke i skinna FAKTISK gjør: en adresse, og — når den peker på
-   * sida vi står på — hvilke query-parametre den endrer.
-   */
-  function railActions() {
-    const here = new URL(location.href);
-    return Array.from(document.querySelectorAll('.chapter-rail a[href]')).map((el) => {
-      const url = new URL(el.getAttribute('href')!, location.href);
-      const changed: string[] = [];
-      for (const name of new Set([...url.searchParams.keys(), ...here.searchParams.keys()])) {
-        const to = url.searchParams.get(name) ?? '';
-        if (to !== (here.searchParams.get(name) ?? '')) changed.push(`${name}=${to}`);
-      }
-      return {
-        label: (el as HTMLElement).textContent!.trim(),
-        samePath: url.pathname === here.pathname,
-        target: url.pathname + url.search,
-        changed,
-      };
-    });
-  }
-
-  /**
-   * Hva mobilens chrome tilbyr. Arkene teller selv om de er `hidden` — de er
-   * én tapp unna, og det er hele poenget med å flytte noe DIT. Navnet på
-   * parameteren en `<select>` styrer leses ut av `data-<param>-select`, så et
-   * nytt nedtrekk kommer med uten at noen fører det opp her.
-   */
-  function mobileReach() {
-    const urls: string[] = [];
-    const choices: string[] = [];
-    for (const root of document.querySelectorAll('[data-mobile-toolbar], .mt-overlay, .studium-overlay')) {
-      for (const a of root.querySelectorAll('a[href]')) {
-        const u = new URL(a.getAttribute('href')!, location.href);
-        urls.push(u.pathname + u.search);
-      }
-      for (const sel of root.querySelectorAll('select')) {
-        const attr = Array.from(sel.attributes).find((a) => /^data-.+-select$/.test(a.name));
-        if (!attr) continue;
-        const param = attr.name.slice('data-'.length, -'-select'.length);
-        for (const opt of sel.querySelectorAll('option')) choices.push(`${param}=${(opt as HTMLOptionElement).value}`);
-      }
-    }
-    return { urls, choices };
-  }
-
-  const url = (path: string) => `http://localhost:${server.port}${href(DEFAULT_LOCALE, path)}`;
-
-  test('skinna er borte på mobil og står igjen på desktop', async () => {
-    await page.navigate(url('/1mos/12'));
-    for (const width of [320, 390, 768]) {
-      await page.setViewport({ width, height: 844 });
-      expect([width, await page.evaluate(railDisplay)]).toEqual([width, 'none']);
-    }
-    await page.setViewport({ width: 1280, height: 900 });
-    expect(await page.evaluate(railDisplay)).not.toBe('none');
-  }, 60_000);
-
-  test('hver handling i skinna er fortsatt innen rekkevidde på mobil', async () => {
-    await page.navigate(url('/1mos/12'));
-
-    await page.setViewport({ width: 1280, height: 900 });
-    const actions = await page.evaluate(railActions);
-    // Uten dette ville vakta bestått på en skinne som ikke finnes i det hele
-    // tatt, og da måler den ingenting.
-    expect(actions.length).toBeGreaterThan(3);
-
-    await page.setViewport({ width: 390, height: 844 });
-    const reach = await page.evaluate(mobileReach);
-
-    const lost = actions.filter((a) => {
-      if (reach.urls.includes(a.target)) return false;
-      // En brikke som bare skrur en parameter av/på er dekket når arket tilbyr
-      // det samme valget — mekanismen er en annen, handlingen er den samme.
-      return !(a.samePath && a.changed.length > 0 && a.changed.every((c) => reach.choices.includes(c)));
-    });
-
-    expect(lost.map((a) => `${a.label} → ${a.target}`)).toEqual([]);
-  }, 60_000);
-});
-
 describe('mobil-chrome: ikonknapper i headeren (#54)', () => {
   test('alt uten synlig tekst er minst 36×36 og har et tilgjengelig navn', async () => {
     await page.navigate(`http://localhost:${server.port}${href(DEFAULT_LOCALE, '/1mos/1')}`);
@@ -627,7 +516,7 @@ describe('mobil-chrome: ikonknapper i headeren (#54)', () => {
  * Hele bokNAVNET får aldri plass: de lengste enkeltordene («Tessalonikalaiskirje»,
  * «Thessalonikerbrevet») er dobbelt så brede som boksen, og en radbryting ville
  * delt dem midt i ordet. Derfor står boka som `bookAbbr()` i en `<abbr>` med
- * hele navnet i `title`, og kapittelnummeret + ▼ er én enhet. Vakta måler
+ * hele navnet i `title`. Vakta måler
  * UTFALLET: ingenting i tittelen er klippet, og verken boka eller kapittelet er
  * delt eller stikker ut.
  *
@@ -649,12 +538,12 @@ describe('mobil-chrome: bunnlinjas tittel viser hele stedet (#287)', () => {
     }
 
     const out: string[] = [];
-    const title = document.querySelector('.mt-title') as HTMLElement | null;
-    if (!title || !title.checkVisibility()) out.push('fant ingen synlig .mt-title');
+    const title = document.querySelector('.rd-bar .rd-chapter-button') as HTMLElement | null;
+    if (!title || !title.checkVisibility()) out.push('fant ingen synlig .rd-bar .rd-chapter-button');
     const abbr = title?.querySelector('abbr') ?? null;
-    const chapter = title?.querySelector('.mt-chapter') ?? null;
+    const chapter = title?.querySelector('[data-bar-chapter]') ?? null;
     if (title && !abbr) out.push(`«${title.innerText.trim()}»: boka står ikke i en <abbr>`);
-    if (title && !chapter) out.push(`«${title.innerText.trim()}»: kapittelet står ikke i en .mt-chapter`);
+    if (title && !chapter) out.push(`«${title.innerText.trim()}»: kapittelet står ikke i en [data-bar-chapter]`);
 
     const check = (label: string) => {
       if (!title) return;
@@ -682,7 +571,7 @@ describe('mobil-chrome: bunnlinjas tittel viser hele stedet (#287)', () => {
       const real = abbr.textContent;
       for (const a of opts.abbrs) {
         abbr.textContent = a;
-        check(`${a} ${chapter?.textContent?.replace('▼', '').trim() ?? ''}`);
+        check(`${a} ${chapter?.textContent.trim() ?? ''}`);
       }
       abbr.textContent = real;
     }
@@ -713,11 +602,11 @@ describe('mobil-chrome: bunnlinjas tittel viser hele stedet (#287)', () => {
     await page.navigate(pageUrl('nb', '/1mos/1'));
     await page.setViewport({ width: 390, height: 844 });
     const got = await page.evaluate(() => {
-      const t = document.querySelector('.mt-title');
+      const t = document.querySelector('.rd-bar .rd-chapter-button');
       const abbr = t?.querySelector('abbr');
-      return { tag: t?.tagName, picker: t?.hasAttribute('data-open-picker'), abbr: abbr?.textContent, title: abbr?.getAttribute('title') };
+      return { tag: t?.tagName, picker: t?.getAttribute('popovertarget') === 'rd-picker', abbr: abbr?.textContent, title: abbr?.getAttribute('title') };
     });
     const book = booksData.find((b) => b.id === 1)!;
-    expect(got).toEqual({ tag: 'BUTTON', picker: true, abbr: bookAbbr(book, 'nb'), title: bookName(book, 'nb') });
+    expect(got).toEqual({ tag: 'BUTTON', picker: true, abbr: '1 Mos', title: bookName(book, 'nb') });
   }, 60_000);
 });

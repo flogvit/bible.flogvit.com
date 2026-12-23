@@ -76,10 +76,11 @@ const Down = () => (
 function EditionButton({ edition, t }: Pick<ControlsProps, 'edition' | 't'>) {
   const short = edition ? editionShortName(edition) : t('rd.edition');
   return (
-    <button type="button" class="rd-edition-button" popovertarget="rd-edition" aria-label={`${edition ? editionLabel(edition) : short}, ${t('rd.chooseEdition')}`}>
+    <button type="button" class="rd-edition-button" popovertarget="rd-edition">
       <span class="rd-edition-name" data-edition-name data-proper-names lang={edition ? originalScriptLang(short) : undefined}>
         {short}
       </span>
+      <span class="sr-only">, {t('rd.chooseEdition')}</span>
       <Down />
     </button>
   );
@@ -113,8 +114,11 @@ export function BottomBar({ book, chapter, query, prev, next, edition, t }: Cont
     <nav class="rd-bar" data-bottom-bar aria-label={t('rd.chapterNavAria')}>
       <Step to={prev} query={query} label={t('rd.prevChapter')} icon="back" unavailable={t('rd.unavailable')} />
       <div class="rd-pill">
-        <button type="button" class="rd-chapter-button" popovertarget="rd-picker" aria-label={`${verseRefName(book.id, chapter)}, ${t('rd.chooseChapter')}`}>
-          <span>{verseRefLabel(book.id, chapter)}</span>
+        <button type="button" class="rd-chapter-button" popovertarget="rd-picker">
+          <span>
+            <abbr title={bookName(book)}>{verseRefLabel(book.id, chapter).replace(/ \d+$/, '')}</abbr> <span data-bar-chapter>{chapter}</span>
+          </span>
+          <span class="sr-only">, {t('rd.chooseChapter')}</span>
           <Down />
         </button>
         <EditionButton edition={edition} t={t} />

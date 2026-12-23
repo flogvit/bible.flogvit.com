@@ -9,7 +9,7 @@
 
 import './verse-rows.js';
 import { hideCommentariesTurnedOff } from './commentary-render.js';
-import { el } from './dom.js';
+import { el, WIDE } from './dom.js';
 import { hasPlus } from './fv-auth.js';
 import { intlLocale, localeHref, readStrings } from './locale.js';
 import { readJSON, writeJSON } from './store.js';
@@ -26,9 +26,6 @@ const KEYS = {
   verseLists: 'bible-verse-lists',
   verseVersions: 'bible-verse-versions',
 };
-
-/** From here the panel is a column beside the text. The same number is in chapter.css. */
-export const WIDE = '(min-width: 68.75em)';
 
 // ── What the server has about a verse ──────────────────────────────
 

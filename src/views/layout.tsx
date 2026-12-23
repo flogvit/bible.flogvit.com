@@ -67,6 +67,8 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     // nøkkelen — som er meningen, men bare hvis nøkkelen faktisk er en glipp.
     'rd.markRead', 'rd.read', 'rd.lastRead',
     'is.untitled', 'fl.copied', 'fl.copyFailed', 'common.loading', 'rd.detailsFailed',
+    // tagging.js: «Mine emner» for the verse.
+    'is.removeTopic', 'is.newTopic', 'is.addTopic', 'is.addTopicPlaceholder', 'is.taggedCount',
   ],
   'felles.js': ['common.close', 'fl.readInChapter', 'fl.copy', 'fl.copied', 'fl.copyFailed', 'fl.share'],
   'user.js': [

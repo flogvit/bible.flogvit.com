@@ -272,16 +272,15 @@ describe('songs — the pages', () => {
     }
   });
 
-  test('the chapter page has a study block, and the verse its own tab — only on the verses the song covers', async () => {
+  test('the chapter page has a study block, and the verse its own row — only on the verses the song covers', async () => {
     body = published([...PAGE_SONGS, VERSE_4]);
     useIndex(INDEX_URL);
-    const text = await html('/en/sal/23');
-    expect(text).toContain('data-block-id="sanger"');
-    const detail = (n: number) => text.slice(text.indexOf(`id="v${n}-detail"`), text.indexOf(`id="v${n + 1}-detail"`));
-    expect(detail(4)).toContain('data-vd-tab="songs"');
-    expect(detail(4)).toContain('Song psalm-23-4');
-    expect(detail(3)).toContain('data-vd-tab="songs"'); // the whole psalm still covers verse 3
-    expect(detail(3)).not.toContain('Song psalm-23-4');
+    expect(await html('/en/sal/23')).toContain('data-block-id="sanger"');
+    const [three, four] = await Promise.all([3, 4].map((n) => html(`/en/vers/sal-23-${n}`)));
+    expect(four).toContain('data-block-id="songs"');
+    expect(four).toContain('Song psalm-23-4');
+    expect(three).toContain('data-block-id="songs"'); // the whole psalm still covers verse 3
+    expect(three).not.toContain('Song psalm-23-4');
     body = published(PAGE_SONGS);
   });
 });
@@ -308,7 +307,7 @@ describe('songs — nothing else changes', () => {
     for (const page of PAGES) {
       const text = await html(`/en${page.path}`);
       expect(text, page.path).not.toContain('song-');
-      expect(text, page.path).not.toContain('data-vd-tab="songs"');
+      expect(text, page.path).not.toContain('data-block-id="songs"');
     }
   });
 

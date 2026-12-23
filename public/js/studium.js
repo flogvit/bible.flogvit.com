@@ -5,11 +5,10 @@
 // The commentary's reading view is at the end. reading.js owns the text.
 
 import { readStrings, localeHref } from './locale.js';
-import { el } from './dom.js';
+import { el, WIDE } from './dom.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON, writeJSON } from './store.js';
 import { commentaryOn } from './commentary-render.js';
-import { WIDE } from './verse-panel.js';
 
 const t = readStrings(document.body);
 
