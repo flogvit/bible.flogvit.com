@@ -29,7 +29,7 @@ const PAGES = [
   { key: 'nav.persons', to: '/personer', group: 'nav.studies', k: 'O' },
   { key: 'nav.numbers', to: '/tall', group: 'nav.studies', k: 'Y' },
   { key: 'nav.timeline', to: '/tidslinje', group: 'nav.overview', k: 'T' },
-  { key: 'nav.readingTexts', to: '/lesetekster', group: 'nav.overview' },
+  { key: 'nav.days', to: '/dager', group: 'nav.overview', k: 'D' },
   { key: 'nav.statistics', to: '/statistikk', group: 'nav.overview', k: 'I' },
   { key: 'nav.translations', to: '/oversettelser', group: 'nav.overview' },
   { key: 'chrome.settings', to: '/innstillinger', hintKey: 'cmdk.accountSync' },

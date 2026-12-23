@@ -14,7 +14,7 @@
 // — les kommentaren der før du endrer noe på kodingen.
 import { Hono } from 'hono';
 import { DEFAULT_LOCALE, LOCALES, href, type Locale } from '../lib/i18n.ts';
-import { editionPaths, localesForPath, sitemapLocales, sitemapPaths } from '../lib/sitemap-paths.ts';
+import { editionPaths, localesForPath, languageScopedPaths, sitemapPaths } from '../lib/sitemap-paths.ts';
 import { absoluteUrl } from '../lib/site-url.ts';
 import { MCP_REGISTRY_NAME, MCP_URL } from '../lib/mcp-info.ts';
 
@@ -52,7 +52,7 @@ const paths = () => (cachedPaths ??= [...new Set(sitemapPaths())]);
  * `noindex` direktivet (#41) — et robots-forbud ville hindret crawleren i å SE
  * det. Lenkene dit er `nofollow`, så nye søke-URL-er oppdages ikke uansett.
  */
-const CRAWL_BLOCKED_PARAMS = ['vers', 'kap', 'bok', 'ref', 'bible', 'secondary', 'mapping', 'visning'] as const;
+const CRAWL_BLOCKED_PARAMS = ['vers', 'kap', 'bok', 'ref', 'bible', 'secondary', 'mapping', 'visning', 'utvalg'] as const;
 
 // Mønsteret matcher sti + query, og `/*?<param>=` treffer derfor alle åtte
 // språkprefiksene i én linje. RFC 9309 §2.2: lengste treff vinner, så disse
@@ -179,16 +179,15 @@ seoRoutes.get('/sitemap.xml', (c) =>
 // «.xml» pålitelig, og en eksplisitt liste gir 404 på ukjente koder gratis.
 // Språkaksen (#77) slås opp PER FORESPØRSEL, ikke ved oppstart: den er en
 // spørring mot basen, og et importert språk skal slå gjennom uten en restart.
-// Prisen er én `SELECT DISTINCT` per unntak (i dag ett) mot en liten tabell, på
-// en flate som hentes en håndfull ganger i døgnet — sitemapene er 9 URL-er mot
+// Prisen er to spørringer mot en liten tabell, på en flate som hentes en håndfull ganger i døgnet — sitemapene er 9 URL-er mot
 // 1 189 kapittelsider (#60), og står utenfor lastvernet fordi de aldri fyller
 // cachen (#64). Stilista i `paths()` er fortsatt bygget én gang; det er den som
 // er 1 200 oppføringer lang. Utgavene er en spørring av samme slag (#229).
 for (const locale of LOCALES) {
   seoRoutes.get(`/sitemap-${locale}.xml`, async (c) => {
     const loc = (l: Locale, p: string) => xmlEsc(absoluteUrl(href(l, p)));
-    const scoped = await sitemapLocales();
-    const urls = [...paths(), ...(await editionPaths())]
+    const scoped = await languageScopedPaths();
+    const urls = [...paths(), ...(await editionPaths()), ...scoped.keys()]
       .map((p) => {
         // Klyngen bygges av SAMME liste som `<loc>`. Bygde den av LOCALES,
         // ville vi annonsert de seks tomme adressene i `xhtml:link` for å

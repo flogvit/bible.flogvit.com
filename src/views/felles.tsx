@@ -146,7 +146,7 @@ export function ChipRow({ label, chips }: { label: string; chips: { name: string
   return (
     <nav class="fl-chips" aria-label={label}>
       {chips.map((c) => (
-        <a class="fl-chip" href={lhref(c.path)} aria-current={c.on ? 'page' : undefined}>
+        <a class="fl-chip" href={lhref(c.path)} rel={relFor(c.path)} aria-current={c.on ? 'page' : undefined}>
           {c.name}
           {c.count !== undefined && <span class="fl-chip-count"> {c.count}</span>}
         </a>

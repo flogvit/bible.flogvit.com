@@ -212,7 +212,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
                 </li>
               ))}
             </ul>
-            <AllLink href="/lesetekster">{allOf(t, t('nav.readingTexts'))}</AllLink>
+            <AllLink href="/dager">{t('nav.days')}</AllLink>
           </DrillRow>
         )}
 

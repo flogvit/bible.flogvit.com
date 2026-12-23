@@ -5,7 +5,7 @@
 
 import { getVerse, type ReadingTextWithSlots, type VerseRange } from './bible.ts';
 import { UkvnMapper, loadUkvnMapping, ukvnEncode, ukvnDecode, sliceVersePart, resolveMappingId } from '@free-bible/kvn';
-import { bookAbbrById } from './books-data.ts';
+import { verseRefBook, verseRefMarks } from './verse-ref-label.ts';
 import { getChapterVerseCount } from './verse-counts.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
 
@@ -30,11 +30,14 @@ function osmainTo(
   return { chapter: decoded.chapter, verse: decoded.verse, part: decoded.part };
 }
 
-export interface EnrichedVerse {
+export interface VersePlace {
   chapter: number;
   verse: number;
-  text: string;
   part?: string;
+}
+
+export interface EnrichedVerse extends VersePlace {
+  text: string;
 }
 
 /** Løser versene for én VerseRange (osmain-koordinater) i ønsket bibel + visningsmapping. */
@@ -131,7 +134,7 @@ export function readingTypeKey(bookId: number):
  * ville «Rom 9,2-5» + «Rom 10,1-4» blitt til «Rom 9,2-10,4», altså to lesninger
  * slått sammen til én sammenhengende som ikke finnes.
  */
-export function formatVerseRefLabel(bookId: number, verses: EnrichedVerse[]): string {
+export function formatVerseRefLabel(bookId: number, verses: VersePlace[]): string {
   if (verses.length === 0) return '';
   interface Run { fromCh: number; from: number; fromPart?: string; toCh: number; to: number; toPart?: string }
   const runs: Run[] = [];
@@ -149,13 +152,14 @@ export function formatVerseRefLabel(bookId: number, verses: EnrichedVerse[]): st
       runs.push({ fromCh: v.chapter, from: v.verse, fromPart: v.part, toCh: v.chapter, to: v.verse, toPart: v.part });
     }
   }
+  const [mark, dash] = verseRefMarks();
   const spans = runs.map((r) => {
-    const start = `${r.fromCh},${r.from}${r.fromPart ?? ''}`;
+    const start = `${r.fromCh}${mark}${r.from}${r.fromPart ?? ''}`;
     if (r.fromCh === r.toCh && r.from === r.to) return start;
-    const end = r.toCh === r.fromCh ? `${r.to}${r.toPart ?? ''}` : `${r.toCh},${r.to}${r.toPart ?? ''}`;
-    return `${start}-${end}`;
+    const end = r.toCh === r.fromCh ? `${r.to}${r.toPart ?? ''}` : `${r.toCh}${mark}${r.to}${r.toPart ?? ''}`;
+    return `${start}${dash}${end}`;
   });
-  return `${bookAbbrById(bookId)} ${spans.join('; ')}`;
+  return `${verseRefBook(bookId)} ${spans.join('; ')}`;
 }
 
 /**
@@ -165,4 +169,29 @@ export function formatVerseRefLabel(bookId: number, verses: EnrichedVerse[]): st
 export function refTextWithoutSystem(ref: string): string {
   const atIdx = ref.lastIndexOf('@');
   return atIdx === -1 ? ref : ref.slice(0, atIdx).trim();
+}
+
+/**
+ * A reading named without its text, in the numbering our own edition has, and
+ * where to read it. The ranges are stored in another numbering (osmain): a list
+ * that wrote them as they are said Isa 9:1-2 of a page that has 8:23-9:1.
+ * `span` is null when the reading is in several places.
+ */
+export function readingPlace(ranges: VerseRange[]): { label: string; span: { chapter: number; from: number; to: number } | null } {
+  const bookId = ranges[0]!.book_id;
+  const verses: VersePlace[] = [];
+  for (const range of ranges) {
+    const end = range.verse_end ?? range.verse_start;
+    for (let v = range.verse_start; v <= end; v++) {
+      const letter = (v === range.verse_start && range.part_start) || (v === end && range.part_end) || '';
+      const at = osmainTo(bookId, range.chapter, v, 'osnb', letter ? letter.charCodeAt(0) - 96 : 0);
+      verses.push({ chapter: at.chapter, verse: at.verse, ...(letter && at.part > 0 && { part: letter }) });
+    }
+  }
+  const [first] = verses;
+  const together = verses.every((v, i) => v.chapter === first!.chapter && v.verse === first!.verse + i);
+  return {
+    label: formatVerseRefLabel(bookId, verses),
+    span: together ? { chapter: first!.chapter, from: first!.verse, to: verses.at(-1)!.verse } : null,
+  };
 }

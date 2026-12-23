@@ -11,7 +11,6 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { booksData, bookName } from '../src/lib/books-data.ts';
-import { readingDayNames } from '../src/routes/pages/overview.tsx';
 import { withoutRefCodes } from '../src/views/inline-refs.tsx';
 import { Chrome, type Page } from './chrome-cdp.ts';
 
@@ -123,18 +122,18 @@ describe('on a phone', () => {
   });
 
   test('a reading day keeps its date inside the card, and its name in whole words', async () => {
-    await open('/nb/lesetekster', { width: 320, height: 693 });
+    await open('/nb/dager', { width: 320, height: 693 });
     // 150 % text, the size that pushed the date out.
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '24px';
     });
     const out = await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>('.reading-text-card')]
+      [...document.querySelectorAll<HTMLElement>('.fl-link-row')]
         .filter((c) => [...c.children].some((k) => k.getBoundingClientRect().right > c.getBoundingClientRect().right))
         .map((c) => c.textContent),
     );
     expect(out).toEqual([]);
-    expect(await page.evaluate(brokenWords, '.reading-text-name')).toEqual([]);
+    expect(await page.evaluate(brokenWords, '.fl-link-row .fl-row-name')).toEqual([]);
   });
 
   test('settings show the text size that applies', async () => {
@@ -197,16 +196,11 @@ describe('text', () => {
     expect(withoutRefCodes('As in [ref:Joh 20:1|John 20:1] he rose.')).toBe('As in John 20:1 he rose.');
   });
 
-  test('one name per reading day, however the source spaces it', () => {
-    expect(readingDayNames([{ name: 'Julenatt /Ottesang' }, { name: 'Julenatt / Ottesang' }])).toBe('Julenatt / Ottesang');
-    expect(readingDayNames([{ name: 'Julenatt' }, { name: 'Juledag' }])).toBe('Julenatt · Juledag');
-  });
-
   test('a day the source has twice shows its readings once', async () => {
     const page = await html('/nb/lesetekster/2026-12-25');
-    expect(page.match(/Mika 5,1-4a/g)).toHaveLength(1);
+    expect(page.match(/Mika 5,1–4a/g)).toHaveLength(1);
     // The other service that day is still there.
-    expect(page).toContain('Joh 1,1-14');
+    expect(page).toContain('Joh 1,1–14');
   });
 
   test('the last chapter leads to the next book by its name in the page language, also in the bottom bar', async () => {
