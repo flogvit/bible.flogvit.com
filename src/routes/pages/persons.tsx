@@ -8,21 +8,15 @@ import type { AppEnv } from '../../lib/session.ts';
 import { PERSON_ID_ALIASES, normalizedPersonId } from '../../lib/person-id-aliases.ts';
 import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
-import { InlineRefs } from '../../views/inline-refs.tsx';
-import { ItemTagging } from '../../views/item-tagging.tsx';
-import { KeyEventList } from '../../views/verse-display.tsx';
+import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
+import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
-import { SongSection } from '../../views/songs.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
-import {
-  getPersonData,
-  getBookById,
-  getBookUrlSlug,
-} from '../../lib/bible.ts';
+import { getPersonData } from '../../lib/bible.ts';
+import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
 import { ERAS, find, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
-import { bookNameById } from '../../lib/books-data.ts';
-import { layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
+import { currentIntlTag, layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
 import { tCtx } from '../../lib/i18n.ts';
 
 const r = new Hono<AppEnv>();
@@ -185,136 +179,108 @@ r.get('/personer/:personId', async (c) => {
     return c.notFound();
   }
 
-  async function lookup(
-    id: string | null | undefined,
-  ): Promise<{ id: string; name: string; title: string } | null> {
-    if (!id) return null;
-    const p = await getPersonData(id);
-    return p ? { id, name: p.name, title: p.title } : null;
-  }
+  // Family and others by name, looked up once each.
+  const named = async (ids: (string | null | undefined)[] = []) => {
+    const found = await Promise.all(ids.filter((id) => !!id).map((id) => getPersonData(id!)));
+    return found.filter((p) => p !== null);
+  };
+  const { family } = person;
+  const siblings = await named(family?.siblings);
+  const children = await named(family?.children);
+  const relatives = [
+    { relation: t('rel.father'), people: await named([family?.father]) },
+    { relation: t('rel.mother'), people: await named([family?.mother]) },
+    { relation: t('rel.spouse'), people: await named([family?.spouse]) },
+    { relation: t(siblings.length > 1 ? 'rel.siblings' : 'rel.sibling'), people: siblings },
+    { relation: t(children.length > 1 ? 'rel.children' : 'rel.child'), people: children },
+  ];
+  const inFamily = new Set(relatives.flatMap((r) => r.people.map((p) => p.id)));
+  relatives.push({ relation: t('persons.seeAlso'), people: await named(person.relatedPersons?.filter((id) => !inFamily.has(id))) });
 
-  const familyMembers: { id: string; name: string; relation: string }[] = [];
-  if (person.family) {
-    const far = await lookup(person.family.father);
-    if (far) familyMembers.push({ ...far, relation: t('rel.father') });
-    const mor = await lookup(person.family.mother);
-    if (mor) familyMembers.push({ ...mor, relation: t('rel.mother') });
-    const ekte = await lookup(person.family.spouse);
-    if (ekte) familyMembers.push({ ...ekte, relation: t('rel.spouse') });
-    for (const id of person.family.siblings || []) {
-      const m = await lookup(id);
-      if (m) familyMembers.push({ ...m, relation: t('rel.sibling') });
-    }
-    for (const id of person.family.children || []) {
-      const m = await lookup(id);
-      if (m) familyMembers.push({ ...m, relation: t('rel.child') });
-    }
-  }
-
-  const related: { id: string; name: string; title: string }[] = [];
-  for (const id of person.relatedPersons || []) {
-    const p = await lookup(id);
-    if (p) related.push(p);
-  }
+  const read = await chapterReader();
+  const events = await Promise.all(person.keyEvents.map(async (event) => ({ event, text: (await passages(event.verses, read))[0] })));
+  const places = [...new Map((person.references ?? []).map((ref) => [`${ref.bookId}-${ref.chapterId}-${ref.verseId}`, { bookId: ref.bookId, chapter: ref.chapterId, verse: ref.verseId }])).values()];
   const songs = songsTagged(await songIndex(), 'persons', person.id);
+
+  const roles = new Intl.ListFormat(currentIntlTag(), { type: 'conjunction' }).format(person.roles);
+  const facts = [capitalize(roles), person.lifespan?.replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era)].filter(Boolean).join(' · ');
 
   return c.html(
     <Layout {...layoutProps(c)}
+      wide
       title={`${person.name} — FLOGVIT.bible`}
-      description={person.summary.slice(0, 155)}
-      styles={['persons.css']}
-      scripts={['tagging.js']}
+      description={withoutRefCodes(person.summary).slice(0, 155)}
+      styles={DETAIL_STYLES}
+      scripts={DETAIL_SCRIPTS}
     >
-      <div class="person-main">
-        <div class="reading-container">
-          <Breadcrumbs
-            items={[
-              { label: tCtx()('nav.persons'), href: '/personer' },
-              { label: person.name },
-            ]}
-          />
-
-          <header class="person-header">
-            <h1>{person.name}</h1>
-            <p class="person-title">{person.title}</p>
-            {person.aliases && person.aliases.length > 0 && (
-              <p class="person-aliases">{t('pe.alsoKnownAs')} {person.aliases.join(', ')}</p>
-            )}
-            <div class="person-meta">
-              <span class="persons-era-badge">{eraLabel(t, person.era)}</span>
-              {person.roles.map((role) => (
-                <span class="persons-role-badge">{capitalize(role)}</span>
-              ))}
-              {person.lifespan && <span class="person-lifespan">{person.lifespan}</span>}
-            </div>
-          </header>
-
-          <p class="person-summary">
+      <Breadcrumbs items={[{ label: t('nav.persons'), href: '/personer' }, { label: person.name }]} />
+      <div class="dt-page">
+        <div class="dt-main">
+          <h1>{person.name}</h1>
+          <p class="dt-what">{person.title}</p>
+          {facts && <p class="dt-facts">{facts}</p>}
+          {person.aliases && person.aliases.length > 0 && (
+            <p class="dt-facts">{t('pe.alsoKnownAs')} {person.aliases.join(', ')}</p>
+          )}
+          <p class="dt-text">
             <InlineRefs text={person.summary} />
           </p>
 
-          <div class="person-tagging-section">
-            <ItemTagging itemType="person" itemId={person.id} />
-          </div>
-
-          <SongSection songs={songs} />
-
-          {familyMembers.length > 0 && (
-            <section class="person-family-section">
-              <h2>{t('persons.family')}</h2>
-              <div class="person-family-list">
-                {familyMembers.map((m) => (
-                  <a href={lhref(`/personer/${m.id}`)} class="person-family-member">
-                    <span class="person-family-relation">{m.relation}</span>
-                    <span class="person-family-name">{m.name}</span>
-                  </a>
+          {events.length > 0 && (
+            <DetailSection title={t('persons.life')}>
+              <div class="fl-list">
+                {events.map(({ event, text }) => (
+                  <EventRow title={event.title} description={withoutRefCodes(event.description)} text={text} />
                 ))}
               </div>
-            </section>
+            </DetailSection>
           )}
+        </div>
 
-          {person.keyEvents.length > 0 && (
-            <section class="person-events-section">
-              <h2>{t('persons.keyEvents')}</h2>
-              <KeyEventList keyEvents={person.keyEvents} />
-            </section>
-          )}
-
-          {person.references && person.references.length > 0 && (
-            <section class="person-references-section">
-              <h2>{t('persons.mentionedIn', { n: person.references.length })}</h2>
-              <div class="person-ref-list">
-                {person.references.map((ref) => {
-                  const book = getBookById(ref.bookId);
-                  const label = bookNameById(ref.bookId) || `Bok ${ref.bookId}`;
-                  const slug = book ? getBookUrlSlug(book) : '';
-                  return (
-                    <a href={lhref(`/${slug}/${ref.chapterId}#v${ref.verseId}`)} class="person-ref-chip">
-                      {label} {ref.chapterId}:{ref.verseId}
-                    </a>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {related.length > 0 && (
-            <section class="person-related-section">
-              <h2>{t('persons.related')}</h2>
-              <div class="person-related-list">
-                {related.map((rp) => (
-                  <a href={lhref(`/personer/${rp.id}`)} class="person-related-person">
-                    <span class="person-related-name">{rp.name}</span>
-                    <span class="person-related-title">{rp.title}</span>
-                  </a>
+        <aside class="dt-aside" aria-label={person.name}>
+          {relatives.some((r) => r.people.length > 0) && (
+            <DetailSection title={t('persons.family')}>
+              <dl class="dt-family">
+                {relatives.filter((r) => r.people.length > 0).map(({ relation, people }) => (
+                  <div>
+                    <dt>{relation}</dt>
+                    <dd>
+                      {people.map((p) => (
+                        <a href={lhref(`/personer/${p.id}`)}>{p.name}</a>
+                      ))}
+                    </dd>
+                  </div>
                 ))}
-              </div>
-            </section>
+              </dl>
+            </DetailSection>
           )}
+          {places.length > 0 && (
+            <DetailSection title={t('persons.mentionedIn', { n: places.length })}>
+              <Places places={places} />
+            </DetailSection>
+          )}
+        </aside>
+
+        <div class="dt-foot">
+          <SongsRow songs={songs} />
+          <TopicRow itemType="person" itemId={person.id} />
         </div>
       </div>
     </Layout>,
   );
 });
+
+/** Something that happened, and where to read it. One we have no text for is not a link, and promises none (#73). */
+function EventRow({ title, description, text }: { title: string; description: string; text?: Passage }) {
+  const start = text && passageStart(text);
+  const inside = (
+    <>
+      <span class="fl-row-name">{title}</span>
+      {start && <span class="fl-row-end">{start.label}</span>}
+      <span class="fl-row-line">{description}</span>
+    </>
+  );
+  return start ? <a class="fl-row dt-event" href={lhref(start.path)}>{inside}</a> : <div class="fl-row dt-event">{inside}</div>;
+}
 
 export default r;

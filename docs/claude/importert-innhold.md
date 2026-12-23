@@ -32,7 +32,7 @@ adresse vi ikke har.**
   inne i JSON-blobber (`persons`, `stories` …), med `JSON_ADDRESS_KEYS`. Vakt:
   `test/verse-integrity.test.ts`. Rotårsaken er free-bible#26.
 - **#73 En blokk lover ikke et skriftsted den ikke leverer.** En hendelse uten
-  vers får `.event-no-verses` (ingen skillelinje), skjules IKKE, og seksjonen
+  vers er en rad uten lenke og uten referanse, skjules IKKE, og seksjonen
   rendres bare når den har hendelser. Vakt: `test/key-event-promise.test.ts`.
 - **#58 En innholdstabell hvis KILDEKATALOG er borte rapporteres, ryddes ikke
   automatisk** (en feilsatt `FREE_BIBLE_DIR` ville tømt basen). Mangler hele

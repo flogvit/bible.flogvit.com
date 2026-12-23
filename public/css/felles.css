@@ -179,6 +179,13 @@
   .fl-sheet { inset: 0; width: min(30rem, 92vw); height: fit-content; margin: auto; padding: 12px 22px 22px; border-width: 1px; border-radius: var(--radius-lg); }
 }
 
+/* The rest of a list: the way to it leaves when it opens. */
+.fl-rest > summary { list-style: none; cursor: pointer; }
+.fl-rest > summary::-webkit-details-marker { display: none; }
+.fl-rest[open] > summary { display: none; }
+.fl-prevnext { margin-top: 26px; border-top: 1px solid var(--line); }
+.fl-plus { padding: 2px 9px; border-radius: var(--radius-pill); background: var(--gold-bg); color: var(--accent); font-size: 0.875rem; font-weight: 600; }
+
 /* ---- rows that open on their own (#337) ----
    An open row is alone in its list: the others leave, and its heading is the way
    back. `:has()` does it, so it works without JavaScript. */

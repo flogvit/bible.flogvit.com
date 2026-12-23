@@ -75,3 +75,9 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   day of the year is `/dager/<id>`, any other date `/lesetekster/<date>`
   (`churchDayPath()`). Name a reading with `readingPlace()`: the stored ranges are
   osmain, not the numbering we show. Guard: `test/church-year.test.ts`.
+- **Detail pages (#348):** person, story, theme, number and day share
+  `src/views/detail.tsx` (`SongsRow`, `TopicRow`, `Places`, `PassageText`) and
+  `public/css/detail.css`. Content first, songs and topics as closed rows at the
+  bottom. Verses are read with `src/lib/passages.ts` (one query per chapter) and
+  shown with `VerseText`: a text we lack gives no reference. Guard:
+  `test/detail-pages.test.ts`.
