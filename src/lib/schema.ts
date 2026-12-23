@@ -43,7 +43,7 @@ import {
 import { prunePersonRefs, personPruneReportIsEmpty, formatPersonPruneReport } from './person-refs.ts';
 import { syncPersonRefBooks, refBooksSyncIsEmpty, formatRefBooksSync } from './blob-forfilter.ts';
 import {
-  repairWholeChapterReadingRefs,
+  repairReadingRefs,
   readingRefRepairIsEmpty,
   formatReadingRefRepair,
 } from './reading-ref.ts';
@@ -1038,8 +1038,16 @@ async function runMigrations(sql: SQL): Promise<void> {
   // Jes 63,1 der teksten skulle vært Jes 64,6b-65,2. Fiksen i importen alene
   // ville aldri nådd leseren: `reading_texts` importeres bare når kildefilene
   // endrer seg, og tekstrekkene ligger fast i årevis.
-  const readingRefs = await repairWholeChapterReadingRefs(sql);
+  const readingRefs = await repairReadingRefs(sql);
   if (!readingRefRepairIsEmpty(readingRefs)) console.log(formatReadingRefRepair(readingRefs));
+  // A repaired reading is new content: without a new sync version, clients and
+  // caches keyed on it keep the old verses (#325).
+  if (readingRefs.repaired.length > 0) {
+    await sql`
+      INSERT INTO db_meta (\`key\`, value) VALUES ('sync_version', '1')
+      ON DUPLICATE KEY UPDATE value = CAST(value AS UNSIGNED) + 1
+    `;
+  }
 
   // `persons.ref_books` er avledet av `content` og må derfor regnes ut på nytt
   // her, ETTER prunePersonRefs() — ellers indekserer den adresser ryddingen

@@ -30,7 +30,7 @@
 import type { SQL } from 'bun';
 import { UkvnMapper, loadUkvnMapping, listUkvnMappings, ukvnEncode, ukvnDecode, resolveMappingId } from '@free-bible/kvn';
 import { BOOK_IDS } from '@free-bible/kvn/types';
-import { getChapterVerseCount } from './verse-counts.ts';
+import { getChapterVerseCount, verseCounts } from './verse-counts.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
 
 /** Én rad i `reading_text_refs` — osmain-koordinater. */
@@ -59,7 +59,7 @@ export interface ParsedReadingRef {
  * omdøpte `osnb2`→`osnb` 2026-07-26, og det er nettopp den omdøpingen som
  * feller hvert kall på `bibel.flogvit.no` i dag.
  *
- * Kastet er dyrest i `repairWholeChapterReadingRefs()`, som kjøres fra
+ * Kastet er dyrest i `repairReadingRefs()`, som kjøres fra
  * `ensureSchema()` ved HVER deploy (#92): én slik rad feller `init-db`, og da
  * står hele appen uten utrulling til noen finner den.
  *
@@ -104,10 +104,16 @@ function mapper(mappingId: string): UkvnMapper {
   return m;
 }
 
-/** Ett vers fra utgavens egen nummerering til osmain. */
-function toOsmain(bookId: number, chapter: number, verse: number, mappingId: string): { chapter: number; verse: number } {
+/**
+ * One verse from the edition's own numbering to osmain.
+ *
+ * The PART is half the address (#325): the psalm title is verse 1 in our
+ * numbering, so `Ps 67,2@dnb2024` is `67:1b` in osmain. Without it the reader got
+ * the title («Til korlederen …») instead of the first verse of the psalm.
+ */
+function toOsmain(bookId: number, chapter: number, verse: number, mappingId: string): { chapter: number; verse: number; part: string | null } {
   const decoded = ukvnDecode(mapper(mappingId).toKvn(ukvnEncode(bookId, chapter, verse)));
-  return { chapter: decoded.chapter, verse: decoded.verse };
+  return { chapter: decoded.chapter, verse: decoded.verse, part: decoded.part > 0 ? String.fromCharCode(96 + decoded.part) : null };
 }
 
 /** Ett endepunkt i en versspesifikasjon: «6», «6b», «65:2», «65:2a». */
@@ -165,23 +171,29 @@ function parseVerseSpec(spec: string, baseChapter: number): SpecRange[] {
  * Sal 51), så radene grupperes etter hvor versene FAKTISK havnet.
  */
 function versewiseRows(bookId: number, range: SpecRange, mappingId: string): ReadingRefRow[] {
-  const mapped: { chapter: number; verse: number }[] = [];
+  const mapped: ReturnType<typeof toOsmain>[] = [];
   for (let v = range.start; v <= range.end; v++) mapped.push(toOsmain(bookId, range.startChapter, v, mappingId));
 
   const rows: ReadingRefRow[] = [];
   let current: ReadingRefRow | null = null;
   for (const mv of mapped) {
-    if (!current || mv.chapter !== current.chapter || mv.verse !== (current.verseEnd as number) + 1) {
+    // A row carries a part only at its two ends, so a part in the middle of a
+    // run starts a new row instead of being dropped.
+    const endsInPart = current !== null && current.partEnd !== null && current.verseEnd !== current.verseStart;
+    if (!current || endsInPart || mv.chapter !== current.chapter || mv.verse !== (current.verseEnd as number) + 1) {
       if (current) rows.push(current);
-      current = { chapter: mv.chapter, verseStart: mv.verse, verseEnd: mv.verse, partStart: null, partEnd: null };
+      current = { chapter: mv.chapter, verseStart: mv.verse, verseEnd: mv.verse, partStart: mv.part, partEnd: mv.part };
     } else {
       current.verseEnd = mv.verse;
+      current.partEnd = mv.part;
     }
   }
   if (current) rows.push(current);
   if (rows.length > 0) {
-    rows[0]!.partStart = range.partStart;
-    rows[rows.length - 1]!.partEnd = range.partEnd;
+    const first = rows[0]!;
+    const last = rows[rows.length - 1]!;
+    first.partStart = range.partStart ?? first.partStart;
+    last.partEnd = range.partEnd ?? last.partEnd;
   }
   return rows;
 }
@@ -205,8 +217,8 @@ function crossChapterRows(bookId: number, range: SpecRange, mappingId: string): 
       chapter,
       verseStart,
       verseEnd,
-      partStart: chapter === from.chapter ? range.partStart : null,
-      partEnd: chapter === to.chapter ? range.partEnd : null,
+      partStart: chapter === from.chapter ? (range.partStart ?? from.part) : null,
+      partEnd: chapter === to.chapter ? (range.partEnd ?? to.part) : null,
     });
   }
   return rows;
@@ -241,9 +253,12 @@ export function parseReadingRefMarkup(markup: string): ParsedReadingRef | null {
 
   const chapterVerse = bookMatch[2]!.trim();
   const colonIdx = chapterVerse.indexOf(':');
-  const chapter = parseInt(colonIdx === -1 ? chapterVerse : chapterVerse.slice(0, colonIdx), 10);
+  // A book of one chapter is cited by verse alone: «3 Joh 11» is verse 11, and
+  // read as chapter 11 it was pruned as a chapter that does not exist (#325).
+  const verseOnly = colonIdx === -1 && verseCounts[bookId]?.length === 1 && chapterVerse !== '1';
+  const chapter = verseOnly ? 1 : parseInt(colonIdx === -1 ? chapterVerse : chapterVerse.slice(0, colonIdx), 10);
   if (isNaN(chapter)) return null;
-  const spec = colonIdx === -1 ? '' : chapterVerse.slice(colonIdx + 1).trim();
+  const spec = verseOnly ? chapterVerse : colonIdx === -1 ? '' : chapterVerse.slice(colonIdx + 1).trim();
 
   const mappingId = system ? (resolveMappingId(system) || system) : 'osnb';
   // En nummerering vi ikke har en fil for er en markup vi ikke kan lese: hvert
@@ -266,23 +281,22 @@ export function parseReadingRefMarkup(markup: string): ParsedReadingRef | null {
   return { bookId, mappingId, rows };
 }
 
-// ── Reparasjon av rader som alt ligger i basen ──────────────────────────────
+// ── Repair of the rows already in the database ──────────────────────────────
 //
-// En fiks i importen når ikke leseren: `reading_texts` importeres bare når
-// kildefilene endrer seg, og tekstrekkene ligger fast i årevis. De 11 radene
-// ville altså blitt stående med feil tekst på ubestemt tid. Reparasjonen kjøres
-// derfor fra `ensureSchema()`, altså ved HVER deploy — samme plassering som
-// ryddingen i #46 og #61, og av samme grunn.
+// A fix in the import does not reach the reader: `reading_texts` is imported
+// only when its source files change, and they stay put for years. The repair
+// therefore runs from `ensureSchema()`, on EVERY deploy, like the pruning in
+// #46 and #61.
 //
-// Den er SMAL med vilje: bare rader som bærer fallbacken «hele kapittelet»
-// (`verse_end IS NULL`) mens adressen deres NAVNGIR vers. Det er nøyaktig
-// defekten, og den kan ikke røre en rad som står riktig. En bredere regel —
-// «skriv om alt som ikke stemmer med dagens mapping» — ville i tillegg flyttet
-// seks lesninger som er importert med en eldre mappingfil, og det er et annet
-// spørsmål enn dette.
+// The rule is one sentence: the rows of a reading are what
+// `parseReadingRefMarkup(display_ref)` gives TODAY. The first version (#92) only
+// touched rows with the «whole chapter» fallback and knowingly left the readings
+// that had been imported with an older numbering file. On Christmas Eve those
+// showed Isa 9:4 («For hver støvel som tramper i krigslarm») where «Folket som
+// vandrer i mørket» belongs (#325).
 
 export interface ReadingRefRepairReport {
-  /** Én oppføring per rad som ble skrevet om, med hva den ble til. */
+  /** One entry per rewritten address, with how many verse ranges it became. */
   repaired: { displayRef: string; rows: number }[];
   /**
    * Rader vi lot stå fordi adressen er skrevet i en nummerering vi ikke har
@@ -301,13 +315,13 @@ export function formatReadingRefRepair(report: ReadingRefRepairReport): string {
   const deler: string[] = [];
   if (report.repaired.length > 0) {
     deler.push(
-      `Rettet ${report.repaired.length} lesetekst-referanse(r) som sto som «hele kapittelet» (#92):`,
+      `Rettet ${report.repaired.length} lesetekst-referanse(r) som ikke stemte med adressen sin (#92, #325):`,
       ...report.repaired.map((r) => `  ${r.displayRef} → ${r.rows} versspenn`),
     );
   }
   if (report.unreadable.length > 0) {
     deler.push(
-      `${report.unreadable.length} lesetekst-referanse(r) står i en nummerering vi ikke har (#100) — lesningen viser ingen vers:`,
+      `${report.unreadable.length} lesetekst-referanse(r) står i en nummerering vi ikke har (#100) — versene kan ikke kontrolleres:`,
       ...report.unreadable.map((r) => `  ${r.displayRef} → ukjent system «${r.system}»`),
       '  Mappingen er trolig omdøpt eller fjernet i free-bible; adressen må rettes der.',
     );
@@ -315,53 +329,84 @@ export function formatReadingRefRepair(report: ReadingRefRepairReport): string {
   return deler.join('\n');
 }
 
-interface FallbackRow {
+interface StoredRow {
   reading_text_id: number;
   slot_index: number;
   option_index: number;
   part_index: number;
   title: string | null;
   display_ref: string;
+  book_id: number;
+  chapter: number;
+  verse_start: number;
+  verse_end: number | null;
+  part_start: string | null;
+  part_end: string | null;
   sort_order: number;
 }
 
-export async function repairWholeChapterReadingRefs(sql: SQL): Promise<ReadingRefRepairReport> {
+/** The address of a row, for comparing what is stored with what it should be. */
+function addressKey(bookId: number, r: ReadingRefRow): string {
+  return [bookId, r.chapter, r.verseStart, r.verseEnd, r.partStart, r.partEnd].join('|');
+}
+
+export async function repairReadingRefs(sql: SQL): Promise<ReadingRefRepairReport> {
   const report: ReadingRefRepairReport = { repaired: [], unreadable: [] };
 
-  const rows = (await sql`
-    SELECT reading_text_id, slot_index, option_index, part_index, title, display_ref, sort_order
-    FROM reading_text_refs WHERE verse_end IS NULL
-  `) as unknown as FallbackRow[];
+  const stored = (await sql`
+    SELECT reading_text_id, slot_index, option_index, part_index, title, display_ref,
+           book_id, chapter, verse_start, verse_end, part_start, part_end, sort_order
+    FROM reading_text_refs
+    ORDER BY reading_text_id, slot_index, option_index, part_index, sort_order, id
+  `) as unknown as StoredRow[];
 
-  for (const row of rows) {
-    const parsed = parseReadingRefMarkup(row.display_ref);
-    // Ingen adresse å lese, eller adressen NAVNGIR virkelig et helt kapittel:
-    // raden står som den skal, og reparasjonen gjetter ikke.
+  const groups = new Map<string, StoredRow[]>();
+  for (const row of stored) {
+    const key = [row.reading_text_id, row.slot_index, row.option_index, row.part_index, row.display_ref].join('|');
+    const group = groups.get(key);
+    if (group) group.push(row);
+    else groups.set(key, [row]);
+  }
+
+  for (const group of groups.values()) {
+    const head = group[0]!;
+    const parsed = parseReadingRefMarkup(head.display_ref);
     if (!parsed || parsed.rows.length === 0) {
-      // …men er grunnen at nummereringen er borte fra kilden, er det ikke en
-      // rad som «står som den skal» — den er et hull ingen ser (#100).
-      const system = unknownMappingSystem(row.display_ref);
-      if (system && !report.unreadable.some((u) => u.displayRef === row.display_ref)) {
-        report.unreadable.push({ displayRef: row.display_ref, system });
+      // Vi gjetter ikke — men er grunnen at nummereringen er borte fra kilden,
+      // er raden et hull ingen ser (#100).
+      const system = unknownMappingSystem(head.display_ref);
+      if (system && !report.unreadable.some((u) => u.displayRef === head.display_ref)) {
+        report.unreadable.push({ displayRef: head.display_ref, system });
       }
       continue;
     }
-    if (parsed.rows.length === 1 && parsed.rows[0]!.verseEnd === null) continue;
 
-    await sql`
-      DELETE FROM reading_text_refs
-      WHERE reading_text_id = ${row.reading_text_id} AND slot_index = ${row.slot_index}
-        AND option_index = ${row.option_index} AND part_index = ${row.part_index}
-        AND display_ref = ${row.display_ref}
-    `;
-    for (let i = 0; i < parsed.rows.length; i++) {
-      const r = parsed.rows[i]!;
-      await sql`
-        INSERT INTO reading_text_refs (reading_text_id, slot_index, option_index, part_index, title, display_ref, book_id, chapter, verse_start, verse_end, part_start, part_end, sort_order)
-        VALUES (${row.reading_text_id}, ${row.slot_index}, ${row.option_index}, ${row.part_index}, ${row.title}, ${row.display_ref}, ${parsed.bookId}, ${r.chapter}, ${r.verseStart}, ${r.verseEnd}, ${r.partStart}, ${r.partEnd}, ${row.sort_order + i})
+    const wanted = parsed.rows.map((r) => addressKey(parsed.bookId, r)).join(' ');
+    const current = group
+      .map((r) => addressKey(r.book_id, {
+        chapter: r.chapter, verseStart: r.verse_start, verseEnd: r.verse_end, partStart: r.part_start, partEnd: r.part_end,
+      }))
+      .join(' ');
+    if (wanted === current) continue;
+
+    // One transaction per address: a reader must never meet the reading between
+    // the delete and the insert, and a dropped connection must not empty it.
+    await sql.begin(async (tx) => {
+      await tx`
+        DELETE FROM reading_text_refs
+        WHERE reading_text_id = ${head.reading_text_id} AND slot_index = ${head.slot_index}
+          AND option_index = ${head.option_index} AND part_index = ${head.part_index}
+          AND display_ref = ${head.display_ref}
       `;
-    }
-    report.repaired.push({ displayRef: row.display_ref, rows: parsed.rows.length });
+      for (let i = 0; i < parsed.rows.length; i++) {
+        const r = parsed.rows[i]!;
+        await tx`
+          INSERT INTO reading_text_refs (reading_text_id, slot_index, option_index, part_index, title, display_ref, book_id, chapter, verse_start, verse_end, part_start, part_end, sort_order)
+          VALUES (${head.reading_text_id}, ${head.slot_index}, ${head.option_index}, ${head.part_index}, ${head.title}, ${head.display_ref}, ${parsed.bookId}, ${r.chapter}, ${r.verseStart}, ${r.verseEnd}, ${r.partStart}, ${r.partEnd}, ${head.sort_order + i})
+        `;
+      }
+    });
+    report.repaired.push({ displayRef: head.display_ref, rows: parsed.rows.length });
   }
 
   return report;

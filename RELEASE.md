@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-23 — The right verses in the readings for Christmas
+
+**Bug fixes**
+- The readings for Christmas Eve begin with «The people walking in darkness» (Isaiah 9) again, and Christmas night begins with «But you, Bethlehem Ephrathah» (Micah 5). Several other church days up to 2028 showed a wrong verse or lacked one, and now show the verses the lectionary names.
+- Readings from the Psalms start with the first verse of the psalm instead of its title, and readings that start in the middle of a verse no longer lose that verse.
+
 ## 2026-12-14 — Security update to the web framework
 
 **Behind the scenes**

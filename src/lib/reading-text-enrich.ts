@@ -23,10 +23,11 @@ function osmainTo(
   chapter: number,
   verse: number,
   mappingId: string,
-): { chapter: number; verse: number } {
+  part = 0,
+): { chapter: number; verse: number; part: number } {
   const mapper = getCachedMapper(mappingId);
-  const decoded = ukvnDecode(mapper.toTkvn(ukvnEncode(bookId, chapter, verse)));
-  return { chapter: decoded.chapter, verse: decoded.verse };
+  const decoded = ukvnDecode(mapper.toTkvn(ukvnEncode(bookId, chapter, verse, part)));
+  return { chapter: decoded.chapter, verse: decoded.verse, part: decoded.part };
 }
 
 export interface EnrichedVerse {
@@ -45,25 +46,28 @@ async function rangeToVerses(
   const out: EnrichedVerse[] = [];
   const end = range.verse_end ?? range.verse_start;
   for (let v = range.verse_start; v <= end; v++) {
-    const osnb = osmainTo(range.book_id, range.chapter, v, 'osnb');
+    const letter =
+      v === range.verse_start && range.part_start ? range.part_start
+      : v === end && range.part_end ? range.part_end
+      : null;
+    const partNum = letter ? letter.charCodeAt(0) - 96 : 0;
+    const osnb = osmainTo(range.book_id, range.chapter, v, 'osnb', partNum);
     const verse = await getVerse(range.book_id, osnb.chapter, osnb.verse, bible);
-    if (!verse) continue;
+    if (!verse?.text.trim()) continue;
 
+    // A part that is a WHOLE verse with us (`osnb.part === 0`) is shown whole.
+    // Otherwise the verse is cut, but never to nothing: a one-sentence verse has
+    // no second half, and the whole verse is a better answer than a hole (#325).
     let verseText = verse.text;
     let part: string | undefined;
-    const isFirst = v === range.verse_start;
-    const isLast = v === end;
-    if (isFirst && range.part_start) {
-      const partNum = range.part_start.charCodeAt(0) - 96;
-      verseText = sliceVersePart(verseText, partNum, partNum + 1);
-      part = range.part_start;
-    } else if (isLast && range.part_end && range.part_end !== range.part_start) {
-      const partNum = range.part_end.charCodeAt(0) - 96;
-      verseText = sliceVersePart(verseText, partNum, partNum + 1);
-      part = range.part_end;
+    if (letter && osnb.part > 0) {
+      const cut = sliceVersePart(verse.text, partNum, Math.max(2, partNum));
+      if (cut.trim()) {
+        verseText = cut;
+        part = letter;
+      }
     }
-    if (!verseText.trim()) continue;
-    const display = osmainTo(range.book_id, range.chapter, v, displayMapping);
+    const display = osmainTo(range.book_id, range.chapter, v, displayMapping, partNum);
     out.push({ chapter: display.chapter, verse: display.verse, text: verseText, ...(part && { part }) });
   }
   return out;
