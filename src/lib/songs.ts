@@ -131,8 +131,13 @@ export async function songIndex(): Promise<SongIndex | null> {
   return cached?.index.url === url ? cached.index : null;
 }
 
-/** Forgets the cached index; for tests that point `MUSIC_INDEX_URL` somewhere new. */
-export function resetSongIndex(): void {
+/**
+ * Forgets the cached index; for tests that point `MUSIC_INDEX_URL` somewhere new.
+ * A refresh still on its way is waited for: one that ended after the reset would
+ * put its failure on the next address.
+ */
+export async function resetSongIndex(): Promise<void> {
+  if (inflight) await inflight.catch(() => {});
   cached = null;
   failedAt = 0;
   inflight = null;

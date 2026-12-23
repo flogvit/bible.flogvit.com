@@ -217,6 +217,7 @@ describe('songs — the fetch', () => {
     await Bun.sleep(20);
     expect((await songIndex())?.songs).toHaveLength(1); // the failed refresh kept the old copy
     delete process.env.MUSIC_INDEX_TTL_MS;
+    await resetSongIndex(); // a refresh that ends later would count against the next test
   });
 
   test('MUSIC_INDEX_URL= turns the songs off', async () => {
