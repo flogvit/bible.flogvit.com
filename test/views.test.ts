@@ -11,7 +11,6 @@ import { initBooks } from '../src/lib/bible.ts';
 import { closeSql } from '../src/lib/db.ts';
 import { Footnotes } from '../src/views/footnotes.tsx';
 import { InlineRefs } from '../src/views/inline-refs.tsx';
-import { KeyEventList, VerseRefList } from '../src/views/verse-display.tsx';
 import { ItemTagging } from '../src/views/item-tagging.tsx';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -35,24 +34,6 @@ app.get('/inline-refs', (c) => c.html(InlineRefs({ text: 'Se Joh 3,16 og 1 Mos 1
 
 app.get('/inline-refs-bracket', (c) =>
   c.html(InlineRefs({ text: 'Les [ref:Joh 3,16|Johannes] og [person:moses|Moses].' })),
-);
-
-app.get('/key-events', async (c) =>
-  c.html(
-    await KeyEventList({
-      keyEvents: [
-        {
-          title: 'Guds kjærlighet',
-          description: 'Verdens mest kjente vers.',
-          verses: [{ bookId: 43, chapter: 3, verse: 16 }],
-        },
-      ],
-    }),
-  ),
-);
-
-app.get('/verse-ref-list', async (c) =>
-  c.html(await VerseRefList({ refs: [{ bookId: 1, chapter: 1, verses: [1, 2] }] })),
 );
 
 app.use('*', contextStorage());
@@ -113,6 +94,13 @@ describe('InlineRefs', () => {
     expect(html).toContain('>1 Mos 1,1-3</a>');
   });
 
+  test('chapter and verse with a colon are one reference, not a link to the chapter', () => {
+    const html = String(InlineRefs({ text: 'Fødselen (Luk 2:1-7) og 1 Kor 13:4.' }));
+    expect(html).toContain('>Luk 2:1-7</a>');
+    expect(html).toContain('/luk/2#v1');
+    expect(html).toContain('>1 Kor 13:4</a>');
+  });
+
   test('klammer-referanser med etikett og ressurslenker', async () => {
     const html = await (await app.request('/inline-refs-bracket')).text();
     expect(html).toContain('href="/en/joh/3#v16"');
@@ -121,38 +109,6 @@ describe('InlineRefs', () => {
     expect(html).toContain('href="/en/personer/moses"');
     expect(html).toContain('class="inline-ref-resource"');
     expect(html).toContain('>Moses</a>');
-  });
-});
-
-describe('verse-display (DB)', () => {
-  test('KeyEventList henter verstekst server-side', async () => {
-    const res = await app.request('/key-events');
-    expect(res.status).toBe(200);
-    const html = await res.text();
-    expect(html).toContain('class="event-list"');
-    expect(html).toContain('<h3>Guds kjærlighet</h3>');
-    expect(html).toContain('Verdens mest kjente vers.');
-    expect(html).toContain('John 3:16');
-    expect(html).toContain('Show in context →');
-    expect(html).toContain('href="/en/joh/3#v16"');
-    // Selve versteksten fra databasen. Uten locale i konteksten er gulvet
-    // engelsk (#26), så sitatet skal komme fra osen — ikke fra osnb, som var
-    // hardkodet som default på hvert sitatsted.
-    expect(html).toContain('class="verse-text"');
-    expect(html.toLowerCase()).toContain('for god so loved the world');
-    // Gresk grunntekst under
-    expect(html).toContain('class="original-verse greek"');
-  });
-
-  test('VerseRefList rendrer flere vers med kontekstlenker', async () => {
-    const html = await (await app.request('/verse-ref-list')).text();
-    expect(html.match(/class="verse-group"/g)?.length).toBe(2);
-    expect(html).toContain('Gen 1:1');
-    expect(html).toContain('Gen 1:2');
-    expect(html).toContain('href="/en/1mos/1#v1"');
-    // Hebraisk grunntekst, rtl
-    expect(html).toContain('class="original-verse hebrew"');
-    expect(html).toContain('dir="rtl"');
   });
 });
 

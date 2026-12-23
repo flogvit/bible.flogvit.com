@@ -8,11 +8,10 @@ import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
-import { ItemTagging } from '../../views/item-tagging.tsx';
-import { FELLES_CSS, FELLES_JS, GroupSelect, Hits, LinkRow, ListResult, Section } from '../../views/felles.tsx';
+import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
+import { ExpandRow, FELLES_CSS, FELLES_JS, GroupSelect, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
-import { VerseRefList, verseUrl } from '../../views/verse-display.tsx';
-import { SongSection } from '../../views/songs.tsx';
+import { verseUrl } from '../../views/verse-display.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import {
   getAllThemes,
@@ -21,12 +20,13 @@ import {
   getAllNumberSymbolism,
   getNumberSymbolismByNumber,
   type ThemeData,
-  type ThemeVerseRef,
   type StoryData,
+  type StoryReference,
   type NumberSymbolismData,
   themeTitle,
 } from '../../lib/bible.ts';
-import { getBookInfoById, bookAbbrById, bookName, bookNameById } from '../../lib/books-data.ts';
+import { getBookInfoById, bookAbbrById, bookNameById } from '../../lib/books-data.ts';
+import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
 import { find, STORY_PARTS, storyRows } from '../../lib/study-lists.ts';
 import { verseSpan } from '../../lib/verse-ref-label.ts';
 import { STORY_SLUG_ALIASES } from '../../lib/story-slug-aliases.ts';
@@ -39,21 +39,6 @@ const r = new Hono<AppEnv>();
 // labels are in the dictionary (`story.cat.*`, #21), the order in
 // study-lists.ts.
 const storyCat = (t: Translator, key: string) => tEnum(t, 'story.cat.', key);
-
-/** Referansene i /tall/:number (bok, kapittel, fra–til). */
-type ChapterVerseRef = { bookId: number; chapterId: number; fromVerseId: number; toVerseId: number };
-
-function refUrl(ref: ChapterVerseRef): string {
-  return verseUrl(getBookInfoById(ref.bookId)?.short_name ?? '', ref.chapterId, ref.fromVerseId, ref.toVerseId);
-}
-
-function refLabel(ref: ChapterVerseRef): string {
-  const book = getBookInfoById(ref.bookId);
-  const name = book ? bookName(book) : `Bok ${ref.bookId}`;
-  return ref.fromVerseId === ref.toVerseId
-    ? `${name} ${ref.chapterId}:${ref.fromVerseId}`
-    : `${name} ${ref.chapterId}:${ref.fromVerseId}-${ref.toVerseId}`;
-}
 
 // ---------- /temaer ----------
 
@@ -109,60 +94,54 @@ r.get('/temaer/:tema', async (c) => {
 
   const title = themeTitle(theme);
   const songs = songsTagged(await songIndex(), 'themes', theme.name);
+  const read = await chapterReader();
+  // A theme in the old text format has a line per part: «title: description».
+  const parts = json?.sections ?? theme.content.split('\n').filter((l) => l.trim()).map((line) => {
+    const [head, ...rest] = line.split(':');
+    return { title: head!.trim(), description: rest.join(':').trim(), verses: [] };
+  });
+  const sections = await Promise.all(parts.map(async (part, i) => ({ ...part, id: `del-${i + 1}`, texts: await passages(part.verses, read) })));
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${title} — FLOGVIT.bible`} description={json?.introduction?.slice(0, 155) || `${t('themes.studyFallback')}: ${title}`} styles={['study.css']} scripts={['tagging.js']}>
-      <div class="study-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.themes'), href: '/temaer' }, { label: title }]} />
+    <Layout {...layoutProps(c)} wide title={`${title} — FLOGVIT.bible`} description={(json?.introduction && withoutRefCodes(json.introduction).slice(0, 155)) || `${t('themes.studyFallback')}: ${title}`} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
+      <Breadcrumbs items={[{ label: t('nav.themes'), href: '/temaer' }, { label: title }]} />
+      <div class="dt-page">
+        <div class="dt-head">
           <h1>{title}</h1>
-          <div class="study-tagging"><ItemTagging itemType="theme" itemId={tema} /></div>
-
-          {json ? (
-            <>
-              {json.introduction && (
-                <p class="study-introduction">
-                  <InlineRefs text={json.introduction} />
+          {json?.introduction && (
+            <p class="dt-intro">
+              <InlineRefs text={json.introduction} />
+            </p>
+          )}
+        </div>
+        {sections.length > 1 && (
+          <nav class="dt-aside dt-contents" aria-label={t('dt.contents')}>
+            {sections.map((s) => (
+              <a href={`#${s.id}`}>
+                <span>{s.title}</span>
+                {s.texts.length > 0 && <span class="fl-row-end">{s.texts.length}</span>}
+              </a>
+            ))}
+          </nav>
+        )}
+        <div class="dt-main">
+          {sections.map((s) => (
+            <section class="dt-part" id={s.id}>
+              <h2>{s.title}</h2>
+              {s.description && (
+                <p class="dt-part-line">
+                  <InlineRefs text={s.description} />
                 </p>
               )}
-              <SongSection songs={songs} />
-              <div class="study-sections">
-                {json.sections.map((section) => (
-                  <div class="study-section">
-                    <h2>{section.title}</h2>
-                    {section.description && (
-                      <p class="study-section-desc">
-                        <InlineRefs text={section.description} />
-                      </p>
-                    )}
-                    <VerseRefList refs={section.verses as ThemeVerseRef[]} />
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <div class="study-sections">
-              <SongSection songs={songs} />
-              {theme.content
-                .split('\n')
-                .filter((l) => l.trim())
-                .map((line) => {
-                  const idx = line.indexOf(':');
-                  const t = idx > 0 ? line.slice(0, idx).trim() : line;
-                  const d = idx > 0 ? line.slice(idx + 1).trim() : '';
-                  return (
-                    <div class="study-section">
-                      <h2>{t}</h2>
-                      {d && (
-                        <p>
-                          <InlineRefs text={d} />
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-            </div>
-          )}
+              {s.texts.map((passage) => (
+                <PassageText passage={passage} />
+              ))}
+            </section>
+          ))}
+        </div>
+        <div class="dt-foot">
+          <SongsRow songs={songs} />
+          <TopicRow itemType="theme" itemId={tema} />
         </div>
       </div>
     </Layout>,
@@ -276,50 +255,53 @@ r.get('/historier/:slug', async (c) => {
     return c.notFound();
   }
   const songs = songsTagged(await songIndex(), 'stories', story.slug);
+  const read = await chapterReader();
+  // A text we do not have (Susanna) is not promised with a reference.
+  const texts = (await Promise.all(data.references.map(async (ref) => ({ ref, verses: await passageSpan(ref.bookId, ref, read) })))).filter((x) => x.verses.length > 0);
+  // The story is told in the book it begins in; the same story in another book is a row that opens.
+  // Where one reference is a part of another (the crucifixion has both 27:32-56 and 27:32-44), the whole is enough.
+  const keys = texts.map((x) => new Set(x.verses.map((v) => `${x.ref.bookId}-${v.chapter}-${v.verse}`)));
+  const whole = texts.filter((_, i) => !keys.some((other, j) => j !== i && keys[i]!.isSubsetOf(other) && (other.size > keys[i]!.size || j < i)));
+  const told = whole.filter((x) => x.ref.bookId === whole[0]!.ref.bookId);
+  const elsewhere = whole.filter((x) => !told.includes(x));
+
+  const all = await storyRows();
+  const at = all.findIndex((s) => s.slug === story.slug);
+  const neighbour = (i: number) => (all[i] ? { path: `/historier/${all[i].slug}`, name: all[i].title } : undefined);
+  const refPath = (ref: StoryReference) => verseUrl(getBookInfoById(ref.bookId)?.short_name ?? '', ref.startChapter, ref.startVerse, ref.startChapter === ref.endChapter ? ref.endVerse : undefined);
+  const refName = (ref: StoryReference) => `${bookNameById(ref.bookId)} ${verseSpan(ref)}`;
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${data.title} — FLOGVIT.bible`} description={data.description && withoutRefCodes(data.description).slice(0, 155)} styles={['study.css']} scripts={['tagging.js']}>
-      <div class="study-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.stories'), href: '/historier' }, { label: data.title }]} />
-          <span class="study-card-cat">{storyCat(t, data.category)}</span>
+    <Layout {...layoutProps(c)} wide title={`${data.title} — FLOGVIT.bible`} description={data.description && withoutRefCodes(data.description).slice(0, 155)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
+      <Breadcrumbs items={[{ label: t('nav.stories'), href: '/historier' }, { label: storyCat(t, data.category), href: `/historier/kategori/${data.category}` }, { label: data.title }]} />
+      <div class="dt-page">
+        <div class="dt-main">
           <h1>{data.title}</h1>
           {data.description && (
-            <p class="study-introduction">
+            <p class="dt-intro">
               <InlineRefs text={data.description} />
             </p>
           )}
-          <SongSection songs={songs} />
-          <div class="study-sections">
-            {data.references.map((ref) => {
-              const book = getBookInfoById(ref.bookId);
-              const sameChapter = ref.startChapter === ref.endChapter;
-              const label = book
-                ? sameChapter
-                  ? `${bookName(book)} ${ref.startChapter},${ref.startVerse}${ref.startVerse !== ref.endVerse ? `-${ref.endVerse}` : ''}`
-                  : `${bookName(book)} ${ref.startChapter},${ref.startVerse}-${ref.endChapter},${ref.endVerse}`
-                : '';
-              // Bygg eksplisitte verslister per kapittel (som gamle StoryPage:
-              // 1..200 for mellomkapitler, endVerse for siste). Ikke-eksisterende
-              // vers filtreres bort server-side i getVersesWithOriginal.
-              const refsForRange: ThemeVerseRef[] = [];
-              for (let ch = ref.startChapter; ch <= ref.endChapter; ch++) {
-                const from = ch === ref.startChapter ? ref.startVerse : 1;
-                const to = ch === ref.endChapter ? ref.endVerse : 200;
-                refsForRange.push({
-                  bookId: ref.bookId,
-                  chapter: ch,
-                  verses: Array.from({ length: to - from + 1 }, (_, k) => from + k),
-                });
-              }
-              return (
-                <div class="study-section">
-                  {label && <h2>{label}</h2>}
-                  <VerseRefList refs={refsForRange} />
-                </div>
-              );
-            })}
-          </div>
+          {told.map(({ ref, verses }) => (
+            <section class="dt-story">
+              <h2>
+                <a href={lhref(refPath(ref))}>{refName(ref)}</a>
+              </h2>
+              <VerseText bookId={ref.bookId} verses={verses} />
+            </section>
+          ))}
+          {elsewhere.map(({ ref, verses }) => (
+            <ExpandRow name={refName(ref)}>
+              <VerseText bookId={ref.bookId} verses={verses} />
+              <a class="fl-link" href={lhref(refPath(ref))}>{t('fl.readInChapter')}</a>
+            </ExpandRow>
+          ))}
+        </div>
+        <div class="dt-aside">
+          <PrevNext label={t('nav.stories')} prev={neighbour(at - 1)} next={neighbour(at + 1)} />
+        </div>
+        <div class="dt-foot">
+          <SongsRow songs={songs} />
         </div>
       </div>
     </Layout>,
@@ -421,32 +403,30 @@ r.get('/tall/:number', async (c) => {
     return c.notFound();
   }
 
+  const places = data.references.map((ref) => ({ bookId: ref.bookId, chapter: ref.chapterId, verse: ref.fromVerseId, end: ref.toVerseId }));
+
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('numbers.crumb', { n: data.number })}: ${data.meaning} — FLOGVIT.bible`} description={data.description.slice(0, 155)} styles={['study.css']} scripts={['tagging.js']}>
-      <div class="study-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.numbers'), href: '/tall' }, { label: tCtx()('numbers.crumb', { n: data.number }) }]} />
-          <div class="study-number-header">
-            <span class="study-big-number">{data.number}</span>
-            <h1>{data.meaning}</h1>
+    <Layout {...layoutProps(c)} wide title={`${t('numbers.crumb', { n: data.number })}: ${data.meaning} — FLOGVIT.bible`} description={data.description.slice(0, 155)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
+      <Breadcrumbs items={[{ label: t('nav.numbers'), href: '/tall' }, { label: t('numbers.crumb', { n: data.number }) }]} />
+      <div class="dt-page">
+        <div class="dt-main">
+          <h1 class="dt-number">
+            <span>{data.number}</span> {data.meaning}
+          </h1>
+          <div class="dt-text">
+            {data.description}
+            {data.footnotes && data.footnotes.length > 0 && <Footnotes footnotes={data.footnotes} defaultOpen />}
           </div>
-          <div class="study-tagging"><ItemTagging itemType="number-symbolism" itemId={String(data.number)} /></div>
-          <div class="study-description">
-            <p>
-              {data.description}
-              {data.footnotes && data.footnotes.length > 0 && <Footnotes footnotes={data.footnotes} defaultOpen />}
-            </p>
-          </div>
-          {data.references.length > 0 && (
-            <div class="study-refs">
-              <h2>{t('numbers.references', { n: data.references.length })}</h2>
-              <div class="study-ref-list">
-                {data.references.map((ref) => (
-                  <a href={lhref(refUrl(ref))} class="person-ref-chip">{refLabel(ref)}</a>
-                ))}
-              </div>
-            </div>
-          )}
+        </div>
+        {places.length > 0 && (
+          <aside class="dt-aside" aria-label={t('numbers.references', { n: places.length })}>
+            <DetailSection title={t('numbers.references', { n: places.length })}>
+              <Places places={places} />
+            </DetailSection>
+          </aside>
+        )}
+        <div class="dt-foot">
+          <TopicRow itemType="number-symbolism" itemId={String(data.number)} />
         </div>
       </div>
     </Layout>,

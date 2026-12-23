@@ -1,13 +1,19 @@
 # Release notes
 
-## 2026-12-23 — The church year
+## 2026-12-23 — The church year, and pages that begin with their content
 
 **New features**
+- People, stories, themes and numbers begin with what they are about. Songs are one row at the bottom, and so is adding a topic.
+- A person’s page shows the life in events that lead to the text, the family, and where in the Bible the person is, by book and chapter.
+- Bible texts read as running text with one reference each. Tap a verse to copy it, share it or read it in its chapter.
+- Every story leads to the one before and the one after.
+- On a wide screen these pages use two columns.
 - Feast days and lectionary readings are one page, “Church year”. The next day stands on top with its texts, then every coming day by month. Choose all days, feast days or Jewish feasts.
 - A day shows its texts first, and what the day is about below them. In Norwegian these are the readings of the Church of Norway: Christmas Eve is Luke 2.
 
 **Bug fixes**
 - The Easter vigil and the day of prayer stood on the wrong date.
+- “Luke 2:1-7” in a text leads to the verses, not only to the chapter.
 - A reading is named with the same verse numbers in the list, on the front page and on its own page.
 
 ## 2026-12-23 — Lists you can find something in

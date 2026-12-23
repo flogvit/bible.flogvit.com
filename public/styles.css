@@ -976,60 +976,6 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   letter-spacing: 0.06em;
 }
 
-.event-list { display: flex; flex-direction: column; gap: 24px; }
-.event {
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-  padding: 24px;
-}
-.event-header { margin-bottom: 16px; }
-.event-header h3 {
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 1.125rem;
-  margin: 0 0 4px;
-}
-.event-description {
-  color: var(--muted);
-  font-style: italic;
-  margin: 0 0 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-}
-/* Skillelinja over skiller beskrivelsen fra skriftstedet. Har hendelsen ingen
-   vers vi kan vise, åpner den mot ingenting — da er den et løfte kortet ikke
-   holder, og den skal bort sammen med lufta under (#73). */
-.event-no-verses .event-description {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-.verse-group { margin-top: 8px; }
-.verse-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-.verse-ref-link {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--gold-text);
-  text-decoration: none;
-}
-.verse-ref-link:hover { text-decoration: underline; }
-.open-context {
-  font-size: 0.875rem;
-  color: var(--muted);
-  text-decoration: none;
-  margin-left: auto;
-}
-.open-context:hover { color: var(--gold-text); }
-
 /* ItemTagging (views/item-tagging.tsx + js/tagging.js) */
 .item-tagging { margin-top: 8px; }
 .item-tagging.compact { position: relative; display: inline-block; margin-top: 0; }
@@ -1209,12 +1155,6 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
 /* Songs from FLOGVIT.music (#188): chapter study block, verse detail, and the
    theme, person and story pages. Here and not in a page sheet, since all four
    load different ones. */
-.song-section { margin: 0 0 28px; }
-.song-section h2 {
-  margin-bottom: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-}
 .song-list { list-style: none; margin: 0; padding: 0; }
 .song {
   display: flex;

@@ -51,14 +51,3 @@ export function SongList({ songs }: { songs: Song[] }) {
     </>
   );
 }
-
-/** The «Songs» section of a theme, person or story page; nothing when there are none. */
-export function SongSection({ songs }: { songs: Song[] }) {
-  if (songs.length === 0) return null;
-  return (
-    <section class="song-section">
-      <h2>{tCtx()('songs.title')}</h2>
-      <SongList songs={songs} />
-    </section>
-  );
-}

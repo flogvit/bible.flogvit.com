@@ -6,7 +6,7 @@ import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { EditionCredit } from '../../views/edition-credit.tsx';
-import { ItemTagging } from '../../views/item-tagging.tsx';
+import { DETAIL_STYLES, TopicRow } from '../../views/detail.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupSelect, Hits, LinkRow, ListResult, RunningVerses, Section } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
@@ -58,7 +58,6 @@ function ProphecyPassage({ what, passage }: { what: string; passage: ProphecyRef
       </div>
       <RunningVerses
         bookId={passage.book_id}
-        bookShortName={shortName}
         chapter={passage.chapter}
         start={passage.verse_start}
         end={passage.verse_end}
@@ -337,7 +336,7 @@ r.get('/profetier', async (c) => {
     <Layout {...layoutProps(c)}
       title={`${t('pr.title')} — FLOGVIT.bible`}
       description={t('pr.meta')}
-      styles={[FELLES_CSS, 'persons.css']}
+      styles={DETAIL_STYLES}
       scripts={[FELLES_JS, 'tagging.js']}
     >
       <div class="reading-container">
@@ -376,9 +375,7 @@ r.get('/profetier', async (c) => {
                     <InlineRefs text={p.explanation} />
                   </p>
                 )}
-                <div class="study-tagging">
-                  <ItemTagging itemType="prophecy" itemId={p.id} />
-                </div>
+                <TopicRow itemType="prophecy" itemId={p.id} />
               </ExpandRow>
             ))}
           </Section>
@@ -478,7 +475,6 @@ r.get('/paralleller/:id', async (c) => {
               <h2 class="pa-gospel">{gospelName(p.gospel)}</h2>
               <RunningVerses
                 bookId={p.book_id}
-                bookShortName={p.book_short_name || ''}
                 chapter={p.chapter}
                 start={p.verse_start}
                 end={p.verse_end}
