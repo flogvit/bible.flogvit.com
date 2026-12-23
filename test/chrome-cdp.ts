@@ -393,7 +393,10 @@ export class Page {
     const deadline = Date.now() + NAVIGATION_ATTEMPT_MS;
     const left = () => Math.max(1, deadline - Date.now());
     const probe = <T>(fn: () => T) => this.evaluateWithin(left(), fn);
-    await this.chrome.call('Page.navigate', { url }, this.sessionId, left());
+    const { errorText } = (await this.chrome.call('Page.navigate', { url }, this.sessionId, left())) as { errorText?: string };
+    // Chrome shows a page of its own when a load fails, and that page settles too: the
+    // test then went on in it and failed on `localStorage`, 16 tests in a row (#331).
+    if (errorText) throw new Error(errorText);
     while (Date.now() < deadline) {
       try {
         if ((await probe(() => document.readyState)) !== 'complete') {

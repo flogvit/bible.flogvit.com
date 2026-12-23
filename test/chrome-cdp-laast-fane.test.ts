@@ -95,3 +95,21 @@ test('a browser that dies during a navigation is «Chrome er borte», not a new 
     await chrome.close();
   }
 }, 90_000);
+
+// Without this the test goes on in Chrome's own error page and fails on something
+// else there (#331).
+test('a page that never loaded is red with the reason, not measured as if it had', async () => {
+  const chrome = await Chrome.launch();
+  const gone = Bun.serve({ port: 0, fetch: () => page('vanlig') });
+  const address = `http://localhost:${gone.port}/`;
+  gone.stop(true);
+  try {
+    const tab = await chrome.open(url('/'));
+    await expect(tab.navigate(address)).rejects.toThrow(/ERR_CONNECTION_REFUSED/);
+    await tab.navigate(url('/'));
+    expect(await tab.evaluate(() => document.title)).toBe('vanlig');
+    await tab.close();
+  } finally {
+    await chrome.close();
+  }
+}, 90_000);
