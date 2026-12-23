@@ -252,10 +252,37 @@ at det er FEIL tekst.
   som delstrenger, siden «10,1-4» ikke inneholder teksten «10,4»). DEPLOYEN
   (`runMigrations` kaller reparasjonen — ellers kjøres den aldri i prod, og
   fiksen er usynlig for leseren uten at noe blir rødt). Åtte mutasjoner kjørt.
-- **En RESTANSE, ikke løst her:** `sliceVersePart` gir tom streng for 8 av 29
-  del-adresser (`64,6b`, `Matt 1,20b`, `Rom 10,8b` …), og verset forsvinner da
-  stille fra lesningen. Derfor begynner denne lesningen på 64,7 og ikke på 64,6b.
-  Det gjelder også lesninger innenfor ett kapittel og er en egen sak.
+- **Restansen (`sliceVersePart` ga tom streng for en «b») er løst i #325**, se under.
+
+#### Every reading shows the verses its address names (#325)
+
+On Christmas Eve 2026 the reading `Jes 9,1a.2.6-7@dnb2024` showed Isa 9:4 («For
+hver støvel …») and lacked 9:1 («Folket som vandrer i mørket»). 17 addresses on
+29 days were wrong, with these causes:
+
+- **The repair was too narrow.** It only touched the «whole chapter» fallback, so
+  rows parsed with an older numbering file stayed. `repairReadingRefs()` now
+  compares every address with what `parseReadingRefMarkup()` gives today and
+  rewrites the ones that differ, so a changed mapping file reaches the reader at
+  the next deploy. It lifts the sync version when it changed something.
+- **The verse part was dropped on the way through osmain.** `Ps 67,2` is `67:1b`
+  there, and without the «b» the reader got the psalm title. `ReadingRefRow`
+  carries the part, and a part in the middle of a run starts a new row.
+- **A cut may never leave nothing.** «b» is part 2 of 2, not of 3, and a verse
+  that cannot be cut is shown whole.
+- **The pruning measured osmain rows against osnb.** Jonah 2:1 is 1:17 in osmain,
+  so it looked dead and `pruneDanglingRefs()` deleted it. Joel 3:1-2 and Mal 4:4-6
+  could lose the whole reading that way. `reading_text_refs` is now in
+  `UNCHECKED_TABLES`: the repair already keeps every row equal to its address.
+- **«3 Joh 11» was read as chapter 11.** A book of one chapter is cited by verse.
+
+A reading whose rows are ALL gone cannot be repaired from the database. It comes
+back at the next import, because the hash in `import-bible.ts` carries a version
+(`reading-ref:2`). Rom 16:25-27 stays without text: osnb ends the chapter at 24.
+
+Guard: `test/reading-ref-verses.test.ts` looks each address up by another route
+(`getKvnMappingData().verseMap`). **Stage `kvn-package` from free-bible's
+`origin/main` before trusting it**: the mapping files are the input.
 
 #### En nummerering vi ikke HAR feller ikke deployen (#100)
 
@@ -265,7 +292,7 @@ systemnavnet fra kilden rått videre til `loadUkvnMapping()`, som er
 ubehandlet ENOENT-kast midt i parsingen — ordrett signaturen saken er meldt på,
 `open '<sti>/mappings/osnb2.ukvn.json'`.
 
-- **Prisen er en DEPLOY, ikke en side.** `repairWholeChapterReadingRefs()`
+- **Prisen er en DEPLOY, ikke en side.** `repairReadingRefs()`
   kjøres fra `ensureSchema()` ved hver deploy (#92) og har ingen `try`. Én slik
   rad feller `bun scripts/init-db.ts`, som deployen kjører fra det nye imaget
   FØR restart — da står hele appen uten utrulling til noen finner raden.

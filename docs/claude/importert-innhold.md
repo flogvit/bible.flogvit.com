@@ -45,6 +45,10 @@ adresse vi ikke har.**
 - **#92 En lesning som krysser et kapittelskille** oversettes ved endene og fylles
   mot `verse-counts.ts` (`src/lib/reading-ref.ts`); etiketten bygges av VERSENE
   (`formatVerseRefLabel()`), aldri av markupen med `@mapping`.
+- **#325 Every reading shows the verses its address names.** `repairReadingRefs()`
+  (every deploy) rewrites rows that differ from what the address gives today; the
+  verse part (`67:1b`) follows the address through osmain. Guard:
+  `test/reading-ref-verses.test.ts`.
 - **#100 En nummerering vi ikke har gir null, ikke et ENOENT-kast** — kastet felte
   `init-db` og dermed hele deployen. Reparasjonen rapporterer det den lot stå.
 - **#111 En fiks som bare finnes på ÉN disk er ikke levert.**

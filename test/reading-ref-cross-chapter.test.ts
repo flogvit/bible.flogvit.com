@@ -24,7 +24,7 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { getSql } from '../src/lib/db.ts';
 import { href } from '../src/lib/i18n.ts';
-import { parseReadingRefMarkup, repairWholeChapterReadingRefs } from '../src/lib/reading-ref.ts';
+import { parseReadingRefMarkup, repairReadingRefs } from '../src/lib/reading-ref.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -244,7 +244,7 @@ describe('REPARASJONEN: raden som alt ligger i basen rettes ved deploy', () => {
     const sql = getSql();
     seededId = await seedDefekten();
 
-    const report = await repairWholeChapterReadingRefs(sql);
+    const report = await repairReadingRefs(sql);
     expect(report.repaired.some((r) => r.displayRef === MARKUP)).toBe(true);
 
     const rows = (await sql`
@@ -277,7 +277,7 @@ describe('REPARASJONEN: raden som alt ligger i basen rettes ved deploy', () => {
       sortOrder: 0,
     });
 
-    const report = await repairWholeChapterReadingRefs(sql);
+    const report = await repairReadingRefs(sql);
     expect(report.repaired.filter((r) => r.displayRef === '[ref:Sal 23@dnb2024]')).toEqual([]);
 
     const etter = (await sql`
@@ -289,7 +289,7 @@ describe('REPARASJONEN: raden som alt ligger i basen rettes ved deploy', () => {
   });
 
   test('den er idempotent — andre kjøring retter ingenting', async () => {
-    const report = await repairWholeChapterReadingRefs(getSql());
+    const report = await repairReadingRefs(getSql());
     expect(report.repaired.filter((r) => r.displayRef === MARKUP)).toEqual([]);
   });
 
@@ -391,8 +391,8 @@ describe('SIDA: leseren får hele lesningen, og etiketten navngir den', () => {
 // innholdsimport — altså er fiksen usynlig for leseren uten at noe blir rødt.
 
 describe('DEPLOYEN: reparasjonen kjøres ved hver utrulling', () => {
-  test('runMigrations kaller repairWholeChapterReadingRefs', async () => {
+  test('runMigrations kaller repairReadingRefs', async () => {
     const src = await Bun.file('src/lib/schema.ts').text();
-    expect(/^(?!\s*(?:\/\/|\*)).*\brepairWholeChapterReadingRefs\(sql\)/m.test(src)).toBe(true);
+    expect(/^(?!\s*(?:\/\/|\*)).*\brepairReadingRefs\(sql\)/m.test(src)).toBe(true);
   });
 });

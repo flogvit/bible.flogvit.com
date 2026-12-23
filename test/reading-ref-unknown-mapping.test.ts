@@ -16,7 +16,7 @@
 // nettopp en markup vi ikke kan lese.
 //
 // UTSLAGET er verre her enn på .no, og det er derfor vakta finnes.
-// `repairWholeChapterReadingRefs()` kjøres fra `ensureSchema()`, altså ved HVER
+// `repairReadingRefs()` kjøres fra `ensureSchema()`, altså ved HVER
 // deploy (#92), og har ingen `try`. Én rad med et systemnavn vi ikke kjenner
 // feller dermed `bun scripts/init-db.ts`, som deployen kjører fra det nye imaget
 // FØR restart — altså står hele bible.flogvit.com uten utrulling til noen
@@ -33,7 +33,7 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { getSql } from '../src/lib/db.ts';
 import {
   parseReadingRefMarkup,
-  repairWholeChapterReadingRefs,
+  repairReadingRefs,
   formatReadingRefRepair,
   readingRefRepairIsEmpty,
 } from '../src/lib/reading-ref.ts';
@@ -156,7 +156,7 @@ describe('DEPLOYEN: én ulesbar adresse feller ikke ensureSchema()', () => {
     await seedFallbackRad(DATO_EKTE, MARKUP_EKTE, 23, 63);
 
     // Selve saken: dette kastet ENOENT og tok hele migreringen med seg.
-    const rapport = await repairWholeChapterReadingRefs(getSql());
+    const rapport = await repairReadingRefs(getSql());
 
     // Raden vi ikke kan lese står uendret — reparasjonen gjetter ikke (#61).
     expect(await radeneFor(DATO_UKJENT)).toEqual([
@@ -174,7 +174,7 @@ describe('DEPLOYEN: én ulesbar adresse feller ikke ensureSchema()', () => {
   test('RAPPORTEN navngir adressen og nummereringen — en stille skip er usynlig', async () => {
     await seedFallbackRad(DATO_UKJENT, MARKUP_UKJENT, 19, 1);
 
-    const rapport = await repairWholeChapterReadingRefs(getSql());
+    const rapport = await repairReadingRefs(getSql());
     expect(readingRefRepairIsEmpty(rapport)).toBe(false);
     expect(rapport.unreadable).toContainEqual({ displayRef: MARKUP_UKJENT, system: DØD_ID });
 
