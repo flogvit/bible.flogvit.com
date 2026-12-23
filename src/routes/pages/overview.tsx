@@ -19,6 +19,7 @@ import {
   getAllReadingTexts,
   getReadingTextById,
   getReadingTextsByDate,
+  readingNameKey,
   getReadingTextLanguages,
   getReadingTextContentLanguages,
   getProphecies,
@@ -354,7 +355,7 @@ function formatMonth(yearMonth: string): string {
 export function readingDayNames(texts: { name: string }[]): string {
   const names = new Map<string, string>();
   for (const { name } of texts) {
-    const key = name.replace(/\s+/g, '').toLowerCase();
+    const key = readingNameKey(name);
     if (!names.has(key)) names.set(key, name.replace(/\s*\/\s*/g, ' / ').replace(/\s+/g, ' ').trim());
   }
   return [...names.values()].join(' · ');
