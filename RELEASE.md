@@ -1,5 +1,12 @@
 # Release notes
 
+## 2026-12-23 — A chapter your translation does not have
+
+**Bug fixes**
+- A chapter the chosen translation lacks, such as Isaiah in Tyndale or Matthew in the Hebrew Bible, opens in your usual translation with a line that says so. It was “not found”.
+- Next, Previous and the list of books no longer lead to a chapter the translation does not have.
+- Malachi 4 in the King James Version opens at the same verses in our numbering, Malachi 3:19–24.
+
 ## 2026-12-23 — The church year, and pages that begin with their content
 
 **New features**

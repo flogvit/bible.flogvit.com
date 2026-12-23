@@ -2358,7 +2358,6 @@ export async function chaptersInEdition(
   bible: string,
   chapters: { bookId: number; chapter: number }[],
 ): Promise<Set<string>> {
-  if (chapters.length === 0) return new Set();
   const rows = (await getSql().unsafe(
     `SELECT DISTINCT book_id, chapter FROM verses
      WHERE bible = ? AND verse IN (1, 2, 3) AND (book_id, chapter) IN (${chapters.map(() => '(?, ?)').join(', ')})`,
