@@ -7,7 +7,8 @@
 //
 // Requires the local DB (DBngin :3326) with imported content.
 
-import { describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { Chrome, type Page } from './chrome-cdp.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { chaptersInEdition, getBibleEditions, getVerses } from '../src/lib/bible.ts';
@@ -164,4 +165,52 @@ describe('a chapter only the other numbering has', () => {
       expect((await get(path)).status, path).toBe(404);
     }
   });
+});
+
+// The picker's chapters and the arrow keys are built in the browser.
+describe('the scripts follow the same links', () => {
+  let server: ReturnType<typeof Bun.serve>;
+  let chrome: Chrome;
+  let tab: Page;
+  beforeAll(async () => {
+    server = Bun.serve({ port: 0, fetch: app.fetch });
+    chrome = await Chrome.launch();
+    tab = await chrome.open('about:blank');
+  }, 60_000);
+  afterAll(async () => {
+    await tab?.close();
+    await chrome?.close();
+    server?.stop(true);
+  }, 30_000);
+
+  test('the picker: Matthew without the Tanakh, Genesis with it', async () => {
+    await tab.navigate(`http://localhost:${server.port}/en/mal/3?bible=tanach`);
+    const firstChapterOf = (slug: string) =>
+      tab.evaluate((s: string) => {
+        (document.querySelector(`[data-picker-slug="${s}"]`) as HTMLElement).click();
+        return document.querySelector('[data-picker-grid] a')!.getAttribute('href');
+      }, slug);
+    expect(await firstChapterOf('matt')).toBe('/en/matt/1');
+    expect(await firstChapterOf('1mos')).toBe('/en/1mos/1?bible=tanach');
+  });
+
+  for (const [key, from, to] of [
+    ['ArrowRight', '/en/mal/3?bible=tanach', '/en/matt/1'],
+    ['ArrowRight', '/en/matt/1?bible=sblgnt', '/en/matt/2?bible=sblgnt'],
+    ['ArrowLeft', '/en/mal/3?bible=tanach', '/en/mal/2?bible=tanach'],
+  ] as const) {
+    test(`${key} on ${from} leads to ${to}`, async () => {
+      await tab.navigate(`http://localhost:${server.port}${from}`);
+      await tab.evaluate((k: string) => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
+      }, key);
+      const here = () => tab.evaluate(() => location.pathname + location.search).catch(() => '');
+      let at = '';
+      for (let i = 0; i < 50 && at !== to; i++) {
+        await Bun.sleep(100);
+        at = (await here()) as string;
+      }
+      expect(at).toBe(to);
+    });
+  }
 });
