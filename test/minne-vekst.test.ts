@@ -85,7 +85,9 @@ function måling(): Promise<Måling> {
       cwd: rot,
       stdout: 'pipe',
       stderr: 'pipe',
-      env: { ...process.env, MINNE_PROBE_PASS: '20', MINNE_PROBE_RUNDER: '12' },
+      // The study content has a budget and an account of its own (#332), so it is
+      // off, like the page cache in the probe: neither is what this looks for.
+      env: { ...process.env, MINNE_PROBE_PASS: '20', MINNE_PROBE_RUNDER: '12', CONTENT_CACHE_MAX_BYTES: '1' },
     });
     const [ut, feil] = await Promise.all([
       new Response(proc.stdout).text(),

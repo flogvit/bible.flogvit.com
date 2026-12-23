@@ -513,12 +513,16 @@ describe('mobil-chrome: skinna gjentar ikke verktøylinja (#56)', () => {
 
   /**
    * Hva hver brikke i skinna FAKTISK gjør: en adresse, og — når den peker på
-   * sida vi står på — hvilke query-parametre den endrer.
+   * sida vi står på — hvilke query-parametre den endrer. En knapp går dit
+   * skjemaet sitt går (#332).
    */
   function railActions() {
     const here = new URL(location.href);
-    return Array.from(document.querySelectorAll('.chapter-rail a[href]')).map((el) => {
-      const url = new URL(el.getAttribute('href')!, location.href);
+    return Array.from(document.querySelectorAll('.chapter-rail a[href], .chapter-rail button')).map((el) => {
+      const url = new URL(el.getAttribute('href') ?? (el as HTMLButtonElement).form!.action, location.href);
+      if (el instanceof HTMLButtonElement) {
+        for (const [name, value] of new FormData(el.form!, el)) url.searchParams.set(name, String(value));
+      }
       const changed: string[] = [];
       for (const name of new Set([...url.searchParams.keys(), ...here.searchParams.keys()])) {
         const to = url.searchParams.get(name) ?? '';
