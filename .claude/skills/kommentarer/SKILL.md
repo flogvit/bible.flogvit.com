@@ -60,8 +60,10 @@ Kildespråket (`meta.json` → `language`) importeres alltid helt.
 - **Visningen (#286):** bare leserens språk; kilden bak én lukket `<details>`
   per del (#269s «side om side» er overstyrt av eieren 27.11). Studiepanelet
   viser etikett + første linjer; teksten leses i `<dialog data-cm-reader>`,
-  så bred som `.chapter-content` og i versteksten størrelse (studium.js).
-  Bokas innledning står i «Sammendrag». Uten JS viser `:target` delen.
+  så bred som tekstkolonnen og i versteksten størrelse (studium.js). Teksten er
+  en egen side, `/<bok>/<kap>/kommentar`, som studium.js henter når en del åpnes
+  (#337): den var over halve vekta av kapittelsida (Salme 119: 219 kB, 47 uten).
+  Bokas innledning står i «Sammendrag». Uten JS leder lenka til den siden.
 - **Bryterne (#286):** `bible-settings.commentaries.<id>`, på som standard;
   den gamle `showCommentary: false` gjelder til leseren velger per verk
   (`commentaryOn`). Alt som viser et verk bærer `data-commentary-work`, og

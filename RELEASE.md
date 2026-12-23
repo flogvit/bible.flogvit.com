@@ -1,5 +1,23 @@
 # Release notes
 
+## 2026-12-23 — A new reading page
+
+**New features**
+- The text comes first: the first verse is at the top of the screen, on a phone and on a computer.
+- Press anywhere in a verse to open it. References with their text, the original word by word, footnotes, prophecies, commentary and songs are rows you open one at a time.
+- Copy and Share stand on every verse and are free. Favourite, Note and List are marked “plus” before you press them.
+- “About John 3” gathers the summary, the people, the key words and the rest in one list that shows what is inside each row.
+- On a phone, one bar at the bottom has the chapter, the edition, the text size, the study list and the next chapter.
+- Search among the editions, and choose running text or a page without verse numbers.
+- The commentary on a chapter has an address of its own.
+
+**Polish**
+- The end of a chapter says what the next one is about.
+- Footnote stars no longer stand in the text. The footnotes are in the verse you open.
+
+**Behind the scenes**
+- A chapter page is about half the size it was: what there is about a verse, and the commentary, is fetched when you open it.
+
 ## 2026-12-23 — One search
 
 **New features**
