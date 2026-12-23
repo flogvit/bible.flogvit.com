@@ -37,6 +37,56 @@ export function ExpandRow({ name, line, children }: { name: string; line?: Child
   );
 }
 
+/**
+ * A row that opens on its own (#337): the other rows leave, and the row's own
+ * heading is the way back. That is CSS on `<details>`, so it works without
+ * JavaScript. The rows are direct children of an element with class `fl-drills`.
+ */
+export function DrillRow({
+  id,
+  title,
+  count,
+  line,
+  lineLang,
+  attrs,
+  children,
+}: {
+  id: string;
+  title: Child;
+  count?: number;
+  /** One line that shows what is inside. */
+  line?: Child;
+  lineLang?: string;
+  attrs?: Record<string, string | boolean | undefined>;
+  children: Child;
+}) {
+  return (
+    <details class="fl-drill" data-block-id={id} {...attrs}>
+      <summary class="fl-drill-head">
+        <DrillLabel title={title} count={count} line={line} lineLang={lineLang} />
+      </summary>
+      <div class="fl-drill-body">{children}</div>
+    </details>
+  );
+}
+
+/** What a row says: used by `DrillRow`, and by a row that is a link. */
+export function DrillLabel({ title, count, line, lineLang }: { title: Child; count?: number; line?: Child; lineLang?: string }) {
+  return (
+    <span class="fl-drill-label">
+      <span class="fl-drill-title">
+        {title}
+        {count ? <span class="fl-drill-count"> {count}</span> : null}
+      </span>
+      {line && (
+        <span class="fl-drill-line" lang={lineLang}>
+          {line}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** Choice of group, with the number of rows it leaves. Needs JavaScript, so felles.js shows it. */
 export function GroupSelect({
   label,

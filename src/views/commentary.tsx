@@ -103,10 +103,13 @@ function Paragraph({ text, lang, verbatim }: { text: string; lang: string; verba
 /** Delene et verk har på siden, i leserekkefølge: bokas innledning først. */
 const partsOf = (c: CommentaryForChapter) => (c.bookIntro ? [c.bookIntro, ...c.sections] : c.sections);
 
-/** En lenke som åpner delen i lesevisningen. */
-function Teaser({ c, part, chapter, t }: { c: CommentaryForChapter; part: CommentarySectionView; chapter: number; t: Translator }) {
+/** The chapter's commentary, on a page of its own (#337). */
+export const commentaryPath = (slug: string, chapter: number) => lhref(`/${slug}/${chapter}/kommentar`);
+
+/** En lenke som åpner delen i lesevisningen, eller på kommentarens egen side. */
+function Teaser({ c, part, chapter, path, t }: { c: CommentaryForChapter; part: CommentarySectionView; chapter: number; path: string; t: Translator }) {
   return (
-    <a class="cm-teaser" href={`#${commentaryAnchor(c.work.id, part)}`} data-cm-open>
+    <a class="cm-teaser" href={`${path}#${commentaryAnchor(c.work.id, part)}`} data-cm-open>
       <span class="cm-teaser-label">{partLabel(part, chapter, t)}</span>
       <span class="cm-teaser-text" lang={c.language}>
         {teaserText(part)}
@@ -116,7 +119,7 @@ function Teaser({ c, part, chapter, t }: { c: CommentaryForChapter; part: Commen
 }
 
 /** Kommentarblokka i studiepanelet: per verk, en smakebit per del. */
-export function CommentaryPanel({ commentary, chapter, t }: { commentary: CommentaryForChapter[]; chapter: number; t: Translator }) {
+export function CommentaryPanel({ commentary, chapter, path, t }: { commentary: CommentaryForChapter[]; chapter: number; path: string; t: Translator }) {
   return (
     <div class="cm-block">
       {commentary.map((c) => (
@@ -128,7 +131,7 @@ export function CommentaryPanel({ commentary, chapter, t }: { commentary: Commen
           <ul class="cm-teasers">
             {c.sections.map((s) => (
               <li>
-                <Teaser c={c} part={s} chapter={chapter} t={t} />
+                <Teaser c={c} part={s} chapter={chapter} path={path} t={t} />
               </li>
             ))}
           </ul>
@@ -139,17 +142,17 @@ export function CommentaryPanel({ commentary, chapter, t }: { commentary: Commen
 }
 
 /** Bokas innledning per verk, i «Sammendrag» ved «Om <bok>» (#286). */
-export function CommentaryBookIntros({ commentary, chapter, t }: { commentary: CommentaryForChapter[]; chapter: number; t: Translator }) {
+export function CommentaryBookIntros({ commentary, chapter, path, t }: { commentary: CommentaryForChapter[]; chapter: number; path: string; t: Translator }) {
   return (
     <>
       {commentary
         .filter((c) => c.bookIntro)
         .map((c) => (
-          <div class="st-summary-item cm-book-intro" data-summary-kind="commentary-intro" data-commentary-work={c.work.id}>
-            <h4 class="st-summary-sub">
+          <div class="rd-summary cm-book-intro" data-summary-kind="commentary-intro" data-commentary-work={c.work.id}>
+            <h4 class="rd-sub">
               <WorkTitle c={c} class="cm-work-name" />
             </h4>
-            <Teaser c={c} part={c.bookIntro!} chapter={chapter} t={t} />
+            <Teaser c={c} part={c.bookIntro!} chapter={chapter} path={path} t={t} />
           </div>
         ))}
     </>
@@ -160,18 +163,25 @@ export function CommentaryBookIntros({ commentary, chapter, t }: { commentary: C
 export const commentaryCount = (commentary: CommentaryForChapter[]) => commentary.reduce((n, c) => n + c.sections.length, 0);
 
 /**
- * Lesevisningen: hele teksten for hver del, én om gangen (studium.js åpner
- * den, måler hovedspalten og blar). Uten JS viser `:target` delen under
- * kapittelteksten, så hver lenke fortsatt leder til teksten.
+ * The reading view in the chapter: empty until the reader opens a part. The text
+ * is more than half of a chapter page's weight (Psalm 119: 219 kB, 47 without it)
+ * and studium.js fetches it from `src` (#337).
  */
-export function CommentaryReader({ commentary, chapter, t }: { commentary: CommentaryForChapter[]; chapter: number; t: Translator }) {
-  const all = commentary.flatMap((c) => partsOf(c).map((part) => ({ c, part })));
-  if (all.length === 0) return null;
+export function CommentaryReader({ src, t }: { src: string; t: Translator }) {
   return (
-    <dialog class="cm-reader" data-cm-reader aria-label={t('rd.commentary')}>
+    <dialog class="cm-reader" data-cm-reader data-src={src} aria-label={t('rd.commentary')}>
       <button type="button" class="cm-reader-close" data-cm-close aria-label={t('common.close')}>
         ✕
       </button>
+    </dialog>
+  );
+}
+
+/** The whole text of every part, in reading order: the commentary's own page. */
+export function CommentaryParts({ commentary, chapter, chapterHref, t }: { commentary: CommentaryForChapter[]; chapter: number; chapterHref: string; t: Translator }) {
+  const all = commentary.flatMap((c) => partsOf(c).map((part) => ({ c, part })));
+  return (
+    <div data-cm-parts>
       {all.map(({ c, part }, i) => {
         const translated = c.language !== c.work.sourceLanguage;
         const source = translated ? part.sourceParagraphs : null;
@@ -186,7 +196,7 @@ export function CommentaryReader({ commentary, chapter, t }: { commentary: Comme
                 <WorkTitle c={c} class="cm-work-name" />
               </p>
               <h2 class="cm-read-label">
-                {first ? <a href={verseHash(first, part.to.chapter === chapter && part.to.verse > first ? part.to.verse : undefined)}>{label}</a> : label}
+                {first ? <a href={chapterHref + verseHash(first, part.to.chapter === chapter && part.to.verse > first ? part.to.verse : undefined)}>{label}</a> : label}
               </h2>
               {c.sourceOnly && <p class="cm-source-only">{t('cm.sourceOnly')}</p>}
             </header>
@@ -236,6 +246,6 @@ export function CommentaryReader({ commentary, chapter, t }: { commentary: Comme
           </article>
         );
       })}
-    </dialog>
+    </div>
   );
 }

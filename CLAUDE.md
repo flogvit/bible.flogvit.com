@@ -154,7 +154,7 @@ bare på atomære verdier); **#70** mål på det språket som er mest utsatt;
 **#55** toppen av skjermen har ÉN eier på mobil; **#78** en layout får headerens
 bredde (`wide`); **#90** dekor ligger bak innholdet (eksplisitt `z-index`);
 **#91** adressen bærer versrekka (`public/js/verse-hash.js`); **#93** en brekket
-linje eier ikke høyrekanten; **#94** studiepanelet er en kolonne eller ▥, ved
+linje eier ikke høyrekanten; **#94** studiepanelet er en kolonne eller ett trykk unna, ved
 samme brekkpunkt.
 
 ## Lenker og tekst — skill `i18n-vakter`

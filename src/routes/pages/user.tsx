@@ -21,6 +21,7 @@ import { verseHash } from '../../../public/js/verse-hash.js';
 import { getUserItems, getUserSingleton, getReadingProgress } from '../../lib/user-data.ts';
 import { summarizeProgress, fullHeat, stalestBooks, suggestedPlans, planCoverage } from '../../lib/reading-map.ts';
 import { getBibleEditions, offlineEditions, getFavoriteVerses, getVersesWithOriginal, getAllReadingPlansList, getReadingPlanChapterSets, type BibleEdition } from '../../lib/bible.ts';
+import { editionLabel } from '../../lib/edition-label.ts';
 import { getAvailableMappings } from '../../lib/verse-mapper.ts';
 import { getCommentaryWorks } from '../../lib/commentary-data.ts';
 import { layoutProps, makeT, tFor, tEnum, type Locale, type MessageKey, lhref } from '../../lib/i18n.ts';
@@ -494,16 +495,6 @@ r.get('/manuskripter/:slug', (c) => {
     </Layout>,
   );
 });
-
-/**
- * Etiketten for en utgave i velgerne. Navnet står på utgavens EGET språk
- * («Open Source Norsk Bokmål»), for det er slik utgaven heter — ikke noe som
- * skal oversettes. Forkortelsen tas med fordi den er det brukeren ser i
- * URL-er og delte lenker.
- */
-function editionLabel(e: BibleEdition): string {
-  return e.abbreviation ? `${e.name_native} (${e.abbreviation})` : e.name_native;
-}
 
 // ---------- /innstillinger ----------
 const TOGGLE_KEYS = [

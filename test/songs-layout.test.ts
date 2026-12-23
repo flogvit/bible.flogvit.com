@@ -6,7 +6,7 @@
 // markup. Here a local index serves songs made to be hard on the layout (a long
 // title, one long compound word, many styles, enough songs to fold), and every
 // page type that shows songs is opened with all of it visible: the chapter's
-// study block (in the overlay on a phone), a verse's «Songs» tab, and the folded
+// study row (in a sheet on a phone), a verse's own row, and the folded
 // rest. Light and dark, since the link and toggle colours are the theme's.
 
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
@@ -38,7 +38,7 @@ const SONGS = [
   tagged('prodigal', 'Running Home Again', { stories: [{ slug: 'den-fortapte-sonn' }] }),
 ];
 
-const PAGES = ['/sal/23', '/temaer/hap', '/personer/peter', '/historier/den-fortapte-sonn'];
+const PAGES = ['/sal/23', '/vers/sal-23-4', '/temaer/hap', '/personer/peter', '/historier/den-fortapte-sonn'];
 const VIEWPORTS = [
   { width: 320, height: 693 },
   { width: 390, height: 844 },
@@ -80,19 +80,14 @@ afterAll(async () => {
   clearPageCache();
 }, 30_000);
 
-/** Makes every song on the page visible: the study overlay, verse 4's tab, and the folded rest. */
+/** Makes every song on the page visible: the study sheet with its rows and the folded rest open. */
 async function showSongs(): Promise<number> {
   return page.evaluate(async () => {
-    const opener = document.querySelector('[data-open-studium]') as HTMLElement | null;
-    if (opener && opener.offsetParent) opener.click();
-    const detail = document.getElementById('v4-detail');
-    if (detail) {
-      detail.hidden = false;
-      (detail.querySelector('[data-vd-tab="songs"]') as HTMLElement | null)?.click();
-    }
-    document.querySelectorAll('details.song-more, details.st-block').forEach((d) => ((d as HTMLDetailsElement).open = true));
-    await new Promise((r) => setTimeout(r, 50));
-    return [...document.querySelectorAll('.song')].filter((el) => (el as HTMLElement).offsetParent).length;
+    const opener = document.querySelector('.rd-study-button') as HTMLElement | null;
+    if (opener?.getClientRects().length) opener.click();
+    document.querySelectorAll('details.song-more, details[data-block-id="sanger"], details[data-block-id="songs"]').forEach((d) => ((d as HTMLDetailsElement).open = true));
+    await new Promise((r) => setTimeout(r, 400));
+    return [...document.querySelectorAll('.song')].filter((el) => el.getClientRects().length).length;
   });
 }
 
@@ -129,13 +124,6 @@ describe('songs in a real browser (#188)', () => {
             const shown = await showSongs();
             // No silent pass: the songs must be on screen to be measured.
             expect(shown, `${path} at ${vp.width} px`).toBeGreaterThan(0);
-            if (path === '/sal/23') {
-              // The verse's songs tab was clicked: the tab list must say so (#190).
-              const selected = await page.evaluate(() =>
-                [...document.querySelectorAll('#v4-detail [role="tab"][aria-selected="true"]')].map((t) => (t as HTMLElement).dataset.vdTab),
-              );
-              expect(selected).toEqual(['songs']);
-            }
             const width = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
             if (width[0]! > width[1]! + 1) problems.push(`${vp.width} px, 100 %: ${width[0]} px wide`);
             problems.push(...(await page.evaluate(insetLists)).map((p) => `${vp.width} px: ${p}`));

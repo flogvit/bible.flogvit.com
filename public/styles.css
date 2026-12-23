@@ -760,7 +760,6 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   .site-main .about-main,
   .site-main .search-main,
   .site-main .text-page,
-  .site-main .chapter-content,
   .site-main .notfound-page {
     padding-top: 0;
   }
@@ -1158,6 +1157,9 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
 /* FLOGVIT.plus-CTA («husking», plus.js) */
 .plus-cta {
   position: fixed;
+  /* A popover (plus.js): the browser's own frame and placement are taken back. */
+  top: auto;
+  border: 0;
   /* Centred by margins: `left: 50%` gave the box half the screen to lay itself
      out in, and the buttons ended up on top of each other. */
   left: 0;

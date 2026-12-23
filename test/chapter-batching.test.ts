@@ -87,7 +87,11 @@ describe('batchede per-vers-data er identiske med per-vers-spørringene', () => 
 // bare at getterne er enige, ikke hvem kapittelrenderen kaller.
 describe('kapittelrenderen kaller ingen per-vers-getter', () => {
   test('reading.tsx bruker bare kapittel-getterne', async () => {
-    const src = await Bun.file('src/routes/pages/reading.tsx').text();
+    const file = await Bun.file('src/routes/pages/reading.tsx').text();
+    // `/vers/<ref>` is one verse, not a chapter (#337): loadVerse asks per verse, and only it.
+    const [before, after] = file.split('async function loadVerse(');
+    expect(after).toBeDefined();
+    const src = before + after!.slice(after!.indexOf('\n}\n'));
     const perVers = ['getReferences', 'getOriginalWord4Word', 'getOriginalVerse', 'getVerse'];
     const funn: string[] = [];
     for (const navn of perVers) {

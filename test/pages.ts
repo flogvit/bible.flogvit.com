@@ -20,6 +20,8 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   // gjennom kontrakten. Disse to drar inn de betingede blokkene.
   { path: '/1mos/12', name: 'kapittel med personer og profetier' },
   { path: '/matt/1', name: 'kapittel med evangelieparalleller' },
+  { path: '/vers/joh-3-16', name: 'ett vers (radene versarket henter)' },
+  { path: '/joh/3/kommentar', name: 'kommentaren til et kapittel' },
   { path: '/profetier', name: 'profetier' },
   { path: '/paralleller', name: 'evangelieparalleller' },
   { path: '/statistikk', name: 'statistikk' },

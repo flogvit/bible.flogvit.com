@@ -117,3 +117,50 @@
 @media (min-width: 48em) {
   .fl-sheet { inset: 0; width: min(30rem, 92vw); height: fit-content; margin: auto; padding: 12px 22px 22px; border-width: 1px; border-radius: var(--radius-lg); }
 }
+
+/* ---- rows that open on their own (#337) ----
+   An open row is alone in its list: the others leave, and its heading is the way
+   back. `:has()` does it, so it works without JavaScript. */
+.fl-drill { border-bottom: 1px solid var(--line); }
+.fl-drill-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 7px 0;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+.fl-drill-head::-webkit-details-marker { display: none; }
+/* The arrow points into the row, and back out of it when it is open. */
+.fl-drill-head::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid var(--ink-2);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.fl-drill-label { flex: 1; }
+.fl-drill-title { display: block; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.fl-drill-count, .rd-count { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+.fl-drill-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; line-height: 1.4; color: var(--ink-2); }
+@media (hover: hover) { .fl-drill-head:hover .fl-drill-title { color: var(--accent); } }
+
+.fl-drills:has(> .fl-drill[open]) > :not(.fl-drill[open]) { display: none; }
+.fl-drill[open] { border-bottom: 0; }
+.fl-drill[open] > .fl-drill-head { border-bottom: 1px solid var(--line); }
+.fl-drill[open] > .fl-drill-head::after { order: -1; margin: 0 2px 0 6px; transform: rotate(-135deg); }
+.fl-drill[open] > .fl-drill-head .fl-drill-line { display: none; }
+.fl-drill-body { padding: 12px 0; line-height: 1.55; }
+
+.fl-item { padding: 10px 0 12px; border-bottom: 1px solid var(--line); }
+.fl-item:last-child { border-bottom: 0; }
+.fl-item-ref { display: inline-block; margin: 0; padding: 4px 0; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; color: var(--accent); }
+.fl-item-verse { margin: 0; font-family: var(--font-serif); font-size: 1rem; line-height: 1.5; color: var(--ink); }
+.fl-item-note { margin: 4px 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
+.fl-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--accent); }

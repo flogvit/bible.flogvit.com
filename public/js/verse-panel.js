@@ -1,0 +1,408 @@
+// The verse panel of the chapter page (#337): a press anywhere in a verse opens
+// it. On a phone it is a sheet at the bottom that leaves the text in reach; from
+// 1100 px it stands in the right column instead of the study panel, so the text
+// does not move. What there is about the verse is fetched from `/vers/<ref>`,
+// the page the verse number leads to; the reader's own (favourite, note, lists,
+// topics, manuscripts) is in this browser.
+//
+// The panel's markup is src/views/verse-panel.tsx.
+
+import './verse-rows.js';
+import { hideCommentariesTurnedOff } from './commentary-render.js';
+import { el, WIDE } from './dom.js';
+import { hasPlus } from './fv-auth.js';
+import { intlLocale, localeHref, readStrings } from './locale.js';
+import { readJSON, writeJSON } from './store.js';
+import { initTagging } from './tagging.js';
+import { withRef } from './verse-list.js';
+
+const t = readStrings(document.body);
+
+const KEYS = {
+  favorites: 'bible-favorites',
+  notes: 'bible-notes',
+  settings: 'bible-settings',
+  devotionals: 'bible-devotionals',
+  verseLists: 'bible-verse-lists',
+  verseVersions: 'bible-verse-versions',
+};
+
+// ── What the server has about a verse ──────────────────────────────
+
+const fetched = new Map();
+
+/** The rows of `/vers/<ref>`, once per verse and page. Rejects when they cannot be had. */
+function rowsOf(verse) {
+  const { href } = verse.querySelector('[data-verse-open]');
+  if (!fetched.has(href)) {
+    const rows = fetch(href)
+      .then((res) => {
+        if (!res.ok) throw new Error(`${res.status}`);
+        return res.text();
+      })
+      .then((html) => {
+        const box = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-verse-rows]');
+        if (!box) throw new Error('no rows');
+        return box;
+      });
+    // A failure is not remembered: the next press tries again.
+    rows.catch(() => fetched.delete(href));
+    fetched.set(href, rows);
+  }
+  return fetched.get(href);
+}
+
+// ── The verse in the page ──────────────────────────────────────────
+
+const plainOf = (verse) => verse.querySelector('[data-verse-plain]');
+
+/** The words of the verse, without the Strong's numbers between them. */
+function textOf(verse) {
+  const copy = plainOf(verse).cloneNode(true);
+  copy.querySelectorAll('.strongs-num').forEach((n) => n.remove());
+  return copy.textContent.trim();
+}
+
+function keyOf(verse) {
+  const [bookId, chapter, n] = verse.dataset.verseId.split('-').map(Number);
+  return { bookId, chapter, verse: n };
+}
+
+const sameVerse = (a, b) => a.bookId === b.bookId && a.chapter === b.chapter && a.verse === b.verse;
+
+/** «joh-3-16»: how lists and manuscripts name the verse. */
+const savedRef = (verse) => {
+  const { chapter, verse: n } = keyOf(verse);
+  return `${document.body.dataset.bookSlug}-${chapter}-${n}`;
+};
+
+/** The address of the verse in this chapter, with the edition when it is one others can open. */
+function addressOf(verse) {
+  const url = new URL(location.pathname, location.origin);
+  const bible = new URLSearchParams(location.search).get('bible');
+  if (bible && !bible.startsWith('user:')) url.searchParams.set('bible', bible);
+  url.hash = verse.id;
+  return url.href;
+}
+
+// ── A saved alternative version ('bible-verse-versions': {'40-1-1': index}) ─
+
+const standard = new Map();
+
+function showVersion(verse, text) {
+  const plain = plainOf(verse);
+  if (!standard.has(verse)) standard.set(verse, [...plain.childNodes]);
+  plain.replaceChildren(...(text == null ? standard.get(verse) : [text]));
+}
+
+const versionTexts = (box) => {
+  const versions = box.querySelector('[data-versions]');
+  return versions ? JSON.parse(versions.dataset.versions) : [];
+};
+
+/** Put the versions the reader has chosen before into the text. Only those verses are fetched. */
+function applySavedVersions() {
+  for (const [key, index] of Object.entries(readJSON(KEYS.verseVersions, {}) || {})) {
+    const verse = document.querySelector(`.verse[data-verse-id="${CSS.escape(key)}"]`);
+    if (!verse || index === '' || index == null) continue;
+    rowsOf(verse).then(
+      (box) => showVersion(verse, versionTexts(box)[Number(index)]),
+      () => {}, // The standard text stands.
+    );
+  }
+}
+
+// ── The panel ──────────────────────────────────────────────────────
+
+/**
+ * @param {{ isRead: (n: number) => boolean, markRead: (n: number) => void }} tracking
+ */
+export function initVersePanel(tracking) {
+  const panel = document.querySelector('[data-verse-panel]');
+  const verses = document.querySelector('[data-verses]');
+  if (!panel || !verses) return;
+  const settings = () => readJSON(KEYS.settings, {}) || {};
+  const own = (name) => panel.querySelector(`[data-own="${name}"]`);
+  const status = panel.querySelector('[data-verse-status]');
+  const drills = panel.querySelector('[data-verse-drills]');
+  const actions = Object.fromEntries([...panel.querySelectorAll('[data-verse-action]')].map((b) => [b.dataset.verseAction, b]));
+  const labels = new Map(Object.values(actions).map((b) => [b, b.querySelector('[data-action-label]').textContent]));
+  const label = (button, text) => (button.querySelector('[data-action-label]').textContent = text ?? labels.get(button));
+  const wide = window.matchMedia(WIDE);
+  let current = null;
+
+  if (!document.body.dataset.userBible) applySavedVersions();
+
+  // ---- open and close ----
+
+  const place = () => {
+    if (panel.hidden || !panel.showPopover) return;
+    const shown = panel.matches(':popover-open');
+    if (wide.matches && shown) panel.hidePopover();
+    else if (!wide.matches && !shown) panel.showPopover();
+  };
+  wide.addEventListener('change', place);
+
+  function mark(verse, on) {
+    verse.classList.toggle('is-open', on);
+    verse.querySelector('[data-verse-open]').setAttribute('aria-expanded', String(on));
+  }
+
+  function close() {
+    if (!current) return;
+    const verse = current;
+    const hadFocus = panel.contains(document.activeElement);
+    current = null;
+    mark(verse, false);
+    if (panel.hidePopover && panel.matches(':popover-open')) panel.hidePopover();
+    panel.hidden = true;
+    if (hadFocus) verse.querySelector('[data-verse-open]').focus({ preventScroll: true });
+  }
+
+  /** The sheet must not cover the verse it is about; the top of the verse stays on the screen. */
+  function uncover(verse) {
+    if (wide.matches) return;
+    const { top, bottom } = verse.getBoundingClientRect();
+    const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+    // offsetTop is where the sheet ends up; its box is still on the way there.
+    const covered = bottom + 12 - panel.offsetTop;
+    if (covered > 0) window.scrollBy({ top: Math.max(0, Math.min(covered, top - header - 8)) });
+  }
+  // The sheet grows when its rows arrive and when one is opened.
+  new ResizeObserver(() => current && uncover(current)).observe(panel);
+
+  function open(verse, byKeyboard) {
+    if (current) mark(current, false);
+    current = verse;
+    mark(verse, true);
+    const title = panel.querySelector('[data-verse-title]');
+    title.textContent = verse.querySelector('[data-verse-open]').getAttribute('aria-label');
+    status.textContent = '';
+    panel.querySelectorAll('[data-fetched]').forEach((n) => n.remove());
+    panel.querySelectorAll('details[open]').forEach((d) => (d.open = false));
+    paintOwn();
+    panel.hidden = false;
+    place();
+    drills.scrollTop = 0;
+    if (byKeyboard) title.focus({ preventScroll: true });
+    uncover(verse);
+
+    const waiting = setTimeout(() => current === verse && (status.textContent = t('common.loading')), 400);
+    rowsOf(verse)
+      .then(
+        (box) => current === verse && showRows(verse, box),
+        () => current === verse && (status.textContent = t('rd.detailsFailed')),
+      )
+      .finally(() => clearTimeout(waiting));
+  }
+
+  function showRows(verse, box) {
+    status.textContent = '';
+    const rows = [...box.children].map((row) => document.importNode(row, true));
+    rows.forEach((row) => row.setAttribute('data-fetched', ''));
+    status.after(...rows);
+    const s = settings();
+    hideCommentariesTurnedOff(s, panel);
+    const drop = (id) => panel.querySelector(`[data-fetched][data-block-id="${id}"]`)?.remove();
+    if (s.showVerseFootnotes === false) drop('footnotes');
+    // Footnotes and versions belong to our own text, not to an uploaded one.
+    if (document.body.dataset.userBible) ['footnotes', 'versions'].forEach(drop);
+
+    const key = verse.dataset.verseId;
+    const texts = versionTexts(panel);
+    const saved = (readJSON(KEYS.verseVersions, {}) || {})[key];
+    panel.querySelectorAll('[data-version-radio]').forEach((radio) => {
+      radio.checked = radio.value === String(saved ?? '');
+      radio.addEventListener('change', () => {
+        if (!window.fvPlus?.gate(t('about.lbl.versions'))) {
+          radio.checked = false;
+          panel.querySelector(`[data-version-radio][value="${saved ?? ''}"]`).checked = true;
+          return;
+        }
+        showVersion(verse, radio.value === '' ? null : texts[Number(radio.value)]);
+        const all = readJSON(KEYS.verseVersions, {}) || {};
+        if (radio.value === '') delete all[key];
+        else all[key] = radio.value;
+        writeJSON(KEYS.verseVersions, all);
+      });
+    });
+  }
+
+  panel.querySelector('[data-verse-close]').addEventListener('click', close);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && current && !document.querySelector('dialog[open], [popover="auto"]:popover-open')) close();
+  });
+
+  const verseAt = (e) => (e.target instanceof Element ? e.target.closest('.verse') : null);
+  verses.addEventListener('click', (e) => {
+    const verse = verseAt(e);
+    if (!verse || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const number = e.target.closest('[data-verse-open]');
+    if (!number && (e.target.closest('a, button, input, audio') || !getSelection().isCollapsed)) return;
+    e.preventDefault();
+    if (settings().showVerseDetails === false) return;
+    if (verse === current) close();
+    else open(verse, number !== null && e.detail === 0);
+  });
+  // The rows are on their way before the finger is lifted.
+  verses.addEventListener('pointerdown', (e) => {
+    const verse = verseAt(e);
+    if (verse && settings().showVerseDetails !== false) rowsOf(verse).catch(() => {});
+  });
+
+  // ---- copy and share: free ----
+
+  async function copy(button, text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      label(button, t('fl.copied'));
+      status.textContent = t('fl.copied');
+    } catch {
+      status.textContent = t('fl.copyFailed');
+    }
+  }
+  const quoted = () => `${textOf(current)} (${current.dataset.ref})`;
+  actions.copy.addEventListener('click', () => copy(actions.copy, quoted()));
+  actions.share.addEventListener('click', async () => {
+    const url = addressOf(current);
+    if (!navigator.share) return copy(actions.share, url);
+    try {
+      await navigator.share({ title: current.dataset.ref, text: quoted(), url });
+    } catch {} // The reader closed the system's own sheet.
+  });
+
+  // ---- the reader's own: plus ----
+
+  const openRow = (row) => {
+    row.hidden = false;
+    row.open = true;
+  };
+
+  actions.favorite.addEventListener('click', () => {
+    if (!window.fvPlus?.gate(t('nav.favorites'))) return;
+    const key = keyOf(current);
+    const all = readJSON(KEYS.favorites, []);
+    const on = all.some((f) => sameVerse(f, key));
+    writeJSON(KEYS.favorites, on ? all.filter((f) => !sameVerse(f, key)) : [...all, { ...key, addedAt: Date.now() }]);
+    actions.favorite.setAttribute('aria-pressed', String(!on));
+  });
+  actions.note.addEventListener('click', () => {
+    if (!window.fvPlus?.gate(t('nav.notes'))) return;
+    openRow(own('note'));
+    noteInput.focus();
+  });
+  actions.lists.addEventListener('click', () => {
+    if (window.fvPlus?.gate(t('nav.verseLists'))) openRow(own('lists'));
+  });
+
+  function paintOwn() {
+    Object.values(actions).forEach((b) => label(b));
+    actions.favorite.setAttribute('aria-pressed', String(readJSON(KEYS.favorites, []).some((f) => sameVerse(f, keyOf(current)))));
+    paintNotes();
+    paintLists();
+    paintTopics();
+    paintManuscripts();
+    paintRead();
+  }
+
+  // Notes ('bible-notes': [{id, bookId, chapter, verse, content, createdAt, updatedAt}])
+  const noteInput = panel.querySelector('[data-note-input]');
+  const noteAdd = panel.querySelector('[data-note-add]');
+  function paintNotes() {
+    const list = panel.querySelector('[data-notes-list]');
+    const notes = readJSON(KEYS.notes, []).filter((n) => sameVerse(n, keyOf(current)));
+    own('note').hidden = notes.length === 0 && !own('note').open;
+    list.replaceChildren(
+      ...notes
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+        .map((n) => {
+          const card = el('div', 'note-item');
+          const meta = el('div', 'note-meta', new Date(n.updatedAt).toLocaleDateString(intlLocale()));
+          const del = el('button', 'note-delete', t('is.delete'));
+          del.type = 'button';
+          del.addEventListener('click', () => {
+            writeJSON(KEYS.notes, readJSON(KEYS.notes, []).filter((x) => x.id !== n.id));
+            paintNotes();
+          });
+          meta.append(del);
+          card.append(el('p', 'note-content', n.content), meta);
+          return card;
+        }),
+    );
+  }
+  noteInput.addEventListener('input', () => (noteAdd.disabled = noteInput.value.trim() === ''));
+  noteAdd.addEventListener('click', () => {
+    if (!window.fvPlus?.gate(t('nav.notes'))) return;
+    const now = Date.now();
+    const note = { id: `note-${now}`, ...keyOf(current), content: noteInput.value.trim(), createdAt: now, updatedAt: now };
+    writeJSON(KEYS.notes, [...readJSON(KEYS.notes, []), note]);
+    noteInput.value = '';
+    noteAdd.disabled = true;
+    paintNotes();
+  });
+
+  // Lists ('bible-verse-lists': [{id, name, refs: ['joh-3-16'], …}]) (#133): the
+  // verse is in a list or not, and the same verse twice is one verse.
+  function paintLists() {
+    const ref = savedRef(current);
+    const lists = readJSON(KEYS.verseLists, []);
+    own('lists').hidden = !lists.some((l) => (l.refs || []).includes(ref));
+    panel.querySelector('[data-verse-lists-empty]').hidden = lists.length > 0;
+    panel.querySelector('[data-verse-lists-items]').replaceChildren(
+      ...lists
+        .slice()
+        .sort((a, b) => String(a.name).localeCompare(String(b.name)))
+        .map((l) => {
+          const option = el('label', 'vd-list-option');
+          const box = el('input');
+          box.type = 'checkbox';
+          box.checked = (l.refs || []).includes(ref);
+          box.addEventListener('change', () => {
+            if (!window.fvPlus?.gate(t('nav.verseLists'))) {
+              box.checked = !box.checked;
+              return;
+            }
+            const all = readJSON(KEYS.verseLists, []);
+            writeJSON(KEYS.verseLists, all.map((x) => (x.id === l.id ? withRef(x, ref, box.checked) : x)));
+          });
+          option.append(box, el('span', null, l.name));
+          return option;
+        }),
+    );
+  }
+
+  function paintTopics() {
+    const box = own('topics').querySelector('.item-tagging');
+    box.dataset.itemId = current.dataset.verseId;
+    box.replaceChildren();
+    initTagging(box);
+    own('topics').hidden = !hasPlus() && !box.querySelector('.tagging-tag');
+  }
+
+  // Manuscripts ('bible-devotionals', verses: ['joh-3-16'])
+  function paintManuscripts() {
+    const ref = savedRef(current);
+    const found = readJSON(KEYS.devotionals, []).filter((d) => (d.verses || []).includes(ref));
+    own('manuscripts').hidden = !hasPlus() && found.length === 0;
+    panel.querySelector('[data-manuscript-new]').href = localeHref(`/manuskripter/ny?vers=${ref}`);
+    panel.querySelector('[data-devotionals-list]').replaceChildren(
+      ...found.map((d) => {
+        const link = el('a', 'fl-link', d.title || t('is.untitled'));
+        link.href = localeHref(`/manuskripter/${d.slug}`);
+        return link;
+      }),
+    );
+  }
+
+  const read = panel.querySelector('[data-verse-read-toggle]');
+  function paintRead() {
+    const on = tracking.isRead(keyOf(current).verse);
+    read.hidden = !hasPlus();
+    read.setAttribute('aria-pressed', String(on));
+    read.textContent = t(on ? 'rd.read' : 'rd.markRead');
+  }
+  read.addEventListener('click', () => {
+    tracking.markRead(keyOf(current).verse);
+    paintRead();
+  });
+}

@@ -332,7 +332,7 @@ r.get('/offline-fallback', async (c) => {
   }));
   const editions = await offlineEditions();
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('foot.offline')} — FLOGVIT.bible`} description={t('off.youAreOffline')} styles={['reading.css', 'studium.css', 'offline.css']} scripts={['offline-reader.js']}>
+    <Layout {...layoutProps(c)} title={`${t('foot.offline')} — FLOGVIT.bible`} description={t('off.youAreOffline')} styles={['reading.css', 'offline-chapter.css', 'offline.css']} scripts={['offline-reader.js']}>
       <div class="offline-reader-main">
         <div class="reading-container">
           <div

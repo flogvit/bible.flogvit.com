@@ -104,11 +104,13 @@ describe('REGELEN: adressen i en verslist', () => {
 let writtenList: { id: string; name: string; refs: string[]; updatedAt: number } | null = null;
 
 describe('VERSET: fra kapittelsida legges verset i en liste', () => {
-  test('reading.js tilbyr lista i versdetaljen, og avkryssing skriver verset inn — og ut', async () => {
+  test('reading.js tilbyr lista i versarket, og avkryssing skriver verset inn — og ut', async () => {
     GlobalRegistrator.register({ url: 'https://bible.flogvit.com/nb/joh/3' });
     try {
       document.documentElement.lang = 'nb';
       Object.assign(document.body.dataset, bodyAttrs(chapterBody));
+      // The page's own inline script puts it on <body>.
+      document.body.dataset.bookSlug = /d\.bookSlug="([^"]+)"/.exec(chapterBody)![1]!;
       document.body.innerHTML = bodyOf(chapterBody);
       (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver = NoopIntersectionObserver;
       (window as unknown as { fvPlus: unknown }).fvPlus = { has: () => true, gate: () => true, cta: () => {} };
@@ -122,10 +124,9 @@ describe('VERSET: fra kapittelsida legges verset i en liste', () => {
 
       const verse = document.querySelector('.verse[data-verse-num="16"]') as HTMLElement;
       expect(verse).not.toBeNull();
-      (verse.querySelector('[data-verse-toggle]') as HTMLElement).click();
-      const box = verse.querySelector('[data-verse-lists]') as HTMLElement;
+      (verse.querySelector('.verse-text') as HTMLElement).click();
+      const box = document.querySelector('[data-verse-panel] [data-own="lists"]') as HTMLElement;
       expect(box).not.toBeNull();
-      expect(box.dataset.verseRef).toBe(REF);
 
       const options = [...box.querySelectorAll('input[type="checkbox"]')] as HTMLInputElement[];
       const option = options[0]!;
@@ -151,8 +152,8 @@ describe('VERSET: fra kapittelsida legges verset i en liste', () => {
     }
   });
 
-  test('uten lister peker versdetaljen til /lister framfor å være tom', () => {
-    const detail = /<div[^>]*data-verse-lists-empty[^>]*>[\s\S]*?<\/div>/.exec(chapterBody)?.[0] ?? '';
+  test('uten lister peker versarket til /lister framfor å være tom', () => {
+    const detail = /<p[^>]*data-verse-lists-empty[^>]*>[\s\S]*?<\/p>/.exec(chapterBody)?.[0] ?? '';
     expect(detail).toContain('href="/nb/lister"');
   });
 });
