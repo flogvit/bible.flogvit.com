@@ -4,10 +4,8 @@
 // AbortController, 404 hoppes over.
 
 import {
-  countChapters,
   getAllChapterKeys,
   putBlob,
-  getBlob,
   putAll,
   getAll,
   setMeta,
@@ -24,64 +22,36 @@ const statusBox = $('[data-offline-status]');
 const contentBox = $('[data-offline-content]');
 if (statusBox) init();
 
-function fmtBytes(n) {
-  if (!n) return '0 MB';
-  return `${Math.round(n / 1024 / 1024)} MB`;
-}
+const fmtBytes = (n) => `${Math.round((n || 0) / 1024 / 1024)} MB`;
 
-// ── Status ───────────────────────────────────────────────────────────
-async function renderStatus() {
-  // Utgavene siden tilbyr (#136) — ikke OSNB/OSNN hardkodet.
-  const offered = [...document.querySelectorAll('[data-dl-bible]')].map((i) => i.dataset.dlBible);
-  const [total, perBible, downloadedAt, syncVersion] = await Promise.all([
-    countChapters(),
-    Promise.all(offered.map(async (id) => `${id.toUpperCase()}: ${await countChapters(id)}`)),
-    getMeta('downloadedAt'),
-    getMeta('syncVersion'),
-  ]);
-  const support = [
-    [t('nav.timeline'), !!(await getBlob('timeline'))],
-    [t('nav.prophecies'), !!(await getBlob('prophecies'))],
-    [t('nav.persons'), (await getAll('persons')).length > 0],
-    [t('nav.readingPlan'), (await getAll('readingPlans')).length > 0],
-  ];
-  statusBox.textContent = '';
-  const list = el('ul', 'offline-status-list');
-  list.append(el('li', '', t('is.downloadedChapters', { total, detail: perBible.join(', ') })));
-  const supportText = support
-    .map(([name, ok]) => `${name} ${ok ? '✓' : '—'}`)
-    .join(' · ');
-  list.append(el('li', '', t('is.supportData', { detail: supportText })));
-  if (downloadedAt) list.append(el('li', '', t('is.lastDownloaded', { when: new Date(downloadedAt).toLocaleString(intlLocale()) })));
-  if (syncVersion) list.append(el('li', '', t('is.contentVersion', { version: syncVersion })));
-  if (navigator.storage?.estimate) {
-    const est = await navigator.storage.estimate();
-    list.append(el('li', '', t('is.storageUsedOf', { used: fmtBytes(est.usage), quota: fmtBytes(est.quota) })));
-  }
-  statusBox.append(list);
-}
+// ── What is downloaded ───────────────────────────────────────────────
+// Shown only when something is: a row for each edition that has chapters here.
+async function render() {
+  const keys = (await getAllChapterKeys()).filter(([, , bible]) => !String(bible).startsWith('user:'));
+  $('[data-offline-has]').hidden = keys.length === 0;
+  if (keys.length === 0) return;
+  const count = (list) => list.reduce((map, key) => map.set(key, (map.get(key) || 0) + 1), new Map());
 
-// ── Nedlastet innhold (per bok) ──────────────────────────────────────
-async function renderContent() {
-  const keys = await getAllChapterKeys();
-  const books = await getAll('books');
-  contentBox.textContent = '';
-  const builtin = keys.filter(([, , bible]) => !String(bible).startsWith('user:'));
-  if (builtin.length === 0) {
-    contentBox.append(el('p', 'user-note', t('is.nothingDownloaded')));
-    return;
-  }
-  const perBook = new Map();
-  for (const [bookId] of builtin) perBook.set(bookId, (perBook.get(bookId) || 0) + 1);
+  const rows = [...count(keys.map((k) => k[2]))].map(([id, n]) => {
+    const row = el('p', 'set-row');
+    row.append(el('span', null, document.querySelector(`[data-dl-bible="${CSS.escape(id)}"]`)?.dataset.name ?? id), el('span', 'fl-row-end', t('off.chapters', { n })));
+    return row;
+  });
+  const facts = [];
+  const downloadedAt = await getMeta('downloadedAt');
+  if (downloadedAt) facts.push(t('is.lastDownloaded', { when: new Date(downloadedAt).toLocaleString(intlLocale()) }));
+  if (navigator.storage?.estimate) facts.push(t('is.storageUsed', { mb: fmtBytes((await navigator.storage.estimate()).usage).replace(' MB', '') }));
+  statusBox.replaceChildren(...rows, el('p', 'set-note', facts.join(' · ')));
+
+  const perBook = count(keys.map((k) => k[0]));
   const list = el('div', 'offline-book-list');
-  for (const book of books) {
-    const n = perBook.get(book.id);
-    if (!n) continue;
-    const link = el('a', 'offline-book-link', `${book.name_no} (${n})`);
+  for (const book of await getAll('books')) {
+    if (!perBook.get(book.id)) continue;
+    const link = el('a', 'offline-book-link', book.name_no);
     link.href = localeHref(`/${(book.short_name || '').toLowerCase()}/1`);
     list.append(link);
   }
-  contentBox.append(list);
+  contentBox.replaceChildren(list);
 }
 
 // ── Nedlasting ───────────────────────────────────────────────────────
@@ -214,8 +184,7 @@ async function startDownload() {
     controller = null;
     startBtn.disabled = false;
     pauseBtn.hidden = true;
-    renderStatus();
-    renderContent();
+    render();
   }
 }
 
@@ -250,8 +219,7 @@ async function clearAll() {
 }
 
 function init() {
-  renderStatus();
-  renderContent();
+  render();
   $('[data-dl-start]')?.addEventListener('click', startDownload);
   $('[data-dl-pause]')?.addEventListener('click', () => controller?.abort());
   $('[data-dl-clear]')?.addEventListener('click', clearAll);

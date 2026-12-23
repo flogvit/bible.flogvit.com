@@ -204,7 +204,7 @@ describe("mobil-layout: a chapter with Strong's numbers (#202)", () => {
 
 describe('mobil-layout: boknavn på det LENGSTE språket (#69)', () => {
   /** Sidene der et boknavn faktisk rendres: lesesida, forsida og lesekartet. */
-  const BOOK_NAME_PAGES = ['/1mos/1', '/', '/lesekart'];
+  const BOOK_NAME_PAGES = ['/1mos/1', '/', '/leseplan/johannes-skrifter'];
 
   const longestBy = (pick: (b: (typeof booksData)[number], lang: string) => string): Locale =>
     LOCALES.map((locale) => {

@@ -12,6 +12,7 @@ import themes from './pages/themes.tsx';
 import churchYear from './pages/church-year.tsx';
 import overview from './pages/overview.tsx';
 import catalog from './pages/catalog.tsx';
+import mine from './pages/mine.tsx';
 import user from './pages/user.tsx';
 import contrib from './pages/contrib.tsx';
 import misc from './pages/misc.tsx';
@@ -31,6 +32,7 @@ pages.route('/', overview);
 // FØR user: /manuskripter/:slug i user.tsx ville ellers slukt
 // /manuskripter/katalog. test/publications.test.ts pinner rekkefølgen.
 pages.route('/', catalog);
+pages.route('/', mine);
 pages.route('/', user);
 pages.route('/', contrib);
 pages.route('/', changes);

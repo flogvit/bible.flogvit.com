@@ -55,6 +55,19 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   nedlastingen går forbi SW-cachen (`x-bibel-offline`).
 - **«Ny versjon er lagt ut» (#161):** `public/js/ny-versjon.js` er en byte-kopi av
   portalens — endres i portalen. `sw.js` kaller ikke `skipWaiting()` ved install.
+- **Mitt (#351):** favoritter, notater, emner og lister er ÉN side
+  (`src/routes/pages/mine.tsx`), og de fire gamle adressene viser den med sitt
+  valg. `public/js/mine.js` bygger lista for både serveren og `user.js`; endre
+  markupen der, ikke to steder. Lagringen er uendret. Et vers i et manuskript er
+  `[ref:<norsk referanse>|<etikett>]`, og alene på en linje vises det som verset
+  (`views/markdown.tsx` med `quotes`, `renderMarkdown` i `user.js`). En verdi i
+  `sync_items.data` kan VÆRE en streng: les den med `parseData()`.
+- **Meny, innstillinger og utgaver (#353):** telefonmenyen (`phoneMenu` i
+  `layout.tsx`) skal få plass på 390 × 844 på alle åtte språk; en ny lenke må
+  altså ta plassen til en annen. Utgavene grupperes ett sted,
+  `src/lib/edition-groups.ts`, for velgeren, innstillingene, `/oversettelser` og
+  `/offline`. En ny bryter er en rad i `SWITCHES` (`user.tsx`), og leses med
+  `settingOn()` i `store.js`. Vakt: `test/menu-settings.test.ts`.
 - **Verslister (#133):** `public/js/verse-list.js` eier adresseformen
   (`joh-3-16-18`), som ikke kan byttes.
 - **Bibelkommentarer (#269):** skill `kommentarer`.

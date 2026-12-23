@@ -178,7 +178,7 @@ describe('SERVEREN: lista viser versene sine', () => {
     expect(html).toContain('Nåde');
     expect(html).toContain(joh316);
     expect(html).toContain('href="/nb/joh/3#v16"');
-    expect(html).toContain('Johannes 3:16');
+    expect(html).toContain('Johannes 3,16');
     expect(html).toContain('noindex');
   });
 
@@ -220,6 +220,8 @@ describe('KLIENTEN: en liste som bare finnes på enheten rendres likevel', () =>
       document.documentElement.lang = 'nb';
       document.body.innerHTML = bodyOf(page);
       localStorage.clear();
+      Object.assign(document.body.dataset, bodyAttrs(page));
+      (window as unknown as { fvPlus: unknown }).fvPlus = { has: () => true, gate: () => true, cta: () => {} };
       localStorage.setItem(
         'bible-verse-lists',
         JSON.stringify([{ id: `${LIST_ID}-lokal`, name: 'Lokal', refs: [REF], createdAt: 1, updatedAt: 1 }]),
@@ -235,15 +237,15 @@ describe('KLIENTEN: en liste som bare finnes på enheten rendres likevel', () =>
       await new Promise((r) => setTimeout(r, 20));
 
       expect(sent).toEqual([{ refs: [{ bookId: 43, chapter: 3, verses: [16] }] }]);
-      expect(document.querySelector('h1')?.textContent).toBe('Lokal');
-      const card = document.querySelector('[data-list] .user-card') as HTMLElement;
+      expect(document.querySelector('[data-mine-in]:not([hidden]) h1')?.textContent).toBe('Lokal');
+      const card = document.querySelector('[data-mv-list] .mv-card') as HTMLElement;
       expect(card.querySelector('a')?.getAttribute('href')).toBe('/nb/joh/3#v16');
       expect(card.textContent).toContain(joh316);
 
-      (card.querySelector('button') as HTMLElement).click();
+      (card.querySelector('[data-mv-unlist]') as HTMLElement).click();
       expect(JSON.parse(localStorage.getItem('bible-verse-lists') ?? '[]')[0].refs).toEqual([]);
-      expect(document.querySelectorAll('[data-list] .user-card').length).toBe(0);
-      expect((document.querySelector('[data-empty]') as HTMLElement).hidden).toBe(false);
+      expect(document.querySelectorAll('[data-mv-list] .mv-card').length).toBe(0);
+      expect(document.querySelector('[data-mv-list] [data-empty]')).not.toBeNull();
     } finally {
       await GlobalRegistrator.unregister();
     }

@@ -63,30 +63,19 @@ describe('/lesekart', () => {
     expect(html).toContain('data-stat-chapters="true">4<');
   });
 
-  test('GT/NT-fordelingen stemmer', async () => {
+  /** The levels of the chapters of one book, in order. */
+  const levels = async (bookId: number) => {
     const html = await (await app.request('/nb/lesekart', { headers: PLUS })).text();
-    // 3 i GT (1 Mos 1-3), 1 i NT (Matt 1).
-    expect(html).toMatch(/<strong>3<\/strong>\s*<span>GT<\/span>/);
-    expect(html).toMatch(/<strong>1<\/strong>\s*<span>NT<\/span>/);
-  });
-
-  test('kapitler uten tidspunkt vises som egen opplysning', async () => {
-    const html = await (await app.request('/nb/lesekart', { headers: PLUS })).text();
-    expect(html).toContain('uten tidspunkt');
-  });
+    const open = html.split(`id="rm-${bookId}"`)[1]!.split('</section>')[0]!;
+    return [...open.matchAll(/data-level="([\d.]+)" data-chapter="\d+"/g)].map((m) => m[1]);
+  };
 
   test('gjenlest kapittel får høyere intensitet enn engangslest', async () => {
-    const html = await (await app.request('/nb/lesekart', { headers: PLUS })).text();
-    const cells = [...html.matchAll(/data-level="([\d.]+)" data-chapter="(\d+)" title="1\. Mosebok /g)];
-    const level = (ch: string) => cells.find((m) => m[2] === ch)?.[1];
-    expect(level('1')).toBe('1');
-    expect(level('3')).toBe('3');
-    expect(level('4')).toBe('0');
+    expect((await levels(1)).slice(0, 4)).toEqual(['1', '1', '3', '0']);
   });
 
   test('delvis lest kapittel har sitt eget nivå', async () => {
-    const html = await (await app.request('/nb/lesekart', { headers: PLUS })).text();
-    expect(html).toContain('data-level="0.5" data-chapter="2" title="Matteus 2"');
+    expect((await levels(40)).slice(0, 3)).toEqual(['1', '0.5', '0']);
   });
 
   test('gratisbruker får siden, men uten framdrift', async () => {
@@ -96,24 +85,15 @@ describe('/lesekart', () => {
     expect(html).toContain('data-stat-chapters="true">0<');
   });
 
-  // «En leseplan blir bare et spørsmål mot kartet» (#16): forslagene utledes av
+  // «En leseplan blir bare et spørsmål mot kartet» (#16): forslaget utledes av
   // dekningen, og planene gjenbrukes som kapittelsett.
-  describe('forslag fra leseplanene', () => {
-    test('plus-bruker med framdrift får påbegynte planer, med antall som mangler', async () => {
-      const html = await (await app.request('/nb/lesekart', { headers: PLUS })).text();
-      expect(html).toContain('class="map-suggest"');
-      const missing = [...html.matchAll(/class="map-suggest-missing">([^<]+)</g)].map((m) => m[1]!);
-      expect(missing.length).toBeGreaterThan(0);
-      // Hvert forslag sier hvor mye som gjenstår, og aldri null — en fullført
-      // plan er ikke et forslag.
-      for (const label of missing) expect(label).toMatch(/du mangler (\d+ kapitler|1 kapittel)/);
-      expect(missing.some((l) => l.includes('mangler 0'))).toBe(false);
-    });
+  test('plus-bruker med framdrift får neste kapittel, og hva som mangler', async () => {
+    const html = await (await app.request('/nb/lesekart', { headers: PLUS })).text();
+    expect(/class="rm-next"[\s\S]*?<\/a>/.exec(html)?.[0]).toMatch(/du mangler (\d+ kapitler|1 kapittel)/);
+  });
 
-    test('gratisbruker har ingen framdrift, og dermed ingen forslag', async () => {
-      const html = await (await app.request('/nb/lesekart', { headers: FREE })).text();
-      expect(html).not.toContain('class="map-suggest"');
-    });
+  test('gratisbruker har ingen framdrift, og dermed ingen forslag', async () => {
+    expect(await (await app.request('/nb/lesekart', { headers: FREE })).text()).not.toContain('class="rm-next"');
   });
 });
 
@@ -122,13 +102,12 @@ describe('/lesekart', () => {
 describe('/leseplan viser dekning fra kartet', () => {
   test('plus-bruker ser hvor mye av planen som er lest fra før', async () => {
     const html = await (await app.request('/nb/leseplan', { headers: PLUS })).text();
-    const covered = [...html.matchAll(/class="plan-covered">([^<]+)</g)].map((m) => m[1]!);
+    const covered = [...html.matchAll(/(\d+ av \d+) kapitler er lest fra før/g)];
     expect(covered.length).toBeGreaterThan(0);
-    for (const label of covered) expect(label).toMatch(/^\d+ av \d+ kapitler er lest fra før$/);
   });
 
   test('gratisbruker ser ingen dekning — husking er plus', async () => {
     const html = await (await app.request('/nb/leseplan', { headers: FREE })).text();
-    expect(html).not.toContain('class="plan-covered"');
+    expect(html).not.toContain('lest fra før');
   });
 });

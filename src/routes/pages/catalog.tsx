@@ -58,7 +58,7 @@ async function renderCatalog(c: Context<AppEnv>, page: number) {
     <Layout {...layoutProps(c)}
       title={`${t('pub.catalog')} — FLOGVIT.bible`}
       description={t('pub.intro')}
-      styles={['user.css']}
+      styles={['user.css', 'mine.css']}
     >
       <div class="user-main">
         <div class="reading-container">
@@ -132,7 +132,7 @@ r.get('/manuskripter/katalog/:slug', async (c) => {
     <Layout {...layoutProps(c)}
       title={`${pub.title} — ${t('pub.catalog')} — FLOGVIT.bible`}
       description={t('pub.detailMeta', { name: pub.authorName || t('pub.anonymous') })}
-      styles={['user.css']}
+      styles={['user.css', 'mine.css']}
       scripts={['publication.js']}
     >
       <div class="user-main">
@@ -149,7 +149,7 @@ r.get('/manuskripter/katalog/:slug', async (c) => {
               {pub.authorName ? t('pub.by', { name: pub.authorName }) : t('pub.byAnonymous')}
               {pub.decidedAt != null ? ` · ${fmtDate(pub.decidedAt)}` : ''}
             </p>
-            <Markdown text={pub.content} />
+            <Markdown quotes text={pub.content} />
           </article>
 
           {/* Rapportering krever ingen konto: den som ser noe galt er som regel
