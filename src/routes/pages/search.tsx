@@ -69,8 +69,8 @@ async function otherKinds(query: string): Promise<Kind[]> {
         line: line(`${bookNameByShort(w.book_short_name)} ${w.chapter}`, w.explanation),
       })),
     },
-    { key: 'parallels', name: t('nav.parallels'), rows: parallels.map((p) => ({ href: '/paralleller', title: p.title, line: line(p.section_name) })) },
-    { key: 'timeline', name: t('nav.timeline'), rows: timeline.map((e) => ({ href: '/tidslinje', title: e.title, line: line(e.year_display, e.description) })) },
+    { key: 'parallels', name: t('nav.parallels'), rows: parallels.map((p) => ({ href: `/paralleller/${p.id}`, title: p.title, line: line(p.section_name) })) },
+    { key: 'timeline', name: t('nav.timeline'), rows: timeline.map((e) => ({ href: e.timeline_type === 'bible' && e.period_id ? `/tidslinje/${e.period_id}#${e.id}` : '/tidslinje', title: e.title, line: line(e.year_display, e.description) })) },
     {
       key: 'numberSymbolism',
       name: t('nav.numbers'),

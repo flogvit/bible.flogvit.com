@@ -56,6 +56,16 @@ export function verseRefList(
     .join('; ');
 }
 
+/** A passage that may run over several chapters, without the book: «1,1–2,3». */
+export function verseSpan(
+  { startChapter, startVerse, endChapter, endVerse }: { startChapter: number; startVerse: number; endChapter: number; endVerse: number },
+  lang = currentContentLanguage(),
+): string {
+  if (startChapter === endChapter) return numbered('', startChapter, startVerse, endVerse, lang).trim();
+  const mark = isNorwegian(lang) ? ',' : ':';
+  return `${startChapter}${mark}${startVerse}–${endChapter}${mark}${endVerse}`;
+}
+
 function numbered(book: string, chapter: number, start: number | undefined, end: number | null | undefined, lang: string): string {
   const norwegian = isNorwegian(lang);
   if (!start) return `${book} ${chapter}`;

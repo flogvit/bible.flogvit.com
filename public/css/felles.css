@@ -29,6 +29,67 @@
 }
 .fl-select option { color: var(--ink); background: var(--surface); }
 
+/* ---- a list with a search (#343) ---- */
+.fl-chips {
+  display: flex;
+  gap: 6px;
+  margin: 12px calc(-1 * var(--fl-edge, 0px)) 0;
+  padding: 3px var(--fl-edge, 0px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fl-chips::-webkit-scrollbar { display: none; }
+.fl-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fl-chip[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.fl-chip-count { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; }
+.fl-choose { flex: 0 1 auto; display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
+.fl-choose .fl-select { flex: 0 1 auto; min-width: 0; width: 13rem; }
+.fl-choose .fl-select { max-width: 100%; }
+/* The choice is made at once when felles.js is there. */
+.fl-ready .fl-choose .fl-action { display: none; }
+
+.fl-row.fl-link-row { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.fl-list > .fl-link-row { border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 9px 0; }
+@media (hover: hover) {
+  .fl-list > .fl-link-row:hover { background: none; }
+  .fl-list > .fl-link-row:hover .fl-row-name { color: var(--accent); }
+}
+.fl-link-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fl-row-end { flex: none; max-width: 45%; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); text-align: right; }
+
+.fl-clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+
+/* Numbers: a group is a heading that opens. */
+.fl-group-head { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--line); cursor: pointer; list-style: none; }
+.fl-group-head::-webkit-details-marker { display: none; }
+.fl-group-head .fl-count { flex: 1; margin: 0; }
+.fl-group-head::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fl-group[open] > .fl-group-head::after { margin-top: 4px; transform: rotate(-135deg); }
+.fl-row.fl-number-row { align-items: baseline; }
+.fl-number { flex: none; min-width: 2.9rem; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.1; color: var(--accent); }
+.fl-bare { display: flex; flex-wrap: wrap; gap: 6px; }
+.fl-bare .fl-note { flex: 1 0 100%; margin: 14px 0 2px; font-size: 0.9375rem; }
+
+.fl-wide { display: flex; justify-content: center; width: 100%; max-width: 40rem; min-height: 50px; margin: 16px auto 0; background: var(--surface); text-decoration: none; }
+.fl-page-list { display: flex; flex-wrap: wrap; justify-content: center; margin: 12px 0 0; padding: 0; list-style: none; }
+.fl-page-list a { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 6px; font-family: var(--font-mono); font-size: 0.9375rem; color: var(--ink-2); text-decoration: none; }
+.fl-page-list a[aria-current] { font-weight: 600; color: var(--accent); }
+
 /* `--header-h` is the header's real height (chrome.js): it is two rows on a
    narrow phone. */
 .fl-section-title {

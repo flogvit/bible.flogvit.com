@@ -1,0 +1,25 @@
+/* The periods, and what happened in one (#343). */
+.tl-periods { position: relative; padding-left: 24px; }
+.tl-periods::before { content: ''; position: absolute; left: 4px; top: 30px; bottom: 30px; width: 2px; background: var(--line); }
+.tl-periods > .fl-link-row { position: relative; }
+.tl-periods > .fl-link-row::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--accent);
+}
+.tl-year { margin: 0; padding: 18px 0 4px; font-family: var(--font-mono); font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--accent); }
+.tl-text { margin: 0; line-height: 1.5; color: var(--ink-2); }
+.tl-refs { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 4px 0 0; }
+.tl-all { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--accent); cursor: pointer; }
+.tl-all-box { width: 20px; height: 20px; accent-color: var(--accent); }
+.tl-period .fl-wide { margin-top: 24px; }
+
+.is-minor > .fl-row .fl-row-name { font-weight: 400; }
+/* A link to one event shows it even when it is not among the important ones. */
+.tl-period:has(.tl-all-box:not(:checked)) .is-minor:not(:has(:target)) { display: none; }
+.tl-period :target { scroll-margin-top: calc(var(--header-h, 3.5rem) + 6rem); }

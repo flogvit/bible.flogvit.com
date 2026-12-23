@@ -305,15 +305,23 @@ describe('review-endepunktene', () => {
   test('køen er eldste først, og bærer teksten som skal vurderes', async () => {
     await app.request(`/api/publications/${ITEM_ID}`, { method: 'DELETE', headers: PLUS });
     await submit();
-    const res = await app.request('/api/publications/pending', { headers: REVIEW });
-    const { pending } = (await res.json()) as {
-      pending: { items: { title: string; content: string }[]; total: number };
-    };
-    expect(pending.items.length).toBeGreaterThan(0);
-    // `total` er hele køen, ikke det siden viste (#81) — CLI-en skriver ut dette
-    // tallet, og et sideantall der ville sett ut som at køen var tom bak det.
-    expect(pending.total).toBeGreaterThanOrEqual(pending.items.length);
-    expect(pending.items[0]!.content).toContain('En andakt over');
+    // The database is shared: another run may have submissions in the queue, so
+    // ours is looked for on every page and need not be the first.
+    type Item = { itemId: string; content: string; submittedAt: number };
+    const items: Item[] = [];
+    let pageCount = 1;
+    for (let page = 1; page <= pageCount; page++) {
+      const res = await app.request(`/api/publications/pending?page=${page}`, { headers: REVIEW });
+      const { pending } = (await res.json()) as { pending: { items: Item[]; total: number; pageCount: number } };
+      // `total` er hele køen, ikke det siden viste (#81) — CLI-en skriver ut dette
+      // tallet, og et sideantall der ville sett ut som at køen var tom bak det.
+      expect(pending.total).toBeGreaterThanOrEqual(pending.items.length);
+      pageCount = pending.pageCount;
+      items.push(...pending.items);
+    }
+    expect(items.find((i) => i.itemId === ITEM_ID)?.content).toContain('En andakt over');
+    const times = items.map((i) => i.submittedAt);
+    expect(times).toEqual([...times].sort((x, y) => x - y));
   });
 
   test('ukjent slug kan ikke avgjøres', async () => {

@@ -7,6 +7,7 @@
 
 import type { Child } from 'hono/jsx';
 import { defaultBibleForLanguage, getVersesWithOriginal, type VerseRef } from '../lib/bible.ts';
+import { relFor } from '../lib/crawl.ts';
 import { lhref, tCtx } from '../lib/i18n.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { verseUrl } from './verse-display.tsx';
@@ -25,14 +26,27 @@ export function Section({ title, group, children }: { title: string; group?: str
 }
 
 /** A row that opens: a name, one line below it, and what is inside. */
-export function ExpandRow({ name, line, children }: { name: string; line?: Child; children: Child }) {
+export function ExpandRow({
+  id,
+  name,
+  line,
+  minor,
+  children,
+}: {
+  /** The browser opens the row when the address ends in `#id`. */
+  id?: string;
+  name: string;
+  line?: Child;
+  minor?: boolean;
+  children: Child;
+}) {
   return (
-    <details class="fl-expand">
+    <details class={minor ? 'fl-expand is-minor' : 'fl-expand'}>
       <summary class="fl-row">
         <span class="fl-row-name">{name}</span>
         {line && <span class="fl-row-line">{line}</span>}
       </summary>
-      <div class="fl-expand-body">{children}</div>
+      <div class="fl-expand-body" id={id}>{children}</div>
     </details>
   );
 }
@@ -107,6 +121,80 @@ export function GroupSelect({
   );
 }
 
+/**
+ * What a list shows for the search and the choices made (#343). felles.js puts
+ * the answer to a new search in its place while the reader types.
+ */
+export function ListResult({ children }: { children: Child }) {
+  return <div data-list-result>{children}</div>;
+}
+
+/** How many a search found, said where the list begins. */
+export function Hits({ n, shown = n, none }: { n: number; shown?: number; none: string }) {
+  const t = tCtx();
+  return (
+    <div class="fl-head">
+      <h2 class="fl-count" data-list-count>
+        {n === 0 ? none : n > shown ? t('fl.hitsFirst', { n, shown }) : t('fl.hits', { n })}
+      </h2>
+    </div>
+  );
+}
+
+/** One choice at a time, each an address of its own. The row scrolls sideways. */
+export function ChipRow({ label, chips }: { label: string; chips: { name: string; count?: number; path: string; on: boolean }[] }) {
+  return (
+    <nav class="fl-chips" aria-label={label}>
+      {chips.map((c) => (
+        <a class="fl-chip" href={lhref(c.path)} aria-current={c.on ? 'page' : undefined}>
+          {c.name}
+          {c.count !== undefined && <span class="fl-chip-count"> {c.count}</span>}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/** A row that is a link: a name, one line below it, and a number or a reference at the end. */
+export function LinkRow({ path, name, line, end }: { path: string; name: string; line?: Child; end?: Child }) {
+  return (
+    <a class="fl-row fl-link-row" href={lhref(path)}>
+      <span class="fl-link-text">
+        <span class="fl-row-name">{name}</span>
+        {line && <span class="fl-row-line">{line}</span>}
+      </span>
+      {end !== undefined && <span class="fl-row-end">{end}</span>}
+    </a>
+  );
+}
+
+/** The other pages of a long list. felles.js lets «Show more» add the next page below the rows. */
+export function Pager({ page, pages, pathOf }: { page: number; pages: number; pathOf: (page: number) => string }) {
+  const t = tCtx();
+  if (pages < 2) return null;
+  return (
+    <nav class="fl-pager" aria-label={t('fl.pages')}>
+      {page < pages && (
+        <a class="fl-action fl-wide" href={lhref(pathOf(page + 1))} rel={relFor(pathOf(page + 1))} data-list-more>
+          {t('fl.showMore')}
+        </a>
+      )}
+      <ol class="fl-page-list">
+        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+          <li>
+            <a href={lhref(pathOf(n))} rel={relFor(pathOf(n))} aria-current={n === page ? 'page' : undefined} aria-label={t('pub.pageN', { page: String(n) })}>
+              {n}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** The page number in an address, or null when it is not one: `/side/0` is not a page. */
+export const pageNumber = (raw: string) => (/^[1-9][0-9]{0,4}$/.test(raw) ? Number(raw) : null);
+
 /** Longest passage shown inside a row; the rest is in the chapter. */
 const MAX_VERSES = 5;
 
@@ -117,15 +205,17 @@ export async function RunningVerses({
   chapter,
   start,
   end,
+  max = MAX_VERSES,
 }: {
   bookId: number;
   bookShortName: string;
   chapter: number;
   start: number;
   end: number;
+  max?: number;
 }) {
   const verses: number[] = [];
-  for (let v = start; v <= end && verses.length < MAX_VERSES; v++) verses.push(v);
+  for (let v = start; v <= end && verses.length < max; v++) verses.push(v);
   const ref: VerseRef = { bookId, chapter, verses };
   const rows = await getVersesWithOriginal([ref], await defaultBibleForLanguage());
   return (
@@ -138,7 +228,7 @@ export async function RunningVerses({
           <span class="fl-verse-text">{verse.text}</span>{' '}
         </span>
       ))}
-      {end - start + 1 > MAX_VERSES && (
+      {end - start + 1 > max && (
         <a class="fl-more" href={lhref(verseUrl(bookShortName, chapter, start, end))}>
           {tCtx()('fl.readOn')}
         </a>

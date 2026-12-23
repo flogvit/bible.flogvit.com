@@ -61,3 +61,11 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
 - **API-dokumentasjonen (#114):** `src/lib/openapi.ts` eier operasjonene (OpenAPI
   3.1, `/api/docs`, vakta); hvert `prove.url` hentes av `test/api-docs.test.ts`.
   Ny rute ⇒ dokumentert eller rød. Ingen `swagger-ui-dist`, ingen CDN.
+- **The lists (#343):** persons, stories, numbers, timeline, themes and parallels
+  open short, and every row still has a way in by links WITHOUT a query
+  (`/personer/rolle/<role>`, `/personer/side/<n>`, `/historier/kategori/<part>`,
+  `/tidslinje/<period>`). The search is the page itself at `?q=`: `felles.js` puts
+  the answer in place of `[data-list-result]`. Rows for persons and stories come from
+  `src/lib/study-lists.ts`, never from `getAllPersonsData()` in a route (8 MB per
+  request). A new list uses `ListResult`, `LinkRow` and `Pager` in
+  `src/views/felles.tsx`. Guard: `test/lists.test.ts`, which crawls to every row.

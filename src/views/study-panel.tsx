@@ -220,7 +220,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
           <DrillRow id="paralleller" title={t('rd.parallels')} count={data.parallels.length} line={names(data.parallels.map((p) => p.title))}>
             {data.parallels.map((p) => (
               <div class="fl-item">
-                <h3 class="rd-sub">{p.title}</h3>
+                <h3 class="rd-sub"><a href={lhref(`/paralleller/${p.id}`)}>{p.title}</a></h3>
                 {p.notes && <p class="fl-item-note">{p.notes}</p>}
                 <p class="rd-refs">
                   {GOSPELS.filter((g) => p.passages?.[g]).map((g) => {

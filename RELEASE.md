@@ -1,5 +1,21 @@
 # Release notes
 
+## 2026-12-23 — Lists you can find something in
+
+**New features**
+- People, stories, numbers and the timeline open as a short list with a search on top. The list of people was 581 phone screens long; now it is just over two.
+- People: the most mentioned first. Choose among eight roles and the periods of the Bible, and see how many are left.
+- Stories: sixteen parts in the order of the Bible, then book by book, each with its reference.
+- Timeline: one page per period, with the most important events first and the rest one press away.
+- Numbers: type a number and that number comes first.
+- Gospel parallels: each has a page of its own. Read one gospel at a time or two beside each other on a phone, and all of them on a computer.
+
+**Polish**
+- A hit for a parallel or an event in the search opens that parallel or event, not the top of a list.
+
+**Behind the scenes**
+- The list of people is 25 kB instead of 2.1 MB.
+
 ## 2026-12-23 — All the books on the front page
 
 **New features**

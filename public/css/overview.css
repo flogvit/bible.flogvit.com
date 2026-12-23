@@ -1,4 +1,4 @@
-/* Oversiktssider — lesetekster (foreløpig). Token-broen. */
+/* Oversiktssider: lesetekster, statistikk, utgaver. Token-broen. */
 
 .overview-main { padding: 48px 0; }
 .overview-intro { color: var(--ink-2); margin-bottom: 24px; max-width: 640px; }
@@ -29,92 +29,6 @@
   color: var(--muted);
 }
 .reading-text-date { color: var(--muted); font-size: 0.875rem; }
-
-
-/* --- paralleller --- */
-.parallel-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
-.parallel-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-}
-.parallel-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  cursor: pointer;
-  list-style: none;
-}
-.parallel-summary::-webkit-details-marker { display: none; }
-.parallel-summary:hover { background: var(--paper-2); }
-.parallel-title { font-family: var(--font-serif); font-size: 1.0625rem; color: var(--ink); }
-.parallel-section { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
-.parallel-body { padding: 0 18px 18px; }
-.parallel-notes { color: var(--ink-2); margin-bottom: 12px; }
-.parallel-columns {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-}
-.parallel-column {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--paper-2);
-  border-top: 3px solid var(--border);
-}
-.parallel-matthew { border-top-color: #2b5bb7; }
-.parallel-mark { border-top-color: #2f7d43; }
-.parallel-luke { border-top-color: #b5730f; }
-.parallel-john { border-top-color: #6b21a8; }
-.parallel-gospel { font-weight: 600; font-size: 0.875rem; color: var(--ink); }
-.parallel-passage-ref { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--gold-text); }
-.parallel-no-passage { font-size: 0.8125rem; color: var(--muted); font-style: italic; }
-.parallel-verses { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
-.parallel-verse {
-  font-family: var(--font-serif);
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--ink);
-  margin: 0;
-}
-.parallel-verse-num {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  color: var(--muted);
-  vertical-align: super;
-  margin-right: 2px;
-}
-@media (max-width: 768px) {
-  .parallel-columns { grid-template-columns: 1fr 1fr; }
-}
-
-/* --- tidslinje --- */
-.timeline-period { margin-bottom: 36px; }
-.timeline-period-name {
-  padding-left: 12px;
-  border-left: 4px solid var(--gold);
-  margin-bottom: 8px;
-}
-.timeline-period-desc { color: var(--muted); margin-bottom: 16px; }
-.timeline-events { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.timeline-event {
-  padding: 14px 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.timeline-event-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
-.timeline-event-title { font-family: var(--font-serif); font-size: 1rem; color: var(--ink); }
-.timeline-event-year { font-family: var(--font-mono); font-size: 0.75rem; color: var(--gold-text); white-space: nowrap; }
-.timeline-event-desc { color: var(--ink-2); margin-top: 6px; line-height: 1.5; }
-.timeline-event-refs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
 /* --- lesetekst-detalj --- */
 .reading-text-detail-meta { display: flex; gap: 12px; align-items: baseline; margin: 8px 0 24px; }
@@ -200,25 +114,6 @@
 .stat-word-count { color: var(--muted); font-variant-numeric: tabular-nums; }
 .stat-word-loading { color: var(--muted); font-style: italic; }
 
-/* Tidslinje-periodefilter (GitHub #6) */
-.timeline-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; }
-.timeline-filter-btn {
-  padding: 6px 12px;
-  font: inherit;
-  font-size: 0.8125rem;
-  color: var(--ink-2);
-  background: var(--paper-2);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.timeline-filter-btn:hover { color: var(--ink); border-color: var(--gold); }
-.timeline-filter-btn.is-active {
-  background: var(--gold-bg);
-  border-color: var(--gold);
-  color: var(--ink);
-  font-weight: 600;
-}
 
 /* --- /oversettelser/:id (info per oversettelse) --- */
 .edition-facts { display: flex; flex-direction: column; gap: 2px; margin: 0; }

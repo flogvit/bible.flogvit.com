@@ -89,6 +89,16 @@ const SMALEST_FØRST: Record<string, { sti: (nøkkel: string) => string; smalest
     smalest: () =>
       getSql()`SELECT id k FROM days GROUP BY id ORDER BY COUNT(DISTINCT language) ASC, id ASC LIMIT 1`,
   },
+  '/tidslinje/:period': {
+    sti: (k) => `/tidslinje/${k}`,
+    smalest: () =>
+      getSql()`SELECT id k FROM timeline_periods WHERE timeline_type = 'bible' GROUP BY id ORDER BY COUNT(DISTINCT language) ASC, id ASC LIMIT 1`,
+  },
+  '/paralleller/:id': {
+    sti: (k) => `/paralleller/${k}`,
+    smalest: () =>
+      getSql()`SELECT id k FROM gospel_parallels GROUP BY id ORDER BY COUNT(DISTINCT language) ASC, id ASC LIMIT 1`,
+  },
   // The commentary of a chapter (#337): the chapter that has it in the fewest languages.
   '/:book/:chapter/kommentar': {
     sti: (k) => `/${k}/kommentar`,
@@ -116,6 +126,11 @@ const FAST_ADRESSE: Record<string, string> = {
   // Kapittelsiden er den tyngste flata vi har, og teksten er edition-scopet
   // (`verses.bible`), ikke språk-scopet.
   '/:book/:chapter': '/1mos/1',
+  // The ways to every person and story (#343): keys and page numbers in the code.
+  '/personer/side/:page': '/personer/side/2',
+  '/personer/rolle/:role': '/personer/rolle/dommer',
+  '/personer/rolle/:role/side/:page': '/personer/rolle/prest/side/2',
+  '/historier/kategori/:part': '/historier/kategori/skapelsen',
 };
 
 /**
