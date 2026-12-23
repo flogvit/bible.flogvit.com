@@ -4,10 +4,11 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
-import { getNextDays, getNextReadingTexts, initBooks } from '../src/lib/bible.ts';
+import { initBooks } from '../src/lib/bible.ts';
 import { booksData } from '../src/lib/books-data.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
-import { verseRefList } from '../src/lib/verse-ref-label.ts';
+import { churchDayPath, comingChurchDays } from '../src/lib/church-year.ts';
+import { readingPlace } from '../src/lib/reading-text-enrich.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -132,13 +133,12 @@ describe('the order of the books', () => {
 
 describe('below the books', () => {
   test('the next church day: from the lectionary in Norwegian, from the days of the year elsewhere', async () => {
-    const [text] = await getNextReadingTexts('nb');
-    expect(text!.date >= new Date().toISOString().slice(0, 10)).toBe(true);
-    const nb = await html('/nb/');
-    expect(nb).toContain(`<a href="/nb/lesetekster/${text!.date}">${text!.name}</a>`);
-    const { days } = await getNextDays('en');
-    expect(days.length).toBeGreaterThan(0);
-    expect(await html('/en/')).toContain(`href="/en/dager/${days[0]!.id}"`);
+    for (const locale of ['nb', 'en']) {
+      const [next] = await comingChurchDays(undefined, locale);
+      expect(await html(`/${locale}/`)).toContain(`<a href="/${locale}${churchDayPath(next!)}">${next!.name}</a>`);
+    }
+    const [next] = await comingChurchDays(undefined, 'nb');
+    expect(next!.readings.length).toBeGreaterThan(0);
   });
 
   test('with plus, where the reader stopped stands right under the search, and only when there is a place', async () => {
@@ -158,9 +158,9 @@ describe('below the books', () => {
   });
 });
 
-test('a reading in several places is one label: passages that follow on are joined, the book is said once', () => {
-  const r = (chapter: number, verse_start: number, verse_end: number | null, book_id = 23) => ({ book_id, chapter, verse_start, verse_end });
-  expect(verseRefList([r(9, 1, null), r(9, 2, null), r(9, 6, 7)], 'nb')).toBe('Jes 9,1–2; 9,6–7');
-  expect(verseRefList([r(3, 16, 16, 43)], 'en')).toBe('John 3:16');
-  expect(verseRefList([r(1, 1, 2), r(1, 3, 4, 40)], 'en')).toBe('Isa 1:1-2; Matt 1:3-4');
+test('a reading is named in the numbering of our own text, and in several places it is read on the page of the day', () => {
+  const r = (chapter: number, verse_start: number, verse_end: number | null, book_id = 23) => ({ book_id, chapter, verse_start, verse_end, part_start: null, part_end: null });
+  // Isa 9:1-2 in the numbering it is stored in is 8:23-9:1 with us.
+  expect(readingPlace([r(9, 1, 2), r(9, 6, 7)])).toEqual({ label: 'Isa 8:23-9:1; 9:5-6', span: null });
+  expect(readingPlace([r(2, 1, 20, 42)])).toEqual({ label: 'Luke 2:1-20', span: { chapter: 2, from: 1, to: 20 } });
 });

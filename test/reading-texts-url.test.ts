@@ -12,6 +12,7 @@
 
 import { describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { readingDayNames } from '../src/lib/church-year.ts';
 import { createApp } from '../src/app.ts';
 import { getSql } from '../src/lib/db.ts';
 import { href } from '../src/lib/i18n.ts';
@@ -62,7 +63,7 @@ describe('lesetekster: dato i URL-en, ikke auto_increment-id', () => {
   // «svarer siden?» ville bestått med den ustabile adressen i lenkene.
   test('ingen side lenker til /lesetekster/<id>', async () => {
     const idRe = /href="[^"]*\/lesetekster\/\d+"/g;
-    for (const path of ['/', '/lesetekster', '/1mos/1', '/matt/1']) {
+    for (const path of ['/', '/dager', '/1mos/1', '/matt/1']) {
       const html = await (await app.request(NB(path))).text();
       expect({ path, idLenker: html.match(idRe) ?? [] }).toEqual({ path, idLenker: [] });
     }
@@ -89,7 +90,7 @@ describe('lesetekster: dato i URL-en, ikke auto_increment-id', () => {
     const [date, names] = [...byDate].find(([, n]) => n.length > 1) ?? [];
     if (!date || !names) return; // ingen delte dager i datasettet — ingenting å vokte
     const html = await (await app.request(NB(`/lesetekster/${date}`))).text();
-    for (const name of names) expect(html).toContain(name);
+    for (const name of names) expect(html).toContain(readingDayNames([{ name }]));
   });
 });
 

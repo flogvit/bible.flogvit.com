@@ -10,6 +10,16 @@
 - Verse numbers and the choice of edition are buttons, so a chapter no longer lists an address for every verse and every edition to scrapers. Shared links work as before.
 - One sender asking for thousands of pages is slowed down by itself (429) and no longer takes the places of others.
 
+## 2026-12-23 — The church year
+
+**New features**
+- Feast days and lectionary readings are one page, “Church year”. The next day stands on top with its texts, then every coming day by month. Choose all days, feast days or Jewish feasts.
+- A day shows its texts first, and what the day is about below them. In Norwegian these are the readings of the Church of Norway: Christmas Eve is Luke 2.
+
+**Bug fixes**
+- The Easter vigil and the day of prayer stood on the wrong date.
+- A reading is named with the same verse numbers in the list, on the front page and on its own page.
+
 ## 2026-12-23 — Lists you can find something in
 
 **New features**

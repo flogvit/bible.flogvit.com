@@ -43,10 +43,10 @@ function namesVerses(displayRef: string): boolean {
  * teksten «10,4» — altså ville den målt formen på etiketten framfor hva den sier.
  */
 function lesEtikett(etikett: string): { fra: Adresse; til: Adresse }[] {
-  const uten = etikett.replace(/^[^\d]+/, '');
+  const uten = etikett.replace(/^(?:\d )?[^\d]+/, '');
   const spenn: { fra: Adresse; til: Adresse }[] = [];
   for (const del of uten.split(';')) {
-    const m = del.trim().match(/^(\d+),(\d+)([a-c])?(?:-(?:(\d+),)?(\d+)([a-c])?)?$/);
+    const m = del.trim().match(/^(\d+),(\d+)([a-c])?(?:–(?:(\d+),)?(\d+)([a-c])?)?$/);
     if (!m) continue;
     const fra = { kapittel: parseInt(m[1]!, 10), vers: parseInt(m[2]!, 10), del: m[3] ?? '' };
     const til = m[5]
@@ -324,15 +324,15 @@ describe('SIDA: leseren får hele lesningen, og etiketten navngir den', () => {
 
     // Sveip over HVER lesningsblokk på sida — etiketten og versene måles mot
     // hverandre der de står, ikke på tvers av blokker.
-    const blokker = html.split('<div class="reading-text-part">').slice(1);
+    const blokker = html.split('<details class="fl-expand">').slice(1);
     expect(blokker.length).toBeGreaterThan(1);
 
     for (const blokk of blokker) {
-      const etikett = blokk.match(/<p class="reading-text-ref-line">([^<]*)<\/p>/)?.[1] ?? '';
+      const etikett = blokk.match(/<span class="fl-row-name">([^<]*)<\/span>/)?.[1] ?? '';
       // Mapping-id-en er en intern nøkkel og hører ikke i noe leseren ser.
       expect({ etikett, intern: etikett.includes('@') }).toEqual({ etikett, intern: false });
 
-      const numre = [...blokk.matchAll(/<sup class="reading-text-vnum">(?:(\d+):)?(\d+)([a-c])?<\/sup>/g)];
+      const numre = [...blokk.matchAll(/<a class="fl-verse-num" href="[^"]*">(?:(\d+),)?(\d+)([a-c])?<\/a>/g)];
       expect({ etikett, vers: numre.length > 1 }).toEqual({ etikett, vers: true });
       let kapittel = 0;
       const adresser = numre.map((m) => {
@@ -351,19 +351,19 @@ describe('SIDA: leseren får hele lesningen, og etiketten navngir den', () => {
     }
 
     // Og den kryssende lesningen skal virkelig spenne over kapittelskillet.
-    const jes = blokker.find((b) => b.includes('reading-text-ref-line">Jes'))!;
-    const kapitler = [...jes.matchAll(/<sup class="reading-text-vnum">(\d+):/g)].map((m) => m[1]);
+    const jes = blokker.find((b) => b.includes('fl-row-name">Jes'))!;
+    const kapitler = [...jes.matchAll(/<a class="fl-verse-num" href="[^"]*">(\d+),/g)].map((m) => m[1]);
     expect(kapitler).toEqual(['64', '65']);
   });
 
   test('to atskilte lesninger i samme del slås ikke sammen til én', async () => {
     const html = await (await app.request(href('nb', `/lesetekster/${DATO}`))).text();
-    const linjer = [...html.matchAll(/<p class="reading-text-ref-line">([^<]*)<\/p>/g)].map((m) => m[1]!);
+    const linjer = [...html.matchAll(/<span class="fl-row-name">([^<]*)<\/span>/g)].map((m) => m[1]!);
     const rom = linjer.find((l) => l.startsWith('Rom')) ?? '';
-    expect({ rom, første: rom.includes('9,2-5') }).toEqual({ rom, første: true });
-    expect({ rom, andre: rom.includes('10,1-4') }).toEqual({ rom, andre: true });
+    expect({ rom, første: rom.includes('9,2–5') }).toEqual({ rom, første: true });
+    expect({ rom, andre: rom.includes('10,1–4') }).toEqual({ rom, andre: true });
     // Sammenslått ville den lovet hele veien fra 9,2 til 10,4.
-    expect({ rom, slått: rom.includes('9,2-10,4') }).toEqual({ rom, slått: false });
+    expect({ rom, slått: rom.includes('9,2–10,4') }).toEqual({ rom, slått: false });
   });
 
   test('ingen ekte lesedag viser en mapping-id til leseren', async () => {
@@ -379,7 +379,7 @@ describe('SIDA: leseren får hele lesningen, og etiketten navngir den', () => {
 
     for (const { date } of dager) {
       const html = await (await app.request(href('nb', `/lesetekster/${date}`))).text();
-      const linjer = [...html.matchAll(/<p class="reading-text-ref-line">([^<]*)<\/p>/g)].map((m) => m[1]!);
+      const linjer = [...html.matchAll(/<span class="fl-row-name">([^<]*)<\/span>/g)].map((m) => m[1]!);
       expect({ date, lekker: linjer.filter((l) => l.includes('@')) }).toEqual({ date, lekker: [] });
     }
   });

@@ -321,7 +321,6 @@ const navGroups = (t: Translator): { label: string; links: { href: string; label
     links: [
       { href: '/tidslinje', label: t('nav.timeline') },
       { href: '/dager', label: t('nav.days') },
-      { href: '/lesetekster', label: t('nav.readingTexts') },
       { href: '/statistikk', label: t('nav.statistics') },
       { href: '/oversettelser', label: t('nav.translations') },
     ],

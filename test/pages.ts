@@ -30,7 +30,6 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   // på alle åtte språk (#63, samme klasse som kapittelsmulen). En side som ikke
   // står her, står utenfor ALLE invariantene — og da ser sveipen den ikke.
   { path: '/tall/7', name: 'tallsymbolikk (detalj)' },
-  { path: '/lesetekster', name: 'lesetekster' },
   { path: '/personer', name: 'personer (verse-display)' },
   { path: '/temaer', name: 'temaer (studiekort)' },
   { path: '/historier', name: 'historier' },
@@ -44,6 +43,8 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/tall?q=xqzz', name: 'numbers: nothing found' },
   { path: '/paralleller/genealogy', name: 'one parallel' },
   { path: '/dager', name: 'dager' },
+  { path: '/dager?utvalg=jodisk', name: 'church year: the Jewish feasts' },
+  { path: '/dager/julaften', name: 'church year: one day' },
   { path: '/oversettelser', name: 'oversettelser' },
   { path: '/leseplan', name: 'leseplan' },
   { path: '/lesekart', name: 'lesekart (heatmap)' },

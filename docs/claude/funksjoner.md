@@ -69,3 +69,9 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   `src/lib/study-lists.ts`, never from `getAllPersonsData()` in a route (8 MB per
   request). A new list uses `ListResult`, `LinkRow` and `Pager` in
   `src/views/felles.tsx`. Guard: `test/lists.test.ts`, which crawls to every row.
+- **The church year (#346):** `/dager` is the only list; `/lesetekster` is a 301 to
+  it. `src/lib/church-year.ts` joins `days` (every language) and `reading_texts`
+  (Norwegian) by NAME, and the lectionary decides the date in every language. A
+  day of the year is `/dager/<id>`, any other date `/lesetekster/<date>`
+  (`churchDayPath()`). Name a reading with `readingPlace()`: the stored ranges are
+  osmain, not the numbering we show. Guard: `test/church-year.test.ts`.
