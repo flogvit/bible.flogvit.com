@@ -192,6 +192,28 @@ describe('reading.js — kapittel-ringen', () => {
   });
 });
 
+test('a page from before the verse numbers were buttons still opens a verse (#332)', async () => {
+  // The browser keeps a page up to a day, and `verse-panel.js` is imported without a version.
+  setupDom(CHAPTER_DOM(2).replace(
+    /<button class="verse-number"[^>]*value="([^"]+)"([^>]*)>(\d+)<\/button>/g,
+    '<a class="verse-number" href="/nb/vers/$1?bible=kjv"$2>$3</a>',
+  ));
+  withBodyData();
+  const asked: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => {
+    asked.push(String(url));
+    return new Response('<div data-verse-rows></div>');
+  }) as unknown as typeof fetch;
+  try {
+    await loadIsland('reading');
+    (document.querySelector('.verse[data-verse-num="2"] .verse-text') as HTMLElement).click();
+    expect(asked).toEqual(['https://bible.flogvit.com/nb/vers/1mos-1-2?bible=kjv']);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 describe('reading.js — visningsmodus (#51)', () => {
   const MODE_DOM = `
     <div data-reading-root>

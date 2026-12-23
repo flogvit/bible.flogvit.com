@@ -32,11 +32,18 @@ const KEYS = {
 
 const fetched = new Map();
 
+/** `/vers/<ref>` for the verse, with the reader's choices. */
+function detailsAddress(verse) {
+  const { form, value, href } = verse.querySelector('[data-verse-open]');
+  // A page the browser kept from before #332 has a link here.
+  if (href) return href;
+  const query = String(new URLSearchParams(new FormData(form)));
+  return `${form.action}/${encodeURIComponent(value)}${query && `?${query}`}`;
+}
+
 /** The rows of `/vers/<ref>`, once per verse and page. Rejects when they cannot be had. */
 function rowsOf(verse) {
-  const { form, value } = verse.querySelector('[data-verse-open]');
-  const query = String(new URLSearchParams(new FormData(form)));
-  const href = `${form.action}/${encodeURIComponent(value)}${query && `?${query}`}`;
+  const href = detailsAddress(verse);
   if (!fetched.has(href)) {
     const rows = fetch(href)
       .then((res) => {
