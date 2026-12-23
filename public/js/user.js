@@ -386,8 +386,28 @@ if (root) {
       });
     });
 
-    // Egne bibler i primær/sekundær-valgene + synlighets-toggles per
-    // oversettelse (settings.hiddenBibles, #14). Egne bibler bor i IndexedDB.
+    // Which editions the picker on the chapter page offers (settings.hiddenBibles, #14).
+    const box = root.querySelector('[data-bible-visibility]');
+    const inUse = chosenEdition();
+    const wireEdition = (input) => {
+      const id = input.dataset.editionShown;
+      input.checked = id === inUse || !(s.hiddenBibles || []).includes(id);
+      input.disabled = id === inUse;
+      if (input.disabled) input.title = t('is.activeCantHide');
+      input.addEventListener('change', () => {
+        const next = readJSON(KEYS.settings, {});
+        const hidden = new Set(next.hiddenBibles || []);
+        if (input.checked) hidden.delete(id);
+        else hidden.add(id);
+        next.hiddenBibles = [...hidden];
+        writeJSON(KEYS.settings, next);
+        countSwitches();
+      });
+    };
+    box.querySelectorAll('[data-edition-shown]').forEach(wireEdition);
+    countSwitches();
+
+    // The reader's own editions, which live in IndexedDB.
     (async () => {
       let userBibles = [];
       try {
@@ -406,9 +426,7 @@ if (root) {
         const cur = sel === 'bible' ? chosenEdition() : getPath(s, sel);
         if (cur !== undefined) select.value = cur;
       }
-      // Which editions the picker on the chapter page offers. The reader's own
-      // uploaded ones stand on top.
-      const box = root.querySelector('[data-bible-visibility]');
+      // The reader's own uploaded ones stand on top.
       for (const b of userBibles.toReversed()) {
         const row = el('label', 'set-switch');
         const input = el('input');
@@ -417,22 +435,7 @@ if (root) {
         input.dataset.editionShown = b.id;
         row.append(el('span', null, b.name), input);
         box.prepend(row);
-      }
-      const inUse = chosenEdition();
-      for (const input of box.querySelectorAll('[data-edition-shown]')) {
-        const id = input.dataset.editionShown;
-        input.checked = id === inUse || !(readJSON(KEYS.settings, {}).hiddenBibles || []).includes(id);
-        input.disabled = id === inUse;
-        if (input.disabled) input.title = t('is.activeCantHide');
-        input.addEventListener('change', () => {
-          const next = readJSON(KEYS.settings, {});
-          const hidden = new Set(next.hiddenBibles || []);
-          if (input.checked) hidden.delete(id);
-          else hidden.add(id);
-          next.hiddenBibles = [...hidden];
-          writeJSON(KEYS.settings, next);
-          countSwitches();
-        });
+        wireEdition(input);
       }
       countSwitches();
     })();
