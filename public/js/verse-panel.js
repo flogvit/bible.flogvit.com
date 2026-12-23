@@ -34,7 +34,9 @@ const fetched = new Map();
 
 /** The rows of `/vers/<ref>`, once per verse and page. Rejects when they cannot be had. */
 function rowsOf(verse) {
-  const { href } = verse.querySelector('[data-verse-open]');
+  const { form, value } = verse.querySelector('[data-verse-open]');
+  const query = String(new URLSearchParams(new FormData(form)));
+  const href = `${form.action}/${encodeURIComponent(value)}${query && `?${query}`}`;
   if (!fetched.has(href)) {
     const rows = fetch(href)
       .then((res) => {

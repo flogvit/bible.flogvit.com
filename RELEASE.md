@@ -1,5 +1,15 @@
 # Release notes
 
+## 2026-12-23 — Readers first when the site is busy
+
+**Polish**
+- A chapter with a translation you have chosen, or with another text under each verse, comes up faster.
+- When many programs fetch pages at once, people reading go first, and a page we already have is always shown.
+
+**Behind the scenes**
+- Verse numbers and the choice of edition are buttons, so a chapter no longer lists an address for every verse and every edition to scrapers. Shared links work as before.
+- One sender asking for thousands of pages is slowed down by itself (429) and no longer takes the places of others.
+
 ## 2026-12-23 — Lists you can find something in
 
 **New features**

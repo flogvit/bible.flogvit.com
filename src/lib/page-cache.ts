@@ -184,39 +184,44 @@ interface CacheEntry {
 /** I bruksrekkefølge: den ingen har spurt om på lengst, først. */
 const cache = new Map<string, CacheEntry>();
 let totalBytes = 0;
+/** Hvor mye av `totalBytes` som er sider med query. */
+let queryBytes = 0;
 
 /** Renderne som er i gang og HAR plassen sin, så den neste som spør om samme side venter på svaret. */
 const rendering = new Map<string, Promise<CacheEntry | null>>();
 
+const hasQuery = (key: string) => key.includes('?');
+
+function count(key: string, bytes: number): void {
+  totalBytes += bytes;
+  if (hasQuery(key)) queryBytes += bytes;
+}
+
 function forget(key: string): void {
-  totalBytes -= cache.get(key)?.body.byteLength ?? 0;
+  count(key, -(cache.get(key)?.body.byteLength ?? 0));
   cache.delete(key);
 }
 
 /**
  * Legger siden i cachen, og sier om den fikk plass.
  *
- * En adresse med query gir plass først, og tar aldri plassen fra en uten (#332):
- * parene av oversettelser er tusenvis per kapittel og spørres nesten aldri om to
- * ganger, og de presset ut nettopp sidene alle ber om (`/bidra`, forsiden).
+ * Sidene med query har en fjerdedel av plassen for seg selv, og låner resten så
+ * lenge ingen andre trenger den (#332). Parene av oversettelser er tusenvis per
+ * kapittel og spørres nesten aldri om to ganger, og de presset ut nettopp sidene
+ * alle ber om (`/bidra`, forsiden). Uten sin egen del fikk de på den andre siden
+ * ingen plass når resten var full, og hver leser av et valgt par ga en ny render.
  */
 function keep(key: string, entry: CacheEntry): boolean {
   const needed = entry.body.byteLength;
-  if (needed > config.maxEntryBytes) return false;
+  if (needed > Math.min(config.maxEntryBytes, config.maxTotalBytes)) return false;
   forget(key);
-  const hasQuery = (k: string) => k.includes('?');
-  const fits = () => totalBytes + needed <= config.maxTotalBytes;
-  for (const k of cache.keys()) {
-    if (fits()) break;
-    if (hasQuery(k)) forget(k);
+  while (totalBytes + needed > config.maxTotalBytes) {
+    const fromQuery = queryBytes + (hasQuery(key) ? needed : 0) > config.maxTotalBytes / 4;
+    const keys = [...cache.keys()];
+    forget(keys.find((k) => hasQuery(k) === fromQuery) ?? keys[0]!);
   }
-  for (const k of cache.keys()) {
-    if (fits() || hasQuery(key)) break;
-    forget(k);
-  }
-  if (!fits()) return false;
   cache.set(key, entry);
-  totalBytes += needed;
+  count(key, needed);
   return true;
 }
 
@@ -247,6 +252,7 @@ export function clearPageCache(): void {
   rendering.clear();
   clearContentCache();
   totalBytes = 0;
+  queryBytes = 0;
 }
 
 // Semafor for samtidige anonyme render. Køen er BEGRENSET og betjenes med den

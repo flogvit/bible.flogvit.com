@@ -38,7 +38,12 @@
 .rd-page .verse-number {
   display: inline-block;
   min-width: 1.6em;
-  margin-right: 5px;
+  margin: 0 5px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
   font-family: var(--font-ui);
   font-size: 0.875rem;
   font-weight: 700;
@@ -211,7 +216,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-search .icon { flex: none; }
 .rd-none { margin: 16px 0; color: var(--ink-2); }
 .rd-editions { margin: 0; padding: 0; list-style: none; }
-.rd-edition { display: flex; align-items: center; gap: 13px; min-height: 54px; padding: 4px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.rd-edition { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 54px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
 .rd-radio { box-sizing: border-box; flex: none; width: 21px; height: 21px; border: 2px solid var(--ink-2); border-radius: 50%; }
 .rd-edition[aria-current] .rd-radio { border: 6px solid var(--accent); }
 .rd-edition-label { flex: 1; }

@@ -117,10 +117,11 @@ const CHAPTER_DOM = (verses: number) => `
     <section class="verses" data-verses>
       ${Array.from({ length: verses }, (_, i) => `
         <div class="verse" data-verse-num="${i + 1}" data-verse-id="x-1-${i + 1}">
-          <a class="verse-number" href="/nb/vers/1mos-1-${i + 1}" data-verse-open aria-label="1. Mosebok 1,${i + 1}">${i + 1}</a>
+          <button class="verse-number" form="verse-details" name="vers" value="1mos-1-${i + 1}" data-verse-open aria-label="1. Mosebok 1,${i + 1}">${i + 1}</button>
           <span class="verse-text" data-verse-text>Et vers med noen få ord i seg her.</span>
         </div>`).join('')}
     </section>
+    <form id="verse-details" action="/nb/vers"></form>
     ${VersePanel({ t: makeT('nb') })}
   </div>`;
 

@@ -615,6 +615,28 @@ describe('a page in the cache is never answered with 503 (#332)', () => {
     expect([first!.status, second!.status]).toEqual([404, 200]);
   });
 
+  test('pages with a query are kept, and shared, also when the rest is full of pages without one', async () => {
+    configurePageCache({ maxTotalBytes: 5000 });
+    let renders = 0;
+    const app = new Hono();
+    app.use('*', withPageCache);
+    app.get('*', async (c) => {
+      renders++;
+      await Bun.sleep(5);
+      return c.html('x'.repeat(1000));
+    });
+
+    for (let i = 0; i < 20; i++) await app.request(`/en/sal/${i}`);
+    renders = 0;
+    const pair = '/en/sal/94?bible=kjv&secondary=osnb';
+    await Promise.all(Array.from({ length: 4 }, () => app.request(pair)));
+    expect((await app.request(pair)).headers.get('x-cache')).toBe('hit');
+    expect(renders).toBe(1);
+    // The next pages without a query do not take that place either.
+    for (let i = 20; i < 40; i++) await app.request(`/en/sal/${i}`);
+    expect((await app.request(pair)).headers.get('x-cache')).toBe('hit');
+  });
+
   test('pages with a query never push out a page without one', async () => {
     const body = 'x'.repeat(1000);
     configurePageCache({ maxTotalBytes: 5000 });

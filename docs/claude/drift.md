@@ -46,8 +46,8 @@ til alle. Standarden er derfor lav og skal MÅLES, ikke gjettes oppover.
   adresse telles hver for seg; avsenderen er HØYRE ledd i X-Forwarded-For.
 - **#332 En side som ligger i cachen, svares aldri med et nei:** den utløpte
   serveres med en gang når det ikke er plass, avsenderen er over sitt, eller
-  renderen gir 5xx. Samtidige spørsmål om samme side deler én render, og en
-  adresse med query presser aldri ut en uten.
+  renderen gir 5xx. Samtidige spørsmål om samme side deler én render. Sider med
+  query har en fjerdedel av cachen for seg selv og låner resten når den er ledig.
 - **#332 Det siden viser uansett oversettelse, ligger i `content-cache.ts`**
   (`remembered()`, zstd-pakket, `CONTENT_CACHE_MAX_BYTES` 32 MB), per kapittel og
   språk. Bare det IMPORTEN skriver hører hjemme der: den tømmes med sidecachen.
@@ -55,7 +55,8 @@ til alle. Standarden er derfor lav og skal MÅLES, ikke gjettes oppover.
   utenom; katalogmonteringene (`STATIC_MOUNTS`, med og uten skråstrek) svarer 404
   uten HTML og uten omvei. Ingen siderute får punktum i stien.
 - **#60 En URL med query er en handling:** `relFor(path)` gir `nofollow`,
-  utgavevalget og versknappene er GET-skjemaer, ikke lenker (#332,
+  og kapittelsiden lister aldri en adresse per vers eller per utgave: versnumrene
+  og utgavevalget er knapper i GET-skjemaer (`ChoiceForm`, #332,
   `test/chapter-choices.test.ts`), robots.txt forbyr QUERYEN
   (`Disallow: /*?vers=`, aldri stien), `?q=` er bevisst utelatt, `noindex` på
   `/bidra?…`. robots.txt kommer fra `seoRoutes`.

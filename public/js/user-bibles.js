@@ -26,13 +26,6 @@ const bookId = parseInt(ds.bookId || '', 10);
 const chapter = parseInt(ds.chapter || '', 10);
 if (bookId && chapter) init();
 
-function currentQueryWith(name, value) {
-  const url = new URL(location.href);
-  if (value) url.searchParams.set(name, value);
-  else url.searchParams.delete(name);
-  return url.pathname + url.search + url.hash;
-}
-
 async function applyUserPrimary(userBibleId, bibles) {
   const stored = await getChapter(bookId, chapter, userBibleId);
   const meta = bibles.find((b) => b.id === userBibleId);
@@ -103,10 +96,11 @@ function extendSwitcher(bibles, userBibleId) {
       row.dataset.edition = bible.id;
       row.dataset.userBible = bible.id;
       row.dataset.search = bible.name.toLowerCase();
-      const a = document.createElement('a');
-      a.className = 'rd-edition';
-      a.href = currentQueryWith('bible', bible.id);
-      if (bible.id === userBibleId) a.setAttribute('aria-current', 'true');
+      const button = document.createElement('button');
+      button.className = 'rd-edition';
+      button.name = 'bible';
+      button.value = bible.id;
+      if (bible.id === userBibleId) button.setAttribute('aria-current', 'true');
       const radio = document.createElement('span');
       radio.className = 'rd-radio';
       radio.setAttribute('aria-hidden', 'true');
@@ -116,8 +110,8 @@ function extendSwitcher(bibles, userBibleId) {
       title.className = 'rd-edition-title';
       title.textContent = bible.name;
       label.append(title);
-      a.append(radio, label);
-      row.append(a);
+      button.append(radio, label);
+      row.append(button);
       list.append(row);
     }
     const shown = bibles.find((b) => b.id === userBibleId);

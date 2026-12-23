@@ -112,9 +112,9 @@ describe('a verse opens where it is pressed', () => {
   test('without JavaScript the verse number leads to the same rows, in every language', async () => {
     for (const locale of LOCALES) {
       const chapter = await html(`/${locale}/joh/3`);
-      const href = /<div id="v16"[^>]*><a class="verse-number" href="([^"]+)"/.exec(chapter)?.[1];
-      expect(href, locale).toBe(`/${locale}/vers/joh-3-16`);
-      expect(await html(href!), locale).toContain('data-block-id="references"');
+      const [, name, value] = /<div id="v16"[^>]*><button class="verse-number" form="verse-details" name="([^"]+)" value="([^"]+)"/.exec(chapter) ?? [];
+      const action = /<form id="verse-details" action="([^"]+)"/.exec(chapter)?.[1];
+      expect(await html(`${action}?${name}=${value}`), locale).toContain('data-block-id="references"');
     }
   });
 

@@ -3,10 +3,11 @@
 //
 // The chapter carries its text and the study panel. What belongs to a single
 // verse is fetched from `/vers/<ref>` when the verse is opened (reading.js), and
-// the number of the verse is a link to the same page, so it is reachable without
-// JavaScript. The bar and the sheets (chapter-controls.tsx) are popovers, and
-// every choice that changes the page is a link. studium.js owns the panel, the
-// sheets and the commentary's reading view.
+// the number of the verse is a button that leads to the same page, so it is
+// reachable without JavaScript. The bar and the sheets (chapter-controls.tsx) are
+// popovers. An address per verse or per edition is never listed (#332): those are
+// buttons in GET forms. studium.js owns the panel, the sheets and the
+// commentary's reading view.
 // The contract with shortcuts.js: <body data-book-slug data-chapter
 // data-max-chapter data-next-book-slug data-bible-query> and the CustomEvent
 // 'bibel:layout-mode'.
@@ -25,11 +26,13 @@ import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-pane
 import { StudyPanel, chapterTheme, type StudyData } from '../../views/study-panel.tsx';
 import {
   BottomBar,
+  ChoiceForm,
   EditionSheet,
   PickerSheet,
   TextSheet,
   TopControls,
   type ChapterRef,
+  type Choices,
 } from '../../views/chapter-controls.tsx';
 import { getBookInfoBySlug, getBookInfoById, bookName, bookNameById, bookAbbrById } from '../../lib/books-data.ts';
 import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
@@ -77,6 +80,7 @@ import { encode as encodeKvn } from '@free-bible/kvn/types';
 import { layoutProps, tCtx, tFor, type Translator, lhref } from '../../lib/i18n.ts';
 import { localeToContentLanguage } from '../../lib/lang.ts';
 import { relFor } from '../../lib/crawl.ts';
+import { remembered } from '../../lib/content-cache.ts';
 import { chapterShareCard } from '../../lib/share-card.ts';
 import { absoluteUrl } from '../../lib/site-url.ts';
 
@@ -84,20 +88,8 @@ const r = new Hono<AppEnv>();
 
 // ── Hjelpere ──────────────────────────────────────────────────────────
 
-/** Bevar bible/mapping/secondary i lenker (som gamle bibleQuery, utvidet). */
-function buildQuery(
-  bible: string,
-  mapping: string | undefined,
-  secondary: string | undefined,
-  defaultBible: string,
-): string {
-  const params = new URLSearchParams();
-  if (bible && bible !== defaultBible) params.set('bible', bible);
-  if (mapping && mapping !== 'osnb') params.set('mapping', mapping);
-  if (secondary) params.set('secondary', secondary);
-  const s = params.toString();
-  return s ? `?${s}` : '';
-}
+/** The verse numbers belong to this form, one per page (`form=`). */
+const VERSE_FORM = 'verse-details';
 
 /** Kort etikett over undertekst-stripen (som undertekstShortLabel). */
 function undertekstShortLabel(id: string | undefined): string {
@@ -165,6 +157,52 @@ async function displayedVerses(
   return verses.length === 0 ? null : verses.map((v) => ({ verse: v, osnbChapter: v.chapter, osnbVerse: v.verse }));
 }
 
+/**
+ * What stands beside the text, the same whatever editions the reader chose, so it
+ * is read once per chapter and language (#332). Trimmed to what the page shows.
+ * The commentary is not here: large, and cheap to read.
+ */
+const loadStudy = (bookId: number, chapter: number, lang: string) =>
+  remembered(`study/${bookId}/${chapter}/${lang}`, async () => {
+    const [summary, context, insight, importantWords, timelineEvents, chapterProphecies, parallels] = await Promise.all([
+      getChapterSummary(bookId, chapter, lang),
+      getChapterContext(bookId, chapter, lang),
+      getChapterInsight(bookId, chapter, lang),
+      getImportantWords(bookId, chapter, lang),
+      getTimelineEventsForChapter(bookId, chapter, lang),
+      getPropheciesForChapter(bookId, chapter, lang),
+      getGospelParallelsForChapter(bookId, chapter, lang),
+    ]);
+    // Same calls as /api/search/chapter-resources.
+    const [persons, themes, stories, numbers, readingTexts] = await Promise.all([
+      getPersonsByChapter(bookId, chapter, lang),
+      getThemesByChapter(bookId, chapter, lang),
+      getStoriesByChapter(bookId, chapter, lang),
+      getNumberSymbolismByChapter(bookId, chapter, lang),
+      getReadingTextsByChapter(bookId, chapter, lang),
+    ]);
+    return {
+      summary,
+      context,
+      insight,
+      importantWords,
+      timelineEvents,
+      chapterProphecies,
+      parallels,
+      persons: persons.map((p) => ({
+        id: p.id,
+        name: p.name,
+        verses: (p.references || [])
+          .filter((ref) => ref.bookId === bookId && ref.chapterId === chapter)
+          .map((ref) => ref.verseId),
+      })),
+      themes: themes.map((t) => ({ id: t.id, name: t.name, title: t.title, verses: t.verses })),
+      stories: stories.map((s) => ({ slug: s.slug, title: s.title, category: s.category })),
+      numbers: numbers.map((n) => ({ number: n.number, meaning: n.meaning })),
+      readingTexts: readingTexts.map((rt) => ({ id: rt.id, name: rt.name, date: rt.date })),
+    };
+  });
+
 async function loadChapterData(
   bookId: number,
   chapter: number,
@@ -184,26 +222,10 @@ async function loadChapterData(
   // Kapittelmetadata bruker osnb-kapittelet (primærinnholdet).
   const primaryChapter = base[0]?.osnbChapter ?? chapter;
 
-  const [bookSummary, summary, context, insight, importantWords, timelineEvents, chapterProphecies, commentary] =
-    await Promise.all([
-      chapter === 1 ? getBookSummary(bookId, lang) : Promise.resolve(null),
-      getChapterSummary(bookId, primaryChapter, lang),
-      getChapterContext(bookId, primaryChapter, lang),
-      getChapterInsight(bookId, primaryChapter, lang),
-      getImportantWords(bookId, primaryChapter, lang),
-      getTimelineEventsForChapter(bookId, primaryChapter, lang),
-      getPropheciesForChapter(bookId, primaryChapter, lang),
-      getCommentaryForChapter(bookId, primaryChapter, lang),
-    ]);
-
-  // Studium-ressurser (samme kall som /api/search/chapter-resources).
-  const [personsRaw, themesRaw, storiesRaw, numbersRaw, readingTextsRaw, parallels, allWorks, music] = await Promise.all([
-    getPersonsByChapter(bookId, primaryChapter, lang),
-    getThemesByChapter(bookId, primaryChapter, lang),
-    getStoriesByChapter(bookId, primaryChapter, lang),
-    getNumberSymbolismByChapter(bookId, primaryChapter, lang),
-    getReadingTextsByChapter(bookId, primaryChapter, lang),
-    getGospelParallelsForChapter(bookId, primaryChapter, lang),
+  const [study, bookSummary, commentary, allWorks, music] = await Promise.all([
+    loadStudy(bookId, primaryChapter, lang),
+    chapter === 1 ? getBookSummary(bookId, lang) : Promise.resolve(null),
+    getCommentaryForChapter(bookId, primaryChapter, lang),
     getWorksForChapter(bookId, primaryChapter),
     songIndex(),
   ]);
@@ -211,18 +233,6 @@ async function loadChapterData(
   const chapterWorks = allWorks
     .filter((w) => w.level === 'chapter' || w.level === 'book')
     .filter((w, i, arr) => arr.findIndex((o) => o.work_id === w.work_id) === i);
-
-  const persons = personsRaw.map((p) => ({
-    id: p.id,
-    name: p.name,
-    verses: (p.references || [])
-      .filter((ref) => ref.bookId === bookId && ref.chapterId === primaryChapter)
-      .map((ref) => ref.verseId),
-  }));
-  const themes = themesRaw.map((t) => ({ id: t.id, name: t.name, title: t.title, verses: t.verses }));
-  const stories = storiesRaw.map((s) => ({ slug: s.slug, title: s.title, category: s.category }));
-  const numbers = numbersRaw.map((n) => ({ number: n.number, meaning: n.meaning }));
-  const readingTexts = readingTextsRaw.map((rt) => ({ id: rt.id, name: rt.name, date: rt.date }));
 
   // The text under each verse, when the reader has asked for one. Fetched per
   // chapter, not per verse (#19). The key is the osnb chapter: with a mapping one
@@ -247,19 +257,8 @@ async function loadChapterData(
     // A display chapter can span two osnb chapters (see perChapter above).
     songs: [...new Set(osnbChapters.flatMap((ch) => songsForPassage(music, bookId, ch)))],
     bookSummary,
-    summary,
-    context,
-    insight,
-    importantWords,
-    timelineEvents,
-    persons,
-    themes,
-    stories,
-    numbers,
-    readingTexts,
-    parallels,
-    chapterProphecies,
     commentary,
+    ...study,
   };
 }
 
@@ -648,15 +647,15 @@ function VerseBlock({
   bookId,
   secondary,
   lang,
-  detailsPath,
+  slug,
 }: {
   data: DisplayVerse;
   bookId: number;
   secondary: string | undefined;
   /** Utgavens språk (3.1.2, #163) — på selve versteksten, ikke på det rundt. */
   lang?: string;
-  /** Where what there is about the verse lives, without the verse's number. */
-  detailsPath: (verse: number) => string;
+  /** The book as it is written in `/vers/<ref>`. */
+  slug: string;
 }) {
   const v = data.verse;
   const n = v.verse;
@@ -679,9 +678,9 @@ function VerseBlock({
       data-verse-id={`${bookId}-${v.chapter}-${n}`}
       data-ref={verseRefLabel(bookId, v.chapter, n)}
     >
-      <a class="verse-number" href={lhref(detailsPath(n))} rel="nofollow" data-verse-open aria-label={verseRefName(bookId, v.chapter, n)}>
+      <button class="verse-number" form={VERSE_FORM} name="vers" value={`${slug}-${v.chapter}-${n}`} data-verse-open aria-label={verseRefName(bookId, v.chapter, n)}>
         {n}
-      </a>
+      </button>
       <span class="verse-text" data-verse-text>
         <span data-verse-plain lang={lang} dir={langDir(lang)}><StrongsText text={v.text} strongs={v.strongs} /></span>
       </span>{' '}
@@ -738,16 +737,18 @@ async function readingChoice(c: Context<AppEnv>, bookId: number) {
     served.id === 'tanach' ? 'he'
     : served.id === 'sblgnt' ? 'el'
     : (candidates.find((x) => x.id === served.id)?.lang ?? served.lang);
-  /** Lenker bevarer det FORESPURTE valget (inkl. user:-bibler). */
-  const queryWith = (over: { bible?: string; secondary?: string | null } = {}) =>
-    buildQuery(
-      over.bible ?? requestedBible,
-      mapping ?? undefined,
-      over.secondary === undefined ? requestedSecondary : (over.secondary ?? undefined),
-      localeDefault.id,
-    );
+  /** What the reader ASKED for, uploaded editions too, as addresses and forms carry it on; less the one being changed. */
+  const choices = (changing?: 'bible' | 'secondary'): Choices => {
+    const all: Choices = [];
+    if (requestedBible !== localeDefault.id) all.push(['bible', requestedBible]);
+    if (mapping) all.push(['mapping', mapping]);
+    if (requestedSecondary) all.push(['secondary', requestedSecondary]);
+    return all.filter(([name]) => name !== changing);
+  };
+  const query = choices().length > 0 ? `?${new URLSearchParams(choices())}` : '';
   return {
-    contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, ssrCandidates, textLang, queryWith,
+    contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, ssrCandidates, textLang, choices, query,
+    defaultBible: localeDefault.id,
     hebrew: getOriginalLanguage(bookId) === 'hebrew',
   };
 }
@@ -757,6 +758,14 @@ async function readingChoice(c: Context<AppEnv>, bookId: number) {
 // A page of its own, fetched by the chapter page when a verse is opened. Not in
 // the index and not crawled: 31 000 verses in eight languages are the chapter
 // pages once more (#60).
+
+/** Where the number of a verse leads without JavaScript: a form can only put its value in the query. */
+r.get('/vers', (c) => {
+  const { vers, ...rest } = c.req.query();
+  if (!vers) return c.notFound();
+  const query = new URLSearchParams(rest).toString();
+  return c.redirect(lhref(`/vers/${encodeURIComponent(vers)}${query && `?${query}`}`));
+});
 
 r.get('/vers/:ref', async (c) => {
   const t = tFor(c);
@@ -769,8 +778,7 @@ r.get('/vers/:ref', async (c) => {
 
   const choice = await readingChoice(c, book.id);
   const slug = toUrlSlug(book.short_name);
-  const query = choice.queryWith();
-  const chapterHref = lhref(`/${slug}/${chapter}${query}`);
+  const chapterHref = lhref(`/${slug}/${chapter}${choice.query}`);
   for (const served of choice.ssrCandidates) {
     const data = await loadVerse(book.id, chapter, verse, served.id, choice.mapping, choice.contentLang, commentaryPath(slug, chapter));
     if (!data) continue;
@@ -825,7 +833,7 @@ r.get('/:book/:chapter', async (c) => {
   if (chapter > book.chapters) return c.notFound();
 
   const choice = await readingChoice(c, book.id);
-  const { contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, queryWith } = choice;
+  const { contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, choices, query } = choice;
   const userSecondary = requestedSecondary?.startsWith('user:') ? requestedSecondary : undefined;
   const secondary = userSecondary ? undefined : requestedSecondary;
   const { data, bible: served } = await loadChapterWithFallback(
@@ -839,7 +847,6 @@ r.get('/:book/:chapter', async (c) => {
   const untranslated = !explicitBible && !chosen && !userBible && served.lang !== contentLang;
 
   const canonicalSlug = toUrlSlug(book.short_name);
-  const query = queryWith();
   const nextBook = getBookInfoById(book.id + 1);
   const prevBook = getBookInfoById(book.id - 1);
   // The last chapter of a book leads on to the next book, and back again.
@@ -929,10 +936,11 @@ r.get('/:book/:chapter', async (c) => {
                 bookId={book.id}
                 secondary={secondary}
                 lang={verseLang}
-                detailsPath={(n) => `/vers/${canonicalSlug}-${v.verse.chapter}-${n}${query}`}
+                slug={canonicalSlug}
               />
             ))}
           </section>
+          <ChoiceForm id={VERSE_FORM} path="/vers" keep={choices()} />
 
           <footer class="rd-end">
             {/* Foreslå-modus: heuristikken spør i stedet for å markere selv. */}
@@ -981,8 +989,10 @@ r.get('/:book/:chapter', async (c) => {
           ownLanguages={ownLanguages}
           bible={userBible ?? bible}
           secondary={requestedSecondary}
-          editionPath={(id) => `${path}${queryWith({ bible: id })}`}
-          secondaryPath={(id) => `${path}${queryWith({ secondary: id ?? null })}`}
+          defaultBible={choice.defaultBible}
+          path={path}
+          keepWithEdition={choices('bible')}
+          keepWithSecondary={choices('secondary')}
           t={t}
         />
         <TextSheet mapping={mapping ?? undefined} mappings={getAvailableMappings()} t={t} />

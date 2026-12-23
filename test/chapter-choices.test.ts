@@ -1,18 +1,19 @@
-// A chapter page lists no address per verse and none per translation (#332).
+// A chapter page lists no address per verse and none per edition (#332).
 //
-// It carried two links per verse (`/bidra?vers=…`, `/manuskripter/ny?vers=…`) and one
-// per edition for the same chapter: more addresses than the content has, and that is
-// what the scrapers were fetching. `nofollow` and robots.txt (#60) only stop those who
-// ask. They are buttons in GET forms now, so this measures both halves: the page
-// gives no address away, and a submit button of the browser's own, which needs neither a
-// mouse nor a script, takes the reader to the same address. How the buttons look is
-// measured in Chrome by the sweeps over PAGES (mobile-layout, tilgjengelighet).
+// It carried links per verse and one per edition for the same chapter: more
+// addresses than the content has, and that is what the scrapers were fetching.
+// `nofollow` and robots.txt (#60) only stop those who ask. They are buttons in GET
+// forms now, so this measures both halves: the page gives no address away, and a
+// submit button of the browser's own, which needs neither a mouse nor a script,
+// takes the reader to the same address. How the buttons look is measured in Chrome by
+// the sweeps over PAGES (mobile-layout, tilgjengelighet).
 
 import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
+import { LOCALES } from '../src/lib/i18n.ts';
 import { anchors } from './robots.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -24,11 +25,15 @@ const html = async (path: string) => (await app.request(path)).text();
 const CHOICE = /[?&](?:vers|bible|secondary|mapping)=/;
 
 describe('the addresses a chapter page lists', () => {
-  test('none per verse and none per translation', async () => {
+  test('none per verse and none per edition', async () => {
     for (const path of ['/en/sal/94', '/nb/joh/3']) {
       const page = await html(path);
-      expect(page.match(/class="write-devotional-link"/g)!.length, path).toBeGreaterThan(40);
-      expect(anchors(page).filter((a) => CHOICE.test(a.href)), path).toEqual([]);
+      expect(page.match(/data-verse-open/g)!.length, path).toBeGreaterThan(20);
+      expect(page.match(/class="rd-edition"/g)!.length, path).toBeGreaterThan(20);
+      expect(anchors(page).filter((a) => CHOICE.test(a.href) || a.href.includes('/vers/')), path).toEqual([]);
+      // Nor anywhere else in the page, for a scraper that reads more than links.
+      expect(page, path).not.toMatch(/\/vers\/[^"]/);
+      expect(page, path).not.toMatch(/[?&](?:amp;)?(?:vers|bible|secondary)=/);
     }
   });
 
@@ -93,16 +98,15 @@ function goesTo({ attrs, form }: Button): string {
 describe('the reader still gets there', () => {
   const KJV = '/en/sal/94?bible=kjv';
   const PAIR = '/en/sal/94?bible=kjv&secondary=osnb';
-  const cases: [what: string, from: string, button: (a: Record<string, string>) => boolean, to: string][] = [
-    ['suggest a work on a verse', '/en/sal/94', (a) => a.form === 'suggest-work' && a.value === 'sal-94-3', '/en/bidra?vers=sal-94-3'],
-    ['write a manuscript from a verse', '/en/sal/94', (a) => a.form === 'write-manuscript' && a.value === 'sal-94-3', '/en/manuskripter/ny?vers=sal-94-3'],
-    ['another edition keeps the text under it', PAIR, (a) => has(a, 'tools-bible-button') && a.value === 'web', '/en/sal/94?secondary=osnb&bible=web'],
-    ["the language's own edition is the plain address", KJV, (a) => has(a, 'tools-bible-button') && !a.name, '/en/sal/94?'],
-    ['the original text keeps the edition', KJV, (a) => has(a, 'rail-chip') && a.value === 'original', '/en/sal/94?bible=kjv&secondary=original'],
-    ['the text under the verse, on', KJV, (a) => has(a, 'rail-chip') && a.value === 'osnn', '/en/sal/94?bible=kjv&secondary=osnn'],
-    ['and off again', PAIR, (a) => has(a, 'rail-chip') && a.value === 'osnn', '/en/sal/94?bible=kjv'],
-  ];
   const has = (attrs: Record<string, string>, cls: string) => (attrs.class ?? '').split(' ').includes(cls);
+  const cases: [what: string, from: string, button: (a: Record<string, string>) => boolean, to: string][] = [
+    ['what there is about a verse', '/en/sal/94', (a) => has(a, 'verse-number') && a.value === 'sal-94-3', '/en/vers?vers=sal-94-3'],
+    ['and in the edition being read', PAIR, (a) => has(a, 'verse-number') && a.value === 'sal-94-3', '/en/vers?bible=kjv&secondary=osnb&vers=sal-94-3'],
+    ['another edition keeps the text under it', PAIR, (a) => has(a, 'rd-edition') && a.value === 'web', '/en/sal/94?secondary=osnb&bible=web'],
+    ["the language's own edition is the plain address", KJV, (a) => has(a, 'rd-edition') && !a.name, '/en/sal/94?'],
+    ['the original text under each verse keeps the edition', KJV, (a) => a['data-secondary'] === 'original', '/en/sal/94?bible=kjv&secondary=original'],
+    ['and nothing under it again', PAIR, (a) => a['data-secondary'] === '', '/en/sal/94?bible=kjv'],
+  ];
 
   for (const [what, from, wanted, to] of cases) {
     test(what, async () => {
@@ -110,28 +114,41 @@ describe('the reader still gets there', () => {
     });
   }
 
-  // The switcher used to read the edition from the link's address, and took every
-  // edition but one for `osnb`.
-  test('an edition hidden in the settings is hidden in the picker, and only that one', async () => {
-    const page = await html('/en/sal/94?bible=user:none');
-    const start = page.lastIndexOf('<form', page.indexOf('class="tools-bibles"'));
-    GlobalRegistrator.register({ url: 'https://bible.flogvit.com/en/sal/94' });
+  test('the number of a verse ends on the page of the verse, with the edition, in every language', async () => {
+    for (const locale of LOCALES) {
+      const res = await app.request(`/${locale}/vers?bible=kjv&vers=joh-3-16`);
+      expect([res.status, res.headers.get('location')]).toEqual([302, `/${locale}/vers/joh-3-16?bible=kjv`]);
+    }
+    expect(await html('/en/vers/joh-3-16?bible=kjv')).toContain('data-block-id="references"');
+    // A slug outside ASCII is encoded, and what is not a verse leads nowhere else.
+    expect((await app.request('/nb/vers?vers=1kr%C3%B8n-1-1')).headers.get('location')).toBe('/nb/vers/1kr%C3%B8n-1-1');
+    expect((await app.request('/nb/vers?vers=//example.com')).headers.get('location')).toBe('/nb/vers/%2F%2Fexample.com');
+    expect((await app.request('/nb/vers')).status).toBe(404);
+  });
+
+  test("a translation of the reader's own is a choice in the same form, and a hidden edition is not offered", async () => {
+    const page = await html('/en/sal/94?secondary=osnb');
+    GlobalRegistrator.register({ url: 'https://bible.flogvit.com/en/sal/94?secondary=osnb' });
     try {
-      document.body.innerHTML = page.slice(start, page.indexOf('</form>', start));
+      document.body.innerHTML = page.slice(page.indexOf('id="rd-edition"') - '<section '.length, page.indexOf('id="rd-text"'));
       localStorage.setItem('bible-settings', JSON.stringify({ hiddenBibles: ['web'] }));
-      Object.assign(document.body.dataset, { userBible: 'user:none', bookId: '19', chapter: '94' });
-      // happy-dom has no IndexedDB; this one has nothing in it.
+      Object.assign(document.body.dataset, { bookId: '19', chapter: '94' });
+      // happy-dom has no IndexedDB; this one has one translation in it.
       const answer = (result: unknown) => ({ set onsuccess(done: () => void) { queueMicrotask(done); }, result });
-      const store = { getAll: () => answer([]), get: () => answer(undefined) };
+      const store = { getAll: () => answer([{ id: 'user:mine', name: 'Mine' }]), get: () => answer(undefined) };
       Object.assign(globalThis, {
         indexedDB: { open: () => answer({ transaction: () => ({ objectStore: () => store }) }) },
       });
       // A template string, as in islands.test.ts: the client modules have no types.
       await import(`../public/js/${'user-bibles'}.js`);
-      const hidden = () =>
-        [...document.querySelectorAll<HTMLButtonElement>('.tools-bible-button')].filter((b) => b.hidden).map((b) => b.value);
-      for (let i = 0; i < 50 && hidden().length === 0; i++) await Bun.sleep(10);
-      expect(hidden()).toEqual(['web']);
+      const own = () => document.querySelector<HTMLButtonElement>('[data-user-bible] button');
+      for (let i = 0; i < 50 && !own(); i++) await Bun.sleep(10);
+      const form = own()!.closest('form')!;
+      expect([own()!.type, own()!.name, own()!.value, form.getAttribute('action')]).toEqual(['submit', 'bible', 'user:mine', '/en/sal/94']);
+      expect([...form.querySelectorAll('input')].map((i) => [i.name, i.value])).toEqual([['secondary', 'osnb']]);
+      const offered = [...document.querySelectorAll<HTMLButtonElement>('.rd-edition')].map((b) => b.value);
+      expect(offered).toContain('kjv');
+      expect(offered).not.toContain('web');
     } finally {
       Reflect.deleteProperty(globalThis, 'indexedDB');
       await GlobalRegistrator.unregister();

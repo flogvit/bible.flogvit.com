@@ -157,13 +157,14 @@ test('lastet opp på A kan velges på lesesiden på B uten /oversettelser, og sl
   await waitFor(b, `velgeren på lesesiden tilbyr «${NAME}»`, () =>
     [...document.querySelectorAll('.rd-edition')].some((el) => el.querySelector('.rd-edition-title')?.textContent === 'Testbibel 134'),
   );
-  const href = await b.evaluate(() =>
-    [...document.querySelectorAll<HTMLAnchorElement>('.rd-edition')]
-      .find((el) => el.querySelector('.rd-edition-title')?.textContent === 'Testbibel 134')!
-      .getAttribute('href'),
-  );
-  expect(href).toContain(`bible=${encodeURIComponent(id)}`);
-  await b.navigate(`${base()}${href}`);
+  const [name, value] = await b.evaluate(() => {
+    const button = [...document.querySelectorAll<HTMLButtonElement>('.rd-edition')].find(
+      (el) => el.querySelector('.rd-edition-title')?.textContent === 'Testbibel 134',
+    )!;
+    return [button.name, button.value];
+  });
+  expect([name, value]).toEqual(['bible', id]);
+  await b.navigate(`${base()}/nb/1mos/1?bible=${encodeURIComponent(id)}`);
   await waitFor(b, 'vers 1 vises i den egne oversettelsen', () =>
     document.querySelector('#v1 [data-verse-plain]')?.textContent === 'I opphavet laget Gud himmel og jord, sa testbibelen.',
   );

@@ -1,9 +1,11 @@
 // The controls of the chapter page (#337): the bar at the bottom of a phone, the
 // row beside the heading on a wide screen, and the sheets they open — book and
 // chapter, edition, and text. The sheets are popovers opened by `popovertarget`,
-// and every choice that changes the page is a link, so all of it works without
-// JavaScript. studium.js adds the search field and remembers the choices.
+// and every choice that changes the page is a link or a button in a GET form, so
+// all of it works without JavaScript. studium.js adds the search field and
+// remembers the choices.
 
+import type { PropsWithChildren } from 'hono/jsx';
 import type { BibleEdition } from '../lib/bible.ts';
 import { bookAbbr, bookName, booksData, type BookInfo } from '../lib/books-data.ts';
 import { relFor } from '../lib/crawl.ts';
@@ -64,6 +66,25 @@ function Step({ to, query, label, icon, unavailable }: { to: ChapterRef | null; 
     <a class={cls} href={lhref(path)} rel={relFor(path)} aria-label={`${label}: ${verseRefName(to.book.id, to.chapter)}`}>
       <Icon name={icon} />
     </a>
+  );
+}
+
+/** What the address of a chapter carries: `bible`, `mapping` and `secondary`, by name and value. */
+export type Choices = [name: string, value: string][];
+
+/**
+ * Another way to see this chapter is a button in a GET form, not a link (#332):
+ * the reader gets the same address, with a keyboard and without JavaScript, but
+ * the page does not list one per edition and pair for a scraper to fetch.
+ */
+export function ChoiceForm({ path, keep, id, children }: PropsWithChildren<{ path: string; keep: Choices; id?: string }>) {
+  return (
+    <form id={id} action={lhref(path)} rel="nofollow">
+      {keep.map(([name, value]) => (
+        <input type="hidden" name={name} value={value} />
+      ))}
+      {children}
+    </form>
   );
 }
 
@@ -194,13 +215,16 @@ export interface EditionSheetProps {
   ownLanguages: readonly string[];
   bible: string;
   secondary: string | undefined;
-  /** The path of this chapter with another edition, or other text under the verses. */
-  editionPath: (id: string) => string;
-  secondaryPath: (id: string | undefined) => string;
+  /** The edition the address does not name. */
+  defaultBible: string;
+  /** This chapter, and the choices that stand when the edition, or the text under the verses, is changed. */
+  path: string;
+  keepWithEdition: Choices;
+  keepWithSecondary: Choices;
   t: Translator;
 }
 
-export function EditionSheet({ editions, ownLanguages, bible, secondary, editionPath, secondaryPath, t }: EditionSheetProps) {
+export function EditionSheet({ editions, ownLanguages, bible, secondary, defaultBible, path, keepWithEdition, keepWithSecondary, t }: EditionSheetProps) {
   const langOf = (e: BibleEdition) => e.lang_iso639_1 || e.lang_iso639_3 || '';
   // Our own editions before older ones in the same language.
   const own = editions
@@ -222,18 +246,18 @@ export function EditionSheet({ editions, ownLanguages, bible, secondary, edition
   const chosenElsewhere = secondary && !choices.some((c) => c.id === secondary);
 
   const Row = ({ e }: { e: BibleEdition }) => {
-    const path = editionPath(e.id);
     const label = editionLabel(e);
     return (
       <li data-edition={e.id} data-search={`${label} ${editionShortName(e)} ${langName(t, langOf(e))}`.toLowerCase()}>
-        <a href={lhref(path)} rel={relFor(path)} class="rd-edition" aria-current={e.id === bible ? 'true' : undefined} data-own-choice>
+        {/* A button without a name adds nothing to the address: the default needs no parameter. */}
+        <button name={e.id === defaultBible ? undefined : 'bible'} value={e.id} class="rd-edition" aria-current={e.id === bible ? 'true' : undefined} data-own-choice>
           <span class="rd-radio" aria-hidden="true"></span>
           <span class="rd-edition-label" data-proper-names lang={originalScriptLang(label)}>
             {OWN_NAMES[e.id] && <span class="rd-edition-title">{OWN_NAMES[e.id]}</span>}
             <span class={OWN_NAMES[e.id] ? 'rd-edition-line' : 'rd-edition-title'}>{e.name_native}</span>
           </span>
           {e.abbreviation && <span class="rd-edition-code">{e.abbreviation}</span>}
-        </a>
+        </button>
       </li>
     );
   };
@@ -244,51 +268,53 @@ export function EditionSheet({ editions, ownLanguages, bible, secondary, edition
         <Icon name="search" size={17} />
         <input type="search" autocomplete="off" placeholder={t('rd.searchEditions')} aria-label={t('rd.searchEditions')} />
       </label>
-      <ul class="rd-editions" data-own-editions>
-        {own.map((e) => (
-          <Row e={e} />
-        ))}
-      </ul>
-      {languages.length > 0 && (
-        <div data-other-editions>
-          <h3 class="rd-group">{t('rd.otherLanguages')}</h3>
-          {languages.map((l) => (
-            <details class="rd-language" name="rd-language" open={l.list.some((e) => e.id === bible)}>
-              <summary>
-                {l.name} <span class="rd-count">{l.list.length}</span>
-              </summary>
-              <ul class="rd-editions">
-                {l.list.map((e) => (
-                  <Row e={e} />
-                ))}
-              </ul>
-            </details>
+      <ChoiceForm path={path} keep={keepWithEdition}>
+        <ul class="rd-editions" data-own-editions>
+          {own.map((e) => (
+            <Row e={e} />
+          ))}
+        </ul>
+        {languages.length > 0 && (
+          <div data-other-editions>
+            <h3 class="rd-group">{t('rd.otherLanguages')}</h3>
+            {languages.map((l) => (
+              <details class="rd-language" name="rd-language" open={l.list.some((e) => e.id === bible)}>
+                <summary>
+                  {l.name} <span class="rd-count">{l.list.length}</span>
+                </summary>
+                <ul class="rd-editions">
+                  {l.list.map((e) => (
+                    <Row e={e} />
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+        )}
+      </ChoiceForm>
+      <h3 class="rd-group" id="rd-under">{t('rd.alsoUnder')}</h3>
+      <ChoiceForm path={path} keep={keepWithSecondary}>
+        <div class="rd-segment" role="group" aria-labelledby="rd-under">
+          {choices.map((c) => (
+            <button name={c.id && 'secondary'} value={c.id} data-secondary={c.id ?? ''} data-own-choice aria-current={secondary === c.id ? 'true' : undefined}>
+              <span data-proper-names={c.proper || undefined}>{c.name}</span>
+            </button>
           ))}
         </div>
-      )}
-      <h3 class="rd-group" id="rd-under">{t('rd.alsoUnder')}</h3>
-      <div class="rd-segment" role="group" aria-labelledby="rd-under">
-        {choices.map((c) => {
-          const path = secondaryPath(c.id);
-          return (
-            <a href={lhref(path)} rel={relFor(path)} data-secondary={c.id ?? ''} data-own-choice aria-current={secondary === c.id ? 'true' : undefined}>
-              <span data-proper-names={c.proper || undefined}>{c.name}</span>
-            </a>
-          );
-        })}
-      </div>
-      <select class="rd-select" data-secondary-select data-own-choice hidden aria-label={t('rd.alsoUnder')} data-proper-names>
-        <option value="" selected={!chosenElsewhere}>
-          {t('rd.otherEdition')}
-        </option>
-        {editions
-          .filter((e) => e.id !== bible && e.id !== other?.id)
-          .map((e) => (
-            <option value={e.id} selected={secondary === e.id} lang={originalScriptLang(editionLabel(e))}>
-              {editionLabel(e)}
-            </option>
-          ))}
-      </select>
+        {/* Without a name it is not sent; studium.js opens the address. */}
+        <select class="rd-select" data-secondary-select data-own-choice hidden aria-label={t('rd.alsoUnder')} data-proper-names>
+          <option value="" selected={!chosenElsewhere}>
+            {t('rd.otherEdition')}
+          </option>
+          {editions
+            .filter((e) => e.id !== bible && e.id !== other?.id)
+            .map((e) => (
+              <option value={e.id} selected={secondary === e.id} lang={originalScriptLang(editionLabel(e))}>
+                {editionLabel(e)}
+              </option>
+            ))}
+        </select>
+      </ChoiceForm>
     </Sheet>
   );
 }
