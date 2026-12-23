@@ -125,7 +125,7 @@ r.get('/personer', async (c) => {
                 href={lhref(`/personer/${p.id}`)}
                 class="persons-card"
                 data-era={p.era}
-                data-roles={p.roles.join(' ')}
+                data-roles={p.roles.join('|')}
                 data-name={p.name.toLowerCase()}
                 data-search={searchText(p).toLowerCase()}
               >

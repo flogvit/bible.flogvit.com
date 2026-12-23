@@ -23,10 +23,10 @@ import { InlineRefs } from '../../views/inline-refs.tsx';
 import { Markdown } from '../../views/markdown.tsx';
 import { ItemTagging } from '../../views/item-tagging.tsx';
 import { OriginalVerseStrip, VerseView, verseUrl } from '../../views/verse-display.tsx';
-import { booksData, getBookInfoBySlug, getBookInfoById, bookName, bookNameById, bookAbbr, bookAbbrById } from '../../lib/books-data.ts';
+import { GOSPELS, gospelName, type Gospel, booksData, getBookInfoBySlug, getBookInfoById, bookName, bookNameById, bookAbbr, bookAbbrById } from '../../lib/books-data.ts';
 import type { BookInfo } from '../../lib/books-data.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
-import { parseStandardRef, refSegmentToUrl } from '../../lib/standard-ref-parser.ts';
+import { parseStandardRef, refSegmentToUrl, refSegmentsToVerseRefs } from '../../lib/standard-ref-parser.ts';
 import { parseVerseTemplate } from '../../lib/verse-template.ts';
 import { tCtx, tEnum } from '../../lib/i18n.ts';
 import {
@@ -656,7 +656,7 @@ function CreationContent({ t, insight }: { t: Translator; insight: any }) {
       {(insight.days || []).map((day: any) => (
         <div class="ins-creation-day">
           <div class="ins-day-number">
-            <span>Dag {day.day}</span>
+            <span>{t('is.offlineDay', { n: day.day })}</span>
           </div>
           <div class="ins-day-content">
             <h4 class="ins-day-title">{day.title}</h4>
@@ -705,15 +705,6 @@ function FaithHeroesContent({ insight }: { insight: any }) {
 
 // ── Parallelle tekster (port av ChapterParallelsView, SSR-utgave) ────
 
-type Gospel = 'matthew' | 'mark' | 'luke' | 'john';
-const GOSPELS: Gospel[] = ['matthew', 'mark', 'luke', 'john'];
-/**
- * Evangelienavnene ER boknavn (40–43). De sto som en hardkodet norsk tabell, så
- * badgene og kolonnene i evangelieparallellene het «Matteus» på alle åtte
- * språk — samme klasse som #20: navnet skal komme fra bokdataene.
- */
-const GOSPEL_BOOK_ID: Record<Gospel, number> = { matthew: 40, mark: 41, luke: 42, john: 43 };
-const gospelName = (g: Gospel) => bookNameById(GOSPEL_BOOK_ID[g]);
 const GOSPEL_COLORS: Record<Gospel, string> = {
   matthew: 'blue',
   mark: 'green',
@@ -1151,7 +1142,7 @@ function VerseDetailPanel({
               <p class="text-muted">{t('rd.noManuscripts')}</p>
             </div>
             <a href={lhref(`/manuskripter/ny?vers=${verseRef}`)} rel="nofollow" class="write-devotional-link">
-              {t('rd.noManuscripts')}
+              {t('rd.writeManuscriptVerse')}
             </a>
           </div>
         </div>
@@ -1632,12 +1623,14 @@ function MobileToolbar({
   secondary,
   defaultBible,
   editions,
+  nextBook,
   t,
 }: {
   book: BookInfo;
   bookSlug: string;
   chapter: number;
   query: string;
+  nextBook: BookInfo | undefined;
   mapping: string | undefined;
   bible: string;
   secondary: string | undefined;
@@ -1661,6 +1654,11 @@ function MobileToolbar({
     href: `/${bookSlug}/${chapter}${buildQuery(e.id, mapping, secondary, defaultBible)}`,
   }));
   const contribHref = contribChapterHref(bookSlug, chapter);
+  // The last chapter of a book leads on to the next book, as at the chapter's end.
+  const next =
+    chapter < maxChapter
+      ? { slug: bookSlug, chapter: chapter + 1, name: bookName(book) }
+      : nextBook && { slug: toUrlSlug(nextBook.short_name), chapter: 1, name: bookName(nextBook) };
 
   return (
     <>
@@ -1687,11 +1685,11 @@ function MobileToolbar({
           ⚙
         </button>
         <a
-          href={chapter < maxChapter ? lhref(`/${bookSlug}/${chapter + 1}${query}`) : undefined}
+          href={next ? lhref(`/${next.slug}/${next.chapter}${query}`) : undefined}
           rel={relFor(query)}
-          class={`mt-nav ${chapter === maxChapter ? 'is-disabled' : ''}`}
-          aria-label={`${t('rd.nextChapter')}${chapter < maxChapter ? `: ${bookName(book)} ${chapter + 1}` : ` (${t('rd.unavailable')})`}`}
-          aria-disabled={chapter === maxChapter ? 'true' : undefined}
+          class={`mt-nav ${next ? '' : 'is-disabled'}`}
+          aria-label={`${t('rd.nextChapter')}${next ? `: ${next.name} ${next.chapter}` : ` (${t('rd.unavailable')})`}`}
+          aria-disabled={next ? undefined : 'true'}
         >
           →
         </a>
@@ -2073,7 +2071,7 @@ r.get('/:book/:chapter', async (c) => {
                 nextBook &&
                 nextBookSlug && (
                   <a href={lhref(`/${nextBookSlug}/1${query}`)} rel={relFor(query)} class="rail-chip">
-                    {nextBook.name_no} →
+                    {bookName(nextBook)} →
                   </a>
                 )
               )}
@@ -2116,7 +2114,7 @@ r.get('/:book/:chapter', async (c) => {
                   nextBook &&
                   nextBookSlug && (
                     <a href={lhref(`/${nextBookSlug}/1${query}`)} rel={relFor(query)} class="nav-button">
-                      {nextBook.name_no} →
+                      {bookName(nextBook)} →
                     </a>
                   )
                 )}
@@ -2197,6 +2195,7 @@ r.get('/:book/:chapter', async (c) => {
           secondary={secondary}
           defaultBible={localeDefault.id}
           editions={toolEditions}
+          nextBook={nextBook}
         />
       </div>
     </Layout>,
@@ -2210,6 +2209,11 @@ interface ParsedTextRef {
   chapter: number;
   verseStart: number;
   verseEnd: number;
+}
+
+/** What a reader types in the field: «Joh 3,16; Rom 8,28–30». */
+function typedRefs(input: string): VerseRef[] {
+  return input.split(';').flatMap((ref) => refSegmentsToVerseRefs(parseStandardRef(ref.trim())));
 }
 
 function parseRefs(refsParam: string | undefined): ParsedTextRef[] {
@@ -2244,6 +2248,7 @@ r.get('/tekst', async (c) => {
     for (let v = ref.verseStart; v <= ref.verseEnd; v++) verseNumbers.push(v);
     verseRefs.push({ bookId: book.id, chapter: ref.chapter, verses: verseNumbers });
   }
+  if (refsParam && verseRefs.length === 0) verseRefs.push(...typedRefs(refsParam));
 
   const verses = verseRefs.length > 0 ? await getVersesWithOriginal(verseRefs, bible) : [];
 
@@ -2273,34 +2278,24 @@ r.get('/tekst', async (c) => {
 
           <h1>{t('rd.passages')}</h1>
 
-          {(!refsParam || parsedRefs.length === 0) && (
-            <div class="text-empty">
-              <h2>{t('rd.noPassages')}</h2>
-              <p>
-                {t('rd.passagesUsage')}
-                <br />
-                {t('rd.passagesFormat')} <code>/tekst?refs=1mo-4-1-16,1mo-3-1-24</code>
-              </p>
-              <p>
-                {t('rd.passagesRefFormat')} <code>{t('rd.passagesRefPattern')}</code>
-              </p>
-              {/* Boknavnene i eksemplene kommer fra bokdataene. Kodene i <code>
-                  er NØKLER (en del av URL-formatet) og skal stå som de er. */}
-              <ul>
-                <li>
-                  <code>1mo-1-1-5</code> = {bookNameById(1)} 1:1-5
-                </li>
-                <li>
-                  <code>joh-3-16</code> = {bookNameById(43)} 3:16 ({t('rd.passagesExSingle')})
-                </li>
-                <li>
-                  <code>mat-5-1-12,luk-6-20-26</code> = {t('rd.passagesExMultiple')}
-                </li>
-              </ul>
+          <form method="get" class="text-form">
+            <label for="text-refs">{t('rd.passagesField')}</label>
+            <div class="text-form-row">
+              <input
+                id="text-refs"
+                type="text"
+                name="refs"
+                value={parsedRefs.length > 0 ? '' : (refsParam ?? '')}
+                placeholder={`${bookNameById(43)} 3,16; ${bookNameById(45)} 8,28-30`}
+                aria-describedby="text-refs-help"
+                autocomplete="off"
+              />
+              <button type="submit">{t('rd.passagesShow')}</button>
             </div>
-          )}
+            <p id="text-refs-help">{t('rd.passagesHelp')}</p>
+          </form>
 
-          {refsParam && parsedRefs.length > 0 && grouped.length === 0 && (
+          {refsParam && grouped.length === 0 && (
             <p class="text-error">{t('rd.noValidRefs')}</p>
           )}
 
@@ -2316,10 +2311,10 @@ r.get('/tekst', async (c) => {
                     <div class="text-passage-header">
                       <h2>
                         <a href={lhref(contextUrl)}>
-                          {group.bookShortName} {group.chapter}:{verseRange}
+                          {bookNameById(group.verses[0]!.verse.book_id)} {group.chapter}:{verseRange}
                         </a>
                       </h2>
-                      <a href={contextUrl} class="text-context-link">
+                      <a href={lhref(contextUrl)} class="text-context-link">
                         {t('common.showInContext')} →
                       </a>
                     </div>

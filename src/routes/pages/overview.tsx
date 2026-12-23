@@ -12,7 +12,7 @@ import { InlineRefs } from '../../views/inline-refs.tsx';
 import { EditionCredit } from '../../views/edition-credit.tsx';
 import { ItemTagging } from '../../views/item-tagging.tsx';
 import { VerseRefList, verseUrl } from '../../views/verse-display.tsx';
-import { bookAbbrByShort } from '../../lib/books-data.ts';
+import { bookAbbrByShort, gospelName, GOSPELS } from '../../lib/books-data.ts';
 import {
   getAllReadingTexts,
   getReadingTextById,
@@ -333,6 +333,16 @@ function formatMonth(yearMonth: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
+/** The day's names, once each: the source spells «Julenatt / Ottesang» with and without spaces. */
+export function readingDayNames(texts: { name: string }[]): string {
+  const names = new Map<string, string>();
+  for (const { name } of texts) {
+    const key = name.replace(/\s+/g, '').toLowerCase();
+    if (!names.has(key)) names.set(key, name.replace(/\s*\/\s*/g, ' / ').replace(/\s+/g, ' ').trim());
+  }
+  return [...names.values()].join(' · ');
+}
+
 r.get('/lesetekster', async (c) => {
   const t = tFor(c);
   const { locale } = layoutProps(c);
@@ -406,7 +416,7 @@ r.get('/lesetekster', async (c) => {
                   {group.map(([date, dayTexts]) => (
                     <a href={lhref(`/lesetekster/${date}`)} class="reading-text-card">
                       <span class="reading-text-name">
-                        {dayTexts.map((x) => x.name).join(' · ')}
+                        {readingDayNames(dayTexts)}
                         {dayTexts[0]!.series && <span class="reading-text-series">{dayTexts[0]!.series}</span>}
                       </span>
                       <span class="reading-text-date">{formatDate(date)}</span>
@@ -478,7 +488,7 @@ r.get('/lesetekster/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}', async (c) => {
   const enriched: Awaited<ReturnType<typeof enrichWithVerseText>>[] = [];
   for (const text of texts) enriched.push(await enrichWithVerseText(text, bible, mapping));
 
-  const names = texts.map((x) => x.name).join(' · ');
+  const names = readingDayNames(texts);
 
   // Hreflang skal bare oppgi språkene dagen FINNES på (#45). Lesetekstene er
   // norsk-spesifikke, så klyngen blir nb + nn — de øvrige seks er 404.
@@ -618,7 +628,7 @@ r.get('/profetier', async (c) => {
             <button type="button" class="persons-filter-button active" data-value="">
               {t('common.allCategories')}
             </button>
-            {categories.map((cat) => (
+            {categories.filter((cat) => prophecies.some((p) => p.category_id === cat.id)).map((cat) => (
               <button type="button" class="persons-filter-button" data-value={cat.id}>
                 {cat.name}
               </button>
@@ -627,7 +637,7 @@ r.get('/profetier', async (c) => {
 
           <div class="prophecy-list" data-card-list>
             {prophecies.map((p) => (
-              <details class="prophecy-card" data-cat={p.category_id}>
+              <details class="prophecy-card" data-cat={p.category_id} data-search={p.title.toLowerCase()}>
                 <summary class="prophecy-summary">
                   <span class="prophecy-title">{p.title}</span>
                   <span class="prophecy-cat">{catName.get(p.category_id) || p.category_id}</span>
@@ -665,13 +675,13 @@ r.get('/profetier', async (c) => {
                   <details class="prophecy-verses">
                     <summary>{t('pr.showVerses')}</summary>
                     <div class="prophecy-verse-section">
-                      <h4>Profetien ({p.prophecy.reference})</h4>
+                      <h4>{t('pr.prophecy')} {p.prophecy.reference}</h4>
                       <VerseRefList refs={[toVerseRef(p.prophecy)]} />
                     </div>
                     {p.fulfillments.map((f) => (
                       <div class="prophecy-verse-section">
                         <h4>
-                          {p.category_id === 'endtimes' ? 'NT-referanse' : 'Oppfyllelse'} ({f.reference})
+                          {p.category_id === 'endtimes' ? t('pr.ntReference') : t('pr.fulfilled')} {f.reference}
                         </h4>
                         <VerseRefList refs={[toVerseRef(f)]} />
                       </div>
@@ -688,11 +698,6 @@ r.get('/profetier', async (c) => {
 });
 
 // ---------- /paralleller ----------
-
-const GOSPEL_NAMES: Record<string, string> = {
-  matthew: 'Matteus', mark: 'Markus', luke: 'Lukas', john: 'Johannes',
-};
-const GOSPEL_ORDER = ['matthew', 'mark', 'luke', 'john'];
 
 r.get('/paralleller', async (c) => {
   const t = tFor(c);
@@ -735,7 +740,7 @@ r.get('/paralleller', async (c) => {
             <button type="button" class="persons-filter-button active" data-value="">
               {t('common.allParts')}
             </button>
-            {sections.map((s) => (
+            {sections.filter((s) => parallels.some((p) => p.section_id === s.id)).map((s) => (
               <button type="button" class="persons-filter-button" data-value={s.id}>
                 {s.name}
               </button>
@@ -744,7 +749,7 @@ r.get('/paralleller', async (c) => {
 
           <div class="parallel-list" data-card-list>
             {parallels.map((p) => (
-              <details class="parallel-card" data-cat={p.section_id}>
+              <details class="parallel-card" data-cat={p.section_id} data-search={p.title.toLowerCase()}>
                 <summary class="parallel-summary">
                   <span class="parallel-title">{p.title}</span>
                   <span class="parallel-section">{sectionName.get(p.section_id) || ''}</span>
@@ -756,11 +761,11 @@ r.get('/paralleller', async (c) => {
                     </p>
                   )}
                   <div class="parallel-columns">
-                    {GOSPEL_ORDER.map((g) => {
+                    {GOSPELS.map((g) => {
                       const passage = p.passages?.[g];
                       return (
                         <div class={`parallel-column parallel-${g}`}>
-                          <span class="parallel-gospel">{GOSPEL_NAMES[g]}</span>
+                          <span class="parallel-gospel">{gospelName(g)}</span>
                           {passage ? (
                             <>
                               <a
@@ -778,7 +783,7 @@ r.get('/paralleller', async (c) => {
                               </div>
                             </>
                           ) : (
-                            <span class="parallel-no-passage">{t('rd.notInGospel', { gospel: GOSPEL_NAMES[g] ?? g })}</span>
+                            <span class="parallel-no-passage">{t('rd.notInGospel', { gospel: gospelName(g) })}</span>
                           )}
                         </div>
                       );
@@ -1008,7 +1013,7 @@ r.get('/statistikk', async (c) => {
             <ol class="stat-word-list" id="stat-words" data-bible={bible}>
               {topWords.map((w) => (
                 <li class="stat-word-item">
-                  <span class="stat-word">{w.word}</span>
+                  <a class="stat-word" href={lhref(`/sok?q=${encodeURIComponent(w.word)}`)} rel="nofollow">{w.word}</a>
                   <span class="stat-word-count">{nf(w.count)}</span>
                 </li>
               ))}

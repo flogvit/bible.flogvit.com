@@ -247,7 +247,8 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.015em;
 }
 
-h1 { font-size: 2rem; }
+h1 { font-size: 2rem; margin-bottom: 0.5em; hyphens: auto; }
+@media (max-width: 480px) { h1 { font-size: 1.625rem; } }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.1875rem; }
 
@@ -627,8 +628,10 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   .site-nav { display: none; }
   .cmdk-kbd { display: none; }
   /* Etiketten er knappens NAVN (2.5.3, #163) — skjult for øyet, ikke for
-     skjermleseren. Samme regel som `.sr-only`. */
-  .cmdk-label {
+     skjermleseren. Samme regel som `.sr-only`. Only the BUTTON: the hits in the
+     palette use the same class, and an unscoped rule left every hit blank on a
+     phone (#327). */
+  .cmdk-trigger .cmdk-label {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; flex: none;
   }
@@ -1155,11 +1158,16 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
 /* FLOGVIT.plus-CTA («husking», plus.js) */
 .plus-cta {
   position: fixed;
-  left: 50%;
+  /* Centred by margins: `left: 50%` gave the box half the screen to lay itself
+     out in, and the buttons ended up on top of each other. */
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
   bottom: 16px;
-  transform: translateX(-50%);
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   align-items: center;
   padding: 12px 18px;
   background: var(--ink);
@@ -1176,7 +1184,6 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   color: var(--paper);
   font-weight: 600;
   text-decoration: underline;
-  white-space: nowrap;
 }
 .plus-cta-link:hover { text-decoration: underline; }
 .plus-cta-close {

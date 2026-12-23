@@ -60,6 +60,8 @@ async function loadMappings() {
       opt.textContent = m.displayName || m.name;
       select.append(opt);
     }
+    // Our own numbering, not the first in the alphabet («aceh»).
+    if ([...select.options].some((o) => o.value === 'osnb')) select.value = 'osnb';
     select.addEventListener('change', () => {
       const name = $('[data-trans-name]');
       if (!name.value) name.value = select.selectedOptions[0]?.textContent || '';

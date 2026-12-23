@@ -132,6 +132,11 @@
   margin-right: 2px;
 }
 
+/* Arrow keys, Enter and Esc mean nothing without a keyboard. */
+@media (hover: none) and (pointer: coarse) {
+  .cmdk-footer, .cmdk-kbd-esc { display: none; }
+}
+
 @media (max-width: 768px) {
   .cmdk-backdrop {
     padding-top: 4vh;

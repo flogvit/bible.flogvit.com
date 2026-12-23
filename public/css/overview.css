@@ -9,9 +9,10 @@
 .reading-text-list { display: flex; flex-direction: column; gap: 8px; }
 .reading-text-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
   padding: 12px 16px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -27,7 +28,7 @@
   font-size: 0.75rem;
   color: var(--muted);
 }
-.reading-text-date { color: var(--muted); font-size: 0.875rem; white-space: nowrap; }
+.reading-text-date { color: var(--muted); font-size: 0.875rem; }
 
 /* --- profetier --- */
 .prophecy-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
@@ -212,6 +213,10 @@
 .stat-table th { background: var(--paper-2); color: var(--ink); font-weight: 600; position: sticky; top: 0; }
 .stat-table td.num, .stat-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .stat-table a { color: var(--gold-text); }
+@media (max-width: 480px) {
+  .stat-table { font-size: 0.8125rem; }
+  .stat-table th, .stat-table td { padding: 8px 4px; }
+}
 
 .stat-word-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
 .stat-word-tab {

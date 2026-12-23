@@ -219,7 +219,7 @@ if (root) {
   // ---- manuskripter (liste) ----
   if (page === 'devotionals' && list) {
     // Husking er plus — stopp ved inngangen, ikke etter at teksten er skrevet.
-    root.querySelectorAll('a[href="/manuskripter/ny"]').forEach((a) => {
+    root.querySelectorAll('a[href$="/manuskripter/ny"]').forEach((a) => {
       a.addEventListener('click', (e) => {
         if (window.fvPlus?.has()) return;
         e.preventDefault();

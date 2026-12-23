@@ -280,11 +280,11 @@ r.get('/lesekart', async (c) => {
         </div>
         <div class="map-stat">
           <strong>{summary.otRead}</strong>
-          <span>GT</span>
+          <span>{t('ed.otShort')}</span>
         </div>
         <div class="map-stat">
           <strong>{summary.ntRead}</strong>
-          <span>NT</span>
+          <span>{t('ed.ntShort')}</span>
         </div>
         {summary.lastReadAt != null && (
           <div class="map-stat">
@@ -600,7 +600,7 @@ r.get('/innstillinger', async (c) => {
             <span>{t('u.fontSize')}</span>
             <select data-setting="fontSize" class="user-input">
               <option value="small">{t('u.small')}</option>
-              <option value="medium">{t('u.medium')}</option>
+              <option value="medium" selected>{t('u.medium')}</option>
               <option value="large">{t('u.large')}</option>
             </select>
           </label>

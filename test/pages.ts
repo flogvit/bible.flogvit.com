@@ -67,6 +67,13 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/changes', name: 'endringslogg' },
   // MCP-veiledningen (#157): kodeblokkene er den bredeste flata på sida.
   { path: '/mcp', name: 'MCP-veiledning' },
+  // One of each detail page (#327): their headings were Norwegian in every language.
+  { path: '/dager/juledag', name: 'dag (detalj)' },
+  { path: '/historier/debora-og-barak', name: 'historie (detalj)' },
+  { path: '/temaer/abraham', name: 'tema (detalj)' },
+  { path: '/personer/abagta', name: 'person (detalj)' },
+  // Typed the way a reader writes it, with a verse range and two books.
+  { path: '/tekst?refs=Joh+3%2C16%3B+Rom+8%2C28-30', name: 'bibelpassasjer (skrevet referanse)' },
   { path: '/finnes-ikke', name: '404-siden', status: 404 },
   // 410-siden (#58). En fjernet side RENDRES fortsatt — den skal si at den er
   // borte — og en side som ikke står her står utenfor alle invariantene.
