@@ -25,6 +25,7 @@ import {
 } from '../../lib/bible.ts';
 import { NO_CACHE, intParam, internFeil } from './util.ts';
 import { searchCommentary } from '../../lib/commentary-data.ts';
+import { topHits } from '../../lib/search.ts';
 
 const r = new Hono();
 
@@ -43,6 +44,17 @@ r.get('/', async (c) => {
     return c.json({ results, total, hasMore }, 200, NO_CACHE);
   } catch (error) {
     return internFeil(c, 'Error searching verses', error);
+  }
+});
+
+/** GET /api/search/top?q=&bible= — what the query names: a passage, a person, a theme (#331). */
+r.get('/top', async (c) => {
+  const query = (c.req.query('q') || '').trim().slice(0, 200);
+  if (!query) return c.json({ hits: [] });
+  try {
+    return c.json({ hits: await topHits(query, normalizeBibleId(c.req.query('bible')) || undefined) }, 200, NO_CACHE);
+  } catch (error) {
+    return internFeil(c, 'Error in quick search', error);
   }
 });
 

@@ -277,7 +277,7 @@ test('a work switched off in the settings shows nowhere on the page and does not
 });
 
 test('a work switched off is not in the search results either', async () => {
-  const search = `http://localhost:${server.port}/nb/sok?q=skapelsen`;
+  const search = `http://localhost:${server.port}/nb/sok?q=skapelsen&slag=commentary`;
   await page.setViewport({ width: 1280, height: 844, mobile: false });
   await page.navigate(search);
   const count = () =>

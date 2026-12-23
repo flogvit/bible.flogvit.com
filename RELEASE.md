@@ -1,5 +1,16 @@
 # Release notes
 
+## 2026-12-23 — One search
+
+**New features**
+- One field finds a verse, a word, a person, a topic and a Greek or Hebrew word. Type “john 3 16” and the verse is there with its text; type a name and the person comes first.
+- The first verse is at the top of the page. People, topics, stories and the rest are behind buttons that say how many there are.
+- Choose the Old or the New Testament, and on a wide screen see how many verses each book has, and choose one.
+- Greek and Hebrew words can be written with our letters: “agape” finds ἀγάπη and “shalom” finds שָׁלוֹם. Search for “love”, and the Greek word behind it is a press away.
+
+**Polish**
+- The quick search shows the text of the verse, and Enter opens it.
+
 ## 2026-12-23 — Prophecies at a glance
 
 **New features**

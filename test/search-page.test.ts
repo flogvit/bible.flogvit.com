@@ -1,0 +1,196 @@
+// One search (#331): what each query puts first, where the first verse lands on
+// the screen, and that every choice is a link. The layout part is real Chrome.
+
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { createApp } from '../src/app.ts';
+import { initBooks } from '../src/lib/bible.ts';
+import { getSql } from '../src/lib/db.ts';
+import { greekKey, hebrewKey, latinAsGreek, latinIsHebrew } from '../src/lib/original-letters.ts';
+import { Chrome, type Page } from './chrome-cdp.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
+
+const app = createApp();
+beforeAll(() => initBooks());
+
+const html = async (q: string, more = '', lang = 'nb') => {
+  const res = await app.request(`/${lang}/sok?q=${encodeURIComponent(q)}${more}`);
+  expect(res.status).toBe(200);
+  return (await res.text()).replaceAll('&amp;', '&');
+};
+const rows = (page: string) => [...page.matchAll(/class="sr-ref">([^<]*)/g)].map((m) => m[1]!);
+const number = (page: string, name: string) => Number(new RegExp(`>\\s*${name} <span class="sr-n">(\\d+)`).exec(page)?.[1]);
+
+describe('what the query names comes first', () => {
+  test.each([
+    ['joh 3 16', 'nb', 'Johannes 3,16', 'For så høyt har Gud elsket verden'],
+    ['Joh 3,16-17', 'nb', 'Johannes 3,16–17', 'For Gud sendte ikke sin Sønn'],
+    ['john 3:16', 'en', 'John 3:16', 'loved the world'],
+    ['römer 8,1', 'de', 'Römer 8:1', 'Verdamm'],
+    ['1 kong 8 27', 'nb', '1. Kongebok 8,27', 'himmel'],
+  ])('«%s» (%s) gives the text of the verse', async (q, lang, title, text) => {
+    const page = await html(q, '', lang);
+    const card = page.slice(page.indexOf('data-best="passage"'), page.indexOf('</section>'));
+    expect(card).toContain(`>${title}<`);
+    expect(card).toContain(text);
+  });
+
+  test('«joh 3 16» can also be the letter', async () => {
+    expect(rows(await html('joh 3 16'))).toEqual(['1. Johannes 3,16']);
+  });
+
+  test('a chapter or a verse that does not exist says how far the book goes', async () => {
+    expect(await html('joh 99')).toContain('21 kapitler');
+    expect(await html('joh 3,99')).toContain('Kapittelet har 36 vers');
+  });
+
+  test('«nikodemus» gives the person before the verses', async () => {
+    const page = await html('nikodemus');
+    expect(page.indexOf('/personer/nikodemus')).toBeGreaterThan(0);
+    expect(page.indexOf('data-best="person"')).toBeLessThan(page.indexOf('class="sr-ref"'));
+  });
+
+  test('the quick search looks up the same', async () => {
+    const top = async (q: string) =>
+      ((await (await app.request(`/api/search/top?q=${encodeURIComponent(q)}&lang=nb`)).json()) as { hits: { kind: string; title: string; line: string; url: string }[] }).hits;
+    expect((await top('joh 3 16'))[0]).toMatchObject({ kind: 'passage', title: 'Johannes 3,16', url: '/joh/3#v16' });
+    expect((await top('joh 3 16'))[0]!.line).toContain('For så høyt');
+    expect((await top('nikodemus'))[0]).toMatchObject({ kind: 'person', url: '/personer/nikodemus' });
+    expect(await top('kjærlighet')).toMatchObject([{ kind: 'theme' }]);
+    expect(await top('xqzz')).toEqual([]);
+  });
+});
+
+describe('original words', () => {
+  test('«agape» finds ἀγάπη, with the reader\'s text beside it', async () => {
+    const page = await html('agape');
+    expect(page).toContain('<span lang="el">ἀγάπη</span>');
+    expect(number(page, 'Vers')).toBe(54);
+    expect(rows(page)[0]).toBe('Matteus 24,12');
+    expect(page).toContain('kjærligheten bli kald');
+  });
+
+  test('a word in the reader\'s language shows the Greek word that stands in the same verses', async () => {
+    expect(await html('kjærlighet')).toContain('lang="el">ἀγάπη<');
+    expect(await html('nåde')).toContain('lang="el">χάρις<');
+    // «house» is many words, and none of them is it.
+    expect(await html('hus')).not.toContain('class="sr-tile-name" lang="el"');
+  });
+
+  test.each([
+    ['logos', 'λόγος'], ['charis', 'χάρις'], ['ekklesia', 'ἐκκλησία'], ['psyche', 'ψυχή'], ['christos', 'Χριστός'], ['euangelion', 'εὐαγγέλιον'],
+  ])('Greek: %s is %s', (latin, greek) => expect(latinAsGreek(latin)).toBe(greekKey(greek)));
+
+  test.each([
+    ['shalom', 'שָׁלוֹם'], ['sjalom', 'שָׁלוֹם'], ['chesed', 'חֶסֶד'], ['ruach', 'רוּחַ'], ['torah', 'תּוֹרָה'], ['berit', 'בְּרִית'], ['david', 'דָּוִד'],
+  ])('Hebrew: %s is %s', (latin, hebrew) => expect(latinIsHebrew(latin)(hebrewKey(hebrew))).toBe(true));
+
+  test('Sheol is not Saul', async () => {
+    const page = await html('sheol');
+    expect(page).toContain('שְׁאוֹל');
+    expect(number(page, 'Vers')).toBeLessThan(100);
+  });
+
+  test('the old address leads to the search, with the word', async () => {
+    const res = await app.request('/nb/sok/original?q=%E1%BC%80%CE%B3%CE%AC%CF%80%CE%B7');
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('/nb/sok?q=%E1%BC%80%CE%B3%CE%AC%CF%80%CE%B7');
+  });
+});
+
+describe('narrowing', () => {
+  test('the Old and the New Testament add up, and leave their own verses', async () => {
+    const all = await html('kjærlighet');
+    const [ot, nt] = [number(all, 'GT'), number(all, 'NT')];
+    expect(ot + nt).toBe(number(all, 'Hele'));
+    const [row] = (await getSql()`SELECT COUNT(*) AS n FROM verses WHERE bible = 'osnb' AND book_id > 39 AND text LIKE '%kjærlighet%'`) as { n: number | bigint }[];
+    expect(nt).toBe(Number(row!.n));
+    expect(rows(await html('kjærlighet', '&del=nt'))[0]).toStartWith('Matteus');
+  });
+
+  test('a book leaves the verses of that book', async () => {
+    const found = rows(await html('kjærlighet', '&bok=høys'));
+    expect(found.length).toBe(15);
+    expect(found.every((ref) => ref.startsWith('Høysangen'))).toBe(true);
+  });
+
+  test('every kind of hit is a link that shows as many as it says', async () => {
+    const page = await html('nikodemus');
+    const kinds = [...page.matchAll(/href="([^"]*slag=[^"]*)"[\s\S]*?class="sr-n">(\d+)/g)];
+    expect(kinds.length).toBeGreaterThan(2);
+    for (const [, href, n] of kinds) {
+      const list = await (await app.request(href!)).text();
+      expect(list.match(/class="sr-row sr-other"/g)?.length, href).toBe(Math.min(20, Number(n)));
+    }
+  });
+
+  test('words that do not stand together are found in the same verse', async () => {
+    const page = await html('elsket verden enbårne');
+    expect(rows(page)).toContain('Johannes 3,16');
+  });
+
+  test('% and _ are letters, not wildcards', async () => {
+    expect(await html('__%')).toContain('Ingen treff');
+  });
+
+  test('what was typed is text, never markup', async () => {
+    expect(await html('<img src=x onerror=alert(1)>')).not.toContain('<img src=x');
+  });
+});
+
+describe('on the screen', () => {
+  let server: ReturnType<typeof Bun.serve>;
+  let chrome: Chrome;
+  let page: Page;
+  beforeAll(async () => {
+    server = Bun.serve({ port: 0, idleTimeout: 60, fetch: app.fetch });
+    chrome = await Chrome.launch();
+    page = await chrome.open('about:blank');
+  }, 60_000);
+  afterAll(async () => {
+    await page?.close();
+    await chrome?.close();
+    server?.stop(true);
+  }, 30_000);
+  const open = async (path: string, width: number, height: number) => {
+    await page.setViewport({ width, height });
+    await page.navigate(`http://localhost:${server.port}${path}`);
+  };
+
+  test.each([[390, 844], [1280, 800]])('the first verse for «kjærlighet» is visible without scrolling (%i px)', async (width, height) => {
+    await open(`/nb/sok?q=${encodeURIComponent('kjærlighet')}`, width, height);
+    const at = await page.evaluate(() => {
+      const first = document.querySelector('.sr-verse')!.getBoundingClientRect();
+      return { bottom: first.bottom, over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    expect(at.bottom).toBeLessThan(height);
+    expect(at.over).toBe(0);
+  });
+
+  test('«show more» adds the next verses below the ones already read', async () => {
+    await open(`/nb/sok?q=${encodeURIComponent('kjærlighet')}`, 390, 844);
+    const refs = () => page.evaluate(() => [...document.querySelectorAll('.sr-ref')].map((e) => e.textContent));
+    const before = await refs();
+    await page.evaluate(() => document.querySelector<HTMLElement>('[data-more]')!.click());
+    for (let i = 0; i < 50 && (await refs()).length === before.length; i++) await Bun.sleep(100);
+    const after = await refs();
+    expect(after.slice(0, 20)).toEqual(before);
+    expect(new Set(after).size).toBe(40);
+    expect(await page.evaluate(() => location.search)).not.toContain('side');
+  });
+
+  test('a verse typed in the quick search opens on Enter, also before the answer has come', async () => {
+    await open('/nb/om', 390, 844);
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>('#cmdk-trigger')!.click();
+      const input = document.querySelector<HTMLInputElement>('.cmdk-input')!;
+      input.value = 'joh 3 16';
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    });
+    const where = () => page.evaluate(() => location.pathname + location.hash);
+    for (let i = 0; i < 80 && (await where()) === '/nb/om'; i++) await Bun.sleep(100);
+    expect(await where()).toBe('/nb/joh/3#v16');
+  });
+});

@@ -32,9 +32,8 @@ import familyMenu from '../lib/family-menu.json' with { type: 'json' };
 const CHROME_ISLAND_KEYS = [
   'plus.requires', 'plus.readAbout', 'chrome.login', 'common.close', 'chrome.settings',
   'cmdk.aria', 'cmdk.placeholder', 'cmdk.select', 'cmdk.open', 'cmdk.close', 'cmdk.empty',
-  'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.searchOriginalFor', 'cmdk.fulltext',
-  'cmdk.hebrewGreek', 'cmdk.goToVerse', 'cmdk.downloadBible', 'cmdk.accountSync',
-  'cmdk.searchGroup', 'nav.searchOriginal',
+  'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.downloadBible', 'cmdk.accountSync',
+  'cmdk.searchGroup',
   'nav.mine', 'nav.studies', 'nav.overview', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
   'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',

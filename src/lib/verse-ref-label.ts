@@ -1,4 +1,4 @@
-import { bookAbbrById } from './books-data.ts';
+import { bookAbbrById, bookNameById } from './books-data.ts';
 import { currentContentLanguage } from './lang.ts';
 
 const NORWEGIAN = new Set(['nb', 'nn']);
@@ -17,9 +17,24 @@ export function verseRefLabel(
   end?: number | null,
   lang = currentContentLanguage(),
 ): string {
-  const norwegian = NORWEGIAN.has(lang);
   const abbr = bookAbbrById(bookId, lang);
-  const book = norwegian ? abbr.replace(/^(\d)(?=\p{L})/u, '$1 ') : abbr;
+  const book = NORWEGIAN.has(lang) ? abbr.replace(/^(\d)(?=\p{L})/u, '$1 ') : abbr;
+  return numbered(book, chapter, start, end, lang);
+}
+
+/** The same with the whole name of the book: «Johannes 3,16», for a heading. */
+export function verseRefName(
+  bookId: number,
+  chapter: number,
+  start?: number,
+  end?: number | null,
+  lang = currentContentLanguage(),
+): string {
+  return numbered(bookNameById(bookId, lang), chapter, start, end, lang);
+}
+
+function numbered(book: string, chapter: number, start: number | undefined, end: number | null | undefined, lang: string): string {
+  const norwegian = NORWEGIAN.has(lang);
   if (!start) return `${book} ${chapter}`;
   const verses = end && end > start ? `${start}${norwegian ? '–' : '-'}${end}` : `${start}`;
   return `${book} ${chapter}${norwegian ? ',' : ':'}${verses}`;

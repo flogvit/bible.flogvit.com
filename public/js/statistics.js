@@ -31,8 +31,7 @@ if (tabs.length && listEl) {
     listEl.querySelectorAll('.stat-word-item').forEach((li, i) => {
       const link = li.querySelector('.stat-word');
       link.textContent = words[i].word;
-      const search = tab === 'translation' ? '/sok' : '/sok/original';
-      link.href = localeHref(`${search}?q=${encodeURIComponent(words[i].word)}`);
+      link.href = localeHref(`/sok?q=${encodeURIComponent(words[i].word)}`);
       li.querySelector('.stat-word-count').textContent = String(words[i].count).replace(
         /\B(?=(\d{3})+(?!\d))/g,
         ' ',

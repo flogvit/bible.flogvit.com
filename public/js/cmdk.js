@@ -32,7 +32,6 @@ const PAGES = [
   { key: 'nav.readingTexts', to: '/lesetekster', group: 'nav.overview' },
   { key: 'nav.statistics', to: '/statistikk', group: 'nav.overview', k: 'I' },
   { key: 'nav.translations', to: '/oversettelser', group: 'nav.overview' },
-  { key: 'nav.searchOriginal', to: '/sok/original', group: 'cmdk.searchGroup' },
   { key: 'chrome.settings', to: '/innstillinger', hintKey: 'cmdk.accountSync' },
   { key: 'foot.offline', to: '/offline', hintKey: 'cmdk.downloadBible' },
   { key: 'foot.about', to: '/om', group: null },
@@ -43,16 +42,15 @@ const PAGES = [
   hint: p.hintKey ? t(p.hintKey) : p.group ? `${t(p.group)}${p.k ? ` · ${p.k}` : ''}` : undefined,
 }));
 
-const KIND_ICON = { reference: '📖', page: '↗', search: '🔍', action: '⚙' };
-
 let backdrop = null;
 let input = null;
 let list = null;
 let results = [];
 let selectedIdx = 0;
-let refResult = null;
-let refTimer = null;
-let refFetchId = 0;
+let hits = []; // what the query names: a passage, a person, a topic
+let pending = null; // the answer the last query waits for
+let hitTimer = null;
+let hitFetchId = 0;
 
 function build() {
   backdrop = document.createElement('div');
@@ -92,7 +90,7 @@ function open() {
   if (!backdrop) build();
   backdrop.style.display = 'flex';
   input.value = '';
-  refResult = null;
+  hits = [];
   render();
   setTimeout(() => input.focus(), 10);
 }
@@ -107,16 +105,19 @@ function isOpen() {
 
 function computeResults() {
   const q = input.value.trim();
-  const out = [];
-  if (refResult) out.push(refResult);
-  out.push(...PAGES.filter((p) => !q || p.label.toLowerCase().includes(q.toLowerCase()))
-    .map((p) => ({ kind: 'page', ...p }))
-    .slice(0, 20));
-  if (q) {
-    out.push({ kind: 'search', label: t('cmdk.searchInText', { q }), hint: t('cmdk.fulltext'), to: `/sok?q=${encodeURIComponent(q)}` });
-    out.push({ kind: 'search', label: t('cmdk.searchOriginalFor', { q }), hint: t('cmdk.hebrewGreek'), to: `/sok/original?q=${encodeURIComponent(q)}` });
+  const pages = PAGES.filter((p) => !q || p.label.toLowerCase().includes(q.toLowerCase())).slice(0, 20);
+  if (!q) {
+    results = pages;
+  } else {
+    // Enter opens the first row: what the query names, then the page it begins the name of, then the search.
+    const begins = (p) => p.label.toLowerCase().startsWith(q.toLowerCase());
+    results = [
+      ...hits.map((h) => ({ label: h.title, line: h.line, to: h.url })),
+      ...(q.length > 2 ? pages.filter(begins) : []),
+      { label: t('cmdk.searchInText', { q }), to: `/sok?q=${encodeURIComponent(q)}`, search: true },
+      ...pages.filter((p) => q.length <= 2 || !begins(p)),
+    ];
   }
-  results = out;
   selectedIdx = 0;
 }
 
@@ -133,9 +134,8 @@ function render() {
   list.innerHTML = results
     .map(
       (r, i) => `
-    <li role="option" aria-selected="${i === selectedIdx}" class="cmdk-row${i === selectedIdx ? ' selected' : ''}" data-idx="${i}">
-      <span class="cmdk-kind cmdk-kind-${r.kind}">${KIND_ICON[r.kind] || ''}</span>
-      <span class="cmdk-label"></span>
+    <li role="option" aria-selected="${i === selectedIdx}" class="cmdk-row${i === selectedIdx ? ' selected' : ''}${r.search ? ' cmdk-search' : ''}" data-idx="${i}">
+      <span class="cmdk-text"><span class="cmdk-label"></span>${r.line ? '<span class="cmdk-line"></span>' : ''}</span>
       ${r.hint ? '<span class="cmdk-hint"></span>' : ''}
     </li>`,
     )
@@ -145,6 +145,8 @@ function render() {
     row.querySelector('.cmdk-label').textContent = results[i].label;
     const hint = row.querySelector('.cmdk-hint');
     if (hint) hint.textContent = results[i].hint;
+    const line = row.querySelector('.cmdk-line');
+    if (line) line.textContent = results[i].line;
     row.addEventListener('mouseenter', () => setSelected(i));
     row.addEventListener('click', () => select(results[i]));
   });
@@ -165,28 +167,34 @@ function select(r) {
 
 function onQuery() {
   const q = input.value.trim();
-  clearTimeout(refTimer);
-  if (!q) {
-    refResult = null;
-    render();
-    return;
-  }
+  clearTimeout(hitTimer);
+  const id = ++hitFetchId;
+  hits = [];
   render();
-  const id = ++refFetchId;
-  refTimer = setTimeout(async () => {
+  let done;
+  pending = q ? new Promise((resolve) => (done = resolve)) : null;
+  if (!q) return;
+  hitTimer = setTimeout(async () => {
     try {
-      const res = await fetch(`/api/reference?q=${encodeURIComponent(q)}&${langParam()}`);
+      const res = await fetch(`/api/search/top?q=${encodeURIComponent(q)}&${langParam()}`);
       const data = await res.json();
-      if (id !== refFetchId) return;
-      refResult =
-        data.success && data.reference?.url
-          ? { kind: 'reference', label: data.reference.formatted || q, hint: t('cmdk.goToVerse'), to: data.reference.url }
-          : null;
+      if (id !== hitFetchId) return;
+      hits = data.hits ?? [];
       render();
     } catch {
-      if (id === refFetchId) refResult = null;
+      // Offline: the pages and the search are still there.
+    } finally {
+      if (id === hitFetchId) pending = null;
+      done();
     }
-  }, 120);
+  }, 150);
+}
+
+/** Enter right after typing: a verse typed in full opens the verse, not the search, so wait for the answer. */
+async function enter() {
+  const q = input.value.trim();
+  if (q && selectedIdx === 0 && pending) await pending;
+  select(results[selectedIdx]);
 }
 
 function onKeyDown(e) {
@@ -198,7 +206,7 @@ function onKeyDown(e) {
     setSelected(Math.max(selectedIdx - 1, 0));
   } else if (e.key === 'Enter') {
     e.preventDefault();
-    select(results[selectedIdx]);
+    enter();
   } else if (e.key === 'Escape') {
     e.preventDefault();
     close();
