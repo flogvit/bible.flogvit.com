@@ -105,6 +105,9 @@ async function clearSeed(): Promise<void> {
 /** Every stored version of every address; the same address on two days counts once when the rows agree. */
 const stored = new Map<string, StoredRef[]>();
 beforeAll(async () => {
+  // Every deploy repairs the rows first (`ensureSchema()`). The local database is
+  // shared, and a run of older code writes its own rows back.
+  await repairReadingRefs(getSql());
   const rows = (await getSql()`
     SELECT r.reading_text_id, r.slot_index, r.option_index, r.part_index, r.display_ref,
            r.book_id, r.chapter, r.verse_start, r.verse_end, r.part_start, r.part_end
@@ -132,7 +135,6 @@ describe('every reading shows the verses its address names', () => {
       const expected = expectedVerses(markup).join(' ');
       if (shown !== expected) wrong.push({ markup, shown, expected });
     }
-    // Red on a base that has not run the repair: `bun scripts/init-db.ts`.
     expect(wrong).toEqual([]);
   });
 
