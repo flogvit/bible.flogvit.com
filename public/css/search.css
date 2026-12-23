@@ -29,6 +29,8 @@
   font-size: 1.0625rem;
   text-overflow: ellipsis;
 }
+/* The field itself shows focus too (2.4.7), not only the frame around it. */
+.sr-input:focus-visible { box-shadow: inset 0 -2px 0 var(--accent); }
 .sr-input::placeholder { color: var(--ink-2); opacity: 1; }
 .sr-submit {
   flex: none;
