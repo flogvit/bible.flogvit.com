@@ -1,7 +1,7 @@
 import { bookAbbrById, bookNameById } from './books-data.ts';
 import { currentContentLanguage } from './lang.ts';
 
-const NORWEGIAN = new Set(['nb', 'nn']);
+const isNorwegian = (lang: string) => lang === 'nb' || lang === 'nn';
 
 /**
  * How a verse reference is WRITTEN, everywhere (#330): «Joh 3,16–18» and
@@ -18,7 +18,7 @@ export function verseRefLabel(
   lang = currentContentLanguage(),
 ): string {
   const abbr = bookAbbrById(bookId, lang);
-  const book = NORWEGIAN.has(lang) ? abbr.replace(/^(\d)(?=\p{L})/u, '$1 ') : abbr;
+  const book = isNorwegian(lang) ? abbr.replace(/^(\d)(?=\p{L})/u, '$1 ') : abbr;
   return numbered(book, chapter, start, end, lang);
 }
 
@@ -57,7 +57,7 @@ export function verseRefList(
 }
 
 function numbered(book: string, chapter: number, start: number | undefined, end: number | null | undefined, lang: string): string {
-  const norwegian = NORWEGIAN.has(lang);
+  const norwegian = isNorwegian(lang);
   if (!start) return `${book} ${chapter}`;
   const verses = end && end > start ? `${start}${norwegian ? '–' : '-'}${end}` : `${start}`;
   return `${book} ${chapter}${norwegian ? ',' : ':'}${verses}`;
