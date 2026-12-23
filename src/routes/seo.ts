@@ -52,7 +52,7 @@ const paths = () => (cachedPaths ??= [...new Set(sitemapPaths())]);
  * `noindex` direktivet (#41) — et robots-forbud ville hindret crawleren i å SE
  * det. Lenkene dit er `nofollow`, så nye søke-URL-er oppdages ikke uansett.
  */
-const CRAWL_BLOCKED_PARAMS = ['vers', 'kap', 'bok', 'ref', 'bible', 'secondary', 'mapping', 'visning'] as const;
+const CRAWL_BLOCKED_PARAMS = ['vers', 'kap', 'bok', 'ref', 'bible', 'secondary', 'mapping', 'visning', 'utvalg'] as const;
 
 // Mønsteret matcher sti + query, og `/*?<param>=` treffer derfor alle åtte
 // språkprefiksene i én linje. RFC 9309 §2.2: lengste treff vinner, så disse

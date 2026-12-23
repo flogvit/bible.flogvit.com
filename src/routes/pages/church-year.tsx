@@ -137,7 +137,7 @@ r.get('/dager', async (c) => {
       title={`${t('nav.days')} — FLOGVIT.bible`}
       description={t('days.meta')}
       styles={[FELLES_CSS, CSS]}
-      noindex={!!choice}
+     
     >
       <div class="reading-container">
         <Breadcrumbs items={[{ label: tCtx()('nav.days') }]} />

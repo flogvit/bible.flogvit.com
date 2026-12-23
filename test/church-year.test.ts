@@ -88,7 +88,6 @@ describe('the list', () => {
       const text = await html(`/nb/dager?utvalg=${choice}`);
       expect(rows(text).length).toBe(counts[i + 1]!);
       expect(counts[i + 1]!).toBeGreaterThan(5);
-      expect(text).toContain('noindex');
     }
   });
 
