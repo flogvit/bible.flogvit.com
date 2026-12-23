@@ -12,7 +12,7 @@ import { verseHash } from './verse-hash.js';
 import { collectMine, countMine, mineHtml, refsOf } from './mine.js';
 import * as plan from './reading-plan.js';
 import { hasPlus } from './fv-auth.js';
-import { readJSON, writeJSON } from './store.js';
+import { readJSON, settingOn, writeJSON } from './store.js';
 import { chooseEdition, chosenEdition } from './edition-pref.js';
 import { commentaryOn } from './commentary-render.js';
 
@@ -353,6 +353,14 @@ if (root) {
       }
       o[keys[keys.length - 1]] = value;
     };
+    // A row says how many of its switches are on.
+    const countSwitches = () => {
+      for (const row of root.querySelectorAll('.fl-drill')) {
+        const switches = [...row.querySelectorAll('[role="switch"]')];
+        const on = switches.filter((x) => x.checked).length;
+        row.querySelector('.fl-drill-line').textContent = on === switches.length ? t('set.allOn') : t('set.someOn', { n: on, total: switches.length });
+      }
+    };
     root.querySelectorAll('[data-setting]').forEach((input) => {
       const key = input.dataset.setting;
       // The edition is the reader's choice for the whole site, read by the
@@ -365,12 +373,14 @@ if (root) {
       const cur = getPath(s, key);
       // Et kommentarverk (#286) følger den gamle felles bryteren til leseren velger selv.
       if (key.startsWith('commentaries.')) input.checked = commentaryOn(s, key.slice('commentaries.'.length));
-      else if (input.type === 'checkbox') input.checked = cur !== false;
+      else if (input.type === 'checkbox') input.checked = settingOn(s, key);
+      else if (input.type === 'radio') input.checked = input.value === (cur || 'medium');
       else if (cur !== undefined) input.value = cur;
       input.addEventListener('change', () => {
         const next = readJSON(KEYS.settings, {});
         setPath(next, key, input.type === 'checkbox' ? input.checked : input.value);
         writeJSON(KEYS.settings, next);
+        countSwitches();
         // Tekststørrelsen vises med én gang, også her (#271, text-size.js).
         if (key === 'fontSize') document.dispatchEvent(new CustomEvent('bibel:font-size', { detail: input.value }));
       });
@@ -384,11 +394,6 @@ if (root) {
         const idb = await import('./offline-db.js');
         userBibles = await idb.getUserBibles();
       } catch {}
-      // Fanges FØR løkka under, som legger egne bibler inn i samme select —
-      // ellers ville de talt to ganger i synlighets-togglene.
-      const fromServer = [...root.querySelectorAll('[data-setting="bible"] option')]
-        .map((o) => ({ value: o.value, label: o.textContent, lang: o.lang }))
-        .filter((o) => o.value);
       for (const sel of ['bible', 'secondaryBible']) {
         const select = root.querySelector(`[data-setting="${sel}"]`);
         if (!select) continue;
@@ -401,46 +406,35 @@ if (root) {
         const cur = sel === 'bible' ? chosenEdition() : getPath(s, sel);
         if (cur !== undefined) select.value = cur;
       }
+      // Which editions the picker on the chapter page offers. The reader's own
+      // uploaded ones stand on top.
       const box = root.querySelector('[data-bible-visibility]');
-      if (box) {
-        box.textContent = '';
-        // Utgavene kommer fra bibelvelgeren serveren allerede har rendret
-        // (fra bible_editions) — ikke fra en egen liste her. Den lista var
-        // hardkodet til osnb/osnn, så OSEN manglet i togglene selv når den
-        // sto i velgeren rett over (#28). Én kilde, ingen drift.
-        const versions = [
-          ...fromServer,
-          ...userBibles.map((b) => ({ value: b.id, label: b.name })),
-        ];
-        const hidden = new Set((readJSON(KEYS.settings, {}).hiddenBibles || []));
-        for (const v of versions) {
-          const label = el('label');
-          label.className = 'settings-toggle';
-          const input = el('input');
-          input.type = 'checkbox';
-          input.checked = !hidden.has(v.value);
-          const active = (readJSON(KEYS.settings, {}).bible || 'osnb') === v.value;
-          if (active) {
-            input.checked = true;
-            input.disabled = true;
-            input.title = t('is.activeCantHide');
-          }
-          input.addEventListener('change', () => {
-            const next = readJSON(KEYS.settings, {});
-            const set = new Set(next.hiddenBibles || []);
-            if (input.checked) set.delete(v.value);
-            else set.add(v.value);
-            next.hiddenBibles = [...set];
-            writeJSON(KEYS.settings, next);
-          });
-          const span = el('span');
-          span.textContent = v.label;
-          // The option's lang goes with its name (WCAG 3.1.2, #221): «תנ ך עברי מודרני» is Hebrew.
-          if (v.lang) span.lang = v.lang;
-          label.append(input, ' ', span);
-          box.append(label);
-        }
+      for (const b of userBibles.toReversed()) {
+        const row = el('label', 'set-switch');
+        const input = el('input');
+        input.type = 'checkbox';
+        input.setAttribute('role', 'switch');
+        input.dataset.editionShown = b.id;
+        row.append(el('span', null, b.name), input);
+        box.prepend(row);
       }
+      const inUse = chosenEdition();
+      for (const input of box.querySelectorAll('[data-edition-shown]')) {
+        const id = input.dataset.editionShown;
+        input.checked = id === inUse || !(readJSON(KEYS.settings, {}).hiddenBibles || []).includes(id);
+        input.disabled = id === inUse;
+        if (input.disabled) input.title = t('is.activeCantHide');
+        input.addEventListener('change', () => {
+          const next = readJSON(KEYS.settings, {});
+          const hidden = new Set(next.hiddenBibles || []);
+          if (input.checked) hidden.delete(id);
+          else hidden.add(id);
+          next.hiddenBibles = [...hidden];
+          writeJSON(KEYS.settings, next);
+          countSwitches();
+        });
+      }
+      countSwitches();
     })();
 
     // Eksport/import av alle brukerdata (samme localStorage-nøkler).
@@ -484,24 +478,6 @@ if (root) {
       }
       e.target.value = '';
     });
-  }
-
-  // ---- offline-status ----
-  if (page === 'offline') {
-    const box = root.querySelector('[data-offline-status]');
-    if (box && navigator.storage && navigator.storage.estimate) {
-      navigator.storage.estimate().then((est) => {
-        const usedMb = Math.round((est.usage || 0) / 1e6);
-        box.textContent = t('is.storageUsed', { mb: usedMb });
-      });
-    } else if (box) {
-      box.textContent = t('is.storageUnavailable');
-    }
-  }
-
-  // ---- oversettelser (list brukerbibler fra localStorage-cache om noen) ----
-  if (page === 'translations' && list) {
-    showList(root, false);
   }
 
   // ---- writing a manuscript ----

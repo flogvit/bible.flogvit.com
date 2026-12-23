@@ -29,6 +29,7 @@
 }
 
 .changes-section { margin-bottom: 20px; }
+.changes-months { margin-top: 32px; border-top: 1px solid var(--line); }
 .changes-section h3 {
   font-size: 0.75rem;
   text-transform: uppercase;

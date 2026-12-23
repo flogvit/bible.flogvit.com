@@ -118,7 +118,7 @@ interface DayTexts {
 }
 
 /** The next church day: with the lectionary where the language has it, else with the main texts of the day. */
-async function nextChurchDay(t: Translator): Promise<{ date: string; setting: string; days: DayTexts[] } | null> {
+async function nextChurchDay(t: Translator): Promise<{ date: string; days: DayTexts[] } | null> {
   const coming = await comingChurchDays();
   const [next] = coming;
   if (!next) return null;
@@ -150,7 +150,7 @@ async function nextChurchDay(t: Translator): Promise<{ date: string; setting: st
               })),
       };
     });
-  return { date: next.date, setting: next.readings.length ? 'showReadingTexts' : 'showTodaysDay', days };
+  return { date: next.date, days };
 }
 
 const longDate = (date: string) =>
@@ -207,7 +207,7 @@ r.get('/', async (c) => {
             </section>
           )}
           {church && (
-            <section data-setting-show={church.setting}>
+            <section data-setting-show="showChurchYear">
               {church.days.map((day, i) => (
                 <>
                   <h2 class="home-church">

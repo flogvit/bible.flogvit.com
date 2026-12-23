@@ -8,7 +8,7 @@ import { langParam, localeHref, readStrings } from './locale.js';
 import * as plan from './reading-plan.js';
 import { el, WIDE } from './dom.js';
 import { shareOrCopy } from './share.js';
-import { readJSON, writeJSON } from './store.js';
+import { settingOn, readJSON, writeJSON } from './store.js';
 
 const t = readStrings(document.getElementById('home'));
 const settings = readJSON('bible-settings') || {};
@@ -16,7 +16,8 @@ const books = [...document.querySelectorAll('.home-book')];
 
 // The parts of the front page the reader has turned off in the settings.
 for (const node of document.querySelectorAll('[data-setting-show]')) {
-  if (settings[node.dataset.settingShow] === false) node.hidden = true;
+  if (settingOn(settings, node.dataset.settingShow)) continue;
+  node.hidden = true;
 }
 
 // ---- where the reader stopped ----

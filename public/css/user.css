@@ -68,33 +68,10 @@ a.user-card:hover { border-color: var(--gold); }
 .user-card-title { display: block; color: var(--ink); font-weight: 500; font-size: 1rem; }
 .user-card-meta { color: var(--muted); font-size: 0.8125rem; }
 
-/* innstillinger */
-.settings-form { display: flex; flex-direction: column; gap: 24px; max-width: 560px; }
-.settings-group { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
-.settings-group legend { padding: 0 8px; font-weight: 600; color: var(--ink); }
-.settings-hint { margin: 8px 0 0; font-size: 0.85rem; color: var(--muted); }
-.settings-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 0; }
-/* The field moves below its label before the label is broken inside a word. */
-.settings-row > span:first-child { flex: 1 1 max-content; min-width: min(max-content, 100%); }
-.settings-row > select { max-width: 100%; }
-.settings-toggle { display: flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer; }
-
 .devotional-article { font-family: var(--font-serif); line-height: 1.7; }
 .devotional-article h1 { font-size: 1.75rem; margin-bottom: 16px; }
 .devotional-article .inline-ref { color: var(--gold-text); }
 .devotional-article .user-btn-ghost { margin-top: 24px; font-family: var(--font-ui); }
-
-/* offline / oversettelser */
-.offline-status { padding: 16px 18px; background: var(--paper-2); border-radius: var(--radius); margin-bottom: 16px; }
-.trans-section { margin-bottom: 32px; }
-.trans-builtin { padding-left: 20px; color: var(--ink-2); }
-.trans-builtin li { margin-bottom: 4px; }
-
-/* Konto/sync + eksport/import på innstillingssiden */
-.settings-account { margin: 4px 0; }
-.settings-sync { margin: 4px 0; color: var(--muted); font-size: 0.875rem; }
-.settings-data-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 8px; }
-.settings-import-label { cursor: pointer; }
 
 /* Deling av manuskripter (#15, del 1). Lenken er tilgangen, så feltet skal
    være lesbart i full bredde — en avkortet URL inviterer til halv kopiering. */

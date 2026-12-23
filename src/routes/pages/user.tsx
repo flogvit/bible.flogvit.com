@@ -13,16 +13,17 @@ import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
 import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
 import { summarizeProgress, fullHeat, nextUnread, planCoverage, type PlanCoverage } from '../../lib/reading-map.ts';
 import {
-  getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets, type BibleEdition,
+  getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
 } from '../../lib/bible.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
+import { editionGroups, OWN_NAMES, type EditionGroup } from '../../lib/edition-groups.ts';
 import { getAvailableMappings } from '../../lib/verse-mapper.ts';
 import { getCommentaryWorks } from '../../lib/commentary-data.ts';
 import { layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, lhref } from '../../lib/i18n.ts';
 import { originalScriptLang } from '../../lib/lang.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefBook, verseRefLabel, verseRefMarks } from '../../lib/verse-ref-label.ts';
-import { FELLES_CSS, LinkRow, Section } from '../../views/felles.tsx';
+import { DrillRow, FELLES_CSS, LinkRow, Section } from '../../views/felles.tsx';
 import { Icon } from '../../views/icons.tsx';
 import { Mine } from '../../views/mine.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
@@ -368,233 +369,202 @@ r.get('/manuskripter/:slug', (c) => {
 });
 
 // ---------- /innstillinger ----------
-const TOGGLE_KEYS = [
-  'showBookSummary', 'showChapterSummary', 'showChapterContext', 'showChapterInsights',
-  'showImportantWords', 'showVerseDetails', 'showWord4Word', 'showOriginalText',
-  'showTimeline', 'showParallels', 'showDailyVerse', 'showTodaysDay', 'showReadingTexts',
-  'showVerseFootnotes', 'copyVerseNumbers', 'showContinueReading',
-] as const;
+//
+// Every row shows what applies (#353). A choice of one is a `<select>`, which
+// says its value itself; switches stand together inside a row that says how many
+// are on (user.js). The switches show their saved state only with JavaScript,
+// where the settings are.
 
-// Søkeresultat-typer (GitHub #2) — samme nøkler som gamle appen
-// (bible-settings.searchResultTypes.*, default på).
-// Etikettene gjenbruker nav-nøklene der de finnes — samme ord i menyen og i
-// innstillingene skal ikke oversettes to steder.
-const SEARCH_TYPE_TOGGLES: { key: string; label: MessageKey }[] = [
-  { key: 'stories', label: 'nav.stories' },
-  { key: 'themes', label: 'nav.themes' },
-  { key: 'persons', label: 'nav.persons' },
-  { key: 'prophecies', label: 'nav.prophecies' },
-  { key: 'timeline', label: 'nav.timeline' },
-  { key: 'parallels', label: 'nav.parallels' },
-  { key: 'plans', label: 'set.type.plans' },
-  { key: 'words', label: 'set.type.words' },
-  { key: 'commentary', label: 'set.type.commentary' },
-  { key: 'numberSymbolism', label: 'nav.numbers' },
-  { key: 'days', label: 'nav.days' },
+/** What the switches turn on and off, by where the reader meets it. */
+const SWITCHES: { id: string; title: MessageKey; keys: { key: string; label: MessageKey }[] }[] = [
+  {
+    id: 'reading',
+    title: 'set.onReading',
+    keys: ['showBookSummary', 'showChapterSummary', 'showChapterContext', 'showChapterInsights', 'showImportantWords', 'showTimeline', 'showParallels', 'showVerseFootnotes']
+      .map((key) => ({ key, label: `set.${key}` as MessageKey })),
+  },
+  {
+    id: 'verse',
+    title: 'set.onVerse',
+    keys: ['showVerseDetails', 'showOriginalText', 'copyVerseNumbers'].map((key) => ({ key, label: `set.${key}` as MessageKey })),
+  },
+  {
+    id: 'front',
+    title: 'set.onFront',
+    keys: [
+      { key: 'showDailyVerse', label: 'home.verseOfDay' },
+      { key: 'showChurchYear', label: 'nav.days' },
+      { key: 'showContinueReading', label: 'set.showContinueReading' },
+    ],
+  },
+  {
+    id: 'search',
+    title: 'set.onSearch',
+    keys: [
+      { key: 'searchResultTypes.stories', label: 'nav.stories' },
+      { key: 'searchResultTypes.themes', label: 'nav.themes' },
+      { key: 'searchResultTypes.persons', label: 'nav.persons' },
+      { key: 'searchResultTypes.prophecies', label: 'nav.prophecies' },
+      { key: 'searchResultTypes.timeline', label: 'nav.timeline' },
+      { key: 'searchResultTypes.parallels', label: 'nav.parallels' },
+      { key: 'searchResultTypes.plans', label: 'set.type.plans' },
+      { key: 'searchResultTypes.words', label: 'set.type.words' },
+      { key: 'searchResultTypes.commentary', label: 'set.type.commentary' },
+      { key: 'searchResultTypes.numberSymbolism', label: 'nav.numbers' },
+      { key: 'searchResultTypes.days', label: 'nav.days' },
+    ],
+  },
 ];
+
+function Switch({ setting, children }: { setting: string; children: Child }) {
+  return (
+    <label class="set-switch">
+      <span>{children}</span>
+      <input type="checkbox" role="switch" data-setting={setting} checked />
+    </label>
+  );
+}
+
+/** A choice of one: its name, and the value that applies below it. */
+function Choice({ setting, label, names, children }: { setting: string; label: string; names?: boolean; children: Child }) {
+  return (
+    <label class="set-choice">
+      <span class="set-label">{label}</span>
+      <select data-setting={setting} data-proper-names={names || undefined}>{children}</select>
+    </label>
+  );
+}
+
+function EditionOptions({ groups }: { groups: EditionGroup[] }) {
+  return (
+    <>
+      {groups.map((g) => (
+        <optgroup label={g.name}>
+          {g.editions.map((e) => (
+            <option value={e.id} lang={originalScriptLang(editionLabel(e))}>{editionLabel(e)}</option>
+          ))}
+        </optgroup>
+      ))}
+    </>
+  );
+}
+
 r.get('/innstillinger', async (c) => {
   const t = tFor(c);
   const user = c.var.user;
   const mappings = getAvailableMappings();
-  // Bare lesbare utgaver hører hjemme i «bibeloversettelse» — grunntekstene
-  // (SBLGNT, Tanach) velges som UNDERTEKST, ikke som hovedtekst, og ligger
-  // allerede der som «Grunntekst».
+  // The source texts are chosen as the second text, not as the text.
   const readable = (await getBibleEditions()).filter((e) => e.philosophy !== 'source_text');
-  const commentaryWorks = await getCommentaryWorks();
+  const groups = editionGroups(readable, layoutProps(c).locale, t);
+  const works = await getCommentaryWorks();
   return c.html(
-    <UserPage {...layoutProps(c)} title={t('chrome.settings')} crumb={t('chrome.settings')} heading={t('chrome.settings')} page="settings" intro={t('set.intro')}>
-      <form data-settings-form class="settings-form">
-        <fieldset class="settings-group">
-          <legend>{t('settings.appearance')}</legend>
-          {/* Global familie-pref (portal/PREFS.md). chrome.js speiler verdien
-              og persisterer til cookie + konto — samme #fv-theme som før,
-              flyttet hit fra FLOGVIT-menyen. */}
-          <label class="settings-row">
-            <span>{t('u.theme')}</span>
-            <span class="fvmenu-seg" id="fv-theme" role="group" aria-label={t('u.theme')}>
-              <button type="button" class="fvmenu-segBtn" data-theme="system" aria-pressed="false">
-                {t('u.themeSystem')}
-              </button>
-              <button type="button" class="fvmenu-segBtn" data-theme="light" aria-pressed="false">
-                {t('u.themeLight')}
-              </button>
-              <button type="button" class="fvmenu-segBtn" data-theme="dark" aria-pressed="false">
-                {t('u.themeDark')}
-              </button>
-            </span>
-          </label>
-        </fieldset>
-        <fieldset class="settings-group">
-          <legend>{t('u.accountSync')}</legend>
-          {user ? (
-            user.plus ? (
-              <>
-                <p class="settings-account">
-                  {t('u.loggedInAs', { name: user.displayName || user.email })} (FLOGVIT.plus).{' '}
-                  <a href={ACCOUNT_URL}>{t('u.manageAccount')}</a>
-                </p>
-                <p class="settings-sync" data-sync-status>
-                  {t('u.syncOn')}
-                </p>
-              </>
-            ) : (
-              <>
-                <p class="settings-account">
-                  {t('u.loggedInAs', { name: user.displayName || user.email })}.{' '}
-                  <a href={ACCOUNT_URL}>{t('u.manageAccount')}</a>
-                </p>
-                <p class="settings-sync">
-                  {t('u.rememberPlus')} <a href="https://flogvit.com/plus/">FLOGVIT.plus</a>.
-                </p>
-              </>
-            )
-          ) : (
-            <p class="settings-account">
-              {t('u.notLoggedIn')}{' '}
-              <a href={loginUrlHere()}>FLOGVIT-konto</a> {t('u.accountWith')}{' '}
-              <a href="https://flogvit.com/plus/">FLOGVIT.plus</a>.
-            </p>
-          )}
-        </fieldset>
-        <fieldset class="settings-group">
-          <legend>{t('u.text')}</legend>
-          <label class="settings-row">
-            <span>{t('u.fontSize')}</span>
-            <select data-setting="fontSize" class="user-input">
-              <option value="small">{t('u.small')}</option>
-              <option value="medium" selected>{t('u.medium')}</option>
-              <option value="large">{t('u.large')}</option>
-            </select>
-          </label>
-        </fieldset>
-        <fieldset class="settings-group">
-          <legend>{t('u.readTracking')}</legend>
-          <label class="settings-row">
-            <span>{t('u.readTrackingMode')}</span>
-            <select data-setting="readTracking" class="user-input">
-              <option value="suggest">{t('u.readTrackingSuggest')}</option>
-              <option value="auto">{t('u.readTrackingAuto')}</option>
-              <option value="manual">{t('u.readTrackingManual')}</option>
-            </select>
-          </label>
-          <p class="settings-hint">{t('u.readTrackingHint')}</p>
-        </fieldset>
-        <fieldset class="settings-group">
-          <legend>{t('u.translationAndNumbering')}</legend>
-          {/* Utgavene kommer fra bible_editions, ikke fra en liste her (#28).
-              Hardkodet osnb/osnn betydde at OSEN aldri dukket opp — og at
-              enhver ny oversettelse ville krevd en kodeendring, stikk i strid
-              med hele poenget med tabellen. */}
-          <label class="settings-row">
-            <span>{t('u.bibleEdition')}</span>
-            <select data-setting="bible" class="user-input" data-proper-names>
-              {/* No choice: the interface language decides (#182). */}
-              <option value="">{t('u.editionFollowsLanguage')}</option>
-              {readable.map((e) => (
-                <option value={e.id} lang={originalScriptLang(editionLabel(e))}>{editionLabel(e)}</option>
-              ))}
-            </select>
-          </label>
-          <label class="settings-row">
-            <span>{t('u.secondaryText')}</span>
-            <select data-setting="secondaryBible" class="user-input" data-proper-names>
-              <option value="">{t('common.none')}</option>
-              <option value="original">{t('u.originalText')}</option>
-              {readable.map((e) => (
-                <option value={e.id} lang={originalScriptLang(editionLabel(e))}>{editionLabel(e)}</option>
-              ))}
-            </select>
-          </label>
-          {mappings.length > 0 && (
-            <label class="settings-row">
-              <span>{t('u.versification')}</span>
-              {/* Uten en standardoppføring vant den ALFABETISK første, så
-                  «aceh» sto som brukerens valg — og ble skrevet inn i
-                  innstillingene ved første lagring på siden (#27).
-                  Versnummerering er en overstyring, ikke et valg de fleste
-                  skal ta, så tom verdi = følg utgaven. */}
-              <select data-setting="verseMapping" class="user-input" data-proper-names>
-                <option value="">{t('u.followsEdition')}</option>
-                {mappings.map((m) => (
-                  <option value={m.id}>{m.displayName}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          <p class="user-note">
-            {t('u.textDefaults')}
-          </p>
-        </fieldset>
-        <fieldset class="settings-group">
-          <legend>{t('nav.translations')}</legend>
-          <p class="user-note">
-            {t('u.bibleVisibility')} <a href={lhref('/oversettelser')}>{t('nav.translations')}</a>-siden.
-          </p>
-          <div data-bible-visibility>
-            <p class="user-note">{t('common.loading')}</p>
-          </div>
-        </fieldset>
-        <fieldset class="settings-group">
-          <legend>{t('u.display')}</legend>
-          <label class="settings-row">
-            <span>{t('u.defaultView')}</span>
-            <select data-setting="layoutMode" class="user-input">
-              <option value="normal">{t('u.normal')}</option>
-              <option value="reading">{t('u.readingMode')}</option>
-              <option value="panel">{t('u.panelMode')}</option>
-            </select>
-          </label>
-          {/* Løkkevariabelen het `t` og skygget oversetteren — derfor kunne
-              etikettene aldri ha vært annet enn hardkodet her (#22). */}
-          {TOGGLE_KEYS.map((key) => (
-            <label class="settings-toggle">
-              <input type="checkbox" data-setting={key} />
-              <span>{t(`set.${key}`)}</span>
-            </label>
-          ))}
-        </fieldset>
-        {/* Én bryter per kommentarverk siden har (#286), lest fra basen: et
-            nytt verk får sin bryter uten kode. `commentaries.<id>`, på som
-            standard; user.js leser startverdien med `commentaryOn`. */}
-        {commentaryWorks.length > 0 && (
-          <fieldset class="settings-group" data-commentary-settings>
-            <legend>{t('set.type.commentary')}</legend>
-            <p class="user-note">{t('set.commentariesHelp')}</p>
-            {commentaryWorks.map((w) => (
-              <label class="settings-toggle">
-                <input type="checkbox" data-setting={`commentaries.${w.id}`} />
-                <span lang={w.title === w.sourceTitle ? w.sourceLanguage : undefined} data-proper-names={w.title === w.sourceTitle || undefined}>
-                  {w.title}
-                </span>
+    <UserPage {...layoutProps(c)} title={t('chrome.settings')} crumb={t('chrome.settings')} heading={t('chrome.settings')} page="settings" styles={[FELLES_CSS, 'settings.css']}>
+      <form data-settings-form class="fl-drills">
+        {/* Global family setting (portal/PREFS.md): chrome.js shows it and keeps it. */}
+        <div class="set-row">
+          <span class="set-label">{t('u.theme')}</span>
+          <span class="set-segment" id="fv-theme" role="group" aria-label={t('u.theme')}>
+            <button type="button" class="fvmenu-segBtn" data-theme="system">{t('u.themeSystem')}</button>
+            <button type="button" class="fvmenu-segBtn" data-theme="light">{t('u.themeLight')}</button>
+            <button type="button" class="fvmenu-segBtn" data-theme="dark">{t('u.themeDark')}</button>
+          </span>
+        </div>
+        <div class="set-row" role="radiogroup" aria-labelledby="set-size">
+          <span class="set-label" id="set-size">{t('u.fontSize')}</span>
+          <span class="set-segment">
+            {(['small', 'medium', 'large'] as const).map((size) => (
+              <label>
+                <input type="radio" name="fontSize" value={size} data-setting="fontSize" checked={size === 'medium'} />
+                <span>{t(`u.${size}`)}</span>
               </label>
             ))}
-          </fieldset>
+          </span>
+        </div>
+
+        <h2 class="set-title">{t('set.text')}</h2>
+        <Choice setting="bible" label={t('u.bibleEdition')} names>
+          {/* No choice: the interface language decides (#182). */}
+          <option value="">{t('u.editionFollowsLanguage')}</option>
+          <EditionOptions groups={groups} />
+        </Choice>
+        <Choice setting="secondaryBible" label={t('set.second')} names>
+          <option value="">{t('common.none')}</option>
+          <option value="original">{t('u.originalText')}</option>
+          <EditionOptions groups={groups} />
+        </Choice>
+        <Choice setting="layoutMode" label={t('u.display')}>
+          <option value="normal">{t('u.normal')}</option>
+          <option value="reading">{t('u.readingMode')}</option>
+          <option value="panel">{t('u.panelMode')}</option>
+        </Choice>
+        {mappings.length > 0 && (
+          <Choice setting="verseMapping" label={t('u.versification')} names>
+            {/* Empty follows the edition; without it the first in the alphabet stood as the reader's choice (#27). */}
+            <option value="">{t('u.followsEdition')}</option>
+            {mappings.map((m) => (
+              <option value={m.id}>{m.displayName}</option>
+            ))}
+          </Choice>
         )}
-        <fieldset class="settings-group">
-          <legend>{t('u.searchResults')}</legend>
-          <p class="user-note">{t('set.searchTypesHelp')}</p>
-          {SEARCH_TYPE_TOGGLES.map((type) => (
-            <label class="settings-toggle">
-              <input type="checkbox" data-setting={`searchResultTypes.${type.key}`} />
-              <span>{t(type.label)}</span>
-            </label>
-          ))}
-        </fieldset>
-        <fieldset class="settings-group">
-          <legend>{t('u.yourData')}</legend>
-          <div class="settings-data-buttons">
-            <button type="button" class="user-btn" data-export-data>
-              {t('u.exportAll')}
-            </button>
-            <label class="user-btn-ghost settings-import-label">
-              {t('u.importFromFile')}
-              <input type="file" accept="application/json,.json" data-import-data hidden />
-            </label>
+        <Choice setting="readTracking" label={t('nav.readingMap')}>
+          <option value="suggest">{t('u.readTrackingSuggest')}</option>
+          <option value="auto">{t('u.readTrackingAuto')}</option>
+          <option value="manual">{t('u.readTrackingManual')}</option>
+        </Choice>
+        <DrillRow id="editions" title={t('set.inPicker')} line={t('set.allOn')}>
+          <div data-bible-visibility>
+            {groups.map((g) => (
+              <details class="set-language" open={g.own}>
+                <summary>{g.name} <span class="fl-drill-count">{g.editions.length}</span></summary>
+                {g.editions.map((e) => (
+                  <label class="set-switch">
+                    <span data-proper-names lang={originalScriptLang(editionLabel(e))}>{editionLabel(e)}</span>
+                    <input type="checkbox" role="switch" data-edition-shown={e.id} checked />
+                  </label>
+                ))}
+              </details>
+            ))}
           </div>
-          <p class="user-note" data-data-status>
-            {t('u.exportContains')}
+        </DrillRow>
+
+        <h2 class="set-title">{t('set.shown')}</h2>
+        {SWITCHES.map((group) => (
+          <DrillRow id={`set-${group.id}`} title={t(group.title)} line={t('set.allOn')}>
+            {group.keys.map(({ key, label }) => (
+              <Switch setting={key}>{t(label)}</Switch>
+            ))}
+            {/* One switch per commentary (#286), read from the database: a new work needs no code. */}
+            {group.id === 'reading' &&
+              works.map((w) => (
+                <Switch setting={`commentaries.${w.id}`}>
+                  <span lang={w.title === w.sourceTitle ? w.sourceLanguage : undefined} data-proper-names={w.title === w.sourceTitle || undefined}>
+                    {w.title}
+                  </span>
+                </Switch>
+              ))}
+          </DrillRow>
+        ))}
+
+        <h2 class="set-title">{t('u.yourData')}</h2>
+        <button type="button" class="set-action" data-export-data>{t('set.export')}</button>
+        <label class="set-action">
+          {t('set.import')}
+          <input type="file" class="sr-only" accept="application/json,.json" data-import-data />
+        </label>
+        <p class="set-note" data-data-status role="status"></p>
+        {user?.plus ? (
+          <p class="set-note">
+            {t('u.syncOn')} <a href={ACCOUNT_URL}>{t('u.manageAccount')}</a>
           </p>
-        </fieldset>
+        ) : user ? (
+          <p class="set-note">
+            {t('set.thisBrowser')} {t('my.out.plus')} <a href="https://flogvit.com/plus/">{t('plus.readAbout')}</a>
+          </p>
+        ) : (
+          <p class="set-note">
+            {t('set.thisBrowser')} <a href={loginUrlHere()}>{t('chrome.login')}</a>
+          </p>
+        )}
       </form>
     </UserPage>,
   );
@@ -603,58 +573,58 @@ r.get('/innstillinger', async (c) => {
 // ---------- /offline ----------
 r.get('/offline', async (c) => {
   const t = tFor(c);
-  const editions = await offlineEditions();
+  const locale = layoutProps(c).locale;
+  const [offered, all] = await Promise.all([offlineEditions(), getBibleEditions()]);
+  const byId = new Map(all.map((e) => [e.id, e]));
+  const groups = editionGroups(offered.flatMap((o) => byId.get(o.id) ?? []), locale, t);
+  // The one the chapter page shows is chosen (#136).
+  const first = offered[0]?.id;
   return c.html(
     <UserPage {...layoutProps(c)}
-      title="Offline"
-      crumb="Offline"
-      heading={t('about.offline')}
+      title={t('nav.offline')}
+      crumb={t('nav.offline')}
+      heading={t('nav.offline')}
       page="offline"
       intro={t('u.offlineIntro')}
-      styles={['offline.css']}
+      styles={[FELLES_CSS, 'settings.css', 'offline.css']}
       scripts={['offline.js']}
     >
-      <section class="offline-section">
-        <h2>Status</h2>
-        <div data-offline-status class="offline-status">
-          <p>{t('u.checkingStorage')}</p>
-        </div>
+      {/* Only what is downloaded (offline.js). */}
+      <section class="offline-section" data-offline-has hidden>
+        <h2 class="set-title">{t('u.downloadedContent')}</h2>
+        <div data-offline-status></div>
+        <details class="set-language">
+          <summary>{t('off.books')}</summary>
+          <div data-offline-content></div>
+        </details>
+        <button type="button" class="fl-action" data-dl-clear>{t('u.deleteDownloaded')}</button>
       </section>
 
-      <section class="offline-section">
-        <h2>{t('u.download')}</h2>
-        <div class="offline-download" data-offline-download>
-          {/* Utgavene språket har, i språkets rekkefølge (#136). Sto som OSNB
-              og OSNN hardkodet på alle åtte språk, så /en/offline kunne ikke
-              laste ned OSEN. Den første er den lesesiden viser, og er valgt. */}
-          {editions.map((e, i) => (
-            <label class="settings-toggle">
-              <input type="checkbox" data-dl-bible={e.id} checked={i === 0} /> <span data-proper-names lang={originalScriptLang(e.label)}>{e.label}</span>
-            </label>
-          ))}
-          <div class="offline-actions">
-            <button type="button" class="user-btn" data-dl-start>{t('u.downloadOffline')}</button>
-            <button type="button" class="user-btn-ghost" data-dl-pause hidden>{t('u.pause')}</button>
-          </div>
-          <div class="offline-progress" data-dl-progress hidden>
-            <div class="offline-progress-bar"><div class="offline-progress-fill" data-dl-fill></div></div>
-            <p class="user-note" data-dl-text></p>
-          </div>
-        </div>
-        <p class="user-note">{t('u.offlineNote')}</p>
-      </section>
-
-      <section class="offline-section">
-        <h2>{t('u.downloadedContent')}</h2>
-        <div data-offline-content>
-          <p class="user-note">{t('common.loading')}</p>
-        </div>
+      <section class="offline-section" data-offline-download>
+        <h2 class="set-title">{t('u.download')}</h2>
+        {groups.map((g) => (
+          <details class="set-language" open={g.own}>
+            <summary>{g.name} <span class="fl-drill-count">{g.editions.length}</span></summary>
+            {g.editions.map((e) => (
+              <label class="set-switch">
+                <span data-proper-names lang={originalScriptLang(editionLabel(e))}>{editionLabel(e)}</span>
+                <input type="checkbox" data-dl-bible={e.id} data-name={editionLabel(e)} checked={e.id === first} />
+              </label>
+            ))}
+          </details>
+        ))}
         <div class="offline-actions">
-          <button type="button" class="user-btn-ghost" data-dl-clear>{t('u.deleteDownloaded')}</button>
+          <button type="button" class="fl-action is-main" data-dl-start>{t('u.downloadOffline')}</button>
+          <button type="button" class="fl-action" data-dl-pause hidden>{t('u.pause')}</button>
         </div>
+        <div class="offline-progress" data-dl-progress hidden>
+          <div class="offline-progress-bar"><div class="offline-progress-fill" data-dl-fill></div></div>
+          <p class="set-note" data-dl-text role="status"></p>
+        </div>
+        <p class="set-note">{t('u.offlineNote')}</p>
       </section>
       <noscript>
-        <p class="user-note">{t('u.offlineNeedsJs')}</p>
+        <p class="set-note">{t('u.offlineNeedsJs')}</p>
       </noscript>
     </UserPage>,
   );
@@ -666,7 +636,7 @@ r.get('/offline', async (c) => {
 // opp her og får info-side under /oversettelser/:id av seg selv.
 r.get('/oversettelser', async (c) => {
   const t = tFor(c);
-  const editions = await getBibleEditions();
+  const groups = editionGroups(await getBibleEditions(), layoutProps(c).locale, t);
 
   return c.html(
     <UserPage {...layoutProps(c)}
@@ -675,23 +645,34 @@ r.get('/oversettelser', async (c) => {
       heading={t('nav.translations')}
       page="translations"
       intro={t('tr.intro')}
-      styles={['translations.css']}
+      styles={[FELLES_CSS, 'settings.css', 'translations.css']}
       scripts={['translations.js']}
     >
-      <section class="trans-section">
-        <h2>{t('u.builtIn')}</h2>
-        <ul class="trans-builtin">
-          {editions.map((e) => (
-            <li>
-              <a href={lhref(`/oversettelser/${e.id}`)}>
-                <span lang={originalScriptLang(e.name_native)}>{e.name_native}</span>
-                {e.abbreviation && e.abbreviation !== e.name_native ? ` (${e.abbreviation})` : ''}
-              </a>
-              {e.license_name ? <span class="trans-license"> {e.license_name}</span> : null}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <label class="sr-form ed-search" hidden data-edition-search>
+        <Icon name="search" size={18} />
+        <input class="sr-input" type="search" autocomplete="off" placeholder={t('rd.searchEditions')} aria-label={t('rd.searchEditions')} />
+      </label>
+      <div data-editions>
+        {groups.map((g) => (
+          <details class="set-language" open={g.own}>
+            <summary>{g.name} <span class="fl-drill-count">{g.editions.length}</span></summary>
+            <div class="fl-list">
+              {g.editions.map((e) => (
+                <a class="fl-row fl-link-row" href={lhref(`/oversettelser/${e.id}`)} data-edition={e.id} data-search={`${editionLabel(e)} ${OWN_NAMES[e.id] ?? ''} ${g.name}`.toLowerCase()}>
+                  <span class="fl-link-text">
+                    <span class="fl-row-name" data-proper-names lang={originalScriptLang(e.name_native)}>{OWN_NAMES[e.id] ?? e.name_native}</span>
+                    <span class="fl-row-line" data-proper-names lang={originalScriptLang(e.name_native)}>
+                      {[OWN_NAMES[e.id] && e.name_native, e.abbreviation !== e.name_native && e.abbreviation].filter(Boolean).join(' · ')}
+                    </span>
+                  </span>
+                  <span class="fl-plus" data-in-use hidden>{t('tr.inUse')}</span>
+                </a>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+      <p class="set-note" data-editions-none hidden></p>
 
       <section class="trans-section">
         <h2>{t('u.yourTranslations')}</h2>

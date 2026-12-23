@@ -667,40 +667,45 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
     right: 0;
     /* `dvh`, ikke `vh`: den gamle `bottom: 0` fulgte det FAKTISKE viewportet når
        mobilnettleserens adresselinje gled inn og ut. `vh` gjør ikke det. */
-    max-height: calc(100dvh - 100%);
+    height: calc(100dvh - 100%);
     background: var(--paper);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     z-index: 500;
-    padding: 24px 16px;
+    padding: 14px max(20px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left));
+  }
+  /* The menu is open: the button closes it. */
+  .mobile-menu[open] .hamburger { background: transparent; }
+  .mobile-menu[open] .hamburger::before { top: 0; transform: rotate(45deg); }
+  .mobile-menu[open] .hamburger::after { bottom: 0; transform: rotate(-45deg); }
+  .menu-search {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 4px;
-  }
-  .mobile-group { display: contents; }
-  .mobile-group-title {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    gap: 11px;
+    min-height: 50px;
+    padding: 0 17px;
+    border: 1px solid var(--line);
+    border-radius: 25px;
+    background: var(--surface);
     color: var(--ink-2);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 20px 12px 4px;
-    text-align: center;
-    width: 100%;
-    border-top: 1px solid var(--line);
+    font-size: 1.03125rem;
   }
-  .mobile-group:first-child .mobile-group-title { border-top: none; padding-top: 0; }
-  .mobile-link {
-    font-size: 1.0625rem;
-    font-weight: 500;
-    color: var(--ink-2);
-    width: 100%;
-    text-align: center;
-    padding: 12px;
-    border-radius: 8px;
+  .menu-read {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 58px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-serif);
+    font-size: 1.4375rem;
+    font-weight: 600;
+    color: var(--ink);
   }
-  .mobile-link:hover { background: var(--paper-2); color: var(--ink); }
+  .menu-title { margin: 0; padding-top: 14px; font-family: var(--font-ui); font-size: 0.90625rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
+  /* One column when the text is large. */
+  .menu-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 100%), 1fr)); gap: 0 14px; margin: 0; padding: 0; list-style: none; }
+  .menu-links a { display: flex; align-items: center; min-height: 44px; font-size: 1.0625rem; font-weight: 500; line-height: 1.2; color: var(--ink); hyphens: auto; overflow-wrap: anywhere; }
 }
 
 /* ---------- main + footer ---------- */

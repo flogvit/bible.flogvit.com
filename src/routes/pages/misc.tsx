@@ -31,6 +31,82 @@ r.get('/om', (c) => {
 
           <h1>{t('about.h1')}</h1>
 
+          <section id="hjelp" class="about-section">
+            <h2>{t('about.help')}</h2>
+            <p>{t('about.helpIntro')}</p>
+
+            <h3>{t('about.navigation')}</h3>
+            <ul>
+              <li>{t('about.nav1')}</li>
+              <li>{t('about.nav2a')} <em>&quot;Joh 3:16&quot;</em> {t('about.nav2b')}</li>
+              <li>{t('about.nav3')}</li>
+            </ul>
+
+            <h3>{t('about.shortcuts')}</h3>
+            <p>{t('about.pressKey1')} <kbd>?</kbd> {t('about.pressKey2')}</p>
+            <ul>
+              <li><kbd>/</kbd> {t('common.or')} <kbd>Ctrl</kbd>+<kbd>K</kbd> - {t('about.sc.focusSearch')}</li>
+              <li><kbd>R</kbd> - {t('about.sc.readingMode')}</li>
+              <li><kbd>←</kbd> / <kbd>→</kbd> - {t('about.sc.prevNextChapter')}</li>
+              <li><kbd>1-9</kbd> - {t('about.sc.jumpVerse')}</li>
+              <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+{t('about.sc.letter')} - {t('about.sc.quickNav')}</li>
+            </ul>
+
+            <h3>{t('about.verseInteraction')}</h3>
+            <p>{t('about.verseClickBody')}</p>
+            <ul>
+              <li><strong>{t('u.originalText')}</strong> - {t('about.vi.originalText')}</li>
+              <li><strong>{t('common.references')}</strong> - {t('about.vi.refs')}</li>
+              <li><strong>{t('nav.prophecies')}</strong> - {t('about.vi.prophecies')}</li>
+              <li><strong>{t('nav.topicsMine')}</strong> - {t('about.vi.topics')}</li>
+              <li><strong>{t('nav.notes')}</strong> - {t('about.vi.notes')}</li>
+              <li><strong>{t('about.lbl.versions')}</strong> - {t('about.vi.versions')}</li>
+            </ul>
+
+            <h3>{t('nav.verseLists')}</h3>
+            <p>
+              {t('about.under')} <a href={lhref('/lister')}>{t('nav.verseLists')}</a> {t('about.verseListsBody')}
+            </p>
+
+            <h3>{t('nav.manuscripts')}</h3>
+            <p>
+              {t('about.under')} <a href={lhref('/manuskripter')}>{t('nav.manuscripts')}</a>{' '}
+              {t('about.manuscriptsBody1')} <code>[ref:Joh 3,16]</code> {t('about.manuscriptsBody2')}
+            </p>
+            <ul>
+              <li><strong>{t('home.bible')}</strong> - {t('about.ms.bible')}</li>
+              <li><strong>{t('nav.manuscripts')}</strong> - {t('about.ms.manuscripts')}</li>
+              <li><strong>{t('about.lbl.context')}</strong> - {t('about.ms.context')}</li>
+              <li><strong>{t('nav.timeline')}</strong> - {t('about.ms.timeline')}</li>
+            </ul>
+
+            <h3>{t('about.aidsPanel')}</h3>
+            <p>{t('about.aidsPanelBody')}</p>
+          </section>
+
+          <section id="offline" class="about-section">
+            <h2>{t('about.offline')}</h2>
+            <p>{t('about.offlineBody')}</p>
+
+            <h3>{t('about.autoSave')}</h3>
+            <p>{t('about.autoSaveBody')}</p>
+
+            <h3>{t('about.downloadAll')}</h3>
+            <p>
+              {t('about.downloadAllBody')} <a href={lhref('/offline')}>{t('about.offlinePage')}</a>{' '}
+              {t('about.downloadAllBody2')}
+            </p>
+            <ul>
+              <li>{t('about.dl1')}</li>
+              <li>{t('about.dl2')}</li>
+              <li>{t('about.dl3')}</li>
+              <li>{t('about.dl4')}</li>
+            </ul>
+
+            <h3>{t('about.updates')}</h3>
+            <p>{t('about.updatesBody')}</p>
+          </section>
+
           <section class="about-section">
             <h2>{t('about.project')}</h2>
             <p>{t('about.projectBody')}</p>
@@ -189,82 +265,6 @@ r.get('/om', (c) => {
               <li><strong>{t('nav.translations')}</strong> - {t('about.pt.translations')}</li>
               <li><strong>{t('nav.statistics')}</strong> - {t('about.pt.statistics')}</li>
             </ul>
-          </section>
-
-          <section id="hjelp" class="about-section">
-            <h2>{t('about.help')}</h2>
-            <p>{t('about.helpIntro')}</p>
-
-            <h3>{t('about.navigation')}</h3>
-            <ul>
-              <li>{t('about.nav1')}</li>
-              <li>{t('about.nav2a')} <em>&quot;Joh 3:16&quot;</em> {t('about.nav2b')}</li>
-              <li>{t('about.nav3')}</li>
-            </ul>
-
-            <h3>{t('about.shortcuts')}</h3>
-            <p>{t('about.pressKey1')} <kbd>?</kbd> {t('about.pressKey2')}</p>
-            <ul>
-              <li><kbd>/</kbd> {t('common.or')} <kbd>Ctrl</kbd>+<kbd>K</kbd> - {t('about.sc.focusSearch')}</li>
-              <li><kbd>R</kbd> - {t('about.sc.readingMode')}</li>
-              <li><kbd>←</kbd> / <kbd>→</kbd> - {t('about.sc.prevNextChapter')}</li>
-              <li><kbd>1-9</kbd> - {t('about.sc.jumpVerse')}</li>
-              <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+{t('about.sc.letter')} - {t('about.sc.quickNav')}</li>
-            </ul>
-
-            <h3>{t('about.verseInteraction')}</h3>
-            <p>{t('about.verseClickBody')}</p>
-            <ul>
-              <li><strong>{t('u.originalText')}</strong> - {t('about.vi.originalText')}</li>
-              <li><strong>{t('common.references')}</strong> - {t('about.vi.refs')}</li>
-              <li><strong>{t('nav.prophecies')}</strong> - {t('about.vi.prophecies')}</li>
-              <li><strong>{t('nav.topicsMine')}</strong> - {t('about.vi.topics')}</li>
-              <li><strong>{t('nav.notes')}</strong> - {t('about.vi.notes')}</li>
-              <li><strong>{t('about.lbl.versions')}</strong> - {t('about.vi.versions')}</li>
-            </ul>
-
-            <h3>{t('nav.verseLists')}</h3>
-            <p>
-              {t('about.under')} <a href={lhref('/lister')}>{t('nav.verseLists')}</a> {t('about.verseListsBody')}
-            </p>
-
-            <h3>{t('nav.manuscripts')}</h3>
-            <p>
-              {t('about.under')} <a href={lhref('/manuskripter')}>{t('nav.manuscripts')}</a>{' '}
-              {t('about.manuscriptsBody1')} <code>[ref:Joh 3,16]</code> {t('about.manuscriptsBody2')}
-            </p>
-            <ul>
-              <li><strong>{t('home.bible')}</strong> - {t('about.ms.bible')}</li>
-              <li><strong>{t('nav.manuscripts')}</strong> - {t('about.ms.manuscripts')}</li>
-              <li><strong>{t('about.lbl.context')}</strong> - {t('about.ms.context')}</li>
-              <li><strong>{t('nav.timeline')}</strong> - {t('about.ms.timeline')}</li>
-            </ul>
-
-            <h3>{t('about.aidsPanel')}</h3>
-            <p>{t('about.aidsPanelBody')}</p>
-          </section>
-
-          <section id="offline" class="about-section">
-            <h2>{t('about.offline')}</h2>
-            <p>{t('about.offlineBody')}</p>
-
-            <h3>{t('about.autoSave')}</h3>
-            <p>{t('about.autoSaveBody')}</p>
-
-            <h3>{t('about.downloadAll')}</h3>
-            <p>
-              {t('about.downloadAllBody')} <a href={lhref('/offline')}>{t('about.offlinePage')}</a>{' '}
-              {t('about.downloadAllBody2')}
-            </p>
-            <ul>
-              <li>{t('about.dl1')}</li>
-              <li>{t('about.dl2')}</li>
-              <li>{t('about.dl3')}</li>
-              <li>{t('about.dl4')}</li>
-            </ul>
-
-            <h3>{t('about.updates')}</h3>
-            <p>{t('about.updatesBody')}</p>
           </section>
 
           <section class="about-section">
