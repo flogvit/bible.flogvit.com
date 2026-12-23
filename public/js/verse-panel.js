@@ -165,9 +165,12 @@ export function initVersePanel(tracking) {
     if (wide.matches) return;
     const { top, bottom } = verse.getBoundingClientRect();
     const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
-    const covered = bottom + 12 - panel.getBoundingClientRect().top;
-    if (covered > 0) window.scrollBy({ top: Math.min(covered, top - header - 8) });
+    // offsetTop is where the sheet ends up; its box is still on the way there.
+    const covered = bottom + 12 - panel.offsetTop;
+    if (covered > 0) window.scrollBy({ top: Math.max(0, Math.min(covered, top - header - 8)) });
   }
+  // The sheet grows when its rows arrive and when one is opened.
+  new ResizeObserver(() => current && uncover(current)).observe(panel);
 
   function open(verse, byKeyboard) {
     if (current) mark(current, false);
@@ -205,7 +208,6 @@ export function initVersePanel(tracking) {
     if (s.showVerseFootnotes === false) drop('footnotes');
     // Footnotes and versions belong to our own text, not to an uploaded one.
     if (document.body.dataset.userBible) ['footnotes', 'versions'].forEach(drop);
-    uncover(verse);
 
     const key = verse.dataset.verseId;
     const texts = versionTexts(panel);

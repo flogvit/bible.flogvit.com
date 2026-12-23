@@ -170,14 +170,13 @@ export function PickerSheet({ book, chapter, query, t }: ChapterRef & { query: s
                   href={lhref(chapterPath({ book: b, chapter: 1 }, query))}
                   rel={relFor(query)}
                   class={`rd-cell ${b.id >= group.from && b.id <= group.to ? 'is-near' : ''}`}
-                  aria-label={bookName(b)}
                   aria-current={b.id === book.id ? 'true' : undefined}
                   data-picker-slug={toUrlSlug(b.short_name)}
                   data-picker-chapters={String(b.chapters)}
                 >
-                  <span class="rd-abbr">{bookAbbr(b)}</span>
+                  <span class="rd-abbr">{bookAbbr(b)} </span>
                   <span class="rd-full">{bookName(b)}</span>
-                  <span class="rd-full rd-count">{b.chapters}</span>
+                  <span class="rd-count">{b.chapters}</span>
                 </a>
               ))}
           </div>

@@ -198,7 +198,10 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-cell { display: grid; place-items: center; text-align: center; min-height: 44px; border-radius: 14px; background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
 .rd-grid-books .rd-cell { font-size: 0.875rem; font-weight: 500; }
 .rd-cell[aria-current] { background: var(--accent); color: var(--on-accent); }
-.rd-near-title, .rd-full, .rd-all-books { display: none; }
+.rd-near-title, .rd-grid-books .rd-count, .rd-all-books { display: none; }
+/* The whole name is read out, and the short one is what there is room for. */
+.rd-grid-books .rd-cell { position: relative; }
+.rd-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ── Edition ── */
 
@@ -293,7 +296,8 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-left .rd-grid-books .rd-cell { grid-template-columns: minmax(0, 1fr) auto; place-items: center start; min-height: 36px; padding: 0 6px; }
   .rd-left .rd-grid-books .rd-cell[aria-current] { background: none; color: var(--ink); font-weight: 700; }
   .rd-abbr { display: none; }
-  .rd-full { display: inline; }
+  .rd-left .rd-full { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .rd-left .rd-grid-books .rd-count { display: inline; }
   .rd-all-books { display: inline-flex; }
 
   /* The study panel, or the verse that is open. */

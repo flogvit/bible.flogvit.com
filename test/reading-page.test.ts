@@ -69,6 +69,8 @@ describe('a verse opens where it is pressed', () => {
       const m = await run<{ title: string; marked: string[]; rows: string[]; top: number; covered: number; closed: boolean }>(`
         ${OPEN}
         const panel = document.querySelector('[data-verse-panel]');
+        await Promise.all(panel.getAnimations().map((a) => a.finished));
+        await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 50)));
         const verse = document.querySelector('#v16').getBoundingClientRect();
         const box = panel.getBoundingClientRect();
         const m = {
