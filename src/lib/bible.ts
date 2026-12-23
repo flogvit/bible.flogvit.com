@@ -697,6 +697,31 @@ export async function getTodaysDays(lang = currentContentLanguage()): Promise<Da
     .filter((d): d is DayData => d !== null && d.dates[year] === today);
 }
 
+/** The days of the year that fall on the first date from today and on: usually one. Empty when none is dated. */
+export async function getNextDays(lang = currentContentLanguage()): Promise<{ date: string; days: DayData[] }> {
+  const sql = getSql();
+  const today = new Date().toISOString().substring(0, 10);
+  const rows = await inLanguage(lang, (language) => sql`
+    SELECT content FROM days WHERE language = ${language}
+  ` as Promise<{ content: string }[]>);
+  let date = '';
+  let days: DayData[] = [];
+  for (const row of rows) {
+    let day: DayData;
+    try {
+      day = JSON.parse(row.content) as DayData;
+    } catch {
+      continue;
+    }
+    const next = Object.values(day.dates ?? {}).filter((d) => d >= today).sort()[0];
+    if (!next || (date && next > date)) continue;
+    if (next !== date) days = [];
+    date = next;
+    days.push(day);
+  }
+  return { date, days };
+}
+
 export async function searchDays(
   query: string,
   lang = currentContentLanguage(),
@@ -3100,6 +3125,16 @@ export async function getReadingTextContentLanguages(): Promise<string[]> {
 export async function getTodaysReadingTexts(lang = currentContentLanguage()): Promise<ReadingTextWithSlots[]> {
   const today = new Date().toISOString().substring(0, 10);
   return getReadingTextsByDate(today, lang);
+}
+
+/** The readings of the first church day from today and on. Empty where the language has none. */
+export async function getNextReadingTexts(lang = currentContentLanguage()): Promise<ReadingTextWithSlots[]> {
+  const sql = getSql();
+  const today = new Date().toISOString().substring(0, 10);
+  const [next] = await inLanguage(lang, (language) => sql`
+    SELECT MIN(date) AS date FROM reading_texts WHERE date >= ${today} AND language = ${language} HAVING MIN(date) IS NOT NULL
+  ` as Promise<{ date: string }[]>);
+  return next ? getReadingTextsByDate(next.date, lang) : [];
 }
 
 export async function getReadingTextsByChapter(bookId: number, chapter: number, lang = currentContentLanguage()): Promise<{

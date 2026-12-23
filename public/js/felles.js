@@ -3,6 +3,7 @@
 
 import { readStrings } from './locale.js';
 import { el } from './dom.js';
+import { shareOrCopy } from './share.js';
 
 const t = readStrings(document.body);
 
@@ -82,12 +83,7 @@ function openVerse(verse) {
   copyButton.addEventListener('click', () => copy(copyButton, `${text} (${ref})`));
   const share = el('button', 'fl-action', t('fl.share'));
   share.type = 'button';
-  share.addEventListener('click', async () => {
-    if (!navigator.share) return copy(share, link.href);
-    try {
-      await navigator.share({ title: ref, text: `${text} (${ref})`, url: link.href });
-    } catch {} // The reader closed the system's own sheet.
-  });
+  share.addEventListener('click', () => shareOrCopy({ title: ref, text: `${text} (${ref})`, url: link.href }, (url) => copy(share, url)));
 
   const actions = el('div', 'fl-sheet-actions');
   actions.append(read, copyButton, share);

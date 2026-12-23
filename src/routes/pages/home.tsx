@@ -1,317 +1,254 @@
-// Forside (/). Portert fra HomeContent/HomeHero/BookCategories/DiscoverGrid.
-// Forsiden er SSR: dagens vers + bøker + utforsk + dagens lesetekst hentes
-// server-side; «Fortsett å lese» og aktiv leseplan (localStorage) legges på av
-// home.js-øya. Søket bor i search.tsx.
+// The front page (/). The search first, then all 66 books with their chapters
+// where the book stands, then the verse of the day and the next church day.
+// Everything is server-rendered; home.js adds what is the reader's own (where
+// they stopped, their reading plan) and the A–Z order on wide screens.
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
+import { Icon } from '../../views/icons.tsx';
+import { SearchField } from '../../views/search-field.tsx';
+import { FELLES_CSS } from '../../views/felles.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
-import { getTodaysReadingTexts, getTodaysDays, getDailyVerse, type DayReference, type VerseRange } from '../../lib/bible.ts';
+import { getDailyVerse, getNextDays, getNextReadingTexts } from '../../lib/bible.ts';
 import { readingTypeKey } from '../../lib/reading-text-enrich.ts';
-import { booksData, getBookInfoById, bookName, bookNameById, bookNameByShort, bookAbbrById, type BookInfo } from '../../lib/books-data.ts';
+import { bookAbbr, bookName, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
+import { verseRefLabel, verseRefList, verseRefName } from '../../lib/verse-ref-label.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
-import { layoutProps, tFor, type Translator, lhref, islandStrings, tEnum } from '../../lib/i18n.ts';
-
+import { currentIntlTag, islandStrings, layoutProps, lhref, tCtx, tFor, type MessageKey, type Translator } from '../../lib/i18n.ts';
 
 const r = new Hono<AppEnv>();
 
-// ---------- forside ----------
-
-const bookGroups = (t: Translator): { label: string; books: BookInfo[] }[] => [
-  { label: t('grp.pentateuch'), books: booksData.filter((b) => b.id >= 1 && b.id <= 5) },
-  { label: t('grp.historical'), books: booksData.filter((b) => b.id >= 6 && b.id <= 17) },
-  { label: t('grp.poetic'), books: booksData.filter((b) => b.id >= 18 && b.id <= 22) },
-  { label: t('grp.prophets'), books: booksData.filter((b) => b.id >= 23 && b.id <= 39) },
-  { label: t('grp.gospels'), books: booksData.filter((b) => b.id >= 40 && b.id <= 44) },
-  { label: t('grp.pauline'), books: booksData.filter((b) => b.id >= 45 && b.id <= 57) },
-  { label: t('grp.other'), books: booksData.filter((b) => b.id >= 58 && b.id <= 66) },
+/** The columns on a wide screen. A column without a name continues the group before it. */
+const COLUMNS: { testament: 'st.ot' | 'st.nt'; columns: { key?: MessageKey; from: number; to: number }[] }[] = [
+  {
+    testament: 'st.ot',
+    columns: [
+      { key: 'grp.pentateuch', from: 1, to: 5 },
+      { key: 'grp.historical', from: 6, to: 11 },
+      { from: 12, to: 17 },
+      { key: 'grp.poetic', from: 18, to: 22 },
+      { key: 'grp.prophets', from: 23, to: 31 },
+      { from: 32, to: 39 },
+    ],
+  },
+  {
+    testament: 'st.nt',
+    columns: [
+      { key: 'grp.gospels', from: 40, to: 44 },
+      { key: 'grp.pauline', from: 45, to: 51 },
+      { from: 52, to: 57 },
+      { key: 'grp.other', from: 58, to: 62 },
+      { from: 63, to: 66 },
+    ],
+  },
 ];
 
-const discover = (t: Translator): { to: string; title: string; desc: string }[] => [
-  { to: '/tidslinje', title: t('nav.timeline'), desc: t('disc.timeline') },
-  { to: '/personer', title: t('nav.persons'), desc: t('disc.persons') },
-  { to: '/profetier', title: t('nav.prophecies'), desc: t('disc.prophecies') },
-  { to: '/temaer', title: t('nav.themes'), desc: t('disc.themes') },
-  { to: '/paralleller', title: t('nav.parallels'), desc: t('disc.parallels') },
-  { to: '/manuskripter', title: t('nav.manuscripts'), desc: t('disc.manuscripts') },
-  { to: '/historier', title: t('nav.stories'), desc: t('disc.stories') },
-  { to: '/tall', title: t('nav.numbers'), desc: t('disc.numbers') },
-  { to: '/lesetekster', title: t('nav.readingTexts'), desc: t('disc.readingTexts') },
-  { to: '/lister', title: t('nav.verseLists'), desc: t('disc.verseLists') },
-  { to: '/favoritter', title: t('nav.favorites'), desc: t('disc.favorites') },
-  { to: '/emner', title: t('nav.topicsMine'), desc: t('disc.topics') },
-  { to: '/notater', title: t('nav.notes'), desc: t('disc.notes') },
-  { to: '/statistikk', title: t('nav.statistics'), desc: t('disc.statistics') },
-  { to: '/oversettelser', title: t('nav.translations'), desc: t('disc.translations') },
+/** «The Old Testament · Pentateuch» without the testament, which is the heading. */
+const groupName = (label: string) => label.slice(label.lastIndexOf('·') + 1).trim();
+
+const EXPLORE: [path: string, key: MessageKey][] = [
+  ['/personer', 'nav.persons'],
+  ['/tidslinje', 'nav.timeline'],
+  ['/historier', 'nav.stories'],
+  ['/temaer', 'nav.themes'],
+  ['/leseplan', 'home.readingPlans'],
+  ['/profetier', 'nav.prophecies'],
+  ['/paralleller', 'nav.parallels'],
+  ['/tall', 'nav.numbers'],
+  ['/oversettelser', 'nav.translations'],
+  ['/manuskripter', 'nav.manuscripts'],
 ];
 
-/**
- * Ikon per utforsk-kort, portert fra gamle DiscoverGrid. Uten dem leser
- * rutenettet som en lenkeliste framfor en meny (#37). Nøkkelen er stien, så et
- * kort uten ikon rendrer stille uten — det er ikke verdt en byggefeil.
- */
-const DISCOVER_ICONS: Record<string, () => unknown> = {
-  '/tidslinje': () => (<><path d="M3 12l9-9 9 9-9 9z" /><path d="M12 3v18" /></>),
-  '/personer': () => (<><circle cx="12" cy="8" r="4" /><path d="M4 22c0-4 4-7 8-7s8 3 8 7" /></>),
-  '/profetier': () => (<path d="M12 2l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 9l6-1z" />),
-  '/temaer': () => (<path d="M4 19h16M6 19V5h4v14M14 19V9h4v10" />),
-  '/paralleller': () => (<><path d="M4 6h16v12H4z" /><path d="M4 10h16M9 6v12" /></>),
-  '/manuskripter': () => (<><path d="M4 4h12l4 4v12H4z" /><path d="M8 12h8M8 16h6" /></>),
-  '/historier': () => (<><path d="M4 4h16v16H4z" /><path d="M4 8h16M8 4v16" /></>),
-  '/tall': () => (<path d="M8 4v16M16 4v16M4 9h16M4 15h16" />),
-  '/lesetekster': () => (<><path d="M2 4h7a4 4 0 0 1 4 4v13" /><path d="M22 4h-7a4 4 0 0 0-4 4v13" /></>),
-  '/lister': () => (<path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01" />),
-  '/favoritter': () => (<path d="M19 14c-3 4-7 7-7 7s-4-3-7-7-3-8 0-10 6-1 7 2c1-3 4-4 7-2s3 6 0 10z" />),
-  '/emner': () => (<><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V5a2 2 0 0 1 2-2h8l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="8" cy="8" r="1.5" /></>),
-  '/notater': () => (<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></>),
-  '/statistikk': () => (<><path d="M3 3v18h18" /><path d="M7 14l4-4 4 4 5-5" /></>),
-  '/oversettelser': () => (<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>),
-};
-
-function DiscoverIcon({ to }: { to: string }) {
-  const draw = DISCOVER_ICONS[to];
-  if (!draw) return null;
+/** A book: a press opens its chapters where it stands. `name` keeps one open at a time. */
+function Book({ book }: { book: BookInfo }) {
+  const slug = toUrlSlug(book.short_name);
+  const name = bookName(book);
   return (
-    <svg class="home-disc-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" stroke-width="2" aria-hidden="true">
-      {draw() as never}
-    </svg>
+    <details class="home-book" name="home-book" data-book-id={book.id} data-name={name}>
+      <summary>
+        <span class="home-book-abbr">{bookAbbr(book)}</span>
+        <span class="home-book-name">{name}</span>
+      </summary>
+      <div class="home-chapters">
+        <p class="home-chapters-head" aria-hidden="true">
+          {name} <span>{book.chapters}</span>
+        </p>
+        <ol>
+          {Array.from({ length: book.chapters }, (_, i) => (
+            <li>
+              <a href={lhref(`/${slug}/${i + 1}`)}>{i + 1}</a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </details>
   );
 }
 
-function dayRefLabel(ref: DayReference): string {
-  const name = bookNameById(ref.bookId);
-  if (!name) return `${ref.chapterId}:${ref.fromVerseId}`;
-  return ref.fromVerseId === ref.toVerseId
-    ? `${name} ${ref.chapterId}:${ref.fromVerseId}`
-    : `${name} ${ref.chapterId}:${ref.fromVerseId}-${ref.toVerseId}`;
+function Books() {
+  const t = tCtx();
+  return (
+    <div class="home-books" id="home-books">
+      {COLUMNS.map(({ testament, columns }) => (
+        <section class="home-testament" aria-labelledby={testament}>
+          <h2 id={testament}>{t(testament)}</h2>
+          <div class="home-cols">
+            {columns.map(({ key, from, to }) => (
+              <div class="home-col">
+                <p class="home-group">{key && groupName(t(key))}</p>
+                {booksData
+                  .filter((b) => b.id >= from && b.id <= to)
+                  .map((b) => (
+                    <Book book={b} />
+                  ))}
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 }
 
-function dayRefUrl(ref: DayReference): string {
-  return verseUrl(getBookInfoById(ref.bookId)?.short_name ?? '', ref.chapterId, ref.fromVerseId, ref.toVerseId);
+interface ChurchDay {
+  href: string;
+  name: string;
+  rows: { href: string; title: string; ref: string }[];
 }
 
-/** Kompakt referanse for en lesetekst-del: «Jer 1:17-19». */
-function rangeLabel(range: VerseRange): string {
-  const abbr = bookAbbrById(range.book_id);
-  const end = range.verse_end && range.verse_end !== range.verse_start ? `-${range.verse_end}` : '';
-  return `${abbr} ${range.chapter}:${range.verse_start}${end}`.trim();
+/**
+ * The next church day: from the lectionary where the language has one, and
+ * otherwise (or when it comes first) from the days of the year.
+ */
+async function nextChurchDay(t: Translator): Promise<{ date: string; setting: string; days: ChurchDay[] } | null> {
+  const [texts, year] = await Promise.all([getNextReadingTexts(), getNextDays()]);
+  const date = texts[0]?.date;
+  if (date && (!year.date || date <= year.date)) {
+    const days = texts.map((text) => {
+      const href = `/lesetekster/${text.date}`;
+      const parts = text.slots.map((slot) => slot.options[0]?.parts ?? []).flat().filter((p) => p.ranges.length > 0);
+      return {
+        href,
+        name: text.name,
+        rows: parts.map(({ title, ranges }) => {
+          const [first] = ranges;
+          return {
+            // A reading in several places is only whole on the page of the day.
+            href: ranges.length > 1 ? href : verseUrl(getBookInfoById(first!.book_id)?.short_name ?? '', first!.chapter, first!.verse_start, first!.verse_end),
+            title: title || t(readingTypeKey(first!.book_id)),
+            ref: verseRefList(ranges),
+          };
+        }),
+      };
+    });
+    return { date, setting: 'showReadingTexts', days };
+  }
+  if (!year.date) return null;
+  const days = year.days.map((day) => ({
+    href: `/dager/${day.id}`,
+    name: day.name,
+    rows: (day.references ?? [])
+      .filter((ref) => ref.relevance === 'primary')
+      .map((ref) => ({
+        href: verseUrl(getBookInfoById(ref.bookId)?.short_name ?? '', ref.chapterId, ref.fromVerseId, ref.toVerseId),
+        title: '',
+        ref: verseRefName(ref.bookId, ref.chapterId, ref.fromVerseId, ref.toVerseId),
+      })),
+  }));
+  return { date: year.date, setting: 'showTodaysDay', days };
 }
 
-function rangeUrl(range: VerseRange): string {
-  return verseUrl(getBookInfoById(range.book_id)?.short_name ?? '', range.chapter, range.verse_start, range.verse_end);
-}
+const longDate = (date: string) =>
+  new Intl.DateTimeFormat(currentIntlTag(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
-/** Strengene forside-øya bygger DOM med. Serveren oversetter, øya substituerer. */
-const HOME_ISLAND_KEYS = [
-  'home.continueReading', 'home.stoppedAtVerse', 'home.continueAtVerse', 'home.nextChapter',
-  'home.clearPosition', 'home.nowReading', 'home.addFavorite', 'home.removeFavorite',
-  'home.showMore', 'home.showLess',
-  'home.readingPlans', 'home.oneActive', 'home.noneActive', 'home.newPlan',
-  'home.dayOf', 'home.daysInARow', 'home.todayLabel', 'home.choosePlan', 'home.noPlanYet',
-] as const;
+/** The strings home.js builds DOM with. The server translates, the island fills in. */
+const HOME_ISLAND_KEYS = ['home.continueWith', 'home.dayOf', 'fl.share', 'fl.copied', 'fl.copyFailed'] as const;
 
 r.get('/', async (c) => {
   const t = tFor(c);
-  const verse = await getDailyVerse();
-  const todaysReading = await getTodaysReadingTexts();
-  const todaysDays = await getTodaysDays();
-  const strings = islandStrings(t, HOME_ISLAND_KEYS);
-
-  const verseRange = verse && verse.verseEnd !== verse.verseStart
-    ? `${verse.verseStart}-${verse.verseEnd}` : `${verse?.verseStart}`;
+  const [verse, church] = await Promise.all([getDailyVerse(), nextChurchDay(t)]);
+  const verseHref = verse && lhref(verseUrl(verse.shortName, verse.chapter, verse.verseStart, verse.verseEnd));
 
   return c.html(
-    <Layout {...layoutProps(c)}
+    <Layout
+      {...layoutProps(c)}
       title={`FLOGVIT.bible — ${t('home.metaTitle')}`}
       description={t('home.metaDesc')}
-      styles={['home.css']}
+      styles={[FELLES_CSS, 'home.css']}
       scripts={['home.js']}
+      wide
     >
-      <div class="home-wrap">
-        <div class="home-hero">
-          {/* Fortsett/velkommen — home.js bytter til «Fortsett å lese» hvis
-              leseposisjon finnes i localStorage. */}
-          <div class="home-continue" id="home-continue" data-state="welcome" data-strings={strings}>
-            <div>
-              <div class="eyebrow">{t('home.welcome')}</div>
-              <h1 class="home-continue-title">{t('home.bible')}</h1>
-              <div class="home-continue-sub">
-                {t('home.startHint')}
-              </div>
-            </div>
-            <div class="home-actions">
-              <a href={lhref('/1mos/1')} class="home-btn home-btn-primary">{t('home.startGenesis')}</a>
-              <a href={lhref('/joh/1')} class="home-btn home-btn-ghost">{t('home.orJohn')}</a>
-            </div>
-          </div>
-
-          <div class="home-side">
-            <div class="home-card home-vod" data-setting-show="showDailyVerse" data-strings={strings}>
-              <h3>{t('home.verseOfDay')}</h3>
-              {verse ? (
-                <>
-                  {/* Klippingen er CSS; home.js legger på «vis mer» først når
-                      teksten faktisk flommer over. */}
-                  <div class="home-vod-scroll" id="home-vod-scroll">
-                    <p class="home-vod-text">«{verse.text}»</p>
-                  </div>
-                  <div class="home-vod-foot">
-                    <div class="home-vod-ref">
-                      <a href={lhref(verseUrl(verse.shortName, verse.chapter, verse.verseStart, verse.verseEnd))}>
-                        {bookNameByShort(verse.shortName)} {verse.chapter}:{verseRange}
-                      </a>
-                      {verse.note && <span class="home-vod-note"> · {verse.note}</span>}
-                    </div>
-                    {/* Favorittknappen fylles av home.js: uten JS ville den vært
-                        en knapp som ikke gjør noe. */}
-                    <div class="home-vod-actions" id="home-vod-actions"
-                      data-book-id={verse.bookId} data-chapter={verse.chapter} data-verse={verse.verseStart} />
-                  </div>
-                </>
-              ) : (
-                <div class="home-vod-empty">{t('home.noVerseToday')}</div>
-              )}
-            </div>
-
-            {/* Aktiv leseplan fylles av home.js fra lagret plan + framdrift. */}
-            <div class="home-card home-plans" id="home-plans" data-strings={strings}
-              data-plan-href={lhref('/leseplan')}>
-              <div class="home-plans-head">
-                <h3>{t('home.readingPlans')}</h3>
-                <span class="home-plans-count">{t('home.noneActive')}</span>
-              </div>
-              <div class="home-plans-empty">
-                <p>{t('home.noPlanYet')}</p>
-                <a href={lhref('/leseplan')} class="home-plans-btn">{t('home.choosePlan')}</a>
-              </div>
-            </div>
+      <div class="home-wrap" id="home" data-strings={islandStrings(t, HOME_ISLAND_KEYS)}>
+        <div class="home-search">
+          <SearchField />
+        </div>
+        <div class="home-top">
+          <h1>{t('home.bible')}</h1>
+          <p class="home-hint">
+            {t('home.whereToBegin')} <a href={lhref('/joh/1')}>{verseRefName(43, 1)}</a>
+          </p>
+          {/* Filled by home.js: where the reader stopped, and their reading plan. */}
+          <a class="home-continue" id="home-continue" hidden>
+            <span></span>
+            <Icon name="forward" />
+          </a>
+          <a class="home-plan" id="home-plan" href={lhref('/leseplan')} hidden></a>
+          <div class="home-order" id="home-order" role="group" aria-label={t('home.order')} hidden>
+            <button type="button" data-order="bible" aria-pressed="true">{t('home.bibleOrder')}</button>
+            <button type="button" data-order="alphabetical" aria-pressed="false">{t('home.alphabetical')}</button>
           </div>
         </div>
 
-        {todaysDays.length > 0 && (
-          <div class="home-todays-days" data-setting-show="showTodaysDay">
-            {todaysDays.map((day) => (
-              <div class="home-todays-day">
-                <div class="home-todays-day-head">
-                  <h3>
-                    <a href={lhref(`/dager/${day.id}`)}>{day.name}</a>
-                  </h3>
-                  <span class="home-todays-day-cat">{tEnum(t, 'day.cat.', day.category)}</span>
-                </div>
-                <p class="home-todays-day-desc">{day.description}</p>
-                {(day.references ?? []).length > 0 && (
-                  <div class="home-todays-day-refs">
-                    <span class="home-todays-day-reflabel">{t('home.todaysTexts')}</span>
-                    {(day.references ?? [])
-                      .filter((ref) => ref.relevance === 'primary')
-                      .map((ref) => (
-                        <a href={lhref(dayRefUrl(ref))} class="home-todays-day-ref">{dayRefLabel(ref)}</a>
-                      ))}
-                    {(day.references ?? [])
-                      .filter((ref) => ref.relevance === 'secondary')
-                      .map((ref) => (
-                        <a href={lhref(dayRefUrl(ref))} class="home-todays-day-ref is-secondary">{dayRefLabel(ref)}</a>
-                      ))}
-                  </div>
-                )}
-                <a href={lhref(`/dager/${day.id}`)} class="home-todays-day-more">
-                  {t('home.readMoreAbout', { name: day.name })}
-                </a>
-              </div>
-            ))}
-          </div>
-        )}
+        <Books />
 
-        {todaysReading.length > 0 && (
-          <div class="home-lesetekster" data-setting-show="showReadingTexts">
-            {todaysReading.map((text) => (
-              <div class="home-todays-reading">
-                <div class="home-todays-eyebrow">
-                  {t('home.lectionary')}
-                  {text.series ? ` · ${t('home.lectionarySeries', { series: text.series })}` : ''}
-                </div>
-                <h3>
-                  <a href={lhref(`/lesetekster/${text.date}`)}>{text.name}</a>
-                </h3>
-                {/* Selve lesningene: uten dem er kortet bare et navn, og
-                    leseren må innom detaljsiden for å se hva dagen har (#36). */}
-                <div class="home-todays-slots">
-                  {text.slots.map((slot) => {
-                    const parts = slot.options.flatMap((o) => o.parts).filter((p) => p.ranges.length > 0);
-                    if (parts.length === 0) return null;
-                    return (
-                      <div class="home-todays-slot">
-                        <span class="home-todays-slot-label">
-                          {t(readingTypeKey(parts[0]!.ranges[0]!.book_id))}
-                        </span>
-                        <span class="home-todays-slot-refs">
-                          {parts.map((part) =>
-                            part.ranges.map((range) => (
-                              <a href={lhref(rangeUrl(range))} class="home-todays-ref">{rangeLabel(range)}</a>
-                            )),
-                          )}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <a href={lhref('/lesetekster')} class="home-todays-day-more">{t('home.allReadingTexts')}</a>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <section class="home-books" aria-labelledby="books-heading" id="home-books" data-strings={strings}>
-          <div class="home-section-head">
-            <h2 id="books-heading">{t('home.booksOfBible')}</h2>
-            {/* Visningsvalget er progressivt: uten JS står kategorivisningen,
-                som er den SSR-en faktisk rendrer. */}
-            <div class="home-book-views" id="home-book-views" role="tablist"
-              aria-label={t('home.bookViewAria')} hidden>
-              <button type="button" class="home-book-view is-on" data-view="categories" role="tab" aria-selected="true">
-                {t('home.viewCategories')}
-              </button>
-              <button type="button" class="home-book-view" data-view="alphabetical" role="tab" aria-selected="false"
-                data-group-label={t('grp.allAlphabetical')}>
-                {t('home.viewAlphabetical')}
-              </button>
-            </div>
-          </div>
-          <div class="home-book-groups" id="home-book-groups">
-            {bookGroups(t).map((group) => (
-              <div class="home-book-group">
-                <div class="home-book-group-label">{group.label}</div>
-                <div class="home-book-grid">
-                  {group.books.map((book) => (
-                    <a href={lhref(`/${toUrlSlug(book.short_name)}/1`)} class="home-book"
-                      data-slug={toUrlSlug(book.short_name)} data-book-id={book.id}
-                      data-testament={book.testament}>
-                      <span class="home-book-name">{bookName(book)}</span>
-                      <span class="home-book-meta">{t('home.chapters', { n: book.chapters })}</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section class="home-discover" aria-labelledby="discover-heading">
-          <div class="home-section-head">
-            <h2 id="discover-heading">{t('home.explore')}</h2>
-            <span class="home-section-sub">{t('home.exploreSub')}</span>
-          </div>
-          <div class="home-discover-grid">
-            {discover(t).map((item) => (
-              <a href={lhref(item.to)} class="home-disc">
-                <DiscoverIcon to={item.to} />
-                <h4>{item.title}</h4>
-                <p>{item.desc}</p>
+        <div class="home-band">
+          {verse && (
+            <section data-setting-show="showDailyVerse" id="home-verse" data-ref={verseRefLabel(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)}>
+              <h2>{t('home.verseOfDay')}</h2>
+              <p class="home-verse-text">{verse.text}</p>
+              <a class="home-link" href={verseHref!}>
+                {verseRefName(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)}
               </a>
-            ))}
-          </div>
-        </section>
+            </section>
+          )}
+          {church && (
+            <section data-setting-show={church.setting}>
+              {church.days.map((day, i) => (
+                <>
+                  <h2 class="home-church">
+                    <a href={lhref(day.href)}>{day.name}</a>
+                    {i === 0 && <time datetime={church.date}>{longDate(church.date)}</time>}
+                  </h2>
+                  <ul class="home-rows">
+                    {day.rows.map((row) => (
+                      <li>
+                        <a href={lhref(row.href)}>
+                          {row.title && <span class="home-row-title">{row.title}</span>}
+                          <span class="home-row-ref">{row.ref}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ))}
+              {church.setting === 'showReadingTexts' && (
+                <a class="home-link" href={lhref('/lesetekster')}>
+                  {t('home.allReadingTexts')} <Icon name="forward" size={16} />
+                </a>
+              )}
+            </section>
+          )}
+          <section>
+            <h2>{t('home.explore')}</h2>
+            <ul class="home-explore">
+              {EXPLORE.map(([path, key]) => (
+                <li>
+                  <a href={lhref(path)}>{t(key)}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </div>
     </Layout>,
   );
