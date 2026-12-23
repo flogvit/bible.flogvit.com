@@ -43,7 +43,7 @@ r.get('/delt/:token', async (c) => {
       title={`${title} — FLOGVIT.bible`}
       description={t('sh.meta')}
       noindex
-      styles={['user.css']}
+      styles={['user.css', 'mine.css']}
     >
       <div class="user-main">
         <div class="reading-container">
@@ -51,7 +51,7 @@ r.get('/delt/:token', async (c) => {
           <article class="devotional-article">
             <h1>{title}</h1>
             <p class="user-note">{t('sh.sharedNote')}</p>
-            <Markdown text={sharedContent(dev)} />
+            <Markdown quotes text={sharedContent(dev)} />
           </article>
           <p class="user-note">
             <a href={lhref('/')}>{t('sh.exploreBible')}</a>

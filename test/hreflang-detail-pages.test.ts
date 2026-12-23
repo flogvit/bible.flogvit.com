@@ -89,6 +89,11 @@ const SMALEST_FØRST: Record<string, { sti: (nøkkel: string) => string; smalest
     smalest: () =>
       getSql()`SELECT id k FROM days GROUP BY id ORDER BY COUNT(DISTINCT language) ASC, id ASC LIMIT 1`,
   },
+  '/leseplan/:planId': {
+    sti: (k) => `/leseplan/${k}`,
+    smalest: () =>
+      getSql()`SELECT id k FROM reading_plans GROUP BY id ORDER BY COUNT(DISTINCT language) ASC, id ASC LIMIT 1`,
+  },
   '/tidslinje/:period': {
     sti: (k) => `/tidslinje/${k}`,
     smalest: () =>

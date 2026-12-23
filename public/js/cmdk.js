@@ -214,8 +214,7 @@ function onKeyDown(e) {
 }
 
 // Triggere: header-knappen (ellers GET /sok-fallback) + ⌘/Ctrl+K.
-const trigger = document.getElementById('cmdk-trigger');
-if (trigger) {
+for (const trigger of document.querySelectorAll('#cmdk-trigger, [data-cmdk-open]')) {
   trigger.addEventListener('click', (e) => {
     e.preventDefault();
     open();

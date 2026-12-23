@@ -53,6 +53,7 @@ const NOT_IN_SITEMAP: Record<string, string> = {
   // `/emner` hører hjemme her og ikke blant studie-oversiktene: navnet lyder
   // som `/temaer`, men det er brukerens egne emneknagger, plus-gatet, i
   // «Mine»-gruppa i navigasjonen sammen med /favoritter og /notater.
+  '/mine-vers': 'brukerens egne data — tomt skall for alle andre',
   '/favoritter': 'brukerens egne data — tomt skall for alle andre',
   '/emner': 'brukerens EGNE emneknagger (plus), ikke studie-temaene på /temaer',
   '/notater': 'brukerens egne data — tomt skall for alle andre',

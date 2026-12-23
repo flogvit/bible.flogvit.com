@@ -8,6 +8,7 @@ import { addUserBible, getUserBibles, deleteUserBible, putAll } from './offline-
 import { pushMetadata, pushChapters, syncUserBibles } from './user-bibles-sync.js';
 import { readStrings, intlLocale } from './locale.js';
 import { el } from './dom.js';
+import { chosenEdition } from './edition-pref.js';
 import { hasPlus } from './fv-auth.js';
 
 const t = readStrings(document.body);
@@ -15,6 +16,27 @@ const t = readStrings(document.body);
 const $ = (sel) => document.querySelector(sel);
 const listBox = $('[data-trans-list]');
 if (listBox) init();
+
+// ── The editions: search, and the one in use ──
+const editions = [...document.querySelectorAll('[data-edition]')];
+const languages = [...document.querySelectorAll('[data-editions] details')];
+const wasOpen = languages.map((d) => d.open);
+const search = $('[data-edition-search]');
+if (search) {
+  search.hidden = false;
+  editions.find((row) => row.dataset.edition === chosenEdition())?.querySelector('[data-in-use]').removeAttribute('hidden');
+  search.querySelector('input').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    for (const row of editions) row.hidden = !row.dataset.search.includes(q);
+    languages.forEach((d, i) => {
+      d.hidden = !d.querySelector('[data-edition]:not([hidden])');
+      d.open = q ? !d.hidden : wasOpen[i];
+    });
+    const none = $('[data-editions-none]');
+    none.hidden = editions.some((row) => !row.hidden);
+    none.textContent = t('my.none', { q: e.target.value.trim() });
+  });
+}
 
 // ── Liste ────────────────────────────────────────────────────────────
 async function renderList() {

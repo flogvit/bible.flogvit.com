@@ -7,7 +7,7 @@
 // kan ikke plasseres på en tidslinje. Derfor telles de for seg som
 // `undatedChapters` framfor å gjettes inn i ferskhets-visningen.
 
-import { booksData, getBookInfoById, bookName, bookNameById } from './books-data.ts';
+import { booksData, getBookInfoById, bookName } from './books-data.ts';
 import type { ChapterProgress } from './user-data.ts';
 // @ts-expect-error — delt klient-modul uten typer
 import { heatLevel, HEAT_LEVELS as SHARED_HEAT_LEVELS } from '../../public/js/reading-progress.js';
@@ -152,16 +152,18 @@ export function suggestedPlans(
     .slice(0, limit);
 }
 
-/** Kapitler du ikke har vært innom på lengst tid — kun daterte. */
-export function stalestBooks(progress: ChapterProgress[], limit = 5): { name: string; lastAt: number }[] {
-  const newestPerBook = new Map<number, number>();
-  for (const p of progress) {
-    if (!isRead(p) || p.lastAt == null) continue;
-    const cur = newestPerBook.get(p.bookId);
-    if (cur == null || p.lastAt > cur) newestPerBook.set(p.bookId, p.lastAt);
-  }
-  return [...newestPerBook.entries()]
-    .map(([bookId, lastAt]) => ({ name: bookNameById(bookId) || String(bookId), lastAt }))
-    .sort((a, b) => a.lastAt - b.lastAt)
-    .slice(0, limit);
+/**
+ * The next chapter to read (#351): the first unread one in the plan that is
+ * nearest to being read through, or else the one that follows the last read.
+ */
+export function nextUnread(progress: ChapterProgress[], plans: PlanChapters[]): { bookId: number; chapter: number; plan?: PlanCoverage } | null {
+  const read = readKeys(progress);
+  const isUnread = (c: { bookId: number; chapter: number }) => !read.has(`${c.bookId}-${c.chapter}`);
+  const [plan] = suggestedPlans(progress, plans, 1);
+  if (plan) return { ...plan.chapters.find(isUnread)!, plan };
+  const last = progress.filter((p) => isRead(p) && p.lastAt != null).sort((a, b) => b.lastAt! - a.lastAt!)[0];
+  if (!last) return null;
+  const all = booksData.flatMap((b) => Array.from({ length: b.chapters }, (_, n) => ({ bookId: b.id, chapter: n + 1 })));
+  const from = all.findIndex((c) => c.bookId === last.bookId && c.chapter === last.chapter);
+  return all.slice(from + 1).find(isUnread) ?? all.find(isUnread) ?? null;
 }

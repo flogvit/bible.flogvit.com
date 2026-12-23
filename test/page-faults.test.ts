@@ -138,13 +138,13 @@ describe('on a phone', () => {
 
   test('settings show the text size that applies', async () => {
     await open('/nb/innstillinger');
-    expect(await page.evaluate(() => (document.querySelector('[data-setting="fontSize"]') as HTMLSelectElement).value)).toBe('medium');
+    expect(await page.evaluate(() => (document.querySelector('[data-setting="fontSize"]:checked') as HTMLInputElement).value)).toBe('medium');
   });
 
   test('no label in settings is broken inside a word', async () => {
     for (const width of [320, 390]) {
       await open('/nb/innstillinger', { width, height: 844 });
-      const broken = await page.evaluate(brokenWords, '.settings-row > span:first-child');
+      const broken = await page.evaluate(brokenWords, '.set-label');
       expect(broken).toEqual([]);
     }
   });

@@ -148,9 +148,7 @@ describe('LIVE — the settings page changes the page at once', () => {
   test('choosing «large» and back to «medium»', async () => {
     await loadWith('medium', '/nb/innstillinger');
     const pick = (v: string) => {
-      const sel = document.querySelector<HTMLSelectElement>('[data-setting="fontSize"]')!;
-      sel.value = v;
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      document.querySelector<HTMLInputElement>(`[data-setting="fontSize"][value="${v}"]`)!.click();
       return getComputedStyle(document.documentElement).fontSize;
     };
     expect(await page.evaluate(pick, 'large')).toBe('20px');

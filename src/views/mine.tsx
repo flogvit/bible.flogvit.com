@@ -1,0 +1,44 @@
+// The frame of the reader's own pages (#351). Without FLOGVIT.plus there is
+// nothing kept to show, so every one of them says what it is and how to get it.
+//
+// The page itself is in the document either way: when the account service does
+// not answer, the server does not know the reader, but the browser does, and
+// user.js puts it back (`data-mine-in`).
+
+import type { Child } from 'hono/jsx';
+import { lhref, tCtx } from '../lib/i18n.ts';
+import { loginUrlHere, type SessionUser } from '../lib/session.ts';
+
+export function Mine({ user, wide, children }: { user: SessionUser | null; wide?: boolean; children: Child }) {
+  const t = tCtx();
+  const plus = !!user?.plus;
+  const rows = [
+    ['/mine-vers', t('nav.myVerses'), t('my.out.verses')],
+    ['/lesekart', t('nav.readingMap'), t('my.out.map')],
+    ['/leseplan', t('home.readingPlans'), t('my.out.plans')],
+    ['/manuskripter', t('nav.manuscripts'), t('my.out.manuscripts')],
+  ] as const;
+  return (
+    <div class={wide ? 'mv-page is-wide' : 'mv-page'}>
+      <div class="mv-out" data-mine-out hidden={plus}>
+        <h1>{t('nav.mine')}</h1>
+        <p class="mv-lead">{t('my.out.lead')}</p>
+        <ul class="mv-gets">
+          {rows.map(([path, name, line]) => (
+            <li>
+              {/* The reading plans can be read without an account. */}
+              {path === '/leseplan' ? <a class="mv-get" href={lhref(path)}>{name}</a> : <span class="mv-get">{name}</span>}
+              <span class="mv-under">{line}</span>
+            </li>
+          ))}
+        </ul>
+        <p>{t('my.out.plus')}</p>
+        <p class="mv-ways">
+          {!user && <a class="fl-action is-main" href={loginUrlHere()}>{t('chrome.login')}</a>}
+          <a class="fl-action" href="https://flogvit.com/plus/">{t('plus.readAbout')}</a>
+        </p>
+      </div>
+      <div data-mine-in hidden={!plus}>{children}</div>
+    </div>
+  );
+}

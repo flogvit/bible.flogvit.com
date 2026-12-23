@@ -49,6 +49,19 @@ export function startPlan(planId, pacing = 'scheduled') {
   return all[planId];
 }
 
+/**
+ * A day of the plan is read. There is no way back: the days of two devices are
+ * put together when they sync, so a day taken out would come back.
+ */
+export function markDay(planId, day) {
+  const all = allProgress();
+  const progress = all[planId];
+  if (!progress) return;
+  progress.completedDays = [...new Set([...(progress.completedDays ?? []), day])].sort((a, b) => a - b);
+  progress.lastReadDate = today();
+  writeJSON(PROGRESS_KEY, all);
+}
+
 /** Hvilken dag i planen kalenderen står på. Dag 1 er startdatoen. */
 export function currentDay(startDate, now = new Date()) {
   const start = new Date(`${startDate}T00:00:00`);
@@ -62,31 +75,6 @@ export function completionPercentage(progress, totalDays) {
   if (!totalDays) return 0;
   const done = new Set(progress?.completedDays ?? []).size;
   return Math.min(100, Math.round((done / totalDays) * 100));
-}
-
-/**
- * Dager på rad. Brutt hvis siste leste dag er mer enn ett døgn siden.
- *
- * Merk at dette IKKE er gamification i bibel-forstand: streaken finnes kun
- * inne i en leseplan brukeren selv har valgt, og CLAUDE.md gjør nettopp det
- * unntaket («vil man presses, velger man en leseplan»). Ingen varsler, ingen
- * påminnelser — tallet står der brukeren allerede er.
- */
-export function streak(progress, now = new Date()) {
-  if (!progress?.lastReadDate || !progress.startDate) return 0;
-  const last = new Date(`${progress.lastReadDate}T00:00:00`);
-  const day = new Date(now);
-  day.setHours(0, 0, 0, 0);
-  last.setHours(0, 0, 0, 0);
-  if (Math.floor((day.getTime() - last.getTime()) / 86400000) > 1) return 0;
-
-  const done = new Set(progress.completedDays ?? []);
-  let count = 0;
-  for (let d = currentDay(progress.startDate, now); d >= 1; d--) {
-    if (!done.has(d)) break;
-    count++;
-  }
-  return count;
 }
 
 /**

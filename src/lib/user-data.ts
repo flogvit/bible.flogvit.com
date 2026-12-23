@@ -4,14 +4,19 @@
 
 import { getSql } from './db.ts';
 
-/** `data`-kolonnen i sync_items: JSON-typen kan komme som objekt eller streng. */
+/**
+ * The `data` column of sync_items. The driver gives the value already read from
+ * JSON, or the JSON itself. A value that IS a string (the id of the reading plan
+ * the reader follows) is then not JSON: it is the answer. Reading it as JSON
+ * threw, and stopped every sync of a reader with an active plan (#351).
+ */
 export function parseData<T>(raw: unknown): T | null {
   if (raw == null) return null;
-  if (typeof raw === 'object') return raw as T;
+  if (typeof raw !== 'string') return raw as T;
   try {
-    return JSON.parse(String(raw)) as T;
+    return JSON.parse(raw) as T;
   } catch {
-    return null;
+    return raw as T;
   }
 }
 
