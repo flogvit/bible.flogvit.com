@@ -1,0 +1,77 @@
+/* The detail pages (#348): a person, a story, a theme, a number, a day. Markup:
+   src/views/detail.tsx. Two columns when the text can keep its width beside
+   the other one. */
+.dt-page h1 { margin: 2px 0 0; font-size: 2.125rem; line-height: 1.1; overflow-wrap: anywhere; }
+.dt-what { margin: 6px 0 0; font-size: 1.0625rem; line-height: 1.4; }
+.dt-facts { margin: 2px 0 0; font-size: 0.90625rem; line-height: 1.45; color: var(--ink-2); }
+.dt-text { margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.5; }
+.dt-intro { margin: 8px 0 0; font-size: 1.03125rem; line-height: 1.55; color: var(--ink-2); }
+.dt-main, .dt-aside, .dt-head, .dt-foot { min-width: 0; }
+
+.dt-section { margin-top: 28px; }
+.dt-title { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-family: var(--font-ui); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+
+/* What happened: the name and where to read it on one line, what it was below. */
+.dt-event { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); border-radius: 0; text-decoration: none; cursor: auto; }
+a.dt-event { cursor: pointer; }
+.dt-event .fl-row-name { min-width: 0; overflow-wrap: anywhere; }
+.dt-event .fl-row-end { max-width: 100%; }
+.dt-event .fl-row-line { flex: 1 0 100%; }
+@media (hover: hover) {
+  .dt-event:hover { background: none; }
+  a.dt-event:hover .fl-row-name { color: var(--accent); }
+}
+
+.dt-family { margin: 0; }
+.dt-family > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 2px 0; border-bottom: 1px solid var(--line); }
+.dt-family dt { flex: none; min-width: 5.5rem; font-size: 0.9375rem; color: var(--ink-2); }
+.dt-family dd { flex: 1 1 9rem; display: flex; flex-wrap: wrap; gap: 0 18px; min-width: 0; margin: 0; }
+.dt-family a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.0625rem; font-weight: 600; color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
+
+.dt-refs { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+.dt-book { border-bottom: 1px solid var(--line); }
+.dt-book > .fl-group-head { border-bottom: 0; }
+.dt-book-name { flex: 1; min-width: 0; font-family: var(--font-serif); font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
+.dt-key { margin: 0 0 8px; font-size: 0.90625rem; color: var(--ink-2); }
+.dt-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 6px; padding-bottom: 14px; }
+.dt-chapters a { display: grid; place-content: center; justify-items: center; min-height: 48px; padding: 4px 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 1rem; font-weight: 600; line-height: 1.15; text-decoration: none; }
+.dt-chapters span { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+@media (hover: hover) { .dt-chapters a:hover { border-color: var(--accent); } }
+
+.dt-contents { margin-top: 12px; }
+.dt-contents a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 1.03125rem; font-weight: 600; color: var(--ink); text-decoration: none; }
+@media (hover: hover) { .dt-contents a:hover { color: var(--accent); } }
+.dt-part { padding-top: 28px; scroll-margin-top: var(--header-h, 3.5rem); }
+.dt-part h2 { margin: 0; font-size: 1.4375rem; line-height: 1.2; overflow-wrap: anywhere; }
+.dt-part-line { margin: 4px 0 0; font-size: 0.96875rem; line-height: 1.45; color: var(--ink-2); }
+.dt-passage { margin-top: 14px; }
+
+.dt-story > h2 { margin: 10px 0 0; font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.dt-story > h2 a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; }
+.dt-story { margin-bottom: 18px; }
+.dt-story .fl-verses { font-size: 1.1875rem; line-height: 1.6; }
+
+.dt-number > span { display: block; font-size: 3.75rem; line-height: 1; color: var(--accent); }
+.dt-number { font-size: 1.625rem; }
+
+.dt-foot { margin-top: 24px; }
+.dt-songs { border-top: 1px solid var(--line); }
+.dt-topic { margin-top: 4px; }
+.dt-topic > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; font-size: 1rem; cursor: pointer; list-style: none; }
+.dt-topic > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) { .dt-topic > summary:hover { color: var(--accent); } }
+
+@media (min-width: 60em) {
+  .dt-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); grid-template-rows: repeat(2, auto) 1fr; column-gap: 72px; }
+  .dt-head, .dt-main, .dt-foot { grid-column: 1; }
+  .dt-aside { grid-column: 2; grid-row: 1 / span 3; }
+  .dt-page h1 { font-size: 2.75rem; }
+  .dt-page h1.dt-number { font-size: 2rem; }
+  .dt-main, .dt-head { max-width: 44rem; }
+  .dt-aside > .dt-section:first-child, .dt-contents { margin-top: 8px; }
+  .dt-contents { position: sticky; top: calc(var(--header-h, 3.5rem) + 16px); align-self: start; }
+  .dt-event { flex-wrap: nowrap; gap: 24px; }
+  .dt-event .fl-row-name { flex: 0 0 13rem; order: 0; }
+  .dt-event .fl-row-line { flex: 1 1 0; order: 1; margin: 0; }
+  .dt-event .fl-row-end { order: 2; color: var(--accent); }
+}

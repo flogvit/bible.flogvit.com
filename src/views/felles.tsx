@@ -6,10 +6,11 @@
 // `<details>`, and the number of a verse is a link to it.
 
 import type { Child } from 'hono/jsx';
-import { defaultBibleForLanguage, getVersesWithOriginal, type VerseRef } from '../lib/bible.ts';
+import { getBookInfoById } from '../lib/books-data.ts';
 import { relFor } from '../lib/crawl.ts';
 import { lhref, tCtx } from '../lib/i18n.ts';
-import { verseRefLabel } from '../lib/verse-ref-label.ts';
+import { passageSpan } from '../lib/passages.ts';
+import { verseRefLabel, verseRefMarks } from '../lib/verse-ref-label.ts';
 import { verseUrl } from './verse-display.tsx';
 
 export const FELLES_CSS = 'felles.css';
@@ -155,6 +156,27 @@ export function ChipRow({ label, chips }: { label: string; chips: { name: string
   );
 }
 
+/** The way to the story before and the one after, in the order of the Bible. */
+export function PrevNext({ label, prev, next }: { label: string; prev?: { path: string; name: string }; next?: { path: string; name: string } }) {
+  const t = tCtx();
+  const to = (link: { path: string; name: string } | undefined, what: string) =>
+    link && (
+      <a class="fl-row fl-link-row" href={lhref(link.path)}>
+        <span class="fl-link-text">
+          <span class="fl-row-line">{what}</span>
+          <span class="fl-row-name">{link.name}</span>
+        </span>
+      </a>
+    );
+  if (!prev && !next) return null;
+  return (
+    <nav class="fl-list fl-prevnext" aria-label={label}>
+      {to(prev, t('stories.prev'))}
+      {to(next, t('stories.next'))}
+    </nav>
+  );
+}
+
 /** A row that is a link: a name, one line below it, and a number or a reference at the end. */
 export function LinkRow({ path, name, line, end }: { path: string; name: string; line?: Child; end?: Child }) {
   return (
@@ -198,41 +220,67 @@ export const pageNumber = (raw: string) => (/^[1-9][0-9]{0,4}$/.test(raw) ? Numb
 /** Longest passage shown inside a row; the rest is in the chapter. */
 const MAX_VERSES = 5;
 
-/** Async: a passage as running text. A press on a verse opens the verse sheet (felles.js). */
+/**
+ * Verses as running text. A press on one opens the verse sheet (felles.js), and
+ * its number is a link to it. Where the text runs over several chapters, each
+ * chapter begins a paragraph and says which it is.
+ */
+export function VerseText({
+  bookId,
+  verses,
+  children,
+}: {
+  bookId: number;
+  verses: { chapter: number; verse: number; text: string; part?: string | null }[];
+  /** After the last verse. */
+  children?: Child;
+}) {
+  const [mark] = verseRefMarks();
+  const book = getBookInfoById(bookId)?.short_name ?? '';
+  const chapters = [...Map.groupBy(verses, (v) => v.chapter)];
+  return (
+    <>
+      {chapters.map(([chapter, inChapter], i) => (
+        <p class="fl-verses">
+          {inChapter.map((v, j) => (
+            <span class="fl-verse" data-verse-ref={verseRefLabel(bookId, chapter, v.verse)}>
+              <a class="fl-verse-num" href={lhref(verseUrl(book, chapter, v.verse))}>
+                {j === 0 && chapters.length > 1 ? `${chapter}${mark}` : ''}
+                {v.verse}
+                {v.part || ''}
+              </a>{' '}
+              <span class="fl-verse-text">{v.text}</span>{' '}
+            </span>
+          ))}
+          {i === chapters.length - 1 && children}
+        </p>
+      ))}
+    </>
+  );
+}
+
+/** Async: a passage in one chapter as running text, and a way on when it is longer than `max`. */
 export async function RunningVerses({
   bookId,
-  bookShortName,
   chapter,
   start,
   end,
   max = MAX_VERSES,
 }: {
   bookId: number;
-  bookShortName: string;
   chapter: number;
   start: number;
   end: number;
   max?: number;
 }) {
-  const verses: number[] = [];
-  for (let v = start; v <= end && verses.length < max; v++) verses.push(v);
-  const ref: VerseRef = { bookId, chapter, verses };
-  const rows = await getVersesWithOriginal([ref], await defaultBibleForLanguage());
+  const verses = await passageSpan(bookId, { startChapter: chapter, startVerse: start, endChapter: chapter, endVerse: end });
   return (
-    <p class="fl-verses">
-      {rows.map(({ verse }) => (
-        <span class="fl-verse" data-verse-ref={verseRefLabel(bookId, chapter, verse.verse)}>
-          <a class="fl-verse-num" href={lhref(verseUrl(bookShortName, chapter, verse.verse))}>
-            {verse.verse}
-          </a>{' '}
-          <span class="fl-verse-text">{verse.text}</span>{' '}
-        </span>
-      ))}
-      {end - start + 1 > max && (
-        <a class="fl-more" href={lhref(verseUrl(bookShortName, chapter, start, end))}>
+    <VerseText bookId={bookId} verses={verses.slice(0, max)}>
+      {verses.length > max && (
+        <a class="fl-more" href={lhref(verseUrl(getBookInfoById(bookId)?.short_name ?? '', chapter, start, end))}>
           {tCtx()('fl.readOn')}
         </a>
       )}
-    </p>
+    </VerseText>
   );
 }

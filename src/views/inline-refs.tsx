@@ -131,10 +131,10 @@ function splitLabel(value: string): { val: string; label?: string } {
 // ── Frie referanser i løpende tekst ──
 
 // Kandidat: valgfritt bok-nummer (1-5), stor forbokstav, så kapittel og
-// eventuelt «,vers», «-tilVers» og «.flere». Valideres mot book-aliases
+// eventuelt «,vers» eller «:vers», «-tilVers» og «.flere». Valideres mot book-aliases
 // via parseStandardRef før det lenkes — «Se 3» o.l. slipper ikke gjennom.
 const PLAIN_REF_RE =
-  /([1-5]\s?)?([A-ZÆØÅ][a-zæøå]+)\.?\s(\d+)((?:\s?,\s?\d+(?:\s?[-–]\s?\d+)?(?:\s?\.\s?\d+(?:\s?[-–]\s?\d+)?)*)?)/g;
+  /([1-5]\s?)?([A-ZÆØÅ][a-zæøå]+)\.?\s(\d+)((?:(?:\s?,\s?|:)\d+(?:\s?[-–]\s?\d+)?(?:\s?\.\s?\d+(?:\s?[-–]\s?\d+)?)*)?)/g;
 
 interface PlainRef {
   start: number;
@@ -164,7 +164,7 @@ function findPlainRefs(text: string): PlainRef[] {
     if (isNaN(chapter) || chapter < 1 || chapter > book.chapters) continue;
 
     // Normalisert referanse ("1 Mos 1,1-3" med enkle mellomrom)
-    const normVerse = (versePart ?? '').replace(/\s+/g, '');
+    const normVerse = (versePart ?? '').replace(/\s+/g, '').replace(':', ',');
     const ref = `${book.short_name} ${chapter}${normVerse}`;
     const segments = parseStandardRef(ref);
     const first = segments[0];
@@ -191,7 +191,7 @@ function LinkedText({ text }: { text: string }) {
   for (const r of refs) {
     if (r.start > last) parts.push(<>{text.substring(last, r.start)}</>);
     parts.push(
-      <a href={lhref(r.url)} class="inline-ref" data-ref={r.ref} title={`Vis ${r.text}`}>
+      <a href={lhref(r.url)} class="inline-ref" data-ref={r.ref}>
         {r.text}
       </a>,
     );

@@ -230,6 +230,9 @@ export function initTagging(container) {
     renderTags();
   }
   render();
+  // The row on a detail page is closed until there is something in it.
+  const row = container.closest('.dt-topic');
+  if (row && !tagsList.hidden) row.open = true;
 }
 
 for (const container of document.querySelectorAll('.item-tagging[data-item-type][data-item-id]')) {

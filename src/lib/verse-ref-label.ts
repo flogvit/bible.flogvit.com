@@ -40,6 +40,19 @@ export function verseRefName(
   return numbered(bookNameById(bookId, lang), chapter, start, end, lang);
 }
 
+/** Verses of one chapter that need not follow on: «1 Joh 4,8.16» and «1 John 4:8, 16». */
+export function verseListLabel(bookId: number, chapter: number, verses: number[], lang = currentContentLanguage()): string {
+  const [mark, dash] = verseRefMarks(lang);
+  const runs: [number, number][] = [];
+  for (const v of verses) {
+    const last = runs.at(-1);
+    if (last && last[1] + 1 === v) last[1] = v;
+    else runs.push([v, v]);
+  }
+  const parts = runs.map(([from, to]) => (to > from ? `${from}${dash}${to}` : `${from}`));
+  return `${verseRefBook(bookId, lang)} ${chapter}${mark}${parts.join(isNorwegian(lang) ? '.' : ', ')}`;
+}
+
 /** A passage that may run over several chapters, without the book: «1,1–2,3». */
 export function verseSpan(
   { startChapter, startVerse, endChapter, endVerse }: { startChapter: number; startVerse: number; endChapter: number; endVerse: number },

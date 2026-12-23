@@ -17,9 +17,6 @@
 .cy-day { flex: none; width: 4.25rem; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
 .fl-row-name.is-plain { font-weight: 400; }
 
-.cy-more > summary { list-style: none; }
-.cy-more > summary::-webkit-details-marker { display: none; }
-.cy-more[open] > summary { display: none; }
 
 .cy-readings { margin-top: 14px; }
 .cy-readings > h2, .cy-about h2 { margin: 0; font-family: var(--font-ui); font-size: 1rem; font-weight: 700; letter-spacing: 0; }

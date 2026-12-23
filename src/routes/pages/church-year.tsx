@@ -10,11 +10,11 @@ import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
-import { ItemTagging } from '../../views/item-tagging.tsx';
+import { DETAIL_SCRIPTS, DETAIL_STYLES, TopicRow } from '../../views/detail.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
-import { ChipRow, ExpandRow, FELLES_CSS, FELLES_JS, RunningVerses, Section } from '../../views/felles.tsx';
+import { ChipRow, ExpandRow, FELLES_CSS, FELLES_JS, RunningVerses, Section, VerseText } from '../../views/felles.tsx';
 import { churchDayById, churchDayOn, churchDayPath, comingChurchDays, readingDayNames, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
-import { verseRefLabel, verseRefMarks } from '../../lib/verse-ref-label.ts';
+import { verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { getBookInfoById } from '../../lib/books-data.ts';
 import {
   defaultBibleForLanguage,
@@ -153,7 +153,7 @@ r.get('/dager', async (c) => {
         />
         <Months months={months.slice(0, cut)} />
         {cut < months.length && (
-          <details class="cy-more">
+          <details class="fl-rest">
             <summary class="fl-action fl-wide">{t('fl.showMore')}</summary>
             <Months months={months.slice(cut)} />
           </details>
@@ -197,18 +197,7 @@ function ReadingRow({ id, part, verses }: { id: string; part: ReadingPart; verse
     <ExpandRow id={id} name={label} line={part.title || (bookId ? t(readingTypeKey(bookId)) : '')}>
       {first ? (
         <>
-          <p class="fl-verses">
-            {verses.map((v, i) => (
-              <span class="fl-verse" data-verse-ref={verseRefLabel(bookId!, v.chapter, v.verse)}>
-                <a class="fl-verse-num" href={lhref(verseUrl(book, v.chapter, v.verse))}>
-                  {v.chapter !== verses[i - 1]?.chapter ? `${v.chapter}${verseRefMarks()[0]}` : ''}
-                  {v.verse}
-                  {v.part || ''}
-                </a>{' '}
-                <span class="fl-verse-text">{v.text}</span>{' '}
-              </span>
-            ))}
-          </p>
+          <VerseText bookId={bookId!} verses={verses} />
           <a class="fl-link" href={lhref(verseUrl(book, first.chapter, first.verse))}>{t('fl.readInChapter')}</a>
         </>
       ) : (
@@ -241,15 +230,22 @@ function Readings({ readings }: { readings: Enriched[] }) {
   );
 }
 
-function DayPage({ date, name, note, children }: { date: string; name: string; note: string[]; children: Child }) {
+/** The texts of the day, then what it is about; what else there is stands beside them on a wide screen. */
+function DayPage({ date, name, note, aside, foot, children }: { date: string; name: string; note: string[]; aside?: Child; foot?: Child; children: Child }) {
   const line = [date && fullDate(date), ...note].filter(Boolean).join(' · ');
   return (
-    <div class="reading-container cy-page">
+    <>
       <Breadcrumbs items={[{ label: tCtx()('nav.days'), href: '/dager' }, { label: name }]} />
-      {line && <p class="cy-date">{line}</p>}
-      <h1>{name}</h1>
-      {children}
-    </div>
+      <div class="dt-page cy-page">
+        <div class="dt-main">
+          {line && <p class="cy-date">{line}</p>}
+          <h1>{name}</h1>
+          {children}
+        </div>
+        {aside && <div class="dt-aside">{aside}</div>}
+        {foot && <div class="dt-foot">{foot}</div>}
+      </div>
+    </>
   );
 }
 
@@ -286,12 +282,49 @@ r.get('/dager/:dayId', async (c) => {
   return c.html(
     <Layout
       {...layoutProps(c)}
+      wide
       title={`${data.name} — FLOGVIT.bible`}
       description={data.description.slice(0, 155)}
-      styles={[FELLES_CSS, CSS, 'study.css']}
-      scripts={[FELLES_JS, 'tagging.js']}
+      styles={[...DETAIL_STYLES, CSS]}
+      scripts={DETAIL_SCRIPTS}
     >
-      <DayPage date={entry.date} name={data.name} note={[tEnum(t, 'day.cat.', data.category), ...seriesNote(t, readings)]}>
+      <DayPage
+        date={entry.date}
+        name={data.name}
+        note={[tEnum(t, 'day.cat.', data.category), ...seriesNote(t, readings)]}
+        aside={
+          <>
+            {others.length > 0 && (
+              <Section title={t('days.otherTexts')}>
+                <div class="fl-list">
+                  {others.map((ref) => (
+                    <a class="fl-row fl-link-row" href={lhref(refPath(ref))}>
+                      <span class="fl-link-text">
+                        <span class="fl-row-name">{refLabel(ref)}</span>
+                        {ref.reason && <span class="fl-row-line">{ref.reason}</span>}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </Section>
+            )}
+
+            {later.length > 0 && (
+              <section class="cy-about">
+                <h2>{t('days.dates')}</h2>
+                <ul class="cy-dates">
+                  {later.map((date) => (
+                    <li>
+                      <time datetime={date}>{fullDate(date)}</time>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </>
+        }
+        foot={<TopicRow itemType="day" itemId={data.id} />}
+      >
         {readings.length > 0 ? (
           <Readings readings={readings} />
         ) : (
@@ -301,7 +334,6 @@ r.get('/dager/:dayId', async (c) => {
                 <ExpandRow id={mainTextId(i)} name={refLabel(ref)}>
                   <RunningVerses
                     bookId={ref.bookId}
-                    bookShortName={getBookInfoById(ref.bookId)?.short_name ?? ''}
                     chapter={ref.chapterId}
                     start={ref.fromVerseId}
                     end={ref.toVerseId}
@@ -313,7 +345,6 @@ r.get('/dager/:dayId', async (c) => {
             </section>
           )
         )}
-
         <section class="cy-about">
           <h2>{t('days.about')}</h2>
           <p>
@@ -332,35 +363,6 @@ r.get('/dager/:dayId', async (c) => {
               ),
           )}
         </section>
-
-        {others.length > 0 && (
-          <Section title={t('days.otherTexts')}>
-            <div class="fl-list">
-              {others.map((ref) => (
-                <a class="fl-row fl-link-row" href={lhref(refPath(ref))}>
-                  <span class="fl-link-text">
-                    <span class="fl-row-name">{refLabel(ref)}</span>
-                    {ref.reason && <span class="fl-row-line">{ref.reason}</span>}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </Section>
-        )}
-
-        {later.length > 0 && (
-          <section class="cy-about">
-            <h2>{t('days.dates')}</h2>
-            <ul class="cy-dates">
-              {later.map((date) => (
-                <li>
-                  <time datetime={date}>{fullDate(date)}</time>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <ItemTagging itemType="day" itemId={data.id} />
       </DayPage>
     </Layout>,
   );
@@ -389,10 +391,11 @@ r.get('/lesetekster/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}', async (c) => {
   return c.html(
     <Layout
       {...layoutProps(c)}
+      wide
       locales={locales}
       title={`${names}, ${fmtDate(date, { day: 'numeric', month: 'long', year: 'numeric' })} — FLOGVIT.bible`}
       description={t('rt.detailMeta', { name: names })}
-      styles={[FELLES_CSS, CSS]}
+      styles={[...DETAIL_STYLES, CSS]}
       scripts={[FELLES_JS]}
     >
       <DayPage date={date} name={names} note={seriesNote(t, texts)}>
