@@ -190,6 +190,18 @@ linje om byttet i loggen. Låser også den nye fanen seg, er testen rød. Er
 nettleseren borte, er meldingen #275 sin. Vakta er
 `test/chrome-cdp-laast-fane.test.ts`.
 
+**Den kan låse seg etter navigeringen også (#371): les siden med `measure()`,
+endre den med `evaluate()`.** `setViewport()`, `emulateFocus()`, `screenshot()`
+og `measure(fn)` lar siden være som den var, så en fane som låser seg der, byttes
+på samme måte: én gang per `navigate()`, 20 s per forsøk. `measure()` er for en
+`fn` som bare leser, eller som setter tilbake det den endret (skriftstørrelsen i
+en 150 %-måling). Klikker, skriver eller lagrer den noe, er det `evaluate()`.
+- «The tab locked up in … on …»: fanen låste seg etter at testen hadde endret
+  siden, så den byttes ikke. Det er maskinen; kjør på nytt. Neste `navigate()`
+  begynner i en ny fane, så én lås er én rød test.
+- «the function never finished, but the tab answers»: ikke en låst fane.
+  Funksjonen venter på noe som aldri kom. Det er siden eller testen.
+
 Ny sidetype ⇒ legg den i `test/pages.ts` (eller `SIDETYPER` i testen), og
 oppdater `omfang` i datafila. Temaet settes med `fv-prefs`-cookien FØR lasting:
 å bytte `data-fv-theme` etterpå målte farger midt i en `transition`.

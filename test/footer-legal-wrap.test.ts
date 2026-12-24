@@ -173,7 +173,7 @@ async function measure(locale: Locale, vp: { width: number; height: number }, sc
   await page.setViewport({ ...vp, mobile: vp.width < 500 });
   await page.navigate(`${server.url.origin}/${locale}/`);
   if (scale !== 1) await page.evaluate(scaleText, scale);
-  const m = await page.evaluate(measureRow);
+  const m = await page.measure(measureRow);
   expect(m, 'fant ingen .site-footer-legal å måle').not.toBeNull();
   return m!;
 }
@@ -227,7 +227,7 @@ describe('legal-raden i footeren brekkes ikke skjevt (#93)', () => {
     await page.setViewport({ width: 800, height: 900, mobile: false });
     await page.navigate(`${server.url.origin}/nb/`);
     await page.evaluate(scaleText, 2);
-    const m = (await page.evaluate(measureRow))!;
+    const m = (await page.measure(measureRow))!;
     expect(m).not.toBeNull();
     expect(m.lines.length, 'raden skulle brekkes ved denne tekststørrelsen').toBeGreaterThan(1);
     for (const line of m.lines) {
@@ -246,7 +246,7 @@ describe('legal-raden i footeren brekkes ikke skjevt (#93)', () => {
       await page.setViewport({ width: 1280, height: 900, mobile: false });
       await page.navigate(`${server.url.origin}/nb/`);
       if (scale !== 1) await page.evaluate(scaleText, scale);
-      const m = (await page.evaluate(measureRow))!;
+      const m = (await page.measure(measureRow))!;
       expect(m).not.toBeNull();
       expect(m.noteLine, 'copyright-en skal dele linje med merket på desktop').toBe(m.wordmarkLine);
       expect(Math.abs(m.lines[m.noteLine]!.right - m.rowRight)).toBeLessThanOrEqual(TOLERANCE);

@@ -83,11 +83,11 @@ describe('SCALE — the choice reaches every text a reader reads', () => {
     test(path, async () => {
       await page.setViewport({ width: 390, height: 844 });
       await loadWith('medium', path);
-      const medium = await page.evaluate(sizes);
+      const medium = await page.measure(sizes);
       expect(medium.elements.length, `${path}: text to measure`).toBeGreaterThan(5);
       for (const size of ['small', 'large'] as const) {
         await loadWith(size, path);
-        const now = await page.evaluate(sizes);
+        const now = await page.measure(sizes);
         expect(now.root / medium.root).toBeCloseTo(STEP[size], 2);
         const byKey = new Map(now.elements.map((e) => [e.key, e.size]));
         const stuck = medium.elements
@@ -109,9 +109,9 @@ describe('SCALE — the choice reaches every text a reader reads', () => {
       return { text: px('.verse-text'), num: px('.verse-number'), h1: px('main h1') };
     };
     await loadWith('medium', '/nb/1mos/1');
-    const m = await page.evaluate(read);
+    const m = await page.measure(read);
     await loadWith('large', '/nb/1mos/1');
-    const l = await page.evaluate(read);
+    const l = await page.measure(read);
     expect(m.text).toBeGreaterThan(0);
     for (const k of ['text', 'num', 'h1'] as const) expect(l[k] / m[k]).toBeCloseTo(STEP.large, 2);
   });
@@ -122,13 +122,13 @@ describe('BEFORE PAINT — the served page sets the size itself', () => {
     await page.setViewport({ width: 390, height: 844 });
     await loadWith('large', '/nb/1mos/1');
     await page.navigate(`${base}/nb/1mos/1`);
-    const after = await page.evaluate(() => ({
+    const after = await page.measure(() => ({
       root: getComputedStyle(document.documentElement).fontSize,
       text: parseFloat(getComputedStyle(document.querySelector('.verse-number')!).fontSize),
     }));
     expect(after.root).toBe('20px');
     await loadWith('medium', '/nb/1mos/1');
-    const medium = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.verse-number')!).fontSize));
+    const medium = await page.measure(() => parseFloat(getComputedStyle(document.querySelector('.verse-number')!).fontSize));
     expect(after.text / medium).toBeCloseTo(STEP.large, 2);
   });
 
@@ -140,8 +140,8 @@ describe('BEFORE PAINT — the served page sets the size itself', () => {
     expect(head).toContain('dataset.textSize');
     await loadWith('large', '/nb/1mos/1');
     await page.navigate(`${base}/nb/tidslinje`);
-    expect(await page.evaluate(() => document.documentElement.dataset.textSize)).toBe('large');
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('20px');
+    expect(await page.measure(() => document.documentElement.dataset.textSize)).toBe('large');
+    expect(await page.measure(() => getComputedStyle(document.documentElement).fontSize)).toBe('20px');
   });
 });
 
@@ -180,7 +180,7 @@ describe('PHONE — no page wider than the screen at either end', () => {
         for (const path of PAGES) {
           await loadWith(size, path);
           for (const scale of [1, 1.5]) {
-            const over = await page.evaluate(overflow, scale);
+            const over = await page.measure(overflow, scale);
             if (over > 1) wide.push(`${path} ${scale * 100} %: ${over} px too wide`);
           }
         }

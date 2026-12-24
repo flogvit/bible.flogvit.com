@@ -157,7 +157,7 @@ async function expectFits(url: string, navn: string, hvorfor = ''): Promise<void
   for (const vp of VIEWPORTS) {
     await page.setViewport(vp);
     for (const scale of SCALES) {
-      const m = await page.evaluate(measure, scale);
+      const m = await page.measure(measure, scale);
       const over = m.scrollWidth - m.clientWidth;
       if (over > TOLERANCE) {
         const worst = m.offenders
@@ -198,7 +198,7 @@ describe("mobil-layout: a chapter with Strong's numbers (#202)", () => {
   test('/1mos/1?bible=asvs', async () => {
     const url = pageUrl(DEFAULT_LOCALE, '/1mos/1?bible=asvs');
     await page.navigate(url);
-    expect(await page.evaluate(() => document.querySelectorAll('.strongs-num').length)).toBeGreaterThan(0);
+    expect(await page.measure(() => document.querySelectorAll('.strongs-num').length)).toBeGreaterThan(0);
     await expectFits(url, '/1mos/1?bible=asvs');
   }, 60_000);
 });
@@ -326,12 +326,12 @@ describe('the reading page has one set of controls at a time (#51, #56, #337)', 
   test('phone and wide screen reach the same four things and the same neighbours, each in one place', async () => {
     await page.navigate(pageUrl(DEFAULT_LOCALE, '/1mos/12'));
     await page.setViewport({ width: 1280, height: 900 });
-    const wide = await page.evaluate(reach);
+    const wide = await page.measure(reach);
     expect(wide).toMatchObject({ sheets: ALL, bar: false });
     expect(wide.steps).toHaveLength(2);
     for (const width of [320, 390, 768]) {
       await page.setViewport({ width, height: 844 });
-      const narrow = await page.evaluate(reach);
+      const narrow = await page.measure(reach);
       expect([width, narrow.sheets, narrow.bar, narrow.modes]).toEqual([width, ALL, true, 1]);
       expect(narrow.steps).toEqual(wide.steps);
     }
@@ -340,7 +340,7 @@ describe('the reading page has one set of controls at a time (#51, #56, #337)', 
   test('normal, reading mode and side by side are three layouts on a wide screen', async () => {
     await page.navigate(pageUrl(DEFAULT_LOCALE, '/1mos/1'));
     await page.setViewport({ width: 1280, height: 900 });
-    const columns = await page.evaluate(() =>
+    const columns = await page.measure(() =>
       ['', 'rd-reading', 'rd-half'].map((mode) => {
         document.documentElement.classList.remove('rd-reading', 'rd-half');
         if (mode) document.documentElement.classList.add(mode);
@@ -451,13 +451,13 @@ describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
         await page.navigate(url);
 
         await page.setViewport({ width: 390, height: 844 });
-        const padders = await page.evaluate(topPadders);
+        const padders = await page.measure(topPadders);
         expect([
           p.path,
           padders.map((o) => `${o.selector} (padding-top: ${o.paddingTop}, margin-top: ${o.marginTop})`),
         ]).toEqual([p.path, []]);
 
-        const gap = await page.evaluate(crumbGap);
+        const gap = await page.measure(crumbGap);
         if (gap === null) return; // sider uten brødsmule (forsiden, 404) — eierskapet er sjekket over
         gaps.set(p.path, gap);
         expect([p.path, gap <= MOBILE_MAX]).toEqual([p.path, true]);
@@ -480,7 +480,7 @@ describe('mobil-chrome: ikonknapper i headeren (#54)', () => {
     await page.navigate(`${server.url.origin}${href(DEFAULT_LOCALE, '/1mos/1')}`);
     await page.setViewport({ width: 390, height: 844 });
 
-    const bad = await page.evaluate(() => {
+    const bad = await page.measure(() => {
       const header = document.querySelector('.site-header-inner')!;
       const out: { selector: string; box: string; navn: string }[] = [];
       for (const el of header.querySelectorAll('a, button, summary')) {
@@ -590,7 +590,7 @@ describe('mobil-chrome: bunnlinjas tittel viser hele stedet (#287)', () => {
         for (const vp of VIEWPORTS) {
           await page.setViewport(vp);
           for (const scale of SCALES) {
-            const found = await page.evaluate(titleProblems, { scale, abbrs: path === '/sal/119' ? abbrs : [] });
+            const found = await page.measure(titleProblems, { scale, abbrs: path === '/sal/119' ? abbrs : [] });
             problems.push(...found.map((p) => `${vp.name}, ${scale * 100} %: ${p}`));
           }
         }
@@ -602,7 +602,7 @@ describe('mobil-chrome: bunnlinjas tittel viser hele stedet (#287)', () => {
   test('forkortelsen bærer hele boknavnet, og knappen åpner fortsatt velgeren', async () => {
     await page.navigate(pageUrl('nb', '/1mos/1'));
     await page.setViewport({ width: 390, height: 844 });
-    const got = await page.evaluate(() => {
+    const got = await page.measure(() => {
       const t = document.querySelector('.rd-bar .rd-chapter-button');
       const abbr = t?.querySelector('abbr');
       return { tag: t?.tagName, picker: t?.getAttribute('popovertarget') === 'rd-picker', abbr: abbr?.textContent, title: abbr?.getAttribute('title') };

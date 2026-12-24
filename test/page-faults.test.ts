@@ -139,20 +139,20 @@ describe('on a phone', () => {
 
   test('settings show the text size that applies', async () => {
     await open('/nb/innstillinger');
-    expect(await page.evaluate(() => (document.querySelector('[data-setting="fontSize"]:checked') as HTMLInputElement).value)).toBe('medium');
+    expect(await page.measure(() => (document.querySelector('[data-setting="fontSize"]:checked') as HTMLInputElement).value)).toBe('medium');
   });
 
   test('no label in settings is broken inside a word', async () => {
     for (const width of [320, 390]) {
       await open('/nb/innstillinger', { width, height: 844 });
-      const broken = await page.evaluate(brokenWords, '.set-label');
+      const broken = await page.measure(brokenWords, '.set-label');
       expect(broken).toEqual([]);
     }
   });
 
   test('a page heading fits on its line', async () => {
     await open('/nb/tilgjengelighet');
-    const lines = await page.evaluate(() => {
+    const lines = await page.measure(() => {
       const r = document.createRange();
       r.selectNodeContents(document.querySelector('h1')!);
       return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size;

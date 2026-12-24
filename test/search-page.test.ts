@@ -162,7 +162,7 @@ describe('on the screen', () => {
 
   test.each([[390, 844], [1280, 800]])('the first verse for «kjærlighet» is visible without scrolling (%i px)', async (width, height) => {
     await open(`/nb/sok?q=${encodeURIComponent('kjærlighet')}`, width, height);
-    const at = await page.evaluate(() => {
+    const at = await page.measure(() => {
       const first = document.querySelector('.sr-verse')!.getBoundingClientRect();
       return { bottom: first.bottom, over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });

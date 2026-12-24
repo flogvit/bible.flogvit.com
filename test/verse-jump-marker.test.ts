@@ -193,7 +193,7 @@ describe('FLATA — versene hoppet gjaldt er merket, og merket synes', () => {
   async function measure(hash: string): Promise<Vers[]> {
     await page.navigate('about:blank');
     await page.navigate(`${base()}/nb/${slug}/${chapter}${hash}`);
-    const rows = await page.evaluate(readVerses, MARKER);
+    const rows = await page.measure(readVerses, MARKER);
     expect(rows.length, `ingen vers på /nb/${slug}/${chapter}`).toBeGreaterThan(0);
     return rows;
   }
@@ -225,7 +225,7 @@ describe('FLATA — versene hoppet gjaldt er merket, og merket synes', () => {
     await page.setViewport({ width: 320, height: 720 });
     const rows = await measure(verseHash(start, end));
     expect(rows.some((r) => r.marked)).toBe(true);
-    const bredde = await page.evaluate(() => ({
+    const bredde = await page.measure(() => ({
       scroll: document.documentElement.scrollWidth,
       client: document.documentElement.clientWidth,
     }));

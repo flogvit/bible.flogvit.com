@@ -91,7 +91,7 @@ describe('kapittelsida bruker headerens bredde (#78)', () => {
     test(`de tre delene spenner nøyaktig headerens innhold på ${vp.width} px`, async () => {
       await page.setViewport({ ...vp, mobile: false });
       await page.navigate(`${server.url.origin}/nb/matt/5`);
-      const m = await page.evaluate(measure);
+      const m = await page.measure(measure);
 
       expect(m).not.toBeNull();
       expect(m!.layout).not.toBeNull();
@@ -106,7 +106,7 @@ describe('kapittelsida bruker headerens bredde (#78)', () => {
     test(`hele den ekstra bredden havner i TEKSTEN på ${vp.width} px`, async () => {
       await page.setViewport({ ...vp, mobile: false });
       await page.navigate(`${server.url.origin}/nb/matt/5`);
-      const m = await page.evaluate(measure);
+      const m = await page.measure(measure);
 
       expect(m!.toc).not.toBeNull();
       expect(m!.sidebar).not.toBeNull();
@@ -154,6 +154,6 @@ describe('a line on a tablet', () => {
 test.each(['nb', 'en', 'de', 'es', 'fi', 'sv'])('360 px (%s): the bars leave the screen to the text', async (locale) => {
   await page.setViewport({ width: 360, height: 780 });
   await page.navigate(`${server.url.origin}/${locale}/1kor/13`);
-  const height = await page.evaluate(() => ['.site-header', '.rd-bar'].reduce((n, s) => n + document.querySelector(s)!.getBoundingClientRect().height, 0));
+  const height = await page.measure(() => ['.site-header', '.rd-bar'].reduce((n, s) => n + document.querySelector(s)!.getBoundingClientRect().height, 0));
   expect(height).toBeLessThanOrEqual(120);
 });

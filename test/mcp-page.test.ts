@@ -142,13 +142,16 @@ describe('BREDDEN', () => {
   function measure(scale: number) {
     const de = document.documentElement;
     const els = Array.from(document.querySelectorAll('*')) as HTMLElement[];
+    const original = els.map((el) => el.style.fontSize);
     if (scale !== 1) {
       const sizes = els.map((el) => parseFloat(getComputedStyle(el).fontSize));
       els.forEach((el, i) => {
         if (sizes[i]) el.style.fontSize = `${sizes[i]! * scale}px`;
       });
     }
-    return { clientWidth: de.clientWidth, scrollWidth: de.scrollWidth };
+    const result = { clientWidth: de.clientWidth, scrollWidth: de.scrollWidth };
+    els.forEach((el, i) => (el.style.fontSize = original[i]!));
+    return result;
   }
 
   // Finnish and German have the longest words; English is the shortest (#70).
@@ -158,7 +161,7 @@ describe('BREDDEN', () => {
         test(`the landing page (${lang}) is not wider than ${width} px at ${scale * 100} % text`, async () => {
           await page.setViewport({ width, height: 800 });
           await page.navigate(`${server.url.origin}/?lang=${lang}`);
-          const { clientWidth, scrollWidth } = await page.evaluate(measure, scale);
+          const { clientWidth, scrollWidth } = await page.measure(measure, scale);
           const overflyt = scrollWidth - clientWidth;
           expect(overflyt > 1 ? `${overflyt} px for bred` : 'ok').toBe('ok');
         });

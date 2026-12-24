@@ -96,7 +96,7 @@ describe('a crawler still reaches every row', () => {
 test('no list is more than three screens when it opens on a phone', async () => {
   for (const path of ['/nb/personer', '/nb/historier', '/nb/tidslinje', '/nb/tall', '/de/personer', '/fi/historier']) {
     await open(path);
-    const screens = await page.evaluate(() => document.querySelector('main, #main-content, body')!.scrollHeight / innerHeight);
+    const screens = await page.measure(() => document.querySelector('main, #main-content, body')!.scrollHeight / innerHeight);
     expect(`${path} ${screens <= 3}`).toBe(`${path} true`);
   }
 });
@@ -254,7 +254,7 @@ describe('on a large screen', () => {
     '%s has rows beside each other, over the width of the page',
     async (path) => {
       await wide(path);
-      const at = await page.evaluate(() => {
+      const at = await page.measure(() => {
         const boxes = [...document.querySelectorAll<HTMLElement>('.fl-page .fl-row')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect());
         return { columns: new Set(boxes.map((b) => Math.round(b.left))).size, right: Math.max(...boxes.map((b) => b.right)), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
@@ -266,7 +266,7 @@ describe('on a large screen', () => {
 
   test('the search page has one search field, on a large screen', async () => {
     await wide('/nb/sok?q=nåde');
-    const fields = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.cmdk-form, .sr-form')].filter((f) => f.checkVisibility()).length);
+    const fields = () => page.measure(() => [...document.querySelectorAll<HTMLElement>('.cmdk-form, .sr-form')].filter((f) => f.checkVisibility()).length);
     expect(await fields()).toBe(1);
     await wide('/nb/personer');
     expect(await fields()).toBe(2);

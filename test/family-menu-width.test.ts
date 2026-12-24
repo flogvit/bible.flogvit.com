@@ -47,6 +47,7 @@ function measure(scale: number) {
   if (menu) menu.open = true;
   // Alle størrelser leses FØR noen skrives, ellers kvadreres faktoren nedover i treet.
   const els = Array.from(document.querySelectorAll('*')) as HTMLElement[];
+  const original = els.map((el) => el.style.fontSize);
   if (scale !== 1) {
     const sizes = els.map((el) => parseFloat(getComputedStyle(el).fontSize));
     els.forEach((el, i) => { if (sizes[i]) el.style.fontSize = `${sizes[i]! * scale}px`; });
@@ -57,7 +58,7 @@ function measure(scale: number) {
     const r = el.getBoundingClientRect();
     return r.width >= 2 && r.right > (pr?.right ?? 0) + 1;
   }).slice(0, 3).map((el) => `${el.tagName.toLowerCase()}.${String((el as HTMLElement).className).split(' ')[0]}`);
-  return {
+  const result = {
     scrollWidth: d.scrollWidth,
     clientWidth: d.clientWidth,
     panel: !!panel,
@@ -65,6 +66,9 @@ function measure(scale: number) {
     panelRight: pr ? Math.round(pr.right) : 0,
     sticksOut,
   };
+  els.forEach((el, i) => (el.style.fontSize = original[i]!));
+  if (menu) menu.open = false;
+  return result;
 }
 
 describe('FLOGVIT-menyen åpen på telefon (#296)', () => {
@@ -75,7 +79,7 @@ describe('FLOGVIT-menyen åpen på telefon (#296)', () => {
         const problems: string[] = [];
         for (const locale of LOCALES) {
           await page.navigate(`${server.url.origin}${href(locale, '/')}`);
-          const r = await page.evaluate(measure, scale);
+          const r = await page.measure(measure, scale);
           if (!r.panel) { problems.push(`${locale}: fant ikke menypanelet`); continue; }
           if (r.scrollWidth > r.clientWidth + 1) problems.push(`${locale}: siden er ${r.scrollWidth} px på ${r.clientWidth} px`);
           if (r.panelRight > r.clientWidth + 1 || r.panelLeft < -1) problems.push(`${locale}: panelet ligger ${r.panelLeft}–${r.panelRight} px på ${r.clientWidth} px`);

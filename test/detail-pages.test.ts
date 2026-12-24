@@ -71,7 +71,7 @@ describe('short, on a phone', () => {
   ] as const) {
     test(`${path} is under ${screens} screens`, async () => {
       await open(path);
-      expect(await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(screens);
+      expect(await page.measure(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(screens);
     });
   }
 });
@@ -80,7 +80,7 @@ describe('the songs and the topics', () => {
   test('are closed rows after the content, and no player is loaded', async () => {
     for (const path of ['/nb/personer/moses', '/nb/temaer/kjerlighet', '/nb/historier/jesus-og-nikodemus']) {
       await open(path);
-      const seen = await page.evaluate(() => {
+      const seen = await page.measure(() => {
         const row = document.querySelector<HTMLDetailsElement>('.dt-songs')!;
         const main = document.querySelector('.dt-main')!;
         return {
@@ -172,7 +172,7 @@ describe('a person', () => {
 
   test('two columns on a wide screen, one on a phone', async () => {
     const beside = () =>
-      page.evaluate(() => document.querySelector('.dt-aside')!.getBoundingClientRect().left >= document.querySelector('.dt-main')!.getBoundingClientRect().right);
+      page.measure(() => document.querySelector('.dt-aside')!.getBoundingClientRect().left >= document.querySelector('.dt-main')!.getBoundingClientRect().right);
     for (const path of ['/nb/personer/moses', '/nb/temaer/kjerlighet', '/nb/historier/jesus-og-nikodemus', '/nb/tall/7', '/nb/dager/julaften']) {
       await open(path, 1280);
       expect([path, await beside()]).toEqual([path, true]);

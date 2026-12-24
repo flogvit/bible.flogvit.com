@@ -69,7 +69,7 @@ describe('the settings', () => {
   test('are less than three screens, and every row shows what applies', async () => {
     await open('/nb/innstillinger', { fontSize: 'large', layoutMode: 'reading', showTimeline: false, searchResultTypes: { stories: false, days: false }, hiddenBibles: ['kjv'] });
     const editions = (await getBibleEditions()).filter((e) => e.philosophy !== 'source_text').length;
-    const m = await page.evaluate(() => ({
+    const m = await page.measure(() => ({
       screens: document.documentElement.scrollHeight / innerHeight,
       size: document.querySelector<HTMLInputElement>('[data-setting="fontSize"]:checked')!.value,
       view: document.querySelector<HTMLSelectElement>('[data-setting="layoutMode"]')!.selectedOptions[0]!.textContent,
@@ -148,7 +148,7 @@ describe('the editions are one list, by language', () => {
 test('Offline says nothing about what is not downloaded', async () => {
   await open('/nb/offline');
   await Bun.sleep(300);
-  const m = await page.evaluate(() => ({
+  const m = await page.measure(() => ({
     has: document.querySelector<HTMLElement>('[data-offline-has]')!.hidden,
     chosen: [...document.querySelectorAll<HTMLInputElement>('[data-dl-bible]:checked')].map((i) => i.dataset.dlBible),
   }));

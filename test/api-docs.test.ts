@@ -390,7 +390,7 @@ describe('BREDDEN', () => {
       test(`/api/docs er ikke bredere enn ${width} px ved ${scale * 100} % tekst`, async () => {
         await page.setViewport({ width, height: 800 });
         await page.navigate(`${server.url.origin}/api/docs`);
-        const { clientWidth, scrollWidth, offenders } = await page.evaluate(measure, scale);
+        const { clientWidth, scrollWidth, offenders } = await page.measure(measure, scale);
         // 1 px slingring er Chromes avrunding, ikke overflyt (som #50s vakt).
         const overflyt = scrollWidth - clientWidth;
         expect(overflyt > 1 ? `${overflyt} px for bred: ${offenders.join(', ')}` : 'ok').toBe('ok');
