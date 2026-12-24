@@ -386,6 +386,7 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
       { dataType: 'topics', itemId: '_singleton', data: TOPICS, updatedAt: now },
       { dataType: 'settings', itemId: '_singleton', data: SETTINGS, updatedAt: now },
       { dataType: 'favorites', itemId: '2-1-1', data: theirs, updatedAt: now },
+      { dataType: 'readingProgress', itemId: '2-1', data: { firstAt: 1000, lastAt: 2000, count: 5, opens: 6 }, updatedAt: now },
     ]);
 
     let t0 = Date.now();
@@ -402,6 +403,9 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
         localStorage.setItem('bible-topics', JSON.stringify({ topics: [topic], verseTopics: [], itemTopics: [] }));
         localStorage.setItem('bible-settings', JSON.stringify({ fontSize: 30 }));
         localStorage.setItem('bible-favorites', JSON.stringify([favorite]));
+        // The chapter is opened here for the first time, as far as this device knows.
+        const opened = { firstAt: null, lastAt: 3000, count: 0, opens: 1 };
+        localStorage.setItem('bible-reading-progress', JSON.stringify({ '2-1': opened }));
       },
       added,
       mine,
@@ -421,6 +425,10 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
     const favorites = (await local(page, 'bible-favorites')) as unknown[];
     expect(favorites).toContainEqual(theirs);
     expect(favorites).toContainEqual(mine);
+    // Five readings elsewhere are still five: the reading map would otherwise show the chapter as unread.
+    const read = { firstAt: 1000, lastAt: 3000, count: 5, opens: 6 };
+    expect(((await local(page, 'bible-reading-progress')) as Record<string, unknown>)['2-1']).toEqual(read);
+    expect((await serverItem(CHROME_USER, 'readingProgress', '2-1'))?.data).toEqual(read);
 
     // The same on a device with an older copy. A reading position is one value:
     // book from one device and verse from another is a place nobody has read.

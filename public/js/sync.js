@@ -320,14 +320,21 @@ function takeOutChanges(sent) {
 /** Through the patched setItem/removeItem, so the changes are in the outbox and are sent next. */
 function putBackChanges(changed) {
   for (const { key, now, before } of changed) {
-    const { kind, whole, id } = MAP[key];
+    const { kind, whole, id, merge } = MAP[key];
     const server = readJSON(key, null);
     if (now === null) {
       // Only what the reader has seen can be removed (#132).
       if (kind === 'singleton' && same(before, server)) localStorage.removeItem(key);
       continue;
     }
-    localStorage.setItem(key, JSON.stringify(whole ? now : replayChange(before, now, server, id)));
+    const value = whole ? now : replayChange(before, now, server, id);
+    if (merge) {
+      // Counts and times are not replaced field by field: 5 readings elsewhere and 0 here are 5.
+      for (const itemId of Object.keys(now)) {
+        if (!same(before?.[itemId], now[itemId])) value[itemId] = merge(server?.[itemId], now[itemId]);
+      }
+    }
+    localStorage.setItem(key, JSON.stringify(value));
   }
 }
 
