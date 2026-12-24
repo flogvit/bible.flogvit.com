@@ -123,18 +123,60 @@ export const UNCHECKED_TABLES: UncheckedTable[] = [
 /** A table whose rows only exist through a parent in the same language. */
 export interface ChildTable {
   table: string;
-  /** The column holding the parent's `id`. */
-  key: string;
   parent: string;
+  /** The parents that are not there, with the number of rows each left behind. */
+  find: string;
+  /** Deletes those rows, except in a language where the parent table is empty. */
+  prune: string;
 }
 
 // Deleting a parent leaves its children behind: their own addresses are fine, so
 // the sweep over addresses never sees them. Two prophecies with a dead address
 // went that way and left ten fulfilments (#172).
+//
+// The queries are written out per table, so that no SQL is put together from names.
+// A parent table with nothing in a language is no truth to measure against: `prune`
+// leaves the children in that language alone, `find` still reports them.
 export const CHILD_TABLES: ChildTable[] = [
-  { table: 'timeline_references', key: 'event_id', parent: 'timeline_events' },
-  { table: 'prophecy_fulfillments', key: 'prophecy_id', parent: 'prophecies' },
-  { table: 'gospel_parallel_passages', key: 'parallel_id', parent: 'gospel_parallels' },
+  {
+    table: 'timeline_references',
+    parent: 'timeline_events',
+    find: `SELECT c.event_id AS id, c.language, COUNT(*) AS n
+           FROM timeline_references c
+           LEFT JOIN timeline_events p ON p.id = c.event_id AND p.language = c.language
+           WHERE p.id IS NULL
+           GROUP BY c.event_id, c.language`,
+    prune: `DELETE c FROM timeline_references c
+            JOIN (SELECT DISTINCT language FROM timeline_events) l ON l.language = c.language
+            LEFT JOIN timeline_events p ON p.id = c.event_id AND p.language = c.language
+            WHERE p.id IS NULL`,
+  },
+  {
+    table: 'prophecy_fulfillments',
+    parent: 'prophecies',
+    find: `SELECT c.prophecy_id AS id, c.language, COUNT(*) AS n
+           FROM prophecy_fulfillments c
+           LEFT JOIN prophecies p ON p.id = c.prophecy_id AND p.language = c.language
+           WHERE p.id IS NULL
+           GROUP BY c.prophecy_id, c.language`,
+    prune: `DELETE c FROM prophecy_fulfillments c
+            JOIN (SELECT DISTINCT language FROM prophecies) l ON l.language = c.language
+            LEFT JOIN prophecies p ON p.id = c.prophecy_id AND p.language = c.language
+            WHERE p.id IS NULL`,
+  },
+  {
+    table: 'gospel_parallel_passages',
+    parent: 'gospel_parallels',
+    find: `SELECT c.parallel_id AS id, c.language, COUNT(*) AS n
+           FROM gospel_parallel_passages c
+           LEFT JOIN gospel_parallels p ON p.id = c.parallel_id AND p.language = c.language
+           WHERE p.id IS NULL
+           GROUP BY c.parallel_id, c.language`,
+    prune: `DELETE c FROM gospel_parallel_passages c
+            JOIN (SELECT DISTINCT language FROM gospel_parallels) l ON l.language = c.language
+            LEFT JOIN gospel_parallels p ON p.id = c.parallel_id AND p.language = c.language
+            WHERE p.id IS NULL`,
+  },
 ];
 
 export interface DanglingFinding {
@@ -239,14 +281,8 @@ export interface OrphanFinding {
 /** Finds every row whose parent is gone. Only reads. */
 export async function findOrphans(sql: SQL): Promise<OrphanFinding[]> {
   const findings: OrphanFinding[] = [];
-  for (const { table, key, parent } of CHILD_TABLES) {
-    const rows = (await sql.unsafe(
-      `SELECT c.${key} AS id, c.language, COUNT(*) AS n
-       FROM ${table} c
-       LEFT JOIN ${parent} p ON p.id = c.${key} AND p.language = c.language
-       WHERE p.id IS NULL
-       GROUP BY c.${key}, c.language`,
-    )) as { id: string; language: string; n: number }[];
+  for (const { table, parent, find } of CHILD_TABLES) {
+    const rows = (await sql.unsafe(find)) as { id: string; language: string; n: number }[];
     findings.push(...rows.map((r) => ({ table, parent, id: r.id, language: r.language, rows: Number(r.n) })));
   }
   return findings;
@@ -359,21 +395,8 @@ export async function pruneDanglingRefs(sql: SQL): Promise<PruneReport> {
     );
   }
 
-  // Last, so that a parent deleted above takes its children in the same run. A
-  // parent table with nothing in a language is no truth to measure against, and
-  // the children in that language are left alone.
-  for (const { table, key, parent } of CHILD_TABLES) {
-    note(
-      report.orphaned,
-      table,
-      await run(
-        `DELETE c FROM ${table} c
-         JOIN (SELECT DISTINCT language FROM ${parent}) l ON l.language = c.language
-         LEFT JOIN ${parent} p ON p.id = c.${key} AND p.language = c.language
-         WHERE p.id IS NULL`,
-      ),
-    );
-  }
+  // Last, so that a parent deleted above takes its children in the same run.
+  for (const { table, prune } of CHILD_TABLES) note(report.orphaned, table, await run(prune));
 
   return report;
 }

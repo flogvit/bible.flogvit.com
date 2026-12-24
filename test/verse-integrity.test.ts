@@ -185,8 +185,6 @@ function childTablesInSchema(): string[] {
 }
 
 describe('rows whose parent is gone', () => {
-  const childTables = CHILD_TABLES.map((c) => c.table).sort();
-
   test('no row in the database lacks its parent', async () => {
     const report = (await findOrphans(db()))
       .map((o) => `${o.table}: ${o.rows} rows for ${o.id} (${o.language}), which is not in ${o.parent}`)
@@ -196,7 +194,7 @@ describe('rows whose parent is gone', () => {
 
   test('every child table in the schema is in the sweep', () => {
     expect(childTablesInSchema()).toContain('prophecy_fulfillments');
-    expect(childTablesInSchema().sort()).toEqual(childTables);
+    expect(childTablesInSchema().sort()).toEqual(CHILD_TABLES.map((c) => c.table).sort());
   });
 
   // The real pruning on seeded rows, rolled back: the local database is shared.
@@ -239,7 +237,7 @@ describe('rows whose parent is gone', () => {
       ]);
 
       const { orphaned } = await pruneDanglingRefs(tx);
-      expect(Object.keys(orphaned).sort()).toEqual(childTables);
+      expect(orphaned).toEqual({ timeline_references: 1, prophecy_fulfillments: 2, gospel_parallel_passages: 1 });
       expect(await seededOrphans(tx)).toEqual(['prophecy_fulfillments t172-unmeasured xx 1']);
       const kept = (await tx`
         SELECT prophecy_id AS id, language FROM prophecy_fulfillments WHERE prophecy_id LIKE 't172-%' ORDER BY language
