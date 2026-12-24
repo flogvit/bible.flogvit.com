@@ -73,7 +73,7 @@ describe('a crawler still reaches every row', () => {
   test('persons', async () => {
     const found = await crawl('/en/personer', (p) => /^\/en\/personer\/[^/]+$/.test(p));
     const ids = (await getAllPersonsData('en')).map((p) => p.id);
-    expect(ids.length).toBeGreaterThan(2000);
+    expect(ids.length).toBeGreaterThan(1800);
     expect(missing(ids, found, '/en/personer')).toEqual([]);
   });
 

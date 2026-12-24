@@ -12,6 +12,7 @@
 
 **Bug fixes**
 - Search finds words, not letters inside other words. Searching for the Norwegian “jul” (Christmas) no longer finds “skjult” (hidden). The beginning of a word is enough, as before.
+- A person has one page. Noah, Moses, Elisha and more than a hundred others were there twice, and some lesser-known people, such as Haman's son Adalia, had the life story of somebody else. Old links lead to the right page.
 - The choice of verse numbering has the 13 that work. It listed more than a thousand that changed nothing.
 
 ## 2026-12-24 — The texts of the day stand open
