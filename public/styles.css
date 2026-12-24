@@ -709,6 +709,15 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   .menu-links a { display: flex; align-items: center; min-height: 44px; font-size: 1.0625rem; font-weight: 500; line-height: 1.2; color: var(--ink); hyphens: auto; overflow-wrap: anywhere; }
 }
 
+/* 360 px has room for the header in one row when the air between the buttons,
+   which have their own, is less (#361). It still breaks when the text is larger. */
+@media (max-width: 24em) {
+  .site-header-inner { padding: 8px 8px 8px 12px; gap: 2px; }
+  .header-controls { gap: 2px; }
+  /* «Kirjaudu sisään» and «Iniciar sesión» take two lines in the same button. */
+  .account-chip { max-width: 5.25rem; white-space: normal; line-height: 1.15; text-align: center; }
+}
+
 /* ---------- main + footer ---------- */
 
 .site-main {

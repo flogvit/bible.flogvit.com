@@ -10,6 +10,8 @@
 
 .rd-page { --rd-gap: 44px; }
 .site-main:has(.rd-page) { padding-top: 12px; padding-bottom: 24px; }
+/* A tablet had 88–112 characters on a line; about 72 is easier to follow (#364). */
+@media (max-width: 68.74em) { .rd-page { max-width: 39rem; margin: 0 auto; } }
 
 .rd-top { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 48px; }
 .rd-title { margin: 0; font-family: var(--font-serif); font-size: 2rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
@@ -187,8 +189,10 @@
 .rd-study-button { min-height: 44px; padding: 0 6px; font-size: 0.9375rem !important; font-weight: 600 !important; }
 /* On a phone the pill says what it is without arrows. */
 @media (max-width: 30em) { .rd-pill .rd-down { display: none; } }
-/* Little room or large text: the pill gets a line of its own. */
-@media (max-width: 23em) {
+@media (max-width: 24em) { .rd-pill button { padding: 0 6px; } }
+/* Little room or large text: the pill gets a line of its own. 360 px, the width
+   of most Android phones, has room for one line at normal text (#361). */
+@media (max-width: 22em) {
   .rd-bar { grid-template-columns: 44px auto auto 44px; justify-content: space-between; }
   .rd-pill { grid-row: 1; grid-column: 1 / -1; }
 }
