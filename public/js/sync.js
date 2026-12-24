@@ -25,6 +25,7 @@ const BASE_KEY = 'bible-sync-base';
 const DELETED_KEY = 'bible-sync-deleted';
 
 import { mergeProgress } from './reading-progress.js';
+import { replayChange, same } from './replay-change.js';
 import { readStrings, intlLocale } from './locale.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON } from './store.js';
@@ -33,11 +34,12 @@ const t = readStrings(document.body);
 
 // `merge` settes på typer der nyeste-vinner er feil: framdrift skal aldri
 // kunne slettes av en enhet som lå bakpå. Serveren bruker samme funksjon.
+// `whole`: the fields belong together, so a change replaces the value (#155).
 const MAP = {
   'bible-settings': { type: 'settings', kind: 'singleton' },
   'bible-topics': { type: 'topics', kind: 'singleton' },
   'activeReadingPlan': { type: 'activePlan', kind: 'singleton' },
-  'bible-reading-position': { type: 'readingPosition', kind: 'singleton' },
+  'bible-reading-position': { type: 'readingPosition', kind: 'singleton', whole: true },
   'bible-verse-versions': { type: 'verseVersions', kind: 'singleton' },
   'readingPlanProgress': { type: 'planProgress', kind: 'record' },
   'bible-reading-progress': { type: 'readingProgress', kind: 'record', merge: mergeProgress },
@@ -57,14 +59,8 @@ function writeRaw(key, value) {
   } catch {}
 }
 
-// Keys the reader changed after the sync under way was sent (#155). The answer
-// describes the server BEFORE that change, so it neither overwrites these nor
-// takes them out of the outbox.
-let changedSinceSend = new Set();
-
 // ── Endringsfangst: patch setItem, husk pending på tvers av sidelastinger ─
 function markPending(key) {
-  changedSinceSend.add(key);
   const pending = new Set(readJSON(PENDING_KEY, []));
   if (!pending.has(key)) {
     pending.add(key);
@@ -154,19 +150,10 @@ function buildChanges(pendingKeys) {
   return changes;
 }
 
-function updateShadow(pushed) {
-  const old = readJSON(SHADOW_KEY, {});
+function updateShadow() {
   const shadow = {};
   for (const [key, spec] of Object.entries(MAP)) {
     if (spec.kind !== 'items') continue;
-    if (changedSinceSend.has(key)) {
-      // The local list is ahead of the server. What the server has is what it
-      // had plus what was just pushed: an item removed meanwhile must still be
-      // known, or its deletion is never sent.
-      const sent = pushed.filter((ch) => ch.dataType === spec.type && !ch.deleted).map((ch) => ch.itemId);
-      shadow[spec.type] = [...new Set([...(old[spec.type] || []), ...sent])];
-      continue;
-    }
     const items = readJSON(key, []);
     shadow[spec.type] = (Array.isArray(items) ? items : []).map((i) => String(spec.id(i))).filter((x) => x !== 'undefined');
   }
@@ -185,7 +172,7 @@ function applyServerChanges(changes) {
     for (const [type, list] of byType) {
       const key = TYPE_TO_KEY[type];
       const spec = key && MAP[key];
-      if (!spec || changedSinceSend.has(key)) continue;
+      if (!spec) continue;
       if (spec.kind === 'singleton') {
         applySingleton(key, type, list[list.length - 1]);
       } else if (spec.kind === 'record') {
@@ -250,11 +237,11 @@ async function syncNow(full) {
     // og push utboksen i SAMME kall, så offline-endringer aldri overskrives.
     const lastSyncAt = full ? 0 : readJSON(LAST_SYNC_KEY, 0);
     let pending = readJSON(PENDING_KEY, []);
-    changedSinceSend = new Set();
     // Helt førstegangs: push alt enheten HAR lokalt. Singletons den ikke har,
     // hoppes over i buildChanges — ellers ble de null over serverens (#132).
     if (full && !readJSON(LAST_SYNC_KEY, 0)) pending = Object.keys(MAP);
     const changes = buildChanges(pending);
+    const sent = localCopies();
     const res = await fetch('/api/sync', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -269,15 +256,21 @@ async function syncNow(full) {
     }
     if (!res.ok) return; // utboksen står — prøver igjen ved neste endring/online
     const result = await res.json();
-    if (full) {
-      rebuildFromServer(result.changes || [], changes);
-    } else if (Array.isArray(result.changes) && result.changes.length > 0) {
-      applyServerChanges(result.changes);
+    const meanwhile = takeOutChanges(sent);
+    try {
+      if (full) {
+        rebuildFromServer(result.changes || [], changes);
+      } else if (Array.isArray(result.changes) && result.changes.length > 0) {
+        applyServerChanges(result.changes);
+      }
+      rememberPushed(changes, result.changes || []);
+      writeRaw(LAST_SYNC_KEY, result.syncedAt || Date.now());
+      writeRaw(PENDING_KEY, []);
+      updateShadow();
+    } finally {
+      putBackChanges(meanwhile);
     }
-    rememberPushed(changes, result.changes || []);
-    writeRaw(LAST_SYNC_KEY, result.syncedAt || Date.now());
-    writeRaw(PENDING_KEY, [...changedSinceSend]);
-    updateShadow(changes);
+    if (full) document.dispatchEvent(new CustomEvent('bibel:sync-rebuilt'));
     setStatus(t('is.syncedChanges', {
       when: new Date(result.syncedAt || Date.now()).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }),
     }));
@@ -285,26 +278,57 @@ async function syncNow(full) {
     // nettverksfeil — stille, prøver igjen senere
   } finally {
     syncing = false;
-    // Their own timer may have fired while this call was under way.
-    if (changedSinceSend.size > 0) scheduleSync();
   }
 }
 
 // En pushet singleton som serveren IKKE sendte tilbake, ble godtatt — den er
 // nå versjonen enheten har sett. Sendte serveren sin egen, har gjenoppbyggingen
-// alt satt basen til den. Slettemerkene er levert i begge tilfeller, unntatt for
-// en verdi som er endret siden: der kan merket være nytt.
+// alt satt basen til den. Slettemerkene er levert i begge tilfeller.
 function rememberPushed(pushed, returned) {
   const returnedTypes = new Set(returned.filter((ch) => ch.itemId === '_singleton').map((ch) => ch.dataType));
   const delivered = new Set();
   for (const ch of pushed) {
     if (ch.itemId !== '_singleton') continue;
-    const key = TYPE_TO_KEY[ch.dataType];
-    if (!changedSinceSend.has(key)) delivered.add(key);
+    delivered.add(TYPE_TO_KEY[ch.dataType]);
     if (!returnedTypes.has(ch.dataType)) setBase(ch.dataType, ch.updatedAt);
   }
   const deleted = readJSON(DELETED_KEY, []);
   if (deleted.some((k) => delivered.has(k))) writeRaw(DELETED_KEY, deleted.filter((k) => !delivered.has(k)));
+}
+
+// ── Changes made while a call is under way (#155) ──────────────────
+// The answer describes the server before them. They are taken out, the answer is
+// applied to the copy the call was made from, and they are put back on top: all
+// in one go, so no island sees the steps between.
+function localCopies() {
+  return Object.keys(MAP).map((key) => [key, localStorage.getItem(key)]);
+}
+
+/** Puts the copies in `sent` back, and returns what was changed since. */
+function takeOutChanges(sent) {
+  const changed = [];
+  for (const [key, raw] of sent) {
+    if (localStorage.getItem(key) === raw) continue;
+    const now = readJSON(key, null);
+    if (raw === null) rawRemoveItem(key);
+    else rawSetItem(key, raw);
+    changed.push({ key, now, before: readJSON(key, null) });
+  }
+  return changed;
+}
+
+/** Through the patched setItem/removeItem, so the changes are in the outbox and are sent next. */
+function putBackChanges(changed) {
+  for (const { key, now, before } of changed) {
+    const { kind, whole, id } = MAP[key];
+    const server = readJSON(key, null);
+    if (now === null) {
+      // Only what the reader has seen can be removed (#132).
+      if (kind === 'singleton' && same(before, server)) localStorage.removeItem(key);
+      continue;
+    }
+    localStorage.setItem(key, JSON.stringify(whole ? now : replayChange(before, now, server, id)));
+  }
 }
 
 function scheduleSync() {
@@ -327,7 +351,6 @@ function rebuildFromServer(serverChanges, pushedChanges) {
   applying = true;
   try {
     for (const [key, spec] of Object.entries(MAP)) {
-      if (changedSinceSend.has(key)) continue;
       const serverItems = byType.get(spec.type) || new Map();
       if (spec.kind === 'singleton') {
         const ch = serverItems.get('_singleton');
@@ -364,7 +387,6 @@ function rebuildFromServer(serverChanges, pushedChanges) {
   } finally {
     applying = false;
   }
-  document.dispatchEvent(new CustomEvent('bibel:sync-rebuilt'));
 }
 
 // ── Omdøpte bibel-ID-er (2026-07-26) ───────────────────────────────

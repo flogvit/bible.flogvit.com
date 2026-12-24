@@ -56,9 +56,10 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   et non-goal. En leseplan er et spørsmål mot kartet (`planCoverage()`).
 - **Singletons i sync (#132): fravær er aldri en sletting.** Klienten pusher bare
   det den HAR; serveren avviser `null` over ekte data uten `baseUpdatedAt`.
-- **En endring gjort mens en synk er underveis (#155)** er nyere enn svaret:
-  nøklene i `changedSinceSend` (`public/js/sync.js`) overskrives ikke av svaret,
-  blir stående i utboksen og sendes rett etterpå.
+- **En endring gjort mens en synk er underveis (#155)** er nyere enn svaret,
+  men bygger ofte på en eldre kopi enn serverens. Svaret anvendes helt, og bare det
+  leseren endret legges oppå (`public/js/replay-change.js`). La aldri den lokale
+  blobben stå i stedet: den sletter det andre enheter har lagret.
 - **Offline (#14, #136):** skallet caches PER SPRÅK (`cacheOfflineShell()`),
   nedlastingen går forbi SW-cachen (`x-bibel-offline`).
 - **«Ny versjon er lagt ut» (#161):** `public/js/ny-versjon.js` er en byte-kopi av

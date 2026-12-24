@@ -103,10 +103,10 @@ interface Change {
   baseUpdatedAt?: number;
 }
 
-async function post(deviceId: string, changes: Change[], lastSyncAt = 0) {
+async function post(deviceId: string, changes: Change[], lastSyncAt = 0, headers = AUTH) {
   const res = await app.request('/api/sync', {
     method: 'POST',
-    headers: AUTH,
+    headers,
     body: JSON.stringify({ deviceId, lastSyncAt, changes }),
   });
   expect(res.status).toBe(200);
@@ -178,9 +178,13 @@ describe('serveren: null over ekte data krever at klienten har sett versjonen', 
 
 const base = () => `http://localhost:${server.port}`;
 
-/** Logger profilen inn og åpner `path`. Cookien må settes på opprinnelsen først. */
+/**
+ * Logger profilen inn og åpner `path`. Cookien må settes på opprinnelsen først,
+ * og det skjer på en side UTEN øyer: en vanlig side starter sin egen synk, og
+ * da vet verken `waitForSync` eller `holdSync` hvilken av de to de traff (#155).
+ */
 async function openSignedIn(chrome: Chrome, path: string): Promise<Page> {
-  const page = await chrome.open(`${base()}/nb/om`);
+  const page = await chrome.open(`${base()}/robots.txt`);
   await page.evaluate(() => {
     document.cookie = 'fv-session=ny-enhet-chrome; path=/';
   });
@@ -365,6 +369,85 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
     await waitForSync(page, t0);
     expect(await local(page, 'bible-reading-position')).toBeNull();
     expect(await local(page, 'bible-favorites')).toEqual([KEPT]);
+
+    await page.close();
+  });
+
+  // The local copy such a change is made on may be older than the server's, or
+  // empty: topics and settings are one blob each, so pushing that copy would
+  // wipe what the other devices have saved.
+  test('a change made during the first sync of a new device wipes nothing from the others', async () => {
+    const theirs = { bookId: 2, chapter: 1, verse: 1, addedAt: 3000 };
+    const mine = { bookId: 2, chapter: 1, verse: 2, addedAt: 4000 };
+    const now = Date.now();
+    const fromOtherDevice = (changes: Change[]) =>
+      post('other-device', changes, 0, { ...AUTH, cookie: 'fv-session=ny-enhet-chrome' });
+    await fromOtherDevice([
+      { dataType: 'topics', itemId: '_singleton', data: TOPICS, updatedAt: now },
+      { dataType: 'settings', itemId: '_singleton', data: SETTINGS, updatedAt: now },
+      { dataType: 'favorites', itemId: '2-1-1', data: theirs, updatedAt: now },
+    ]);
+
+    let t0 = Date.now();
+    const page = await openSignedIn(b, '/nb/emner');
+    await waitForSync(page, t0);
+    await page.evaluate(() => localStorage.clear());
+    t0 = Date.now();
+    const hold = holdSync();
+    await page.navigate(`${base()}/nb/emner`);
+    await hold.arrived;
+    const added = { id: 't2', name: 'Håp' };
+    await page.evaluate(
+      (topic: unknown, favorite: unknown) => {
+        localStorage.setItem('bible-topics', JSON.stringify({ topics: [topic], verseTopics: [], itemTopics: [] }));
+        localStorage.setItem('bible-settings', JSON.stringify({ fontSize: 30 }));
+        localStorage.setItem('bible-favorites', JSON.stringify([favorite]));
+      },
+      added,
+      mine,
+    );
+    hold.release();
+    await waitForSync(page, t0);
+
+    const topics = { ...TOPICS, topics: [...TOPICS.topics, added] };
+    const settings = { ...SETTINGS, fontSize: 30 };
+    expect((await serverSingleton(CHROME_USER, 'topics'))?.data).toEqual(topics);
+    expect((await serverSingleton(CHROME_USER, 'settings'))?.data).toEqual(settings);
+    expect((await serverItem(CHROME_USER, 'favorites', '2-1-1'))?.deleted).toBe(false);
+    expect((await serverItem(CHROME_USER, 'favorites', '2-1-2'))?.data).toEqual(mine);
+    // And here at once, not only after the next page load.
+    expect(await local(page, 'bible-topics')).toEqual(topics);
+    expect(await local(page, 'bible-settings')).toEqual(settings);
+    const favorites = (await local(page, 'bible-favorites')) as unknown[];
+    expect(favorites).toContainEqual(theirs);
+    expect(favorites).toContainEqual(mine);
+
+    // The same on a device with an older copy. A reading position is one value:
+    // book from one device and verse from another is a place nobody has read.
+    const positionMeanwhile = async (elsewhere: unknown, here: unknown) => {
+      const t = Date.now();
+      await fromOtherDevice([{ dataType: 'readingPosition', itemId: '_singleton', data: elsewhere, updatedAt: t }]);
+      const held = holdSync();
+      await page.navigate(`${base()}/nb/emner`);
+      await held.arrived;
+      await page.evaluate((p: unknown) => {
+        if (p === null) localStorage.removeItem('bible-reading-position');
+        else localStorage.setItem('bible-reading-position', JSON.stringify(p));
+      }, here);
+      held.release();
+      await waitForSync(page, t);
+      return [
+        await local(page, 'bible-reading-position'),
+        (await serverSingleton(CHROME_USER, 'readingPosition'))?.data,
+      ];
+    };
+    const seen = { bookSlug: '2-mosebok', chapter: 4, verse: 2 };
+    const moved = { ...seen, verse: 9 };
+    const elsewhere = { bookSlug: 'matteus', chapter: 5, verse: 1 };
+    await positionMeanwhile(elsewhere, seen);
+    expect(await positionMeanwhile(elsewhere, moved)).toEqual([moved, moved]);
+    // Removing it here does not remove a position this device has never seen (#132).
+    expect(await positionMeanwhile(elsewhere, null)).toEqual([elsewhere, elsewhere]);
 
     await page.close();
   });
