@@ -11,7 +11,7 @@
 - The search page has one search field on a large screen, not two.
 
 **Bug fixes**
-- Search finds words, not letters inside other words. “jul” no longer finds “skjult”, and “ånd” no longer finds “hånd”. The beginning of a word is enough, as before.
+- Search finds words, not letters inside other words. Searching for the Norwegian “jul” (Christmas) no longer finds “skjult” (hidden). The beginning of a word is enough, as before.
 - The choice of verse numbering has the 13 that work. It listed more than a thousand that changed nothing.
 
 ## 2026-12-24 — The texts of the day stand open
