@@ -1,5 +1,19 @@
 # Release notes
 
+## 2026-12-24 — Search for words, and room on every screen
+
+**New features**
+- Lists such as people, stories, themes, prophecies and the church year use the whole width of a large screen, with rows beside each other.
+
+**Polish**
+- On a narrow phone the bars at the top and the bottom of a chapter are one row each, so there is more room for the text.
+- On a tablet the lines in a chapter are shorter and easier to follow.
+- The search page has one search field on a large screen, not two.
+
+**Bug fixes**
+- Search finds words, not letters inside other words. “jul” no longer finds “skjult”, and “ånd” no longer finds “hånd”. The beginning of a word is enough, as before.
+- The choice of verse numbering has the 13 that work. It listed more than a thousand that changed nothing.
+
 ## 2026-12-24 — The texts of the day stand open
 
 **Polish**
