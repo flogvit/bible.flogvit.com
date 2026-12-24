@@ -41,6 +41,23 @@ let mock: ReturnType<typeof Bun.serve>;
 let server: ReturnType<typeof Bun.serve>;
 let app: ReturnType<typeof createApp>;
 
+/** While set, the answer to `/api/sync` waits here: the server has saved, the page does not know yet. */
+let heldSync: { arrived: () => void; released: Promise<void> } | null = null;
+
+/** Holds the answers to `/api/sync` until `release()`; `arrived` resolves when the first one is held. */
+function holdSync() {
+  const arrived = Promise.withResolvers<void>();
+  const released = Promise.withResolvers<void>();
+  heldSync = { arrived: arrived.resolve, released: released.promise };
+  return {
+    arrived: arrived.promise,
+    release() {
+      heldSync = null;
+      released.resolve();
+    },
+  };
+}
+
 async function cleanup() {
   const sql = getSql();
   for (const id of USERS) {
@@ -57,7 +74,17 @@ beforeAll(async () => {
   app = createApp();
   await ensureSchema(getSql());
   await cleanup();
-  server = Bun.serve({ port: 0, fetch: app.fetch });
+  server = Bun.serve({
+    port: 0,
+    async fetch(req) {
+      const res = await app.fetch(req);
+      if (heldSync && new URL(req.url).pathname === '/api/sync') {
+        heldSync.arrived();
+        await heldSync.released;
+      }
+      return res;
+    },
+  });
 }, 60_000);
 
 afterAll(async () => {
@@ -86,10 +113,10 @@ async function post(deviceId: string, changes: Change[], lastSyncAt = 0) {
   return (await res.json()) as { syncedAt: number; changes: Change[] };
 }
 
-async function serverSingleton(userId: number, dataType: string) {
+async function serverItem(userId: number, dataType: string, itemId: string) {
   const [row] = (await getSql()`
     SELECT data, updated_at, deleted FROM sync_items
-    WHERE user_id = ${userId} AND data_type = ${dataType} AND item_id = '_singleton'
+    WHERE user_id = ${userId} AND data_type = ${dataType} AND item_id = ${itemId}
   `) as { data: unknown; updated_at: number | bigint; deleted: number }[];
   if (!row) return undefined;
   return {
@@ -98,6 +125,8 @@ async function serverSingleton(userId: number, dataType: string) {
     deleted: !!row.deleted,
   };
 }
+
+const serverSingleton = (userId: number, dataType: string) => serverItem(userId, dataType, '_singleton');
 
 const TOPICS = { topics: [{ id: 't1', name: 'Nåde' }], verseTopics: [], itemTopics: [] };
 
@@ -278,5 +307,63 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
 
     await pageA.close();
     await pageB.close();
+  });
+
+  // With a slow answer the test above failed too (#155): a reading position set
+  // right after a page load was gone. The answer describes the server BEFORE
+  // the change, and the client wrote it over the change and emptied the outbox.
+  // The answer is held here, so the change always lands in that window.
+  test('a change made while a sync is under way survives the answer', async () => {
+    const POS = { bookSlug: '2-mosebok', chapter: 4, verse: 2 };
+    const KEPT = { bookId: 1, chapter: 1, verse: 1, addedAt: 1000 };
+    const REGRETTED = { bookId: 1, chapter: 1, verse: 2, addedAt: 2000 };
+    const change = (page: Page, position: unknown, favorites: unknown) =>
+      page.evaluate(
+        (p: unknown, f: unknown) => {
+          if (p === null) localStorage.removeItem('bible-reading-position');
+          else localStorage.setItem('bible-reading-position', JSON.stringify(p));
+          localStorage.setItem('bible-favorites', JSON.stringify(f));
+        },
+        position,
+        favorites,
+      );
+
+    let t0 = Date.now();
+    const page = await openSignedIn(a, '/nb/emner');
+    await waitForSync(page, t0);
+
+    // During the full sync of a page load: a singleton and a list item are new.
+    t0 = Date.now();
+    let hold = holdSync();
+    await page.navigate(`${base()}/nb/emner`);
+    await hold.arrived;
+    await change(page, POS, [KEPT]);
+    hold.release();
+    await waitForSync(page, t0);
+    expect(await local(page, 'bible-reading-position')).toEqual(POS);
+    expect(await local(page, 'bible-favorites')).toEqual([KEPT]);
+    expect((await serverSingleton(CHROME_USER, 'readingPosition'))?.data).toEqual(POS);
+    expect((await serverItem(CHROME_USER, 'favorites', '1-1-1'))?.data).toEqual(KEPT);
+
+    // During a push: what is being pushed is taken away again.
+    t0 = Date.now();
+    hold = holdSync();
+    await change(page, { ...POS, verse: 9 }, [KEPT, REGRETTED]);
+    await hold.arrived;
+    await change(page, null, [KEPT]);
+    hold.release();
+    await waitForSync(page, t0);
+    expect((await serverSingleton(CHROME_USER, 'readingPosition'))?.deleted).toBe(true);
+    expect((await serverItem(CHROME_USER, 'favorites', '1-1-2'))?.deleted).toBe(true);
+    expect((await serverItem(CHROME_USER, 'favorites', '1-1-1'))?.deleted).toBe(false);
+
+    // And the next page load does not bring any of it back.
+    t0 = Date.now();
+    await page.navigate(`${base()}/nb/emner`);
+    await waitForSync(page, t0);
+    expect(await local(page, 'bible-reading-position')).toBeNull();
+    expect(await local(page, 'bible-favorites')).toEqual([KEPT]);
+
+    await page.close();
   });
 });

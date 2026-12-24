@@ -57,8 +57,14 @@ function writeRaw(key, value) {
   } catch {}
 }
 
+// Keys the reader changed after the sync under way was sent (#155). The answer
+// describes the server BEFORE that change, so it neither overwrites these nor
+// takes them out of the outbox.
+let changedSinceSend = new Set();
+
 // ── Endringsfangst: patch setItem, husk pending på tvers av sidelastinger ─
 function markPending(key) {
+  changedSinceSend.add(key);
   const pending = new Set(readJSON(PENDING_KEY, []));
   if (!pending.has(key)) {
     pending.add(key);
@@ -148,10 +154,19 @@ function buildChanges(pendingKeys) {
   return changes;
 }
 
-function updateShadow() {
+function updateShadow(pushed) {
+  const old = readJSON(SHADOW_KEY, {});
   const shadow = {};
   for (const [key, spec] of Object.entries(MAP)) {
     if (spec.kind !== 'items') continue;
+    if (changedSinceSend.has(key)) {
+      // The local list is ahead of the server. What the server has is what it
+      // had plus what was just pushed: an item removed meanwhile must still be
+      // known, or its deletion is never sent.
+      const sent = pushed.filter((ch) => ch.dataType === spec.type && !ch.deleted).map((ch) => ch.itemId);
+      shadow[spec.type] = [...new Set([...(old[spec.type] || []), ...sent])];
+      continue;
+    }
     const items = readJSON(key, []);
     shadow[spec.type] = (Array.isArray(items) ? items : []).map((i) => String(spec.id(i))).filter((x) => x !== 'undefined');
   }
@@ -170,7 +185,7 @@ function applyServerChanges(changes) {
     for (const [type, list] of byType) {
       const key = TYPE_TO_KEY[type];
       const spec = key && MAP[key];
-      if (!spec) continue;
+      if (!spec || changedSinceSend.has(key)) continue;
       if (spec.kind === 'singleton') {
         applySingleton(key, type, list[list.length - 1]);
       } else if (spec.kind === 'record') {
@@ -235,6 +250,7 @@ async function syncNow(full) {
     // og push utboksen i SAMME kall, så offline-endringer aldri overskrives.
     const lastSyncAt = full ? 0 : readJSON(LAST_SYNC_KEY, 0);
     let pending = readJSON(PENDING_KEY, []);
+    changedSinceSend = new Set();
     // Helt førstegangs: push alt enheten HAR lokalt. Singletons den ikke har,
     // hoppes over i buildChanges — ellers ble de null over serverens (#132).
     if (full && !readJSON(LAST_SYNC_KEY, 0)) pending = Object.keys(MAP);
@@ -260,8 +276,8 @@ async function syncNow(full) {
     }
     rememberPushed(changes, result.changes || []);
     writeRaw(LAST_SYNC_KEY, result.syncedAt || Date.now());
-    writeRaw(PENDING_KEY, []);
-    updateShadow();
+    writeRaw(PENDING_KEY, [...changedSinceSend]);
+    updateShadow(changes);
     setStatus(t('is.syncedChanges', {
       when: new Date(result.syncedAt || Date.now()).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' }),
     }));
@@ -269,18 +285,22 @@ async function syncNow(full) {
     // nettverksfeil — stille, prøver igjen senere
   } finally {
     syncing = false;
+    // Their own timer may have fired while this call was under way.
+    if (changedSinceSend.size > 0) scheduleSync();
   }
 }
 
 // En pushet singleton som serveren IKKE sendte tilbake, ble godtatt — den er
 // nå versjonen enheten har sett. Sendte serveren sin egen, har gjenoppbyggingen
-// alt satt basen til den. Slettemerkene er levert i begge tilfeller.
+// alt satt basen til den. Slettemerkene er levert i begge tilfeller, unntatt for
+// en verdi som er endret siden: der kan merket være nytt.
 function rememberPushed(pushed, returned) {
   const returnedTypes = new Set(returned.filter((ch) => ch.itemId === '_singleton').map((ch) => ch.dataType));
   const delivered = new Set();
   for (const ch of pushed) {
     if (ch.itemId !== '_singleton') continue;
-    delivered.add(TYPE_TO_KEY[ch.dataType]);
+    const key = TYPE_TO_KEY[ch.dataType];
+    if (!changedSinceSend.has(key)) delivered.add(key);
     if (!returnedTypes.has(ch.dataType)) setBase(ch.dataType, ch.updatedAt);
   }
   const deleted = readJSON(DELETED_KEY, []);
@@ -307,6 +327,7 @@ function rebuildFromServer(serverChanges, pushedChanges) {
   applying = true;
   try {
     for (const [key, spec] of Object.entries(MAP)) {
+      if (changedSinceSend.has(key)) continue;
       const serverItems = byType.get(spec.type) || new Map();
       if (spec.kind === 'singleton') {
         const ch = serverItems.get('_singleton');
