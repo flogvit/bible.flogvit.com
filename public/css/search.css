@@ -170,3 +170,21 @@
   .sr-results:has(.sr-where) { grid-template-columns: 11.5rem minmax(0, 1fr) 18.75rem; gap: 0 48px; }
   .sr-where { display: block; grid-column: 3; grid-row: 1 / span 3; }
 }
+
+/* ---- a wide screen (#362) ----
+   One search field: the header's leaves, for the page has its own with the words in it. */
+@media (min-width: 769px) {
+  body:has(.sr-page) .cmdk-form { display: none; }
+  body:has(.sr-page) .site-nav { margin-left: auto; }
+  body:has(.sr-page) .header-controls { margin-left: 0; }
+}
+@media (min-width: 47.5em) {
+  .sr-page { padding-top: 0; }
+  .sr-page .sr-form, .sr-page .sr-examples { max-width: none; }
+  .sr-page:not(:has(.sr-results)) { max-width: 44rem; margin: 0 auto; }
+  .sr-tiles { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), max-content)); }
+}
+/* The field is as wide as what it found, and ends where the books begin. */
+@media (min-width: 67.5em) {
+  .sr-page:has(.sr-where) .sr-form { margin-right: calc(18.75rem + 48px); }
+}

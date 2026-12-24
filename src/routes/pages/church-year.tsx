@@ -134,12 +134,13 @@ r.get('/dager', async (c) => {
   return c.html(
     <Layout
       {...layoutProps(c)}
+      wide
       title={`${t('nav.days')} — FLOGVIT.bible`}
       description={t('days.meta')}
       styles={[FELLES_CSS, CSS]}
      
     >
-      <div class="reading-container">
+      <div class="fl-page cy-list">
         <Breadcrumbs items={[{ label: tCtx()('nav.days') }]} />
         <h1>{t('nav.days')}</h1>
         {next && <NextDay entry={next} />}

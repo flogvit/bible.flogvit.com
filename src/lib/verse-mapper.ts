@@ -209,6 +209,15 @@ export function getAvailableMappings(): MappingInfo[] {
 }
 
 /**
+ * The numberings a reader can choose and `mapping=` accepts (#365): those
+ * `resolveMappingId()` knows. The catalogue has 1158 files, and the chapter page
+ * showed our own numbering for the other 1145.
+ */
+export function selectableMappings(): MappingInfo[] {
+  return getAvailableMappings().filter((m) => MAPPING_META[m.id]);
+}
+
+/**
  * MappingData (bookNames + verseMap) fra en KVN-mapping, kompatibel med
  * bibleTextParsers importformat. verseMap: "bok-målkap-målvers" →
  * "bok-osnbkap-osnbvers" for vers som avviker fra osnb.

@@ -276,3 +276,24 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+/* ---- a list on a page (#362) ----
+   A column on a phone. From 60em the rows stand beside each other, as many as
+   there is room for, and the choices are all in sight. */
+.fl-page { max-width: 720px; margin: 0 auto; }
+@media (min-width: 60em) {
+  .fl-page { max-width: none; }
+  .fl-page .fl-list, .fl-page .fl-section:has(> .fl-expand) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr));
+    gap: 0 40px;
+    align-items: stretch;
+  }
+  .fl-page .fl-section > .fl-section-title { grid-column: 1 / -1; }
+  /* What opens gets the whole width, and its text a width to read. */
+  .fl-page .fl-expand[open] { grid-column: 1 / -1; }
+  .fl-page .fl-expand-body { max-width: 44rem; }
+  .fl-page .fl-chips { flex-wrap: wrap; margin: 14px 0 6px; padding: 0; overflow: visible; }
+  .fl-page > .fl-note { max-width: 44rem; }
+  .fl-page [data-list-result] > .fl-list:first-child { margin-top: 12px; }
+}

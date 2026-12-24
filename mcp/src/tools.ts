@@ -168,7 +168,7 @@ export function registerTools(server: McpServer): void {
       annotations: READ_ONLY,
     },
     async ({ query }) => {
-      // The same list /api/mappings/kvn serves.
+      // Every numbering in the catalogue, also those the site has no name for.
       const all = getAvailableMappings();
       const row = (m: (typeof all)[number]) => `- **${m.id}**${m.displayName !== m.id ? ` — ${m.displayName} (short name ${m.shortname})` : ''}`;
       if (query) {

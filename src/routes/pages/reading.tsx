@@ -73,7 +73,7 @@ import {
 } from '../../lib/bible.ts';
 import { currentChosenEdition } from '../../lib/edition-choice.ts';
 import type { BibleCandidate, BibleEdition, Verse, Reference, Prophecy, VerseRef } from '../../lib/bible.ts';
-import { mapChapter, resolveMappingId, getAvailableMappings, versesOfExtraChapter } from '../../lib/verse-mapper.ts';
+import { mapChapter, resolveMappingId, selectableMappings, versesOfExtraChapter } from '../../lib/verse-mapper.ts';
 // @ts-expect-error — shared client module without types (#91)
 import { verseHash } from '../../../public/js/verse-hash.js';
 import { getWorksForChapter } from '../../lib/works.ts';
@@ -1046,7 +1046,7 @@ r.get('/:book/:chapter', async (c) => {
           keepWithSecondary={choices.filter(([name]) => name !== 'secondary')}
           t={t}
         />
-        <TextSheet mapping={mapping ?? undefined} mappings={getAvailableMappings()} t={t} />
+        <TextSheet mapping={mapping ?? undefined} mappings={selectableMappings()} t={t} />
         <BottomBar {...controls} />
       </div>
     </Layout>,
