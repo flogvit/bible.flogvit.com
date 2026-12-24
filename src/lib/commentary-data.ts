@@ -2,6 +2,7 @@
 // formingen leseren ser) står i `commentary.ts`; her er spørringene lesesiden,
 // API-et og MCP-en deler.
 
+import { everyWordIn, queryWords, wordPattern } from './word-match.ts';
 import { getSql } from './db.ts';
 import { contentLanguageChain, currentContentLanguage, localeToContentLanguage } from './lang.ts';
 import { isLocale, isMessageKey, makeT } from './i18n.ts';
@@ -195,17 +196,15 @@ export interface CommentarySearchHit {
  * det står i (#286).
  */
 export async function searchCommentary(query: string, lang = currentContentLanguage(), limit = 30): Promise<CommentarySearchHit[]> {
-  const words = query.toLowerCase().split(/\s+/).filter((w) => w.length >= 2);
-  if (words.length === 0) return [];
+  const words = queryWords(query);
+  const match = everyWordIn(['s.paragraphs'], query);
+  if (!match) return [];
+  const inText = words.map((w) => wordPattern([w], 'iu'));
   const sql = getSql();
-  // Ett fast `LIKE ?`-ledd per ord; ordene selv går som parametre.
-  const searchSql =
-    SEARCH_SQL_HEAD +
-    words.map(() => ' AND LOWER(s.paragraphs) LIKE ?').join('') +
-    SEARCH_SQL_TAIL;
+  const searchSql = `${SEARCH_SQL_HEAD} AND ${match.where}${SEARCH_SQL_TAIL}`;
   const rowLimit = Math.max(1, Math.min(100, limit * 2));
   for (const language of contentLanguageChain(lang)) {
-    const rows = (await sql.unsafe(searchSql, [language, ...words.map((w) => `%${w}%`), rowLimit])) as unknown as (CommentaryRow & {
+    const rows = (await sql.unsafe(searchSql, [language, ...match.params, rowLimit])) as unknown as (CommentaryRow & {
       work: string;
       title: string;
       author: string | null;
@@ -217,11 +216,10 @@ export async function searchCommentary(query: string, lang = currentContentLangu
       const found = [shaped.bookIntro, ...shaped.sections]
         .filter((p): p is CommentaryPart => p !== null)
         .map((p) => ({ p, text: p.paragraphs.map(commentaryPlain).join(' ') }))
-        .find(({ text }) => words.every((w) => text.toLowerCase().includes(w)));
+        .find(({ text }) => inText.every((w) => w.test(text)));
       if (!found) continue;
       const { p, text } = found;
-      const lower = text.toLowerCase();
-      const at = lower.indexOf(words[0]!);
+      const at = text.search(inText[0]!);
       const start = Math.max(0, at - 80);
       hits.push({
         work: r.work,

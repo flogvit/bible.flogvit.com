@@ -1,6 +1,6 @@
 // Full-text search in one edition.
 //
-// `searchVerses()` in `src/lib/bible.ts` matches the query as ONE substring and
+// `searchVerses()` in `src/lib/bible.ts` matches the query as ONE phrase and
 // has no filters — right for the site's search box, wrong for a model, which
 // writes "forgive sins" and expects both words anywhere in the verse, and asks
 // for "only in the gospels". Every term must match (the same rule the site's
@@ -9,6 +9,7 @@
 // so no language chain applies (CLAUDE.md, «Språkdimensjon»).
 
 import { getSql } from '../../src/lib/db.ts';
+import { wordIn } from '../../src/lib/word-match.ts';
 
 export interface VerseHit {
   book_id: number;
@@ -32,8 +33,6 @@ export function searchTerms(query: string): string[] {
   return terms;
 }
 
-const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
-
 export async function searchVerseText(
   query: string,
   bible: string,
@@ -44,8 +43,9 @@ export async function searchVerseText(
   const terms = searchTerms(query);
   if (terms.length === 0) return { hits: [], total: 0 };
 
-  const where = ['bible = ?', 'book_id BETWEEN ? AND ?', ...terms.map(() => 'text LIKE ?')].join(' AND ');
-  const params = [bible, books.from, books.to, ...terms.map((t) => `%${likeEscape(t)}%`)];
+  const found = terms.map((term) => wordIn('text', term));
+  const where = ['bible = ?', 'book_id BETWEEN ? AND ?', ...found.map((f) => f.where)].join(' AND ');
+  const params = [bible, books.from, books.to, ...found.flatMap((f) => f.params)];
   const sql = getSql();
 
   const [count] = (await sql.unsafe(`SELECT COUNT(*) AS total FROM verses WHERE ${where}`, params)) as {

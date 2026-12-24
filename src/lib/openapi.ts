@@ -568,7 +568,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Search',
     summary: 'Search the Bible text',
     params: [
-      qp('q', 'At least two characters.', { required: true, example: 'kjærlighet' }),
+      qp('q', 'At least two characters. Matches from the start of a word: «ånd» finds «Ånden», not «hånd».', { required: true, example: 'kjærlighet' }),
       qp('limit', 'Page size (default 50).', { type: 'integer', example: '10' }),
       qp('offset', 'Offset into the result set.', { type: 'integer' }),
       BIBLE,

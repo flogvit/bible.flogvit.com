@@ -61,8 +61,8 @@ r.get('/temaer', async (c) => {
   const shown = query ? find(themes, query, (th) => th.title, (th) => th.search) : themes;
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
-      <div class="reading-container">
+    <Layout {...layoutProps(c)} wide title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="fl-page">
         <Breadcrumbs items={[{ label: t('nav.themes') }]} />
         <h1>{t('nav.themes')}</h1>
         <SearchField action="/temaer" query={query} placeholder={t('themes.searchPh')} />
@@ -165,8 +165,8 @@ r.get('/historier', async (c) => {
   const hits = query ? find(stories, query, (s) => s.title, (s) => s.search) : [];
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
-      <div class="reading-container">
+    <Layout {...layoutProps(c)} wide title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="fl-page">
         <Breadcrumbs items={[{ label: t('nav.stories') }]} />
         <h1>{t('stories.title')}</h1>
         <SearchField action="/historier" query={query} placeholder={t('stories.searchAmong', { n: stories.length })} />
@@ -212,8 +212,8 @@ r.get('/historier/kategori/:part', async (c) => {
   const name = storyCat(t, part.key);
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
-      <div class="reading-container">
+    <Layout {...layoutProps(c)} wide title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="fl-page">
         <Breadcrumbs items={[{ label: t('nav.stories'), href: '/historier' }, { label: name }]} />
         <h1>{name}</h1>
         <div class="fl-head">
@@ -359,8 +359,8 @@ r.get('/tall', async (c) => {
     : find(numbers, query, (n) => n.meaning, (n) => n.search);
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('nav.numbers')} — FLOGVIT.bible`} description={t('numbers.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
-      <div class="reading-container">
+    <Layout {...layoutProps(c)} wide title={`${t('nav.numbers')} — FLOGVIT.bible`} description={t('numbers.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="fl-page">
         <Breadcrumbs items={[{ label: t('nav.numbers') }]} />
         <h1>{t('numbers.title')}</h1>
         <SearchField action="/tall" query={query} placeholder={t('numbers.searchPh')} />

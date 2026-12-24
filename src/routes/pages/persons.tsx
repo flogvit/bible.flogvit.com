@@ -84,14 +84,14 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
   const title = role ? `${roleLabel(t, role)} — ${t('nav.persons')}` : t('persons.title');
 
   return c.html(
-    <Layout {...layoutProps(c)}
+    <Layout {...layoutProps(c)} wide
       title={`${title}${at > 1 ? ` · ${t('pub.pageN', { page: String(at) })}` : ''} — FLOGVIT.bible`}
       description={t('persons.meta')}
       noindex={query.length > 0}
       styles={[FELLES_CSS]}
       scripts={[FELLES_JS]}
     >
-      <div class="reading-container">
+      <div class="fl-page">
         <Breadcrumbs
           items={role ? [{ label: t('nav.persons'), href: '/personer' }, { label: roleLabel(t, role) }] : [{ label: t('nav.persons') }]}
         />

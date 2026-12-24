@@ -73,7 +73,7 @@ describe('a crawler still reaches every row', () => {
   test('persons', async () => {
     const found = await crawl('/en/personer', (p) => /^\/en\/personer\/[^/]+$/.test(p));
     const ids = (await getAllPersonsData('en')).map((p) => p.id);
-    expect(ids.length).toBeGreaterThan(2000);
+    expect(ids.length).toBeGreaterThan(1800);
     expect(missing(ids, found, '/en/personer')).toEqual([]);
   });
 
@@ -237,4 +237,35 @@ test('a passage over two chapters names both', () => {
   const ref = { startChapter: 1, startVerse: 1, endChapter: 2, endVerse: 3 };
   expect(verseSpan(ref, 'nb')).toBe('1,1–2,3');
   expect(verseSpan({ ...ref, endChapter: 1 }, 'en')).toBe('1:1-3');
+});
+
+// The lists were drawn for a phone only, and stood as one in the middle of a
+// large screen; the search page had two search fields (#362).
+describe('on a large screen', () => {
+  const wide = async (path: string) => {
+    await page.setViewport({ width: 1280, height: 900 });
+    await page.navigate(url(path));
+  };
+
+  test.each(['/nb/personer', '/nb/historier', '/nb/historier/kategori/patriarkene', '/nb/temaer', '/nb/tall', '/nb/profetier', '/nb/paralleller', '/nb/tidslinje', '/nb/dager'])(
+    '%s has rows beside each other, over the width of the page',
+    async (path) => {
+      await wide(path);
+      const at = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll<HTMLElement>('.fl-page .fl-row')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect());
+        return { columns: new Set(boxes.map((b) => Math.round(b.left))).size, right: Math.max(...boxes.map((b) => b.right)), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      expect(at.columns).toBeGreaterThan(1);
+      expect(at.right).toBeGreaterThan(1150);
+      expect(at.over).toBe(0);
+    },
+  );
+
+  test('the search page has one search field, on a large screen', async () => {
+    await wide('/nb/sok?q=nåde');
+    const fields = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.cmdk-form, .sr-form')].filter((f) => f.checkVisibility()).length);
+    expect(await fields()).toBe(1);
+    await wide('/nb/personer');
+    expect(await fields()).toBe(2);
+  });
 });

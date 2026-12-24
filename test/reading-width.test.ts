@@ -124,3 +124,35 @@ describe('kapittelsida bruker headerens bredde (#78)', () => {
     });
   }
 });
+
+// The opposite fault (#364): a tablet has room for lines nobody can follow. It
+// had 88–112 characters; the text keeps to about 72, and stays in the middle.
+describe('a line on a tablet', () => {
+  test.each([[768, 1], [820, 1], [1024, 1], [820, 1.5]])('%i px, text × %d: at most 78 characters', async (width, scale) => {
+    await page.setViewport({ width, height: 1100 });
+    await page.navigate(`http://localhost:${server.port}/nb/joh/3`);
+    const at = await page.evaluate((scale: number) => {
+      document.documentElement.style.fontSize = `${16 * scale}px`;
+      const verses = document.querySelector<HTMLElement>('.rd-page .verses')!;
+      const box = verses.getBoundingClientRect();
+      const probe = document.createElement('span');
+      probe.className = 'verse-text';
+      probe.style.whiteSpace = 'nowrap';
+      probe.textContent = [...document.querySelectorAll('.verse-text')].map((v) => v.textContent).join(' ').slice(0, 1000);
+      verses.append(probe);
+      const char = probe.getBoundingClientRect().width / probe.textContent.length;
+      return { chars: Math.round(box.width / char), left: Math.round(box.left), right: Math.round(document.documentElement.clientWidth - box.right) };
+    }, scale);
+    expect(at.chars).toBeLessThanOrEqual(78);
+    expect(at.chars).toBeGreaterThanOrEqual(scale === 1 ? 66 : 50);
+    expect(Math.abs(at.left - at.right)).toBeLessThanOrEqual(1);
+  });
+});
+
+// 360 px is most Android phones. The bars took 204 of 780 px, and take 114 (#361).
+test.each(['nb', 'en', 'de', 'es', 'fi', 'sv'])('360 px (%s): the bars leave the screen to the text', async (locale) => {
+  await page.setViewport({ width: 360, height: 780 });
+  await page.navigate(`http://localhost:${server.port}/${locale}/1kor/13`);
+  const height = await page.evaluate(() => ['.site-header', '.rd-bar'].reduce((n, s) => n + document.querySelector(s)!.getBoundingClientRect().height, 0));
+  expect(height).toBeLessThanOrEqual(120);
+});
