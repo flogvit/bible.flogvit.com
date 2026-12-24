@@ -338,6 +338,8 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
     await page.navigate(`${base()}/nb/emner`);
     await hold.arrived;
     await change(page, POS, [KEPT]);
+    // Past the change's own 250 ms timer: it finds the sync busy and gives up.
+    await Bun.sleep(500);
     hold.release();
     await waitForSync(page, t0);
     expect(await local(page, 'bible-reading-position')).toEqual(POS);
