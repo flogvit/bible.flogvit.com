@@ -7,7 +7,8 @@
 Kjør `bun test` og `bun run typecheck` før du ruller ut. FLOGVITs eget deploy-skript
 gjør dette automatisk og avbryter ved rødt. `bun test` typesjekker også
 (`typecheck.test.ts`, #308): merge-porten er `bun run test`, og en typefeil i en
-testfil slapp ellers gjennom til main og stoppet deployen i typesjekken.
+testfil slapp ellers gjennom til main og stoppet deployen i typesjekken. Den dekker
+`src/`, `test/` og `scripts/` (`scripts-typecheck.test.ts`, #125).
 
 1. **Ren logikk** — `reading-progress.test.ts`, `lang.test.ts` osv. Rask, ingen DB.
 2. **Sidekontrakt** — `page-contract.test.ts`. En SVEIP: hver invariant sjekkes mot

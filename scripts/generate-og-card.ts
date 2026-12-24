@@ -53,7 +53,7 @@ const outDir = new URL('../assets/og/generated/', import.meta.url);
  * rettet boknavn slår gjennom uten at noen husker å utvide et alfabet.
  */
 function charsets(): Record<string, Set<string>> {
-  const sets: Record<string, Set<string>> = { book: new Set(), chapter: new Set() };
+  const sets = { book: new Set<string>(), chapter: new Set<string>() };
   for (const book of booksData) {
     for (const locale of LOCALES) {
       // Kapittel 188 finnes ikke, men sifrene skal være der uansett tall.
@@ -110,10 +110,10 @@ function decodePng(bytes: Uint8Array): { rgb: Uint8Array; width: number; height:
     const filter = raw[y * (stride + 1)];
     const src = raw.subarray(y * (stride + 1) + 1, y * (stride + 1) + 1 + stride);
     for (let x = 0; x < stride; x++) {
-      const a = x >= channels ? rad[x - channels] : 0;
-      const b = forrige[x];
-      const c = x >= channels ? forrige[x - channels] : 0;
-      let verdi = src[x];
+      const a = x >= channels ? rad[x - channels]! : 0;
+      const b = forrige[x]!;
+      const c = x >= channels ? forrige[x - channels]! : 0;
+      let verdi = src[x]!;
       if (filter === 1) verdi += a;
       else if (filter === 2) verdi += b;
       else if (filter === 3) verdi += (a + b) >> 1;
@@ -127,9 +127,9 @@ function decodePng(bytes: Uint8Array): { rgb: Uint8Array; width: number; height:
       rad[x] = verdi & 0xff;
     }
     for (let x = 0; x < width; x++) {
-      ut[(y * width + x) * 3] = rad[x * channels];
-      ut[(y * width + x) * 3 + 1] = rad[x * channels + 1];
-      ut[(y * width + x) * 3 + 2] = rad[x * channels + 2];
+      ut[(y * width + x) * 3] = rad[x * channels]!;
+      ut[(y * width + x) * 3 + 1] = rad[x * channels + 1]!;
+      ut[(y * width + x) * 3 + 2] = rad[x * channels + 2]!;
     }
     forrige.set(rad);
   }
@@ -217,7 +217,7 @@ async function rasterizeGlyphs(page: Page, font: string, letterSpacing: string, 
         ctx.fillText(ch, pad - left, pad + top);
         const bilde = ctx.getImageData(pad, pad, w, h).data;
         const alfa = new Uint8Array(w * h);
-        for (let i = 0; i < w * h; i++) alfa[i] = bilde[i * 4 + 3];
+        for (let i = 0; i < w * h; i++) alfa[i] = bilde[i * 4 + 3]!;
         let s = '';
         for (let i = 0; i < alfa.length; i += 4096) s += String.fromCharCode(...alfa.subarray(i, i + 4096));
         glyphs[ch] = { w, h, left, top, adv, data: btoa(s) };
@@ -298,7 +298,7 @@ try {
   let offset = 0;
   const slots: Record<string, unknown> = {};
   for (const [navn, slot] of Object.entries(målt)) {
-    const chars = [...sett[navn]].sort();
+    const chars = [...sett[navn]!].sort();
     const { glyphs, kern } = await rasterizeGlyphs(page, slot.font, slot.letterSpacing, chars);
     const ut: Record<string, unknown> = {};
     for (const [ch, g] of Object.entries(glyphs as Record<string, any>)) {

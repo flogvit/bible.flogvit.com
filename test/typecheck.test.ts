@@ -17,7 +17,7 @@ const TSC = Bun.fileURLToPath(import.meta.resolve('typescript/bin/tsc'));
 const TSC_TIMEOUT_MS = 180_000;
 
 test(
-  'tsc --noEmit finds no type errors in src/ and test/',
+  'tsc --noEmit finds no type errors in src/, test/ and scripts/',
   async () => {
     const proc = Bun.spawn([process.execPath, TSC, '--noEmit', '--pretty', 'false'], {
       cwd: ROOT,

@@ -21,6 +21,9 @@
 // usett — og `vis`/`godkjenn`/`avvis` slår opp slugen UTENOM køen, så en
 // oppføring bak et sideskille kan avgjøres like fullt.
 
+// Without an import or export tsc does not see a module, and top-level await is an error (#125).
+export {};
+
 const BIBLE_URL = (process.env.BIBLE_URL || 'https://bible.flogvit.com').replace(/\/$/, '');
 const TOKEN = process.env.REVIEW_TOKEN;
 
