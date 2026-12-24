@@ -200,4 +200,15 @@ test('nedlastet kapittel som aldri er besøkt, leses uten nett — med grunnteks
       expect(`${width}px/${scale * 100}%: ${m.scrollWidth}`).toBe(`${width}px/${scale * 100}%: ${m.clientWidth}`);
     }
   }
+
+  // ── En henvisning til et kapittel boka ikke har, er ren tekst (#357) ──
+  // Kommentaren til 1 Mos 9 viser til «Jas.9.7»; Jakob har fem kapitler.
+  await page.navigate(`${base}/nb/1mos/9`);
+  await waitFor('kommentaren er tegnet', () => document.querySelectorAll('a.cm-ref').length > 0);
+  const commentary = await page.evaluate(() => ({
+    text: [...document.querySelectorAll('.cm-p')].map((p) => p.textContent).join(' '),
+    links: [...document.querySelectorAll('a.cm-ref')].map((a) => a.getAttribute('href')),
+  }));
+  expect(commentary.text).toContain('Jak 3,7');
+  expect(commentary.links).not.toContain('/nb/jak/9');
 }, 420_000);

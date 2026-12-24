@@ -30,6 +30,7 @@ let kjvToOsnb: ToOsnb | null = null;
  * Adressen på lesesiden til en `<ref osisRef>`, med hele rekka når den står i
  * ett osnb-kapittel. Etiketten er i verkets nummerering (KJV); er osnb-adressen
  * en annen (Sal 38:13–15 er osnb 38:14–16), sier lenka det med `labelNumbering`.
+ * Et kapittel boka ikke har, gir ingen lenke: henvisningen står som ren tekst.
  */
 export function commentaryRefHref(osisRef: string): CommentaryLink {
   const ref = parseOsisRef(osisRef);
@@ -37,8 +38,10 @@ export function commentaryRefHref(osisRef: string): CommentaryLink {
   const book = getBookInfoById(ref.book);
   if (!book) return null;
   kjvToOsnb ??= osnbTranslator(getKvnMappingRaw('kjv'), getKvnMappingRaw('osnb'));
-  if (!ref.verse) return lhref(verseUrl(book.short_name, kjvToOsnb(ref.book, ref.chapter, 1).chapter));
-  const start = kjvToOsnb(ref.book, ref.chapter, ref.verse);
+  const start = kjvToOsnb(ref.book, ref.chapter, ref.verse || 1);
+  // Checked in our numbering: Malachi 4 is our chapter 3, Esther 14 is nowhere (#357).
+  if (start.chapter > book.chapters) return null;
+  if (!ref.verse) return lhref(verseUrl(book.short_name, start.chapter));
   const end = ref.endVerse ? kjvToOsnb(ref.book, ref.endChapter, ref.endVerse, true) : start;
   const sameChapter = end.chapter === start.chapter && end.verse >= start.verse;
   const href = lhref(verseUrl(book.short_name, start.chapter, start.verse, sameChapter && end.verse !== start.verse ? end.verse : undefined));

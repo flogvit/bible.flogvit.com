@@ -168,12 +168,13 @@ function referenceHref(ref) {
 // den escaper ALL tekst først og gjenoppretter bare kildens egne tagger, så
 // ingenting fra kilden når siden som rå HTML. Det er samme rendrer som
 // serveren bruker. Henvisningene lenker til kapittelet: KJV→osnb-oversetteren
-// trenger mappingfilene, som ikke er lastet ned.
+// trenger mappingfilene, som ikke er lastet ned. Et kapittel boka ikke har, er
+// ren tekst (#357).
 
 function commentaryHref(osisRef) {
   const ref = parseOsisRef(osisRef);
   const book = ref && bookById.get(ref.book);
-  return book ? localeHref(`/${book.slug}/${ref.chapter}`) : null;
+  return book && ref.chapter <= book.chapters ? localeHref(`/${book.slug}/${ref.chapter}`) : null;
 }
 
 function commentaryParagraph(text, lang) {

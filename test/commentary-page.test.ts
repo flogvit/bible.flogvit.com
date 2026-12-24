@@ -167,6 +167,16 @@ describe('a reference in the commentary links to the verses the reader has', () 
   test('a psalm with a title: the osnb range, and the label says it is KJV', () => {
     expect(commentaryRefHref('Ps.38.13-Ps.38.15')).toEqual({ href: '/en/sal/38#v14-16', labelNumbering: 'kjv' });
   });
+
+  test('a chapter the book does not have is plain text, not a link to a 404 (#357)', async () => {
+    expect(commentaryRefHref('Esth.14.11')).toBeNull();
+    expect(commentaryRefHref('Dan.15')).toBeNull();
+    // Malachi 4 is KJV's numbering, and the reader has those verses in chapter 3.
+    expect(commentaryRefHref('Mal.4.5-Mal.4.6')).toEqual({ href: '/en/mal/3#v23-24', labelNumbering: 'kjv' });
+    const page = await html('/en/1kor/1/kommentar');
+    expect(page).toContain('Esth. xiv. 11');
+    expect(page).not.toContain('/est/14');
+  });
 });
 
 describe('the chapter API carries the commentary', () => {
