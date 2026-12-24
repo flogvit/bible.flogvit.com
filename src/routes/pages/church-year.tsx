@@ -194,7 +194,7 @@ function ReadingRow({ id, part, verses }: { id: string; part: ReadingPart; verse
   const book = bookId ? (getBookInfoById(bookId)?.short_name ?? '') : '';
   const [first] = verses;
   return (
-    <ExpandRow id={id} name={label} line={part.title || (bookId ? t(readingTypeKey(bookId)) : '')}>
+    <ExpandRow open id={id} name={label} line={part.title || (bookId ? t(readingTypeKey(bookId)) : '')}>
       {first ? (
         <>
           <VerseText bookId={bookId!} verses={verses} />
@@ -331,7 +331,7 @@ r.get('/dager/:dayId', async (c) => {
           main.length > 0 && (
             <section class="cy-readings">
               {main.map((ref, i) => (
-                <ExpandRow id={mainTextId(i)} name={refLabel(ref)}>
+                <ExpandRow open id={mainTextId(i)} name={refLabel(ref)}>
                   <RunningVerses
                     bookId={ref.bookId}
                     chapter={ref.chapterId}

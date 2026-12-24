@@ -100,6 +100,12 @@ describe('the list', () => {
 });
 
 describe('one day', () => {
+  test('Christmas Day ends Micah 5:4a before Assyria (#359)', async () => {
+    const text = await html('/nb/lesetekster/2026-12-25');
+    expect(text).toContain('Og dette skal være fred:');
+    expect(text).not.toContain('Assyria');
+  });
+
   test('Christmas Eve has the church’s own text, before what the day is about', async () => {
     const text = await html('/nb/dager/julaften');
     const first = text.indexOf('Luk 2,1–20');
@@ -118,7 +124,7 @@ describe('one day', () => {
     for (const ref of JSON.parse(row.content).references) expect(text).toMatch(new RegExp(`/${ref.chapterId}\\?verses=|/${ref.chapterId}#v`));
   });
 
-  test('two presses from the list to the text, on a phone', async () => {
+  test('one press from the list to the text, on a phone (#363)', async () => {
     await page.setViewport({ width: 390, height: 844 });
     await page.navigate(`http://localhost:${server.port}/nb/dager?utvalg=hoytid`);
     const press = async (selector: string) => {
@@ -129,9 +135,11 @@ describe('one day', () => {
     const visible = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.fl-verse')].some((v) => v.checkVisibility()));
     await press('a[href="/nb/dager/julaften"]');
     expect(await page.evaluate(() => location.pathname)).toBe('/nb/dager/julaften');
-    expect(await visible()).toBe(false);
-    await press('.cy-readings summary');
     expect(await visible()).toBe(true);
+    // Every text stands open, and one can still be closed.
+    expect(await page.evaluate(() => document.querySelectorAll('.cy-readings details:not([open])').length)).toBe(0);
+    await press('.cy-readings summary');
+    expect(await page.evaluate(() => document.querySelectorAll('.cy-readings details:not([open])').length)).toBe(1);
   });
 
   test('a text in the card of the next day opens on its page', async () => {

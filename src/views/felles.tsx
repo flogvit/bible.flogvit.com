@@ -32,6 +32,7 @@ export function ExpandRow({
   name,
   line,
   minor,
+  open,
   children,
 }: {
   /** The browser opens the row when the address ends in `#id`. */
@@ -39,10 +40,11 @@ export function ExpandRow({
   name: string;
   line?: Child;
   minor?: boolean;
+  open?: boolean;
   children: Child;
 }) {
   return (
-    <details class={minor ? 'fl-expand is-minor' : 'fl-expand'}>
+    <details class={minor ? 'fl-expand is-minor' : 'fl-expand'} open={open}>
       <summary class="fl-row">
         <span class="fl-row-name">{name}</span>
         {line && <span class="fl-row-line">{line}</span>}

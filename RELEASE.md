@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-24 — The texts of the day stand open
+
+**Polish**
+- The readings of a church day are open when the page opens. Each can still be closed.
+
+**Bug fixes**
+- A reading that ends in the middle of a verse now stops there also when the verse is one long sentence. The first reading on Christmas Day, Micah 5:1–4a, ends with “this will be peace” and no longer goes on to Assyria.
+
 ## 2026-12-23 — Readers first when the site is busy
 
 **Polish**
