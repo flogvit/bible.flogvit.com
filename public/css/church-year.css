@@ -26,3 +26,5 @@
 .cy-about h3 { margin: 16px 0 0; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; color: var(--ink-2); }
 .cy-about p { margin: 6px 0 0; line-height: 1.55; }
 .cy-dates { margin: 6px 0 24px; padding: 0; list-style: none; line-height: 1.7; }
+/* What is read as running text keeps to about 72 characters on a line (#364). */
+.cy-readings .fl-verses, .cy-about p { max-width: 39rem; }
