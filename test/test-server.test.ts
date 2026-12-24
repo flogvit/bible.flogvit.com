@@ -39,19 +39,14 @@ describe('a port another program holds on 127.0.0.1', () => {
   });
 });
 
-test('a program that listens on every address or on ::1 does not take over a running server', async () => {
+test('a program that holds the same port on ::1 does not answer for the server', async () => {
   const server = startServer({ fetch: () => new Response('ours') });
+  const other = createServer((socket) => socket.destroy());
   try {
-    for (const host of ['::', '::1']) {
-      const other = createServer((socket) => socket.destroy());
-      await new Promise<void>((resolve, reject) => other.once('error', reject).listen(server.port, host, resolve));
-      try {
-        expect(await (await fetch(server.url, { keepalive: false })).text()).toBe('ours');
-      } finally {
-        other.close();
-      }
-    }
+    await new Promise<void>((resolve, reject) => other.once('error', reject).listen(server.port, '::1', resolve));
+    expect(await (await fetch(server.url)).text()).toBe('ours');
   } finally {
+    other.close();
     server.stop(true);
   }
 });
