@@ -256,7 +256,7 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Search the Bible text',
       description:
-        'Finds verses containing ALL the given words in one edition. Words match as substrings, so a stem finds its forms ("forgiv" finds forgive, forgiven, forgiveness). Put a phrase in double quotes to match it exactly. Search an edition in the language of the words, e.g. osen or kjv for English, osnb/osnn for Norwegian, sblgnt/tanach for Greek/Hebrew spellings.',
+        'Finds verses containing ALL the given words in one edition. A word matches from its start, so a stem finds its forms ("forgiv" finds forgive, forgiven, forgiveness). Put a phrase in double quotes to match it exactly. Search an edition in the language of the words, e.g. osen or kjv for English, osnb/osnn for Norwegian, sblgnt/tanach for Greek/Hebrew spellings.',
       inputSchema: {
         query: z.string().min(2).describe('Words to find, e.g. `forgiv sins` or `"love one another"`.'),
         edition: z

@@ -105,8 +105,8 @@ describe('narrowing', () => {
     const all = await html('kjærlighet');
     const [ot, nt] = [number(all, 'GT'), number(all, 'NT')];
     expect(ot + nt).toBe(number(all, 'Hele'));
-    const [row] = (await getSql()`SELECT COUNT(*) AS n FROM verses WHERE bible = 'osnb' AND book_id > 39 AND text LIKE '%kjærlighet%'`) as { n: number | bigint }[];
-    expect(nt).toBe(Number(row!.n));
+    const verses = (await getSql()`SELECT text FROM verses WHERE bible = 'osnb' AND book_id > 39`) as { text: string }[];
+    expect(nt).toBe(verses.filter((v) => /(?<!\p{L})kjærlighet/iu.test(v.text)).length);
     expect(rows(await html('kjærlighet', '&del=nt'))[0]).toStartWith('Matteus');
   });
 

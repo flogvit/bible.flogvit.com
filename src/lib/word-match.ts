@@ -1,0 +1,48 @@
+// Where a query stands in a text (#360): at the start of a word, so «ånd» finds
+// «Ånden» and not «hånd». Used by every search on the site and in MCP.
+
+/** Scripts that write words together, or prefixes on to them: there the letters are what can be matched. */
+const NO_WORD_START = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}]/u;
+
+const NOT_WORD = /[^\p{L}\p{M}\p{N}]+/gu;
+const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
+
+/** Whether the query is looked for at the start of a word. A query of signs alone is not. */
+const startsWord = (query: string) => /^[^\p{L}\p{N}]*[\p{L}\p{N}]/u.test(query) && !NO_WORD_START.test(query);
+
+/** The words of a query. One letter finds nothing useful. */
+export const queryWords = (query: string): string[] => query.split(/\s+/).filter((w) => w.length >= 2);
+
+/**
+ * A condition on `column` for one query, with its parameters. The first LIKE is
+ * the cheap one and leaves few rows for the second, which reads the text with
+ * everything but letters and digits as a space. LIKE, not REGEXP, because it
+ * follows the collation: «jesus» finds «Jesús». A line break in JSON is written
+ * `\n`, and its n is no letter of the word after it.
+ */
+export function wordIn(column: string, query: string): { where: string; params: string[] } {
+  const anywhere = `%${likeEscape(query)}%`;
+  if (!startsWord(query)) return { where: `${column} LIKE ?`, params: [anywhere] };
+  const words = query.replace(NOT_WORD, ' ').trim();
+  return {
+    where: `(${column} LIKE ? AND CONCAT(' ', REGEXP_REPLACE(${column}, '\\\\\\\\[a-z]|[^\\\\p{L}\\\\p{M}\\\\p{N}]+', ' ')) LIKE ?)`,
+    params: [anywhere, `% ${words}%`],
+  };
+}
+
+/** Rows where every word of the query is in one of the columns. Null when the query has no words. */
+export function everyWordIn(columns: string[], query: string): { where: string; params: string[] } | null {
+  const words = queryWords(query);
+  if (!words.length) return null;
+  const parts = words.map((word) => columns.map((column) => wordIn(column, word)));
+  return {
+    where: parts.map((any) => `(${any.map((p) => p.where).join(' OR ')})`).join(' AND '),
+    params: parts.flat().flatMap((p) => p.params),
+  };
+}
+
+/** The same places in a text that is already read. */
+export function wordPattern(queries: string[], flags: string): RegExp {
+  const any = queries.map((q) => `${startsWord(q) && /^[\p{L}\p{N}]/u.test(q) ? '(?<![\\p{L}\\p{M}\\p{N}])' : ''}${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+  return new RegExp(`(${any.join('|')})`, flags);
+}

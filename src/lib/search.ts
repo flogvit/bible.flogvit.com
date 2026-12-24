@@ -11,6 +11,7 @@ import { currentContentLanguage } from './lang.ts';
 import { greekKey, hebrewKey, hebrewPattern, latinAsGreek, latinIsHebrew, plainGreek } from './original-letters.ts';
 import { parseReference } from './reference-parser.ts';
 import { verseRefName } from './verse-ref-label.ts';
+import { queryWords, wordIn, wordPattern } from './word-match.ts';
 
 export type Testament = 'ot' | 'nt';
 const TESTAMENTS: Record<Testament, [number, number]> = { ot: [1, 39], nt: [40, 66] };
@@ -273,13 +274,15 @@ const RELATED_MAX_VERSES = 700;
 export async function relatedGreek(query: string, bible: string, ntVerses: number): Promise<OriginalWord | null> {
   if (ntVerses < 5 || ntVerses > RELATED_MAX_VERSES || !/^\p{L}+$/u.test(query)) return null;
   const index = await greekIndex();
-  const rows = await getSql()`
-    SELECT w.word, COUNT(DISTINCT w.book_id, w.chapter, w.verse) AS n
-    FROM (SELECT book_id, chapter, verse FROM verses FORCE INDEX (idx_verses_bible)
-          WHERE bible = ${bible} AND book_id > 39 AND text LIKE ${`%${likeEscape(query)}%`}) v
-    JOIN word4word w ON w.book_id = v.book_id AND w.chapter = v.chapter AND w.verse = v.verse AND w.bible = ${EDITION.greek.words}
-    GROUP BY w.word
-  ` as { word: string; n: number | bigint }[];
+  const match = wordIn('text', query);
+  const rows = (await getSql().unsafe(
+    `SELECT w.word, COUNT(DISTINCT w.book_id, w.chapter, w.verse) AS n
+     FROM (SELECT book_id, chapter, verse FROM verses FORCE INDEX (idx_verses_bible)
+           WHERE bible = ? AND book_id > 39 AND ${match.where}) v
+     JOIN word4word w ON w.book_id = v.book_id AND w.chapter = v.chapter AND w.verse = v.verse AND w.bible = ?
+     GROUP BY w.word`,
+    [bible, ...match.params, EDITION.greek.words],
+  )) as unknown as { word: string; n: number | bigint }[];
   let best: { entry: GreekEntry; dice: number } | undefined;
   for (const row of rows) {
     const entry = index.get(plainGreek(row.word));
@@ -325,11 +328,12 @@ const VERSES_FROM = 'FROM verses v FORCE INDEX (idx_verses_bible)';
 
 /** Verses with the query as it stands; without any, verses with all of its words. */
 export async function versesWith(query: string, bible: string, within: Within, limit: number, offset: number): Promise<VerseHits> {
-  const words = query.split(/\s+/).filter((w) => w.length >= 2);
+  const words = queryWords(query);
   let last: VerseHits | undefined;
   for (const marks of words.length > 1 ? [[query], words] : [[query]]) {
-    const where = `v.bible = ? AND ${marks.map(() => 'v.text LIKE ?').join(' AND ')}`;
-    const params = [bible, ...marks.map((m) => `%${likeEscape(m)}%`)];
+    const found = marks.map((mark) => wordIn('v.text', mark));
+    const where = `v.bible = ? AND ${found.map((f) => f.where).join(' AND ')}`;
+    const params = [bible, ...found.flatMap((f) => f.params)];
     const counts = (await getSql().unsafe(
       `SELECT v.book_id, COUNT(*) AS n ${VERSES_FROM} WHERE ${where} GROUP BY v.book_id`, params,
     )) as unknown as { book_id: number; n: number | bigint }[];
@@ -389,8 +393,7 @@ async function page(
 /** The text cut at what was searched for, so it can be marked. */
 export function markedParts(text: string, marks: string[]): { text: string; hit: boolean }[] {
   if (!marks.length) return [{ text, hit: false }];
-  const any = new RegExp(`(${marks.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'giu');
-  return text.split(any).map((part, i) => ({ text: part, hit: i % 2 === 1 })).filter((p) => p.text);
+  return text.split(wordPattern(marks, 'giu')).map((part, i) => ({ text: part, hit: i % 2 === 1 })).filter((p) => p.text);
 }
 
 export const bookBySlug = (slug: string | undefined): BookInfo | undefined =>
