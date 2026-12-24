@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import {
-  findBook,
+  findBookRow,
   formatParsedReference,
   getBookSuggestions,
   looksLikeReference,
@@ -101,7 +101,7 @@ r.get('/suggest', async (c) => {
   }
 
   const suggestions = getBookSuggestions(query);
-  const exactBook = findBook(query);
+  const exactBook = findBookRow(query);
   if (exactBook) {
     return c.json({
       suggestions:

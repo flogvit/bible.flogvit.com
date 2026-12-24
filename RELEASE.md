@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-24 — Book names in your own language, everywhere
+
+**Bug fixes**
+- A reference with the book's name in your language, such as “Hiob 3,4” or “1 Corinthians 13,4”, now works in the field for several passages and in the preview, as it already did in the search.
+- References such as “Exod 14” and “1 Kings 8:10” in the explanations are links. Many of them were plain text.
+
 ## 2026-12-23 — Readers first when the site is busy
 
 **Polish**

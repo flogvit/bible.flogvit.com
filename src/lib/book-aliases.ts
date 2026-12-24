@@ -1,7 +1,7 @@
 /**
  * Mapping of aliases to book IDs
  * Supports various Norwegian spellings and abbreviations
- * Shared between server-side reference-parser.ts and client-safe standard-ref-parser.ts
+ * Looked up through `findBook()` in books-data.ts
  */
 export const bookAliases: Record<string, number> = {
   // 1. Mosebok (Genesis)

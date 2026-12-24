@@ -1,12 +1,11 @@
 // Book lookup for text written by a MODEL, not by a reader of the site.
 //
-// The site's two reference parsers (`src/lib/reference-parser.ts`,
-// `src/lib/standard-ref-parser.ts`) only know the Norwegian aliases: "1 Cor 13"
-// is not found, and "John 3:16" silently loses its verse. A model writes the
-// book in whatever language the conversation is in, so this index is built from
-// every name and abbreviation the site already shows — `book-names.ts` covers
-// all eight locales, `book-aliases.ts` the Norwegian spellings. Nothing here is
-// a new list of names except `EXTRA`, which holds the forms no table has.
+// The site's own lookup (`findBook()` in `src/lib/books-data.ts`) knows the
+// Norwegian names and those of the reader's language. A model has no such
+// language: it writes the book in whatever the conversation is in, so this index
+// is built from every name and abbreviation the site already shows —
+// `book-names.ts` covers all eight locales, `book-aliases.ts` the Norwegian
+// spellings. Nothing here is a new list of names except `EXTRA`, which holds the forms no table has.
 
 import { bookAliases } from '../../src/lib/book-aliases.ts';
 import { BOOK_ABBRS, BOOK_NAMES } from '../../src/lib/book-names.ts';

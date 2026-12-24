@@ -5,7 +5,7 @@
 //     [person:], [profeti:], [parallell:], [historie:] — samme regex og samme
 //     pipe-syntaks for egendefinert etikett ("ref|etikett").
 //  2. NYTT i serverutgaven: frie norske bibelreferanser i løpende tekst
-//     («Se Joh 3,16 og 1 Mos 1,1-3») gjenkjennes via book-aliases +
+//     («Se Joh 3,16 og 1 Mos 1,1-3») gjenkjennes via findBook() +
 //     parseStandardRef og lenkes på samme måte.
 //
 // React-utgavens klikk-for-å-ekspandere (fetch /api/verses) er erstattet av
@@ -16,8 +16,8 @@
 // Ikke portert server-side: markdown-prop (ReactMarkdown) — tekstsegmenter
 // rendres som ren tekst.
 
-import { parseStandardRef, refSegmentToUrl, findBookClient } from '../lib/standard-ref-parser.ts';
-import { getBookInfoBySlug } from '../lib/books-data.ts';
+import { parseStandardRef, refSegmentToUrl } from '../lib/standard-ref-parser.ts';
+import { findBook, getBookInfoBySlug } from '../lib/books-data.ts';
 import { lhref } from '../lib/i18n.ts';
 
 type SegmentType =
@@ -157,7 +157,7 @@ function findPlainRefs(text: string): PlainRef[] {
     if (before && /[\wæøåÆØÅ]/.test(before)) continue;
 
     const bookPart = `${numPrefix ? numPrefix.trim() + ' ' : ''}${bookWord}`;
-    const book = findBookClient(bookPart);
+    const book = findBook(bookPart);
     if (!book) continue;
 
     const chapter = parseInt(chapterStr!, 10);

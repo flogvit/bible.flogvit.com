@@ -1,6 +1,6 @@
 /**
  * Client-safe standard Norwegian Bible reference parser.
- * Only depends on static data (books-data.ts, book-aliases.ts).
+ * Only depends on static data (books-data.ts).
  *
  * Supports formats:
  * - "Joh 3,16"          → single verse
@@ -12,8 +12,7 @@
  * - "Joh 3"             → whole chapter
  */
 
-import { booksData, type BookInfo } from './books-data.ts';
-import { bookAliases } from './book-aliases.ts';
+import { findBook, type BookInfo } from './books-data.ts';
 // @ts-expect-error — shared client module without types (#91)
 import { verseHash } from '../../public/js/verse-hash.js';
 
@@ -33,21 +32,6 @@ export interface VerseRef {
 }
 
 /**
- * Client-safe book lookup using static data and aliases
- */
-export function findBookClient(input: string): BookInfo | undefined {
-  const normalized = input.toLowerCase().trim();
-
-  const aliasId = bookAliases[normalized];
-  if (aliasId) return booksData.find(b => b.id === aliasId);
-
-  const shortMatch = booksData.find(b => b.short_name.toLowerCase() === normalized);
-  if (shortMatch) return shortMatch;
-
-  return booksData.find(b => b.name_no.toLowerCase() === normalized);
-}
-
-/**
  * Extract book name and remaining text from a reference string
  */
 function extractBookAndRest(input: string): { book: BookInfo; rest: string } | null {
@@ -58,7 +42,7 @@ function extractBookAndRest(input: string): { book: BookInfo; rest: string } | n
   for (let i = Math.min(words.length - 1, 3); i >= 1; i--) {
     const bookPart = words.slice(0, i).join(' ');
     const rest = words.slice(i).join(' ');
-    const book = findBookClient(bookPart);
+    const book = findBook(bookPart);
     if (book && /^\d/.test(rest)) {
       return { book, rest };
     }

@@ -1,7 +1,7 @@
 import type { Book } from './bible.ts';
-import { getAllBooks, getBookById, getBookUrlSlug } from './bible.ts';
+import { getBookById, getBookUrlSlug } from './bible.ts';
 import { bookAliases } from './book-aliases.ts';
-import { bookAbbrById, bookNameById } from './books-data.ts';
+import { bookNameById, booksData, findBook } from './books-data.ts';
 import { verseRefName } from './verse-ref-label.ts';
 import type { MessageKey, Translator } from './i18n.ts';
 
@@ -72,34 +72,10 @@ function normalizeInput(input: string): string {
   return input.toLowerCase().trim();
 }
 
-/**
- * Find book by alias or partial match
- */
-export function findBook(input: string): Book | undefined {
-  const normalized = normalizeInput(input);
-
-  // Direct alias match
-  if (bookAliases[normalized]) {
-    return getBookById(bookAliases[normalized]);
-  }
-
-  // Try matching short_name directly
-  const books = getAllBooks();
-  const shortMatch = books.find(b => b.short_name.toLowerCase() === normalized);
-  if (shortMatch) return shortMatch;
-
-  // Try matching full Norwegian name
-  const nameMatch = books.find(b => b.name_no.toLowerCase() === normalized);
-  if (nameMatch) return nameMatch;
-
-  // The name or abbreviation the page itself shows, on the reader's language (#331)
-  const key = nameKey(normalized);
-  return books.find(b => nameKey(bookNameById(b.id)) === key || nameKey(bookAbbrById(b.id)) === key);
-}
-
-/** «1. Könige», «1 konige» and «1Könige» are the same name. */
-function nameKey(name: string): string {
-  return name.normalize('NFD').replace(/[\u0300-\u036f.\s]/g, '').toLowerCase();
+/** The row in `books` for the book `findBook()` finds. */
+export function findBookRow(input: string): Book | undefined {
+  const found = findBook(input);
+  return found && getBookById(found.id);
 }
 
 /**
@@ -109,32 +85,20 @@ export function getBookSuggestions(input: string): BookSuggestion[] {
   const normalized = normalizeInput(input);
   if (!normalized) return [];
 
-  const books = getAllBooks();
   const suggestions: BookSuggestion[] = [];
   const seenBookIds = new Set<number>();
+  const suggest = (bookId: number, name: string) => {
+    if (seenBookIds.has(bookId) || !name.toLowerCase().startsWith(normalized)) return;
+    const book = getBookById(bookId);
+    if (!book) return;
+    suggestions.push({ book, matchedAlias: name });
+    seenBookIds.add(bookId);
+  };
 
-  // Check all aliases for partial matches
-  for (const [alias, bookId] of Object.entries(bookAliases)) {
-    if (alias.startsWith(normalized) && !seenBookIds.has(bookId)) {
-      const book = books.find(b => b.id === bookId);
-      if (book) {
-        suggestions.push({ book, matchedAlias: alias });
-        seenBookIds.add(bookId);
-      }
-    }
-  }
-
-  // Also check short_name and name_no
-  for (const book of books) {
-    if (seenBookIds.has(book.id)) continue;
-
-    if (book.short_name.toLowerCase().startsWith(normalized)) {
-      suggestions.push({ book, matchedAlias: book.short_name });
-      seenBookIds.add(book.id);
-    } else if (book.name_no.toLowerCase().startsWith(normalized)) {
-      suggestions.push({ book, matchedAlias: book.name_no });
-      seenBookIds.add(book.id);
-    }
+  for (const [alias, bookId] of Object.entries(bookAliases)) suggest(bookId, alias);
+  for (const { id, short_name, name_no } of booksData) {
+    suggest(id, short_name);
+    suggest(id, name_no);
   }
 
   // Sort by book ID for consistent ordering
@@ -157,7 +121,7 @@ export function parseReference(input: string): ParseResult {
 
   // Pattern to match book name (with optional number prefix) and chapter/verse
   // Examples: "1 mos 3,16", "matt 4:5", "sal 23", "joh 3:16-17"
-  const pattern = /^(\d?\s*\.?\s*\p{L}(?:[\p{L}\p{M}\s.]*\p{L})?)\.?\s*(\d+)?(?:[,:.\s]+(\d+))?(?:\s*[-–]\s*(\d+))?$/iu;
+  const pattern = /^(\d?[\s.-]*\p{L}(?:[\p{L}\p{M}\s.-]*\p{L})?)\.?\s*(\d+)?(?:[,:.\s]+(\d+))?(?:\s*[-–]\s*(\d+))?$/iu;
   const match = normalized.match(pattern);
 
   if (!match) {
@@ -176,7 +140,7 @@ export function parseReference(input: string): ParseResult {
   const [, bookPart, chapterStr, verseStartStr, verseEndStr] = match;
 
   // Find the book
-  const book = findBook(bookPart!.trim());
+  const book = findBookRow(bookPart!.trim());
 
   if (!book) {
     const suggestions = getBookSuggestions(bookPart!.trim());

@@ -118,7 +118,7 @@ export function getBookInfoBySlug(slug: string): BookInfo | undefined {
 // ── Boknavn per språk (GitHub #20, alle åtte språk i #69) ────────────
 //
 // `name_no`/`short_name` over er NORSKE og er samtidig NØKLENE: URL-slugene
-// og begge referanseparserne slår opp på dem, og de ligger i delte lenker og
+// og referanseoppslaget (`findBook()`) slår opp på dem, og de ligger i delte lenker og
 // i brukernes egne data. De skal derfor ikke røres — navnene på de andre
 // språkene ligger ved siden av (`book-names.ts`), og valget skjer først ved
 // visning.
@@ -182,6 +182,47 @@ export function bookNameByShort(short: string | null | undefined, lang = current
 export function bookAbbrByShort(short: string | null | undefined, lang = currentContentLanguage()): string {
   const book = short ? getBookInfoBySlug(short) : undefined;
   return book ? bookAbbr(book, lang) : (short ?? '');
+}
+
+// ── The book a reader means (#124) ───────────────────────────────────
+
+/** «1. Könige», «1 konige» and «1Könige» are the same name. */
+function nameKey(name: string): string {
+  return name.normalize('NFD').replace(/[\u0300-\u036f.\s]/g, '').toLowerCase();
+}
+
+const nameIndexes = new Map<string, Map<string, BookInfo>>();
+
+/** The first to claim a name keeps it: the aliases, the Norwegian keys, then the names shown on `lang`. */
+function nameIndex(lang: string): Map<string, BookInfo> {
+  const built = nameIndexes.get(lang);
+  if (built) return built;
+
+  const index = new Map<string, BookInfo>();
+  const add = (name: string, book: BookInfo) => {
+    const key = nameKey(name);
+    if (!index.has(key)) index.set(key, book);
+  };
+  for (const [alias, id] of Object.entries(bookAliases)) add(alias, booksById.get(id)!);
+  for (const book of booksData) {
+    add(book.short_name, book);
+    add(book.name_no, book);
+  }
+  for (const book of booksData) {
+    add(bookName(book, lang), book);
+    add(bookAbbr(book, lang), book);
+  }
+  nameIndexes.set(lang, index);
+  return index;
+}
+
+/**
+ * The book a name, an abbreviation or an alias stands for: the one lookup both
+ * reference parsers use. A name from another language than the reader's gives
+ * nothing: «Is» is Isaiah in Spanish and a word in English.
+ */
+export function findBook(input: string, lang = currentContentLanguage()): BookInfo | undefined {
+  return nameIndex(lang).get(nameKey(input));
 }
 
 export type Gospel = 'matthew' | 'mark' | 'luke' | 'john';

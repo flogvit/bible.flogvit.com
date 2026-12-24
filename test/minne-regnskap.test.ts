@@ -84,6 +84,7 @@ const UTELATT: Record<string, string> = {
   'lang-of-parts/RAW_TEXT': 'fast liste over seks HTML-tagger, skrives aldri til (#166)',
   'lang-of-parts/VOID': 'fast liste over fjorten tomme HTML-tagger, skrives aldri til (#166)',
   'books-data/booksBySlug': 'bygget av booksData ved import — 66 bøker',
+  'books-data/nameIndexes': 'én oppføring per språk i LOCALES, noen hundre boknavn hver (#124)',
   'person-refs/REF_KEYS': 'literal nøkkelliste, bygget ved import',
   'skadet-adresse/CP1252_TIL_BYTE': 'de 32 tegnene windows-1252 har i 0x80–0x9F, bygget ved import (#152)',
   'page-cache/heldBySender':
