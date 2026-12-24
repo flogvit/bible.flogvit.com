@@ -333,13 +333,13 @@ r.get('/profetier', async (c) => {
     .filter((g) => g.rows.length > 0);
 
   return c.html(
-    <Layout {...layoutProps(c)}
+    <Layout {...layoutProps(c)} wide
       title={`${t('pr.title')} — FLOGVIT.bible`}
       description={t('pr.meta')}
       styles={DETAIL_STYLES}
       scripts={[FELLES_JS, 'tagging.js']}
     >
-      <div class="reading-container">
+      <div class="fl-page">
         <Breadcrumbs items={[{ label: tCtx()('nav.prophecies') }]} />
         <h1>{t('nav.prophecies')}</h1>
         <div class="fl-head">
@@ -398,13 +398,13 @@ r.get('/paralleller', async (c) => {
     .filter((s) => s.rows.length > 0);
 
   return c.html(
-    <Layout {...layoutProps(c)}
+    <Layout {...layoutProps(c)} wide
       title={`${t('pa.title')} — FLOGVIT.bible`}
       description={t('pa.meta')}
       styles={[FELLES_CSS]}
       scripts={[FELLES_JS]}
     >
-      <div class="reading-container">
+      <div class="fl-page">
         <Breadcrumbs items={[{ label: t('nav.parallels') }]} />
         <h1>{t('nav.parallels')}</h1>
         <p class="fl-note">{t('pa.lead')}</p>
@@ -541,14 +541,14 @@ r.get('/tidslinje', async (c) => {
   const hits = query ? find(events, query, (e) => e.title, (e) => (e.description ?? '').toLowerCase()) : [];
 
   return c.html(
-    <Layout {...layoutProps(c)}
+    <Layout {...layoutProps(c)} wide
       title={`${t('tl.title')} — FLOGVIT.bible`}
       description={t('tl.meta')}
       noindex={query.length > 0}
       styles={[FELLES_CSS, 'timeline.css']}
       scripts={[FELLES_JS]}
     >
-      <div class="reading-container">
+      <div class="fl-page">
         <Breadcrumbs items={[{ label: t('nav.timeline') }]} />
         <h1>{t('nav.timeline')}</h1>
         <SearchField action="/tidslinje" query={query} placeholder={t('tl.searchAmong', { n: events.length })} />
@@ -585,13 +585,13 @@ r.get('/tidslinje/:period', async (c) => {
   const next = periods[at + 1];
 
   return c.html(
-    <Layout {...layoutProps(c)}
+    <Layout {...layoutProps(c)} wide
       title={`${period.name} — ${t('tl.title')} — FLOGVIT.bible`}
       description={`${period.name}. ${period.description ?? ''}`}
       styles={[FELLES_CSS, 'timeline.css']}
       scripts={[FELLES_JS]}
     >
-      <div class="reading-container tl-period">
+      <div class="fl-page tl-period">
         <Breadcrumbs items={[{ label: t('nav.timeline'), href: '/tidslinje' }, { label: period.name }]} />
         <h1>{period.name}</h1>
         <div class="fl-head">

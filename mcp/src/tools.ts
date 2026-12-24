@@ -47,6 +47,7 @@ import {
 } from '../../src/lib/bible.ts';
 import { bookName, getBookInfoById as bookById } from '../../src/lib/books-data.ts';
 import { EDITION_LABELS, IMPORTED_BIBLES, editionList, editionsByKind, type ImportedBible } from '../../src/lib/editions.ts';
+import { PERSON_ID_ALIASES } from '../../src/lib/person-id-aliases.ts';
 import { getAvailableMappings } from '../../src/lib/verse-mapper.ts';
 import { getCommentaryForChapter } from '../../src/lib/commentary-data.ts';
 import { commentaryMarkdown } from '../../src/lib/commentary.ts';
@@ -168,7 +169,7 @@ export function registerTools(server: McpServer): void {
       annotations: READ_ONLY,
     },
     async ({ query }) => {
-      // The same list /api/mappings/kvn serves.
+      // Every numbering in the catalogue, also those the site has no name for.
       const all = getAvailableMappings();
       const row = (m: (typeof all)[number]) => `- **${m.id}**${m.displayName !== m.id ? ` — ${m.displayName} (short name ${m.shortname})` : ''}`;
       if (query) {
@@ -256,7 +257,7 @@ export function registerTools(server: McpServer): void {
     {
       title: 'Search the Bible text',
       description:
-        'Finds verses containing ALL the given words in one edition. Words match as substrings, so a stem finds its forms ("forgiv" finds forgive, forgiven, forgiveness). Put a phrase in double quotes to match it exactly. Search an edition in the language of the words, e.g. osen or kjv for English, osnb/osnn for Norwegian, sblgnt/tanach for Greek/Hebrew spellings.',
+        'Finds verses containing ALL the given words in one edition. A word matches from its start, so a stem finds its forms ("forgiv" finds forgive, forgiven, forgiveness). Put a phrase in double quotes to match it exactly. Search an edition in the language of the words, e.g. osen or kjv for English, osnb/osnn for Norwegian, sblgnt/tanach for Greek/Hebrew spellings.',
       inputSchema: {
         query: z.string().min(2).describe('Words to find, e.g. `forgiv sins` or `"love one another"`.'),
         edition: z
@@ -564,7 +565,7 @@ export function registerTools(server: McpServer): void {
     async ({ id, mapping, language }) => {
       const numbering = resolveMapping(mapping);
       if (numbering.error) return numbering.error;
-      const x = await getPersonData(id, language);
+      const x = await getPersonData(PERSON_ID_ALIASES[id] ?? id, language);
       if (!x) return failure(`No person with id "${id}". Use search_people to find the id.`);
       const verseRefs = (refs: { bookId: number; chapter: number; verse?: number; verses?: number[] }[]) =>
         refs

@@ -6,6 +6,21 @@
 - A reference with the book's name in your language, such as “Hiob 3,4” or “1 Corinthians 13,4”, now works in the field for several passages and in the preview, as it already did in the search.
 - References such as “Exod 14” and “1 Kings 8:10” in the explanations are links. Many of them were plain text.
 
+## 2026-12-24 — Search for words, and room on every screen
+
+**New features**
+- Lists such as people, stories, themes, prophecies and the church year use the whole width of a large screen, with rows beside each other.
+
+**Polish**
+- On a narrow phone the bars at the top and the bottom of a chapter are one row each, so there is more room for the text.
+- On a tablet the lines in a chapter are shorter and easier to follow.
+- The search page has one search field on a large screen, not two.
+
+**Bug fixes**
+- Search finds words, not letters inside other words. Searching for the Norwegian “jul” (Christmas) no longer finds “skjult” (hidden). The beginning of a word is enough, as before.
+- A person has one page. Noah, Moses, Elisha and more than a hundred others were there twice, and some lesser-known people, such as Haman's son Adalia, had the life story of somebody else. Old links lead to the right page.
+- The choice of verse numbering has the 13 that work. It listed more than a thousand that changed nothing.
+
 ## 2026-12-24 — The texts of the day stand open
 
 **Polish**

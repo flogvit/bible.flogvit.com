@@ -17,7 +17,7 @@ import {
 } from '../../lib/bible.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
 import { editionGroups, OWN_NAMES, type EditionGroup } from '../../lib/edition-groups.ts';
-import { getAvailableMappings } from '../../lib/verse-mapper.ts';
+import { selectableMappings } from '../../lib/verse-mapper.ts';
 import { getCommentaryWorks } from '../../lib/commentary-data.ts';
 import { layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, lhref } from '../../lib/i18n.ts';
 import { originalScriptLang } from '../../lib/lang.ts';
@@ -455,7 +455,7 @@ function EditionOptions({ groups }: { groups: EditionGroup[] }) {
 r.get('/innstillinger', async (c) => {
   const t = tFor(c);
   const user = c.var.user;
-  const mappings = getAvailableMappings();
+  const mappings = selectableMappings();
   // The source texts are chosen as the second text, not as the text.
   const readable = (await getBibleEditions()).filter((e) => e.philosophy !== 'source_text');
   const groups = editionGroups(readable, layoutProps(c).locale, t);

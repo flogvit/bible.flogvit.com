@@ -17,6 +17,7 @@ import { bookMentionTest, personChapterCandidates } from './blob-forfilter.ts';
 import { currentChosenEdition } from './edition-choice.ts';
 import { IMPORTED_BIBLES, OWN_EDITIONS } from './editions.ts';
 import type { StrongsWord } from './strongs.ts';
+import { everyWordIn, wordIn } from './word-match.ts';
 
 // --- Språk-scopet uthenting ---
 //
@@ -705,20 +706,11 @@ export async function searchDays(
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(name) LIKE ? OR LOWER(content) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p];
-  });
+  const match = everyWordIn(['name', 'content'], query);
+  if (!match) return [];
 
   const rows = await inLanguage(lang, (language) => sql.unsafe(
-    `SELECT * FROM days WHERE language = ? AND ${conditions} ORDER BY name`, [language, ...params]
+    `SELECT * FROM days WHERE language = ? AND ${match.where} ORDER BY name`, [language, ...match.params]
   ) as Promise<Day[]>);
 
   return rows.map(row => {
@@ -787,12 +779,12 @@ export interface SearchResponse {
  * som #170 fylte tabellen; osnb var rask bare fordi den har mange treff.
  * Vakt: `test/verse-search-plan.test.ts`.
  */
-export const VERSE_SEARCH_SQL = `
+export const verseSearchSql = (match: string) => `
     SELECT v.book_id, b.name_no as book_name_no, b.short_name as book_short_name,
            v.chapter, v.verse, v.text
     FROM verses v FORCE INDEX (idx_verses_bible)
     JOIN books b ON v.book_id = b.id
-    WHERE v.text LIKE ? AND v.bible = ?
+    WHERE ${match} AND v.bible = ?
     ORDER BY v.book_id, v.chapter, v.verse
     LIMIT ? OFFSET ?`;
 
@@ -800,17 +792,16 @@ export async function searchVerses(query: string, limit = 50, offset = 0, bible 
   if (!query || query.length < 2) return { results: [], total: 0, hasMore: false };
 
   const sql = getSql();
-  const pattern = `%${query}%`;
+  const match = wordIn('v.text', query);
 
-  const [countResult] = await sql`
-    SELECT COUNT(*) as total
-    FROM verses v
-    WHERE v.text LIKE ${pattern} AND v.bible = ${bible}
-  ` as { total: number | bigint }[];
+  const [countResult] = (await sql.unsafe(
+    `SELECT COUNT(*) AS total FROM verses v FORCE INDEX (idx_verses_bible) WHERE ${match.where} AND v.bible = ?`,
+    [...match.params, bible],
+  )) as unknown as { total: number | bigint }[];
 
   const total = Number(countResult?.total ?? 0);
 
-  const results = (await sql.unsafe(VERSE_SEARCH_SQL, [pattern, bible, limit, offset])) as unknown as SearchResult[];
+  const results = (await sql.unsafe(verseSearchSql(match.where), [...match.params, bible, limit, offset])) as unknown as SearchResult[];
 
   return { results, total, hasMore: offset + results.length < total };
 }
@@ -2519,21 +2510,11 @@ export async function searchStories(query: string, lang = currentContentLanguage
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  // Split into words and require all significant words to match (in title, keywords, or description)
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(title) LIKE ? OR LOWER(keywords) LIKE ? OR LOWER(description) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p, p];
-  });
+  const match = everyWordIn(['title', 'keywords', 'description'], query);
+  if (!match) return [];
 
   return await inLanguage(lang, (language) => sql.unsafe(
-    `SELECT * FROM stories WHERE language = ? AND ${conditions} ORDER BY title`, [language, ...params]
+    `SELECT * FROM stories WHERE language = ? AND ${match.where} ORDER BY title`, [language, ...match.params]
   ) as Promise<Story[]>);
 }
 
@@ -2541,20 +2522,11 @@ export async function searchThemes(query: string, lang = currentContentLanguage(
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(name) LIKE ? OR LOWER(content) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p];
-  });
+  const match = everyWordIn(['name', 'content'], query);
+  if (!match) return [];
 
   return await inLanguage(lang, (language) => sql.unsafe(
-    `SELECT * FROM themes WHERE language = ? AND ${conditions} ORDER BY name`, [language, ...params]
+    `SELECT * FROM themes WHERE language = ? AND ${match.where} ORDER BY name`, [language, ...match.params]
   ) as Promise<Theme[]>);
 }
 
@@ -2580,20 +2552,11 @@ export async function searchPersons(query: string, lang = currentContentLanguage
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(name) LIKE ? OR LOWER(content) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p];
-  });
+  const match = everyWordIn(['name', 'content'], query);
+  if (!match) return [];
 
   const rows = await inLanguage(lang, (language) => sql.unsafe(
-    `SELECT * FROM persons WHERE language = ? AND ${conditions} ORDER BY name`, [language, ...params]
+    `SELECT * FROM persons WHERE language = ? AND ${match.where} ORDER BY name`, [language, ...match.params]
   ) as Promise<Person[]>);
 
   return rows
@@ -2627,17 +2590,8 @@ export async function searchProphecies(
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(p.title) LIKE ? OR LOWER(p.explanation) LIKE ? OR LOWER(c.name) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p, p];
-  });
+  const match = everyWordIn(['p.title', 'p.explanation', 'c.name'], query);
+  if (!match) return [];
 
   // MySQL: CONCAT i stedet for SQLite's ||-konkatenering
   return await inLanguage(lang, (language) => sql.unsafe(`
@@ -2646,9 +2600,9 @@ export async function searchProphecies(
     FROM prophecies p
     LEFT JOIN prophecy_categories c ON p.category_id = c.id AND c.language = p.language
     LEFT JOIN books b ON p.prophecy_book_id = b.id
-    WHERE p.language = ? AND ${conditions}
+    WHERE p.language = ? AND ${match.where}
     ORDER BY p.title
-  `, [language, ...params]) as Promise<ProphecySearchResult[]>);
+  `, [language, ...match.params]) as Promise<ProphecySearchResult[]>);
 }
 
 export interface TimelineSearchResult {
@@ -2667,24 +2621,15 @@ export async function searchTimelineEvents(
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(title) LIKE ? OR LOWER(description) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p];
-  });
+  const match = everyWordIn(['title', 'description'], query);
+  if (!match) return [];
 
   return await inLanguage(lang, (language) => sql.unsafe(
     `SELECT id, title, description, year_display, timeline_type, period_id
      FROM timeline_events
-     WHERE language = ? AND ${conditions}
+     WHERE language = ? AND ${match.where}
      ORDER BY sort_order, seq
-     LIMIT 20`, [language, ...params]
+     LIMIT 20`, [language, ...match.params]
   ) as Promise<TimelineSearchResult[]>);
 }
 
@@ -2702,25 +2647,16 @@ export async function searchGospelParallels(
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(p.title) LIKE ? OR LOWER(p.notes) LIKE ? OR LOWER(s.name) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p, p];
-  });
+  const match = everyWordIn(['p.title', 'p.notes', 's.name'], query);
+  if (!match) return [];
 
   return await inLanguage(lang, (language) => sql.unsafe(`
     SELECT p.id, p.title, p.notes, s.name as section_name
     FROM gospel_parallels p
     LEFT JOIN gospel_parallel_sections s ON p.section_id = s.id AND s.language = p.language
-    WHERE p.language = ? AND ${conditions}
+    WHERE p.language = ? AND ${match.where}
     ORDER BY p.sort_order
-  `, [language, ...params]) as Promise<GospelParallelSearchResult[]>);
+  `, [language, ...match.params]) as Promise<GospelParallelSearchResult[]>);
 }
 
 export interface ReadingPlanSearchResult {
@@ -2738,21 +2674,12 @@ export async function searchReadingPlans(
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(name) LIKE ? OR LOWER(description) LIKE ? OR LOWER(category) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p, p];
-  });
+  const match = everyWordIn(['name', 'description', 'category'], query);
+  if (!match) return [];
 
   return await inLanguage(lang, (language) => sql.unsafe(
     `SELECT id, name, description, category, days FROM reading_plans
-     WHERE language = ? AND ${conditions} ORDER BY name`, [language, ...params]
+     WHERE language = ? AND ${match.where} ORDER BY name`, [language, ...match.params]
   ) as Promise<ReadingPlanSearchResult[]>);
 }
 
@@ -2862,27 +2789,18 @@ export async function searchImportantWords(
   if (!query || query.length < 2) return [];
   const sql = getSql();
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    '(LOWER(iw.word) LIKE ? OR LOWER(iw.explanation) LIKE ?)'
-  ).join(' AND ');
-
-  const params = words.flatMap(w => {
-    const p = `%${w}%`;
-    return [p, p];
-  });
+  const match = everyWordIn(['iw.word', 'iw.explanation'], query);
+  if (!match) return [];
 
   return await inLanguage(lang, (language) => sql.unsafe(`
     SELECT iw.word, iw.explanation, iw.book_id, iw.chapter,
            b.short_name as book_short_name, b.name_no as book_name_no
     FROM important_words iw
     JOIN books b ON iw.book_id = b.id
-    WHERE iw.language = ? AND ${conditions}
+    WHERE iw.language = ? AND ${match.where}
     ORDER BY CAST(iw.word AS BINARY), iw.id
     LIMIT 10
-  `, [language, ...params]) as Promise<ImportantWordSearchResult[]>);
+  `, [language, ...match.params]) as Promise<ImportantWordSearchResult[]>);
 }
 
 export interface NumberSymbolismSearchResult {
@@ -2912,18 +2830,12 @@ export async function searchNumberSymbolism(
 
   if (!query || query.length < 2) return [];
 
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() =>
-    'LOWER(content) LIKE ?'
-  ).join(' AND ');
-
-  const params = words.map(w => `%${w}%`);
+  const match = everyWordIn(['content'], query);
+  if (!match) return [];
 
   const rows = await inLanguage(lang, (language) => sql.unsafe(
-    `SELECT * FROM number_symbolism WHERE language = ? AND ${conditions} ORDER BY number`,
-    [language, ...params],
+    `SELECT * FROM number_symbolism WHERE language = ? AND ${match.where} ORDER BY number`,
+    [language, ...match.params],
   ) as Promise<NumberSymbolism[]>);
 
   return rows.map(row => {
@@ -3169,14 +3081,11 @@ export async function searchReadingTexts(
   lang = currentContentLanguage(),
 ): Promise<{ id: number; name: string; date: string; series: string | null }[]> {
   const sql = getSql();
-  const words = query.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
-  if (words.length === 0) return [];
-
-  const conditions = words.map(() => 'LOWER(name) LIKE ?').join(' AND ');
-  const params = words.map(w => `%${w}%`);
+  const match = everyWordIn(['name'], query);
+  if (!match) return [];
 
   return await inLanguage(lang, (language) => sql.unsafe(
-    `SELECT * FROM reading_texts WHERE language = ? AND ${conditions} ORDER BY date LIMIT 50`,
-    [language, ...params],
+    `SELECT * FROM reading_texts WHERE language = ? AND ${match.where} ORDER BY date LIMIT 50`,
+    [language, ...match.params],
   ) as Promise<any[]>);
 }

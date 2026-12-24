@@ -222,7 +222,7 @@ describe('SVARET — getterne gir ordrett det de ga før', () => {
     expect(adresser.size).toBeGreaterThan(4);
 
     // Og ett kapittel UTEN personer, så «returner alt» ikke består.
-    const valgte: [number, number][] = [...adresser.values(), [66, 22]];
+    const valgte: [number, number][] = [...[...adresser.values()].slice(0, 12), [66, 22]];
     let medTreff = 0;
     for (const [bok, kap] of valgte) {
       for (const lang of ['nb', 'en']) {

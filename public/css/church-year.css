@@ -26,3 +26,14 @@
 .cy-about h3 { margin: 16px 0 0; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; color: var(--ink-2); }
 .cy-about p { margin: 6px 0 0; line-height: 1.55; }
 .cy-dates { margin: 6px 0 24px; padding: 0; list-style: none; line-height: 1.7; }
+/* What is read as running text keeps to about 72 characters on a line (#364). */
+.cy-readings .fl-verses, .cy-about p { max-width: 39rem; }
+
+/* The next day stays in sight beside the days that come (#362). */
+@media (min-width: 60em) {
+  .cy-list:has(> .cy-next) { display: grid; grid-template-columns: 22rem minmax(0, 1fr); gap: 0 48px; align-items: start; }
+  .cy-list:has(> .cy-next) > * { grid-column: 2; }
+  .cy-list:has(> .cy-next) > nav:first-child, .cy-list:has(> .cy-next) > h1 { grid-column: 1 / -1; }
+  .cy-list > .cy-next { grid-column: 1; grid-row: 3 / span 40; position: sticky; top: calc(var(--header-h, 3.5rem) + 20px); }
+  .cy-list .fl-list { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
+}

@@ -23,3 +23,11 @@
 /* A link to one event shows it even when it is not among the important ones. */
 .tl-period:has(.tl-all-box:not(:checked)) .is-minor:not(:has(:target)) { display: none; }
 .tl-period :target { scroll-margin-top: calc(var(--header-h, 3.5rem) + 6rem); }
+
+@media (min-width: 60em) {
+  /* Side by side the periods are read across, so there is no line down through them. */
+  /* One period is read downwards, year by year: it keeps a width to read. */
+  .fl-page.tl-period { max-width: 48rem; }
+  .tl-periods { padding-left: 0; }
+  .tl-periods::before, .tl-periods > .fl-link-row::before { display: none; }
+}

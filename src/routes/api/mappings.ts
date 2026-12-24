@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { getAllVerseMappings, getVerseMappingById } from '../../lib/bible.ts';
 import {
-  getAvailableMappings,
+  selectableMappings,
   getKvnMappingData,
   listMappingIds,
   loadRawMappingUncached,
@@ -84,7 +84,7 @@ r.get('/kvn/all', (c) => {
 /** GET /api/mappings/kvn — tilgjengelige KVN-mappings. */
 r.get('/kvn', (c) => {
   try {
-    return c.json({ mappings: getAvailableMappings() }, 200, NO_CACHE);
+    return c.json({ mappings: selectableMappings() }, 200, NO_CACHE);
   } catch (error) {
     return internFeil(c, 'Error fetching KVN mappings', error);
   }

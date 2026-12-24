@@ -177,6 +177,10 @@ async function open(path: string, store: Record<string, unknown>) {
 const settle = async () => {
   for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 5));
 };
+/** An answer from the server takes as long as it takes on a busy machine. */
+const appears = async (selector: string) => {
+  for (let i = 0; i < 2000 && !document.querySelector(selector); i++) await new Promise((r) => setTimeout(r, 5));
+};
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector(selector) as T;
 const stored = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null');
 afterEach(async () => {
@@ -245,10 +249,11 @@ describe('the browser shows its own copy', () => {
     const field = $<HTMLInputElement>('[data-ms-ref]');
     field.value = 'luk 2:10-11';
     field.dispatchEvent(new Event('input'));
-    await settle();
+    await appears('[data-ms-found] button');
     $('[data-ms-found] button').click();
     expect($<HTMLTextAreaElement>('[data-editor-content]').value).toBe('[ref:Luk 2,10-11]\n\n');
     await new Promise((r) => setTimeout(r, 700));
+    await appears('.ms-quote .mv-text');
     await settle();
     expect($('.ms-quote .mv-text').textContent!.length).toBeGreaterThan(40);
     const [dev] = stored('bible-devotionals');

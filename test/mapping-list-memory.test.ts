@@ -130,9 +130,10 @@ describe('versnummerering-lista koster ikke minne (#106)', () => {
     expect(avvik).toEqual([]);
   }, 180_000);
 
-  test('FLATA: API-et og kapittelsida deler fortsatt ut hele lista', async () => {
+  test('FLATA: API-et, kapittelsida og innstillingene deler ut dem som virker, og hver av dem virker (#365)', async () => {
     const app = createApp();
-    const ider = listMappingIds();
+    const ider = listMappingIds().filter((id) => MAPPING_META[id]);
+    expect(ider.length).toBe(Object.keys(MAPPING_META).length);
 
     // Klienten (`public/js/translations.js`) leser `id` og
     // `displayName || name`. Ruta er den ene flata som ser HELE oppføringen,
@@ -143,7 +144,13 @@ describe('versnummerering-lista koster ikke minne (#106)', () => {
     expect(data.mappings.map((m) => m.id)).toEqual(ider);
     for (const m of data.mappings) {
       expect((m.displayName || m.name).length).toBeGreaterThan(0);
+      expect(`${m.id} ${(await app.request(`http://x/api/mappings/kvn/${m.id}`)).status}`).toBe(`${m.id} 200`);
     }
+    const settings = await (await app.request('http://x/nb/innstillinger')).text();
+    const choice = /<select[^>]*data-setting="verseMapping"[\s\S]*?<\/select>/.exec(settings)?.[0];
+    expect([...choice!.matchAll(/<option\b/g)].length).toBe(ider.length + 1);
+    // One saved before the list was cut shows our own numbering.
+    expect((await app.request('http://x/nb/1mos/1?mapping=aceh')).status).toBe(200);
 
     // Og nedtrekket på kapittelsida: lista er bygget FOR den, så en liste som
     // ikke lenger når leseren er ingen fiks.
