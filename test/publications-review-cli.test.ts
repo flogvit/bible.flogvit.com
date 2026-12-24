@@ -20,6 +20,7 @@ import { getSql, closeSql } from '../src/lib/db.ts';
 import { ensureSchema } from '../src/lib/schema.ts';
 import { reportPublication, submitPublication } from '../src/lib/publications.ts';
 import { L } from './paths.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -98,8 +99,8 @@ const catalogStatus = async (s: string) =>
 
 beforeAll(async () => {
   process.env.REVIEW_TOKEN = TOKEN;
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
-  base = `http://localhost:${server.port}`;
+  server = startServer({ fetch: createApp().fetch });
+  base = server.url.origin;
   await ensureSchema(getSql());
   await cleanup();
   await seedDevotional();

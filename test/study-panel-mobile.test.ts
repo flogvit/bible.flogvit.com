@@ -20,6 +20,7 @@ import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { closeSql } from '../src/lib/db.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -42,7 +43,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -54,7 +55,7 @@ afterAll(async () => {
   await closeSql();
 }, 30_000);
 
-const url = () => `http://localhost:${server.port}${CHAPTER}`;
+const url = () => `${server.url.origin}${CHAPTER}`;
 
 /** Press what is at the middle of the element, as a finger does, not the node itself. */
 const PRESS = `const press = (sel) => {

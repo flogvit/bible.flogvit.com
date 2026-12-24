@@ -11,6 +11,7 @@ import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 // @ts-expect-error — shared client module without types
 import { settingOn } from '../public/js/store.js';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -22,7 +23,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: app.fetch });
+  server = startServer({ fetch: app.fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -35,10 +36,10 @@ afterAll(async () => {
 const open = async (path: string, settings?: object, height = 844) => {
   await page.setViewport({ width: 390, height, mobile: true });
   if (settings) {
-    await page.navigate(`http://localhost:${server.port}/nb/om`);
+    await page.navigate(`${server.url.origin}/nb/om`);
     await page.evaluate((s: string) => localStorage.setItem('bible-settings', s), JSON.stringify(settings));
   }
-  await page.navigate(`http://localhost:${server.port}${path}`);
+  await page.navigate(`${server.url.origin}${path}`);
 };
 
 describe('the menu on a phone', () => {

@@ -16,7 +16,9 @@ Detaljene bak «Oppsett» i `CLAUDE.md` (#316). Saken bak kvn-stagingen står i 
 ### kvn-package/ er en VENDRET kopi (#62, #112) — skill `kvn-staging`
 - `@free-bible/kvn` er en gitignort `file:`-avhengighet som stages fra
   `../free-bible/kvn`. `bun install` klarer ikke å bootstrappe den og avslutter
-  likevel med 0; derfor kjører `test`, `typecheck` og `dev` `ensure-kvn.ts` først.
+  likevel med 0; derfor kjører `test`, `typecheck` og `dev` `ensure-kvn.ts` først,
+  og hver `bun test <fil>` gjør det i `test/preload.ts`. Den stager på nytt også
+  når kopien er eldre enn free-bible (#124). Vakt: `test/ensure-kvn.test.ts`.
 - **`scripts/kvn-staging.ts` eier HVITLISTA** (`src`, `mappings`, `package.json`,
   `tsconfig.json`) og river alt annet — en full kopi dro free-bibles 17 testfiler
   inn i `bun test` og gjorde merge-porten rød (#62). Ikke legg stagingen i

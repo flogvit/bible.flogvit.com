@@ -7,6 +7,7 @@ import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { verseRefLabel } from '../src/lib/verse-ref-label.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -17,12 +18,12 @@ let page: Page;
 
 const open = async (path: string, width = 390) => {
   await page.setViewport({ width, height: 844 });
-  await page.navigate(`http://localhost:${server.port}${path}`);
+  await page.navigate(`${server.url.origin}${path}`);
 };
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: app.fetch });
+  server = startServer({ fetch: app.fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);

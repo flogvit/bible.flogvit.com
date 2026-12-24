@@ -6,6 +6,7 @@ import { closeSql } from '../../src/lib/db.ts';
 import { CLI_USER_AGENT, createHandler } from '../src/server.ts';
 import { MAX_CHECK_TEXT } from '../src/tools.ts';
 import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+import { startServer } from '../../test/test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -22,14 +23,13 @@ let url: string;
 
 beforeAll(() => {
   const handler = createHandler({ maxConcurrent: 4, maxConcurrentCli: 4, queueWaitMs: 2000, dbBudgetMs: 5000 });
-  server = Bun.serve({
-    port: 0,
+  server = startServer({
     fetch: (req) => {
       userAgents.push(req.headers.get('user-agent') ?? '');
       return handler(req);
     },
   });
-  url = `http://localhost:${server.port}/mcp`;
+  url = `${server.url.origin}/mcp`;
 });
 
 afterAll(async () => {
@@ -161,9 +161,9 @@ describe('exit codes: 0 answered, 1 the answer is a problem, 2 the command could
   });
 
   test('a busy server says so, and when to try again', async () => {
-    const busy = Bun.serve({ port: 0, fetch: createHandler({ maxConcurrent: 0, maxConcurrentCli: 0, queueWaitMs: 0, dbBudgetMs: 1000 }) });
+    const busy = startServer({ fetch: createHandler({ maxConcurrent: 0, maxConcurrentCli: 0, queueWaitMs: 0, dbBudgetMs: 1000 }) });
     try {
-      const r = await run(['passage', 'John 3:16'], { endpoint: `http://localhost:${busy.port}/mcp` });
+      const r = await run(['passage', 'John 3:16'], { endpoint: `${busy.url.origin}/mcp` });
       expect(r.code).toBe(2);
       expect(r.stderr).toContain('busy');
       expect(r.stderr).toContain('10 seconds');

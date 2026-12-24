@@ -19,6 +19,7 @@ import { clearPageCache } from '../src/lib/page-cache.ts';
 import { resetSongIndex } from '../src/lib/songs.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { axeKilde, beskriv, fokusUsynlig, kjørAxe, tekstForstørret } from './tilgjengelighet-sjekk.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -58,12 +59,12 @@ const before = process.env.MUSIC_INDEX_URL;
 
 beforeAll(async () => {
   kilde = axeKilde(ROOT);
-  index = Bun.serve({ port: 0, fetch: () => Response.json({ version: 1, songs: SONGS }) });
-  process.env.MUSIC_INDEX_URL = `http://localhost:${index.port}/music/index.json`;
+  index = startServer({ fetch: () => Response.json({ version: 1, songs: SONGS }) });
+  process.env.MUSIC_INDEX_URL = `${index.url.origin}/music/index.json`;
   resetSongIndex();
   clearPageCache();
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
   await page.emulateFocus();
@@ -108,7 +109,7 @@ function setTheme(theme: string) {
   document.cookie = `fv-prefs=${encodeURIComponent(JSON.stringify({ theme }))}; path=/`;
 }
 
-const url = (locale: Locale, path: string) => `http://localhost:${server.port}/${locale}${path}`;
+const url = (locale: Locale, path: string) => `${server.url.origin}/${locale}${path}`;
 
 describe('songs in a real browser (#188)', () => {
   for (const locale of MEASURED) {

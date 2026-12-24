@@ -32,6 +32,7 @@ import { closeSql } from '../src/lib/db.ts';
 import { makeT } from '../src/lib/i18n.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { kontoUser, startMockKonto } from './mock-konto.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -52,8 +53,8 @@ beforeAll(async () => {
     plus136: () => kontoUser({ id: testUserId(14), plus: true, plusUntil: '2099-01-01T00:00:00.000Z' }),
   });
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
-  base = `http://localhost:${server.port}`;
+  server = startServer({ fetch: createApp().fetch });
+  base = server.url.origin;
 }, 60_000);
 
 afterAll(async () => {

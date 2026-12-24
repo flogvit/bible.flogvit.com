@@ -20,6 +20,7 @@ import { closeSql, getSql } from '../src/lib/db.ts';
 import { ensureSchema } from '../src/lib/schema.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { kontoUser, startMockKonto } from './mock-konto.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -45,7 +46,7 @@ beforeAll(async () => {
   await ensureSchema(getSql());
   await initBooks();
   await cleanup();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
 }, 60_000);
 
 afterAll(async () => {
@@ -56,7 +57,7 @@ afterAll(async () => {
   await closeSql();
 });
 
-const base = () => `http://localhost:${server.port}`;
+const base = () => server.url.origin;
 
 /** En «enhet»: egen Chrome-profil, innlogget som samme Pluss-bruker. */
 async function device(): Promise<Page> {

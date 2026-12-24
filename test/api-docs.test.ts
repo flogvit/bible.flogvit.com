@@ -40,6 +40,7 @@ import {
   type ApiOperation,
 } from '../src/lib/openapi.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -332,7 +333,7 @@ describe('BREDDEN', () => {
   let page: Page;
 
   beforeAll(async () => {
-    server = Bun.serve({ port: 0, fetch: createApp().fetch });
+    server = startServer({ fetch: createApp().fetch });
     chrome = await Chrome.launch();
     page = await chrome.open('about:blank');
   }, 60_000);
@@ -388,7 +389,7 @@ describe('BREDDEN', () => {
     for (const scale of [1, 1.5]) {
       test(`/api/docs er ikke bredere enn ${width} px ved ${scale * 100} % tekst`, async () => {
         await page.setViewport({ width, height: 800 });
-        await page.navigate(`http://localhost:${server.port}/api/docs`);
+        await page.navigate(`${server.url.origin}/api/docs`);
         const { clientWidth, scrollWidth, offenders } = await page.evaluate(measure, scale);
         // 1 px slingring er Chromes avrunding, ikke overflyt (som #50s vakt).
         const overflyt = scrollWidth - clientWidth;

@@ -15,6 +15,7 @@ import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { closeSql } from '../src/lib/db.ts';
 import { loggFeil } from '../src/lib/error-handler.ts';
+import { startServer } from './test-server.ts';
 
 /** Adressene som slår opp en bok. `/robots.txt` er kontrollen (#64). */
 const STIER = [
@@ -30,7 +31,7 @@ const ekte = { host: process.env.DB_HOST, port: process.env.DB_PORT };
 // En port ingen lytter på: ECONNREFUSED med en gang, framfor et tidsavbrudd som
 // ville gjort målingen treg og avhengig av nettverket. Feilen er den samme
 // klassen — `isConnectionError()` kjenner begge.
-const server = Bun.serve({ port: 0, fetch: () => new Response('') });
+const server = startServer({ fetch: () => new Response('') });
 const stengtPort = server.port;
 await server.stop(true);
 

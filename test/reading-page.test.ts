@@ -8,6 +8,7 @@ import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -20,7 +21,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, idleTimeout: 60, fetch: createApp().fetch });
+  server = startServer({ idleTimeout: 60, fetch: createApp().fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -31,7 +32,7 @@ afterAll(async () => {
   server?.stop(true);
 }, 30_000);
 
-const url = (path: string) => `http://localhost:${server.port}${path}`;
+const url = (path: string) => `${server.url.origin}${path}`;
 const html = async (path: string) => (await fetch(url(path))).text();
 const run = <T>(body: string) =>
   page.evaluate((code: string) => new Function(`return (async () => { ${code} })()`)() as Promise<unknown>, body) as Promise<T>;

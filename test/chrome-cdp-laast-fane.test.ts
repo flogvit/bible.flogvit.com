@@ -12,6 +12,7 @@
 
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { Chrome } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 const LOCK = '<script>const t = Date.now() + 60000; while (Date.now() < t) {}</script>';
 const page = (title: string, body = '') =>
@@ -21,11 +22,10 @@ const page = (title: string, body = '') =>
 
 let lockedOnce = false;
 let server: ReturnType<typeof Bun.serve>;
-const url = (p: string) => `http://localhost:${server.port}${p}`;
+const url = (p: string) => `${server.url.origin}${p}`;
 
 beforeAll(() => {
-  server = Bun.serve({
-    port: 0,
+  server = startServer({
     fetch(req) {
       const { pathname } = new URL(req.url);
       if (pathname === '/laas-en-gang') {

@@ -24,6 +24,7 @@ import { toUrlSlug } from '../src/lib/url-utils.ts';
 // @ts-expect-error — delt klient-modul uten typer (formen bor ett sted, se #91)
 import { parseVerseHash, verseHash } from '../public/js/verse-hash.js';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -34,7 +35,7 @@ let server: ReturnType<typeof Bun.serve>;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
 }, 60_000);
 
 afterAll(async () => {
@@ -42,7 +43,7 @@ afterAll(async () => {
   await closeSql();
 });
 
-const base = () => `http://localhost:${server.port}`;
+const base = () => server.url.origin;
 
 describe('REGELEN — adressen kan uttrykke en rekke, og bare når den har en', () => {
   test('sluttverset blir med når det legger til noe', () => {

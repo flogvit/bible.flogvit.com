@@ -133,8 +133,10 @@ function splitLabel(value: string): { val: string; label?: string } {
 // Kandidat: valgfritt bok-nummer (1-5), stor forbokstav, så kapittel og
 // eventuelt «,vers» eller «:vers», «-tilVers» og «.flere». Valideres mot book-aliases
 // via parseStandardRef før det lenkes — «Se 3» o.l. slipper ikke gjennom.
+// A number with a full stop («1. Johannes 1») is read as the book's number, unless
+// it ends a longer number or a verse range: «613. Salme 83», «2-3. Joh 1:4» (#358).
 const PLAIN_REF_RE =
-  /([1-5]\s?)?([A-ZÆØÅ][a-zæøå]+)\.?\s(\d+)((?:(?:\s?,\s?|:)\d+(?:\s?[-–]\s?\d+)?(?:\s?\.\s?\d+(?:\s?[-–]\s?\d+)?)*)?)/g;
+  /((?<![\wæøåÆØÅ]|\d[:,.–-])[1-5]\.\s?|[1-5]\s?)?([A-ZÆØÅ][a-zæøå]+)\.?\s(\d+)((?:(?:\s?,\s?|:)\d+(?:\s?[-–]\s?\d+)?(?:\s?\.\s?\d+(?:\s?[-–]\s?\d+)?)*)?)/g;
 
 interface PlainRef {
   start: number;
@@ -156,12 +158,15 @@ function findPlainRefs(text: string): PlainRef[] {
     const before = text[m.index - 1];
     if (before && /[\wæøåÆØÅ]/.test(before)) continue;
 
-    const bookPart = `${numPrefix ? numPrefix.trim() + ' ' : ''}${bookWord}`;
-    const book = findBook(bookPart);
-    if (!book) continue;
-
+    const book = findBook(`${numPrefix ?? ''}${bookWord}`);
     const chapter = parseInt(chapterStr!, 10);
-    if (isNaN(chapter) || chapter < 1 || chapter > book.chapters) continue;
+    if (!book || chapter < 1 || chapter > book.chapters) {
+      // Read on from the name in «hendelse 2. Neh 12:12», where the number ends the sentence
+      // before, and from the number in «Se 1. Joh 2,1», where «Se 1» is no reference.
+      const prefix = numPrefix ?? '';
+      PLAIN_REF_RE.lastIndex = m.index + prefix.length + (prefix.includes('.') ? 0 : bookWord!.length);
+      continue;
+    }
 
     // Normalisert referanse ("1 Mos 1,1-3" med enkle mellomrom)
     const normVerse = (versePart ?? '').replace(/\s+/g, '').replace(':', ',');

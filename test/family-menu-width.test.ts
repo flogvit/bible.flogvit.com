@@ -16,6 +16,7 @@ import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { href, LOCALES } from '../src/lib/i18n.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -28,7 +29,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 120_000);
@@ -73,7 +74,7 @@ describe('FLOGVIT-menyen åpen på telefon (#296)', () => {
         await page.setViewport({ width, height: 800 });
         const problems: string[] = [];
         for (const locale of LOCALES) {
-          await page.navigate(`http://localhost:${server.port}${href(locale, '/')}`);
+          await page.navigate(`${server.url.origin}${href(locale, '/')}`);
           const r = await page.evaluate(measure, scale);
           if (!r.panel) { problems.push(`${locale}: fant ikke menypanelet`); continue; }
           if (r.scrollWidth > r.clientWidth + 1) problems.push(`${locale}: siden er ${r.scrollWidth} px på ${r.clientWidth} px`);

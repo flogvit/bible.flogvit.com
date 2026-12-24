@@ -9,6 +9,8 @@
  * settes før første forespørsel, ikke før import.
  */
 
+import { startServer } from './test-server.ts';
+
 export interface MockKontoUser {
   id: number;
   plus: boolean;
@@ -50,8 +52,7 @@ export function startMockKonto(
   fallback: () => Response = () => Response.json({ user: null }),
   puts?: MockKontoPut[],
 ): ReturnType<typeof Bun.serve> {
-  const server = Bun.serve({
-    port: 0,
+  const server = startServer({
     async fetch(req) {
       const cookie = req.headers.get('cookie') ?? '';
       if (puts && req.method === 'PUT' && new URL(req.url).pathname === '/api/prefs') {
@@ -64,6 +65,6 @@ export function startMockKonto(
       return fallback();
     },
   });
-  process.env.ACCOUNT_API_URL = `http://localhost:${server.port}`;
+  process.env.ACCOUNT_API_URL = server.url.origin;
   return server;
 }
