@@ -9,6 +9,7 @@ import type { Context } from 'hono';
 import { raw } from 'hono/html';
 import type { AppEnv, SessionUser } from '../../lib/session.ts';
 import { bookName, booksData } from '../../lib/books-data.ts';
+import { PERSON_ID_ALIASES } from '../../lib/person-id-aliases.ts';
 import {
   getDayById, getNumberSymbolismByNumber, getPersonData, getProphecyById, getReadingPlanById, getThemeByName, themeTitle,
 } from '../../lib/bible.ts';
@@ -58,7 +59,7 @@ async function itemNames(topics: Kept['topics']): Promise<Record<string, string>
   const items = new Map((topics?.itemTopics ?? []).map((i) => [`${i.itemType}:${i.itemId}`, i]));
   const nameOf = async (type: string, id: string): Promise<string | undefined> => {
     switch (type) {
-      case 'person': return (await getPersonData(id))?.name;
+      case 'person': return (await getPersonData(PERSON_ID_ALIASES[id] ?? id))?.name;
       case 'theme': {
         const theme = await getThemeByName(id);
         return theme && themeTitle(theme);

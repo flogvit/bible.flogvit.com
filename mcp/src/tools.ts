@@ -47,6 +47,7 @@ import {
 } from '../../src/lib/bible.ts';
 import { bookName, getBookInfoById as bookById } from '../../src/lib/books-data.ts';
 import { EDITION_LABELS, IMPORTED_BIBLES, editionList, editionsByKind, type ImportedBible } from '../../src/lib/editions.ts';
+import { PERSON_ID_ALIASES } from '../../src/lib/person-id-aliases.ts';
 import { getAvailableMappings } from '../../src/lib/verse-mapper.ts';
 import { getCommentaryForChapter } from '../../src/lib/commentary-data.ts';
 import { commentaryMarkdown } from '../../src/lib/commentary.ts';
@@ -564,7 +565,7 @@ export function registerTools(server: McpServer): void {
     async ({ id, mapping, language }) => {
       const numbering = resolveMapping(mapping);
       if (numbering.error) return numbering.error;
-      const x = await getPersonData(id, language);
+      const x = await getPersonData(PERSON_ID_ALIASES[id] ?? id, language);
       if (!x) return failure(`No person with id "${id}". Use search_people to find the id.`);
       const verseRefs = (refs: { bookId: number; chapter: number; verse?: number; verses?: number[] }[]) =>
         refs
