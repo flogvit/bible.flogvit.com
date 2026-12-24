@@ -13,6 +13,7 @@ import { initBooks } from '../src/lib/bible.ts';
 import { booksData, bookName } from '../src/lib/books-data.ts';
 import { withoutRefCodes } from '../src/views/inline-refs.tsx';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -24,13 +25,13 @@ let page: Page;
 
 const open = async (path: string, viewport = PHONE) => {
   await page.setViewport(viewport);
-  await page.navigate(`http://localhost:${server.port}${path}`);
+  await page.navigate(`${server.url.origin}${path}`);
 };
 const html = async (path: string) => (await app.request(path)).text();
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: app.fetch });
+  server = startServer({ fetch: app.fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);

@@ -84,6 +84,11 @@ tilbake for seg og vakta skulle bli rød. Én av dem ble det IKKE — en regel s
 skjulte det lukkede menypanelet — og den ble derfor fjernet framfor å bli
 stående som udokumentert pynt ingen test holder i live.
 
+**En test som trenger en server, starter den med `startServer()` fra
+`test/test-server.ts` og kaller `server.url` (#355)**, aldri `Bun.serve()` og
+`localhost`. Uten vertsnavn kan macOS gi en port et annet program alt holder på
+127.0.0.1, og da svarer det programmet testen. Vakta er `test/test-server.test.ts`.
+
 **En DB-test må hente poolen PER KALL, aldri på modulnivå.** `const sql =
 getSql()` øverst i en testfil tar vare på instansen som fantes ved import;
 `closeSql()` i en HELT ANNEN testfil nuller den ut, og den første fila feiler da

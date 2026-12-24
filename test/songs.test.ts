@@ -31,6 +31,7 @@ import {
   type Song,
   type SongIndex,
 } from '../src/lib/songs.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -126,18 +127,17 @@ function published(songs: Song[]) {
 let body: unknown = published([]);
 let status = 200;
 let hits = 0;
-const server = Bun.serve({
-  port: 0,
+const server = startServer({
   fetch(req) {
     if (new URL(req.url).pathname !== '/music/index.json') return new Response('no', { status: 404 });
     hits++;
     return status === 200 ? Response.json(body) : new Response('down', { status });
   },
 });
-const INDEX_URL = `http://localhost:${server.port}/music/index.json`;
+const INDEX_URL = `${server.url.origin}/music/index.json`;
 // A port nothing listens on: refused at once, as when media.flogvit.com is gone.
-const DEAD = Bun.serve({ port: 0, fetch: () => new Response() });
-const DEAD_URL = `http://localhost:${DEAD.port}/music/index.json`;
+const DEAD = startServer({ fetch: () => new Response() });
+const DEAD_URL = `${DEAD.url.origin}/music/index.json`;
 DEAD.stop(true);
 
 const before = process.env.MUSIC_INDEX_URL;
@@ -166,7 +166,7 @@ describe('songs — the fetch', () => {
     const first = await songIndex();
     await songIndex();
     expect(hits).toBe(1);
-    expect(first?.songs.map((s) => s.audio)).toEqual([`http://localhost:${server.port}/music/bible/psalm-23/audio.mp3`]);
+    expect(first?.songs.map((s) => s.audio)).toEqual([`${server.url.origin}/music/bible/psalm-23/audio.mp3`]);
   });
 
   test('a song without what a page needs is dropped, and the others stay', async () => {

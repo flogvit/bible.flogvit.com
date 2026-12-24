@@ -8,6 +8,7 @@ import { initBooks } from '../src/lib/bible.ts';
 import { getSql } from '../src/lib/db.ts';
 import { greekKey, hebrewKey, latinAsGreek, latinIsHebrew } from '../src/lib/original-letters.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -145,7 +146,7 @@ describe('on the screen', () => {
   let chrome: Chrome;
   let page: Page;
   beforeAll(async () => {
-    server = Bun.serve({ port: 0, idleTimeout: 60, fetch: app.fetch });
+    server = startServer({ idleTimeout: 60, fetch: app.fetch });
     chrome = await Chrome.launch();
     page = await chrome.open('about:blank');
   }, 60_000);
@@ -156,7 +157,7 @@ describe('on the screen', () => {
   }, 30_000);
   const open = async (path: string, width: number, height: number) => {
     await page.setViewport({ width, height });
-    await page.navigate(`http://localhost:${server.port}${path}`);
+    await page.navigate(`${server.url.origin}${path}`);
   };
 
   test.each([[390, 844], [1280, 800]])('the first verse for «kjærlighet» is visible without scrolling (%i px)', async (width, height) => {

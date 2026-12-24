@@ -9,6 +9,7 @@ import { passages } from '../src/lib/passages.ts';
 import { storyRows } from '../src/lib/study-lists.ts';
 import { verseListLabel } from '../src/lib/verse-ref-label.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -22,8 +23,7 @@ let mp3s = 0;
 
 beforeAll(async () => {
   const tag = (slug: string) => [{ slug }];
-  music = Bun.serve({
-    port: 0,
+  music = startServer({
     fetch: (req) => {
       if (!req.url.endsWith('index.json')) {
         mp3s++;
@@ -36,9 +36,9 @@ beforeAll(async () => {
       return Response.json({ songs });
     },
   });
-  process.env.MUSIC_INDEX_URL = `http://localhost:${music.port}/index.json`;
+  process.env.MUSIC_INDEX_URL = `${music.url.origin}/index.json`;
   await initBooks();
-  server = Bun.serve({ port: 0, idleTimeout: 60, fetch: app.fetch });
+  server = startServer({ idleTimeout: 60, fetch: app.fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -58,7 +58,7 @@ const html = async (path: string) => {
 };
 const open = async (path: string, width = 390) => {
   await page.setViewport({ width, height: 844 });
-  await page.navigate(`http://localhost:${server.port}${path}`);
+  await page.navigate(`${server.url.origin}${path}`);
   await Bun.sleep(300);
 };
 

@@ -26,6 +26,7 @@ import { initBooks } from '../src/lib/bible.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { LOCALES, type Locale } from '../src/lib/i18n.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -78,7 +79,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -170,7 +171,7 @@ function scaleText(factor: number) {
 
 async function measure(locale: Locale, vp: { width: number; height: number }, scale: number) {
   await page.setViewport({ ...vp, mobile: vp.width < 500 });
-  await page.navigate(`http://localhost:${server.port}/${locale}/`);
+  await page.navigate(`${server.url.origin}/${locale}/`);
   if (scale !== 1) await page.evaluate(scaleText, scale);
   const m = await page.evaluate(measureRow);
   expect(m, 'fant ingen .site-footer-legal å måle').not.toBeNull();
@@ -224,7 +225,7 @@ describe('legal-raden i footeren brekkes ikke skjevt (#93)', () => {
   // WCAG 1.4.4 krever at innholdet tåler.
   test('på 800 px ved 200 % tekst er ingen linje innrykket', async () => {
     await page.setViewport({ width: 800, height: 900, mobile: false });
-    await page.navigate(`http://localhost:${server.port}/nb/`);
+    await page.navigate(`${server.url.origin}/nb/`);
     await page.evaluate(scaleText, 2);
     const m = (await page.evaluate(measureRow))!;
     expect(m).not.toBeNull();
@@ -243,7 +244,7 @@ describe('legal-raden i footeren brekkes ikke skjevt (#93)', () => {
   for (const scale of SCALES) {
     test(`på 1280 px ved ${scale * 100} % tekst deler copyright-en linje og står til høyre`, async () => {
       await page.setViewport({ width: 1280, height: 900, mobile: false });
-      await page.navigate(`http://localhost:${server.port}/nb/`);
+      await page.navigate(`${server.url.origin}/nb/`);
       if (scale !== 1) await page.evaluate(scaleText, scale);
       const m = (await page.evaluate(measureRow))!;
       expect(m).not.toBeNull();

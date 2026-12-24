@@ -34,6 +34,7 @@ import { DB_NEDE_RETRY_AFTER_S, feilsvar } from './error-handler.ts';
 import { clearPageCache } from './page-cache.ts';
 import type { AppEnv } from './session.ts';
 import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+import { startServer } from '../../test/test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -101,7 +102,7 @@ describe('FLATA: appen med en DB som ikke svarer (#108)', () => {
   beforeAll(async () => {
     // En port ingen lytter på: ECONNREFUSED med en gang, framfor et tidsavbrudd
     // som ville gjort vakta treg og avhengig av nettverket.
-    const server = Bun.serve({ port: 0, fetch: () => new Response('') });
+    const server = startServer({ fetch: () => new Response('') });
     const stengtPort = server.port;
     await server.stop(true);
 

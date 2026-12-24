@@ -29,6 +29,7 @@ import { DEFAULT_LOCALE, href, LOCALES, type Locale } from '../src/lib/i18n.ts';
 import { localeToContentLanguage } from '../src/lib/lang.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { PAGES } from './pages.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -54,7 +55,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -142,7 +143,7 @@ function measure(scale: number) {
 /** Adressen til en side i `PAGES` (som kan bære query) på et gitt språk. */
 function pageUrl(locale: Locale, p: string): string {
   const [path, query] = p.split('?');
-  return `http://localhost:${server.port}${href(locale, path!)}${query ? `?${query}` : ''}`;
+  return `${server.url.origin}${href(locale, path!)}${query ? `?${query}` : ''}`;
 }
 
 /**
@@ -446,7 +447,7 @@ describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
       `${p.path} — ${p.name}`,
       async () => {
         const [path, query] = p.path.split('?');
-        const url = `http://localhost:${server.port}${href(DEFAULT_LOCALE, path!)}${query ? `?${query}` : ''}`;
+        const url = `${server.url.origin}${href(DEFAULT_LOCALE, path!)}${query ? `?${query}` : ''}`;
         await page.navigate(url);
 
         await page.setViewport({ width: 390, height: 844 });
@@ -476,7 +477,7 @@ describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
 
 describe('mobil-chrome: ikonknapper i headeren (#54)', () => {
   test('alt uten synlig tekst er minst 36×36 og har et tilgjengelig navn', async () => {
-    await page.navigate(`http://localhost:${server.port}${href(DEFAULT_LOCALE, '/1mos/1')}`);
+    await page.navigate(`${server.url.origin}${href(DEFAULT_LOCALE, '/1mos/1')}`);
     await page.setViewport({ width: 390, height: 844 });
 
     const bad = await page.evaluate(() => {

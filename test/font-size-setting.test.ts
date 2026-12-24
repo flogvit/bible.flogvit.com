@@ -23,6 +23,7 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -40,8 +41,8 @@ let base = '';
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
-  base = `http://localhost:${server.port}`;
+  server = startServer({ fetch: createApp().fetch });
+  base = server.url.origin;
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);

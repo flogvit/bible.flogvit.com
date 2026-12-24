@@ -8,6 +8,7 @@ import { getAllDays, getAllReadingTexts, initBooks } from '../src/lib/bible.ts';
 import { churchDayById, comingChurchDays, readingDayNames } from '../src/lib/church-year.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -18,7 +19,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, idleTimeout: 60, fetch: app.fetch });
+  server = startServer({ idleTimeout: 60, fetch: app.fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -126,7 +127,7 @@ describe('one day', () => {
 
   test('one press from the list to the text, on a phone (#363)', async () => {
     await page.setViewport({ width: 390, height: 844 });
-    await page.navigate(`http://localhost:${server.port}/nb/dager?utvalg=hoytid`);
+    await page.navigate(`${server.url.origin}/nb/dager?utvalg=hoytid`);
     const press = async (selector: string) => {
       const loaded = page.evaluate((s: string) => document.querySelector<HTMLElement>(s)!.click(), selector);
       await loaded.catch(() => {});
@@ -145,7 +146,7 @@ describe('one day', () => {
   test('a text in the card of the next day opens on its page', async () => {
     const text = await html('/nb/dager');
     const [, href] = /<a class="cy-text" href="([^"]+)"/.exec(text)!;
-    await page.navigate(`http://localhost:${server.port}${href}`);
+    await page.navigate(`${server.url.origin}${href}`);
     await Bun.sleep(300);
     const id = decodeURIComponent(href!.split('#')[1]!);
     expect(await page.evaluate((i: string) => document.getElementById(i)!.checkVisibility(), id)).toBe(true);

@@ -26,6 +26,7 @@ import { ensureSchema } from '../src/lib/schema.ts';
 import { kontoUser, startMockKonto } from './mock-konto.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { testUserId } from './test-users.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -57,7 +58,7 @@ beforeAll(async () => {
   app = createApp();
   await ensureSchema(getSql());
   await cleanup();
-  server = Bun.serve({ port: 0, fetch: app.fetch });
+  server = startServer({ fetch: app.fetch });
 }, 60_000);
 
 afterAll(async () => {
@@ -147,7 +148,7 @@ describe('serveren: null over ekte data krever at klienten har sett versjonen', 
 
 // ── To nettleserprofiler mot samme bruker ─────────────────────────────
 
-const base = () => `http://localhost:${server.port}`;
+const base = () => server.url.origin;
 
 /** Logger profilen inn og åpner `path`. Cookien må settes på opprinnelsen først. */
 async function openSignedIn(chrome: Chrome, path: string): Promise<Page> {

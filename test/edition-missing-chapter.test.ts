@@ -16,6 +16,7 @@ import { getSql } from '../src/lib/db.ts';
 import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { editionLabel } from '../src/lib/edition-label.ts';
 import { verseCounts } from '../src/lib/verse-counts.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -179,7 +180,7 @@ describe('the scripts follow the same links', () => {
   let chrome: Chrome;
   let tab: Page;
   beforeAll(async () => {
-    server = Bun.serve({ port: 0, fetch: app.fetch });
+    server = startServer({ fetch: app.fetch });
     chrome = await Chrome.launch();
     tab = await chrome.open('about:blank');
   }, 60_000);
@@ -190,7 +191,7 @@ describe('the scripts follow the same links', () => {
   }, 30_000);
 
   test('the picker: Matthew without the Tanakh, Genesis with it', async () => {
-    await tab.navigate(`http://localhost:${server.port}/en/mal/3?bible=tanach`);
+    await tab.navigate(`${server.url.origin}/en/mal/3?bible=tanach`);
     const firstChapterOf = (slug: string) =>
       tab.evaluate((s: string) => {
         (document.querySelector(`[data-picker-slug="${s}"]`) as HTMLElement).click();
@@ -206,7 +207,7 @@ describe('the scripts follow the same links', () => {
     ['ArrowLeft', '/en/mal/3?bible=tanach', '/en/mal/2?bible=tanach'],
   ] as const) {
     test(`${key} on ${from} leads to ${to}`, async () => {
-      await tab.navigate(`http://localhost:${server.port}${from}`);
+      await tab.navigate(`${server.url.origin}${from}`);
       await tab.evaluate((k: string) => {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: k }));
       }, key);

@@ -43,6 +43,7 @@ import { axeKilde, beskriv, finnPortal, fokusUsynlig, kjørAxe, plantBrudd, port
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { kontoUser, startMockKonto } from './mock-konto.ts';
 import { PAGES } from './pages.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -99,9 +100,9 @@ type Jobb = { url: string; navn: string; tema: Tema; plus: boolean };
 
 const url = (locale: Locale, p: string) => {
   // `/api/docs` har sin egen layout og står utenfor språkprefikset.
-  if (p.startsWith('/api/')) return `http://localhost:${server.port}${p}`;
+  if (p.startsWith('/api/')) return `${server.url.origin}${p}`;
   const [path, query] = p.split('?');
-  return `http://localhost:${server.port}${href(locale, path!)}${query ? `?${query}` : ''}`;
+  return `${server.url.origin}${href(locale, path!)}${query ? `?${query}` : ''}`;
 };
 
 /**
@@ -125,7 +126,7 @@ beforeAll(async () => {
   kilde = axeKilde(ROOT);
   await initBooks();
   konto = startMockKonto({ [PLUS]: () => kontoUser({ id: 9_163, plus: true, displayName: 'Kari Nordmann-Eksempelsen' }) });
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
 
   SIDETYPER.push(...PAGES.map(({ path, name }) => ({ path, name })));
   // Grunnteksten: hebraisk og gresk tekst skal bære `lang` (3.1.2).

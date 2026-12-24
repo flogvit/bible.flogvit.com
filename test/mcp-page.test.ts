@@ -18,6 +18,7 @@ import { LOCALES, makeT } from '../src/lib/i18n.ts';
 import { MCP_EDITIONS, MCP_TOOL_NAMES, MCP_URL, SNIPPETS } from '../src/lib/mcp-info.ts';
 import { ABOUT, guideUrl, landingHtml, wantsHtml } from '../mcp/src/landing.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -121,8 +122,7 @@ describe('BREDDEN', () => {
   let page: Page;
 
   beforeAll(async () => {
-    server = Bun.serve({
-      port: 0,
+    server = startServer({
       fetch: (r) => {
         const lang = new URL(r.url).searchParams.get('lang') ?? 'en';
         const { html } = landingHtml(new Request(r.url, { headers: { accept: 'text/html', 'accept-language': lang } }));
@@ -157,7 +157,7 @@ describe('BREDDEN', () => {
       for (const scale of [1, 1.5]) {
         test(`the landing page (${lang}) is not wider than ${width} px at ${scale * 100} % text`, async () => {
           await page.setViewport({ width, height: 800 });
-          await page.navigate(`http://localhost:${server.port}/?lang=${lang}`);
+          await page.navigate(`${server.url.origin}/?lang=${lang}`);
           const { clientWidth, scrollWidth } = await page.evaluate(measure, scale);
           const overflyt = scrollWidth - clientWidth;
           expect(overflyt > 1 ? `${overflyt} px for bred` : 'ok').toBe('ok');

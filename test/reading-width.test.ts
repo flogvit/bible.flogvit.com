@@ -18,6 +18,7 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -37,7 +38,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -89,7 +90,7 @@ describe('kapittelsida bruker headerens bredde (#78)', () => {
   for (const vp of VIEWPORTS) {
     test(`de tre delene spenner nøyaktig headerens innhold på ${vp.width} px`, async () => {
       await page.setViewport({ ...vp, mobile: false });
-      await page.navigate(`http://localhost:${server.port}/nb/matt/5`);
+      await page.navigate(`${server.url.origin}/nb/matt/5`);
       const m = await page.evaluate(measure);
 
       expect(m).not.toBeNull();
@@ -104,7 +105,7 @@ describe('kapittelsida bruker headerens bredde (#78)', () => {
 
     test(`hele den ekstra bredden havner i TEKSTEN på ${vp.width} px`, async () => {
       await page.setViewport({ ...vp, mobile: false });
-      await page.navigate(`http://localhost:${server.port}/nb/matt/5`);
+      await page.navigate(`${server.url.origin}/nb/matt/5`);
       const m = await page.evaluate(measure);
 
       expect(m!.toc).not.toBeNull();
@@ -130,7 +131,7 @@ describe('kapittelsida bruker headerens bredde (#78)', () => {
 describe('a line on a tablet', () => {
   test.each([[768, 1], [820, 1], [1024, 1], [820, 1.5]])('%i px, text × %d: at most 78 characters', async (width, scale) => {
     await page.setViewport({ width, height: 1100 });
-    await page.navigate(`http://localhost:${server.port}/nb/joh/3`);
+    await page.navigate(`${server.url.origin}/nb/joh/3`);
     const at = await page.evaluate((scale: number) => {
       document.documentElement.style.fontSize = `${16 * scale}px`;
       const verses = document.querySelector<HTMLElement>('.rd-page .verses')!;
@@ -152,7 +153,7 @@ describe('a line on a tablet', () => {
 // 360 px is most Android phones. The bars took 204 of 780 px, and take 114 (#361).
 test.each(['nb', 'en', 'de', 'es', 'fi', 'sv'])('360 px (%s): the bars leave the screen to the text', async (locale) => {
   await page.setViewport({ width: 360, height: 780 });
-  await page.navigate(`http://localhost:${server.port}/${locale}/1kor/13`);
+  await page.navigate(`${server.url.origin}/${locale}/1kor/13`);
   const height = await page.evaluate(() => ['.site-header', '.rd-bar'].reduce((n, s) => n + document.querySelector(s)!.getBoundingClientRect().height, 0));
   expect(height).toBeLessThanOrEqual(120);
 });

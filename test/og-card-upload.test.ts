@@ -23,6 +23,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DELEKORT } from '../src/lib/share-card.ts';
+import { startServer } from './test-server.ts';
 
 // `.pathname` er PROSENTKODET: i et arbeidstre under `trær/` blir katalogen
 // `tr%C3%A6r`, og `Bun.spawn` melder da ENOENT på «bun» framfor på cwd-en.
@@ -43,8 +44,7 @@ const feil = (kode: string) =>
     headers: { 'content-type': 'application/xml' },
   });
 
-const stubb = Bun.serve({
-  port: 0,
+const stubb = startServer({
   async fetch(req) {
     const sti = decodeURIComponent(new URL(req.url).pathname).replace(/^\//, '');
     const bøtte = sti.split('/')[0] ?? '';
@@ -60,7 +60,7 @@ const stubb = Bun.serve({
     return new Response(funn.slice().buffer, { status: 200, headers: { 'content-type': 'image/png' } });
   },
 });
-const BASE = `http://localhost:${stubb.port}`;
+const BASE = stubb.url.origin;
 
 afterAll(() => stubb.stop(true));
 

@@ -22,6 +22,7 @@ import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { closeSql } from '../src/lib/db.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -33,7 +34,7 @@ let page: Page;
 
 beforeAll(async () => {
   await initBooks();
-  server = Bun.serve({ port: 0, fetch: createApp().fetch });
+  server = startServer({ fetch: createApp().fetch });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -74,7 +75,7 @@ interface Opened {
 /** Åpner panelet og blokka slik leseren gjør, skalerer teksten, og åpner den andre delen. */
 async function openSection(width: number, scale: number): Promise<Opened> {
   await page.setViewport({ width, height: 844, mobile: width < 700 });
-  await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
+  await page.navigate(`${server.url.origin}${CHAPTER}`);
   return run<Opened>(
     `const scale = arg;
     const opener = document.querySelector('.rd-study-button');
@@ -162,7 +163,7 @@ interface Scrolled {
 /** Åpner «Vers 1–7» av 2 Mos 1 slik leseren gjør, med teksten skalert. */
 async function openLongSection(width: number, scale: number): Promise<Scrolled> {
   await page.setViewport({ width, height: 844, mobile: width < 700 });
-  await page.navigate(`http://localhost:${server.port}/nb/2mos/1`);
+  await page.navigate(`${server.url.origin}/nb/2mos/1`);
   return run<Scrolled>(
     `const scale = arg;
     const opener = document.querySelector('.rd-study-button');
@@ -261,7 +262,7 @@ test('Back closes the reader', async () => {
 
 test('a work switched off in the settings shows nowhere on the page and does not open from its address', async () => {
   await page.setViewport({ width: 1280, height: 844, mobile: false });
-  await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
+  await page.navigate(`${server.url.origin}${CHAPTER}`);
   const anchor = await run<string>(
     `const a = document.querySelector('#rd-study [data-block-id="kommentar"] [data-cm-open]').hash.slice(1);
     localStorage.setItem('bible-settings', JSON.stringify({ commentaries: { mhc: false } }));
@@ -269,7 +270,7 @@ test('a work switched off in the settings shows nowhere on the page and does not
   );
   // Via about:blank, så adressen med hash er en ny lasting, ikke et hopp i sida.
   await page.navigate('about:blank');
-  await page.navigate(`http://localhost:${server.port}${CHAPTER}#${anchor}`);
+  await page.navigate(`${server.url.origin}${CHAPTER}#${anchor}`);
   const m = await run<{ open: boolean; visible: string[] }>(
     `await new Promise((r) => setTimeout(r, 1500));
     const visible = [...document.querySelectorAll('[data-commentary-work="mhc"], #rd-study [data-block-id="kommentar"]')]
@@ -283,7 +284,7 @@ test('a work switched off in the settings shows nowhere on the page and does not
 });
 
 test('a work switched off is not in the search results either', async () => {
-  const search = `http://localhost:${server.port}/nb/sok?q=skapelsen&slag=commentary`;
+  const search = `${server.url.origin}/nb/sok?q=skapelsen&slag=commentary`;
   await page.setViewport({ width: 1280, height: 844, mobile: false });
   await page.navigate(search);
   const count = () =>
@@ -320,7 +321,7 @@ interface Pressed {
 
 async function pressTeaser(width: number, how: 'mouse' | 'touch'): Promise<Pressed> {
   await page.setViewport({ width, height: 844, mobile: width < 700 });
-  await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
+  await page.navigate(`${server.url.origin}${CHAPTER}`);
   const target = await run<{ error?: string; x: number; y: number; before: string[] }>(
     `const opener = document.querySelector('.rd-study-button');
     if (opener.getClientRects().length) opener.click();
@@ -369,7 +370,7 @@ test('a finger tap on a teaser opens the reader on a phone with «Sammendrag» o
 
 test('the header menus still close on a press outside and on Escape; content <details> do not', async () => {
   await page.setViewport({ width: 1280, height: 844, mobile: false });
-  await page.navigate(`http://localhost:${server.port}${CHAPTER}`);
+  await page.navigate(`${server.url.origin}${CHAPTER}`);
   const state = `return {
     menu: document.querySelector('details.fvmenu').open,
     dd: document.querySelector('details.nav-dd').open,

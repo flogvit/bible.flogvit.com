@@ -52,6 +52,7 @@ import { closeSql } from '../src/lib/db.ts';
 import { loggFeil } from '../src/lib/error-handler.ts';
 import { clearPageCache } from '../src/lib/page-cache.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -123,7 +124,7 @@ describe('SVEIPEN: ingen /api-rute dumper feilobjektet når basen er nede (#109)
     // at de ~55 kallstedene gjør det.
     await initBooks();
 
-    const server = Bun.serve({ port: 0, fetch: () => new Response('') });
+    const server = startServer({ fetch: () => new Response('') });
     const stengtPort = server.port;
     await server.stop(true);
     sett('DB_HOST', '127.0.0.1');
