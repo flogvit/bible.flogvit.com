@@ -31,6 +31,10 @@ adresse vi ikke har.**
   sluttvers forbi kapittelslutten klippes (`pruneDanglingRefs()`). Også adresser
   inne i JSON-blobber (`persons`, `stories` …), med `JSON_ADDRESS_KEYS`. Vakt:
   `test/verse-integrity.test.ts`. Rotårsaken er free-bible#26.
+- **#172 A row whose parent is gone goes with it.** `CHILD_TABLES` in `verse-refs.ts`:
+  the pruning for #46 deleted two prophecies (Mal 4) and left their fulfilments. A new
+  table with a row number, a text key to a parent and a language goes in the list. A
+  parent table with nothing in a language deletes nothing. Guard: `verse-integrity.test.ts`.
 - **#73 En blokk lover ikke et skriftsted den ikke leverer.** En hendelse uten
   vers er en rad uten lenke og uten referanse, skjules IKKE, og seksjonen
   rendres bare når den har hendelser. Vakt: `test/key-event-promise.test.ts`.

@@ -14,6 +14,7 @@
 //   2. FORM  — hver tabell i skjemaet som HAR en versadresse står i lista som
 //              punkt 1 sveiper. Uten den vokser skjemaet fra vakta i stillhet.
 
+import type { SQL } from 'bun';
 import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { getSql } from '../src/lib/db.ts';
@@ -21,7 +22,12 @@ import {
   CHAPTER_REF_TABLES,
   VERSE_REF_TABLES,
   UNCHECKED_TABLES,
+  CHILD_TABLES,
   findDanglingRefs,
+  findOrphans,
+  formatPruneReport,
+  pruneDanglingRefs,
+  pruneReportIsEmpty,
   JSON_ADDRESS_KEYS,
   EXEMPT_ADDRESS_KEYS,
   allAddressKeys,
@@ -157,6 +163,101 @@ describe('vakta dekker skjemaet', () => {
   test('hvert unntak har en begrunnelse', () => {
     const uten = UNCHECKED_TABLES.filter((t) => !t.why.trim()).map((t) => t.table);
     expect(uten.join(', ')).toBe('');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// ROWS WHOSE PARENT IS GONE (#172)
+// ---------------------------------------------------------------------------
+//
+// The pruning deleted two prophecies with a dead address (Mal 4) and left their
+// ten fulfilments behind: their own addresses are fine, so the sweep over
+// addresses never saw them. Same two halves as above: DATA and FORM.
+
+/** Tables whose rows have no name of their own, only a row number and a text key to a parent. */
+function childTablesInSchema(): string[] {
+  return TABLES.filter(
+    (ddl) =>
+      /^\s*id INT AUTO_INCREMENT PRIMARY KEY/m.test(ddl) &&
+      /^\s*\w+_id VARCHAR\(\d+\) NOT NULL/m.test(ddl) &&
+      /^\s*language VARCHAR/m.test(ddl),
+  ).map((ddl) => /CREATE TABLE IF NOT EXISTS (\w+)/.exec(ddl)![1]!);
+}
+
+describe('rows whose parent is gone', () => {
+  const childTables = CHILD_TABLES.map((c) => c.table).sort();
+
+  test('no row in the database lacks its parent', async () => {
+    const report = (await findOrphans(db()))
+      .map((o) => `${o.table}: ${o.rows} rows for ${o.id} (${o.language}), which is not in ${o.parent}`)
+      .join('\n');
+    expect(report, `orphans, run \`bun scripts/init-db.ts\` to remove them:\n${report}`).toBe('');
+  });
+
+  test('every child table in the schema is in the sweep', () => {
+    expect(childTablesInSchema()).toContain('prophecy_fulfillments');
+    expect(childTablesInSchema().sort()).toEqual(childTables);
+  });
+
+  // The real pruning on seeded rows, rolled back: the local database is shared.
+  test('the pruning takes the children with the parent, per language', async () => {
+    const rollback = new Error('rollback');
+    const prophecy = (tx: SQL, id: string, chapter: number, verse: number, language: string) => tx`
+      INSERT INTO prophecies (id, category_id, title, prophecy_book_id, prophecy_chapter, prophecy_verse_start, prophecy_verse_end, language)
+      VALUES (${id}, 't172', 't172', 39, ${chapter}, ${verse}, ${verse}, ${language})`;
+    const fulfilment = (tx: SQL, id: string, language: string) => tx`
+      INSERT INTO prophecy_fulfillments (prophecy_id, book_id, chapter, verse_start, verse_end, language)
+      VALUES (${id}, 40, 17, 10, 13, ${language})`;
+    const seededOrphans = async (tx: SQL) =>
+      (await findOrphans(tx))
+        .filter((o) => o.id.startsWith('t172-'))
+        .map((o) => `${o.table} ${o.id} ${o.language} ${o.rows}`)
+        .sort();
+
+    const run = db().begin(async (tx) => {
+      // osnb has no Malachi 4, but it has Malachi 3:23.
+      await prophecy(tx, 't172-dead', 4, 5, 'nb');
+      await prophecy(tx, 't172-dead', 3, 23, 'en');
+      await fulfilment(tx, 't172-dead', 'nb');
+      await fulfilment(tx, 't172-dead', 'en');
+      // Left behind by an earlier pruning.
+      await fulfilment(tx, 't172-old', 'nb');
+      await tx`
+        INSERT INTO timeline_references (event_id, book_id, chapter, verse_start, verse_end, language)
+        VALUES ('t172-event', 1, 1, 1, 1, 'nb')`;
+      await tx`
+        INSERT INTO gospel_parallel_passages (parallel_id, gospel, book_id, chapter, verse_start, verse_end, reference, language)
+        VALUES ('t172-parallel', 'matthew', 40, 1, 1, 1, 't172', 'nb')`;
+      // No prophecies at all in this language, so there is nothing to measure against.
+      await fulfilment(tx, 't172-unmeasured', 'xx');
+
+      expect(await seededOrphans(tx)).toEqual([
+        'gospel_parallel_passages t172-parallel nb 1',
+        'prophecy_fulfillments t172-old nb 1',
+        'prophecy_fulfillments t172-unmeasured xx 1',
+        'timeline_references t172-event nb 1',
+      ]);
+
+      const { orphaned } = await pruneDanglingRefs(tx);
+      expect(Object.keys(orphaned).sort()).toEqual(childTables);
+      expect(await seededOrphans(tx)).toEqual(['prophecy_fulfillments t172-unmeasured xx 1']);
+      const kept = (await tx`
+        SELECT prophecy_id AS id, language FROM prophecy_fulfillments WHERE prophecy_id LIKE 't172-%' ORDER BY language
+      `) as { id: string; language: string }[];
+      expect(kept.map((r) => `${r.id} ${r.language}`)).toEqual(['t172-dead en', 't172-unmeasured xx']);
+
+      expect((await pruneDanglingRefs(tx)).orphaned).toEqual({});
+      throw rollback;
+    });
+    // Awaited by hand: a failed expect above must show itself, not «not the rollback».
+    const error = await run.then(() => null, (e: unknown) => e);
+    if (error !== rollback) throw error;
+  });
+
+  test('a pruning that only removed orphans is reported, and counts as a change', () => {
+    const report = { deleted: {}, clamped: {}, orphaned: { prophecy_fulfillments: 10 }, skipped: false };
+    expect(pruneReportIsEmpty(report)).toBe(false);
+    expect(formatPruneReport(report)).toContain('10 rad(er) i prophecy_fulfillments');
   });
 });
 

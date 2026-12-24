@@ -120,6 +120,23 @@ export const UNCHECKED_TABLES: UncheckedTable[] = [
   },
 ];
 
+/** A table whose rows only exist through a parent in the same language. */
+export interface ChildTable {
+  table: string;
+  /** The column holding the parent's `id`. */
+  key: string;
+  parent: string;
+}
+
+// Deleting a parent leaves its children behind: their own addresses are fine, so
+// the sweep over addresses never sees them. Two prophecies with a dead address
+// went that way and left ten fulfilments (#172).
+export const CHILD_TABLES: ChildTable[] = [
+  { table: 'timeline_references', key: 'event_id', parent: 'timeline_events' },
+  { table: 'prophecy_fulfillments', key: 'prophecy_id', parent: 'prophecies' },
+  { table: 'gospel_parallel_passages', key: 'parallel_id', parent: 'gospel_parallels' },
+];
+
 export interface DanglingFinding {
   table: string;
   column: string;
@@ -210,17 +227,44 @@ export async function findDanglingRefs(sql: SQL): Promise<DanglingFinding[]> {
   return findings;
 }
 
+export interface OrphanFinding {
+  table: string;
+  parent: string;
+  /** The parent that is not there. */
+  id: string;
+  language: string;
+  rows: number;
+}
+
+/** Finds every row whose parent is gone. Only reads. */
+export async function findOrphans(sql: SQL): Promise<OrphanFinding[]> {
+  const findings: OrphanFinding[] = [];
+  for (const { table, key, parent } of CHILD_TABLES) {
+    const rows = (await sql.unsafe(
+      `SELECT c.${key} AS id, c.language, COUNT(*) AS n
+       FROM ${table} c
+       LEFT JOIN ${parent} p ON p.id = c.${key} AND p.language = c.language
+       WHERE p.id IS NULL
+       GROUP BY c.${key}, c.language`,
+    )) as { id: string; language: string; n: number }[];
+    findings.push(...rows.map((r) => ({ table, parent, id: r.id, language: r.language, rows: Number(r.n) })));
+  }
+  return findings;
+}
+
 export interface PruneReport {
   /** `tabell` → antall slettede rader (bare tabeller der noe ble slettet). */
   deleted: Record<string, number>;
   /** `tabell.kolonne` → antall klippede spenn. */
   clamped: Record<string, number>;
+  /** Table → rows deleted because their parent is gone. */
+  orphaned: Record<string, number>;
   /** Sant når basen manglet osnb-vers og ingenting kunne valideres. */
   skipped: boolean;
 }
 
 export function pruneReportIsEmpty(r: PruneReport): boolean {
-  return Object.keys(r.deleted).length === 0 && Object.keys(r.clamped).length === 0;
+  return [r.deleted, r.clamped, r.orphaned].every((bucket) => Object.keys(bucket).length === 0);
 }
 
 export function formatPruneReport(r: PruneReport): string {
@@ -229,15 +273,17 @@ export function formatPruneReport(r: PruneReport): string {
   const lines: string[] = [];
   for (const [table, n] of Object.entries(r.deleted)) lines.push(`  slettet ${n} rad(er) i ${table} med død adresse`);
   for (const [col, n] of Object.entries(r.clamped)) lines.push(`  klippet ${n} spenn i ${col} til siste vers/kapittel`);
+  for (const [table, n] of Object.entries(r.orphaned)) lines.push(`  slettet ${n} rad(er) i ${table} som manglet forelderen sin`);
   return `Versadresser ryddet:\n${lines.join('\n')}`;
 }
 
 /**
  * Sletter rader med død adresse og klipper spenn som stikker forbi slutten.
+ * Rows left without their parent go too (#172).
  * Idempotent — andre kjøring rapporterer null.
  */
 export async function pruneDanglingRefs(sql: SQL): Promise<PruneReport> {
-  const report: PruneReport = { deleted: {}, clamped: {}, skipped: false };
+  const report: PruneReport = { deleted: {}, clamped: {}, orphaned: {}, skipped: false };
   if (!(await hasCanonicalVerses(sql))) {
     report.skipped = true;
     return report;
@@ -309,6 +355,22 @@ export async function pruneDanglingRefs(sql: SQL): Promise<PruneReport> {
       `${t.table}.${t.chapterEnd}`,
       await run(
         `UPDATE ${t.table} SET ${t.chapterEnd} = ${t.chapter} WHERE ${t.chapterEnd} IS NOT NULL AND ${t.chapterEnd} < ${t.chapter}`,
+      ),
+    );
+  }
+
+  // Last, so that a parent deleted above takes its children in the same run. A
+  // parent table with nothing in a language is no truth to measure against, and
+  // the children in that language are left alone.
+  for (const { table, key, parent } of CHILD_TABLES) {
+    note(
+      report.orphaned,
+      table,
+      await run(
+        `DELETE c FROM ${table} c
+         JOIN (SELECT DISTINCT language FROM ${parent}) l ON l.language = c.language
+         LEFT JOIN ${parent} p ON p.id = c.${key} AND p.language = c.language
+         WHERE p.id IS NULL`,
       ),
     );
   }
