@@ -110,9 +110,9 @@ export async function launchWithSandboxFallback<T>(
 const RENDERER_PROBE_MS = 10_000;
 
 /**
- * How long ONE attempt at a navigation may take, navigating and settling
- * together (#307). It guards against a tab that does not answer; it does not
- * measure how fast a page is.
+ * How long ONE attempt in a tab may take: a navigation, navigating and settling
+ * together (#307), or a call that leaves the page as it was (#371). It guards
+ * against a tab that does not answer; it does not measure how fast a page is.
  *
  * On a busy Mac a tab locked up: its renderer waited in a synchronous call to
  * another Chrome process, every Chrome process stood at 0 CPU, and the same
@@ -120,10 +120,22 @@ const RENDERER_PROBE_MS = 10_000;
  * same address in 386 ms. So a locked tab is replaced once, not waited out. Two
  * attempts (40 s) end red with their own message before a test's 60 s cap.
  */
-const NAVIGATION_ATTEMPT_MS = 20_000;
+const ATTEMPT_MS = 20_000;
 
 /** Closing a tab from the browser: a locked tab may never answer, and it does not have to. */
 const CLOSE_TAB_MS = 5_000;
+
+/** After the caller's own function timed out: does the tab still answer at all (#371)? */
+const STILL_ANSWERS_MS = 5_000;
+
+/** A CDP call that got no answer in time, apart from every error that IS an answer. */
+class CdpTimeout extends Error {}
+
+/** What is left of one attempt's time, for each call in it. */
+function attemptTime(): () => number {
+  const deadline = Date.now() + ATTEMPT_MS;
+  return () => Math.max(0, deadline - Date.now());
+}
 
 export class Chrome {
   private constructor(
@@ -292,7 +304,7 @@ export class Chrome {
     return new Promise((res, rej) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        rej(new Error(`CDP-tidsavbrudd: ${method}`));
+        rej(new CdpTimeout(`CDP-tidsavbrudd: ${method}`));
       }, timeoutMs);
       this.pending.set(id, {
         settle: (msg) => {
@@ -340,6 +352,22 @@ export class Page {
   /** What this tab was set up with, put back on a replacement tab (#307). */
   private viewport: Viewport | null = null;
   private focus = false;
+  private touch = false;
+
+  /** Where `navigate()` last went, and the viewport the page was loaded in. */
+  private url = 'about:blank';
+  private loadedIn: Viewport | null = null;
+  /**
+   * What the test has done to the page since `navigate()` loaded it, or null
+   * (#371). Such a page is never replaced: a fresh one is not the page the test
+   * is about. Set when the call is SENT, since a click that got no answer may
+   * have landed.
+   */
+  private changedBy: string | null = null;
+  /** Has this navigation used its one new tab? */
+  private replaced = false;
+  /** Why this tab is given up: each call says so at once, until `navigate()` starts in a new one. */
+  private lockedUp: Error | null = null;
 
   constructor(
     private chrome: Chrome,
@@ -365,39 +393,41 @@ export class Page {
    * fortsatt er der en beat senere. Overlevde det, er dette dokumentet det vi
    * faktisk måler.
    *
-   * And a tab that does not answer within `NAVIGATION_ATTEMPT_MS` is replaced
-   * once, in this same `Page` (#307). A second locked tab is red with its own
-   * message; a browser that is gone is red with #275's.
+   * And a tab that does not answer within `ATTEMPT_MS` is replaced once, in this
+   * same `Page` (#307). A second locked tab is red with its own message; a
+   * browser that is gone is red with #275's.
    */
   async navigate(url: string) {
+    // A jump keeps the document, and with it what the test has done there.
+    const jump = url.includes('#') && url.split('#')[0] === this.url.split('#')[0];
+    const keepsChanges = jump && this.changedBy !== null;
+    this.url = url;
+    this.loadedIn = this.viewport;
+    this.replaced = false;
     try {
-      return await this.attempt(url);
+      if (this.lockedUp) await this.replaceTab();
+      return await this.attempt(attemptTime());
     } catch (first) {
       this.chrome.assertAlive();
-      console.warn(
-        `⚠︎ Fanen svarte ikke på ${url} (${(first as Error).message}). ` +
-          'Lukker den og prøver én gang til i en ny fane (#307).',
-      );
-    }
-    await this.replaceTab();
-    try {
-      await this.attempt(url);
-    } catch (second) {
-      this.chrome.assertAlive();
-      throw new Error(`Fanen svarte ikke på ${url}, heller ikke i en ny fane (#307): ${(second as Error).message}`);
+      if (keepsChanges) throw this.lockedAfterChange('navigate()');
+      await this.reopen(first as Error, attemptTime());
     }
   }
 
   /** One attempt: navigate and settle, every call within what is left of the attempt's time. */
-  private async attempt(url: string) {
-    const deadline = Date.now() + NAVIGATION_ATTEMPT_MS;
-    const left = () => Math.max(1, deadline - Date.now());
+  private async attempt(left: () => number) {
+    const { url } = this;
     const probe = <T>(fn: () => T) => this.evaluateWithin(left(), fn);
-    const { errorText } = (await this.chrome.call('Page.navigate', { url }, this.sessionId, left())) as { errorText?: string };
+    const { errorText, loaderId } = (await this.chrome.call('Page.navigate', { url }, this.sessionId, left())) as {
+      errorText?: string;
+      loaderId?: string;
+    };
     // Chrome shows a page of its own when a load fails, and that page settles too: the
     // test then went on in it and failed on `localStorage`, 16 tests in a row (#331).
     if (errorText) throw new Error(errorText);
-    while (Date.now() < deadline) {
+    // Chrome names no loader for a jump within the document.
+    this.changedBy = loaderId ? null : (this.changedBy ?? 'a jump within the page');
+    while (left() > 0) {
       try {
         if ((await probe(() => document.readyState)) !== 'complete') {
           await Bun.sleep(25);
@@ -418,27 +448,115 @@ export class Page {
     throw new Error(`Siden ble aldri stabil: ${url}`);
   }
 
-  /** Closes this tab and puts a new one in its place, set up as this one was. */
+  /** The same address in a new tab: this navigation's one replacement. */
+  private async reopen(why: Error, left: () => number) {
+    console.warn(
+      `⚠︎ Fanen svarte ikke på ${this.url} (${why.message}). ` +
+        'Lukker den og prøver én gang til i en ny fane (#307).',
+    );
+    this.replaced = true;
+    try {
+      await this.replaceTab();
+      await this.attempt(left);
+      // Loaded in the viewport it was first loaded in, then given the one it has now.
+      if (this.viewport && this.viewport !== this.loadedIn) await this.applyViewport(this.viewport, left);
+    } catch (second) {
+      this.chrome.assertAlive();
+      throw this.lockedAgain(second as Error);
+    }
+  }
+
+  /** Closes this tab and puts a new one in its place, set up as this one was when it loaded the page. */
   private async replaceTab() {
     await this.chrome.closeTab(this.targetId);
     ({ sessionId: this.sessionId, targetId: this.targetId } = await this.chrome.newTab(RENDERER_PROBE_MS));
-    if (this.viewport) await this.setViewport(this.viewport);
-    if (this.focus) await this.emulateFocus();
+    this.changedBy = null;
+    this.lockedUp = null;
+    const left = attemptTime();
+    if (this.loadedIn) await this.applyViewport(this.loadedIn, left);
+    if (this.focus) await this.applyFocus(left);
+    if (this.touch) await this.applyTouch(left);
+  }
+
+  /**
+   * A call that leaves the page as it was (#371). A tab that locks up in it is
+   * replaced, brought back to the same address and asked again, once per
+   * navigation, unless the test has changed the page.
+   */
+  private async repeatable<T>(name: string, call: (left: () => number) => Promise<T>): Promise<T> {
+    this.assertUsable();
+    try {
+      return await call(attemptTime());
+    } catch (first) {
+      if (!(first instanceof CdpTimeout)) throw first;
+      this.chrome.assertAlive();
+      if (this.changedBy) throw this.lockedAfterChange(name);
+      if (this.replaced) throw this.lockedAgain(first);
+      // One time for all of the second round, so it is red before a test's 60 s cap.
+      const left = attemptTime();
+      await this.reopen(first, left);
+      try {
+        return await call(left);
+      } catch (second) {
+        if (!(second instanceof CdpTimeout)) throw second;
+        this.chrome.assertAlive();
+        throw this.lockedAgain(second);
+      }
+    }
+  }
+
+  /** A call that changes the page, or may have: never sent again in another tab (#371). */
+  private async changing<T>(name: string, call: () => Promise<T>): Promise<T> {
+    this.assertUsable();
+    this.changedBy ??= name;
+    try {
+      return await call();
+    } catch (err) {
+      if (!(err instanceof CdpTimeout)) throw err;
+      this.chrome.assertAlive();
+      throw this.lockedAfterChange(name);
+    }
+  }
+
+  /** A browser that is gone says so first (#275), then a tab that is given up. */
+  private assertUsable() {
+    this.chrome.assertAlive();
+    if (this.lockedUp) throw this.lockedUp;
+  }
+
+  private lockedAfterChange(name: string): Error {
+    return (this.lockedUp = new Error(
+      `The tab locked up in ${name} on ${this.url} (#371). It is not replaced: ` +
+        `the test has changed the page (${this.changedBy}), and that would be gone in a new tab.`,
+    ));
+  }
+
+  private lockedAgain(second: Error): Error {
+    return (this.lockedUp = new Error(
+      `Fanen svarte ikke på ${this.url}, heller ikke i en ny fane (#307): ${second.message}`,
+    ));
   }
 
   async setViewport(viewport: Viewport) {
-    const { width, height, mobile = true } = viewport;
     this.viewport = viewport;
+    // Many tests set the viewport BEFORE they navigate: `navigate()` gives it to the new tab.
+    if (this.lockedUp) return this.chrome.assertAlive();
+    await this.repeatable('setViewport()', (left) => this.applyViewport(viewport, left));
+  }
+
+  private async applyViewport({ width, height, mobile = true }: Viewport, left: () => number) {
     await this.chrome.call(
       'Emulation.setDeviceMetricsOverride',
       { width, height, deviceScaleFactor: 1, mobile },
       this.sessionId,
+      left(),
     );
     // Overstyringen slår inn i renderer-prosessen, ikke synkront med
     // CDP-svaret. Måler man med én gang, kan `clientWidth` være det nye tallet
     // mens layouten fortsatt er den gamle — og da måler man et viewport som
     // aldri fantes. To animasjonsrammer er nok til at reflowen er ferdig.
-    await this.evaluate(
+    await this.evaluateWithin(
+      left(),
       () =>
         new Promise<void>((res) => {
           requestAnimationFrame(() => requestAnimationFrame(() => res()));
@@ -454,12 +572,24 @@ export class Page {
    */
   async emulateFocus() {
     this.focus = true;
-    await this.chrome.call('Emulation.setFocusEmulationEnabled', { enabled: true }, this.sessionId);
+    if (this.lockedUp) return this.chrome.assertAlive();
+    await this.repeatable('emulateFocus()', (left) => this.applyFocus(left));
+  }
+
+  private async applyFocus(left: () => number) {
+    await this.chrome.call('Emulation.setFocusEmulationEnabled', { enabled: true }, this.sessionId, left());
+  }
+
+  private async applyTouch(left?: () => number) {
+    this.touch = true;
+    await this.chrome.call('Emulation.setTouchEmulationEnabled', { enabled: true }, this.sessionId, left?.());
   }
 
   /** Et ekte musehjul over punktet (x, y), slik en leser skroller (#293). */
   async wheel(x: number, y: number, deltaY: number) {
-    await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY }, this.sessionId);
+    await this.changing('wheel()', () =>
+      this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY }, this.sessionId),
+    );
   }
 
   /** Et ekte sveip med fingeren fra (x, y) og `dy` piksler oppover på skjermen (#293). */
@@ -470,13 +600,15 @@ export class Page {
         { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: py }] },
         this.sessionId,
       );
-    await this.chrome.call('Emulation.setTouchEmulationEnabled', { enabled: true }, this.sessionId);
-    await send('touchStart', y);
-    for (let i = 1; i <= 10; i++) {
-      await send('touchMove', y - (dy * i) / 10);
-      await Bun.sleep(16);
-    }
-    await send('touchEnd', y - dy);
+    await this.changing('swipeUp()', async () => {
+      await this.applyTouch();
+      await send('touchStart', y);
+      for (let i = 1; i <= 10; i++) {
+        await send('touchMove', y - (dy * i) / 10);
+        await Bun.sleep(16);
+      }
+      await send('touchEnd', y - dy);
+    });
   }
 
   /**
@@ -487,16 +619,20 @@ export class Page {
    */
   async mouseClick(x: number, y: number) {
     const base = { x, y, button: 'left', clickCount: 1 };
-    await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, this.sessionId);
-    await this.chrome.call('Input.dispatchMouseEvent', { type: 'mousePressed', ...base }, this.sessionId);
-    await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseReleased', ...base }, this.sessionId);
+    await this.changing('mouseClick()', async () => {
+      await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, this.sessionId);
+      await this.chrome.call('Input.dispatchMouseEvent', { type: 'mousePressed', ...base }, this.sessionId);
+      await this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseReleased', ...base }, this.sessionId);
+    });
   }
 
   /** Et fingertrykk på viewport-punktet (x, y), med touch-emulering slått på. */
   async tap(x: number, y: number) {
-    await this.chrome.call('Emulation.setTouchEmulationEnabled', { enabled: true }, this.sessionId);
-    await this.chrome.call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }, this.sessionId);
-    await this.chrome.call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, this.sessionId);
+    await this.changing('tap()', async () => {
+      await this.applyTouch();
+      await this.chrome.call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }, this.sessionId);
+      await this.chrome.call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, this.sessionId);
+    });
   }
 
   /** Et tastetrykk (keydown + keyup) på det som har fokus, f.eks. `key('Escape')`. */
@@ -504,13 +640,51 @@ export class Page {
     // The browser's own handling (Esc closes a <dialog>) goes by the key code, not the name.
     const windowsVirtualKeyCode = { Escape: 27, Enter: 13, Tab: 9 }[key];
     const event = { key, code: key, windowsVirtualKeyCode };
-    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyDown', ...event }, this.sessionId);
-    await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyUp', ...event }, this.sessionId);
+    await this.changing('key()', async () => {
+      await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyDown', ...event }, this.sessionId);
+      await this.chrome.call('Input.dispatchKeyEvent', { type: 'keyUp', ...event }, this.sessionId);
+    });
   }
 
-  /** Kjører `fn` i siden og gir tilbake returverdien (må være JSON-bar). */
+  /**
+   * Kjører `fn` i siden og gir tilbake returverdien (må være JSON-bar).
+   *
+   * `fn` may change the page, so a tab that locks up from here on is red (#371).
+   * An `fn` that only reads belongs in `measure()`.
+   */
   async evaluate<T, A extends unknown[]>(fn: (...args: A) => T, ...args: A): Promise<T> {
-    return this.evaluateWithin(undefined, fn, ...args);
+    return this.changing('evaluate()', () => this.runInPage(undefined, fn, ...args));
+  }
+
+  /**
+   * `evaluate()` for an `fn` that leaves the page as it found it: it only reads,
+   * or puts back what it changed. If the tab locks up, `fn` is run again in a new
+   * one (#371). An `fn` that clicks, types, stores or leaves a style behind must
+   * use `evaluate()`: in a new tab its work would be gone, or done twice.
+   */
+  async measure<T, A extends unknown[]>(fn: (...args: A) => T, ...args: A): Promise<T> {
+    try {
+      return await this.repeatable('measure()', (left) => this.runInPage(left(), fn, ...args));
+    } catch (err) {
+      // It may have stopped before it put things back.
+      this.changedBy ??= 'a measurement that threw';
+      throw err;
+    }
+  }
+
+  /** The caller's `fn`. It can wait for something that never comes, and then it is not the tab that is locked. */
+  private async runInPage<T, A extends unknown[]>(
+    timeoutMs: number | undefined,
+    fn: (...args: A) => T,
+    ...args: A
+  ): Promise<T> {
+    try {
+      return await this.evaluateWithin(timeoutMs, fn, ...args);
+    } catch (err) {
+      if (!(err instanceof CdpTimeout)) throw err;
+      const answers = await this.evaluateWithin(STILL_ANSWERS_MS, () => true).catch(() => false);
+      throw answers ? new Error(`${err.message}: the function never finished, but the tab answers`) : err;
+    }
   }
 
   private async evaluateWithin<T, A extends unknown[]>(
@@ -541,10 +715,8 @@ export class Page {
    * leverer noe annet, beskriver taggene et bilde som ikke finnes.
    */
   async screenshot(): Promise<Uint8Array> {
-    const { data } = await this.chrome.call(
-      'Page.captureScreenshot',
-      { format: 'png', captureBeyondViewport: false },
-      this.sessionId,
+    const { data } = await this.repeatable('screenshot()', (left) =>
+      this.chrome.call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, this.sessionId, left()),
     );
     return Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0));
   }
