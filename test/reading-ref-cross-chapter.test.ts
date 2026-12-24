@@ -324,7 +324,7 @@ describe('SIDA: leseren får hele lesningen, og etiketten navngir den', () => {
 
     // Sveip over HVER lesningsblokk på sida — etiketten og versene måles mot
     // hverandre der de står, ikke på tvers av blokker.
-    const blokker = html.split('<details class="fl-expand">').slice(1);
+    const blokker = html.split('<details class="fl-expand" open').slice(1);
     expect(blokker.length).toBeGreaterThan(1);
 
     for (const blokk of blokker) {

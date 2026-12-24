@@ -4,7 +4,7 @@
 // visningsmapping for nummer) og del-slicing (a/b/c).
 
 import { getVerse, type ReadingTextWithSlots, type VerseRange } from './bible.ts';
-import { UkvnMapper, loadUkvnMapping, ukvnEncode, ukvnDecode, sliceVersePart, resolveMappingId } from '@free-bible/kvn';
+import { UkvnMapper, loadUkvnMapping, ukvnEncode, ukvnDecode, sliceReadingPart, resolveMappingId } from '@free-bible/kvn';
 import { verseRefBook, verseRefMarks } from './verse-ref-label.ts';
 import { getChapterVerseCount } from './verse-counts.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
@@ -64,7 +64,7 @@ async function rangeToVerses(
     let verseText = verse.text;
     let part: string | undefined;
     if (letter && osnb.part > 0) {
-      const cut = sliceVersePart(verse.text, partNum, Math.max(2, partNum));
+      const cut = sliceReadingPart(verse.text, partNum, Math.max(2, partNum));
       if (cut.trim()) {
         verseText = cut;
         part = letter;
