@@ -1,7 +1,8 @@
 // Sørger for at kvn-pakken er RIKTIG STAGET og FAKTISK INSTALLERT før noe
-// kjøres som trenger den. Kalles av `test`, `typecheck` og `dev`.
+// kjøres som trenger den. Kalles av `test`, `typecheck` og `dev`, og av
+// hver `bun test <fil>` (test/preload.ts).
 //
-// To ting kan være galt, og begge var stille (#62):
+// Tre ting kan være galt, og alle var stille (#62, #124):
 //
 // 1. PAKKA ER IKKE INSTALLERT. `bun install` kan ikke bootstrappe en
 //    `file:`-avhengighet som ikke ligger der ennå — og sier det ikke høyt:
@@ -23,23 +24,37 @@
 //    `tests/` i bibel, og `bun test` fra roten kjører dem. Det var 36 røde
 //    tester ingen kunne fikse herfra.
 //
-// Derfor sjekkes BEGGE, og ikke bare «finnes pakka». Er alt i orden — normal
-// klone, og imaget, der `bun install` kjørte med kvn-package/ til stede — gjør
-// skriptet ingenting og koster én readdir.
+// 3. THE COPY IS OLD. free-bible moved on after the staging, and the code here
+//    already uses what is new in it: «Export named 'sliceReadingPart' not found»
+//    in a checkout staged the day before (#124). Not checked where there is no
+//    free-bible to compare with.
+//
+// Derfor sjekkes ALLE TRE, og ikke bare «finnes pakka». Er alt i orden, gjør
+// skriptet ingenting og koster en readdir og en stat per fil i kilden.
 
 import fs from 'node:fs';
-import { INSTALLED, TARGET, inventoryProblems } from './kvn-staging.ts';
+import { kvnFreshness } from './kvn-fresh.ts';
+import { INSTALLED, SOURCE, TARGET, inventoryProblems } from './kvn-staging.ts';
+
+/** Why the installed copy is not the one in free-bible, or null. */
+function staleReason(): string | null {
+  if (!fs.existsSync(INSTALLED) || !fs.existsSync(SOURCE)) return null;
+  const f = kvnFreshness();
+  return f.fresh ? null : f.reason;
+}
 
 const problems = inventoryProblems();
 const installed = fs.existsSync(INSTALLED);
+const stale = staleReason();
 
-if (installed && problems.length === 0) process.exit(0);
+if (installed && problems.length === 0 && !stale) process.exit(0);
 
 if (problems.length) {
   console.log(`kvn-package/ er ikke slik den skal være (${TARGET}):`);
   for (const p of problems) console.log(`  - ${p}`);
 }
 if (!installed) console.log('@free-bible/kvn er ikke installert.');
+if (stale) console.log(`kvn: ${stale}`);
 console.log('Stager og installerer på nytt.');
 
 const stage = Bun.spawnSync(['bun', 'scripts/stage-kvn.ts'], {
@@ -69,5 +84,10 @@ if (!fs.existsSync(INSTALLED)) {
       'Sjekk at søsterkatalogen free-bible finnes, eller sett FREE_BIBLE_DIR.',
     ].join('\n'),
   );
+  process.exit(1);
+}
+const stillStale = staleReason();
+if (stillStale) {
+  console.error(`@free-bible/kvn er fortsatt gammel: ${stillStale}`);
   process.exit(1);
 }
