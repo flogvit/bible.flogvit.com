@@ -6,6 +6,7 @@
 // Kept per content language, and read again when an import has changed the
 // content (`sync_version`), looked at no more often than every 30 seconds.
 
+import { wordPattern } from './word-match.ts';
 import { getAllPersonsData, getAllStories, type StoryData, type StoryReference } from './bible.ts';
 import { getSql } from './db.ts';
 import { currentContentLanguage } from './lang.ts';
@@ -136,20 +137,23 @@ const place = ({ ref }: StoryRow) => (ref ? ref.bookId * 1e6 + ref.startChapter 
 
 /**
  * The rows a search finds, best first: the name itself, a name that begins with
- * it, a name that has it, then the rows whose text has every word. Rows that
- * are equally good keep the order they came in.
+ * it, a name that has it, then the rows whose text has every word. A word is
+ * found from its start (#360): «noa» is not in «Manoah». Rows that are equally
+ * good keep the order they came in.
  */
 export function find<T>(rows: readonly T[], query: string, nameOf: (row: T) => string, textOf: (row: T) => string): T[] {
   const q = query.trim().toLowerCase();
   const words = q.split(/\s+/).filter(Boolean);
   if (!words.length) return [];
+  const phrase = wordPattern([q], 'u');
+  const each = words.map((w) => wordPattern([w], 'u'));
   const rank = (row: T) => {
     const name = nameOf(row).toLowerCase();
     if (name === q) return 0;
     if (name.startsWith(q)) return 1;
-    if (name.includes(q)) return 2;
+    if (phrase.test(name)) return 2;
     const text = `${name} ${textOf(row)}`;
-    return words.every((w) => text.includes(w)) ? 3 : -1;
+    return each.every((w) => w.test(text)) ? 3 : -1;
   };
   return rows
     .map((row) => ({ row, rank: rank(row) }))

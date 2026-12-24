@@ -209,6 +209,8 @@ describe('the search in a list', () => {
     const rows = ['Johanan', 'Maria, mor til Johan', 'Johan', 'Peter'].map((n) => ({ n }));
     expect(find(rows, ' johan ', (r) => r.n, (r) => (r.n === 'Peter' ? 'venn av johan' : '')).map((r) => r.n)).toEqual(['Johan', 'Johanan', 'Maria, mor til Johan', 'Peter']);
     expect(find(rows, '  ', (r) => r.n, () => '')).toEqual([]);
+    // From the start of a word, not inside one.
+    expect(find([{ n: 'Manoah' }, { n: 'Noah' }, { n: 'Sem (Noahs sønn)' }], 'noa', (r) => r.n, () => '').map((r) => r.n)).toEqual(['Noah', 'Sem (Noahs sønn)']);
   });
 });
 
