@@ -23,8 +23,9 @@ historikk) og holdes utenfor tidslinje/ferskhet framfor å gjettes inn.
   slette en annens framdrift. Klienten fletter med SAMME funksjon (`spec.merge` i
   `sync.js` MAP).
 - **Singletons (`topics`, `settings`, `activePlan`, `readingPosition`,
-  `verseVersions`) er én blob hver, og FRAVÆR er aldri en sletting (#132).** En ny enhet pushet før `null` for alt den ikke hadde, og slettet
-  emner og innstillinger på alle enheter. Klienten pusher nå bare singletons den
+  `verseVersions`) er én blob hver, og FRAVÆR er aldri en sletting (#132).** En
+  ny enhet pushet før `null` for alt den ikke hadde, og slettet emner og
+  innstillinger på alle enheter. Klienten pusher nå bare singletons den
   HAR, og en sletting bare fra `localStorage.removeItem` (merket i
   `bible-sync-deleted`). Serveren avviser `null` over ekte data med mindre
   klienten sender serverens versjon som `baseUpdatedAt` (`bible-sync-base` holder
