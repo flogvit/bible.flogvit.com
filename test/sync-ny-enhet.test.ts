@@ -200,9 +200,9 @@ describe('the server: a write on a copy older than its own is replayed on top', 
   const link = (topicId: string) => ({ itemType: 'verse', itemId: '1-1-1', topicId });
   const topics = (list: unknown[], itemTopics: unknown[] = []) => ({ topics: list, verseTopics: [], itemTopics });
   const saved = (dataType = 'topics') => serverSingleton(REPLAY_USER, dataType);
-  const push = async (change: Partial<Change>, session = 'replay') => {
+  const push = async (change: Partial<Change>) => {
     const full = { dataType: 'topics', itemId: '_singleton', data: null, updatedAt: 0, ...change };
-    const { changes } = await post('device', [full], 0, { ...AUTH, cookie: `fv-session=${session}` });
+    const { changes } = await post('device', [full], 0, { ...AUTH, cookie: 'fv-session=replay' });
     return changes.find((c) => c.dataType === full.dataType);
   };
 
@@ -298,7 +298,21 @@ describe('the server: a write on a copy older than its own is replayed on top', 
     const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
     const savedTopics = async () => (await serverSingleton(SIMULTANEOUS_USER, 'topics'))!;
     const savedIds = async () => ((await savedTopics()).data as typeof TOPICS).topics.map((x) => x.id).toSorted();
-    const pushAll = (changes: Partial<Change>[]) => Promise.all(changes.map((change) => push(change, 'simultaneous')));
+    // With a favourite first, as a real push has: reading it fixes what the rest of the transaction sees.
+    const pushAll = (changes: Omit<Change, 'dataType' | 'itemId'>[]) =>
+      Promise.all(
+        changes.map((change) =>
+          post(
+            'device',
+            [
+              { dataType: 'favorites', itemId: `f${change.updatedAt}`, data: {}, updatedAt: change.updatedAt },
+              { dataType: 'topics', itemId: '_singleton', ...change },
+            ],
+            0,
+            { ...AUTH, cookie: 'fv-session=simultaneous' },
+          ),
+        ),
+      );
     await pushAll(ids.map((id, i) => ({ data: topics([topic(id)]), updatedAt: 1000 + i, baseUpdatedAt: 0 })));
     expect(await savedIds()).toEqual(ids);
 
