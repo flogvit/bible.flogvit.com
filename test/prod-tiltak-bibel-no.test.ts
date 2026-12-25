@@ -24,8 +24,8 @@ import { tmpdir } from 'node:os';
 import { startServer } from './test-server.ts';
 
 // A rollout clones and runs git a dozen times, so Bun's 5 s default would turn
-// a busy machine into a red test.
-setDefaultTimeout(30_000);
+// a busy machine into a red test. 30 s did too: a commit took up to 3 s (#378).
+setDefaultTimeout(120_000);
 
 const SCRIPT = join(import.meta.dir, '..', 'prod-tiltak', 'rull-ut-bibel-no.sh');
 const CURL = Bun.which('curl');
