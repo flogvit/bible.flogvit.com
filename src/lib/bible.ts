@@ -1,4 +1,5 @@
 import { getDb } from './db';
+import { buildPersonIndex, keepLiveRelations, resolvePersonId } from './person-ids';
 
 // Re-export toUrlSlug for convenience (server-side usage)
 export { toUrlSlug } from './url-utils';
@@ -1418,16 +1419,33 @@ export function getPersonByName(name: string): Person | undefined {
   return db.prepare('SELECT * FROM persons WHERE name = ?').get(name) as Person | undefined;
 }
 
+// Read once per process: the Bible database is read-only and part of the image.
+let personIndex: Map<string, string> | null = null;
+
+/** The `persons.name` an id leads to, or undefined when it is nobody we have. */
+function findPersonName(id: string): string | undefined {
+  personIndex ??= buildPersonIndex(
+    getDb().prepare(
+      "SELECT name, json_extract(content, '$.id') AS id FROM persons WHERE json_valid(content)"
+    ).all() as { name: string; id: string }[]
+  );
+  return resolvePersonId(personIndex, id);
+}
+
+/** The person as the API gives it: relations to people we do not have are left out (#151). */
 export function parsePersonContent(content: string): PersonData | null {
+  let person: PersonData;
   try {
-    return JSON.parse(content) as PersonData;
+    person = JSON.parse(content) as PersonData;
   } catch {
     return null;
   }
+  return keepLiveRelations(person, (id) => findPersonName(id) !== undefined);
 }
 
-export function getPersonData(name: string): PersonData | null {
-  const person = getPersonByName(name);
+export function getPersonData(id: string): PersonData | null {
+  const name = findPersonName(id);
+  const person = name === undefined ? undefined : getPersonByName(name);
   if (!person) return null;
   return parsePersonContent(person.content);
 }
