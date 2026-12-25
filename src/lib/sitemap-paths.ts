@@ -99,24 +99,32 @@ export function localesForPath(path: string, scoped: Map<string, readonly Locale
 }
 
 /**
- * Alle stier i sitemapen, uprefikset og UDEKODET.
+ * Every chapter, without the language and not encoded.
  *
  * Kapittel-slugene er de samme som canonical på lesesidene
  * (`toUrlSlug(short_name)`, altså norske slugs som `/1mos/1` og `/1krøn/1`) —
  * tidligere genererte vi fra `books.name` (engelsk, mellomrom→bindestrek), som
  * ga 237 URL-er appen ikke løste opp (#1).
  */
+export function chapterPaths(): { path: string; bookId: number; chapter: number }[] {
+  return booksData.flatMap((book) => {
+    const slug = toUrlSlug(book.short_name);
+    if (!getBookInfoBySlug(slug)) throw new Error(`Slug løses ikke opp av appen: ${slug}`);
+    return Array.from({ length: book.chapters }, (_, i) => ({
+      path: `/${slug}/${i + 1}`,
+      bookId: book.id,
+      chapter: i + 1,
+    }));
+  });
+}
+
+/** Alle stier i sitemapen, uprefikset og UDEKODET. */
 export function sitemapPaths(): string[] {
-  const paths = [
+  return [
     ...STATIC_PATHS,
     // The parts of the two longest lists (#343): the way to every person and story.
     ...ROLE_KEYS.map((role) => `/personer/rolle/${role}`),
     ...STORY_PARTS.map((part) => `/historier/kategori/${part.key}`),
+    ...chapterPaths().map((c) => c.path),
   ];
-  for (const book of booksData) {
-    const slug = toUrlSlug(book.short_name);
-    if (!getBookInfoBySlug(slug)) throw new Error(`Slug løses ikke opp av appen: ${slug}`);
-    for (let chapter = 1; chapter <= book.chapters; chapter++) paths.push(`/${slug}/${chapter}`);
-  }
-  return paths;
 }

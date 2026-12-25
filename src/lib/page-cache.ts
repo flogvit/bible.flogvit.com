@@ -23,6 +23,7 @@
 
 import type { Context, Next } from 'hono';
 import { chosenEditionFrom, prefsCookieIn } from './edition-choice.ts';
+import type { ChapterPages } from './chapter-pages.ts';
 import { clearContentCache } from './content-cache.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
 import { paceLimiter } from './rate-limit.ts';
@@ -158,7 +159,7 @@ async function invalidateOnContentChange(): Promise<void> {
   }
 }
 
-interface CacheEntry {
+export interface CacheEntry {
   /**
    * Hva en cachet side KOSTER — og enheten er BYTE, ikke tegn (#105).
    *
@@ -246,6 +247,20 @@ registrerMinnekilde('page-cache/cache', () => {
   return { oppforinger: s.entries, byte: s.bytes };
 });
 
+// The ordinary chapter pages, on disk (#332). Set in index.ts, like the version
+// reader. They go by `seenVersion`, the version this cache and content-cache.ts
+// were last emptied for: read separately, it could be newer than what a render
+// still finds in content-cache.ts.
+let chapterPages: ChapterPages | null = null;
+registrerMinnekilde('page-cache/chapterPages', () => ({ oppforinger: chapterPages?.count(seenVersion) ?? 0 }));
+
+export function setChapterPages(pages: ChapterPages | null): void {
+  chapterPages = pages;
+}
+
+/** The chapter page at this address is on disk and up to date. */
+export const chapterIsMade = (url: string): boolean => chapterPages?.has(url, seenVersion) ?? false;
+
 /** Ved en import (og i tester): alt som er lest fra det gamle innholdet, slippes. */
 export function clearPageCache(): void {
   cache.clear();
@@ -317,6 +332,8 @@ const waiters: Waiter[] = [];
 const hasPlace = (reader: boolean) =>
   active < config.maxConcurrentRenders &&
   (reader || activeOthers < config.maxConcurrentRenders - Math.floor(config.maxConcurrentRenders / 3));
+
+export const renderInProgress = (): boolean => active > 0;
 
 function takePlace(reader: boolean): void {
   active++;
@@ -423,6 +440,7 @@ function releaseRenderSlot(visitor: Visitor): void {
 export function resetPageCache(): void {
   configurePageCache({});
   clearPageCache();
+  setChapterPages(null);
   setContentVersionReader(null);
   active = 0;
   activeOthers = 0;
@@ -515,13 +533,14 @@ export async function withPageCache(c: Context, next: Next): Promise<Response | 
   const url = new URL(c.req.url);
   const edition = chosenEditionFrom(prefsCookieIn(c.req.header('cookie')));
   const key = url.pathname + url.search + (edition ? `#edition=${edition}` : '');
-  const hit = cache.get(key);
-  if (hit) {
+  const inMemory = cache.get(key);
+  if (inMemory) {
     // Sist i rekka igjen: det som ryker først, er det ingen har spurt om.
     cache.delete(key);
-    cache.set(key, hit);
-    if (hit.expires > Date.now()) return serveEntry(c, hit, 'hit');
+    cache.set(key, inMemory);
   }
+  const hit = inMemory ?? (await chapterPages?.get(key, seenVersion));
+  if (hit && hit.expires > Date.now()) return serveEntry(c, hit, 'hit');
   // Utløpte entries beholdes til de re-rendres eller evictes på plass — en side
   // vi HAR, svares aldri med et nei (#332): er det ikke en ledig plass med en
   // gang, holder noen alt på med den, eller feiler renderen, serveres den gamle.
@@ -549,6 +568,7 @@ export async function withPageCache(c: Context, next: Next): Promise<Response | 
   let finish!: (entry: CacheEntry | null) => void;
   const mine = new Promise<CacheEntry | null>((resolve) => (finish = resolve));
   rendering.set(key, mine);
+  const saveChapter = chapterPages?.start(key, seenVersion);
   try {
     await next();
     if (hit && c.res.status >= 500) {
@@ -558,7 +578,12 @@ export async function withPageCache(c: Context, next: Next): Promise<Response | 
     }
     const entry = await cacheable(c.res);
     // Er cachen tømt imens, kan siden være lest fra det gamle innholdet.
-    if (entry && rendering.get(key) === mine && keep(key, entry)) kept = entry;
+    if (entry && rendering.get(key) === mine) {
+      if (await saveChapter?.(entry)) {
+        forget(key); // the file is newer than what memory may hold
+        kept = entry;
+      } else if (rendering.get(key) === mine && keep(key, entry)) kept = entry;
+    }
   } finally {
     releaseRenderSlot(visitor);
     if (rendering.get(key) === mine) rendering.delete(key);

@@ -154,6 +154,26 @@ export function songsForPassage(index: SongIndex | null, bookId: number, chapter
   return (index?.songs ?? []).filter((s) => s.references.some((p) => covers(p, bookId, chapter, verse)));
 }
 
+let marks: { index: SongIndex; byChapter: Map<string, string> } | null = null;
+
+/**
+ * Which songs a chapter page shows NOW, every field of them, as one short string:
+ * '' without songs, and as long as the index has not been read. A page kept for
+ * longer than the index (chapter-pages.ts) knows by it when it is out of date.
+ */
+export function songsMark(bookId: number, chapter: number): string {
+  if (!cached) return '';
+  if (marks?.index !== cached.index) marks = { index: cached.index, byChapter: new Map() };
+  const id = `${bookId}-${chapter}`;
+  let mark = marks.byChapter.get(id);
+  if (mark === undefined) {
+    const songs = songsForPassage(cached.index, bookId, chapter);
+    mark = songs.length > 0 ? Bun.hash(JSON.stringify(songs)).toString(36) : '';
+    marks.byChapter.set(id, mark);
+  }
+  return mark;
+}
+
 /** The address bibel serves a tag under today: an old person or story id goes through bibel's alias tables. */
 export function canonicalSlug(kind: SongTagKind, slug: string): string {
   if (kind === 'persons') return PERSON_ID_ALIASES[slug] ?? normalizePersonId(slug);
