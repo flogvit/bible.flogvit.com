@@ -82,7 +82,8 @@ adresse vi ikke har.**
   `prod-tiltak/rull-ut-bibel-no.sh` (#304) bygger fra en egen klone av
   `origin/bibel-no`, så checkouten blir stående på `main`. Set its `GRUNNLAG` to the
   commit on `bibel-no` and let `svarer_riktig` ask for what the fix mends; the
-  work queue runs it when the change to it is on `main`.
+  work queue runs it when the change to it is on `main`. Ask prod through its
+  `hent`, never with curl's `--retry`: there a 404 exits 0 on macOS (#377).
 
 ### Bibel-ID-er: `osnb`/`osnn` (omdøpt fra `osnb2`/`osnn1` 2026-07-26)
 

@@ -36,22 +36,44 @@ DB="$BIBEL/data/bible.db"
 VM=flogvit-vm
 ENV_FIL=/srv/flogvit.com/server/.env
 
+# Prints what prod answers. 0: it answered 200. 1: it answered something else.
+# 2: no answer came through, so nothing is known about prod.
+#
+# Never `--retry` here (#377): with it, curl 8.14.1 (macOS) exits 0 on a 404 in
+# spite of `-f`, and three dead relations passed for a right answer. So the
+# status is read, and what may pass (no answer, 408, 429, 5xx) is tried again
+# by the loop, over ten seconds.
 hent() {
-  curl -fsS --max-time 20 --retry 2 -A 'FLOGVIT-vakt/1' "$@" 2>/dev/null
+  local forsok svar utfall
+  for forsok in 1 2 3 4 5; do
+    if svar="$(curl -s --max-time 20 -w '\n%{http_code}' -A 'FLOGVIT-vakt/1' "$@" 2>/dev/null)"; then
+      case "${svar##*$'\n'}" in
+        200) printf '%s\n' "${svar%$'\n'*}"; return 0 ;;
+        408|429|5??) utfall=1 ;;
+        *) return 1 ;;
+      esac
+    else
+      utfall=2
+    fi
+    [[ $forsok == 5 ]] || sleep "$forsok"
+  done
+  return "$utfall"
 }
 
+# 0: prod answers right. 1: it does not. 2: no answer (see hent).
 svarer_riktig() {
+  local svar ids id
   # #97: the insight panel gets the verses it asks for.
-  hent -X POST -H 'Content-Type: application/json' \
+  svar="$(hent -X POST -H 'Content-Type: application/json' \
     --data '{"refs":["matt 6,9-13"],"bible":"osnb2"}' \
-    https://bibel.flogvit.no/api/verse-refs | grep -q '"matt 6,9-13"' || return 1
+    https://bibel.flogvit.no/api/verse-refs)" || return
+  [[ "$svar" == *'"matt 6,9-13"'* ]] || return 1
   # #151: every relation a person has answers. arkelaus had three that did not.
-  local ids id
-  ids="$(hent https://bibel.flogvit.no/api/persons/arkelaus \
-    | jq -r '[.family[], .relatedPersons] | flatten[] | strings | @uri')" || return 1
+  svar="$(hent https://bibel.flogvit.no/api/persons/arkelaus)" || return
+  ids="$(jq -r '[.family[], .relatedPersons] | flatten[] | strings | @uri' <<<"$svar" 2>/dev/null)" || return 1
   [[ -n "$ids" ]] || return 1
   for id in $ids; do
-    hent -o /dev/null "https://bibel.flogvit.no/api/persons/$id" || return 1
+    hent "https://bibel.flogvit.no/api/persons/$id" >/dev/null || return
   done
 }
 
@@ -63,10 +85,13 @@ stopp() {
 INGENTING="Nothing is rolled out to bibel.flogvit.no."
 command -v jq >/dev/null || stopp "jq is missing (the check of prod's answers needs it). $INGENTING"
 
-if svarer_riktig; then
-  echo "bibel.flogvit.no answers right already — ingenting å gjøre."
-  exit 0
-fi
+UTFALL=0
+svarer_riktig || UTFALL=$?
+case "$UTFALL" in
+  0) echo "bibel.flogvit.no answers right already — ingenting å gjøre."; exit 0 ;;
+  1) ;;
+  *) stopp "bibel.flogvit.no gave no answer, so it is not known whether it needs the rollout. $INGENTING" ;;
+esac
 
 [[ -f "$META/server/deploy-bibel.sh" ]] || stopp "$META/server/deploy-bibel.sh is missing. $INGENTING"
 [[ -f "$DB" ]] || stopp "$DB is missing (the .no app answers 500 without it). $INGENTING"
@@ -115,6 +140,12 @@ cp "$META/free-bible/kvn/package.json" "$ROOT/bibel/kvn-package/package.json"
 echo "==> Rolling out bibel-no $SHA to bibel.flogvit.no (image before: $FORRIGE)"
 UTRULLING_AV="${UTRULLING_AV:-Dux prod-tiltak, bible.flogvit.com#151}" bash "$ROOT/server/deploy-bibel.sh"
 
-svarer_riktig || stopp "bibel-no $SHA is deployed, but bibel.flogvit.no still does not answer right (svarer_riktig). Undo: $ANGRE"
+UTFALL=0
+svarer_riktig || UTFALL=$?
+case "$UTFALL" in
+  0) ;;
+  1) stopp "bibel-no $SHA is deployed, but bibel.flogvit.no still does not answer right (svarer_riktig). Undo: $ANGRE" ;;
+  *) stopp "bibel-no $SHA is deployed, but bibel.flogvit.no gave no answer, so it is not checked. Undo: $ANGRE" ;;
+esac
 echo "OK: bibel.flogvit.no answers right (bibel-no $SHA)."
 echo "Undo: $ANGRE"
