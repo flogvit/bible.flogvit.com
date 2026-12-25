@@ -57,7 +57,8 @@ export class ChapterPages implements ChapterStore {
     const made = this.made.get(url);
     if (!made || made.version !== version) return null;
     try {
-      const body = await Bun.zstdDecompress(await readFile(this.file(url)));
+      // Unpacked here and not on another thread: it takes 0.1 ms, less than the wait for one.
+      const body = Bun.zstdDecompressSync(await readFile(this.file(url)));
       // Written over while it was being read: the file may be another page than `made` says.
       if (this.made.get(url) !== made) return null;
       return { body, contentType: made.contentType, expires: this.dueAt(url, made) };
