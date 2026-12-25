@@ -42,7 +42,7 @@ let T: string;
 let meta: string;
 let bibel: string;
 let state: string;
-let grunnlag: string;
+let head: string;
 
 beforeEach(() => {
   T = mkdtempSync(join(tmpdir(), 'tiltak-bibel-no-'));
@@ -65,7 +65,7 @@ beforeEach(() => {
   git(remote, 'commit', '-qm', 'no app');
   writeFileSync(join(remote, 'no-app'), 'verse-refs\n');
   git(remote, 'commit', '-qam', 'verse-refs');
-  grunnlag = git(remote, 'rev-parse', 'HEAD');
+  head = git(remote, 'rev-parse', 'HEAD');
   git(remote, 'checkout', '-q', 'main');
 
   // The work queue's checkout: on main, clean, with the gitignored bible.db.
@@ -118,16 +118,15 @@ fi`);
 
 afterEach(() => rmSync(T, { recursive: true, force: true }));
 
-function run() {
-  const r = Bun.spawnSync(['bash', join(bibel, 'prod-tiltak', 'rull-ut-bibel-no.sh')], {
-    cwd: bibel,
+function run(checkout = 'bibel') {
+  const r = Bun.spawnSync(['bash', join(meta, checkout, 'prod-tiltak', 'rull-ut-bibel-no.sh')], {
+    cwd: join(meta, checkout),
     stdout: 'pipe',
     stderr: 'pipe',
     env: {
       ...process.env,
       PATH: `${join(T, 'bin')}:${process.env.PATH}`,
       TMPDIR: join(T, 'tmp'),
-      BIBEL_NO_GRUNNLAG: grunnlag,
       UTRULLING_AV: '',
     },
   });
@@ -140,12 +139,47 @@ function deployReport(): Record<string, string> {
 }
 
 describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
-  test('prod already answers /api/verse-refs: nothing is rolled out, exit 0', () => {
+  const prodRuns = (sha: string) => stub(join(T, 'bin', 'ssh'), `echo 20261213-020940-${sha}`);
+
+  test('prod runs origin/bibel-no and answers: nothing is rolled out, exit 0', () => {
     writeFileSync(join(state, 'prod-ok'), '');
+    prodRuns(head.slice(0, 7));
     const r = run();
+    expect(r.err).toBe('');
     expect(r.code).toBe(0);
     expect(r.out).toContain('ingenting å gjøre');
     expect(existsSync(join(state, 'deploy'))).toBe(false);
+  });
+
+  // #151: the script asked only whether /api/verse-refs answered, so the next fix on bibel-no never went out.
+  test('prod answers, but runs an older commit: the new one is rolled out', () => {
+    writeFileSync(join(state, 'prod-ok'), '');
+    const r = run();
+    expect(r.code).toBe(0);
+    expect(deployReport().head).toBe(head);
+  });
+
+  test('prod runs origin/bibel-no built with uncommitted changes, or does not answer: rolled out', () => {
+    writeFileSync(join(state, 'prod-ok'), '');
+    prodRuns(`${head.slice(0, 7)}-dirty`);
+    expect(run().code).toBe(0);
+    expect(existsSync(join(state, 'deploy'))).toBe(true);
+
+    for (const f of ['prod-ok', 'deploy', 'deployed']) rmSync(join(state, f));
+    prodRuns(head.slice(0, 7));
+    expect(run().code).toBe(0);
+    expect(existsSync(join(state, 'deploy'))).toBe(true);
+  });
+
+  test('run from another checkout beside flogvit.com/bibel: the database is found there', () => {
+    git(meta, 'clone', '-q', join(T, 'remote'), 'bibel-dux');
+    mkdirSync(join(meta, 'bibel-dux', 'prod-tiltak'));
+    copyFileSync(SCRIPT, join(meta, 'bibel-dux', 'prod-tiltak', 'rull-ut-bibel-no.sh'));
+    const r = run('bibel-dux');
+    expect(r.err).toBe('');
+    expect(r.code).toBe(0);
+    expect(deployReport().db).toBe('sqlite');
+    expect(deployReport().head).toBe(head);
   });
 
   test('rolls out origin/bibel-no from its own root, and leaves the checkout on main', () => {
@@ -155,12 +189,12 @@ describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
 
     const rep = deployReport();
     expect(rep.branch).toBe('bibel-no');
-    expect(rep.head).toBe(grunnlag);
+    expect(rep.head).toBe(head);
     expect(rep.db).toBe('sqlite');
     expect(rep.kvn).toBe('ja');
     expect(rep.portal).toBe('ja');
     expect(rep.npm).toContain('ci');
-    expect(rep.av).toContain('#304');
+    expect(rep.av).toContain('bibel-no');
     expect(rep.root).toStartWith(join(T, 'tmp'));
 
     // The work queue's checkout is untouched, and the temporary root is gone.
@@ -179,18 +213,6 @@ describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
     expect(r.code).toBe(1);
     expect(r.err).toContain('STOPP');
     expect(r.err).toContain('bible.db');
-    expect(existsSync(join(state, 'deploy'))).toBe(false);
-  });
-
-  test('origin/bibel-no does not carry the fix: stops', () => {
-    // A commit that is not on origin/bibel-no.
-    git(bibel, 'commit', '-q', '--allow-empty', '-m', 'elsewhere');
-    grunnlag = git(bibel, 'rev-parse', 'HEAD');
-    git(bibel, 'reset', '-q', '--hard', 'HEAD~1');
-    const r = run();
-    expect(r.code).toBe(1);
-    expect(r.err).toContain('STOPP');
-    expect(r.err).toContain('origin/bibel-no');
     expect(existsSync(join(state, 'deploy'))).toBe(false);
   });
 

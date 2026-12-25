@@ -75,10 +75,13 @@ adresse vi ikke har.**
 - **#153 En historie med ny slug fra korrekturen 301-er fra den gamle**
   (`src/lib/story-slug-aliases.ts`, begge flatene, oppslag ETTER basen).
 - **`bibel.flogvit.no` er frosset på branch `bibel-no` og får IKKE fikser fra
-  `main`.** Lukk aldri en sak meldt på .no fra en commit på `main`; hva flata
-  skal bli er avgjørelsen i #98 (søskensaker #48, #49). Utrulling av .no:
+  `main`.** Lukk aldri en sak meldt på .no fra en commit på `main`: a fault on .no
+  is fixed on a branch from `bibel-no`, merged there, and rolled out from there.
+  Its person ids have their own rule, `src/lib/person-ids.ts` on that branch
+  (#151): the ids and the people there are not the ones here. Utrulling av .no:
   `prod-tiltak/rull-ut-bibel-no.sh` (#304) bygger fra en egen klone av
-  `origin/bibel-no`, så checkouten blir stående på `main`.
+  `origin/bibel-no`, så checkouten blir stående på `main`, and does nothing when
+  prod already runs that commit.
 
 ### Bibel-ID-er: `osnb`/`osnn` (omdøpt fra `osnb2`/`osnn1` 2026-07-26)
 

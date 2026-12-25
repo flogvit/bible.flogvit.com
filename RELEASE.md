@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-25 — bibel.flogvit.no (.no): people lead to people
+
+**Bug fixes**
+- bibel.flogvit.no (.no), the older edition: 69 people in the list, the search and beside the chapters led to a page that said they were not found. They have their pages now, among them Manasseh, Joseph's son, and Jacob, the brother of Jesus.
+- bibel.flogvit.no (.no): family that was missing from a person's page is there when we have the person, such as Potiphar's wife and the brothers of Jesus. The page no longer asks for people we do not have.
+
 ## 2026-12-24 — Book names in your own language, everywhere
 
 **Bug fixes**
