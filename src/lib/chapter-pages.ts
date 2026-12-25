@@ -15,7 +15,7 @@ import { mkdirSync, renameSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LOCALES, href } from './i18n.ts';
-import { chapterIsMade, renderInProgress, type CacheEntry } from './page-cache.ts';
+import { chapterIsMade, renderInProgress, type CacheEntry, type ChapterStore } from './page-cache.ts';
 import { chapterPaths } from './sitemap-paths.ts';
 import { songIndex, songsMark } from './songs.ts';
 
@@ -39,7 +39,7 @@ const CHAPTERS = LOCALES.flatMap((locale) =>
   chapterPaths().map(({ path, bookId, chapter }) => ({ url: encodeURI(href(locale, path)), bookId, chapter })),
 );
 
-export class ChapterPages {
+export class ChapterPages implements ChapterStore {
   private readonly made = new Map<string, Made>();
   private readonly chapterAt = new Map(CHAPTERS.map((c) => [c.url, c]));
   private writes = 0;

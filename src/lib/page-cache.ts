@@ -23,7 +23,6 @@
 
 import type { Context, Next } from 'hono';
 import { chosenEditionFrom, prefsCookieIn } from './edition-choice.ts';
-import type { ChapterPages } from './chapter-pages.ts';
 import { clearContentCache } from './content-cache.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
 import { paceLimiter } from './rate-limit.ts';
@@ -251,10 +250,17 @@ registrerMinnekilde('page-cache/cache', () => {
 // reader. They go by `seenVersion`, the version this cache and content-cache.ts
 // were last emptied for: read separately, it could be newer than what a render
 // still finds in content-cache.ts.
-let chapterPages: ChapterPages | null = null;
+/** What `ChapterPages` in chapter-pages.ts is to this file; described there. */
+export interface ChapterStore {
+  get(url: string, version: string | undefined): Promise<CacheEntry | null>;
+  start(url: string, version: string | undefined): ((entry: CacheEntry) => Promise<boolean>) | null;
+  has(url: string, version: string | undefined): boolean;
+  count(version: string | undefined): number;
+}
+let chapterPages: ChapterStore | null = null;
 registrerMinnekilde('page-cache/chapterPages', () => ({ oppforinger: chapterPages?.count(seenVersion) ?? 0 }));
 
-export function setChapterPages(pages: ChapterPages | null): void {
+export function setChapterPages(pages: ChapterStore | null): void {
   chapterPages = pages;
 }
 
