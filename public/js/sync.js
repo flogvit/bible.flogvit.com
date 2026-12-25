@@ -29,7 +29,8 @@ const BASE_KEY = 'bible-sync-base';
 const DELETED_KEY = 'bible-sync-deleted';
 
 import { mergeProgress } from './reading-progress.js';
-import { replayChange, replaySingleton, same } from './replay-change.js';
+import { replayChange, same } from './replay-change.js';
+import { replaySingleton } from './replay-singleton.js';
 import { readStrings, intlLocale } from './locale.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON } from './store.js';

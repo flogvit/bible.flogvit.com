@@ -3,7 +3,9 @@
 
 import { describe, expect, test } from 'bun:test';
 // @ts-expect-error — client module without types
-import { replayChange, replaySingleton } from '../public/js/replay-change.js';
+import { replayChange } from '../public/js/replay-change.js';
+// @ts-expect-error — client module without types
+import { replaySingleton } from '../public/js/replay-singleton.js';
 
 const topic = (id: string, name = id) => ({ id, name });
 

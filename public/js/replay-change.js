@@ -43,11 +43,3 @@ export function replayChange(before, now, server, idOf = (item) => item?.id ?? c
   }
   return now;
 }
-
-/** Fields that belong together: book from one device and verse from another is a place nobody has read. */
-const WHOLE = new Set(['readingPosition']);
-
-/** The same for a value that is one row on the server: topics, settings, reading position … */
-export function replaySingleton(type, before, now, server) {
-  return WHOLE.has(type) && !same(before, now) ? now : replayChange(before, now, server);
-}

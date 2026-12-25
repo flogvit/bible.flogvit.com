@@ -298,20 +298,20 @@ describe('the server: a write on a copy older than its own is replayed on top', 
     const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
     const savedTopics = async () => (await serverSingleton(SIMULTANEOUS_USER, 'topics'))!;
     const savedIds = async () => ((await savedTopics()).data as typeof TOPICS).topics.map((x) => x.id).toSorted();
-    // With a favourite first, as a real push has: reading it fixes what the rest of the transaction sees.
+    // With a favourite first, as a real push has: reading it fixes what the rest of
+    // the transaction sees. And in opposite orders, which must not end as a deadlock:
+    // the outbox has them in the order they were changed.
     const pushAll = (changes: Omit<Change, 'dataType' | 'itemId'>[]) =>
       Promise.all(
-        changes.map((change) =>
-          post(
-            'device',
-            [
-              { dataType: 'favorites', itemId: `f${change.updatedAt}`, data: {}, updatedAt: change.updatedAt },
-              { dataType: 'topics', itemId: '_singleton', ...change },
-            ],
-            0,
-            { ...AUTH, cookie: 'fv-session=simultaneous' },
-          ),
-        ),
+        changes.map((change, i) => {
+          const { updatedAt } = change;
+          const favorite = { dataType: 'favorites', itemId: `f${updatedAt}`, data: {}, updatedAt };
+          const both = ['topics', 'settings'].map((dataType) => ({ dataType, itemId: '_singleton', ...change }));
+          return post('device', [favorite, ...(i % 2 ? both : both.toReversed())], 0, {
+            ...AUTH,
+            cookie: 'fv-session=simultaneous',
+          });
+        }),
       );
     await pushAll(ids.map((id, i) => ({ data: topics([topic(id)]), updatedAt: 1000 + i, baseUpdatedAt: 0 })));
     expect(await savedIds()).toEqual(ids);
@@ -614,6 +614,32 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
     } finally {
       syncFailure = null;
     }
+  });
+
+  // The page gets the new sync.js at once (`?v=`), but the service worker answers
+  // its imports with the copy from the last visit. An import that copy does not
+  // export stops the whole module, and what the reader changes is never sent.
+  test('the new sync.js runs with the replay-change.js of the last visit', async () => {
+    const page = await openSignedIn(b, '/nb/emner', 'offline');
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      const cache = await caches.open('bibel-static-v1');
+      // The exports as they were in #155.
+      const old = 'export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b); export const replayChange = (before, now) => now;';
+      await cache.put('/js/replay-change.js', new Response(old, { headers: { 'content-type': 'text/javascript' } }));
+    });
+    let t0 = Date.now();
+    await page.navigate(`${base()}/nb/emner`);
+    const exported = await page.evaluate(async () => Object.keys(await import('/js/replay-change.js' as string)).sort());
+    expect(exported).toEqual(['replayChange', 'same']);
+    await waitForSync(page, t0);
+
+    t0 = Date.now();
+    const topics = { ...TOPICS, topics: [{ id: 'old-copy', name: 'Tålmod' }] };
+    await page.evaluate((v: unknown) => localStorage.setItem('bible-topics', JSON.stringify(v)), topics);
+    await waitForSync(page, t0);
+    expect((await serverSingleton(OFFLINE_USER, 'topics'))?.data).toEqual(topics);
+    await page.close();
   });
 
   // The local copy such a change is made on may be older than the server's, or

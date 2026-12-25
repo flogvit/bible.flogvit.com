@@ -11,7 +11,9 @@ import { requirePlus } from '../lib/session.ts';
 // @ts-expect-error — delt klient-modul uten typer (samme kjernelogikk som reading.js)
 import { mergeProgress } from '../../public/js/reading-progress.js';
 // @ts-expect-error — client module without types, so both sides replay a change the same way
-import { replaySingleton, same } from '../../public/js/replay-change.js';
+import { same } from '../../public/js/replay-change.js';
+// @ts-expect-error — the same
+import { replaySingleton } from '../../public/js/replay-singleton.js';
 import { internFeil } from './api/util.ts';
 import { registrerMinnekilde } from '../lib/minne-regnskap.ts';
 import { rateLimiter } from '../lib/rate-limit.ts';
@@ -140,7 +142,11 @@ sync.post('/', async (c) => {
       const serverChanges: SyncChange[] = [];
       const now = Date.now();
 
-      for (const change of changes ?? []) {
+      // Always in the same order: two devices that lock the same rows in opposite
+      // orders wait for each other, and one of them is refused (#370).
+      const place = (ch: SyncChange) => `${ch.dataType}:${ch.itemId}`;
+      const ordered = (changes ?? []).toSorted((a, b) => (place(a) < place(b) ? -1 : place(a) > place(b) ? 1 : 0));
+      for (const change of ordered) {
         const { dataType, itemId, data, updatedAt, deleted } = change;
         const singleton = itemId === '_singleton';
         if (singleton) {
@@ -231,7 +237,7 @@ sync.post('/', async (c) => {
         WHERE user_id = ${userId} AND updated_at > ${lastSyncAt ?? 0}
       `) as SyncItemRow[];
 
-      const processedKeys = new Set((changes ?? []).map((ch) => `${ch.dataType}:${ch.itemId}`));
+      const processedKeys = new Set(ordered.map(place));
       for (const row of serverRows) {
         const key = `${row.data_type}:${row.item_id}`;
         if (processedKeys.has(key)) continue;

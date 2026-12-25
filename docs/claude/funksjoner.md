@@ -58,13 +58,16 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   det den HAR; serveren avviser `null` over en versjon klienten ikke har sett.
 - **En endring på en eldre kopi enn serverens (#155, #370)** legges oppå det
   serveren har: bare det leseren endret, regnet fra kopien hen startet med
-  (`public/js/replay-change.js`). Klienten gjør det for en endring gjort mens en synk
-  er underveis, serveren for en gjort før kallet (ny eller frakoblet enhet), ut fra
+  (`public/js/replay-change.js`, `replay-singleton.js`). Klienten gjør det for en
+  endring gjort mens en synk er underveis, serveren for en gjort før kallet (ny eller frakoblet enhet), ut fra
   `baseUpdatedAt` + `base` i pushen. La aldri den lokale blobben stå i stedet: den
   sletter det andre enheter har lagret. `updatedAt` er versjonens navn og går bare
   opp; det er klientens eget tall bare når raden er nøyaktig det klienten sendte,
   ellers tar `unanswered` en flettet versjon for klientens egen. Uten
   `baseUpdatedAt` (gammel `sync.js`, andre API-klienter) vinner nyeste.
+- **En ny eksport i en modul som alt er ute, stopper den nye importøren (#370):**
+  service workeren svarer på uversjonerte importer med kopien fra forrige besøk. Legg
+  det nye i en ny fil.
 - **Offline (#14, #136):** skallet caches PER SPRÅK (`cacheOfflineShell()`),
   nedlastingen går forbi SW-cachen (`x-bibel-offline`).
 - **«Ny versjon er lagt ut» (#161):** `public/js/ny-versjon.js` er en byte-kopi av
