@@ -10,6 +10,8 @@ import { parseData } from '../lib/user-data.ts';
 import { requirePlus } from '../lib/session.ts';
 // @ts-expect-error — delt klient-modul uten typer (samme kjernelogikk som reading.js)
 import { mergeProgress } from '../../public/js/reading-progress.js';
+// @ts-expect-error — client module without types, so both sides replay a change the same way
+import { replaySingleton, same } from '../../public/js/replay-change.js';
 import { internFeil } from './api/util.ts';
 import { registrerMinnekilde } from '../lib/minne-regnskap.ts';
 import { rateLimiter } from '../lib/rate-limit.ts';
@@ -24,8 +26,13 @@ interface SyncChange {
   data: unknown;
   updatedAt: number;
   deleted?: boolean;
-  /** Serverens updatedAt for versjonen klienten baserte en sletting på (#132). */
+  // Singletons only (#132, #370): the version the client's copy was made from.
+  /** The server's updatedAt for it, 0 for none. */
   baseUpdatedAt?: number;
+  /** Its content, when the client knows it. */
+  base?: unknown;
+  /** The updatedAt of the client's own pushes that got no answer. */
+  unanswered?: number[];
 }
 
 interface SyncItemRow {
@@ -64,6 +71,10 @@ const MERGERS: Record<string, (client: unknown, server: unknown) => unknown> = {
   readingProgress: mergeProgress,
 };
 
+/** Was the client's copy made from the version the server has? Its own push that got no answer counts. */
+const hasSeen = (change: SyncChange, serverAt: number): boolean =>
+  change.baseUpdatedAt === serverAt || (change.unanswered ?? []).includes(serverAt);
+
 /**
  * Er dette en `null`-singleton over ekte data fra en klient som ikke har lest
  * den? (#132)
@@ -73,16 +84,36 @@ const MERGERS: Record<string, (client: unknown, server: unknown) => unknown> = {
  * innstillinger, fordi `now` alltid er nyere. Klienten er rettet, men gamle
  * klienter lever videre i service worker-cachen, og datatap skal ikke hvile på
  * ett ledd. En sletting godtas derfor bare når klienten oppgir at den har SETT
- * versjonen den sletter (`baseUpdatedAt` ≥ serverens). Vanlige skrivinger
- * følger fortsatt nyeste-vinner; lister slettes per element ut fra hva enheten
- * har sett (skyggen i sync.js), og records er aldri null — derfor bare
+ * versjonen den sletter (`hasSeen`). Lister slettes per element ut fra hva
+ * enheten har sett (skyggen i sync.js), og records er aldri null — derfor bare
  * singletons.
  */
 function erBlindSletting(change: SyncChange, existing: SyncItemRow): boolean {
   if (change.itemId !== '_singleton') return false;
   if (!change.deleted && change.data != null) return false;
   if (existing.deleted || parseData(existing.data) == null) return false;
-  return !(typeof change.baseUpdatedAt === 'number' && change.baseUpdatedAt >= Number(existing.updated_at));
+  return !hasSeen(change, Number(existing.updated_at));
+}
+
+/**
+ * What a singleton becomes after a push from a client that says what its copy
+ * was made from (#370). Seen: the push replaces it. Not seen: only what the
+ * client changed goes on top, since the rest of its copy is older than the
+ * server's.
+ *
+ * `updatedAt` names the version and only goes up, whatever the client's clock
+ * says. It is the client's own number only when the row is exactly what the
+ * client sent: a replayed version gets another, so `unanswered` never takes it
+ * for the client's own.
+ */
+function nextSingleton(change: SyncChange, existing: SyncItemRow) {
+  const serverAt = Number(existing.updated_at);
+  const serverData = parseData(existing.data);
+  const seen = hasSeen(change, serverAt);
+  const data = seen ? change.data : replaySingleton(change.dataType, change.base, change.data, serverData);
+  if (same(data, serverData)) return { data, updatedAt: serverAt, changed: false };
+  const updatedAt = seen ? Math.max(change.updatedAt, serverAt + 1) : Math.max(change.updatedAt, serverAt) + 1;
+  return { data, updatedAt, changed: true };
 }
 
 const sync = new Hono<AppEnv>();
@@ -111,9 +142,20 @@ sync.post('/', async (c) => {
 
       for (const change of changes ?? []) {
         const { dataType, itemId, data, updatedAt, deleted } = change;
+        const singleton = itemId === '_singleton';
+        if (singleton) {
+          // Two devices may push at once, also the first value ever: make sure
+          // there is a row, and hold it until this push is saved (#370).
+          await tx`
+            INSERT INTO sync_items (user_id, data_type, item_id, data, updated_at, deleted)
+            VALUES (${userId}, ${dataType}, ${itemId}, 'null', 0, 1)
+            ON DUPLICATE KEY UPDATE user_id = VALUES(user_id)
+          `;
+        }
         const [existing] = (await tx`
           SELECT data, updated_at, deleted FROM sync_items
           WHERE user_id = ${userId} AND data_type = ${dataType} AND item_id = ${itemId}
+          ${singleton ? tx`FOR UPDATE` : tx``}
         `) as SyncItemRow[];
 
         if (existing && erBlindSletting(change, existing)) {
@@ -127,6 +169,23 @@ sync.post('/', async (c) => {
             updatedAt: Number(existing.updated_at),
             deleted: false,
           });
+          continue;
+        }
+
+        if (existing && singleton && typeof change.baseUpdatedAt === 'number') {
+          const next = nextSingleton(change, existing);
+          const gone = next.data == null;
+          if (next.changed) {
+            await tx`
+              UPDATE sync_items
+              SET data = ${JSON.stringify(next.data)}, updated_at = ${next.updatedAt}, deleted = ${gone ? 1 : 0}
+              WHERE user_id = ${userId} AND data_type = ${dataType} AND item_id = ${itemId}
+            `;
+          }
+          // Saved as it was sent, under the client's own number: nothing to tell.
+          if (!next.changed || next.updatedAt !== updatedAt) {
+            serverChanges.push({ dataType, itemId, data: next.data, updatedAt: next.updatedAt, deleted: gone });
+          }
           continue;
         }
 

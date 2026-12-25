@@ -3,7 +3,7 @@
 
 import { describe, expect, test } from 'bun:test';
 // @ts-expect-error — client module without types
-import { replayChange } from '../public/js/replay-change.js';
+import { replayChange, replaySingleton } from '../public/js/replay-change.js';
 
 const topic = (id: string, name = id) => ({ id, name });
 
@@ -46,5 +46,25 @@ describe('replayChange', () => {
 
   test('the server has nothing: the local value', () => {
     expect(replayChange(null, [topic('a')], null)).toEqual([topic('a')]);
+  });
+
+  test('the server has nothing any more: only what was changed since', () => {
+    const before = { topics: [topic('a')], size: 16 };
+    const now = { topics: [topic('a'), topic('b')], size: 16 };
+    expect(replayChange(before, now, null)).toEqual({ topics: [topic('b')] });
+  });
+});
+
+describe('replaySingleton', () => {
+  test('a reading position is replaced whole, and only when it was moved', () => {
+    const before = { bookSlug: 'ruth', verse: 1 };
+    const now = { bookSlug: 'ruth', verse: 9 };
+    const server = { bookSlug: 'joh', verse: 3 };
+    expect(replaySingleton('readingPosition', before, now, server)).toEqual(now);
+    expect(replaySingleton('readingPosition', before, before, server)).toEqual(server);
+  });
+
+  test('the others are replayed field by field', () => {
+    expect(replaySingleton('settings', { a: 1, b: 1 }, { a: 2, b: 1 }, { a: 1, b: 3 })).toEqual({ a: 2, b: 3 });
   });
 });

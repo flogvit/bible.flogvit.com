@@ -775,10 +775,15 @@ export const API_OPERATIONS: ApiOperation[] = [
       '`settings`, `readingPosition`, `verseVersions`, `activePlan`, `planProgress`, ' +
       '`readingProgress`.\n\n' +
       'Newest `updatedAt` wins, except for `readingProgress` and `planProgress`, which are merged ' +
-      'both ways so an offline device can never delete progress. Deleting a singleton (`itemId: ' +
-      '"_singleton"`, `data: null`) requires `baseUpdatedAt` — the server `updatedAt` of the version ' +
-      'the client saw; a deletion of a version it never saw is refused and the server copy is ' +
-      'returned. Rate limit: 30 requests per minute.',
+      'both ways so an offline device can never delete progress.\n\n' +
+      '`topics`, `settings`, `readingPosition`, `verseVersions` and `activePlan` are one value each ' +
+      '(`itemId: "_singleton"`). Send `baseUpdatedAt`, the server `updatedAt` of the version your ' +
+      'copy was made from (0 for none), and `base`, its content. When the server has a newer ' +
+      'version, only the difference between `base` and `data` is put on top of it, and the result ' +
+      'is returned with its own `updatedAt`. `unanswered` lists the `updatedAt` of your earlier ' +
+      'pushes that got no answer. Without `baseUpdatedAt` the newest value replaces the whole. ' +
+      'Deleting one (`data: null`) requires `baseUpdatedAt`; a deletion of a version you never saw ' +
+      'is refused and the server copy is returned. Rate limit: 30 requests per minute.',
     auth: 'plus',
     body: {
       required: true,

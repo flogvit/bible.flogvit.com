@@ -55,11 +55,16 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   funksjon. `readTracking: manual` måler INGENTING. Alt er pull; gamification er
   et non-goal. En leseplan er et spørsmål mot kartet (`planCoverage()`).
 - **Singletons i sync (#132): fravær er aldri en sletting.** Klienten pusher bare
-  det den HAR; serveren avviser `null` over ekte data uten `baseUpdatedAt`.
-- **En endring gjort mens en synk er underveis (#155)** er nyere enn svaret,
-  men bygger ofte på en eldre kopi enn serverens. Svaret anvendes helt, og bare det
-  leseren endret legges oppå (`public/js/replay-change.js`). La aldri den lokale
-  blobben stå i stedet: den sletter det andre enheter har lagret.
+  det den HAR; serveren avviser `null` over en versjon klienten ikke har sett.
+- **En endring på en eldre kopi enn serverens (#155, #370)** legges oppå det
+  serveren har: bare det leseren endret, regnet fra kopien hen startet med
+  (`public/js/replay-change.js`). Klienten gjør det for en endring gjort mens en synk
+  er underveis, serveren for en gjort før kallet (ny eller frakoblet enhet), ut fra
+  `baseUpdatedAt` + `base` i pushen. La aldri den lokale blobben stå i stedet: den
+  sletter det andre enheter har lagret. `updatedAt` er versjonens navn og går bare
+  opp; det er klientens eget tall bare når raden er nøyaktig det klienten sendte,
+  ellers tar `unanswered` en flettet versjon for klientens egen. Uten
+  `baseUpdatedAt` (gammel `sync.js`, andre API-klienter) vinner nyeste.
 - **Offline (#14, #136):** skallet caches PER SPRÅK (`cacheOfflineShell()`),
   nedlastingen går forbi SW-cachen (`x-bibel-offline`).
 - **«Ny versjon er lagt ut» (#161):** `public/js/ny-versjon.js` er en byte-kopi av

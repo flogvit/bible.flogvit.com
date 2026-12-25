@@ -1,7 +1,8 @@
 // Sync-klient — SERVER-FØRST husking (Vegards modell 2026-07-22): serveren
 // er sannhetskilden. Ved sidelast gjøres ett kall som pusher utboksen
 // (uflushede lokale endringer, typisk fra offline) OG henter full servertilstand
-// (lastSyncAt=0); serveren anvender push før pull med last-write-wins per item,
+// (lastSyncAt=0); serveren anvender push før pull med last-write-wins per item
+// (singletons: bare det leseren endret, #370),
 // så en les kan aldri overskrive offline-endringer. Lokal lagring er cache +
 // utboks. Endringer underveis pushes i bakgrunnen umiddelbart (250 ms
 // koalesering) — UI-et oppdateres optimistisk lokalt først, så alt føles raskt.
@@ -11,21 +12,24 @@ const DEVICE_KEY = 'bible-device-id';
 const LAST_SYNC_KEY = 'bible-last-sync';
 const PENDING_KEY = 'bible-sync-pending';
 const SHADOW_KEY = 'bible-sync-shadow';
-// Singletons er én blob der siste skriver vinner, og en enhet som ikke HAR en
+// Singletons er én blob hver, og en enhet som ikke HAR en
 // verdi lokalt kan ikke vite om den mangler fordi brukeren slettet den, eller
 // fordi enheten aldri har sett den (#132). Første synk på en ny enhet sendte
 // derfor null over brukerens emner og innstillinger på ALLE enheter. To merker
 // skiller tilfellene:
-// - BASE: serverens updatedAt for den versjonen enheten sist så, per type.
-//   Sendes med en sletting, så serveren kan avvise null over noe klienten
-//   aldri har lest.
+// - BASE: the server's version this device last saw, per type:
+//   `{ updatedAt, data, unanswered }`. Sent with every push, so the server can
+//   refuse null over something this device never read, and put a change made on
+//   an older copy on top of its own instead of replacing it (#370).
+//   `unanswered` is the updatedAt of pushes nobody answered: the server may have
+//   saved one, and that version is then this device's own.
 // - DELETED: singletons brukeren fjernet med vilje (removeItem utenfor
 //   applying). Bare de sendes som sletting — fravær alene sier ingenting.
 const BASE_KEY = 'bible-sync-base';
 const DELETED_KEY = 'bible-sync-deleted';
 
 import { mergeProgress } from './reading-progress.js';
-import { replayChange, same } from './replay-change.js';
+import { replayChange, replaySingleton, same } from './replay-change.js';
 import { readStrings, intlLocale } from './locale.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON } from './store.js';
@@ -34,12 +38,11 @@ const t = readStrings(document.body);
 
 // `merge` settes på typer der nyeste-vinner er feil: framdrift skal aldri
 // kunne slettes av en enhet som lå bakpå. Serveren bruker samme funksjon.
-// `whole`: the fields belong together, so a change replaces the value (#155).
 const MAP = {
   'bible-settings': { type: 'settings', kind: 'singleton' },
   'bible-topics': { type: 'topics', kind: 'singleton' },
   'activeReadingPlan': { type: 'activePlan', kind: 'singleton' },
-  'bible-reading-position': { type: 'readingPosition', kind: 'singleton', whole: true },
+  'bible-reading-position': { type: 'readingPosition', kind: 'singleton' },
   'bible-verse-versions': { type: 'verseVersions', kind: 'singleton' },
   'readingPlanProgress': { type: 'planProgress', kind: 'record' },
   'bible-reading-progress': { type: 'readingProgress', kind: 'record', merge: mergeProgress },
@@ -86,25 +89,30 @@ try {
   };
 } catch {}
 
-function setBase(type, updatedAt) {
+function setBase(type, seen) {
   const base = readJSON(BASE_KEY, {}) || {};
-  if (updatedAt == null) delete base[type];
-  else base[type] = updatedAt;
+  if (seen) base[type] = seen;
+  else delete base[type];
   writeRaw(BASE_KEY, base);
+}
+
+/** A bare number is from the sync.js before #370: the version is known, not its content. */
+function getBase(type) {
+  const seen = (readJSON(BASE_KEY, {}) || {})[type];
+  return typeof seen === 'number' ? { updatedAt: seen } : seen || { updatedAt: 0 };
 }
 
 /** En singleton fra serveren skrives lokalt, og versjonen huskes som basen (#132). */
 function applySingleton(key, type, ch) {
   if (ch.deleted || ch.data == null) localStorage.removeItem(key);
   else writeRaw(key, ch.data);
-  setBase(type, ch.updatedAt);
+  setBase(type, { updatedAt: ch.updatedAt, data: ch.data });
 }
 
 // ── Bygg changes fra pending nøkler ────────────────────────────────
 function buildChanges(pendingKeys) {
   const changes = [];
   const shadow = readJSON(SHADOW_KEY, {});
-  const base = readJSON(BASE_KEY, {}) || {};
   const deleted = new Set(readJSON(DELETED_KEY, []));
   const now = Date.now();
   for (const key of pendingKeys) {
@@ -119,14 +127,17 @@ function buildChanges(pendingKeys) {
         present = localStorage.getItem(key) !== null;
       } catch {}
       if (!present && !deleted.has(key)) continue;
-      const change = { dataType: spec.type, itemId: '_singleton', data, updatedAt: now };
-      if (data == null) {
-        change.deleted = true;
-        // Hvilken serverversjon slettingen gjelder. Serveren avviser null over
-        // en nyere versjon — da vinner den, og enheten får den tilbake.
-        change.baseUpdatedAt = base[spec.type] || 0;
-      }
-      changes.push(change);
+      const seen = getBase(spec.type);
+      changes.push({
+        dataType: spec.type,
+        itemId: '_singleton',
+        data,
+        updatedAt: now,
+        deleted: data == null,
+        baseUpdatedAt: seen.updatedAt,
+        base: seen.data,
+        unanswered: seen.unanswered,
+      });
     } else if (spec.kind === 'record') {
       for (const [id, value] of Object.entries(data || {})) {
         changes.push({ dataType: spec.type, itemId: id, data: value, updatedAt: now });
@@ -242,6 +253,7 @@ async function syncNow(full) {
     if (full && !readJSON(LAST_SYNC_KEY, 0)) pending = Object.keys(MAP);
     const changes = buildChanges(pending);
     const sent = localCopies();
+    rememberSent(changes);
     const res = await fetch('/api/sync', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -281,6 +293,15 @@ async function syncNow(full) {
   }
 }
 
+/** Until the answer comes, nobody here knows whether the server saved these. */
+function rememberSent(pushed) {
+  for (const { itemId, dataType, updatedAt } of pushed) {
+    if (itemId !== '_singleton') continue;
+    const seen = getBase(dataType);
+    setBase(dataType, { ...seen, unanswered: [...(seen.unanswered || []), updatedAt] });
+  }
+}
+
 // En pushet singleton som serveren IKKE sendte tilbake, ble godtatt — den er
 // nå versjonen enheten har sett. Sendte serveren sin egen, har gjenoppbyggingen
 // alt satt basen til den. Slettemerkene er levert i begge tilfeller.
@@ -290,7 +311,7 @@ function rememberPushed(pushed, returned) {
   for (const ch of pushed) {
     if (ch.itemId !== '_singleton') continue;
     delivered.add(TYPE_TO_KEY[ch.dataType]);
-    if (!returnedTypes.has(ch.dataType)) setBase(ch.dataType, ch.updatedAt);
+    if (!returnedTypes.has(ch.dataType)) setBase(ch.dataType, { updatedAt: ch.updatedAt, data: ch.data });
   }
   const deleted = readJSON(DELETED_KEY, []);
   if (deleted.some((k) => delivered.has(k))) writeRaw(DELETED_KEY, deleted.filter((k) => !delivered.has(k)));
@@ -320,14 +341,15 @@ function takeOutChanges(sent) {
 /** Through the patched setItem/removeItem, so the changes are in the outbox and are sent next. */
 function putBackChanges(changed) {
   for (const { key, now, before } of changed) {
-    const { kind, whole, id, merge } = MAP[key];
+    const { type, kind, id, merge } = MAP[key];
     const server = readJSON(key, null);
     if (now === null) {
       // Only what the reader has seen can be removed (#132).
       if (kind === 'singleton' && same(before, server)) localStorage.removeItem(key);
       continue;
     }
-    const value = whole ? now : replayChange(before, now, server, id);
+    const value =
+      kind === 'singleton' ? replaySingleton(type, before, now, server) : replayChange(before, now, server, id);
     if (merge) {
       // Counts and times are not replaced field by field: 5 readings elsewhere and 0 here are 5.
       for (const itemId of Object.keys(now)) {

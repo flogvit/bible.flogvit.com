@@ -18,7 +18,7 @@
 //    sletting på A synkes fortsatt (B mister verdien), så rettelsen ikke er
 //    «slett aldri».
 
-import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { afterAll, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { getSql, closeSql } from '../src/lib/db.ts';
@@ -34,7 +34,11 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 // eller en annen testport mot samme lokale base (test/test-users.ts).
 const API_USER = testUserId(0);
 const CHROME_USER = testUserId(1);
-const USERS = [API_USER, CHROME_USER];
+// One each for the tests of #370: the API takes 30 calls a minute per user.
+const REPLAY_USER = testUserId(20);
+const SIMULTANEOUS_USER = testUserId(21);
+const OFFLINE_USER = testUserId(22);
+const USERS = [API_USER, CHROME_USER, REPLAY_USER, SIMULTANEOUS_USER, OFFLINE_USER];
 
 const AUTH = { cookie: 'fv-session=ny-enhet-api', 'content-type': 'application/json' };
 
@@ -59,6 +63,13 @@ function holdSync() {
   };
 }
 
+/**
+ * How `/api/sync` fails while set. `down`: the call never reaches the server, as
+ * when the network is gone. `unanswered`: the server saves it, but the page never
+ * gets the answer, as when the reader leaves while the call is on its way.
+ */
+let syncFailure: 'down' | 'unanswered' | null = null;
+
 async function cleanup() {
   const sql = getSql();
   for (const id of USERS) {
@@ -71,14 +82,20 @@ beforeAll(async () => {
   mock = startMockKonto({
     'ny-enhet-api': () => kontoUser({ id: API_USER, plus: true, plusUntil: '2099-01-01T00:00:00.000Z' }),
     'ny-enhet-chrome': () => kontoUser({ id: CHROME_USER, plus: true, plusUntil: '2099-01-01T00:00:00.000Z' }),
+    replay: () => kontoUser({ id: REPLAY_USER, plus: true, plusUntil: '2099-01-01T00:00:00.000Z' }),
+    simultaneous: () => kontoUser({ id: SIMULTANEOUS_USER, plus: true, plusUntil: '2099-01-01T00:00:00.000Z' }),
+    offline: () => kontoUser({ id: OFFLINE_USER, plus: true, plusUntil: '2099-01-01T00:00:00.000Z' }),
   });
   app = createApp();
   await ensureSchema(getSql());
   await cleanup();
   server = startServer({
     async fetch(req) {
+      const isSync = new URL(req.url).pathname === '/api/sync';
+      if (isSync && syncFailure === 'down') return new Response(null, { status: 503 });
       const res = await app.fetch(req);
-      if (heldSync && new URL(req.url).pathname === '/api/sync') {
+      if (isSync && syncFailure === 'unanswered') return new Response(null, { status: 503 });
+      if (heldSync && isSync) {
         heldSync.arrived();
         await heldSync.released;
       }
@@ -101,6 +118,8 @@ interface Change {
   updatedAt: number;
   deleted?: boolean;
   baseUpdatedAt?: number;
+  base?: unknown;
+  unanswered?: number[];
 }
 
 async function post(deviceId: string, changes: Change[], lastSyncAt = 0, headers = AUTH) {
@@ -174,6 +193,130 @@ describe('serveren: null over ekte data krever at klienten har sett versjonen', 
   });
 });
 
+// The device says which version its copy was made from, and the server replays
+// only the difference when it has a newer one (#370).
+describe('the server: a write on a copy older than its own is replayed on top', () => {
+  const topic = (id: string, name = id) => ({ id, name });
+  const link = (topicId: string) => ({ itemType: 'verse', itemId: '1-1-1', topicId });
+  const topics = (list: unknown[], itemTopics: unknown[] = []) => ({ topics: list, verseTopics: [], itemTopics });
+  const saved = (dataType = 'topics') => serverSingleton(REPLAY_USER, dataType);
+  const push = async (change: Partial<Change>, session = 'replay') => {
+    const full = { dataType: 'topics', itemId: '_singleton', data: null, updatedAt: 0, ...change };
+    const { changes } = await post('device', [full], 0, { ...AUTH, cookie: `fv-session=${session}` });
+    return changes.find((c) => c.dataType === full.dataType);
+  };
+
+  beforeEach(cleanup);
+
+  test('both devices added, edited and removed something: all of it is kept', async () => {
+    const before = topics([topic('a'), topic('b')], [link('a'), link('b')]);
+    await push({ data: before, updatedAt: 1000, baseUpdatedAt: 0 });
+    // The other device renames a, adds c and takes away the link to b.
+    const theirs = topics([topic('a', 'renamed'), topic('b'), topic('c')], [link('a')]);
+    await push({ data: theirs, updatedAt: 2000, baseUpdatedAt: 1000, base: before });
+    // This one, offline meanwhile, adds d and takes away the link to a.
+    const mine = topics([topic('a'), topic('b'), topic('d')], [link('b')]);
+    const answer = await push({ data: mine, updatedAt: 3000, baseUpdatedAt: 1000, base: before });
+
+    const all = topics([topic('a', 'renamed'), topic('b'), topic('c'), topic('d')], []);
+    expect((await saved())?.data).toEqual(all);
+    // In the same answer, with the number it is saved under: not the one this device sent.
+    expect(answer?.data).toEqual(all);
+    expect(answer?.updatedAt).toBe((await saved())!.updatedAt);
+    expect(answer?.updatedAt).toBeGreaterThan(3000);
+  });
+
+  test('the same setting changed on both: the last one, and only that setting', async () => {
+    const before = { fontSize: 'small', layoutMode: 'normal' };
+    const settings = { dataType: 'settings', baseUpdatedAt: 1000, base: before };
+    await push({ dataType: 'settings', data: before, updatedAt: 1000, baseUpdatedAt: 0 });
+    await push({ ...settings, data: { fontSize: 'medium', layoutMode: 'reading' }, updatedAt: 2000 });
+    await push({ ...settings, data: { ...before, fontSize: 'large' }, updatedAt: 3000 });
+    expect((await saved('settings'))?.data).toEqual({ fontSize: 'large', layoutMode: 'reading' });
+  });
+
+  test('a reading position is one value, never the book from one device and the verse from another', async () => {
+    const [seen, theirs, mine] = [
+      { bookSlug: '1-mosebok', chapter: 1, verse: 1 },
+      { bookSlug: 'matteus', chapter: 5, verse: 1 },
+      { bookSlug: '1-mosebok', chapter: 1, verse: 9 },
+    ];
+    const position = { dataType: 'readingPosition', baseUpdatedAt: 1000, base: seen };
+    await push({ dataType: 'readingPosition', data: seen, updatedAt: 1000, baseUpdatedAt: 0 });
+    await push({ ...position, data: theirs, updatedAt: 2000 });
+    // Not moved here: the other device's place stands.
+    await push({ ...position, data: seen, updatedAt: 3000 });
+    expect((await saved('readingPosition'))?.data).toEqual(theirs);
+    await push({ ...position, data: mine, updatedAt: 4000 });
+    expect((await saved('readingPosition'))?.data).toEqual(mine);
+  });
+
+  test('a device whose clock is behind is not ignored, and the number never goes down', async () => {
+    await push({ data: topics([topic('a')]), updatedAt: 9000, baseUpdatedAt: 0 });
+    const answer = await push({ data: topics([]), updatedAt: 500, baseUpdatedAt: 9000, base: topics([topic('a')]) });
+    expect((await saved())?.data).toEqual(topics([]));
+    expect((await saved())?.updatedAt).toBeGreaterThan(9000);
+    expect(answer?.updatedAt).toBe((await saved())!.updatedAt);
+  });
+
+  test('a deletion that names another version than the server has is refused, also a higher number', async () => {
+    await push({ data: TOPICS, updatedAt: 1000, baseUpdatedAt: 0 });
+    const answer = await push({ data: null, deleted: true, updatedAt: 5000, baseUpdatedAt: 2000 });
+    expect((await saved())?.data).toEqual(TOPICS);
+    expect(answer?.data).toEqual(TOPICS);
+  });
+
+  test('undone after a push that got no answer: the undo holds, for a write and for a deletion', async () => {
+    const before = topics([topic('a')]);
+    const offline = { baseUpdatedAt: 1000, base: before };
+    await push({ data: before, updatedAt: 1000, baseUpdatedAt: 0 });
+    await push({ ...offline, data: topics([topic('a'), topic('b')]), updatedAt: 2000 });
+    // The device never heard about 2000, nor whether 2500 arrived.
+    await push({ ...offline, data: before, updatedAt: 3000, unanswered: [2000, 2500] });
+    expect((await saved())?.data).toEqual(before);
+    await push({ ...offline, data: null, deleted: true, updatedAt: 4000, unanswered: [2000, 2500, 3000] });
+    expect((await saved())?.deleted).toBe(true);
+  });
+
+  test('changed here after another device deleted the value: only the change is saved', async () => {
+    const before = topics([topic('a')]);
+    await push({ data: before, updatedAt: 1000, baseUpdatedAt: 0 });
+    await push({ data: null, deleted: true, updatedAt: 2000, baseUpdatedAt: 1000 });
+    await push({ data: topics([topic('a'), topic('b')]), updatedAt: 3000, baseUpdatedAt: 1000, base: before });
+    expect(await saved()).toMatchObject({ data: { topics: [topic('b')] }, deleted: false });
+  });
+
+  test('a number without its content, from the old sync.js: nothing of the other device is removed', async () => {
+    const before = topics([topic('a')]);
+    await push({ data: before, updatedAt: 1000, baseUpdatedAt: 0 });
+    await push({ data: topics([topic('a'), topic('b')]), updatedAt: 2000, baseUpdatedAt: 1000, base: before });
+    await push({ data: topics([topic('a'), topic('c')]), updatedAt: 3000, baseUpdatedAt: 1000 });
+    expect((await saved())?.data).toEqual(topics([topic('a'), topic('b'), topic('c')]));
+  });
+
+  test('several devices at the same moment, the first value ever and later ones: nobody is lost', async () => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
+    const savedTopics = async () => (await serverSingleton(SIMULTANEOUS_USER, 'topics'))!;
+    const savedIds = async () => ((await savedTopics()).data as typeof TOPICS).topics.map((x) => x.id).toSorted();
+    const pushAll = (changes: Partial<Change>[]) => Promise.all(changes.map((change) => push(change, 'simultaneous')));
+    await pushAll(ids.map((id, i) => ({ data: topics([topic(id)]), updatedAt: 1000 + i, baseUpdatedAt: 0 })));
+    expect(await savedIds()).toEqual(ids);
+
+    const { data, updatedAt } = await savedTopics();
+    const before = data as typeof TOPICS;
+    const more = ids.map((id) => `${id}2`);
+    await pushAll(
+      more.map((id, i) => ({
+        data: { ...before, topics: [...before.topics, topic(id)] },
+        updatedAt: 9000 + i,
+        baseUpdatedAt: updatedAt,
+        base: before,
+      })),
+    );
+    expect(await savedIds()).toEqual([...ids, ...more].toSorted());
+  });
+});
+
 // ── To nettleserprofiler mot samme bruker ─────────────────────────────
 
 const base = () => server.url.origin;
@@ -183,11 +326,11 @@ const base = () => server.url.origin;
  * og det skjer på en side UTEN øyer: en vanlig side starter sin egen synk, og
  * da vet verken `waitForSync` eller `holdSync` hvilken av de to de traff (#155).
  */
-async function openSignedIn(chrome: Chrome, path: string): Promise<Page> {
+async function openSignedIn(chrome: Chrome, path: string, session = 'ny-enhet-chrome'): Promise<Page> {
   const page = await chrome.open(`${base()}/robots.txt`);
-  await page.evaluate(() => {
-    document.cookie = 'fv-session=ny-enhet-chrome; path=/';
-  });
+  await page.evaluate((s: string) => {
+    document.cookie = `fv-session=${s}; path=/`;
+  }, session);
   await page.navigate(`${base()}${path}`);
   return page;
 }
@@ -371,6 +514,92 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
     expect(await local(page, 'bible-favorites')).toEqual([KEPT]);
 
     await page.close();
+  });
+
+  // The change is made before any call has got through, on a copy older than the
+  // server's. Topics and settings are one blob each, and that copy replaced what
+  // the other devices had saved (#370).
+  test('a change made before the first sync, or while offline, neither wipes nor is lost', async () => {
+    const topics = (...names: string[]) => ({ ...TOPICS, topics: names.map((name) => ({ id: name, name })) });
+    /** Another device, which has seen what the server has. */
+    const elsewhere = async (values: Record<string, unknown>) => {
+      const changes = await Promise.all(
+        Object.entries(values).map(async ([dataType, data]) => ({
+          dataType,
+          itemId: '_singleton',
+          data,
+          updatedAt: Date.now(),
+          baseUpdatedAt: (await serverSingleton(OFFLINE_USER, dataType))?.updatedAt ?? 0,
+        })),
+      );
+      await post('other-device', changes, 0, { ...AUTH, cookie: 'fv-session=offline' });
+    };
+    const save = (page: Page, values: { topics: unknown; settings: unknown }) =>
+      page.evaluate((v: { topics: unknown; settings: unknown }) => {
+        localStorage.setItem('bible-topics', JSON.stringify(v.topics));
+        localStorage.setItem('bible-settings', JSON.stringify(v.settings));
+      }, values);
+    /** The next page load, with the network back: what is here, which the server has too. */
+    const synced = async (page: Page) => {
+      const t0 = Date.now();
+      syncFailure = null;
+      await page.navigate(`${base()}/nb/emner`);
+      await waitForSync(page, t0);
+      const both = { topics: await local(page, 'bible-topics'), settings: await local(page, 'bible-settings') };
+      expect((await serverSingleton(OFFLINE_USER, 'topics'))?.data).toEqual(both.topics);
+      expect((await serverSingleton(OFFLINE_USER, 'settings'))?.data).toEqual(both.settings);
+      return both;
+    };
+
+    try {
+      // A new device: nothing is stored here, and the first sync has not got through.
+      await elsewhere({ topics: topics('Nåde', 'Tro'), settings: { fontSize: 'large', layoutMode: 'reading' } });
+      syncFailure = 'down';
+      const page = await openSignedIn(b, '/nb/emner', 'offline');
+      await page.evaluate(() => localStorage.clear());
+      await page.navigate(`${base()}/nb/emner`);
+      await save(page, { topics: topics('Håp'), settings: { showVerseFootnotes: false } });
+      expect(await synced(page)).toEqual({
+        topics: topics('Nåde', 'Tro', 'Håp'),
+        settings: { fontSize: 'large', layoutMode: 'reading', showVerseFootnotes: false },
+      });
+
+      // Offline while another device saves: both add and remove a topic, and change a setting.
+      syncFailure = 'down';
+      await save(page, {
+        topics: topics('Tro', 'Håp', 'Fred'),
+        settings: { fontSize: 'small', layoutMode: 'reading', showVerseFootnotes: false },
+      });
+      await elsewhere({
+        topics: topics('Nåde', 'Håp', 'Glede'),
+        settings: { fontSize: 'large', layoutMode: 'normal', showVerseFootnotes: false },
+      });
+      const merged = {
+        topics: topics('Håp', 'Glede', 'Fred'),
+        settings: { fontSize: 'small', layoutMode: 'normal', showVerseFootnotes: false },
+      };
+      expect(await synced(page)).toEqual(merged);
+
+      // A push gets through but its answer does not, and the reader undoes the change.
+      syncFailure = 'unanswered';
+      await save(page, {
+        topics: topics('Håp', 'Glede', 'Fred', 'Angret'),
+        settings: { ...merged.settings, fontSize: 'medium' },
+      });
+      const deadline = Date.now() + 20_000;
+      while (!JSON.stringify((await serverSingleton(OFFLINE_USER, 'topics'))?.data).includes('Angret')) {
+        if (Date.now() > deadline) throw new Error('The push never reached the server');
+        await Bun.sleep(50);
+      }
+      syncFailure = 'down';
+      await save(page, merged);
+      await Bun.sleep(500); // past the 250 ms timer: this push fails too, and does not hide the first
+      expect(await synced(page)).toEqual(merged);
+
+      await page.close();
+    } finally {
+      syncFailure = null;
+    }
   });
 
   // The local copy such a change is made on may be older than the server's, or
