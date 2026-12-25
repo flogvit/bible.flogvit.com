@@ -149,7 +149,7 @@ fange.** Resten — DB-tester, tidsavbrudd, lastvern i tester, Chrome-sandkassen
 ## Layout — `public/CLAUDE.md`
 
 Leseren bruker 133–150 % tekst fra telefonens tilgjengelighetsinnstillinger;
-sidezoom er ikke det samme. Reglene står ordrett i `public/CLAUDE.md`:
+sidezoom er ikke det samme. Reglene står i `public/CLAUDE.md`:
 **#50** ingen side bredere enn skjermen (`min-width: 0`, gulv i `rem`, `nowrap`
 bare på atomære verdier); **#70** mål på det språket som er mest utsatt;
 **#55** toppen av skjermen har ÉN eier på mobil; **#78** en layout får headerens

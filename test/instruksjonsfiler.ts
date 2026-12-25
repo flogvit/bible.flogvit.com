@@ -31,7 +31,7 @@ export function skillFiler(): string[] {
 }
 
 /**
- * Detaljene rota peker på med en vanlig sti (#316): `docs/claude/<emne>.md`.
+ * Detaljene en `CLAUDE.md` peker på med en vanlig sti (#316): `docs/claude/<emne>.md`.
  * Ingen `@`-import, så de lastes bare når noen skal røre området.
  */
 export function docsClaudeFiler(): string[] {
