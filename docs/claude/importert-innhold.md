@@ -80,8 +80,9 @@ adresse vi ikke har.**
   Its person ids have their own rule, `src/lib/person-ids.ts` on that branch
   (#151): the ids and the people there are not the ones here. Utrulling av .no:
   `prod-tiltak/rull-ut-bibel-no.sh` (#304) bygger fra en egen klone av
-  `origin/bibel-no`, så checkouten blir stående på `main`, and does nothing when
-  prod already runs that commit.
+  `origin/bibel-no`, så checkouten blir stående på `main`. Set its `GRUNNLAG` to the
+  commit on `bibel-no` and let `svarer_riktig` ask for what the fix mends; the
+  work queue runs it when the change to it is on `main`.
 
 ### Bibel-ID-er: `osnb`/`osnn` (omdøpt fra `osnb2`/`osnn1` 2026-07-26)
 

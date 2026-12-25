@@ -9,7 +9,7 @@
  * switch the shared checkout by hand. The tiltak builds its own root instead.
  *
  * The script runs here in a fake flogvit.com tree: real git repositories, and
- * stubs for curl (prod's answer), ssh (the VM's .env), npm and the deploy
+ * stubs for curl (prod's answers), ssh (the VM's .env), npm and the deploy
  * script, which reports the root it was handed.
  */
 import { test, expect, describe, beforeEach, afterEach, setDefaultTimeout } from 'bun:test';
@@ -42,7 +42,7 @@ let T: string;
 let meta: string;
 let bibel: string;
 let state: string;
-let head: string;
+let grunnlag: string;
 
 beforeEach(() => {
   T = mkdtempSync(join(tmpdir(), 'tiltak-bibel-no-'));
@@ -65,7 +65,7 @@ beforeEach(() => {
   git(remote, 'commit', '-qm', 'no app');
   writeFileSync(join(remote, 'no-app'), 'verse-refs\n');
   git(remote, 'commit', '-qam', 'verse-refs');
-  head = git(remote, 'rev-parse', 'HEAD');
+  grunnlag = git(remote, 'rev-parse', 'HEAD');
   git(remote, 'checkout', '-q', 'main');
 
   // The work queue's checkout: on main, clean, with the gitignored bible.db.
@@ -107,11 +107,17 @@ touch "${state}/deployed"`);
   const bin = join(T, 'bin');
   mkdirSync(bin);
   // Prod answers right once the deploy has run, or always with state/prod-ok.
-  stub(join(bin, 'curl'), `if [ -e "${state}/prod-ok" ] || { [ -e "${state}/deployed" ] && [ ! -e "${state}/prod-stays-wrong" ]; }; then
-  echo '{"matt 6,9-13":{"text":"Fader vår","url":"/matt/6#9"}}'
-else
-  echo 'curl: (22) The requested URL returned error: 404' >&2; exit 22
-fi`);
+  // state/dead-relation: a relation of arkelaus answers 404 whatever is deployed (#151).
+  stub(join(bin, 'curl'), `right() { [ -e "${state}/prod-ok" ] || { [ -e "${state}/deployed" ] && [ ! -e "${state}/prod-stays-wrong" ]; }; }
+gone() { echo 'curl: (22) The requested URL returned error: 404' >&2; exit 22; }
+case "\${!#}" in
+  */api/verse-refs) right || gone; echo '{"matt 6,9-13":{"text":"Fader vår","url":"/matt/6#9"}}' ;;
+  */api/persons/arkelaus) [ ! -e "${state}/no-person" ] || gone
+    echo '{"family":{"father":"herodes-den-store","mother":null,"siblings":["filip"]},"relatedPersons":["josef"]}' ;;
+  */api/persons/josef) [ ! -e "${state}/dead-relation" ] || gone ;;
+  */api/persons/*) ;;
+  *) echo "unexpected: $*" >&2; exit 3 ;;
+esac`);
   stub(join(bin, 'ssh'), `echo "ssh $*" >> "${state}/ssh"; echo 20261023-104500-6bba96f`);
   stub(join(bin, 'npm'), `echo "$*" > npm-ran`);
 });
@@ -127,6 +133,7 @@ function run(checkout = 'bibel') {
       ...process.env,
       PATH: `${join(T, 'bin')}:${process.env.PATH}`,
       TMPDIR: join(T, 'tmp'),
+      BIBEL_NO_GRUNNLAG: grunnlag,
       UTRULLING_AV: '',
     },
   });
@@ -139,39 +146,32 @@ function deployReport(): Record<string, string> {
 }
 
 describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
-  const prodRuns = (sha: string) => stub(join(T, 'bin', 'ssh'), `echo 20261213-020940-${sha}`);
-
-  test('prod runs origin/bibel-no and answers: nothing is rolled out, exit 0', () => {
+  test('prod already answers right: nothing is rolled out, exit 0', () => {
     writeFileSync(join(state, 'prod-ok'), '');
-    prodRuns(head.slice(0, 7));
     const r = run();
-    expect(r.err).toBe('');
     expect(r.code).toBe(0);
     expect(r.out).toContain('ingenting å gjøre');
     expect(existsSync(join(state, 'deploy'))).toBe(false);
   });
 
-  // #151: the script asked only whether /api/verse-refs answered, so the next fix on bibel-no never went out.
-  test('prod answers, but runs an older commit: the new one is rolled out', () => {
+  test('/api/verse-refs answers, but a relation of arkelaus is dead (#151): rolled out, and exit 1 while it stays dead', () => {
     writeFileSync(join(state, 'prod-ok'), '');
+    writeFileSync(join(state, 'dead-relation'), '');
     const r = run();
-    expect(r.code).toBe(0);
-    expect(deployReport().head).toBe(head);
+    expect(existsSync(join(state, 'deploy'))).toBe(true);
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('does not answer right');
+    expect(r.err).toContain('BIBEL_TAG=20261023-104500-6bba96f');
   });
 
-  test('prod runs origin/bibel-no built with uncommitted changes, or does not answer: rolled out', () => {
+  test('arkelaus himself does not answer: that is not a right answer', () => {
     writeFileSync(join(state, 'prod-ok'), '');
-    prodRuns(`${head.slice(0, 7)}-dirty`);
-    expect(run().code).toBe(0);
-    expect(existsSync(join(state, 'deploy'))).toBe(true);
-
-    for (const f of ['prod-ok', 'deploy', 'deployed']) rmSync(join(state, f));
-    prodRuns(head.slice(0, 7));
-    expect(run().code).toBe(0);
+    writeFileSync(join(state, 'no-person'), '');
+    expect(run().code).toBe(1);
     expect(existsSync(join(state, 'deploy'))).toBe(true);
   });
 
-  test('run from another checkout beside flogvit.com/bibel: the database is found there', () => {
+  test('run from flogvit.com/bibel-dux, which has no bible.db: takes it from flogvit.com/bibel', () => {
     git(meta, 'clone', '-q', join(T, 'remote'), 'bibel-dux');
     mkdirSync(join(meta, 'bibel-dux', 'prod-tiltak'));
     copyFileSync(SCRIPT, join(meta, 'bibel-dux', 'prod-tiltak', 'rull-ut-bibel-no.sh'));
@@ -179,7 +179,7 @@ describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
     expect(r.err).toBe('');
     expect(r.code).toBe(0);
     expect(deployReport().db).toBe('sqlite');
-    expect(deployReport().head).toBe(head);
+    expect(deployReport().head).toBe(grunnlag);
   });
 
   test('rolls out origin/bibel-no from its own root, and leaves the checkout on main', () => {
@@ -189,12 +189,12 @@ describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
 
     const rep = deployReport();
     expect(rep.branch).toBe('bibel-no');
-    expect(rep.head).toBe(head);
+    expect(rep.head).toBe(grunnlag);
     expect(rep.db).toBe('sqlite');
     expect(rep.kvn).toBe('ja');
     expect(rep.portal).toBe('ja');
     expect(rep.npm).toContain('ci');
-    expect(rep.av).toContain('bibel-no');
+    expect(rep.av).toContain('#151');
     expect(rep.root).toStartWith(join(T, 'tmp'));
 
     // The work queue's checkout is untouched, and the temporary root is gone.
@@ -213,6 +213,18 @@ describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
     expect(r.code).toBe(1);
     expect(r.err).toContain('STOPP');
     expect(r.err).toContain('bible.db');
+    expect(existsSync(join(state, 'deploy'))).toBe(false);
+  });
+
+  test('origin/bibel-no does not carry the fix: stops', () => {
+    // A commit that is not on origin/bibel-no.
+    git(bibel, 'commit', '-q', '--allow-empty', '-m', 'elsewhere');
+    grunnlag = git(bibel, 'rev-parse', 'HEAD');
+    git(bibel, 'reset', '-q', '--hard', 'HEAD~1');
+    const r = run();
+    expect(r.code).toBe(1);
+    expect(r.err).toContain('STOPP');
+    expect(r.err).toContain('origin/bibel-no');
     expect(existsSync(join(state, 'deploy'))).toBe(false);
   });
 
