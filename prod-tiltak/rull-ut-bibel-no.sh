@@ -125,6 +125,9 @@ ln -s "$META/free-bible" "$ROOT/free-bible"
 [[ -d "$META/portal" ]] && ln -s "$META/portal" "$ROOT/portal"
 
 git clone -q --shared --no-checkout "$BIBEL" "$ROOT/bibel"
+# The deploy fetches bibel-no from origin before it builds. After a local clone
+# that is $BIBEL, which need not have the branch, so point it at GitHub (#378).
+git -C "$ROOT/bibel" remote set-url origin "$(git -C "$BIBEL" remote get-url origin)"
 git -C "$ROOT/bibel" checkout -q -B bibel-no "$SHA"
 mkdir -p "$ROOT/bibel/data"
 cp -c "$DB" "$ROOT/bibel/data/bible.db" 2>/dev/null \

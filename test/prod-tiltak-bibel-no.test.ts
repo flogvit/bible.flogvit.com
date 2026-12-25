@@ -138,6 +138,8 @@ beforeEach(() => {
   mkdirSync(join(meta, 'server'));
   stub(join(meta, 'server', 'deploy-bibel.sh'), `set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# not_behind_origin in server/lib-ship.sh does this before it builds (#378).
+git -C "$ROOT/bibel" fetch -q origin bibel-no
 {
   echo "root=$ROOT"
   echo "branch=$(git -C "$ROOT/bibel" branch --show-current)"
@@ -215,6 +217,8 @@ describe('prod-tiltak/rull-ut-bibel-no.sh (#304)', () => {
     expect(has('deploy')).toBe(false);
   });
 
+  // A clone has no local bibel-no, only origin/bibel-no, so the deploy's fetch
+  // finds the branch on GitHub alone (#378).
   test('run from flogvit.com/bibel-dux, which has no bible.db: takes it from flogvit.com/bibel', async () => {
     git(meta, 'clone', '-q', join(template, 'remote'), 'bibel-dux');
     mkdirSync(join(meta, 'bibel-dux', 'prod-tiltak'));
