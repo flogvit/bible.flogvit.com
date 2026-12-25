@@ -82,6 +82,8 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
 - **Bibelkommentarer (#269):** skill `kommentarer`.
 - **API-dokumentasjonen (#114):** `src/lib/openapi.ts` eier operasjonene (OpenAPI
   3.1, `/api/docs`, vakta); hvert `prove.url` hentes av `test/api-docs.test.ts`.
+  An id example must answer 200, never 404 (#373). `/api/mappings` and
+  `/api/mappings/:id` are left out in `UDOKUMENTERTE_RUTER`: their table is empty.
   Ny rute ⇒ dokumentert eller rød. Ingen `swagger-ui-dist`, ingen CDN.
 - **The lists (#343):** persons, stories, numbers, timeline, themes and parallels
   open short, and every row still has a way in by links WITHOUT a query

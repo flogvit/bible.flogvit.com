@@ -221,6 +221,29 @@ describe('EKSEMPLENE', () => {
     }
   });
 
+  // An id in the description is a promise that the id exists (#373): an example
+  // that may answer 404 hides an id the data never had. The operations behind a
+  // gate answer 401/403 before the id is looked up, and are not in this sweep.
+  test('an id example is the address that is fetched, and may not answer 404', () => {
+    const mayBeMissing = [
+      // The row id is renumbered by every content import (#40).
+      'GET /api/reading-texts/:id{[0-9]+}',
+    ];
+    const withId = medProve.filter(
+      (op) => !op.auth && op.responses[404] && op.params?.some((p) => p.in === 'path'),
+    );
+    expect(withId.length).toBeGreaterThan(10);
+    for (const op of withId) {
+      const name = operationKey(op.method, op.route);
+      const example = (op.params ?? [])
+        .filter((p) => p.in === 'path')
+        .reduce((path, p) => path.replace(`{${p.name}}`, p.example ?? ''), openapiPath(op.route));
+      expect(`${name}: ${new URL(op.prove!.url, 'http://x').pathname}`).toBe(`${name}: ${example}`);
+    }
+    const accept404 = withId.filter((op) => op.prove!.forventet.includes(404));
+    expect(accept404.map((op) => operationKey(op.method, op.route))).toEqual(mayBeMissing);
+  });
+
   test('hver forventet status er dokumentert', () => {
     for (const op of medProve) {
       const navn = operationKey(op.method, op.route);

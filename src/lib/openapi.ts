@@ -26,7 +26,8 @@
 // ikke er kjørt, er en påstand: parameternavnet kan ha endret seg, og
 // dokumentet ville stått og lovet det gamle uten at noe ble rødt. `forventet`
 // er statusene svaret HAR LOV til å ha, og de må selv være dokumentert —
-// ellers kunne en 500 passert som «den er jo dokumentert».
+// ellers kunne en 500 passert som «den er jo dokumentert». Et eksempel med en id
+// i stien har ikke lov til å svare 404 (#373): da finnes ikke id-en.
 
 import { absoluteUrl } from './site-url.ts';
 
@@ -347,7 +348,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       404: 'No verse for that date.',
       500: SERVER_ERROR,
     },
-    prove: { url: '/api/daily-verse/2026-12-25', forventet: [200, 404] },
+    prove: { url: '/api/daily-verse/2026-12-25', forventet: [200] },
   },
 
   // ── Studieinnhold ────────────────────────────────────────────────────
@@ -380,7 +381,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     params: [pp('slug', 'The story slug, as handed out in `id`.', 'daniel-i-lovehulen')],
     lang: true,
     responses: { 200: 'The story.', 404: 'No such story.', 500: SERVER_ERROR },
-    prove: { url: '/api/stories/daniel-i-lovehulen', forventet: [200, 404] },
+    prove: { url: '/api/stories/daniel-i-lovehulen', forventet: [200] },
   },
   {
     route: '/api/themes',
@@ -400,7 +401,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     params: [pp('id', 'The theme name, as handed out in `id`.', 'abraham')],
     lang: true,
     responses: { 200: 'The theme.', 404: 'No such theme.', 500: SERVER_ERROR },
-    prove: { url: '/api/themes/abraham', forventet: [200, 404] },
+    prove: { url: '/api/themes/abraham', forventet: [200] },
   },
   {
     route: '/api/number-symbolism',
@@ -420,7 +421,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     params: [pp('number', 'The number.', '7', 'integer')],
     lang: true,
     responses: { 200: 'The entry.', 400: 'Not a number.', 404: 'Nothing for that number.', 500: SERVER_ERROR },
-    prove: { url: '/api/number-symbolism/7', forventet: [200, 404] },
+    prove: { url: '/api/number-symbolism/7', forventet: [200] },
   },
   {
     route: '/api/days',
@@ -448,7 +449,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     params: [pp('id', 'The day id, as handed out in `id`.', 'julaften')],
     lang: true,
     responses: { 200: 'The day.', 404: 'No such day.', 500: SERVER_ERROR },
-    prove: { url: '/api/days/julaften', forventet: [200, 404] },
+    prove: { url: '/api/days/julaften', forventet: [200] },
   },
   {
     route: '/api/timeline',
@@ -515,10 +516,10 @@ export const API_OPERATIONS: ApiOperation[] = [
     method: 'get',
     tag: 'Study content',
     summary: 'One parallel',
-    params: [pp('id', 'The parallel id, as handed out in `id`.', 'jesu-dap')],
+    params: [pp('id', 'The parallel id, as handed out in `id`.', 'baptism-jesus')],
     lang: true,
     responses: { 200: 'The parallel.', 404: 'No such parallel.', 500: SERVER_ERROR },
-    prove: { url: '/api/parallels/jesu-dap', forventet: [200, 404] },
+    prove: { url: '/api/parallels/baptism-jesus', forventet: [200] },
   },
   {
     route: '/api/parallels/:id/verses',
@@ -526,10 +527,10 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Study content',
     summary: 'The verses of a parallel',
     description: 'The passages of the parallel, resolved to verse text, keyed by gospel.',
-    params: [pp('id', 'The parallel id.', 'jesu-dap')],
+    params: [pp('id', 'The parallel id.', 'baptism-jesus')],
     body: { description: 'Optional edition.', example: { bible: 'osnb' } },
     responses: { 200: '`{ verses }` keyed by gospel.', 404: 'No such parallel.', 500: SERVER_ERROR },
-    prove: { url: '/api/parallels/jesu-dap/verses', body: {}, forventet: [200, 404] },
+    prove: { url: '/api/parallels/baptism-jesus/verses', body: {}, forventet: [200] },
   },
 
   // ── Personer ─────────────────────────────────────────────────────────
@@ -558,7 +559,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       404: 'No such person.',
       500: SERVER_ERROR,
     },
-    prove: { url: '/api/persons/abraham', forventet: [200, 404] },
+    prove: { url: '/api/persons/abraham', forventet: [200] },
   },
 
   // ── Søk og referanser ────────────────────────────────────────────────
@@ -672,10 +673,10 @@ export const API_OPERATIONS: ApiOperation[] = [
     method: 'get',
     tag: 'Reading',
     summary: 'One plan, with its readings',
-    params: [pp('id', 'The plan id, as handed out in `id`.', 'romerne')],
+    params: [pp('id', 'The plan id, as handed out in `id`.', 'romerbrevet')],
     lang: true,
     responses: { 200: 'The plan.', 404: 'No such plan.', 500: SERVER_ERROR },
-    prove: { url: '/api/reading-plans/romerne', forventet: [200, 404] },
+    prove: { url: '/api/reading-plans/romerbrevet', forventet: [200] },
   },
   {
     route: '/api/reading-texts',
@@ -703,7 +704,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Reading',
     summary: 'The readings for a date, with verse text',
     description:
-      'The date is the stable address (#40): several reading days can share one date, so the answer is a list.',
+      'The date is the stable address (#40): several reading days can share one date, so the answer is a list. The texts are Norwegian-only content (#26): ask with `lang=nb`.',
     params: [
       pp('date', 'Date as `YYYY-MM-DD`.', '2026-12-25'),
       BIBLE,
@@ -711,7 +712,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     ],
     lang: true,
     responses: { 200: 'The readings for that date.', 404: 'No readings for that date.', 500: SERVER_ERROR },
-    prove: { url: '/api/reading-texts/2026-12-25', forventet: [200, 404] },
+    prove: { url: '/api/reading-texts/2026-12-25?lang=nb', forventet: [200] },
   },
   {
     route: '/api/reading-texts/:id{[0-9]+}',
@@ -732,24 +733,6 @@ export const API_OPERATIONS: ApiOperation[] = [
 
   // ── Versnummerering ──────────────────────────────────────────────────
   {
-    route: '/api/mappings',
-    method: 'get',
-    tag: 'Verse numbering',
-    summary: 'Verse mappings in the database',
-    lang: true,
-    responses: { 200: 'The mappings, under `mappings`.', 500: SERVER_ERROR },
-    prove: { url: '/api/mappings', forventet: [200] },
-  },
-  {
-    route: '/api/mappings/:id',
-    method: 'get',
-    tag: 'Verse numbering',
-    summary: 'One mapping, with the full verse map',
-    params: [pp('id', 'The mapping id.', 'kjv')],
-    responses: { 200: 'The mapping.', 404: 'No such mapping.', 500: SERVER_ERROR },
-    prove: { url: '/api/mappings/kjv', forventet: [200, 404] },
-  },
-  {
     route: '/api/mappings/kvn',
     method: 'get',
     tag: 'Verse numbering',
@@ -765,7 +748,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     summary: 'One KVN mapping',
     params: [pp('id', 'The mapping id, as handed out by `/api/mappings/kvn`.', 'kjv')],
     responses: { 200: '`{ bookNames, verseMap }`.', 404: 'No such mapping.', 500: SERVER_ERROR },
-    prove: { url: '/api/mappings/kvn/kjv', forventet: [200, 404] },
+    prove: { url: '/api/mappings/kvn/kjv', forventet: [200] },
   },
   {
     route: '/api/mappings/kvn/all',
@@ -1056,10 +1039,21 @@ export const API_OPERATIONS: ApiOperation[] = [
 /**
  * Ruter som med RETTE står utenfor spesifikasjonen, med grunnen.
  *
- * Tom i dag, og som `EXEMPT_ADDRESS_KEYS` (#46) er hver framtidig oppføring en
- * påstand — ikke et gjemmested for et endepunkt noen glemte å skrive opp.
+ * Som i `EXEMPT_ADDRESS_KEYS` (#46) er hver oppføring en påstand — ikke et
+ * gjemmested for et endepunkt noen glemte å skrive opp.
  */
-export const UDOKUMENTERTE_RUTER: { route: string; method: string; why: string }[] = [];
+export const UDOKUMENTERTE_RUTER: { route: string; method: string; why: string }[] = [
+  {
+    route: '/api/mappings',
+    method: 'get',
+    why: '`verse_mappings` has no source under free-bible/generate and is empty; the mappings we have are at /api/mappings/kvn (#373)',
+  },
+  {
+    route: '/api/mappings/:id',
+    method: 'get',
+    why: 'looks up in the same empty table, so every id is a 404; /api/mappings/kvn/{id} serves the mapping (#373)',
+  },
+];
 
 /** Det delte `lang`-parameteret (#24) — språket svaret kommer på. */
 export const LANG_PARAM: ApiParam = {
