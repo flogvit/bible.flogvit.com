@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { getVerses } from '../../src/lib/bible.ts';
 import { bookName, getBookInfoById } from '../../src/lib/books-data.ts';
 import { closeSql, getSql } from '../../src/lib/db.ts';
@@ -184,14 +184,23 @@ describe('get_prophecies', () => {
 });
 
 describe('get_story', () => {
-  test(
-    'every story is found by its id, and by its title when no other story has that title',
-    async () => {
-      const stories = await rows<{ slug: string; title: string }>(getSql()`SELECT slug, title FROM stories WHERE language = 'en'`);
+  // In parts, each with its own deadline (#384): every title is a text search
+  // through all the stories, 27 s for the lot on a quiet machine, and one test
+  // for all of them ran past two minutes in a deploy gate on a busy one.
+  const PARTS = 25;
+  let stories: { slug: string; title: string }[] = [];
+  const titles = new Map<string, number>();
+
+  beforeAll(async () => {
+    stories = await rows(getSql()`SELECT slug, title FROM stories WHERE language = 'en' ORDER BY slug`);
+    for (const s of stories) titles.set(s.title.toLowerCase(), (titles.get(s.title.toLowerCase()) ?? 0) + 1);
+  });
+
+  test.each(Array.from({ length: PARTS }, (_, i) => i + 1))(
+    `every story is found by its id, and by its title when no other story has that title (part %i of ${PARTS})`,
+    async (part) => {
       expect(stories.length).toBeGreaterThan(1000);
-      const titles = new Map<string, number>();
-      for (const s of stories) titles.set(s.title.toLowerCase(), (titles.get(s.title.toLowerCase()) ?? 0) + 1);
-      for (const s of stories) {
+      for (const s of stories.filter((_, i) => i % PARTS === part - 1)) {
         const byId = await call('get_story', { name: s.slug, include_text: false });
         expect(byId.text).toContain(`# ${s.title}\n`);
         expect(byId.text).toContain(`/en/historier/${s.slug}`);
@@ -200,7 +209,6 @@ describe('get_story', () => {
         expect(byTitle.text).toContain(`/en/historier/${s.slug}\n`);
       }
     },
-    SWEEP,
   );
 
   test('the text comes with it, in the reader\'s language', async () => {
