@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-25 — A chapter opens at once, also when the site is busy
+
+**Polish**
+- A chapter you open from a search or a link comes up faster, and is there also while many programs fetch pages at the same time.
+
+**Behind the scenes**
+- Every chapter page is kept once it has been made, and the server makes the rest by itself when it has nothing else to do.
+
 ## 2026-12-25 — bibel.flogvit.no (.no): people lead to people
 
 **Bug fixes**

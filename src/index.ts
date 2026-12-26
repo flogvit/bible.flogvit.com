@@ -1,11 +1,14 @@
 // Entry point for bible.flogvit.com (Bun + Hono rewrite of the Vite/React +
 // Express app).
 
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createApp } from './app.ts';
 import { initBooks } from './lib/bible.ts';
+import { ChapterPages, fillChapterPages } from './lib/chapter-pages.ts';
 import { getSql, withRetryBudget } from './lib/db.ts';
 import { loggFeil } from './lib/error-handler.ts';
-import { setContentVersionReader } from './lib/page-cache.ts';
+import { setChapterPages, setContentVersionReader } from './lib/page-cache.ts';
 
 // Bok-metadata (66 rader, statisk innhold) caches i minnet så parserne kan
 // være synkrone. Appen skal fortsatt boote om basen er borte akkurat nå —
@@ -38,6 +41,14 @@ setContentVersionReader(() =>
 );
 
 const app = createApp();
+
+// Every ordinary chapter page on disk, made in the background (#332). Only in
+// production: `bun run dev` restarts at every change, and would start over each time.
+if (process.env.NODE_ENV === 'production') {
+  setChapterPages(new ChapterPages(join(tmpdir(), 'bible-chapter-pages')));
+  void fillChapterPages((url) => app.request(url));
+}
+
 const port = Number(process.env.PORT || 8080);
 console.log(`bibel-web listening on :${port}`);
 

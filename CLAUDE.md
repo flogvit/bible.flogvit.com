@@ -110,7 +110,8 @@ en defekt 500 (#108); ruter som fanger eget kast bruker `loggFeil()`/`internFeil
 (#109, #123). `src/lib/page-cache.ts` er mikrocache OG lastavvisning for anonyme
 sider (#4, #14): **taket beskytter responstiden** (#19), køen er like lang som
 taket, én avsender får høyst halve (#126), en leser går foran en skraper og en
-side i cachen svares aldri med et nei (#332), stier med punktum går utenom
+side i cachen svares aldri med et nei (#332), de vanlige kapittelsidene ligger på
+disk og lages i bakgrunnen (#332), stier med punktum går utenom
 (#64, #95, #96), en URL med query er en handling (#60), og `Crawl-delay` settes
 per aktør (#86, #150). Profilér før du skrur på tak; kall aldri
 `loadUkvnMapping` direkte (#19), og minnebudsjettet er i byte

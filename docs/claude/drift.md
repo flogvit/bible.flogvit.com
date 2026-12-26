@@ -48,6 +48,18 @@ til alle. Standarden er derfor lav og skal MÅLES, ikke gjettes oppover.
   serveres med en gang når det ikke er plass, avsenderen er over sitt, eller
   renderen gir 5xx. Samtidige spørsmål om samme side deler én render. Sider med
   query har en fjerdedel av cachen for seg selv og låner resten når den er ledig.
+- **#332 De vanlige kapittelsidene ligger på disk** (`chapter-pages.ts`): 1 189
+  kapitler × 8 språk, uten query, valgt utgave eller sesjon. En side som er laget,
+  svares derfra uten renderplass. Pakket er den 21 kB, alle 9 512 ca. 194 MB, i
+  containerens egen `/tmp`; minnet holder bare lista, så en ny prosess begynner på
+  nytt. Siden gjelder for den `sync_version` den ble laget for. Andre sanger på
+  kapittelet, eller et døgn, gjør den moden for ny render, men den serveres til den
+  er laget. **Får kapittelsiden en ny kilde som verken importen eller koden eier,
+  hører den i `songsOn()`** — ellers står den gamle siden i et døgn.
+- **#332 Sidene lages i bakgrunnen** (`fillChapterPages()`, bare i produksjon): én om
+  gangen, bare når ingen andre rendrer, med tre ganger så lang pause. Hvor mange som
+  er laget: `page-cache/chapterPages` i `/api/minne` (9 512 er alle). Står tallet
+  stille lavere, les loggen: `[chapter-pages]` er disken, resten er sidene selv.
 - **#332 Det siden viser uansett oversettelse, ligger i `content-cache.ts`**
   (`remembered()`, zstd-pakket, `CONTENT_CACHE_MAX_BYTES` 32 MB), per kapittel og
   språk. Bare det IMPORTEN skriver hører hjemme der: den tømmes med sidecachen.
