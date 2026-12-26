@@ -154,6 +154,14 @@ måler ingenting. Målt: fire samtidige hentinger etter `page-cache.test.ts` ga
   plassen, og at en sen release ikke hever taket. Kapasiteten leses fra
   `PAGE_CACHE_DEFAULTS` framfor å skrives av. Fem mutasjoner kjørt.
 
+**A page the server refused is not a narrow page (#82).** A 503 is a few words on
+a narrow page, so a test that measures without looking at the status is green and
+has measured nothing. In `mobile-layout.test.ts` a page is opened with
+`open(locale, path)` and its HTML read with `fetchHtml(locale, path)`; both take
+the status from `PAGES`. Elsewhere: `page.navigate(url, 200)`. «… answered 503,
+expected 200» means the page never came: look at the database and the load
+protection, not at the layout.
+
 **Grense:** happy-dom lar seg ikke patche der `plus.js` overstyrer
 `localStorage.setItem`, så den stille skrivesperren for gratisbrukere må verifiseres i
 en ekte nettleser. Den brukersynlige porten (klikk registrerer ingenting) er dekket.

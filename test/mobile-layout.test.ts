@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from '
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
+import { configurePageCache, resetPageCache } from '../src/lib/page-cache.ts';
 import { bookAbbr, bookName, booksData } from '../src/lib/books-data.ts';
 import { DEFAULT_LOCALE, href, LOCALES, type Locale } from '../src/lib/i18n.ts';
 import { localeToContentLanguage } from '../src/lib/lang.ts';
@@ -65,6 +66,8 @@ afterAll(async () => {
   await chrome?.close();
   server?.stop(true);
 }, 30_000);
+
+afterAll(resetPageCache);
 
 /**
  * Måler i siden. Ganger opp hver elements beregnede `font-size` slik nettleseren
@@ -146,14 +149,29 @@ function pageUrl(locale: Locale, p: string): string {
   return `${server.url.origin}${href(locale, path!)}${query ? `?${query}` : ''}`;
 }
 
+/** What a page should answer: 200, unless `PAGES` says otherwise (the 404 and 410 pages). */
+const expectedStatus = (path: string) => PAGES.find((p) => p.path === path)?.status ?? 200;
+
+/** The HTML of a page, and never that of a refusal or of the page a redirect goes to (#82). */
+async function fetchHtml(locale: Locale, path: string): Promise<string> {
+  const url = pageUrl(locale, path);
+  const res = await fetch(url, { redirect: 'manual' });
+  const html = await res.text();
+  if (res.status !== expectedStatus(path)) throw new Error(`${url} answered ${res.status}, expected ${expectedStatus(path)}`);
+  return html;
+}
+
+/** Opens a page in Chrome, and fails unless it answers as it should (#82). */
+const open = (locale: Locale, path: string) => page.navigate(pageUrl(locale, path), expectedStatus(path));
+
 /**
- * Selve invarianten: åpne adressen og krev at ingen av de fire kombinasjonene
- * av viewport og tekstforstørrelse gjør sida bredere enn skjermen. `hvorfor`
+ * Selve invarianten: åpne sida og krev at ingen av de fire kombinasjonene
+ * av viewport og tekstforstørrelse gjør den bredere enn skjermen. `hvorfor`
  * havner i feilmeldingen — den som får rødt skal slippe å lure på hvorfor
  * nettopp denne adressen ble målt.
  */
-async function expectFits(url: string, navn: string, hvorfor = ''): Promise<void> {
-  await page.navigate(url);
+async function expectFits(locale: Locale, path: string, hvorfor = ''): Promise<void> {
+  await open(locale, path);
   for (const vp of VIEWPORTS) {
     await page.setViewport(vp);
     for (const scale of SCALES) {
@@ -164,7 +182,7 @@ async function expectFits(url: string, navn: string, hvorfor = ''): Promise<void
           .map((o) => `    ${o.selector} → høyre kant ${o.right} px (min-width: ${o.minWidth}, white-space: ${o.whiteSpace})`)
           .join('\n');
         throw new Error(
-          `${navn} er ${over} px for bred på ${vp.name} ved ${scale * 100} % tekst ` +
+          `/${locale}${path} er ${over} px for bred på ${vp.name} ved ${scale * 100} % tekst ` +
             `(${m.scrollWidth} px i et ${m.clientWidth} px viewport).${hvorfor ? `\n  ${hvorfor}` : ''}\n` +
             `  Bredeste elementer:\n${worst}`,
         );
@@ -176,7 +194,7 @@ async function expectFits(url: string, navn: string, hvorfor = ''): Promise<void
 
 describe('mobil-layout: ingen side er bredere enn skjermen (#50)', () => {
   for (const p of PAGES) {
-    test(`${p.path} — ${p.name}`, () => expectFits(pageUrl(DEFAULT_LOCALE, p.path), p.path), 60_000);
+    test(`${p.path} — ${p.name}`, () => expectFits(DEFAULT_LOCALE, p.path), 60_000);
   }
 });
 
@@ -196,10 +214,9 @@ describe('mobil-layout: ingen side er bredere enn skjermen (#50)', () => {
 // as many pieces, and a number may not push the verse past the screen.
 describe("mobil-layout: a chapter with Strong's numbers (#202)", () => {
   test('/1mos/1?bible=asvs', async () => {
-    const url = pageUrl(DEFAULT_LOCALE, '/1mos/1?bible=asvs');
-    await page.navigate(url);
+    await open(DEFAULT_LOCALE, '/1mos/1?bible=asvs');
     expect(await page.measure(() => document.querySelectorAll('.strongs-num').length)).toBeGreaterThan(0);
-    await expectFits(url, '/1mos/1?bible=asvs');
+    await expectFits(DEFAULT_LOCALE, '/1mos/1?bible=asvs');
   }, 60_000);
 });
 
@@ -219,7 +236,7 @@ describe('mobil-layout: boknavn på det LENGSTE språket (#69)', () => {
     for (const path of BOOK_NAME_PAGES) {
       test(
         `${path} på /${locale}/`,
-        () => expectFits(pageUrl(locale, path), `/${locale}${path}`, 'Språket er valgt av de lengste boknavnene i dataene.'),
+        () => expectFits(locale, path, 'Språket er valgt av de lengste boknavnene i dataene.'),
         60_000,
       );
     }
@@ -268,7 +285,7 @@ describe('mobil-layout: UI-strengene på hvert språks verste side (#70)', () =>
 
   const wordsFor = async (locale: Locale, path: string): Promise<string[]> => {
     const key = `${locale} ${path}`;
-    if (!words.has(key)) words.set(key, wordsIn(await (await fetch(pageUrl(locale, path))).text()));
+    if (!words.has(key)) words.set(key, wordsIn(await fetchHtml(locale, path)));
     return words.get(key)!;
   };
 
@@ -299,12 +316,34 @@ describe('mobil-layout: UI-strengene på hvert språks verste side (#70)', () =>
         expect([locale, worst[0]!.word.length > 0]).toEqual([locale, true]);
 
         for (const { path, word } of worst) {
-          await expectFits(pageUrl(locale, path), `/${locale}${path}`, `Valgt fordi «${word}» (${word.length} tegn) er det lengste ordet siden har på ${locale}, men ikke på ${DEFAULT_LOCALE}.`);
+          await expectFits(locale, path, `Valgt fordi «${word}» (${word.length} tegn) er det lengste ordet siden har på ${locale}, men ikke på ${DEFAULT_LOCALE}.`);
         }
       },
       120_000,
     );
   }
+
+  /**
+   * #82: a page the server refused is a few words on a narrow page, so it was
+   * counted, measured and green. The addresses are new, or Chrome answers from its
+   * own cache; the 404 page is there because a wrong status is wrong on it too.
+   */
+  test('a page the server refused is red, not a narrow page (#82)', async () => {
+    const path = `/1mos/1?refused=${Date.now()}`;
+    resetPageCache();
+    configurePageCache({ maxConcurrentRenders: 0, queueWaitMs: 10 });
+    try {
+      await expect(wordsFor(DEFAULT_LOCALE, path)).rejects.toThrow(/\/1mos\/1\?refused=\S+ answered 503, expected 200/);
+      await expect(expectFits(DEFAULT_LOCALE, path)).rejects.toThrow(/\/1mos\/1\?refused=\S+ answered 503, expected 200/);
+      await expect(expectFits(DEFAULT_LOCALE, '/finnes-ikke')).rejects.toThrow(/\/finnes-ikke answered 503, expected 404/);
+    } finally {
+      resetPageCache();
+    }
+    // The same addresses, once the server answers: the refusal was not kept.
+    expect((await wordsFor(DEFAULT_LOCALE, path)).length).toBeGreaterThan(100);
+    await expectFits(DEFAULT_LOCALE, path);
+    await expectFits(DEFAULT_LOCALE, '/finnes-ikke');
+  }, 60_000);
 });
 
 /**
@@ -324,7 +363,7 @@ describe('the reading page has one set of controls at a time (#51, #56, #337)', 
   const ALL = ['rd-edition', 'rd-picker', 'rd-study', 'rd-text'];
 
   test('phone and wide screen reach the same four things and the same neighbours, each in one place', async () => {
-    await page.navigate(pageUrl(DEFAULT_LOCALE, '/1mos/12'));
+    await open(DEFAULT_LOCALE, '/1mos/12');
     await page.setViewport({ width: 1280, height: 900 });
     const wide = await page.measure(reach);
     expect(wide).toMatchObject({ sheets: ALL, bar: false });
@@ -338,7 +377,7 @@ describe('the reading page has one set of controls at a time (#51, #56, #337)', 
   }, 60_000);
 
   test('normal, reading mode and side by side are three layouts on a wide screen', async () => {
-    await page.navigate(pageUrl(DEFAULT_LOCALE, '/1mos/1'));
+    await open(DEFAULT_LOCALE, '/1mos/1');
     await page.setViewport({ width: 1280, height: 900 });
     const columns = await page.measure(() =>
       ['', 'rd-reading', 'rd-half'].map((mode) => {
@@ -446,9 +485,7 @@ describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
     test(
       `${p.path} — ${p.name}`,
       async () => {
-        const [path, query] = p.path.split('?');
-        const url = `${server.url.origin}${href(DEFAULT_LOCALE, path!)}${query ? `?${query}` : ''}`;
-        await page.navigate(url);
+        await open(DEFAULT_LOCALE, p.path);
 
         await page.setViewport({ width: 390, height: 844 });
         const padders = await page.measure(topPadders);
@@ -477,7 +514,7 @@ describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
 
 describe('mobil-chrome: ikonknapper i headeren (#54)', () => {
   test('alt uten synlig tekst er minst 36×36 og har et tilgjengelig navn', async () => {
-    await page.navigate(`${server.url.origin}${href(DEFAULT_LOCALE, '/1mos/1')}`);
+    await open(DEFAULT_LOCALE, '/1mos/1');
     await page.setViewport({ width: 390, height: 844 });
 
     const bad = await page.measure(() => {
@@ -585,7 +622,7 @@ describe('mobil-chrome: bunnlinjas tittel viser hele stedet (#287)', () => {
     const abbrs = [...new Set(booksData.map((b) => bookAbbr(b, localeToContentLanguage(locale))))];
     for (const path of ['/1mos/1', '/sal/119']) {
       test(`${path} på /${locale}/`, async () => {
-        await page.navigate(pageUrl(locale, path));
+        await open(locale, path);
         const problems: string[] = [];
         for (const vp of VIEWPORTS) {
           await page.setViewport(vp);
@@ -600,7 +637,7 @@ describe('mobil-chrome: bunnlinjas tittel viser hele stedet (#287)', () => {
   }
 
   test('forkortelsen bærer hele boknavnet, og knappen åpner fortsatt velgeren', async () => {
-    await page.navigate(pageUrl('nb', '/1mos/1'));
+    await open('nb', '/1mos/1');
     await page.setViewport({ width: 390, height: 844 });
     const got = await page.measure(() => {
       const t = document.querySelector('.rd-bar .rd-chapter-button');

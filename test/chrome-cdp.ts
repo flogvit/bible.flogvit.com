@@ -131,6 +131,9 @@ const STILL_ANSWERS_MS = 5_000;
 /** A CDP call that got no answer in time, apart from every error that IS an answer. */
 class CdpTimeout extends Error {}
 
+/** The page answered, with another status than the test asked for: not a locked tab, so no new one (#82). */
+class WrongStatus extends Error {}
+
 /** What is left of one attempt's time, for each call in it. */
 function attemptTime(): () => number {
   const deadline = Date.now() + ATTEMPT_MS;
@@ -356,6 +359,7 @@ export class Page {
 
   /** Where `navigate()` last went, and the viewport the page was loaded in. */
   private url = 'about:blank';
+  private status: number | undefined;
   private loadedIn: Viewport | null = null;
   /**
    * What the test has done to the page since `navigate()` loaded it, or null
@@ -396,18 +400,24 @@ export class Page {
    * And a tab that does not answer within `ATTEMPT_MS` is replaced once, in this
    * same `Page` (#307). A second locked tab is red with its own message; a
    * browser that is gone is red with #275's.
+   *
+   * `status` is what the page should answer. A refused page is a few words on a
+   * narrow page, and a layout test measured it and was green (#82). It is read
+   * from the document itself, so it holds for the page in a new tab too.
    */
-  async navigate(url: string) {
+  async navigate(url: string, status?: number) {
     // A jump keeps the document, and with it what the test has done there.
     const jump = url.includes('#') && url.split('#')[0] === this.url.split('#')[0];
     const keepsChanges = jump && this.changedBy !== null;
     this.url = url;
+    this.status = status;
     this.loadedIn = this.viewport;
     this.replaced = false;
     try {
       if (this.lockedUp) await this.replaceTab();
       return await this.attempt(attemptTime());
     } catch (first) {
+      if (first instanceof WrongStatus) throw first;
       this.chrome.assertAlive();
       if (keepsChanges) throw this.lockedAfterChange('navigate()');
       await this.reopen(first as Error, attemptTime());
@@ -437,10 +447,17 @@ export class Page {
           (window as unknown as Record<string, unknown>).__layoutProbe = 1;
         });
         await Bun.sleep(150);
-        if (await probe(() => (window as unknown as Record<string, unknown>).__layoutProbe === 1)) return;
+        if (await probe(() => (window as unknown as Record<string, unknown>).__layoutProbe === 1)) {
+          if (this.status === undefined) return;
+          const got = await probe(
+            () => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).responseStatus,
+          );
+          if (got === this.status) return;
+          throw new WrongStatus(`${url} answered ${got}, expected ${this.status}`);
+        }
       } catch (err) {
         // Chrome er borte (#275): ingen vits i å vente ut fristen.
-        if (this.chrome.isGone()) throw err;
+        if (err instanceof WrongStatus || this.chrome.isGone()) throw err;
         // ellers byttes dokumentet akkurat nå — prøv igjen
       }
       await Bun.sleep(25);
@@ -461,6 +478,7 @@ export class Page {
       // Loaded in the viewport it was first loaded in, then given the one it has now.
       if (this.viewport && this.viewport !== this.loadedIn) await this.applyViewport(this.viewport, left);
     } catch (second) {
+      if (second instanceof WrongStatus) throw second;
       this.chrome.assertAlive();
       throw this.lockedAgain(second as Error);
     }

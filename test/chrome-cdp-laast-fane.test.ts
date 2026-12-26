@@ -25,8 +25,9 @@ const LOCK_LATER = `<script>
   addEventListener('resize', lockUp);
   addEventListener('hashchange', () => { if (location.hash === '#laas') lockUp(); });
 </script>`;
-const page = (title: string, body = '') =>
+const page = (title: string, body = '', status = 200) =>
   new Response(`<!doctype html><html><head><title>${title}</title><script>loadedIn = innerWidth</script></head><body>${body}</body></html>`, {
+    status,
     headers: { 'content-type': 'text/html; charset=utf-8' },
   });
 
@@ -48,6 +49,9 @@ beforeAll(() => {
       // Can lock in the first tab only, or in every tab.
       if (pathname.startsWith('/laaser-foerste/')) return page('side', loads.get(pathname) === 1 ? LOCK_LATER : '');
       if (pathname.startsWith('/laaser-alltid/')) return page('side', LOCK_LATER);
+      if (pathname.startsWith('/status/')) return page('side', '', Number(pathname.split('/').pop()));
+      // Locks the first tab, and is refused in the next.
+      if (pathname === '/laaser-saa-503') return loads.get(pathname) === 1 ? page('side', LOCK_LATER) : page('nei', '', 503);
       if (pathname === '/laas-en-gang') {
         if (lockedOnce) return page('vanlig');
         lockedOnce = true;
@@ -253,5 +257,22 @@ describe('a tab that locks after the navigation (#371)', () => {
     process.kill(chrome.pid, 'SIGKILL');
     expect(await measured).toMatch(/Chrome er borte/);
     expect(await failure(tab.setViewport(NARROW))).toMatch(/Chrome er borte/);
+  });
+
+  inBrowser('a page with another status than the one asked for is red at once, in the same tab (#82)', async (tab) => {
+    expect(await failure(tab.navigate(url('/status/503'), 200))).toMatch(/\/status\/503 answered 503, expected 200$/);
+    expect(loads.get('/status/503')).toBe(1);
+    // The tab is as good as it was, and a jump keeps the status of the page it is in.
+    await tab.navigate(url('/status/404'), 404);
+    await tab.navigate(url('/status/404#ned'), 404);
+    expect(loads.get('/status/404')).toBe(1);
+    // Without a status any answer will do, also after a navigation that asked for one.
+    await tab.navigate(url('/status/500'));
+  });
+
+  inBrowser('a page that is refused when it is loaded again in a new tab is red with that (#82)', async (tab) => {
+    await tab.navigate(url('/laaser-saa-503'), 200);
+    expect(await failure(tab.measure(ask))).toMatch(/\/laaser-saa-503 answered 503, expected 200$/);
+    expect(loads.get('/laaser-saa-503')).toBe(2);
   });
 });
