@@ -1,6 +1,6 @@
 # Release notes
 
-## 2026-12-25 — A chapter opens at once, also when the site is busy
+## 2026-12-26 — A chapter opens at once, also when the site is busy
 
 **Polish**
 - A chapter you open from a search or a link comes up faster, and is there also while many programs fetch pages at the same time.
