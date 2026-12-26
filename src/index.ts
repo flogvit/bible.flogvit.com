@@ -7,9 +7,11 @@ import { createApp } from './app.ts';
 import { initBooks } from './lib/bible.ts';
 import { ChapterPages, fillChapterPages } from './lib/chapter-pages.ts';
 import { useCommentaryIndex } from './lib/commentary-index.ts';
-import { getSql, withRetryBudget } from './lib/db.ts';
+import { getSql, keepConnectionForSearches, withRetryBudget } from './lib/db.ts';
 import { loggFeil } from './lib/error-handler.ts';
 import { setChapterPages, setContentVersionReader } from './lib/page-cache.ts';
+
+await keepConnectionForSearches(true);
 
 // Bok-metadata (66 rader, statisk innhold) caches i minnet så parserne kan
 // være synkrone. Appen skal fortsatt boote om basen er borte akkurat nå —

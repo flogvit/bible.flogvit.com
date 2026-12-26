@@ -157,6 +157,8 @@ describe('a search has places of its own', () => {
 
 /** The questions asked, and the most that were out at the same time. */
 const asked: string[] = [];
+/** The pool each question went to. */
+const pools: unknown[] = [];
 let out = 0;
 let most = 0;
 
@@ -166,6 +168,7 @@ beforeAll(async () => {
   const note = (text: string, answer: unknown) => {
     if (!/^\s*SELECT/i.test(text)) return answer; // a list for IN (…), not a question
     asked.push(text);
+    pools.push(original.getSql());
     most = Math.max(most, ++out);
     return Promise.resolve(answer).finally(() => out--);
   };
@@ -178,15 +181,18 @@ beforeAll(async () => {
     });
   };
   mock.module('../src/lib/db.ts', () => ({ ...original, getSql: watched }));
+  await original.keepConnectionForSearches(true);
 });
-afterAll(() => {
+afterAll(async () => {
   mock.module('../src/lib/db.ts', () => original);
+  await original.keepConnectionForSearches(false);
 });
 
 describe('what a search asks the database', () => {
   const app = createApp();
   const search = async (path: string) => {
     asked.length = 0;
+    pools.length = 0;
     most = 0;
     // As signed in: always made, never from the page cache.
     const res = await app.request(path, { headers: { cookie: 'fv-session=none' } });
@@ -203,6 +209,32 @@ describe('what a search asks the database', () => {
     await search(path);
     expect(asked.length).toBeGreaterThan(5);
     expect(most).toBe(1);
+  });
+
+  // Bun hands the questions out to the connections in turn, busy or not: of the many
+  // a page asks at once, some stood behind a search's while other connections were free.
+  test('no question of a page stands behind one of a search, and the connections are no more than before', async () => {
+    const ids = new Set<number>();
+    const ask = async () => ids.add(Number(((await original.getSql()`SELECT CONNECTION_ID() AS id`) as { id: number }[])[0]!.id));
+    let searched = false;
+    const search = original.onSearchConnection(async () => {
+      await ask();
+      await original.getSql()`SELECT SLEEP(1)`;
+      searched = true;
+    });
+    await Bun.sleep(100);
+    for (let i = 0; i < 3; i++) await Promise.all(Array.from({ length: 24 }, ask));
+    expect(searched).toBe(false);
+    await search;
+    expect(ids.size).toBeLessThanOrEqual(Number(process.env.DB_POOL_MAX || 5));
+  });
+
+  test('the lookups of a search go to its own connection', async () => {
+    await search('/nb/sok?q=kj%C3%A6rlighet');
+    const pages = original.getSql();
+    const heavy = asked.flatMap((text, i) => (/idx_verses_bible|commentary_sections|FROM persons/.test(text) ? [pools[i]] : []));
+    expect(heavy.length).toBeGreaterThan(2);
+    expect(heavy.filter((pool) => pool === pages)).toEqual([]);
   });
 
   test('the quick search too', async () => {

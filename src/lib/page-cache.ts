@@ -58,9 +58,9 @@ export const PAGE_CACHE_DEFAULTS = Object.freeze({
   maxQueuedRenders: Number(process.env.RENDER_QUEUE_MAX || MAX_CONCURRENT_RENDERS),
   queueWaitMs: Number(process.env.RENDER_QUEUE_WAIT_MS || 3000),
   /**
-   * The places of the searches, beside those of the pages (#382). A search asks
-   * the database one question at a time, so two of them leave a connection to the
-   * pages (`DB_POOL_MAX` is 3 in production). Its queue is as long as the pages'.
+   * The places of the searches, beside those of the pages (#382). Two, because they
+   * share one connection to the database (`onSearchConnection()` in db.ts). The queue
+   * is as long as the pages'.
    */
   maxConcurrentSearches: Number(process.env.RENDER_MAX_SEARCHES || 2),
   /**

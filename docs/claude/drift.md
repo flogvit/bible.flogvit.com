@@ -47,8 +47,10 @@ til alle. Standarden er derfor lav og skal MÅLES, ikke gjettes oppover.
   adresse telles hver for seg; avsenderen er HØYRE ledd i X-Forwarded-For.
 - **#382 Søkene har egne plasser** (`/sok`, `RENDER_MAX_SEARCHES`) med egen kø ved
   siden av sidenes, og ingen av dem tar den andres. Hver avsender telles for seg i
-  hver, men farten er felles. Et søk stiller basen ETT spørsmål om gangen: legg
-  aldri oppslagene i `/sok` i `Promise.all`, da tar de forbindelsene fra sidene.
+  hver, men farten er felles. Søkene deler ÉN av `DB_POOL_MAX`-forbindelsene
+  (`onSearchConnection()` i `db.ts`), og sidene har resten: Bun deler spørsmålene ut
+  på rundgang, også til en opptatt forbindelse, så et tregt søk i samme pool sinker
+  sider mens andre forbindelser er ledige.
 - **#382 Det et søk fant, huskes** (`rememberedSearch()`, `SEARCH_CACHE_MAX_BYTES`
   8 MB), så neste side, testamente og bok ikke leser utgaven på nytt.
 - **#382 Ordlista over kommentarene** (`commentary-index.ts`, ~7 MB pluss ordene,

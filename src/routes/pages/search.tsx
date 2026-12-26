@@ -15,6 +15,7 @@ import {
 import { bookName, bookNameById, bookNameByShort, getBookInfoById } from '../../lib/books-data.ts';
 import { searchCommentary } from '../../lib/commentary-data.ts';
 import { rememberedSearch } from '../../lib/content-cache.ts';
+import { onSearchConnection } from '../../lib/db.ts';
 import { currentLocale, layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
 import {
   bookBySlug, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
@@ -278,8 +279,8 @@ interface Found {
 }
 
 /**
- * One lookup after the other, so that a search takes one of the few connections
- * to the database and leaves the rest to the pages (#382).
+ * One lookup after the other: the searches have one connection to the database
+ * between them, and the rest are the pages' (#382).
  */
 async function find(query: string, bible: string, passage: boolean): Promise<Found> {
   const typed = isOriginalScript(query) ? await findOriginalWord(query) : null;
@@ -340,7 +341,7 @@ r.get('/sok', async (c) => {
 
   // The next page, a testament and a book are the same search (#382).
   const { places, marks, word, person, theme, kinds, related } = await rememberedSearch(
-    `${currentLocale()}/${bible}/${query}`, () => find(query, bible, Boolean(passage)),
+    `${currentLocale()}/${bible}/${query}`, () => onSearchConnection(() => find(query, bible, Boolean(passage))),
   );
   const offset = (side - 1) * PAGE_SIZE;
   const hits = await versesAt(places, word, bible, within, PAGE_SIZE, offset);

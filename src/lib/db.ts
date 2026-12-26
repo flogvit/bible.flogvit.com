@@ -112,10 +112,36 @@ export function isReadOnly(first: string): boolean {
   return /^\s*(SELECT|SHOW|EXPLAIN|DESCRIBE|WITH)\b/i.test(first);
 }
 
-let pool: SQL | null = null;
-let wrapped: SQL | null = null;
+// The searches ask on a connection of their own (#382). Bun hands the questions out
+// to the connections in turn, busy or not, so a third of what a page asks at once
+// stood behind a search's slow question while other connections were free. It is one
+// of the DB_POOL_MAX, not one more: that number is this product's share of the database.
+interface Pool {
+  base: SQL;
+  sql: SQL;
+}
+let pagePool: Pool | null = null;
+let searchPool: Pool | null = null;
+let forSearches = false;
+const inSearch = new AsyncLocalStorage<true>();
 
-function createPool(): SQL {
+/** The web server does; the scripts and MCP use all their connections for everything. */
+export async function keepConnectionForSearches(keep: boolean): Promise<void> {
+  await closeSql();
+  forSearches = keep;
+}
+
+/** What `fn` asks the database, it asks on the connection of the searches. */
+export const onSearchConnection = <T>(fn: () => T): T => inSearch.run(true, fn);
+
+const poolMax = () => Number(process.env.DB_POOL_MAX || 5);
+
+function createPool(max: number): Pool {
+  const base = newSql(max);
+  return { base, sql: withRetry(base) };
+}
+
+function newSql(max: number): SQL {
   return new SQL({
     adapter: 'mysql',
     hostname: process.env.DB_HOST || '127.0.0.1',
@@ -123,7 +149,7 @@ function createPool(): SQL {
     username: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: DB_NAME,
-    max: Number(process.env.DB_POOL_MAX || 5),
+    max,
     connectionTimeout: CONNECT_TIMEOUT_S,
     maxLifetime: MAX_LIFETIME_S,
     // DB_TLS=1 connects over TLS. Tried 2026-10-01 against MySQL 9.7: a fresh
@@ -192,17 +218,13 @@ function retryRead(run: () => unknown): Promise<unknown> {
 }
 
 export function getSql(): SQL {
-  if (!wrapped) {
-    pool = createPool();
-    wrapped = withRetry(pool);
-  }
-  return wrapped;
+  if (forSearches && inSearch.getStore()) return (searchPool ??= createPool(1)).sql;
+  return (pagePool ??= createPool(forSearches ? Math.max(1, poolMax() - 1) : poolMax())).sql;
 }
 
 export async function closeSql(): Promise<void> {
-  if (pool) {
-    await pool.end();
-    pool = null;
-    wrapped = null;
-  }
+  const open = [pagePool, searchPool];
+  pagePool = null;
+  searchPool = null;
+  for (const pool of open) await pool?.base.end();
 }
