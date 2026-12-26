@@ -136,7 +136,8 @@ describe('below the books', () => {
   test('the next church day: from the lectionary in Norwegian, from the days of the year elsewhere', async () => {
     for (const locale of ['nb', 'en']) {
       const [next] = await comingChurchDays(undefined, locale);
-      expect(await html(`/${locale}/`)).toContain(`<a href="/${locale}${churchDayPath(next!)}">${next!.name}</a>`);
+      // «St. Stephen's Day»: the page writes the apostrophe as an entity (#379).
+      expect((await html(`/${locale}/`)).replaceAll('&#39;', "'")).toContain(`<a href="/${locale}${churchDayPath(next!)}">${next!.name}</a>`);
     }
     const [next] = await comingChurchDays(undefined, 'nb');
     expect(next!.readings.length).toBeGreaterThan(0);
