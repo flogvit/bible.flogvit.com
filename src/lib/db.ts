@@ -132,7 +132,9 @@ export async function keepConnectionForSearches(keep: boolean): Promise<void> {
 }
 
 /** What `fn` asks the database, it asks on the connection of the searches. */
-export const onSearchConnection = <T>(fn: () => T): T => inSearch.run(true, fn);
+export function onSearchConnection<T>(fn: () => T): T {
+  return inSearch.run(true, fn);
+}
 
 const poolMax = () => Number(process.env.DB_POOL_MAX || 5);
 
