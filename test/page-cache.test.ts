@@ -1,5 +1,6 @@
-import { afterAll, beforeEach, describe, expect, test } from 'bun:test';
+import { afterAll, beforeEach, describe, expect, setSystemTime, test } from 'bun:test';
 import { Hono } from 'hono';
+import { minneRegnskap } from '../src/lib/minne-regnskap.ts';
 import {
   PAGE_CACHE_DEFAULTS,
   clearPageCache,
@@ -412,17 +413,21 @@ async function finish(gates: Array<() => void>, pending: Array<Response | Promis
 const from = (ip: string, headers: Record<string, string> = {}) => ({
   headers: { 'x-forwarded-for': ip, ...headers },
 });
-const READERS: [string, Record<string, string>][] = [
-  ['a cookie of ours', { cookie: 'x=1; fv-prefs=%7B%7D' }],
-  ['our own referer', { referer: 'http://localhost/en/sal/94' }],
+/** What makes a reader: the headers, and the files the address has fetched before. */
+const READERS: [string, Record<string, string>, string[]][] = [
+  ['a cookie of ours', { cookie: 'x=1; fv-prefs=%7B%7D' }, []],
+  ['the style sheet fetched before', {}, ['/styles.css']],
+  ['a script fetched before', {}, ['/js/search.js']],
+  ['a page open that asks for the version', {}, ['/versjon.json']],
 ];
 
 describe('a reader comes before a scraper (#332)', () => {
   beforeEach(resetPageCache);
 
-  for (const [what, headers] of READERS) {
-    test(`the places are full of requests without cookie and referer: a reader with ${what} still gets 200`, async () => {
+  for (const [what, headers, files] of READERS) {
+    test(`the places are full of strangers' requests: a reader with ${what} still gets 200`, async () => {
       const { app, gates, getRenders } = buildGatedApp();
+      for (const file of files) await app.request(file, from('84.208.1.1'));
       // The settings we ship, and more senders than there are places and queue.
       const scrapers = Array.from({ length: 40 }, (_, i) => app.request(`/side?a=${i}`, from(`10.0.0.${i}`)));
       await until(() => gates.length > 0);
@@ -439,22 +444,43 @@ describe('a reader comes before a scraper (#332)', () => {
     });
   }
 
-  test('a foreign referer or a cookie that is not ours makes no reader', async () => {
+  test('a referer, a file that is not of a page or a cookie that is not ours makes no reader', async () => {
     configurePageCache({ maxConcurrentRenders: 3, maxQueuedRenders: 0, ttlMs: 60_000 });
     const { app, gates } = buildGatedApp();
     const running = [1, 2].map((i) => app.request(`/side?a=${i}`, from(`10.0.0.${i}`)));
     await until(() => gates.length === 2);
     const strangers: Record<string, string>[] = [
       { referer: 'https://www.google.com/' },
-      { referer: 'http://localhost.evil.example/en' },
-      { referer: 'not a url' },
+      // The scraper of 26 December sent one of ours with every search (#382).
+      { referer: 'http://localhost/de/statistikk' },
       { cookie: 'session=1; notfv-prefs=1' },
       { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/139.0.0.0' },
     ];
+    for (const file of ['/robots.txt', '/sitemap.xml', '/foo.php']) await app.request(file, from('10.0.1.1'));
     for (const headers of strangers) {
       const res = await app.request('/side?s', from('10.0.1.1', headers));
       expect({ headers, status: res.status }).toEqual({ headers, status: 503 });
     }
+    // Without an address there is nothing to know it by.
+    await app.request('/styles.css');
+    expect((await app.request('/side?s')).status).toBe(503);
+    await finish(gates, running);
+  });
+
+  test('the files count for a day, and for a limited number of addresses', async () => {
+    configurePageCache({ maxConcurrentRenders: 3, maxQueuedRenders: 0, ttlMs: 60_000 });
+    const { app, gates } = buildGatedApp();
+    const running = [1, 2].map((i) => app.request(`/side?a=${i}`, from(`10.0.0.${i}`)));
+    await until(() => gates.length === 2);
+    await app.request('/styles.css', from('84.208.1.1'));
+    try {
+      setSystemTime(Date.now() + 25 * 60 * 60 * 1000);
+      expect((await app.request('/side?s', from('84.208.1.1'))).status).toBe(503);
+    } finally {
+      setSystemTime();
+    }
+    for (let i = 0; i < 20_100; i++) await app.request('/styles.css', from(`2001:db8::${i}`));
+    expect(minneRegnskap().kilder['page-cache/filesFetchedAt']!.oppforinger).toBe(20_000);
     await finish(gates, running);
   });
 

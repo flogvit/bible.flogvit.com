@@ -10,8 +10,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, setDefaultTimeout, s
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import * as bible from '../src/lib/bible.ts';
-import { clearContentCache, contentCacheStats, remembered } from '../src/lib/content-cache.ts';
+import { clearContentCache, contentCacheStats, remembered, rememberedSearch } from '../src/lib/content-cache.ts';
 import { getSql } from '../src/lib/db.ts';
+import { minneRegnskap } from '../src/lib/minne-regnskap.ts';
 import { clearPageCache } from '../src/lib/page-cache.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -52,6 +53,17 @@ describe('remembered()', () => {
     release();
     expect([await old, await fresh]).toEqual(['old', 'new']);
     expect(await remembered('k', async () => 'again')).toBe('new');
+  });
+
+  test('a wave of searches pushes out no chapter, and an import empties both (#382)', async () => {
+    await remembered('chapter', async () => 'kept');
+    const studyBytes = contentCacheStats().bytes;
+    for (let i = 0; i < 20; i++) await rememberedSearch(`q${i}`, async () => crypto.randomUUID().repeat(20), 500);
+    expect(contentCacheStats().bytes).toBe(studyBytes);
+    expect(minneRegnskap().kilder['content-cache/searches']!.byte).toBeWithin(1, 501);
+    clearPageCache(); // what an import does (page-cache.ts)
+    expect(contentCacheStats().bytes).toBe(0);
+    expect(minneRegnskap().kilder['content-cache/searches']!.byte).toBe(0);
   });
 
   test('stays within its budget, least recently used out first', async () => {

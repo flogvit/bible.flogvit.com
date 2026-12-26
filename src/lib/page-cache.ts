@@ -20,6 +20,8 @@
 //
 // Taket verner SSR-RENDEREN og ingenting annet. robots.txt, sitemapene og de
 // statiske filene sto bak det og fikk 503 under last — se NOT_A_PAGE (#64).
+//
+// Searches have places of their own (#382): a wave of them never takes a page's.
 
 import type { Context, Next } from 'hono';
 import { chosenEditionFrom, prefsCookieIn } from './edition-choice.ts';
@@ -55,6 +57,12 @@ export const PAGE_CACHE_DEFAULTS = Object.freeze({
   // den fikk høre nei, selv om vi visste det med en gang (#19).
   maxQueuedRenders: Number(process.env.RENDER_QUEUE_MAX || MAX_CONCURRENT_RENDERS),
   queueWaitMs: Number(process.env.RENDER_QUEUE_WAIT_MS || 3000),
+  /**
+   * The places of the searches, beside those of the pages (#382). A search asks
+   * the database one question at a time, so two of them leave a connection to the
+   * pages (`DB_POOL_MAX` is 3 in production). Its queue is as long as the pages'.
+   */
+  maxConcurrentSearches: Number(process.env.RENDER_MAX_SEARCHES || 2),
   /**
    * Hvor mange plasser — render OG kø til sammen — ÉN avsender får holde (#126).
    *
@@ -304,11 +312,12 @@ export function clearPageCache(): void {
 // EN LESER GÅR FORAN EN SKRAPER (#332). 20.–22. desember avviste taket opptil
 // 160 000 forespørsler i døgnet: tusenvis av adresser med noen få forespørsler
 // hver fylte plassene, så per-avsender-taket (#126) så ingen av dem. Avvisningen
-// spurte aldri hvem den avviste. En leser er den som bærer en cookie av oss
-// eller kommer fra en av våre egne sider — aldri nettleserstrengen, den er ekte
-// Chrome og byttes av skraperen. Alle andre får høyst to tredeler av plassene
-// og står bak leserne i køen. Et første besøk fra et søk ser ut som en skraper
-// og får plass som en; fra side to er det en leser.
+// spurte aldri hvem den avviste. En leser er den som bærer en cookie av oss,
+// eller har en adresse som også henter filene våre (#382) — aldri
+// nettleserstrengen, den er ekte Chrome og byttes av skraperen, og aldri
+// refereren alene, den sender skraperen også. Alle andre får høyst to tredeler
+// av plassene og står bak leserne i køen. Et første besøk fra et søk ser ut som
+// en skraper og får plass som en; fra side to er det en leser.
 interface Visitor {
   sender: string | null;
   reader: boolean;
@@ -316,46 +325,73 @@ interface Visitor {
 
 const OUR_COOKIE = /(?:^|;\s*)fv-[^=;\s]+=/;
 
-function visitorOf(c: Context): Visitor {
-  const referer = URL.parse(c.req.header('referer') ?? '');
-  return {
-    sender: senderOf(c),
-    reader: OUR_COOKIE.test(c.req.header('cookie') ?? '') || referer?.host === new URL(c.req.url).host,
-  };
+/** The files a browser fetches to show a page, and the one an open page asks for now and then (#161). */
+const OF_A_PAGE = /^\/(?:(?:js|css)\/.+|styles\.css|versjon\.json)$/;
+const FILES_COUNT_FOR_MS = 24 * 60 * 60 * 1000;
+const MAX_ADDRESSES = 20_000;
+/** When each address last fetched one of them, the longest ago first. */
+const filesFetchedAt = new Map<string, number>();
+registrerMinnekilde('page-cache/filesFetchedAt', () => ({ oppforinger: filesFetchedAt.size }));
+
+function noteFile(c: Context): void {
+  const sender = senderOf(c);
+  if (sender === null || !OF_A_PAGE.test(c.req.path)) return;
+  filesFetchedAt.delete(sender);
+  filesFetchedAt.set(sender, Date.now());
+  if (filesFetchedAt.size > MAX_ADDRESSES) filesFetchedAt.delete(filesFetchedAt.keys().next().value!);
 }
 
-let active = 0;
-/** Hvor mange av `active` som ikke er lesere. */
-let activeOthers = 0;
+function visitorOf(c: Context): Visitor {
+  const sender = senderOf(c);
+  const fetchedAt = (sender !== null && filesFetchedAt.get(sender)) || 0;
+  return {
+    sender,
+    reader: OUR_COOKIE.test(c.req.header('cookie') ?? '') || Date.now() - fetchedAt < FILES_COUNT_FOR_MS,
+  };
+}
 
 interface Waiter {
   reader: boolean;
   settle: (ok: boolean) => void;
 }
-/** I ankomstrekkefølge. */
-const waiters: Waiter[] = [];
 
-const hasPlace = (reader: boolean) =>
-  active < config.maxConcurrentRenders &&
-  (reader || activeOthers < config.maxConcurrentRenders - Math.floor(config.maxConcurrentRenders / 3));
+/** Places of one kind, with the queue for them. */
+interface Lane {
+  name: string;
+  places: () => number;
+  active: number;
+  /** Hvor mange av `active` som ikke er lesere. */
+  activeOthers: number;
+  /** I ankomstrekkefølge. */
+  waiters: Waiter[];
+}
+const lane = (name: string, places: () => number): Lane => ({ name, places, active: 0, activeOthers: 0, waiters: [] });
+const pages = lane('page', () => config.maxConcurrentRenders);
+const searches = lane('search', () => config.maxConcurrentSearches);
 
-export const renderInProgress = (): boolean => active > 0;
+const laneOf = (path: string): Lane => (/^\/(?:[a-z]{2}\/)?sok$/.test(path) ? searches : pages);
 
-function takePlace(reader: boolean): void {
-  active++;
-  if (!reader) activeOthers++;
+const hasPlace = (lane: Lane, reader: boolean) =>
+  lane.active < lane.places() && (reader || lane.activeOthers < lane.places() - Math.floor(lane.places() / 3));
+
+/** Whether a page is being made. A search does not hold the filler of the chapters back (#382). */
+export const renderInProgress = (): boolean => pages.active > 0;
+
+function takePlace(lane: Lane, reader: boolean): void {
+  lane.active++;
+  if (!reader) lane.activeOthers++;
 }
 
-// Plasser (render + kø) per avsender, se `maxRendersPerSender`. En avsender
+// Plasser (render + kø) per avsender og slag, se `maxRendersPerSender`. En avsender
 // står her bare så lenge den holder noe, så kartet vokser ikke med trafikken.
 const heldBySender = new Map<string, number>();
 
 /** Lesere og andre telles hver for seg: på mobilnett deler de adresse (#332). */
 const bucket = (sender: string, reader: boolean) => `${reader ? 'reader' : 'other'} ${sender}`;
 
-function holdFor({ sender, reader }: Visitor, delta: number): void {
+function holdFor(lane: Lane, { sender, reader }: Visitor, delta: number): void {
   if (sender === null) return;
-  const id = bucket(sender, reader);
+  const id = `${lane.name} ${bucket(sender, reader)}`;
   const n = (heldBySender.get(id) ?? 0) + delta;
   if (n > 0) heldBySender.set(id, n);
   else heldBySender.delete(id);
@@ -368,12 +404,13 @@ function holdFor({ sender, reader }: Visitor, delta: number): void {
  * gjelder bare det felles taket: å samle alle ukjente i én bøtte ville gjort
  * halve taket til hele taket for nettopp den trafikken vi ikke kan skille.
  */
-function senderMustWait({ sender, reader }: Visitor): number {
+function senderMustWait(lane: Lane, { sender, reader }: Visitor): number {
   if (sender === null) return 0;
-  const mine = heldBySender.get(bucket(sender, reader)) ?? 0;
-  const both = mine + (heldBySender.get(bucket(sender, !reader)) ?? 0);
+  const held = (asReader: boolean) => heldBySender.get(`${lane.name} ${bucket(sender, asReader)}`) ?? 0;
+  const mine = held(reader);
+  const both = mine + held(!reader);
   // Begge slag til sammen: aldri alle plassene (#126).
-  const most = Math.max(config.maxRendersPerSender, config.maxConcurrentRenders - 1);
+  const most = Math.max(config.maxRendersPerSender, lane.places() - 1);
   if (mine >= config.maxRendersPerSender || both >= most) return RETRY_AFTER_S;
   return pace(bucket(sender, reader));
 }
@@ -382,21 +419,22 @@ function senderMustWait({ sender, reader }: Visitor): number {
  * En plass til renderen. Svarer uten løfte når svaret er kjent med en gang, så
  * den som får plassen kan melde seg i `rendering` før noen andre slipper til.
  */
-function acquireRenderSlot(visitor: Visitor, mayQueue: boolean): boolean | Promise<boolean> {
+function acquireRenderSlot(lane: Lane, visitor: Visitor, mayQueue: boolean): boolean | Promise<boolean> {
   const { reader } = visitor;
-  if (hasPlace(reader)) {
-    takePlace(reader);
-    holdFor(visitor, 1);
+  if (hasPlace(lane, reader)) {
+    takePlace(lane, reader);
+    holdFor(lane, visitor, 1);
     return true;
   }
   if (!mayQueue) return false;
+  const { waiters } = lane;
   if (waiters.length >= config.maxQueuedRenders) {
     // Full kø: en leser tar plassen til den eldste som ikke er det.
     const oldest = reader ? waiters.find((w) => !w.reader) : undefined;
     if (!oldest) return false;
     oldest.settle(false);
   }
-  holdFor(visitor, 1);
+  holdFor(lane, visitor, 1);
   return new Promise((resolve) => {
     const waiter: Waiter = {
       reader,
@@ -404,8 +442,8 @@ function acquireRenderSlot(visitor: Visitor, mayQueue: boolean): boolean | Promi
         clearTimeout(timer);
         const i = waiters.indexOf(waiter);
         if (i !== -1) waiters.splice(i, 1);
-        if (ok) takePlace(reader);
-        else holdFor(visitor, -1);
+        if (ok) takePlace(lane, reader);
+        else holdFor(lane, visitor, -1);
         resolve(ok);
       },
     };
@@ -414,17 +452,17 @@ function acquireRenderSlot(visitor: Visitor, mayQueue: boolean): boolean | Promi
   });
 }
 
-function releaseRenderSlot(visitor: Visitor): void {
-  holdFor(visitor, -1);
+function releaseRenderSlot(lane: Lane, visitor: Visitor): void {
+  holdFor(lane, visitor, -1);
   // Gulvet på null er ikke pynt: `resetPageCache()` nuller tellerne mens en
   // render kan være i gang, og uten gulvet ville dens release tatt `active`
   // til -1 — altså et STØRRE tak enn det som er konfigurert, permanent og
   // stille. En teller som beskriver kapasiteten kan ikke være negativ.
-  active = Math.max(0, active - 1);
-  if (!visitor.reader) activeOthers = Math.max(0, activeOthers - 1);
+  lane.active = Math.max(0, lane.active - 1);
+  if (!visitor.reader) lane.activeOthers = Math.max(0, lane.activeOthers - 1);
   // Lesere først, og ferskest først blant like, se begrunnelsen over.
-  const next = waiters.findLast((w) => w.reader) ?? waiters.at(-1);
-  if (next && hasPlace(next.reader)) next.settle(true);
+  const next = lane.waiters.findLast((w) => w.reader) ?? lane.waiters.at(-1);
+  if (next && hasPlace(lane, next.reader)) next.settle(true);
 }
 
 /**
@@ -448,10 +486,13 @@ export function resetPageCache(): void {
   clearPageCache();
   setChapterPages(null);
   setContentVersionReader(null);
-  active = 0;
-  activeOthers = 0;
-  for (const waiter of waiters.splice(0)) waiter.settle(false);
+  for (const lane of [pages, searches]) {
+    lane.active = 0;
+    lane.activeOthers = 0;
+    for (const waiter of lane.waiters.splice(0)) waiter.settle(false);
+  }
   heldBySender.clear();
+  filesFetchedAt.clear();
 }
 
 function serveEntry(c: Context, entry: CacheEntry, xCache: 'hit' | 'stale'): Response {
@@ -531,6 +572,7 @@ export async function withPageCache(c: Context, next: Next): Promise<Response | 
     NOT_A_PAGE.test(c.req.path) ||
     NEVER_CACHED.some((re) => re.test(c.req.path))
   ) {
+    noteFile(c);
     return next();
   }
 
@@ -559,12 +601,13 @@ export async function withPageCache(c: Context, next: Next): Promise<Response | 
   }
 
   const visitor = visitorOf(c);
-  const wait = senderMustWait(visitor);
+  const lane = laneOf(c.req.path);
+  const wait = senderMustWait(lane, visitor);
   if (wait > 0) {
     if (hit) return serveEntry(c, hit, 'stale');
     return refuse(c, 429, 'Too many pages at once from your address, try again shortly.\n', wait);
   }
-  const place = acquireRenderSlot(visitor, !hit);
+  const place = acquireRenderSlot(lane, visitor, !hit);
   if (!(typeof place === 'boolean' ? place : await place)) {
     if (hit) return serveEntry(c, hit, 'stale');
     return refuse(c, 503, 'Service overloaded, try again shortly.\n', RETRY_AFTER_S);
@@ -591,7 +634,7 @@ export async function withPageCache(c: Context, next: Next): Promise<Response | 
       } else if (rendering.get(key) === mine && keep(key, entry)) kept = entry;
     }
   } finally {
-    releaseRenderSlot(visitor);
+    releaseRenderSlot(lane, visitor);
     if (rendering.get(key) === mine) rendering.delete(key);
     finish(kept);
   }
