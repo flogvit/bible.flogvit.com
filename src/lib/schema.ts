@@ -96,7 +96,8 @@ export const TABLES: string[] = [
     explanation TEXT,
     bible VARCHAR(20) NOT NULL DEFAULT 'osnb',
     UNIQUE KEY uq_word4word (book_id, chapter, verse, word_index, bible),
-    INDEX idx_word4word_verse (book_id, chapter, verse, bible)
+    INDEX idx_word4word_verse (book_id, chapter, verse, bible),
+    INDEX idx_word4word_word (bible, word)
   ) ENGINE=InnoDB ${CS}`,
 
   `CREATE TABLE IF NOT EXISTS references_ (
@@ -1059,6 +1060,10 @@ async function runMigrations(sql: SQL): Promise<void> {
   // Strong's numbers per word (#202); same reason as above, the CREATE misses old bases.
   if (!(await columnExists(sql, 'verses', 'strongs'))) {
     await sql.unsafe('ALTER TABLE verses ADD COLUMN strongs MEDIUMTEXT NULL').simple();
+  }
+  // The search looks up a Greek or Hebrew word (#382); without this it reads every row, texts and all.
+  if ((await indexColumns(sql, 'word4word', 'idx_word4word_word')).length === 0) {
+    await sql.unsafe('ALTER TABLE word4word ADD INDEX idx_word4word_word (bible, word)').simple();
   }
   const refBooks = await syncPersonRefBooks(sql);
   if (!refBooksSyncIsEmpty(refBooks)) console.log(formatRefBooksSync(refBooks));

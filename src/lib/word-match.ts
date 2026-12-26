@@ -8,7 +8,10 @@ const NOT_WORD = /[^\p{L}\p{M}\p{N}]+/gu;
 const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 /** Whether the query is looked for at the start of a word. A query of signs alone is not. */
-const startsWord = (query: string) => /^[^\p{L}\p{N}]*[\p{L}\p{N}]/u.test(query) && !NO_WORD_START.test(query);
+export const startsWord = (query: string) => /^[^\p{L}\p{N}]*[\p{L}\p{N}]/u.test(query) && !NO_WORD_START.test(query);
+
+/** A JSON text as `wordIn()` has the database read it: everything but letters and digits is a space, `\n` too. */
+export const spaced = (text: string): string => text.replace(/\\[a-z]|[^\p{L}\p{M}\p{N}]+/gu, ' ');
 
 /** The words of a query. One letter finds nothing useful. */
 export const queryWords = (query: string): string[] => query.split(/\s+/).filter((w) => w.length >= 2);

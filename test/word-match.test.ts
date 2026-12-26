@@ -5,7 +5,7 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { getSql } from '../src/lib/db.ts';
 import { searchPersons, searchStories, searchVerses } from '../src/lib/bible.ts';
 import { searchCommentary } from '../src/lib/commentary-data.ts';
-import { markedParts, versesWith } from '../src/lib/search.ts';
+import { markedParts, placesWith, versesAt } from '../src/lib/search.ts';
 import { wordIn } from '../src/lib/word-match.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -37,7 +37,8 @@ describe('where a word begins', () => {
 
 test.each([['ånd', 'hånd'], ['jul', 'skjult']])('«%s» finds no verse with it only inside a word («%s»)', async (query, inside) => {
   const word = new RegExp(`(?<![\\p{L}\\p{M}])${query}`, 'iu');
-  const page = await versesWith(query, 'osnb', {}, 5000, 0);
+  const { places, marks } = await placesWith(query, 'osnb');
+  const page = { ...(await versesAt(places, null, 'osnb', {}, 5000, 0)), marks };
   expect(page.verses.length).toBe(page.total);
   expect(page.total).toBeGreaterThan(1);
   expect(page.verses.filter((v) => !word.test(v.text))).toEqual([]);

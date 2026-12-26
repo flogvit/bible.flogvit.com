@@ -14,11 +14,12 @@ import {
 } from '../../lib/bible.ts';
 import { bookName, bookNameById, bookNameByShort, getBookInfoById } from '../../lib/books-data.ts';
 import { searchCommentary } from '../../lib/commentary-data.ts';
-import { layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
+import { rememberedSearch } from '../../lib/content-cache.ts';
+import { currentLocale, layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
 import {
   bookBySlug, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
-  originalMatcher, relatedGreek, versesWith, versesWithOriginalWord,
-  type NamedHit, type OriginalWord, type PassageHit, type Testament, type VerseHits, type Within,
+  originalMatcher, placesOf, placesWith, relatedGreek, versesAt,
+  type NamedHit, type OriginalWord, type PassageHit, type Place, type Testament, type VerseHits, type Within,
 } from '../../lib/search.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
@@ -50,11 +51,17 @@ async function otherKinds(query: string): Promise<Kind[]> {
   const t = tCtx();
   // Without a letter there is no name to find, and the lookups read % and _ as «anything».
   if (!/[\p{L}\p{N}]/u.test(query)) return [];
-  const [persons, themes, stories, prophecies, words, parallels, timeline, numbers, days, plans, commentary] = await Promise.all([
-    searchPersons(query), searchThemes(query), searchStories(query), searchProphecies(query), searchImportantWords(query),
-    searchGospelParallels(query), searchTimelineEvents(query), searchNumberSymbolism(query), searchDays(query),
-    searchReadingPlans(query), searchCommentary(query),
-  ]);
+  const persons = await searchPersons(query);
+  const themes = await searchThemes(query);
+  const stories = await searchStories(query);
+  const prophecies = await searchProphecies(query);
+  const words = await searchImportantWords(query);
+  const parallels = await searchGospelParallels(query);
+  const timeline = await searchTimelineEvents(query);
+  const numbers = await searchNumberSymbolism(query);
+  const days = await searchDays(query);
+  const plans = await searchReadingPlans(query);
+  const commentary = await searchCommentary(query);
   const kinds: Kind[] = [
     { key: 'persons', name: t('nav.persons'), rows: persons.map((p) => ({ href: `/personer/${p.id}`, title: p.name, line: line(p.title, p.summary) })) },
     { key: 'themes', name: t('nav.themes'), rows: themes.map((th) => ({ href: `/temaer/${encodeURIComponent(th.name)}`, title: themeTitle(th) })) },
@@ -196,9 +203,9 @@ function Tiles({ theme, word }: { theme: NamedHit | null; word: OriginalWord | n
   );
 }
 
-function VerseRows({ hits, word }: { hits: VerseHits; word: OriginalWord | null }) {
+function VerseRows({ hits, marks, word }: { hits: VerseHits; marks: string[]; word: OriginalWord | null }) {
   const isWord = word ? originalMatcher(word) : () => false;
-  const parts = (text: string) => markedParts(text, hits.marks).map((p) => (p.hit ? <mark>{p.text}</mark> : p.text));
+  const parts = (text: string) => markedParts(text, marks).map((p) => (p.hit ? <mark>{p.text}</mark> : p.text));
   return (
     <>
       {hits.verses.map((v) => (
@@ -257,6 +264,36 @@ function Where({ hits, within, link }: { hits: VerseHits; within: Within; link: 
 
 // ---------- /sok ----------
 
+/** All that a query finds, whichever part of it the page shows. */
+interface Found {
+  places: Place[];
+  /** What to mark in the text of the verses. */
+  marks: string[];
+  /** The original word the verses are of, when they are not of the query as it stands. */
+  word: OriginalWord | null;
+  person: NamedHit | null;
+  theme: NamedHit | null;
+  kinds: Kind[];
+  related: OriginalWord | null;
+}
+
+/**
+ * One lookup after the other, so that a search takes one of the few connections
+ * to the database and leaves the rest to the pages (#382).
+ */
+async function find(query: string, bible: string, passage: boolean): Promise<Found> {
+  const typed = isOriginalScript(query) ? await findOriginalWord(query) : null;
+  const own = typed ? { places: [], marks: [] } : await placesWith(query, bible);
+  const person = typed ? null : await findPerson(query);
+  const theme = typed ? null : await findTheme(query);
+  const kinds = await otherKinds(query);
+  // «agape» is in no translation, but it is a Greek word: those are its verses.
+  const word = typed ?? (own.places.length ? null : await findOriginalWord(query));
+  const { places, marks } = word ? { places: await placesOf(word), marks: [] } : own;
+  const related = word || person || passage ? null : await relatedGreek(query, places);
+  return { places, marks, word, person, theme, kinds, related };
+}
+
 r.get('/sok', async (c) => {
   const t = tFor(c);
   const query = (c.req.query('q') || '').trim().replace(/\s+/g, ' ').slice(0, 200);
@@ -301,21 +338,14 @@ r.get('/sok', async (c) => {
   const passage = await findPassage(query, bible);
   if (passage?.chapter) return page(<PassageCard hit={passage} near={await neighbour(passage, bible)} />);
 
-  const typed = isOriginalScript(query) ? await findOriginalWord(query) : null;
+  // The next page, a testament and a book are the same search (#382).
+  const { places, marks, word, person, theme, kinds, related } = await rememberedSearch(
+    `${currentLocale()}/${bible}/${query}`, () => find(query, bible, Boolean(passage)),
+  );
   const offset = (side - 1) * PAGE_SIZE;
-  const [own, person, theme, kinds] = await Promise.all([
-    typed ? null : versesWith(query, bible, within, PAGE_SIZE, offset),
-    typed ? null : findPerson(query),
-    typed ? null : findTheme(query),
-    otherKinds(query),
-  ]);
-  // «agape» is in no translation, but it is a Greek word: those are its verses.
-  const word = typed ?? (own?.byBook.size ? null : await findOriginalWord(query));
-  const hits = word ? await versesWithOriginalWord(word, bible, within, PAGE_SIZE, offset) : own!;
-  const ntVerses = [...hits.byBook].reduce((n, [id, count]) => (inTestament(id, 'nt') ? n + count : n), 0);
-  const related = word || person || passage ? null : await relatedGreek(query, bible, ntVerses);
-
-  const all = [...hits.byBook.values()].reduce((a, b) => a + b, 0);
+  const hits = await versesAt(places, word, bible, within, PAGE_SIZE, offset);
+  const all = places.length;
+  const ntVerses = places.filter(([id]) => inTestament(id, 'nt')).length;
   if (!all && !kinds.length && !person && !passage) {
     return page(
       <>
@@ -381,7 +411,7 @@ r.get('/sok', async (c) => {
             {bookName(book)} <span aria-hidden="true">✕</span>
           </a>
         )}
-        <div data-rows>{list ? <OtherRows rows={list.rows.slice(offset, offset + PAGE_SIZE)} /> : <VerseRows hits={hits} word={word} />}</div>
+        <div data-rows>{list ? <OtherRows rows={list.rows.slice(offset, offset + PAGE_SIZE)} /> : <VerseRows hits={hits} marks={marks} word={word} />}</div>
         <div class="sr-pager">
           {side > 1 && <a class="fl-action" href={link({ side: side > 2 ? String(side - 1) : undefined })} rel="nofollow">← {t('rd.prevShort')}</a>}
           {rest > 0 && (

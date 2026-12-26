@@ -3,6 +3,7 @@
 // API-et og MCP-en deler.
 
 import { everyWordIn, queryWords, wordPattern } from './word-match.ts';
+import { commentaryCandidates } from './commentary-index.ts';
 import { getSql } from './db.ts';
 import { contentLanguageChain, currentContentLanguage, localeToContentLanguage } from './lang.ts';
 import { isLocale, isMessageKey, makeT } from './i18n.ts';
@@ -21,6 +22,9 @@ const SEARCH_SQL_HEAD = `
          s.osnb_chapter_to, s.osnb_verse_to, s.source_chapter, s.section_no, s.paragraphs
   FROM commentary_sections s JOIN commentary_works w ON w.id = s.work
   WHERE s.language = ?`;
+/** Bare seksjonene ordlista peker på (#382), så teksten i de andre ikke leses. */
+const SEARCH_SQL_AMONG = `
+    AND s.id IN (SELECT id FROM JSON_TABLE(?, '$[*]' COLUMNS (id INT PATH '$')) candidates)`;
 const SEARCH_SQL_TAIL = `
   ORDER BY s.book_id, s.osnb_chapter_from, s.osnb_verse_from, s.section_no
   LIMIT ?`;
@@ -193,23 +197,29 @@ export interface CommentarySearchHit {
  * bibelrekkefølge. Søket leser avsnittene som JSON-tekst; treffet sjekkes mot
  * den formede, rensede teksten, så et ord som bare står i en tagg eller i
  * bibelteksten seksjonen siterer ikke gir treff, og treffet lenker til delen
- * det står i (#286).
+ * det står i (#286). Hvilke seksjoner ordet kan stå i, sier ordlista i
+ * `commentary-index.ts` når den er laget (#382).
  */
 export async function searchCommentary(query: string, lang = currentContentLanguage(), limit = 30): Promise<CommentarySearchHit[]> {
   const words = queryWords(query);
   const match = everyWordIn(['s.paragraphs'], query);
   if (!match) return [];
   const inText = words.map((w) => wordPattern([w], 'iu'));
-  const sql = getSql();
-  const searchSql = `${SEARCH_SQL_HEAD} AND ${match.where}${SEARCH_SQL_TAIL}`;
   const rowLimit = Math.max(1, Math.min(100, limit * 2));
-  for (const language of contentLanguageChain(lang)) {
-    const rows = (await sql.unsafe(searchSql, [language, ...match.params, rowLimit])) as unknown as (CommentaryRow & {
+  const ask = async (among: string, params: unknown[], most: number) =>
+    (await getSql().unsafe(`${SEARCH_SQL_HEAD}${among} AND ${match.where}${SEARCH_SQL_TAIL}`, [...params, ...match.params, most])) as unknown as (CommentaryRow & {
       work: string;
       title: string;
       author: string | null;
       book_id: number;
     })[];
+  for (const language of contentLanguageChain(lang)) {
+    const candidates = commentaryCandidates(query, language);
+    const rows = candidates ? [] : await ask('', [language], rowLimit);
+    // I leserekkefølge, så de første som holder, er de samme som hele teksten ville gitt.
+    for (let i = 0; candidates && i < candidates.length && rows.length < rowLimit; i += rowLimit) {
+      rows.push(...(await ask(SEARCH_SQL_AMONG, [language, JSON.stringify(candidates.slice(i, i + rowLimit))], rowLimit - rows.length)));
+    }
     const hits: CommentarySearchHit[] = [];
     for (const r of rows) {
       const shaped = shapeCommentary([rawSection(r)]);

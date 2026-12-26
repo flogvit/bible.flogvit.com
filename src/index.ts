@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { createApp } from './app.ts';
 import { initBooks } from './lib/bible.ts';
 import { ChapterPages, fillChapterPages } from './lib/chapter-pages.ts';
+import { useCommentaryIndex } from './lib/commentary-index.ts';
 import { getSql, withRetryBudget } from './lib/db.ts';
 import { loggFeil } from './lib/error-handler.ts';
 import { setChapterPages, setContentVersionReader } from './lib/page-cache.ts';
@@ -39,6 +40,9 @@ setContentVersionReader(() =>
     return rows[0]?.value;
   }, 0),
 );
+
+// Made when the first search asks for it (#382).
+useCommentaryIndex(true);
 
 const app = createApp();
 

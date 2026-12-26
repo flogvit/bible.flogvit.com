@@ -90,7 +90,6 @@ const UTELATT: Record<string, string> = {
   'page-cache/heldBySender':
     'en avsender står bare der mens den holder en render- eller køplass — høyst tak + kø oppføringer (#126)',
   'page-cache/rendering': 'en side står der bare mens den rendres, så høyst like mange som det er renderplasser (#332)',
-  'content-cache/loading': 'en last står der bare mens den pågår, høyst én per render som er i gang (#332)',
 };
 
 /** Navnene `registrerMinnekilde()` kalles med, lest ut av kildekoden. */
