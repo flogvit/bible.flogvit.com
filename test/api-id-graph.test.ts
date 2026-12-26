@@ -167,14 +167,11 @@ describe('FORMEN', () => {
 });
 
 describe('DATA', () => {
-  test('en samling som er tom måler ingenting, og må si hvorfor', () => {
-    for (const { collection, items } of fetched) {
-      if (items.length > 0) continue;
-      expect(`${collection.path}: ${collection.mayBeEmpty ?? 'TOM UTEN GRUNN'}`).toBe(
-        `${collection.path}: ${collection.mayBeEmpty ?? ''}`,
-      );
-    }
-    expect(fetched.filter((f) => f.items.length > 0).length).toBeGreaterThan(5);
+  // En tom samling måler ingenting i testene under, og deler ut en adresse som
+  // aldri kan svare (#374).
+  test('ingen samling er tom', () => {
+    expect(fetched.filter((f) => f.items.length === 0).map((f) => f.collection.path)).toEqual([]);
+    expect(fetched.length).toBeGreaterThan(5);
   });
 
   test('hver eneste oppføring bærer adressen som `id`', () => {

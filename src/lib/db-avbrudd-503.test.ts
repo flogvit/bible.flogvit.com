@@ -31,7 +31,7 @@ import { HTTPException } from 'hono/http-exception';
 import { createApp } from '../app.ts';
 import { closeSql } from './db.ts';
 import { DB_NEDE_RETRY_AFTER_S, feilsvar } from './error-handler.ts';
-import { clearPageCache } from './page-cache.ts';
+import { clearPageCache, withPageCache } from './page-cache.ts';
 import type { AppEnv } from './session.ts';
 import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
 import { startServer } from '../../test/test-server.ts';
@@ -93,6 +93,9 @@ describe('REGELEN: DB nede er 503, en bug er 500 (#108)', () => {
 });
 
 describe('FLATA: appen med en DB som ikke svarer (#108)', () => {
+  // Adressene er de tre fra Caddy-loggen i saken.
+  const STIER = ['/en/1krøn/1', '/en/historier/daniel-i-lovehulen', '/es/historier/babels-tarn'];
+
   const før: Record<string, string | undefined> = {};
   const sett = (k: string, v: string) => {
     før[k] = process.env[k];
@@ -115,6 +118,15 @@ describe('FLATA: appen med en DB som ikke svarer (#108)', () => {
     // Poolen er lat, men en annen testfil kan ha opprettet den mot den ekte
     // basen allerede — den må bygges på nytt mot den stengte porten.
     await closeSql();
+
+    // The page cache is shared by every file in the run, and a page in it is
+    // answered 200 without asking the database (#383). Put there first, so this
+    // file is red without the line that empties it, whatever ran before.
+    const earlierFile = new Hono();
+    earlierFile.use('*', withPageCache);
+    earlierFile.get('*', (c) => c.html('left by an earlier file'));
+    for (const sti of STIER) await earlierFile.request(`http://localhost${sti}`);
+    clearPageCache();
   });
 
   afterAll(async () => {
@@ -126,12 +138,7 @@ describe('FLATA: appen med en DB som ikke svarer (#108)', () => {
     clearPageCache();
   });
 
-  // Adressene er de tre fra Caddy-loggen i saken.
-  for (const sti of [
-    '/en/1krøn/1',
-    '/en/historier/daniel-i-lovehulen',
-    '/es/historier/babels-tarn',
-  ]) {
+  for (const sti of STIER) {
     test(`${sti} svarer 503 med Retry-After, ikke 500`, async () => {
       const res = await createApp().request(`http://localhost${sti}`);
       expect(res.status).toBe(503);

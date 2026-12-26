@@ -89,7 +89,7 @@ adresse vi ikke har.**
 
 free-bible omdøpte de to norske grunntekstene. ID-en er ikke bare en streng i
 koden — den ligger i `verses.bible`, `word4word.bible`, `bible_editions.id`,
-`verse_mappings.id`, `user_bibles.mapping_id`, som prefiks i
+`user_bibles.mapping_id`, som prefiks i
 `content_hashes.content_key` (`osnb-1-1`), og i brukerens synkede innstillinger.
 
 - **Basen migreres** av `renameBibleIds()` i `schema.ts` (idempotent, kjøres av

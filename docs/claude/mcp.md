@@ -23,6 +23,9 @@ bibelteksten og studiestoffet som MCP-verktøy. Runbook og verktøyliste:
 - **Egen db-bruker med SELECT på `CONTENT_TABLES` og ingenting annet**
   (`mcp/src/grants.ts`). Får importen en ny innholdstabell, må grantene kjøres
   på nytt i prod; til da svarer `/healthz` 503 og navngir tabellen.
+  **A content table that goes out is never dropped in `ensureSchema()`:** the
+  migration runs before the containers are replaced, and the MCP server still
+  running answers 503 on `/healthz` when a table it knows is missing (#374).
 - **Sida om den er `/<lang>/mcp`** (#157), og landingssida på
   `mcp.bible.flogvit.com/` rendres fra de SAMME kildene: `src/lib/mcp-info.ts`
   (adresse, verktøy, kodesnutter) og `mcp.*` i `src/lib/dictionaries-mcp.ts`.

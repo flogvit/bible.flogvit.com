@@ -9,8 +9,7 @@
 // - Ingen FK-er på innholdstabellene: importen kjørte med foreign_keys=OFF i
 //   SQLite (de var aldri håndhevet), og import-pipelinen bygger tabeller i
 //   vilkårlig rekkefølge. Eneste FK er user_bible_chapters → user_bibles.
-// - Store innholdsfelter er MEDIUMTEXT (16MB); verse_map i verse_mappings er
-//   LONGTEXT (hele kartet for en oversettelse).
+// - Store innholdsfelter er MEDIUMTEXT (16MB).
 // - Tabeller med VARCHAR-PK der gammel kode lente seg på SQLite-rowid-rekkefølge
 //   (implisitt/ties) har en `seq` AUTO_INCREMENT-kolonne som bevarer
 //   innsettingsrekkefølgen; spørringene bruker den som (tie)break.
@@ -21,8 +20,7 @@
 // SPRÅKDIMENSJON (se lang.ts): alt derivert innhold er språk-scopet med en
 // `language`-kolonne som er DEL AV unik-nøkkelen, slik at flere språk kan ligge
 // side om side uten å overskrive hverandre. Tre unntak, med vilje:
-// - `books`, `verse_mappings`: har egne språkkolonner/-akser (name/name_no,
-//   book_names per oversettelse).
+// - `books`: har egne språkkolonner (name/name_no).
 // - `verses`, `word4word`: scopet av `bible` (oversettelses-id), som allerede
 //   koder språk (osnb, osnn, tanach-nb, …).
 // - Barnetabeller med SURROGAT-forelder (`reading_text_refs`): språket følger av
@@ -407,15 +405,6 @@ export const TABLES: string[] = [
     INDEX idx_bible_editions_lang (lang_iso639_1)
   ) ENGINE=InnoDB ${CS}`,
 
-  `CREATE TABLE IF NOT EXISTS verse_mappings (
-    id VARCHAR(50) PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    description TEXT,
-    book_names MEDIUMTEXT NOT NULL,
-    verse_map LONGTEXT NOT NULL,
-    unmapped MEDIUMTEXT
-  ) ENGINE=InnoDB ${CS}`,
-
   `CREATE TABLE IF NOT EXISTS days (
     id VARCHAR(100) NOT NULL,
     name VARCHAR(255) NOT NULL,
@@ -512,7 +501,7 @@ export const TABLES: string[] = [
   ) ENGINE=InnoDB ${CS}`,
 
   // language her er SCOPET til hash-oppføringen, ikke nødvendigvis innholdets
-  // språk: språknøytrale typer (kapitler, word4word, vers-mappinger) føres på
+  // språk: språknøytrale typer (kapitler, word4word, verk) føres på
   // gulvet, slik at eksisterende rader beholder nøkkelen sin og ikke utløser en
   // full reimport når kolonnen kommer til.
   `CREATE TABLE IF NOT EXISTS content_hashes (
@@ -803,7 +792,6 @@ const BIBLE_ID_COLUMNS: [table: string, column: string][] = [
   ['verses', 'bible'],
   ['word4word', 'bible'],
   ['bible_editions', 'id'],
-  ['verse_mappings', 'id'],
   ['user_bibles', 'mapping_id'],
 ];
 
@@ -954,6 +942,9 @@ async function syncBookChapters(sql: SQL): Promise<void> {
  * Den står i migreringene, ikke i importen: importen kjøres bare ved
  * innholdsoppdatering, mens `ensureSchema()` går ved HVER deploy — samme
  * plassering som ryddingen i #46 og #61, og av samme grunn.
+ *
+ * A table the MCP server reads does not go here: the one still running answers
+ * 503 on `/healthz` when it is missing (#374, docs/claude/mcp.md).
  */
 const REMOVED_TABLES = ['important_verses'];
 

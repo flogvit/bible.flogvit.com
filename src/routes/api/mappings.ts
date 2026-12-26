@@ -1,5 +1,4 @@
 import { Hono } from 'hono';
-import { getAllVerseMappings, getVerseMappingById } from '../../lib/bible.ts';
 import {
   selectableMappings,
   getKvnMappingData,
@@ -10,16 +9,6 @@ import { NO_CACHE, internFeil } from './util.ts';
 import { loggFeil } from '../../lib/error-handler.ts';
 
 const r = new Hono();
-
-/** GET /api/mappings — tilgjengelige versmappinger (id, name, description). */
-r.get('/', async (c) => {
-  try {
-    const mappings = await getAllVerseMappings();
-    return c.json({ mappings }, 200, NO_CACHE);
-  } catch (error) {
-    return internFeil(c, 'Error fetching mappings', error);
-  }
-});
 
 /**
  * GET /api/mappings/kvn/all — alle KVN-mappingfiler i én respons, keyed på id.
@@ -98,28 +87,6 @@ r.get('/kvn/:id', (c) => {
     return c.json(data, 200, NO_CACHE);
   } catch (error) {
     return internFeil(c, 'Error fetching KVN mapping data', error);
-  }
-});
-
-/** GET /api/mappings/:id — én mapping med full verseMap og bookNames. */
-r.get('/:id', async (c) => {
-  try {
-    const mapping = await getVerseMappingById(c.req.param('id'));
-    if (!mapping) return c.json({ error: 'Mapping not found' }, 404);
-    return c.json(
-      {
-        id: mapping.id,
-        name: mapping.name,
-        description: mapping.description,
-        bookNames: JSON.parse(mapping.book_names),
-        verseMap: JSON.parse(mapping.verse_map),
-        unmapped: mapping.unmapped ? JSON.parse(mapping.unmapped) : [],
-      },
-      200,
-      NO_CACHE,
-    );
-  } catch (error) {
-    return internFeil(c, 'Error fetching mapping', error);
   }
 });
 

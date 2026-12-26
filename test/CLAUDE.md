@@ -118,6 +118,12 @@ testfil i `test/` og `mcp/test/` (#315) som transitivt importerer `src/lib/db.ts
 ikke gjør det må la være (ellers ville «sett den overalt» bestått, og de rene
 logikktestene mistet 5 s-taket sitt i stillhet). Fire mutasjoner kjørt.
 
+**«timed out after 60000ms» på en test som brukte mye lenger, f.eks.
+`[255695.32ms]`, er en prosess som sto stille (#383).** Taket er klokketid. En
+test som bare er treg, blir stoppet på 60 s; står det et langt høyere tall, har
+noe stoppet hele `bun test` (`SIGSTOP`, dvale), og testen som tilfeldigvis kjørte
+da, ble rød. Det er ikke testen: kjør på nytt, og se hvem som stoppet den.
+
 **En testfil som skrur ned LASTVERNET setter det tilbake:
 `afterAll(resetPageCache);` på toppnivå (#72).** `bun test` kjører alle filene i
 SAMME prosess, og knappene, cachen, semaforen og versjonsleseren i

@@ -8,6 +8,11 @@
 **Bug fixes**
 - When many programs searched at the same time, verse pages and chapters could answer that the site was overloaded. Searches now wait for each other, and never for or before the pages you read.
 
+## 2026-12-26 — Two dead addresses out of the API
+
+**Behind the scenes**
+- `/api/mappings` always answered an empty list, and `/api/mappings/{id}` always "not found". Both are gone. The verse numberings of other Bible editions are at `/api/mappings/kvn`, as before.
+
 ## 2026-12-26 — Reload means reload
 
 **Bug fixes**

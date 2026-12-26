@@ -55,10 +55,8 @@ const MÅLT = 'GET /kvn/all';
  * `hreflang-detail-pages.test.ts` (#45).
  */
 const IKKE_MÅLT: Record<string, string> = {
-  'GET /': 'listen fra databasen — noen titalls rader, ingen mapping-filer',
   'GET /kvn': 'navn og antall per mapping, memoisert én gang per prosess (#19)',
   'GET /kvn/:id': 'ÉN mapping; bare de 14 som resolver, og de caches med vilje',
-  'GET /:id': 'én rad fra databasen',
 };
 
 interface Måling {

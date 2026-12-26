@@ -50,8 +50,6 @@ export interface ApiCollection {
   listKey: string | null;
   /** Feltet i elementet som detaljruta slår opp på — altså ADRESSEN. */
   addressKey: string;
-  /** Satt når samlingen kan være tom i en gyldig base, med grunnen. */
-  mayBeEmpty?: string;
   /** Notat vakta ikke leser, men neste leser gjør. */
   note?: string;
 }
@@ -79,12 +77,6 @@ export const API_COLLECTIONS: ApiCollection[] = [
       'DATOEN er den stabile adressen for DAGEN (#40), men flere lesetekster kan dele dato ' +
       '(Julenatt og Juledag), så den adresserer ikke RADEN. Lista bærer `date` ved siden av, og ' +
       'det er den en klient skal lagre. At rad-id-en er ustabil er #40s sak, ikke denne.',
-  },
-  {
-    path: '/api/mappings',
-    listKey: 'mappings',
-    addressKey: 'id',
-    mayBeEmpty: '`verse_mappings` fylles av KVN-importen og er tom i en fersk base',
   },
 ];
 

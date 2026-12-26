@@ -1,8 +1,8 @@
 # AUTO.md — flogvit/bible.flogvit.com
 
 How Dux builds, tests, deploys, verifies, rolls back and patches the Bible app.
-Format: [Grensesnitt/grensesnitt-auto](https://github.com/Grensesnitt/grensesnitt-auto)
-(`docs/reference.md`). Facts read on 2026-10-29 from main of this repository
+Format: [the reference in Grensesnitt/grensesnitt-auto](https://github.com/Grensesnitt/grensesnitt-auto/blob/main/docs/reference.md).
+Facts read on 2026-10-29 from main of this repository
 (`package.json`, `Dockerfile`, `mcp/`, `scripts/init-db.ts`) and of
 flogvit/flogvit-com-server (`deploy-bibel-hono.sh`, `deploy-bibel-mcp.sh`,
 `deploy-bibel.sh`, `deploy-bibel-data.sh`, `lib-ship.sh`, `compose.yml`).

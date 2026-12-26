@@ -34,7 +34,7 @@ unik-nøkkelen**, så flere språk kan ligge side om side. Kontrakten bor i
   innhold under `/en/` selv om det engelske lå i basen.
 - **Skriv aldri rå SQL mot en innholdstabell i en rute.** `/leseplan` gjorde
   det og hadde ikke noe språkfilter i det hele tatt. Bruk getterne.
-- **Unntak (med vilje):** `books`/`verse_mappings` har egne språkakser;
+- **Unntak (med vilje):** `books` har egne språkkolonner;
   `verses`/`word4word` er scopet av `bible` (oversettelses-id, som koder språk);
   `reading_text_refs` arver språk fra forelderraden (surrogat-nøkkel).
 - **`content_hashes`** har også `language`, med `nb` som default. Derfor beholder

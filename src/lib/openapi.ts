@@ -1047,18 +1047,7 @@ export const API_OPERATIONS: ApiOperation[] = [
  * Som i `EXEMPT_ADDRESS_KEYS` (#46) er hver oppføring en påstand — ikke et
  * gjemmested for et endepunkt noen glemte å skrive opp.
  */
-export const UDOKUMENTERTE_RUTER: { route: string; method: string; why: string }[] = [
-  {
-    route: '/api/mappings',
-    method: 'get',
-    why: '`verse_mappings` has no source under free-bible/generate and is empty; the mappings we have are at /api/mappings/kvn (#373)',
-  },
-  {
-    route: '/api/mappings/:id',
-    method: 'get',
-    why: 'looks up in the same empty table, so every id is a 404; /api/mappings/kvn/{id} serves the mapping (#373)',
-  },
-];
+export const UDOKUMENTERTE_RUTER: { route: string; method: string; why: string }[] = [];
 
 /** Det delte `lang`-parameteret (#24) — språket svaret kommer på. */
 export const LANG_PARAM: ApiParam = {
