@@ -7,6 +7,7 @@
 import { getChapter, getUserBibles } from './offline-db.js';
 import { readStrings } from './locale.js';
 import { readJSON } from './store.js';
+import { markSaved } from './saved-fields.js';
 import { hasPlus } from './fv-auth.js';
 import { syncUserBibles } from './user-bibles-sync.js';
 
@@ -128,6 +129,7 @@ function extendSwitcher(bibles, userBibleId) {
       if (ds.userSecondary === bible.id) opt.selected = true;
       select.append(opt);
     }
+    markSaved([select]);
   }
 }
 

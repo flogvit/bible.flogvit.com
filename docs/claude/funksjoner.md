@@ -80,6 +80,11 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   som står i `href`/`src` en eldre service worker lagrer med versjon.
 - **«Ny versjon er lagt ut» (#161):** `public/js/ny-versjon.js` er en byte-kopi av
   portalens — endres i portalen. `sw.js` kaller ikke `skipWaiting()` ved install.
+  It asks once more when a field differs from its default in the HTML. **A script
+  that puts a saved value in a field, or fills a `<select>`, calls `markSaved([field])`
+  (`public/js/saved-fields.js`, #381)**, and again when it has stored a change; never
+  with a whole page. A `<select>` in the HTML has `selected` on one option. Guard:
+  `test/new-version-unsaved.test.ts`.
 - **Mitt (#351):** favoritter, notater, emner og lister er ÉN side
   (`src/routes/pages/mine.tsx`), og de fire gamle adressene viser den med sitt
   valg. `public/js/mine.js` bygger lista for både serveren og `user.js`; endre

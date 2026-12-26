@@ -10,6 +10,7 @@ import { readStrings, intlLocale } from './locale.js';
 import { el } from './dom.js';
 import { chosenEdition } from './edition-pref.js';
 import { hasPlus } from './fv-auth.js';
+import { markSaved } from './saved-fields.js';
 
 const t = readStrings(document.body);
 
@@ -91,6 +92,7 @@ async function loadMappings() {
   } catch {
     select.append(el('option', '', t('is.numberingsFailed')));
   }
+  markSaved([select]);
 }
 
 async function handleParse() {
@@ -152,6 +154,7 @@ async function handleImport() {
   parsed = null;
   $('[data-trans-import]').hidden = true;
   $('[data-trans-text]').value = '';
+  markSaved([$('[data-trans-mapping]'), $('[data-trans-name]')]);
   progress.hidden = true;
   fill.style.width = '0';
   result.textContent = '';

@@ -8,6 +8,7 @@ import { readStrings, localeHref } from './locale.js';
 import { el, WIDE } from './dom.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON, writeJSON } from './store.js';
+import { markSaved } from './saved-fields.js';
 import { commentaryOn } from './commentary-render.js';
 
 const t = readStrings(document.body);
@@ -172,9 +173,11 @@ document.querySelectorAll('[data-text-toggle]').forEach((box) => {
   const [cls, when] = VIEW[box.dataset.textToggle];
   const view = document.documentElement.classList;
   box.checked = view.contains(cls) === when;
+  markSaved([box]);
   box.addEventListener('change', () => {
     view.toggle(cls, box.checked === when);
     saveSetting(box.dataset.textToggle, box.checked);
+    markSaved([box]);
   });
 });
 

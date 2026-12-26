@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-26 — Reload means reload
+
+**Bug fixes**
+- When “A new version is out” came up and you pressed “Reload”, chapter pages, the settings and several lists said that you had unsaved changes, though you had changed nothing. Now the page reloads at once. You are still asked first when something you have written is not saved.
+
 ## 2026-12-26 — The page works also right after an update
 
 **Bug fixes**

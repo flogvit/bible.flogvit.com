@@ -14,6 +14,7 @@ import { shareOrCopy } from './share.js';
 import { hasPlus } from './fv-auth.js';
 import { intlLocale, localeHref, readStrings } from './locale.js';
 import { readJSON, writeJSON } from './store.js';
+import { markSaved } from './saved-fields.js';
 import { initTagging } from './tagging.js';
 import { withRef } from './verse-list.js';
 
@@ -222,7 +223,8 @@ export function initVersePanel(tracking) {
     const key = verse.dataset.verseId;
     const texts = versionTexts(panel);
     const saved = (readJSON(KEYS.verseVersions, {}) || {})[key];
-    panel.querySelectorAll('[data-version-radio]').forEach((radio) => {
+    const radios = panel.querySelectorAll('[data-version-radio]');
+    radios.forEach((radio) => {
       radio.checked = radio.value === String(saved ?? '');
       radio.addEventListener('change', () => {
         if (!window.fvPlus?.gate(t('about.lbl.versions'))) {
@@ -235,8 +237,10 @@ export function initVersePanel(tracking) {
         if (radio.value === '') delete all[key];
         else all[key] = radio.value;
         writeJSON(KEYS.verseVersions, all);
+        markSaved(radios);
       });
     });
+    markSaved(radios);
   }
 
   panel.querySelector('[data-verse-close]').addEventListener('click', close);
@@ -363,6 +367,7 @@ export function initVersePanel(tracking) {
           const box = el('input');
           box.type = 'checkbox';
           box.checked = (l.refs || []).includes(ref);
+          markSaved([box]);
           box.addEventListener('change', () => {
             if (!window.fvPlus?.gate(t('nav.verseLists'))) {
               box.checked = !box.checked;
@@ -370,6 +375,7 @@ export function initVersePanel(tracking) {
             }
             const all = readJSON(KEYS.verseLists, []);
             writeJSON(KEYS.verseLists, all.map((x) => (x.id === l.id ? withRef(x, ref, box.checked) : x)));
+            markSaved([box]);
           });
           option.append(box, el('span', null, l.name));
           return option;

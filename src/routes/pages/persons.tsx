@@ -116,7 +116,7 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
             </h2>
             <form class="fl-choose" action={lhref(base)} method="get">
               <select class="fl-select" name="tid" aria-label={t('persons.era')} data-list-choose>
-                <option value="">{t('persons.allEras')}</option>
+                <option value="" selected={!era || !!query}>{t('persons.allEras')}</option>
                 {ERAS.map((e) => {
                   const n = ofRole.filter((p) => p.era === e).length;
                   return n > 0 && <option value={e} selected={e === era && !query}>{`${eraLabel(t, e)} (${n})`}</option>;

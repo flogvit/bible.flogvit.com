@@ -116,7 +116,7 @@ export function GroupSelect({
 }) {
   return (
     <select class="fl-select" data-group-select aria-label={label} hidden>
-      <option value="">{all}</option>
+      <option value="" selected>{all}</option>
       {groups.map((g) => (
         <option value={g.id} data-count={g.count}>{`${g.name} (${g.count})`}</option>
       ))}

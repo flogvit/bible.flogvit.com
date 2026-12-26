@@ -13,6 +13,7 @@ import { collectMine, countMine, mineHtml, refsOf } from './mine.js';
 import * as plan from './reading-plan.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON, settingOn, writeJSON } from './store.js';
+import { markSaved } from './saved-fields.js';
 import { chooseEdition, chosenEdition } from './edition-pref.js';
 import { commentaryOn } from './commentary-render.js';
 
@@ -195,6 +196,7 @@ if (root) {
         if (!note) return;
         const field = el('textarea', 'mv-field');
         field.value = note.content;
+        markSaved([field]);
         field.rows = Math.max(3, note.content.split('\n').length + 1);
         field.setAttribute('aria-label', t('rd.note'));
         const act = (label, cls, press) => {
@@ -406,6 +408,10 @@ if (root) {
     };
     box.querySelectorAll('[data-edition-shown]').forEach(wireEdition);
     countSwitches();
+    // Each choice is stored by its own listener, before the event comes up here.
+    const markChoices = () => markSaved(root.querySelectorAll('[data-setting], [data-edition-shown]'));
+    root.addEventListener('change', markChoices);
+    markChoices();
 
     // The reader's own editions, which live in IndexedDB.
     (async () => {
@@ -438,6 +444,7 @@ if (root) {
         wireEdition(input);
       }
       countSwitches();
+      markChoices();
     })();
 
     // Eksport/import av alle brukerdata (samme localStorage-nøkler).
@@ -497,6 +504,7 @@ if (root) {
       titleEl.value = current.title || '';
       const draft = (current.versions || []).find((v) => !v.locked) || current.versions?.[0];
       contentEl.value = draft?.content || '';
+      markSaved([titleEl, contentEl]);
     } else {
       // «Write a manuscript about this» on a chapter or a verse brings the place along.
       const { vers, ref } = Object.fromEntries(new URLSearchParams(location.search));
@@ -531,6 +539,7 @@ if (root) {
       if (draft) draft.content = content;
       else dev.versions.push({ id: `v-${now}`, name: '', content, createdAt: now, locked: false, presentations: [] });
       writeJSON(KEYS.devotionals, [...all.filter((d) => d.id !== dev.id), dev]);
+      markSaved([titleEl, contentEl]);
       current = dev;
       if (isNew) history.replaceState(null, '', localeHref(`/manuskripter/${dev.slug}/rediger`));
       savedEl.textContent = t('ms.saved');
@@ -944,6 +953,7 @@ if (mapRoot) {
       opt.value = String(y);
       yearSelect.appendChild(opt);
     }
+    markSaved([yearSelect]);
   }
 
   /**
