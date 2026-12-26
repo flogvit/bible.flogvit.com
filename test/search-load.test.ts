@@ -118,6 +118,18 @@ describe('a search has places of its own', () => {
     await finish(wave);
   });
 
+  // Through the real app: a route that answers before the page cache is never seen by it.
+  test.each(['/styles.css', '/css/search.css', '/js/search.js?v=1', '/versjon.json'])('an address that has fetched %s is a reader', async (file) => {
+    expect((await createApp().request(file, { headers: { 'x-forwarded-for': '84.208.1.1' } })).status).toBe(200);
+    const { ask, finish, begun } = gated();
+    const strangers = Array.from({ length: 40 }, (_, i) => ask(`/de/joh/3?bible=b${i}`, `10.0.0.${i}`));
+    await settle();
+    const reader = ask('/de/joh/3/16', '84.208.1.1');
+    await settle();
+    expect(begun('/de/joh/3/16')).toBe(true);
+    await finish([reader, ...strangers]);
+  });
+
   test('someone signed in searches outside the places', async () => {
     const { ask, finish, begun } = gated();
     const wave = Array.from({ length: 20 }, (_, i) => ask(`/de/sok?q=ord${i}`, `10.0.1.${i}`));

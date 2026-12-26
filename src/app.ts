@@ -95,8 +95,9 @@ export function createApp() {
   // sammenligner det med `<meta name="fv-versjon">` den ble rendret med. Øverst,
   // før sesjonen og retry-budsjettet: svaret leser ingen database og ingen
   // konto, og en fane spør hvert femte minutt. Uprefikset, som `/sitemap.xml`
-  // — det er ikke en side.
-  app.get('/versjon.json', (c) => c.json({ build: buildId() }, 200, { 'Cache-Control': 'no-store' }));
+  // — det er ikke en side. Gjennom `withPageCache` bare fordi den som spør, har en
+  // side åpen og er en leser (#382).
+  app.get('/versjon.json', withPageCache, (c) => c.json({ build: buildId() }, 200, { 'Cache-Control': 'no-store' }));
 
   // HVA HOLDER DEN PÅ? — svaret som fire saker har manglet (#19, #105, #106,
   // #216). Se `lib/minne-regnskap.ts` for hvorfor den finnes.
