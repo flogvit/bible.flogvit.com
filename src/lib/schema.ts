@@ -942,8 +942,8 @@ async function syncBookChapters(sql: SQL): Promise<void> {
  * innholdsoppdatering, mens `ensureSchema()` går ved HVER deploy — samme
  * plassering som ryddingen i #46 og #61, og av samme grunn.
  *
- * A table in `CONTENT_TABLES` does not go here in the release that stops reading
- * it: the MCP server still running needs it (#374, docs/claude/mcp.md).
+ * A table the MCP server reads does not go here: the one still running answers
+ * 503 on `/healthz` when it is missing (#374, docs/claude/mcp.md).
  */
 const REMOVED_TABLES = ['important_verses'];
 
