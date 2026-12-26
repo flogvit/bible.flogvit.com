@@ -144,7 +144,6 @@ const STAT_ROWS = [
   ['dailyVerses', 'Dagens vers', 'dagens vers'],
   ['readingPlans', 'Leseplaner', 'leseplaner'],
   ['gospelParallels', 'Evangelieparalleller', 'evangelieparalleller'],
-  ['verseMappings', 'Vers-mappinger', 'vers-mappinger'],
   ['stories', 'Bibelhistorier', 'historier'],
   ['numberSymbolism', 'Tallsymbolikk', 'tall'],
   ['days', 'Dager', 'dager'],
@@ -1476,42 +1475,8 @@ for (const lang of contentLanguages('gospel_parallels')) {
   }
 }
 
-// Importer vers-mappinger
-console.log('Importerer vers-mappinger...');
-const mappingsPath = path.join(GENERATE_PATH, 'mappings');
-if (fs.existsSync(mappingsPath)) {
-  await sql.begin(async (tx) => {
-    const files = fs.readdirSync(mappingsPath).filter((f) => f.endsWith('.json'));
-
-    for (const file of files) {
-      const filePath = path.join(mappingsPath, file);
-      const content = fs.readFileSync(filePath, 'utf-8');
-      const contentHash = computeHash(content);
-      const mappingId = file.replace('.json', '');
-
-      if (unchanged(stats.verseMappings, 'verse_mapping', mappingId, contentHash)) continue;
-
-      try {
-        const data = JSON.parse(content);
-        await tx`
-          REPLACE INTO verse_mappings (id, name, description, book_names, verse_map, unmapped)
-          VALUES (${data.id || mappingId}, ${data.name || mappingId}, ${data.description || null}, ${JSON.stringify(data.bookNames)}, ${JSON.stringify(data.verseMap)}, ${data.unmapped ? JSON.stringify(data.unmapped) : null})
-        `;
-        await setContentHash(tx, 'verse_mapping', mappingId, contentHash);
-        stats.verseMappings.updated++;
-      } catch (e) {
-        console.error(`Ugyldig JSON i ${file}:`, e);
-      }
-    }
-    console.log(`  Importerte ${stats.verseMappings.updated} vers-mappinger`);
-  });
-} else {
-  console.log('  Ingen mappinger-mappe funnet');
-}
-
-
-// Importer verk (artikler/bøker fra contrib-pipelinen) — språknøytral flat
-// katalog som mappings. KVN-kolonnene er bit-shift-kodingen fra
+// Importer verk (artikler/bøker fra contrib-pipelinen) — én språknøytral,
+// flat katalog. KVN-kolonnene er bit-shift-kodingen fra
 // kvn/src/types.ts; level avledes av spennet for visningsgruppering.
 console.log('Importerer verk (verse_works)...');
 

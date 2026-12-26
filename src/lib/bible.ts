@@ -2440,28 +2440,6 @@ export async function getBibleEditionById(id: string): Promise<
   return { ...row, meta, license };
 }
 
-// --- Verse mappings ---
-
-export interface VerseMapping {
-  id: string;
-  name: string;
-  description: string | null;
-  book_names: string;
-  verse_map: string;
-  unmapped: string | null;
-}
-
-export async function getAllVerseMappings(): Promise<{ id: string; name: string; description: string | null }[]> {
-  const sql = getSql();
-  return await sql`SELECT id, name, description FROM verse_mappings ORDER BY name` as { id: string; name: string; description: string | null }[];
-}
-
-export async function getVerseMappingById(id: string): Promise<VerseMapping | undefined> {
-  const sql = getSql();
-  const [row] = await sql`SELECT * FROM verse_mappings WHERE id = ${id}` as VerseMapping[];
-  return row;
-}
-
 // === Stories (Bibelhistorier) ===
 
 export interface StoryReference {

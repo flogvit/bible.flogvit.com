@@ -20,7 +20,7 @@ export const FREE_BIBLE_DIR = process.env.FREE_BIBLE_DIR
   : path.join(process.cwd(), '..', 'free-bible');
 
 // Alle oppslag er scopet på språk (se schema.ts): samme content_key finnes én
-// gang per språk. Språknøytralt innhold (kapitler, word4word, vers-mappinger)
+// gang per språk. Språknøytralt innhold (kapitler, word4word, verk)
 // føres på gulvet, som også er defaulten her.
 
 /**
