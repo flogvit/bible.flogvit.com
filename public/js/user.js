@@ -411,7 +411,6 @@ if (root) {
     // Each choice is stored by its own listener, before the event comes up here.
     const markChoices = () => markSaved(root.querySelectorAll('[data-setting], [data-edition-shown]'));
     root.addEventListener('change', markChoices);
-    markChoices();
 
     // The reader's own editions, which live in IndexedDB.
     (async () => {
