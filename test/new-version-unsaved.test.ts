@@ -36,7 +36,12 @@ beforeAll(async () => {
   const app = createApp();
   // What the reader has stays in the browser: no sync writes to the shared database.
   server = startServer({
-    fetch: (req) => (new URL(req.url).pathname.startsWith('/api/sync') ? new Response(null, { status: 503 }) : app.fetch(req)),
+    fetch: (req) => {
+      const { pathname } = new URL(req.url);
+      if (pathname.startsWith('/api/sync')) return new Response(null, { status: 503 });
+      if (pathname.startsWith('/api/shares')) return Response.json({ shares: [{ itemId: 'dev-1', token: 'shared-link' }] });
+      return app.fetch(req);
+    },
   });
   base = server.url.origin;
   chrome = await Chrome.launch();
@@ -248,6 +253,24 @@ describe('WITH WHAT THE READER HAS', () => {
     expect(await firstPress(page)).toBe('reloads');
     expect(await content()).toBe('What I wrote, and more');
   });
+
+  test('SAVED: a manuscript that is shared, with its link in place', async () => {
+    await page.navigate(`${base}/en/manuskripter/my-text`);
+    await until(page, '.share-row:not([hidden])');
+    expect(await page.evaluate(() => document.querySelector<HTMLInputElement>('.share-link')!.value)).toContain('/en/delt/shared-link');
+    expect(await firstPress(page)).toBe('reloads');
+  });
+
+  // The place comes from the address, and a reload writes it again.
+  for (const query of ['vers=joh-3-16', 'ref=John+3:16']) {
+    test(`UNTOUCHED, then NOT SAVED: a new manuscript about a place (?${query})`, async () => {
+      await page.navigate(`${base}/en/manuskripter/ny?${query}`);
+      expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('[data-editor-content]')!.value)).toStartWith('[ref:');
+      expect(await firstPress(page)).toBe('reloads');
+      await write('[data-editor-content]', 'My own words');
+      expect(await firstPress(page)).toBe('warns');
+    });
+  }
 
   test('NOT SAVED: a manuscript written by a reader without plus', async () => {
     await page.evaluate(() => (document.cookie = 'fv-session=; path=/; max-age=0'));

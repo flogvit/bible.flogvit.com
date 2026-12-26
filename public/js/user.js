@@ -511,6 +511,7 @@ if (root) {
       const book = p && refBooks.find((b) => b.slug === p.slug);
       if (book) contentEl.value = `${refTag(book, p.chapter, p.start, p.end)}\n\n`;
       else if (ref) contentEl.value = `[ref:${ref.replace(/[[\]]/g, '')}]\n\n`;
+      markSaved([contentEl]); // A reload writes it again from the address.
     }
 
     const paint = () => {
@@ -692,6 +693,7 @@ function shareBlock(dev) {
   const shown = (token) => {
     const has = !!token;
     linkInput.value = has ? `${location.origin}${localeHref(`/delt/${token}`)}` : '';
+    markSaved([linkInput]);
     linkRow.hidden = !has;
     createBtn.hidden = has;
     copyBtn.hidden = !has;
