@@ -616,10 +616,11 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
     }
   });
 
-  // The page gets the new sync.js at once (`?v=`), but the service worker answers
-  // its imports with the copy from the last visit. An import that copy does not
-  // export stops the whole module, and what the reader changes is never sent.
-  test('the new sync.js runs with the replay-change.js of the last visit', async () => {
+  // The service worker still has the module from the last visit. The new sync.js
+  // used to get that one, and an import it does not export stopped the whole
+  // script: what the reader changed was never sent. The import map gives sync.js
+  // the module of its own version (sw-module-versions.test.ts has every script).
+  test('a replay-change.js left from the last visit is not used, and a change is sent', async () => {
     const page = await openSignedIn(b, '/nb/emner', 'offline');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
@@ -630,8 +631,9 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
     });
     let t0 = Date.now();
     await page.navigate(`${base()}/nb/emner`);
-    const exported = await page.evaluate(async () => Object.keys(await import('/js/replay-change.js' as string)).sort());
-    expect(exported).toEqual(['replayChange', 'same']);
+    // The old one takes no notice of what the server has: two parameters, not three.
+    const parameters = await page.evaluate(async () => (await import('/js/replay-change.js' as string)).replayChange.length);
+    expect(parameters).toBe(3);
     await waitForSync(page, t0);
 
     t0 = Date.now();

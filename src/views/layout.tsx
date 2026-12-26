@@ -19,7 +19,7 @@ import { ACCOUNT_URL, loginUrlHere } from '../lib/session.ts';
 import { DEFAULT_LOCALE, LOCALES, href, makeT, ogLocale, type Locale, type Translator, lhref } from '../lib/i18n.ts';
 import { tCtx, islandStrings, type MessageKey } from '../lib/i18n.ts';
 import { absoluteUrl } from '../lib/site-url.ts';
-import { assetUrl } from '../lib/static-cache.ts';
+import { assetUrl, importMap } from '../lib/static-cache.ts';
 import { buildId } from '../lib/build-id.ts';
 import { shareCard, type ShareCard } from '../lib/share-card.ts';
 import familyMenu from '../lib/family-menu.json' with { type: 'json' };
@@ -642,11 +642,16 @@ export function VersionHead() {
   );
 }
 
+/** The module scripts of a page, as paths: those every page has, then its own. */
+export const pageScripts = (own: readonly string[] = []) =>
+  ['chrome.js', 'shortcuts.js', 'plus.js', 'sync.js', 'cmdk.js', 'pwa.js', ...own].map((s) => `/js/${s}`);
+
 /** Fullt HTML-dokument med familie-chromen. */
 export function Layout(props: LayoutProps) {
   const t = makeT(props.locale);
   const desc = props.description ?? t('chrome.searchPlaceholder');
   const card = props.shareCard ?? shareCard();
+  const scripts = pageScripts(props.scripts);
   return (
     <>
       {raw('<!DOCTYPE html>')}
@@ -656,6 +661,8 @@ export function Layout(props: LayoutProps) {
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           {raw(PREFS_READ_SNIPPET)}
           {raw(TEXT_SIZE_SNIPPET)}
+          {/* Before every module script and `modulepreload`: some browsers take no map after the first (#375). */}
+          {raw(`<script type="importmap">${importMap(scripts)}</script>`)}
           <title>{props.title}</title>
           <meta name="description" content={desc} />
           {props.noindex && <meta name="robots" content="noindex,follow" />}
@@ -710,14 +717,8 @@ export function Layout(props: LayoutProps) {
             {props.children}
           </main>
           <Footer t={t} locale={props.locale} />
-          <script type="module" src={assetUrl('/js/chrome.js')} />
-          <script type="module" src={assetUrl('/js/shortcuts.js')} />
-          <script type="module" src={assetUrl('/js/plus.js')} />
-          <script type="module" src={assetUrl('/js/sync.js')} />
-          <script type="module" src={assetUrl('/js/cmdk.js')} />
-          <script type="module" src={assetUrl('/js/pwa.js')} />
-          {(props.scripts ?? []).map((s) => (
-            <script type="module" src={assetUrl(`/js/${s}`)} />
+          {scripts.map((path) => (
+            <script type="module" src={assetUrl(path)} />
           ))}
         </body>
       </html>

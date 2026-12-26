@@ -8,7 +8,8 @@
 
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
-import { Layout } from '../../views/layout.tsx';
+import { assetUrl, importedModules } from '../../lib/static-cache.ts';
+import { Layout, pageScripts } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { layoutProps, makeT, tFor, type Locale, lhref } from '../../lib/i18n.ts';
 import { booksData, bookName, bookAbbr } from '../../lib/books-data.ts';
@@ -322,8 +323,14 @@ r.get('/offline-fallback', async (c) => {
     hebrew: getOriginalLanguage(b.id) === 'hebrew',
   }));
   const editions = await offlineEditions();
+  const scripts = ['offline-reader.js'];
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('foot.offline')} — FLOGVIT.bible`} description={t('off.youAreOffline')} styles={['reading.css', 'offline-chapter.css', 'offline.css']} scripts={['offline-reader.js']}>
+    <Layout {...layoutProps(c)} title={`${t('foot.offline')} — FLOGVIT.bible`} description={t('off.youAreOffline')} styles={['reading.css', 'offline-chapter.css', 'offline.css']} scripts={scripts}>
+      {/* The import map asks for the modules with their version. The service worker
+          stores what stands in `href` here, also one from before the map (#375). */}
+      {importedModules(pageScripts(scripts)).map((path) => (
+        <link rel="modulepreload" href={assetUrl(path)} />
+      ))}
       <div class="offline-reader-main">
         <div class="reading-container">
           <div

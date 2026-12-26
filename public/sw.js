@@ -60,6 +60,9 @@ async function storable(res) {
  * rekursivt. Det holder ikke at filene «pleier» å ligge i den statiske cachen:
  * offline-reader.js lastes bare av skallet, så den har aldri vært hentet før
  * nettet er borte.
+ *
+ * The shell is stored whole or not at all (#380): a file that cannot be fetched
+ * throws, the shell from before stays, and the next page view tries again.
  */
 async function cacheOfflineShell(lang, force = false) {
   if (!lang) return false;
@@ -79,8 +82,8 @@ async function cacheOfflineShell(lang, force = false) {
   async function cacheAsset(path) {
     if (seen.has(path)) return;
     seen.add(path);
-    const r = await fetch(path).catch(() => null);
-    if (!r || !r.ok) return;
+    const r = await fetch(path);
+    if (!r.ok) throw new Error(`${path}: ${r.status}`);
     await cache.put(path, r.clone());
     if (!/\.js(?:\?|$)/.test(path)) return;
     const src = await r.text();

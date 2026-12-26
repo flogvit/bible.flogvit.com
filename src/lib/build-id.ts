@@ -9,7 +9,7 @@
 // med samme kode gir samme id, og en deploy som bare endrer serverkode ber
 // ingen laste på nytt. Hele katalogene hashes, ikke bare inngangspunktene
 // layout skriver ut: modulene importerer hverandre (`./locale.js`, `./dom.js`
-// …) uten `?v=`, så en endring i én av dem er like mye en ny versjon.
+// …), så en endring i én av dem er like mye en ny versjon.
 // `sw.js` er med fordi service workeren også er klientkode.
 
 import { createHash } from 'node:crypto';

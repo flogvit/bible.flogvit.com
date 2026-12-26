@@ -65,11 +65,19 @@ navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
   opp; det er klientens eget tall bare når raden er nøyaktig det klienten sendte,
   ellers tar `unanswered` en flettet versjon for klientens egen. Uten
   `baseUpdatedAt` (gammel `sync.js`, andre API-klienter) vinner nyeste.
-- **En ny eksport i en modul som alt er ute, stopper den nye importøren (#370):**
-  service workeren svarer på uversjonerte importer med kopien fra forrige besøk. Legg
-  det nye i en ny fil.
-- **Offline (#14, #136):** skallet caches PER SPRÅK (`cacheOfflineShell()`),
-  nedlastingen går forbi SW-cachen (`x-bibel-offline`).
+- **En importert modul har samme versjon som skriptet som importerer den (#370, #375):**
+  `importMap()` i `static-cache.ts` gir `./x.js` sin `?v=`, og kartet står i
+  `Layout` før første skript. Uten det svarte service workeren med modulen fra
+  forrige besøk, og et skript som trengte noe nytt i den, startet aldri: en krasj
+  ingen feillogg på serveren ser. En side med eget `<head>` og et skript som
+  importerer, må ha kartet selv. Safari før 16.4 kjenner ikke import maps: skal
+  skriptet starte der også første gang, legg en ny eksport i en ny fil.
+- **`immutable` gis bare når `v` er hashen av fila som sendes (#380)**, ellers
+  blir nytt innhold liggende i et år under en gammel adresse.
+- **Offline (#14, #136):** skallet caches PER SPRÅK (`cacheOfflineShell()`), helt
+  eller ikke i det hele tatt (#380), nedlastingen går forbi SW-cachen
+  (`x-bibel-offline`). Skallet nevner modulene i `modulepreload`: det er bare det
+  som står i `href`/`src` en eldre service worker lagrer med versjon.
 - **«Ny versjon er lagt ut» (#161):** `public/js/ny-versjon.js` er en byte-kopi av
   portalens — endres i portalen. `sw.js` kaller ikke `skipWaiting()` ved install.
 - **Mitt (#351):** favoritter, notater, emner og lister er ÉN side

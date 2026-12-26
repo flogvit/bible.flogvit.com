@@ -26,6 +26,9 @@ interface Entry {
   size: number;
 }
 
+/** The `?v=` of a content hash: `assetUrl()` writes it, `staticCache()` recognises it. */
+const versionOf = (hash: string) => hash.slice(0, 8);
+
 const etags = new Map<string, Entry>();
 // Vokser med ANTALL statiske filer som er servert, ikke med trafikken — den
 // er altså bundet av imaget. Meldt likevel: et regnskap som bare viser de
@@ -68,9 +71,8 @@ async function etagFor(path: string): Promise<string | null> {
  * Hashen er av INNHOLDET, så den endrer seg bare når fila gjør det — en deploy
  * som ikke rører CSS-en beholder cachen.
  *
- * Merk: dette dekker inngangspunktene layout skriver ut. Modulimportene inne i
- * `public/js/` (`./locale.js`, `./dom.js`, `./store.js`, `./fv-auth.js` …) får
- * ingen `?v=` og lener seg på ETag-en.
+ * Modulimportene inne i `public/js/` (`./locale.js`, `./dom.js` …) får sin
+ * versjon av `importMap()` under.
  */
 const versioned = new Map<string, string>();
 registrerMinnekilde('static-cache/versioned', () => ({ oppforinger: versioned.size }));
@@ -82,13 +84,56 @@ export function assetUrl(path: string): string {
   try {
     // Synkron lesing: layout rendres synkront, filene er små, og hver fil leses
     // nøyaktig én gang per prosess.
-    url = `${path}?v=${Bun.hash(readFileSync(`./public${path}`)).toString(16).slice(0, 8)}`;
+    url = `${path}?v=${versionOf(Bun.hash(readFileSync(`./public${path}`)).toString(16))}`;
   } catch {
     // Fila finnes ikke (eller er uleselig) — uversjonert URL er riktigere enn
     // å ta ned sida for en manglende stilfil.
   }
   versioned.set(path, url);
   return url;
+}
+
+const transpiler = new Bun.Transpiler({ loader: 'js' });
+const imports = new Map<string, string[]>();
+registrerMinnekilde('static-cache/imports', () => ({ oppforinger: imports.size }));
+
+/** The modules a script imports itself, `import()` too, as paths under `public/`. */
+function importsOf(path: string): string[] {
+  let found = imports.get(path);
+  if (!found) {
+    try {
+      const source = readFileSync(`./public${path}`, 'utf8');
+      found = transpiler.scanImports(source).map((i) => new URL(i.path, `http://x${path}`).pathname);
+    } catch {
+      found = []; // As in assetUrl(): a missing script does not take the page down.
+    }
+    imports.set(path, found);
+  }
+  return found;
+}
+
+/** Every module the scripts reach through their imports. */
+export function importedModules(scripts: readonly string[]): string[] {
+  const reached = new Set<string>();
+  const visit = (path: string) => {
+    for (const module of importsOf(path)) {
+      if (reached.has(module)) continue;
+      reached.add(module);
+      visit(module);
+    }
+  };
+  scripts.forEach(visit);
+  return [...reached];
+}
+
+/**
+ * The import map that gives every module the page's scripts import its version
+ * (#375). `./dom.js` in a script has none, and the service worker answered it
+ * with the copy from the last visit: a new script that needed something the old
+ * module lacks never started. A browser without import maps does as before.
+ */
+export function importMap(scripts: readonly string[]): string {
+  return JSON.stringify({ imports: Object.fromEntries(importedModules(scripts).map((path) => [path, assetUrl(path)])) });
 }
 
 /**
@@ -137,7 +182,11 @@ export function staticCache(prefixes: readonly string[]): MiddlewareHandler {
     // Med `?v=<innholdshash>` er URL-en innholdsadressert: endres fila, endres
     // URL-en. Da kan den caches hardt. Uten `v` er `no-cache` riktig — da må
     // leseren spørre, og ETag-en gjør svaret billig (304, tom kropp).
-    const cacheControl = c.req.query('v')
+    //
+    // The hash of ANOTHER version gets the same as none (#380): a page from
+    // before the deploy asks with the old hash and is sent the file we have now,
+    // which must not be kept for a year under that address.
+    const cacheControl = c.req.query('v') === versionOf(etag.slice(1, -1))
       ? 'public, max-age=31536000, immutable'
       : 'public, no-cache';
 

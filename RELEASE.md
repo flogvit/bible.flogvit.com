@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-26 — The page works also right after an update
+
+**Bug fixes**
+- The first page you opened after an update could be left without its menu, its study tools or the saving of your changes, until you opened another page. That no longer happens.
+- Reading without a connection still works when the connection drops while the page is being saved for it.
+
 ## 2026-12-26 — A chapter opens at once, also when the site is busy
 
 **Polish**

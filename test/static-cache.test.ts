@@ -163,10 +163,19 @@ describe('cache-busting', () => {
   });
 
   it('versjonert URL caches hardt, uversjonert må revalideres', async () => {
-    const versioned = await app.request('/css/home.css?v=abc12345');
+    const html = await (await app.request('/nb')).text();
+    const versioned = await app.request(/\/css\/home\.css\?v=[0-9a-f]+/.exec(html)![0]);
     expect(versioned.headers.get('cache-control')).toContain('immutable');
     const plain = await app.request('/css/home.css');
     expect(plain.headers.get('cache-control')).toBe('public, no-cache');
+  });
+
+  // A page from another release asks with that release's hash and gets the file we
+  // have now. Kept for a year, that is new content under an old version (#380).
+  it('an address with the hash of another version is not kept', async () => {
+    const other = await app.request('/css/home.css?v=abc12345');
+    expect(other.status).toBe(200);
+    expect(other.headers.get('cache-control')).toBe('public, no-cache');
   });
 
   it('hashen følger innholdet, ikke filnavnet', async () => {
