@@ -38,6 +38,7 @@ test('the hits are the ones reading all of the text gives', async () => {
   // And it narrows: a word in a few sections is not looked for in thousands.
   expect(commentaryCandidates('covenant', 'en')!.length).toBeGreaterThan(100);
   expect(commentaryCandidates('Nikodemus', 'nb')!.length).toBeLessThan(300);
+  expect(commentaryCandidates('covenant grace', 'en')!.length).toBeLessThan(commentaryCandidates('covenant', 'en')!.length);
   expect(commentaryCandidates('xqzzy', 'en')).toEqual([]);
   expect(commentaryCandidates('--', 'en')).toBeNull();
 });

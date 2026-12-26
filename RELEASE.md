@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-26 — Searching is quicker, and never keeps a page waiting
+
+**Polish**
+- A search takes a fraction of the time it did, and the next page of verses, one testament or one book of the same search comes at once.
+
+**Bug fixes**
+- When many programs searched at the same time, verse pages and chapters could answer that the site was overloaded. Searches now wait for each other, and never for or before the pages you read.
+
 ## 2026-12-26 — Reload means reload
 
 **Bug fixes**

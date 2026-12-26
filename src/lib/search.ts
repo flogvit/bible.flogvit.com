@@ -111,13 +111,13 @@ const personNames = (language: string) =>
 /** As the tables compare: å is a letter of its own, so «ånd» is not «And (King of Bashan)». */
 const danish = new Intl.Collator('da', { sensitivity: 'base' });
 
-/** The person the query is the name of:the one called that, or the only one whose name begins with it. */
+/** The person the query is the name of: the one called that, or the only one whose name begins with it. */
 export async function findPerson(query: string, lang = currentContentLanguage()): Promise<NamedHit | null> {
   const people = await inLanguage(lang, async (language) =>
     (await personNames(language)).filter((p) => danish.compare(p.name.slice(0, query.length), query) === 0));
   const exact = people.filter((p) => same(p.name, query));
   const first = people.filter((p) => same(p.name.split(/[\s,(]/)[0]!, query));
-  const hit = exact[0] ??(first.length === 1 ? first[0] : undefined);
+  const hit = exact[0] ?? (first.length === 1 ? first[0] : undefined);
   return hit ? { title: hit.name, line: [hit.title, hit.summary].filter(Boolean).join('. '), url: `/personer/${hit.id}` } : null;
 }
 
@@ -325,12 +325,11 @@ export interface Within {
 
 export type Place = [book: number, chapter: number, verse: number];
 
-/** The rows as they come from the database, in the order of the Bible. Sorted here, so it never picks its index by the order (#282). */
-const places = (rows: { book_id: number; chapter: number; verse: number }[]): Place[] =>
-  rows.map((row): Place => [row.book_id, row.chapter, row.verse]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+const placeOf = (row: { book_id: number; chapter: number; verse: number }): Place => [row.book_id, row.chapter, row.verse];
 
-// FORCE INDEX: reads the edition, not the whole table (#282).
-const IN_EDITION = 'FROM verses v FORCE INDEX (idx_verses_bible) WHERE v.bible = ?';
+const PLACES_SQL_HEAD = 'SELECT v.book_id, v.chapter, v.verse, ';
+// FORCE INDEX: reads the edition, not the whole table (#282). Sorted in JS for the same reason.
+const PLACES_SQL_FROM = ' AS whole FROM verses v FORCE INDEX (idx_verses_bible) WHERE v.bible = ? AND ';
 
 /**
  * Every verse with the query as it stands; without any, every verse with all of
@@ -340,23 +339,25 @@ const IN_EDITION = 'FROM verses v FORCE INDEX (idx_verses_bible) WHERE v.bible =
 export async function placesWith(query: string, bible: string): Promise<{ places: Place[]; marks: string[] }> {
   const whole = wordIn('v.text', query);
   const words = queryWords(query);
-  const several = words.length > 1;
-  const each = several ? words.map((word) => wordIn('v.text', word)) : [whole];
+  const each = words.length > 1 ? words.map((word) => wordIn('v.text', word)) : [whole];
   const rows = (await getSql().unsafe(
-    `SELECT v.book_id, v.chapter, v.verse, ${several ? whole.where : '1'} AS whole ${IN_EDITION} AND ${each.map((w) => w.where).join(' AND ')}`,
-    [...(several ? whole.params : []), bible, ...each.flatMap((w) => w.params)],
+    PLACES_SQL_HEAD + whole.where + PLACES_SQL_FROM + each.map((w) => w.where).join(' AND '),
+    [...whole.params, bible, ...each.flatMap((w) => w.params)],
   )) as unknown as { book_id: number; chapter: number; verse: number; whole: number | bigint }[];
   const asItStands = rows.filter((row) => Number(row.whole) === 1);
-  return asItStands.length || !several ? { places: places(asItStands), marks: [query] } : { places: places(rows), marks: words };
+  const places = (asItStands.length ? asItStands : rows).map(placeOf).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+  return { places, marks: asItStands.length ? [query] : words };
 }
 
 /** Every verse with an original word. Hebrew is compared letter by letter with its vowels: Saul is not Sheol. */
 export async function placesOf({ language, forms }: Pick<OriginalWord, 'language' | 'forms'>): Promise<Place[]> {
   const word = language === 'hebrew' ? 'word COLLATE utf8mb4_bin' : 'word';
-  return places((await getSql().unsafe(
-    `SELECT DISTINCT book_id, chapter, verse FROM word4word WHERE bible = ? AND ${word} IN (${forms.map(() => '?').join(',')})`,
+  const rows = (await getSql().unsafe(
+    `SELECT DISTINCT book_id, chapter, verse FROM word4word WHERE bible = ? AND ${word} IN (${forms.map(() => '?').join(',')})
+     ORDER BY book_id, chapter, verse`,
     [EDITION[language].words, ...forms],
-  )) as unknown as { book_id: number; chapter: number; verse: number }[]);
+  )) as unknown as { book_id: number; chapter: number; verse: number }[];
+  return rows.map(placeOf);
 }
 
 const VERSES_AT_SQL = `

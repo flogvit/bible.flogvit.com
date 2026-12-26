@@ -20,7 +20,7 @@ Detaljene bak «Drift» i `CLAUDE.md` (#316). Sakene står i skill `db-avbrudd`,
 GET-HTML-sider caches, og render over semafor-taket får utløpt cache-innhold
 (stale) eller 503 + `Retry-After: 30` etter kort kø. Innloggede går alltid
 utenom. Env: `RENDER_MAX_CONCURRENT` (6), `RENDER_QUEUE_MAX` (samme tall som
-taket), `RENDER_QUEUE_WAIT_MS` (3000),
+taket), `RENDER_QUEUE_WAIT_MS` (3000), `RENDER_MAX_SEARCHES` (2),
 `PAGE_CACHE_TTL_MS` (1 time), `PAGE_CACHE_VERSION_CHECK_MS` (30 s) og
 `DB_POOL_MAX` (default 5 — sett den etter hva databasen din tåler; en for liten
 pool var nettopp det som ga 502 under samtidighet).
@@ -35,8 +35,9 @@ til alle. Standarden er derfor lav og skal MÅLES, ikke gjettes oppover.
 - **#19 Køen er like lang som taket**, og plassen går til den FERSKESTE (LIFO);
   er køen full, svarer forespørselen straks. TTL-en er en time med invalidering
   på `db_meta.sync_version`.
-- **#332 En leser går foran en skraper.** Leser = cookie som heter `fv-…`, eller
-  `Referer` på egen vert; ALDRI nettleserstrengen. Alle andre får høyst to
+- **#332, #382 En leser går foran en skraper.** Leser = cookie som heter `fv-…`,
+  eller en adresse som har hentet CSS, JS eller `/versjon.json` det siste døgnet;
+  ALDRI nettleserstrengen og aldri `Referer` alene (skraperen sender en av våre). Alle andre får høyst to
   tredeler av plassene, og lesere går først i køen; er den full, tar de plassen
   til den eldste som ikke er leser.
 - **#126, #332 Én avsender får høyst `RENDER_MAX_PER_SENDER`** (halve taket)
@@ -44,6 +45,17 @@ til alle. Standarden er derfor lav og skal MÅLES, ikke gjettes oppover.
   rad og `RENDER_SENDER_PER_SECOND` (0,5) over tid. Over det: **429** +
   `Retry-After`; 503 betyr at siden som helhet er full. Lesere og andre på samme
   adresse telles hver for seg; avsenderen er HØYRE ledd i X-Forwarded-For.
+- **#382 Søkene har egne plasser** (`/sok`, `RENDER_MAX_SEARCHES`) med egen kø ved
+  siden av sidenes, og ingen av dem tar den andres. Hver avsender telles for seg i
+  hver, men farten er felles. Et søk stiller basen ETT spørsmål om gangen: legg
+  aldri oppslagene i `/sok` i `Promise.all`, da tar de forbindelsene fra sidene.
+- **#382 Det et søk fant, huskes** (`rememberedSearch()`, `SEARCH_CACHE_MAX_BYTES`
+  8 MB), så neste side, testamente og bok ikke leser utgaven på nytt.
+- **#382 Ordlista over kommentarene** (`commentary-index.ts`, ~7 MB pluss ordene,
+  bare i webserveren) sier hvilke seksjoner et ord KAN stå i; SQL-en avgjør. Den
+  lages i bakgrunnen av det første søket etter oppstart og import, og til da leses
+  teksten som før. Endres `word-match.ts` eller tabellenes collation, må `fold()`
+  følge med: `test/commentary-index.test.ts` prøver hvert bokstavpar mot basen.
 - **#332 En side som ligger i cachen, svares aldri med et nei:** den utløpte
   serveres med en gang når det ikke er plass, avsenderen er over sitt, eller
   renderen gir 5xx. Samtidige spørsmål om samme side deler én render. Sider med
