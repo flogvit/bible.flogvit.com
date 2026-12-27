@@ -621,6 +621,14 @@ export interface LayoutProps {
    * som er riktig for alt som er én spalte.
    */
   wide?: boolean;
+  /**
+   * The book whose cover and colour the page has: the book of a chapter, or the
+   * one that stands for the page (`lib/page-book.ts`). Left out, the paper stays
+   * as it is: settings, account, help and the manuscript editor.
+   */
+  book?: number;
+  /** The band at the top (`Band` in cover.tsx), in the full width of the page. */
+  band?: Child;
 }
 
 /**
@@ -655,7 +663,7 @@ export function Layout(props: LayoutProps) {
   return (
     <>
       {raw('<!DOCTYPE html>')}
-      <html lang={props.locale}>
+      <html lang={props.locale} class={props.book ? `in-book book-${props.book}` : undefined}>
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -698,6 +706,7 @@ export function Layout(props: LayoutProps) {
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
           <link rel="stylesheet" href={GOOGLE_FONTS} />
           <link rel="stylesheet" href={assetUrl('/styles.css')} />
+          <link rel="stylesheet" href={assetUrl('/css/covers.css')} />
           <link rel="stylesheet" href={assetUrl('/css/shortcuts.css')} />
           <link rel="stylesheet" href={assetUrl('/css/cmdk.css')} />
           {(props.styles ?? []).map((s) => (
@@ -713,8 +722,9 @@ export function Layout(props: LayoutProps) {
             {tCtx()('common.skipToContent')}
           </a>
           <Header t={t} locale={props.locale} />
-          <main id="innhold" class={props.wide ? 'site-main site-main-wide' : 'site-main'}>
-            {props.children}
+          <main id="innhold">
+            {props.band}
+            <div class={`site-main${props.wide ? ' site-main-wide' : ''}`}>{props.children}</div>
           </main>
           <Footer t={t} locale={props.locale} />
           {scripts.map((path) => (

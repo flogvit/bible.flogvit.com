@@ -21,6 +21,9 @@ import { StrongsText } from '../../views/strongs-text.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { OriginalVerseStrip, VerseView, verseUrl } from '../../views/verse-display.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
+import { Band, CoverArt } from '../../views/cover.tsx';
+import { bookMinutes, coverVerse } from '../../lib/covers.ts';
+import { minutesLabel } from '../../views/minutes.ts';
 import { Icon } from '../../views/icons.tsx';
 import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-panel.tsx';
 import { StudyPanel, chapterTheme, type StudyData } from '../../views/study-panel.tsx';
@@ -388,7 +391,6 @@ function ChapterInsights({ t, insight }: { t: Translator; insight: any }) {
       <summary class="insights-toggle">
         <span class="insights-toggle-icon" aria-hidden="true"></span>
         <span>{insight.buttonText}</span>
-        <span class="insights-toggle-hint">{insight.hint}</span>
       </summary>
       <div class="insights-content">
         <p class="insights-intro">
@@ -652,6 +654,7 @@ function VerseBlock({
   secondary,
   lang,
   slug,
+  initial,
 }: {
   data: DisplayVerse;
   bookId: number;
@@ -660,6 +663,8 @@ function VerseBlock({
   lang?: string;
   /** The book as it is written in `/vers/<ref>`. */
   slug: string;
+  /** The verse a book begins with: its first letter is set large. */
+  initial?: boolean;
 }) {
   const v = data.verse;
   const n = v.verse;
@@ -677,7 +682,7 @@ function VerseBlock({
   return (
     <div
       id={`v${n}`}
-      class="verse"
+      class={initial ? 'verse is-initial' : 'verse'}
       data-verse-num={n}
       data-verse-id={`${bookId}-${v.chapter}-${n}`}
       data-ref={verseRefLabel(bookId, v.chapter, n)}
@@ -830,9 +835,10 @@ r.get('/vers/:ref', async (c) => {
         styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
         scripts={['ref-preview.js', 'verse-rows.js']}
         noindex
+        book={book.id}
+        band={<Band book={book.id} title={name} back={{ href: `/${slug}/${chapter}${choice.query}#v${verse}`, label: verseRefName(book.id, chapter) }} />}
       >
         <article class="rd-verse-page">
-          <h1>{name}</h1>
           <EditionMissing missing={choice.missing} shown={choice.editionById.get(served.id)} t={t} />
           <p class="rd-verse-quote" lang={lang} dir={langDir(lang)}>{data.verse.text}</p>
           <p>
@@ -934,6 +940,15 @@ r.get('/:book/:chapter', async (c) => {
   }${userSecondary ? `d.userSecondary=${JSON.stringify(userSecondary)};` : ''}})(document.body.dataset);`;
 
   const props = layoutProps(c);
+  const first = chapter === 1;
+  const cover = coverVerse(book.id);
+  // Of a long book the minutes say nothing: nobody reads it in one go.
+  const minutes = bookMinutes(book.id);
+  const bookSize = [
+    book.chapters === 1 ? t('s.oneChapter') : t('s.chapters', { n: book.chapters }),
+    ...(minutes < 60 ? [minutesLabel(minutes, t)] : []),
+  ].join(' · ');
+  const hint = (data.insight as { hint?: string } | null)?.hint;
   const controls = { book, chapter, queryTo, prev, next, edition: editionById.get(bible) ?? null, t };
 
   return c.html(
@@ -947,6 +962,28 @@ r.get('/:book/:chapter', async (c) => {
       shareCard={chapterShareCard(book.id, chapter, props.locale)}
       styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
       scripts={['reading.js', 'studium.js', 'ref-preview.js', 'tagging.js', 'user-bibles.js']}
+      book={book.id}
+      band={
+        <Band
+          book={book.id}
+          chapter
+          open={first}
+          title={first ? bookName(book) : chapterName}
+          heard={first ? '1' : undefined}
+          sub={first ? bookSize : hint}
+        >
+          {first && (
+            <p class="band-from">
+              {t('cover.from')}{' '}
+              <a href={lhref(verseUrl(book.short_name, cover.chapter, cover.verse))}>{verseRefName(book.id, cover.chapter, cover.verse)}</a>
+            </p>
+          )}
+          <button type="button" class="rd-mode" data-reading-mode aria-pressed="false" aria-label={t('u.readingMode')} title={t('u.readingMode')}>
+            <Icon name="book" size={21} />
+            <Icon name="close" size={18} />
+          </button>
+        </Band>
+      }
       // Sida er tre deler som deler bredden, ikke én spalte (#78) — lesebredden
       // `--maxw` ville tatt pikslene fra teksten og gitt dem til margen.
       wide
@@ -958,13 +995,10 @@ r.get('/:book/:chapter', async (c) => {
         </div>
 
         <article class="rd-main" data-reading-column>
-          <header class="rd-top">
-            <h1 class={`rd-title ${bookName(book).length > 12 ? 'is-long' : ''}`}>{chapterName}</h1>
-            <button type="button" class="rd-mode" data-reading-mode aria-pressed="false" aria-label={t('u.readingMode')} title={t('u.readingMode')}>
-              <Icon name="book" size={22} />
-            </button>
+          <div class="rd-tools">
+            <ChapterInsights t={t} insight={data.insight} />
             <TopControls {...controls} />
-          </header>
+          </div>
 
           <EditionMissing missing={choice.missing} shown={editionById.get(bible)} t={t} />
           {untranslated && (
@@ -972,8 +1006,6 @@ r.get('/:book/:chapter', async (c) => {
               {t('rd.untranslated')}
             </p>
           )}
-
-          <ChapterInsights t={t} insight={data.insight} />
 
           {/* Vises kun mens et utvalg står inne i versene (reading.js). */}
           <button type="button" class="mark-selection-read" data-mark-selection-read hidden>
@@ -988,6 +1020,7 @@ r.get('/:book/:chapter', async (c) => {
                 secondary={secondary}
                 lang={verseLang}
                 slug={canonicalSlug}
+                initial={first && v.verse.verse === 1 && !langDir(verseLang)}
               />
             ))}
           </section>
@@ -1015,14 +1048,15 @@ r.get('/:book/:chapter', async (c) => {
               <span data-crr-label>{t('rd.markRead')}</span> <span class="rd-plus">plus</span>
             </button>
             {next && (
-              <a class="rd-next" href={lhref(`/${toUrlSlug(next.book.short_name)}/${next.chapter}${queryTo(next)}`)} rel={relFor(queryTo(next))}>
-                <span>
-                  <span class="rd-next-name">{verseRefName(next.book.id, next.chapter)}</span>
-                  {nextTheme && <span class="rd-next-theme">{nextTheme}</span>}
-                </span>
-                <Icon name="forward" size={22} />
+              <a class={`rd-next book-${next.book.id}`} href={lhref(`/${toUrlSlug(next.book.short_name)}/${next.chapter}${queryTo(next)}`)} rel={relFor(queryTo(next))}>
+                <CoverArt book={next.book.id} />
+                <span class="rd-next-head">{t('rd.nextHead')}</span>
+                <span class="rd-next-name">{verseRefName(next.book.id, next.chapter)}</span>
+                {nextTheme && <span class="rd-next-theme">{nextTheme}</span>}
               </a>
             )}
+            {/* Reading mode ends in the drawing. */}
+            <CoverArt book={book.id} cls="rd-end-art" />
           </footer>
 
           {/* Kommentarene leses i hovedspaltens bredde og skrift (#286). */}
@@ -1075,12 +1109,10 @@ r.get('/:book/:chapter/kommentar', async (c) => {
       canonical={absoluteUrl(commentaryPath(slug, chapter))}
       styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
       scripts={['ref-preview.js']}
+      book={book.id}
+      band={<Band book={book.id} title={name} back={{ href: `/${slug}/${chapter}`, label: verseRefName(book.id, chapter) }} />}
     >
       <article class="rd-verse-page">
-        <h1>{name}</h1>
-        <p>
-          <a class="fl-link" href={chapterHref}>{t('fl.readInChapter')}</a>
-        </p>
         <CommentaryParts commentary={commentary} chapter={chapter} chapterHref={chapterHref} t={t} />
       </article>
     </Layout>,

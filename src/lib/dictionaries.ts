@@ -980,6 +980,10 @@ const en = {
   "ref.err.missingChapter": "Missing chapter",
   "ref.err.chapterCount": "{book} has {count} chapters",
   "ref.err.verseCount": "{book} {chapter} has {count} verses",
+  "cover.oneMinute": "1 minute",
+  "cover.minutes": "{n} minutes",
+  "cover.from": "On the cover:",
+  "rd.nextHead": "Next",
   ...MCP_EN,
   ...COMMENTARY_EN,
 };
@@ -1955,6 +1959,10 @@ const nb: Dict = {
   "ref.err.missingChapter": "Mangler kapittel",
   "ref.err.chapterCount": "{book} har {count} kapitler",
   "ref.err.verseCount": "{book} {chapter} har {count} vers",
+  "cover.oneMinute": "1 minutt",
+  "cover.minutes": "{n} minutter",
+  "cover.from": "På omslaget:",
+  "rd.nextHead": "Neste",
   ...MCP_DICTS.nb,
   ...COMMENTARY_DICTS.nb,
 };
@@ -2928,6 +2936,10 @@ const nn: Dict = {
   "ref.err.missingChapter": "Manglar kapittel",
   "ref.err.chapterCount": "{book} har {count} kapittel",
   "ref.err.verseCount": "{book} {chapter} har {count} vers",
+  "cover.oneMinute": "1 minutt",
+  "cover.minutes": "{n} minutt",
+  "cover.from": "På omslaget:",
+  "rd.nextHead": "Neste",
   ...MCP_DICTS.nn,
   ...COMMENTARY_DICTS.nn,
 };
@@ -3901,6 +3913,10 @@ const sv: Dict = {
   "ref.err.missingChapter": "Kapitel saknas",
   "ref.err.chapterCount": "{book} har {count} kapitel",
   "ref.err.verseCount": "{book} {chapter} har {count} verser",
+  "cover.oneMinute": "1 minut",
+  "cover.minutes": "{n} minuter",
+  "cover.from": "På omslaget:",
+  "rd.nextHead": "Nästa",
   ...MCP_DICTS.sv,
   ...COMMENTARY_DICTS.sv,
 };
@@ -4874,6 +4890,10 @@ const fr: Dict = {
   "ref.err.missingChapter": "Chapitre manquant",
   "ref.err.chapterCount": "{book} compte {count} chapitres",
   "ref.err.verseCount": "{book} {chapter} compte {count} versets",
+  "cover.oneMinute": "1 minute",
+  "cover.minutes": "{n} minutes",
+  "cover.from": "Sur la couverture :",
+  "rd.nextHead": "Suite",
   ...MCP_DICTS.fr,
   ...COMMENTARY_DICTS.fr,
 };
@@ -5847,6 +5867,10 @@ const es: Dict = {
   "ref.err.missingChapter": "Falta el capítulo",
   "ref.err.chapterCount": "{book} tiene {count} capítulos",
   "ref.err.verseCount": "{book} {chapter} tiene {count} versículos",
+  "cover.oneMinute": "1 minuto",
+  "cover.minutes": "{n} minutos",
+  "cover.from": "En la portada:",
+  "rd.nextHead": "Siguiente",
   ...MCP_DICTS.es,
   ...COMMENTARY_DICTS.es,
 };
@@ -6822,6 +6846,10 @@ const fi: Dict = {
   // etter kolon framfor i en setning som ville krevd genitiv av «{book}».
   "ref.err.chapterCount": "{book}: {count} lukua",
   "ref.err.verseCount": "{book} {chapter}: {count} jaetta",
+  "cover.oneMinute": "1 minuutti",
+  "cover.minutes": "{n} minuuttia",
+  "cover.from": "Kannessa:",
+  "rd.nextHead": "Seuraavaksi",
   ...MCP_DICTS.fi,
   ...COMMENTARY_DICTS.fi,
 };
@@ -7795,6 +7823,10 @@ const de: Dict = {
   "ref.err.missingChapter": "Kapitel fehlt",
   "ref.err.chapterCount": "{book} hat {count} Kapitel",
   "ref.err.verseCount": "{book} {chapter} hat {count} Verse",
+  "cover.oneMinute": "1 Minute",
+  "cover.minutes": "{n} Minuten",
+  "cover.from": "Auf dem Einband:",
+  "rd.nextHead": "Weiter",
   ...MCP_DICTS.de,
   ...COMMENTARY_DICTS.de,
 };

@@ -141,7 +141,7 @@ export function importMap(scripts: readonly string[]): string {
  * fall-gjennom-svaret under og vakta — to lister ville vært to steder å glemme
  * en ny montering.
  */
-export const STATIC_MOUNTS = ['/css/', '/js/', '/styles.css', '/og.png'] as const;
+export const STATIC_MOUNTS = ['/css/', '/js/', '/img/', '/styles.css', '/og.png'] as const;
 
 /**
  * Legges ETTER `serveStatic`: under en statisk montering svares det aldri som

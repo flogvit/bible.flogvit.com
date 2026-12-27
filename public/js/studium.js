@@ -85,7 +85,7 @@ if (grid) {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       const slug = book.dataset.pickerSlug;
-      document.querySelector('[data-picker-book]').textContent = book.getAttribute('aria-label');
+      document.querySelector('[data-picker-book]').textContent = book.querySelector('.rd-full').textContent;
       books.forEach((b) => (b === book ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
       grid.replaceChildren(
         ...Array.from({ length: Number(book.dataset.pickerChapters) }, (_, i) => {

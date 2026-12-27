@@ -60,6 +60,16 @@ if (rootPage) {
   });
   document.addEventListener('bibel:layout-mode', (e) => setMode(e.detail));
 
+  // How far down the chapter the reader is: the line above the bottom bar.
+  const progress = document.querySelector('[data-progress]');
+  const verses = document.querySelector('[data-verses]');
+  const paintProgress = () => {
+    const end = verses.getBoundingClientRect().bottom + scrollY - innerHeight;
+    progress.style.transform = `scaleX(${end > 0 ? Math.min(1, scrollY / end) : 0})`;
+  };
+  addEventListener('scroll', paintProgress, { passive: true });
+  paintProgress();
+
   // Skriftstørrelsen gjelder hele siden og alle sider: text-size.js, lastet av
   // chrome.js (#271).
 
