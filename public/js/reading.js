@@ -135,7 +135,7 @@ if (rootPage) {
   // ── Leseposisjon ({bookSlug, bookName, chapter, verse}) ──────────
   const verseEls = document.querySelectorAll('.verse[data-verse-num]');
   // The settings show this page in a frame beside the choices. Nobody is reading there.
-  const shownInSettings = window.frameElement !== null;
+  const shownInSettings = Boolean(window.frameElement);
   if (verseEls.length > 0 && !shownInSettings && 'IntersectionObserver' in window) {
     const visible = new Set();
     let saveTimer = null;
