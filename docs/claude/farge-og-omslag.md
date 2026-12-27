@@ -74,6 +74,10 @@ thing in the hand. The faces have no features.
   worked out by `src/lib/person-links.ts` from the persons in the base and kept in
   `db_meta` (`person_links/*`). It is done at every import and every deploy, so nothing
   is to be run by hand.
+- **A story, a theme and a church day** has up to three people in one picture
+  (`GroupPicture`). The stories' come from the verses, the themes' and the days' are
+  chosen by hand in `src/lib/theme-casts.json` and `day-casts.json`. A church day has its
+  liturgical colour behind it (`dayBook()` in `church-year.ts`).
 - **«Who is here»** on the chapter page is links without JavaScript; `reading.js` makes
   a press open the card.
 
