@@ -3,14 +3,16 @@
 // Innholdet er JSON i DB-en (noen temaer i gammelt txt-format) og parses her.
 
 import { Hono } from 'hono';
+import type { Child } from 'hono/jsx';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { banded, CoverArt } from '../../views/cover.tsx';
+import { banded, Cover, CoverArt } from '../../views/cover.tsx';
 import { DotSymbols, NumberDots } from '../../views/number-dots.tsx';
 import { minutesLabel } from '../../views/minutes.ts';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
+import { GroupPicture, PEOPLE_CSS } from '../../views/person.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
@@ -31,7 +33,8 @@ import {
 import { getBookInfoById, bookAbbrById, bookNameById } from '../../lib/books-data.ts';
 import { mostIn, PAGE_BOOK, readingMinutes } from '../../lib/covers.ts';
 import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
-import { find, STORY_PARTS, storyRows } from '../../lib/study-lists.ts';
+import { faceName, find, KNOWN_STORIES, people, STORY_PARTS, storyCasts, storyRows, type StoryRow } from '../../lib/study-lists.ts';
+import themeCasts from '../../lib/theme-casts.json' with { type: 'json' };
 import { verseSpan } from '../../lib/verse-ref-label.ts';
 import { STORY_SLUG_ALIASES } from '../../lib/story-slug-aliases.ts';
 import { currentLocale, layoutProps, tFor, lhref, currentIntlTag, tEnum, type Translator } from '../../lib/i18n.ts';
@@ -59,17 +62,22 @@ const themeSections = (content: string) => {
 const themeBook = (content: string) =>
   mostIn(themeSections(content).flatMap((s) => s.verses.flatMap((ref) => (ref.verses ?? [ref.verse]).map(() => ref.bookId)))) ?? PAGE_BOOK.themes;
 
-/** Every theme on one screen, as words in the colours of their books. «Abraham - father of faith» says the rest on its own page. */
+const THEME_CASTS: Record<string, string[]> = themeCasts;
+
+/** Every theme with the people it is about, in the colour of its book. «Abraham - father of faith» says the rest on its own page. */
 r.get('/temaer', async (c) => {
   const t = tFor(c);
   const themes = (await getAllThemes()).map((theme) => ({ id: theme.name, name: themeTitle(theme).split(' - ')[0]!, book: themeBook(theme.content) }));
 
   return c.html(
     <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.themes, title: t('nav.themes'), sub: t('themes.count', { n: themes.length }) })}
-      wide title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} styles={[FELLES_CSS, 'tiles.css']}>
-      <div class="tile-words">
+      wide title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} styles={[FELLES_CSS, PEOPLE_CSS]}>
+      <div class="person-tiles person-groups" data-live-list>
         {themes.map((th) => (
-          <a class={`tile tile-word book-${th.book}`} href={lhref(`/temaer/${encodeURIComponent(th.id)}`)}>{th.name}</a>
+          <a href={lhref(`/temaer/${encodeURIComponent(th.id)}`)}>
+            <GroupPicture ids={THEME_CASTS[th.id] ?? []} book={th.book} cls="person-wide" />
+            <b>{th.name}</b>
+          </a>
         ))}
       </div>
     </Layout>,
@@ -154,30 +162,60 @@ function partBooks({ books: [first, last], chapters }: (typeof STORY_PARTS)[numb
   return first === last ? `${bookNameById(first)} ${chapters?.join('–')}` : `${bookNameById(first)} – ${bookNameById(last)}`;
 }
 
+/** Stories with who is in each: the picture and the names, or the cover of the book when nobody is. */
+async function StoryList({ stories, large = 0, end }: { stories: StoryRow[]; large?: number; end?: (s: StoryRow) => Child }) {
+  const [casts, who] = [await storyCasts(), await people()];
+  const row = (s: StoryRow) => {
+    const cast = who(casts[s.slug] ?? []);
+    return { s, ids: cast.map((p) => p.id), names: cast.map((p) => faceName(p.name)).join(', '), book: s.ref?.bookId ?? PAGE_BOOK.stories };
+  };
+  return (
+    <>
+      {large > 0 && (
+        <div class="person-tiles person-large" data-live-list>
+          {stories.slice(0, large).map(row).map(({ s, ids, names, book }) => (
+            <a href={lhref(`/historier/${s.slug}`)}>
+              <GroupPicture ids={ids} book={book} cls="person-wide" />
+              <b>{s.title}</b>
+              <small>{names}</small>
+            </a>
+          ))}
+        </div>
+      )}
+      <div class="fl-list story-list" data-live-list>
+        {stories.slice(large).map(row).map(({ s, ids, names, book }) => (
+          <LinkRow path={`/historier/${s.slug}`} name={s.title} line={names} end={end?.(s)}
+            cover={ids.length > 0 ? <GroupPicture ids={ids} book={book} /> : <span class="story-cover"><Cover book={book} /></span>} />
+        ))}
+      </div>
+    </>
+  );
+}
+
 /** /historier: the 16 parts in the order of the Bible (#343), or what a search finds. */
 r.get('/historier', async (c) => {
   const t = tFor(c);
   const query = c.req.query('q')?.trim() ?? '';
   const stories = await storyRows();
+  const known = KNOWN_STORIES.flatMap((slug) => stories.find((s) => s.slug === slug) ?? []);
   const hits = query ? find(stories, query, (s) => s.title, (s) => s.search) : [];
 
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({ book: PAGE_BOOK.stories, title: t('stories.title'), sub: t('stories.inParts', { n: stories.length, parts: STORY_PARTS.length }) })}
-      wide title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS, 'tiles.css']} scripts={[FELLES_JS]}>
+      wide title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS, 'tiles.css', PEOPLE_CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
         <SearchField action="/historier" query={query} placeholder={t('stories.searchAmong', { n: stories.length })} />
         <ListResult>
           {query ? (
             <>
               <Hits query={query} n={hits.length} shown={STORY_HITS} none={t('stories.noMatch')} />
-              <div class="fl-list">
-                {hits.slice(0, STORY_HITS).map((s) => (
-                  <LinkRow path={`/historier/${s.slug}`} name={s.title} end={s.ref && `${bookAbbrById(s.ref.bookId)} ${verseSpan(s.ref)}`} />
-                ))}
-              </div>
+              <StoryList stories={hits.slice(0, STORY_HITS)} end={(s) => s.ref && `${bookAbbrById(s.ref.bookId)} ${verseSpan(s.ref)}`} />
             </>
           ) : (
+            <>
+            <StoryList stories={known} large={2} />
+            <h2 class="fl-count">{t('stories.allParts')}</h2>
             <div class="tiles">
               {STORY_PARTS.map((part) => (
                 <a class={`tile tile-art book-${part.cover}`} href={lhref(`/historier/kategori/${part.key}`)}>
@@ -187,6 +225,7 @@ r.get('/historier', async (c) => {
                 </a>
               ))}
             </div>
+            </>
           )}
         </ListResult>
       </div>
@@ -210,18 +249,14 @@ r.get('/historier/kategori/:part', async (c) => {
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({ book: part.cover, title: name, sub: `${partBooks(part)} · ${t('stories.count', { n: stories.length })}`, back: { href: '/historier', label: t('nav.stories') } })}
-      wide title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      wide title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS, PEOPLE_CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
         {books.length > 1 && (
           <GroupChips label={t('st.book')} all={t('stories.allBooks')} groups={books.map((b) => ({ id: b.id, name: b.name, count: b.rows.length }))} />
         )}
         {books.map((b) => (
           <Section title={b.name} group={b.id}>
-            <div class="fl-list">
-              {b.rows.map((s) => (
-                <LinkRow path={`/historier/${s.slug}`} name={s.title} end={s.ref && verseSpan(s.ref)} />
-              ))}
-            </div>
+            <StoryList stories={b.rows} end={(s) => s.ref && verseSpan(s.ref)} />
           </Section>
         ))}
       </div>

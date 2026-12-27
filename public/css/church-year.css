@@ -37,7 +37,8 @@
 
 /* With large text on a narrow phone the date goes above the name, so the name keeps its whole words. */
 .cy-row { flex-wrap: wrap; row-gap: 2px; }
-.cy-row > .fl-link-text { flex: 1 1 11rem; }
+.cy-row > .fl-link-text { flex: 1 1 8rem; }
+.cy-row > .person-day { margin-left: auto; }
 /* Wide enough for «ma. 24.» and for «Do, 24.»; it grows with the text. */
 .cy-day { flex: none; width: 4.25rem; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
 .fl-row-name.is-plain { font-weight: 400; }
