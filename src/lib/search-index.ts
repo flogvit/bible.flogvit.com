@@ -186,7 +186,7 @@ whenContentIsNew(() => {
   making.clear(); // What it reads may be from before the import.
 });
 
-registrerMinnekilde('search-index', () => {
+registrerMinnekilde('search-index/made', () => {
   const sizes = [...made.values()].flatMap((v) => (v && typeof v === 'object' && 'list' in v ? [(v as Edition).list.size()] : []));
   return { oppforinger: sizes.reduce((n, s) => n + s.oppforinger, 0), byte: sizes.reduce((n, s) => n + s.byte, 0) };
 });

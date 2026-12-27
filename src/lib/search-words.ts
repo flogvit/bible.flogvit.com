@@ -6,6 +6,7 @@
 // language. Without them the search still knows sounds and spelling.
 
 import { getSql } from './db.ts';
+import { registrerMinnekilde } from './minne-regnskap.ts';
 import { spaced } from './word-match.ts';
 import type { WordList } from './word-list.ts';
 
@@ -194,6 +195,7 @@ interface Nearest { how: 'sound' | 'spelling'; words: string[] }
 /** One search asks about the same word several times, and typing on asks again. */
 const asked = new Map<string, Nearest>();
 const MOST_ASKED = 200;
+registrerMinnekilde('search-words/asked', () => ({ oppforinger: asked.size }));
 
 function nearestTo(word: string, lists: WordList[], language: string): Nearest {
   const key = `${language}/${lists.reduce((n, l) => n + l.words.length, 0)}/${word}`;
