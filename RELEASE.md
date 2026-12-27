@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-28 — Every book by its name, and a cleaner Norwegian text
+
+**Polish**
+- On a phone the front page is a shelf: all 66 books carry their whole name instead of a short code. The chapters open under the row the book stands in, and no book moves.
+
+**Bug fixes**
+- The Bokmål and Nynorsk translations have been read through. Misspellings are corrected, Bokmål forms are gone from the Nynorsk text, a name is spelled the same way everywhere, and quotation marks open and close where somebody speaks.
+
 ## 2026-12-27 — A search that knows what you mean
 
 **New features**
