@@ -86,3 +86,10 @@ test('the file of the drawings is fetched once and kept', async () => {
   expect(res.headers.get('content-type')).toContain('image/svg+xml');
   expect(res.headers.get('cache-control')).toContain('immutable');
 });
+
+test('reading without a connection keeps the drawings too', async () => {
+  const html = await (await app.request('/nb/joh/3')).text();
+  const found = readFileSync('public/sw.js', 'utf8').match(/html\.matchAll\(\/(.+)\/g\)/)![1]!;
+  const kept = [...html.matchAll(new RegExp(found, 'g'))].map((m) => m[1]!);
+  expect(kept.some((address) => /^\/img\/covers\.svg\?v=\w+$/.test(address))).toBe(true);
+});
