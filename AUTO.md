@@ -75,7 +75,7 @@ gate:
     cwd: .
   - run: bun run test
     cwd: mcp
-green: exit code 0 from all; the deploy scripts run the same gates (test_gate) before they build
+green: exit code 0 from all; the work queue's check runs all of it before each merge, and the deploy scripts run a gate of their own (test_gate) before they build
 ```
 
 ## deploy

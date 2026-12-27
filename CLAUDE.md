@@ -139,8 +139,10 @@ står i `test/CLAUDE.md` → «Tilgjengelighet».
 
 ## Testene
 
-Kjør `bun test` og `bun run typecheck` før du ruller ut. FLOGVITs eget
-deploy-skript gjør dette automatisk og avbryter ved rødt. Fire nivåer: ren
+Dux-køen kjører HELE suiten før hver merge: typecheck, `bun run test` og `mcp/`s
+egen suite. Det er den som avgjør; deploy-skriptet har sin egen port og avbryter
+ved rødt, men er ikke stedet hele suiten er lovet kjørt (#389). Merger du utenom
+køen, kjør alt selv først. Fire nivåer: ren
 logikk, sidekontrakten (`page-contract.test.ts`, en sveip over `PAGES` i
 `test/pages.ts` — **ny side ⇒ legg den i `PAGES`**), klient-øyene i happy-dom, og
 layout i ekte Chrome. **Verifiser nye vakter ved å gjeninnføre feilen de skal
