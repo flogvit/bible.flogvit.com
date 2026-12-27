@@ -1,0 +1,71 @@
+/* The pictures of the people (src/views/person.tsx, public/img/people.svg).
+
+   Skin, hair, robe and cloth are classes on the <svg>, the rest is the colour of
+   the book. The parts read --sway, --lean, --glow … from .art in live.css, so a
+   person moves by the same clock as the covers: once, and then it is still. */
+
+.person { --go: #ecc15a; --go2: #cc9630; display: block; overflow: visible; }
+.book-40 .person, .book-41 .person, .book-42 .person, .book-43 .person, .book-44 .person { --go: #fff0c4; --go2: #f3d491; }
+/* The head nods a little, whatever the person holds. */
+.person-head { transform-origin: 60px 82px; transform: rotate(calc(var(--lean, 0) * 2.2deg)); }
+
+.skin-1 { --sk: #e8c09a; --sk2: #d2a378; }
+.skin-2 { --sk: #d6a274; --sk2: #bb8455; }
+.skin-3 { --sk: #b97f52; --sk2: #9a643b; }
+.skin-4 { --sk: #8a5636; --sk2: #6d4027; }
+.skin-5 { --sk: #5f3a26; --sk2: #472a1a; }
+.hair-1 { --hr: #2e2320; --hr2: #1f1716; }
+.hair-2 { --hr: #4b3225; --hr2: #372318; }
+.hair-3 { --hr: #7a5233; --hr2: #5e3c23; }
+.hair-4 { --hr: #9d9890; --hr2: #7f7a73; }
+.hair-5 { --hr: #efe9dd; --hr2: #cfc7b8; }
+.hair-6 { --hr: #a2542c; --hr2: #80401f; }
+.robe-wool { --ro: #f0e6d2; --ro2: #d8c8a9; }
+.robe-linen { --ro: #fdf8ec; --ro2: #ddd2bb; }
+.robe-sand { --ro: #dcbf92; --ro2: #c09f6e; }
+.robe-brown { --ro: #86603f; --ro2: #68472c; }
+.robe-red { --ro: #b4472f; --ro2: #8e3321; }
+.robe-blue { --ro: #4a6b9c; --ro2: #37517d; }
+.robe-green { --ro: #76834a; --ro2: #5a6636; }
+.robe-purple { --ro: #7a3f74; --ro2: #5e2e5a; }
+.robe-saffron { --ro: #dba33a; --ro2: #ba8220; }
+.robe-grey { --ro: #9a9285; --ro2: #7b7366; }
+.robe-black { --ro: #3f3531; --ro2: #2c2422; }
+.robe-teal { --ro: #4f8f92; --ro2: #3a7174; }
+.robe-rust { --ro: #c8743f; --ro2: #a55a2b; }
+.robe-rose { --ro: #d99a86; --ro2: #bd7b67; }
+.cloth-wool { --cl: #f0e6d2; --cl2: #d8c8a9; }
+.cloth-linen { --cl: #fdf8ec; --cl2: #ddd2bb; }
+.cloth-sand { --cl: #dcbf92; --cl2: #c09f6e; }
+.cloth-brown { --cl: #86603f; --cl2: #68472c; }
+.cloth-red { --cl: #b4472f; --cl2: #8e3321; }
+.cloth-blue { --cl: #4a6b9c; --cl2: #37517d; }
+.cloth-green { --cl: #76834a; --cl2: #5a6636; }
+.cloth-purple { --cl: #7a3f74; --cl2: #5e2e5a; }
+.cloth-saffron { --cl: #dba33a; --cl2: #ba8220; }
+.cloth-grey { --cl: #9a9285; --cl2: #7b7366; }
+.cloth-black { --cl: #3f3531; --cl2: #2c2422; }
+.cloth-teal { --cl: #4f8f92; --cl2: #3a7174; }
+.cloth-rust { --cl: #c8743f; --cl2: #a55a2b; }
+.cloth-rose { --cl: #d99a86; --cl2: #bd7b67; }
+
+/* ── The frames ── */
+
+.person-frame { position: relative; display: block; flex: none; overflow: hidden; background: var(--a); }
+.person-frame > svg { display: block; width: 100%; height: 100%; }
+/* On the gold books skin and cloth are nearly the same colour: a paler ground. */
+.person-frame:is(.book-42, .book-43, .book-44) { background: color-mix(in srgb, var(--a) 50%, #fff8ea); }
+.person-square { width: 58px; height: 58px; border-radius: 15px; }
+.person-round { width: 60px; height: 60px; border-radius: 50%; }
+.person-tile { width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.person-group { width: 112px; aspect-ratio: 4 / 3; border-radius: 14px; }
+.person-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ── When they move ──
+
+   Pointing at a link plays the picture in it (live.css). A person in a band
+   plays when the page opens; in a list on a phone the one the reader has
+   stopped at does (people-live.js). */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion='off'])) :where(.band .person, .person-frame.is-near .art) { animation: live 4.5s linear; }
+}
