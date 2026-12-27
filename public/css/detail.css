@@ -1,8 +1,6 @@
 /* The detail pages (#348): a person, a story, a theme, a number, a day. Markup:
    src/views/detail.tsx. Two columns when the text can keep its width beside
    the other one. */
-.dt-page h1 { margin: 2px 0 0; font-size: 2.125rem; line-height: 1.1; overflow-wrap: anywhere; }
-.dt-what { margin: 6px 0 0; font-size: 1.0625rem; line-height: 1.4; }
 .dt-facts { margin: 2px 0 0; font-size: 0.90625rem; line-height: 1.45; color: var(--ink-2); }
 .dt-text { margin: 14px 0 0; font-size: 1.0625rem; line-height: 1.5; }
 .dt-intro { margin: 8px 0 0; font-size: 1.03125rem; line-height: 1.55; color: var(--ink-2); }
@@ -11,16 +9,16 @@
 .dt-section { margin-top: 28px; }
 .dt-title { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-family: var(--font-ui); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
 
-/* What happened: the name and where to read it on one line, what it was below. */
-.dt-event { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); border-radius: 0; text-decoration: none; cursor: auto; }
-a.dt-event { cursor: pointer; }
-.dt-event .fl-row-name { min-width: 0; overflow-wrap: anywhere; }
-.dt-event .fl-row-end { max-width: 100%; }
-.dt-event .fl-row-line { flex: 1 0 100%; }
-@media (hover: hover) {
-  .dt-event:hover { background: none; }
-  a.dt-event:hover .fl-row-name { color: var(--accent); }
-}
+/* A life as a path: the cover of the book at each stop, and a line in its colour to the next. */
+.dt-path { margin: 0; padding: 0; list-style: none; }
+.dt-path > li { position: relative; }
+.dt-path > li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 62px; bottom: -8px; width: 3px; background: var(--a); opacity: 0.35; }
+.dt-stop { display: flex; gap: 14px; padding: 12px 0; color: var(--ink); text-decoration: none; }
+.dt-stop > .cover-small { width: 36px; height: 48px; }
+.dt-stop-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dt-stop-ref { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--accent); }
+.dt-stop .fl-row-line { font-size: 0.9375rem; }
+@media (hover: hover) { a.dt-stop:hover .fl-row-name { color: var(--accent); } }
 
 .dt-family { margin: 0; }
 .dt-family > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 2px 0; border-bottom: 1px solid var(--line); }
@@ -47,12 +45,11 @@ a.dt-event { cursor: pointer; }
 .dt-passage { margin-top: 14px; }
 
 .dt-story > h2 { margin: 10px 0 0; font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
-.dt-story > h2 a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); text-decoration: none; }
 .dt-story { margin-bottom: 18px; }
-.dt-story .fl-verses { font-size: 1.1875rem; line-height: 1.6; }
+.dt-story .fl-verses { font-size: 1.25rem; line-height: 1.64; }
+/* A verse a line, as on the page of the chapter. */
+.dt-story .fl-verse { display: block; margin-bottom: 10px; }
 
-.dt-number > span { display: block; font-size: 3.75rem; line-height: 1; color: var(--accent); }
-.dt-number { font-size: 1.625rem; }
 
 .dt-foot { margin-top: 24px; }
 .dt-songs { border-top: 1px solid var(--line); }
@@ -65,13 +62,7 @@ a.dt-event { cursor: pointer; }
   .dt-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); grid-template-rows: repeat(2, auto) 1fr; column-gap: 72px; }
   .dt-head, .dt-main, .dt-foot { grid-column: 1; }
   .dt-aside { grid-column: 2; grid-row: 1 / span 3; }
-  .dt-page h1 { font-size: 2.75rem; }
-  .dt-page h1.dt-number { font-size: 2rem; }
   .dt-main, .dt-head { max-width: 44rem; }
   .dt-aside > .dt-section:first-child, .dt-contents { margin-top: 8px; }
   .dt-contents { position: sticky; top: calc(var(--header-h, 3.5rem) + 16px); align-self: start; }
-  .dt-event { flex-wrap: nowrap; gap: 24px; }
-  .dt-event .fl-row-name { flex: 0 0 13rem; order: 0; }
-  .dt-event .fl-row-line { flex: 1 1 0; order: 1; margin: 0; }
-  .dt-event .fl-row-end { order: 2; color: var(--accent); }
 }

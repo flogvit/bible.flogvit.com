@@ -64,6 +64,13 @@ skrift eller farge på dem i CSS-en her — generatoren MÅLER dem, den antar
 ingenting. Legger du til et nytt slott, må `charsets()` i generatoren si hvilke
 tegn det kan komme til å vise; ellers stopper skriptet med navnet på slottet.
 
+## Omslagene
+
+Kapittelkortet har omslaget til boka på høyre tredel (`[data-og-cover]`).
+Generatoren tegner alle 66 fra `public/img/covers.svg` og `public/css/covers.css`
+til `generated/cover-<bok>.rgb.gz`. Endrer du en tegning eller en farge, kjør
+generatoren på nytt; se `docs/claude/farge-og-omslag.md`.
+
 ## Skriftene
 
 `fonts/` er de to familieskriftene fra `portal/STYLE.md`, latin-utsnittet,

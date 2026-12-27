@@ -85,7 +85,7 @@ if (grid) {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       const slug = book.dataset.pickerSlug;
-      document.querySelector('[data-picker-book]').textContent = book.getAttribute('aria-label');
+      document.querySelector('[data-picker-book]').textContent = book.querySelector('.rd-full').textContent;
       books.forEach((b) => (b === book ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
       grid.replaceChildren(
         ...Array.from({ length: Number(book.dataset.pickerChapters) }, (_, i) => {
@@ -113,6 +113,7 @@ if (search) {
   search.hidden = false;
   const languages = [...sheet.querySelectorAll('.rd-language')];
   const openAtFirst = languages.filter((l) => l.open);
+  const groupOf = new Map(languages.map((l) => [l, l.name]));
   const input = search.querySelector('input');
   input.addEventListener('input', () => {
     const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -123,8 +124,7 @@ if (search) {
     });
     // Languages open one at a time (`name`), except while searching.
     languages.forEach((l) => {
-      if (words.length) l.removeAttribute('name');
-      else l.setAttribute('name', 'rd-language');
+      l.name = words.length ? '' : groupOf.get(l);
       l.hidden = !l.querySelector('[data-edition]:not([hidden])');
       l.open = words.length ? !l.hidden : openAtFirst.includes(l);
     });

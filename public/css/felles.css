@@ -30,6 +30,7 @@
 .fl-select option { color: var(--ink); background: var(--surface); }
 
 /* ---- a list with a search (#343) ---- */
+.fl-chips[hidden] { display: none; }
 .fl-chips {
   display: flex;
   gap: 6px;
@@ -52,10 +53,12 @@
   color: var(--ink);
   font-size: 0.9375rem;
   font-weight: 600;
+  font-family: inherit;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
-.fl-chip[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.fl-chip:is([aria-current], [aria-pressed='true']) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .fl-chip-count { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; }
 .fl-choose { flex: 0 1 auto; display: flex; align-items: center; justify-content: flex-end; min-width: 0; }
 .fl-choose .fl-select { flex: 0 1 auto; min-width: 0; width: 13rem; }
@@ -80,8 +83,6 @@
 .fl-group-head .fl-count { flex: 1; margin: 0; }
 .fl-group-head::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .fl-group[open] > .fl-group-head::after { margin-top: 4px; transform: rotate(-135deg); }
-.fl-row.fl-number-row { align-items: baseline; }
-.fl-number { flex: none; min-width: 2.9rem; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.1; color: var(--accent); }
 .fl-bare { display: flex; flex-wrap: wrap; gap: 6px; }
 .fl-bare .fl-note { flex: 1 0 100%; margin: 14px 0 2px; font-size: 0.9375rem; }
 
@@ -247,6 +248,7 @@
   color: var(--ink-2);
 }
 .sr-form:focus-within { border-color: var(--accent); }
+.sr-form:has(.sr-input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sr-form .icon { flex: none; }
 .sr-input {
   flex: 1;
@@ -260,8 +262,9 @@
   font-size: 1.0625rem;
   text-overflow: ellipsis;
 }
-/* The field itself shows focus too (2.4.7), not only the frame around it. */
-.sr-input:focus-visible { box-shadow: inset 0 -2px 0 var(--accent); }
+/* The frame around the field shows the focus (2.4.7). In forced colours the field's own outline does too. */
+.sr-input:focus-visible { outline: 2px solid transparent; }
+.sr-input::-webkit-search-cancel-button { display: none; }
 .sr-input::placeholder { color: var(--ink-2); opacity: 1; }
 .sr-submit {
   flex: none;
@@ -297,3 +300,7 @@
   .fl-page > .fl-note { max-width: 44rem; }
   .fl-page [data-list-result] > .fl-list:first-child { margin-top: 12px; }
 }
+
+/* The cover of a book before the name of a row that opens: the heading on the page of a church day. */
+.fl-expand > summary:has(> .cover-small) { position: relative; padding-left: 54px; }
+.fl-expand > summary > .cover-small { position: absolute; left: 10px; top: 10px; width: 30px; height: 40px; }

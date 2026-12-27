@@ -1,11 +1,10 @@
 /* Search (#331). Rows, the sheet and the round buttons are in felles.css. */
 
 .sr-page { padding: 0 0 40px; }
-@media (min-width: 769px) { .sr-page { padding-top: 14px; } }
 
 .sr-line { font-size: 0.90625rem; line-height: 1.45; color: var(--ink-2); }
 .sr-n { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; }
-.sr-page mark { border-radius: 4px; background: var(--gold-bg); color: inherit; }
+.sr-page mark { border-radius: 4px; background: var(--gold-soft); color: inherit; }
 
 /* Nothing asked for, and nothing found */
 .sr-empty-title { margin: 22px 0 6px; font-size: 1.625rem; }
@@ -60,7 +59,7 @@
 .sr-kinds {
   display: flex;
   gap: 6px;
-  margin: 12px calc(-1 * var(--sr-edge, 0px)) 0;
+  margin: 0 calc(-1 * var(--sr-edge, 0px));
   padding: 2px var(--sr-edge, 0px);
   overflow-x: auto;
   scrollbar-width: none;
@@ -83,22 +82,30 @@
 }
 .sr-chip[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 
-.sr-testament { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 12px; padding: 4px; border-radius: 26px; background: var(--paper-2); }
-.sr-testament a {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 6px;
-  min-height: 44px;
-  border-radius: 22px;
-  color: var(--ink);
-  font-size: 0.90625rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.sr-testament a[aria-current] { background: var(--surface); box-shadow: var(--shadow-sm); }
-.sr-only-book { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 8px; font-weight: 600; color: var(--accent); }
+/* Where in the Bible: the 66 books in their colours, as high as they have verses. */
+.sr-bars { display: flex; align-items: stretch; gap: 1px; height: 7.2rem; margin-top: 12px; }
+.sr-bar { flex: 1; display: flex; align-items: flex-end; min-width: 0; }
+.sr-bar > span { width: 100%; min-height: 4px; border-radius: 1.5px 1.5px 0 0; background: var(--mark); }
+span.sr-bar::after { content: ''; width: 100%; height: 3px; background: var(--line); }
+.sr-bar.is-out { opacity: 0.25; }
+@media (hover: hover) { .sr-bar:hover { background: var(--paper-2); opacity: 1; } }
+.sr-parts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.sr-parts a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 0.875rem; color: var(--ink-2); text-decoration: none; }
+.sr-parts .sr-n { font: inherit; }
+.sr-parts a:hover { text-decoration: underline; }
+.sr-parts a[aria-current] { font-weight: 700; color: var(--accent); }
+
+/* The other ways the word can stand */
+.sr-ways { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
+.sr-ways a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.875rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+.sr-ways a:hover { text-decoration: underline; }
+
+/* The verses of a book */
+.sr-of-book { margin: 10px 0 26px; }
+.sr-of-book > h2 { display: flex; align-items: center; gap: 11px; margin: 0; font-size: 1.25rem; }
+.sr-of-book > h2 .cover-small { width: 27px; height: 36px; }
+.sr-of-book > h2 .sr-n { font-weight: 500; color: var(--ink-2); }
+.sr-of-book mark { color: var(--ink); background: color-mix(in srgb, var(--mark) var(--mark-tint, 24%), transparent); }
 
 /* Rows */
 .sr-row {
@@ -119,56 +126,58 @@
 .sr-pager { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .sr-pager .fl-action { flex: 1; justify-content: center; min-height: 50px; text-decoration: none; }
 
-/* Where in the Bible */
-.sr-where { display: none; }
-.sr-where-head { margin: 6px 0 8px; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
-.sr-book {
-  display: grid;
-  grid-template-columns: 8rem minmax(0, 1fr) 2.5rem;
-  align-items: center;
-  gap: 10px;
-  min-height: 36px;
-  margin: 0 -10px;
-  padding: 0 10px;
-  border-radius: 18px;
-  color: var(--ink);
-  font-size: 0.90625rem;
-  text-decoration: none;
-}
-.sr-book:hover, .sr-book[aria-current] { background: var(--paper-2); }
-.sr-book[aria-current] { font-weight: 700; }
-.sr-bar { height: 6px; }
-.sr-bar span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
-.sr-book .sr-n { text-align: right; color: var(--ink-2); }
+/* The books with the most verses */
+.sr-most { display: none; }
+.sr-most-head { margin: 10px 0 4px; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
+.sr-most-book { display: flex; align-items: center; gap: 14px; min-height: 55px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.sr-most-book .cover-small { width: 28px; height: 37px; }
+.sr-most-book .fl-row-name { flex: 1; min-width: 0; font-size: 1.0625rem; }
+.sr-most-book .sr-n { color: var(--ink-2); }
+@media (hover: hover) { .sr-most-book:hover .fl-row-name { color: var(--accent); } }
+
+/* The band holds the one search field of the page. */
+.sr-band .band-in { min-height: 0; padding: 14px; }
+.sr-band .sr-form { position: relative; max-width: none; margin: 0; }
+.sr-band .band-art { opacity: 0.55; }
 
 @media (max-width: 47.49em) {
   .sr-page { --sr-edge: 16px; }
-  /* The field already says what was searched for. */
-  .sr-title:not(:has([lang])) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
+/* The number of the verse to the left, so the texts have one edge. */
+.sr-of-book .sr-verse { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 2px 10px; }
+.sr-of-book .sr-ref { padding-top: 2px; font-size: 0.875rem; }
+.sr-of-book .sr-text { margin: 0; font-size: 1.125rem; }
+.sr-of-book .sr-original { grid-column: 2; }
+
 @media (min-width: 47.5em) {
-  .sr-page { padding-top: 28px; }
-  .sr-results { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: 0 32px; margin-top: 22px; }
-  .sr-kinds { grid-row: 1 / span 3; flex-direction: column; gap: 2px; margin: 0 -12px; padding: 0; overflow: visible; }
-  .sr-chip { justify-content: space-between; min-height: 42px; border-color: transparent; background: none; font-weight: 500; white-space: normal; }
-  .sr-chip[aria-current] { border-color: transparent; background: var(--paper-2); color: var(--ink); font-weight: 700; }
-  .sr-chip:hover { background: var(--paper-2); }
-  .sr-title, .sr-top, .sr-main { grid-column: 2; }
-  .sr-title { grid-row: 1; margin: 0; font-size: 1.625rem; }
-  .sr-top { grid-row: 2; }
-  .sr-main { grid-row: 3; }
-  .sr-testament { display: inline-grid; }
-  .sr-testament a { padding: 0 14px; }
-  .sr-verse { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 2px 18px; }
-  .sr-verse .sr-ref { padding-top: 3px; }
-  .sr-text { margin: 0; font-size: 1.09375rem; line-height: 1.55; }
-  .sr-original { grid-column: 2; }
+  .sr-results { display: grid; grid-template-columns: 12.5rem minmax(0, 1fr); gap: 0 40px; grid-template-areas: 'where where' 'kinds title' 'kinds top' 'kinds main'; grid-template-rows: auto auto auto 1fr; }
+  .sr-where { grid-area: where; margin-bottom: 16px; }
+  .sr-kinds { grid-area: kinds; align-self: start; flex-direction: column; gap: 0; margin: 0 -13px; padding: 0; overflow: visible; }
+  .sr-chip { justify-content: space-between; min-height: 42px; padding: 0 13px; border: 0; border-radius: 12px; background: none; font-weight: 500; white-space: normal; }
+  .sr-chip[aria-current] { font-weight: 700; }
+  .sr-chip:not([aria-current]):hover { background: var(--paper-2); }
+  .sr-title { grid-area: title; margin: 0; font-size: 1.625rem; }
+  .sr-top { grid-area: top; }
+  .sr-top:not(:empty) { margin-bottom: 18px; }
+  .sr-top .sr-best { margin-top: 0; }
+  .sr-main { grid-area: main; }
+  .sr-bars { gap: 3px; height: 9.4rem; margin-top: 0; }
+  .sr-of-book { margin-top: 0; }
+  .sr-of-book > h2 .cover-small { width: 30px; height: 40px; }
+  .sr-of-book .sr-verse { grid-template-columns: 3.1rem minmax(0, 1fr); gap: 2px 12px; }
   .sr-pager .fl-action { flex: none; padding: 6px 26px; }
+  .sr-page:not(:has(.sr-results)) { max-width: 44rem; }
+  .sr-tiles { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), max-content)); }
 }
 @media (min-width: 67.5em) {
-  .sr-results:has(.sr-where) { grid-template-columns: 11.5rem minmax(0, 1fr) 18.75rem; gap: 0 48px; }
-  .sr-where { display: block; grid-column: 3; grid-row: 1 / span 3; }
+  .sr-results:has(.sr-most) { grid-template-columns: 12.5rem minmax(0, 1fr) 17rem; gap: 0 48px; grid-template-areas: 'where where where' 'kinds title most' 'kinds top most' 'kinds main most'; }
+  .sr-most { display: block; grid-area: most; }
+}
+@media (min-width: 68.75em) {
+  .sr-band .band-in { min-height: 112px; display: grid; align-items: center; padding: 24px; }
+  .sr-band .sr-form { max-width: 700px; width: 100%; }
+  .sr-band .band-art { opacity: 1; }
 }
 
 /* ---- a wide screen (#362) ----
@@ -177,14 +186,4 @@
   body:has(.sr-page) .cmdk-form { display: none; }
   body:has(.sr-page) .site-nav { margin-left: auto; }
   body:has(.sr-page) .header-controls { margin-left: 0; }
-}
-@media (min-width: 47.5em) {
-  .sr-page { padding-top: 0; }
-  .sr-page .sr-form, .sr-page .sr-examples { max-width: none; }
-  .sr-page:not(:has(.sr-results)) { max-width: 44rem; margin: 0 auto; }
-  .sr-tiles { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), max-content)); }
-}
-/* The field is as wide as what it found, and ends where the books begin. */
-@media (min-width: 67.5em) {
-  .sr-page:has(.sr-where) .sr-form { margin-right: calc(18.75rem + 48px); }
 }

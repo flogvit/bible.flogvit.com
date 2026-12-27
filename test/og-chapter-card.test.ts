@@ -10,6 +10,8 @@
 // Det finnes bare UTENFOR produktet, hos noen som ennå ikke har klikket.
 // Derfor er vakta formulert på KONTRAKTEN — ikke på et tilfelle.
 
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
@@ -112,6 +114,17 @@ describe('delekort per kapittel', () => {
       h: 630,
       slots: ['book', 'chapter'],
     });
+  });
+
+  // The cover of the book is on the card (#390): two books with the same name length differ on the right.
+  test('every book has its cover, in its own colour', () => {
+    const { w, h } = cardTemplate().cover;
+    const corners = booksData.map(({ id }) => {
+      const part = gunzipSync(readFileSync(new URL(`../assets/og/generated/cover-${id}.rgb.gz`, import.meta.url)));
+      expect(part.length).toBe(w * h * 3);
+      return Bun.hash(part);
+    });
+    expect(new Set(corners).size).toBe(booksData.length);
   });
 
   // Punkt 4 i saken: en rute uten noe bedre skal ALDRI bli uten kort.

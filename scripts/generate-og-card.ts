@@ -294,6 +294,39 @@ try {
     throw new Error(`Bakgrunnen ble ${bakgrunn.width}x${bakgrunn.height}, ikke ${WIDTH}x${HEIGHT}.`);
   }
 
+  // ── The covers of the 66 books ─────────────────────────────────────────
+  // One picture per book, in its colours: the card is put together without a browser.
+  mkdirSync(outDir, { recursive: true });
+  const colours = await Bun.file(new URL('../public/css/covers.css', import.meta.url)).text();
+  const drawings = await Bun.file(new URL('../public/img/covers.svg', import.meta.url)).text();
+  const cover = await page.evaluate((css: string, svg: string) => {
+    const style = document.createElement('style');
+    style.textContent = css.split('\n').filter((line) => /^\.book-\d+\{/.test(line)).join('\n');
+    document.head.append(style);
+    const defs = document.createElement('div');
+    defs.style.display = 'none';
+    defs.innerHTML = svg;
+    document.body.append(defs);
+    const box = document.querySelector('[data-og-cover]')!.getBoundingClientRect();
+    return { x: box.left, y: box.top, w: box.width, h: box.height };
+  }, colours, drawings);
+  for (const { id } of booksData) {
+    await page.evaluate((id: number) => {
+      const field = document.querySelector('[data-og-cover]')!;
+      field.className = `cover book-${id}`;
+      field.innerHTML = `<svg viewBox="0 0 120 120"><use href="#cover-${id}"/></svg>`;
+      return new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+    }, id);
+    const { rgb } = decodePng(await page.screenshot());
+    const part = new Uint8Array(cover.w * cover.h * 3);
+    for (let y = 0; y < cover.h; y++) {
+      const from = ((cover.y + y) * WIDTH + cover.x) * 3;
+      part.set(rgb.subarray(from, from + cover.w * 3), y * cover.w * 3);
+    }
+    await Bun.write(new URL(`cover-${id}.rgb.gz`, outDir), gzipSync(part, { level: 9 }));
+  }
+  console.log(`Skrev ${booksData.length} omslag på ${cover.w}x${cover.h}`);
+
   const biter: Uint8Array[] = [];
   let offset = 0;
   const slots: Record<string, unknown> = {};
@@ -326,8 +359,7 @@ try {
     i += b.length;
   }
 
-  mkdirSync(outDir, { recursive: true });
-  await Bun.write(new URL('card.json', outDir), JSON.stringify({ width: WIDTH, height: HEIGHT, slots }, null, 2));
+  await Bun.write(new URL('card.json', outDir), JSON.stringify({ width: WIDTH, height: HEIGHT, cover, slots }, null, 2));
   await Bun.write(new URL('card-bg.rgb.gz', outDir), gzipSync(bakgrunn.rgb, { level: 9 }));
   await Bun.write(new URL('card-atlas.bin.gz', outDir), gzipSync(atlas, { level: 9 }));
   console.log(

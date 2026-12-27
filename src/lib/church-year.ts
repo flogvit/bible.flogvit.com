@@ -14,6 +14,7 @@ import {
   type DayReference,
   type ReadingTextWithSlots,
 } from './bible.ts';
+import { colourIn, seasonColour, type LiturgicalColour } from './church-wheel.ts';
 import { keptPerLanguage } from './study-lists.ts';
 
 export type DayChoice = 'feast' | 'jewish';
@@ -24,6 +25,8 @@ interface YearDay {
   category: string;
   description: string;
   references: DayReference[];
+  /** What the text about the day says; without it the season decides. */
+  colour?: LiturgicalColour;
   /** Every date we know, in order. */
   dates: string[];
 }
@@ -69,12 +72,12 @@ const load = (language?: string) =>
       source ? getReadingTextsWithSlots(source) : [],
       source ? getAllDays(source).then(parsed) : [],
     ]);
-    const sourceName = new Map(inSource.map((d) => [d.id, d.name]));
+    const sourceDay = new Map(inSource.map((d) => [d.id, d]));
     return [
       {
         readings,
         days: days.map((d): YearDay & { sourceName: string } => {
-          const name = sourceName.get(d.id) ?? d.name;
+          const name = sourceDay.get(d.id)?.name ?? d.name;
           const read = d.category === 'jewish' ? [] : lectionary.filter((r) => sameDay(r.name, name)).map((r) => r.date);
           const own = Object.values(d.dates ?? {}).filter((date) => !read.some((r) => daysBetween(r, date) < 10));
           return {
@@ -83,6 +86,8 @@ const load = (language?: string) =>
             category: d.category,
             description: d.description,
             references: d.references ?? [],
+            // The colours are named in the language of the lectionary.
+            colour: colourIn(sourceDay.get(d.id)?.liturgicalContext ?? ''),
             dates: [...new Set([...read, ...own])].sort(),
             sourceName: name,
           };
@@ -91,7 +96,7 @@ const load = (language?: string) =>
     ];
   }, language).then(([year]) => year!);
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+export const todayIso = () => new Date().toISOString().slice(0, 10);
 
 const nextDate = (day: YearDay, today: string) => day.dates.find((date) => date >= today);
 
@@ -150,6 +155,10 @@ export async function churchDayById(id: string, today = todayIso(), lang?: strin
   const date = nextDate(day, today) ?? '';
   return { date, name: day.name, day, readings: day.category === 'jewish' ? [] : readings.filter((r) => r.date === date) };
 }
+
+/** The liturgical colour of a church day; a Jewish festival has none. */
+export const colourOf = ({ date, day }: Pick<ChurchDay, 'date' | 'day'>): LiturgicalColour | undefined =>
+  day?.category === 'jewish' ? undefined : (day?.colour ?? seasonColour(date));
 
 /** The day of the year a date of the lectionary is, if it is one. */
 export async function churchDayOn(date: string): Promise<YearDay | undefined> {

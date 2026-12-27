@@ -48,19 +48,16 @@ test('without JavaScript the row has both references, and every verse is a link 
   expect(row).toContain('href="/nb/1mos/3#v15"');
   expect(row).toContain('href="/nb/gal/4#v4"');
   // The choice of topic does nothing without JavaScript, so it is not offered.
-  expect(html).toMatch(/<select[^>]*data-group-select[^>]*hidden/);
+  expect(html).toMatch(/<div[^>]*data-group-chips[^>]*hidden/);
 });
 
 test('the choice of topic leaves the prophecies of that topic, and the number says how many', async () => {
   await open('/nb/profetier');
   const seen = await page.evaluate(() => {
-    const select = document.querySelector<HTMLSelectElement>('[data-group-select]')!;
-    const count = document.querySelector('[data-group-count]')!;
-    return [...select.options].map((o) => {
-      select.value = o.value;
-      select.dispatchEvent(new Event('change'));
+    return [...document.querySelectorAll<HTMLButtonElement>('[data-group-chips] button')].map((o) => {
+      o.click();
       const rows = [...document.querySelectorAll<HTMLElement>('.fl-expand')].filter((r) => r.offsetParent !== null).length;
-      return { topic: o.value, rows, says: parseInt(count.textContent!, 10) };
+      return { topic: o.value, rows, says: parseInt(o.querySelector('.fl-chip-count')!.textContent!, 10) };
     });
   });
   expect(seen.length).toBeGreaterThan(5);
@@ -68,12 +65,13 @@ test('the choice of topic leaves the prophecies of that topic, and the number sa
   expect(seen.slice(1).reduce((n, s) => n + s.rows, 0)).toBe(seen[0]!.rows);
 });
 
-for (const width of [320, 1280]) {
+// On a phone the arcs of the prophecies stay there instead, so another list is asked.
+for (const [path, width] of [['/nb/historier/kategori/kongetiden', 320], ['/nb/profetier', 1280]] as const) {
   test(`the heading of the part stays below the header (${width} px)`, async () => {
-    await open('/nb/profetier', width);
+    await open(path, width);
     const at = await page.evaluate(() => {
       const section = document.querySelectorAll<HTMLElement>('.fl-section')[2]!;
-      scrollTo({ top: section.offsetTop + 250, behavior: 'instant' });
+      scrollTo({ top: section.getBoundingClientRect().top + scrollY + 100, behavior: 'instant' });
       const h = section.querySelector('h2')!.getBoundingClientRect();
       const header = document.querySelector('.site-header')!.getBoundingClientRect();
       return { gap: h.top - header.bottom, onTop: document.elementFromPoint(h.left + 5, h.bottom - 12) === section.querySelector('h2') };

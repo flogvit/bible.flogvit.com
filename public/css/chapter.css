@@ -9,31 +9,34 @@
 /* ── The page ── */
 
 .rd-page { --rd-gap: 44px; }
-.site-main:has(.rd-page) { padding-top: 12px; padding-bottom: 24px; }
+.site-main:has(.rd-page) { padding-top: 0; padding-bottom: 24px; }
 /* A tablet had 88–112 characters on a line; about 72 is easier to follow (#364). */
 @media (max-width: 68.74em) { .rd-page { max-width: 39rem; margin: 0 auto; } }
 
-.rd-top { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 48px; }
-.rd-title { margin: 0; font-family: var(--font-serif); font-size: 2rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; }
-.rd-title.is-long { font-size: 1.625rem; }
 .rd-mode, .rd-close { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
-.rd-mode { margin-right: -8px; }
-.rd-mode[aria-pressed='true'] { background: var(--gold-bg); color: var(--ink); }
+/* In the band, at the top right, on a spot of the cloth so the drawing does not disturb it. */
+.band .rd-mode { position: absolute; top: 6px; right: 6px; color: inherit; }
+.band .rd-mode::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: color-mix(in srgb, var(--a) 84%, transparent); }
+.band .rd-mode .icon { position: relative; }
+.rd-mode .icon + .icon, .rd-mode[aria-pressed='true'] .icon:first-child { display: none; }
+.rd-mode[aria-pressed='true'] .icon + .icon { display: block; }
+.band-open.band-chapter[data-len] .band-from { margin: auto 0 -14px; padding-top: 8px; font-size: 0.875rem; }
+.band-from a { display: inline-flex; align-items: center; min-height: 44px; }
+
 .rd-top-controls { display: none; }
 
 /* The chapter's insight: one quiet row between two thin lines. */
-.rd-main .insights-panel { margin: 4px 0 14px; padding: 0; border: solid var(--line); border-width: 1px 0; border-radius: 0; background: none; box-shadow: none; }
+.rd-main .insights-panel { margin: 0; padding: 0; border: solid var(--line); border-width: 0 0 1px; border-radius: 0; background: none; box-shadow: none; }
 .rd-main .insights-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 0 9px; min-height: 44px; padding: 6px 0; font-size: 0.9375rem; font-weight: 500; }
 .rd-main .insights-toggle-icon { width: auto; transform: none; color: var(--accent); font-weight: 700; }
 .rd-main .insights-toggle-icon::before { content: '+'; }
 .rd-main .insights-panel[open] .insights-toggle-icon { transform: none; }
 .rd-main .insights-panel[open] .insights-toggle-icon::before { content: '−'; }
-.rd-main .insights-toggle-hint { margin-left: auto; font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
 .rd-main .insights-content { padding: 2px 0 14px; }
 
 /* ── The verses ── */
 
-.rd-page .verses { margin: 0; font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.68; }
+.rd-page .verses { margin: 0; padding-top: 10px; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.64; }
 /* The colour of a pressed verse reaches 10 px outside the text on each side. */
 .rd-page .verse { margin: 0 -10px; padding: 5px 10px; border: 0; border-radius: 12px; line-height: inherit; cursor: pointer; transition: background-color 0.16s; }
 .rd-page .verse-text { font-size: inherit; }
@@ -59,7 +62,16 @@
 .rd-page .original-verse, .rd-page .secondary-verse { padding-left: 1.8em; }
 .rd-page .undertekst-label { font-size: 0.875rem; text-transform: none; letter-spacing: 0; }
 
+/* The first letter of a book, on its cloth inside a thin gold line. The number of
+   the verse gives way to it, and comes back when it is reached with the keyboard.
+   The text is the same, so it is heard and copied as before. */
+html:not(.rd-flow) .verse.is-initial .verse-number:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); }
+html:not(.rd-flow) .verse.is-initial .verse-text, html:not(.rd-flow) .verse.is-initial .verse-text > span { display: block; }
+html:not(.rd-flow) .verse.is-initial { display: flow-root; }
+html:not(.rd-flow) .verse.is-initial .verse-text::first-letter { float: left; box-sizing: border-box; min-width: 1.28em; height: 1.28em; margin: 0.14em 0.26em 0 0; padding: 0.12em 0.24em 0.16em; border-radius: 4px; background: var(--a); color: var(--t); font-size: min(3.125rem, 15vw); line-height: 1; font-weight: 600; text-align: center; box-shadow: inset 0 0 0 3px var(--a), inset 0 0 0 4.5px var(--g); }
+
 .rd-no-numbers .rd-page .verse-number:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 359px) { html:not(.rd-flow) .verse.is-initial .verse-text::first-letter { font-size: min(3.125rem, 11vw); } }
 /* Running text: the verses follow each other in the line. */
 .rd-flow .rd-page .verse { display: inline; margin: 0; padding: 2px 0; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .rd-flow .rd-page .verse-number { display: inline; min-width: 0; margin-right: 3px; }
@@ -73,10 +85,14 @@
 .rd-mark-read.is-read { background: var(--gold-bg); }
 .rd-mark-read.is-read .rd-plus { display: none; }
 .rd-plus { margin-left: 4px; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
-.rd-next { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 20px; border-radius: 22px; background: var(--accent); color: var(--on-accent); text-decoration: none; }
-.rd-next .icon { flex: none; }
-.rd-next-name { display: block; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
-.rd-next-theme { display: block; margin-top: 4px; font-size: 0.9375rem; line-height: 1.4; }
+/* The next chapter on its book's cloth: another colour when another book begins. */
+.rd-next { position: relative; box-sizing: border-box; min-height: 132px; margin: 0 -8px; padding: 17px 20px 18px; overflow: hidden; border-radius: 18px; background: var(--a); color: var(--t); text-decoration: none; }
+.rd-next > svg { position: absolute; right: -10px; bottom: -14px; width: 160px; height: 160px; overflow: visible; }
+.rd-next > span { position: relative; display: block; max-width: calc(100% - 126px); }
+.rd-next-head { font-size: 0.875rem; font-weight: 600; }
+.rd-next-name { margin-top: 2px; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+.rd-next-theme { margin-top: 6px; font-family: var(--font-serif); font-size: 0.96875rem; line-height: 1.42; }
+.rd-end-art { display: none; }
 
 /* ── Panels and sheets ── */
 
@@ -176,7 +192,8 @@
 .rd-bar button, .rd-top-controls button { border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
 .rd-step { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); }
 .rd-step[aria-disabled] { opacity: 0.35; }
-.rd-bar .rd-step-forward { background: var(--accent); color: var(--on-accent); }
+.rd-bar .rd-step-forward { background: var(--a); color: var(--t); }
+.rd-progress { position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: var(--mark); transform: scaleX(0); transform-origin: left; }
 .rd-pill { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 44px; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
 .rd-pill button { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 8px; font-size: 0.9375rem; }
 .rd-pill .rd-chapter-button { position: relative; padding-left: 12px; font-weight: 700; line-height: 1.2; }
@@ -192,11 +209,12 @@
 @media (max-width: 24em) { .rd-pill button { padding: 0 6px; } }
 /* Little room or large text: the pill gets a line of its own. 360 px, the width
    of most Android phones, has room for one line at normal text (#361). */
-@media (max-width: 22em) {
+@media (max-width: 23em) { .rd-bar { grid-template-columns: 44px minmax(0, 1fr) 40px auto 44px; gap: 3px; padding-inline: 6px; } }
+@media (max-width: 21em) {
   .rd-bar { grid-template-columns: 44px auto auto 44px; justify-content: space-between; }
   .rd-pill { grid-row: 1; grid-column: 1 / -1; }
 }
-.site-main:has(.rd-page) ~ .site-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+main:has(.rd-page) ~ .site-footer { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
 /* The plus notice stands above the bottom bar, not on it. */
 body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
 
@@ -206,8 +224,8 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(44px, 2.6rem), 1fr)); gap: 4px; }
 .rd-cell { display: grid; place-items: center; text-align: center; min-height: 44px; border-radius: 14px; background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
 .rd-grid-books .rd-cell { font-size: 0.875rem; font-weight: 500; }
-.rd-cell[aria-current] { background: var(--accent); color: var(--on-accent); }
-.rd-near-title, .rd-grid-books .rd-count, .rd-all-books { display: none; }
+.rd-cell[aria-current] { background: var(--a); color: var(--t); }
+.rd-near-title, .rd-cell svg, .rd-all-books { display: none; }
 /* The whole name is read out, and the short one is what there is room for. */
 .rd-grid-books .rd-cell { position: relative; }
 .rd-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -227,9 +245,23 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-edition-title { display: block; font-weight: 600; line-height: 1.3; }
 .rd-edition-line { display: block; font-size: 0.875rem; color: var(--ink-2); }
 .rd-edition-code { font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
+.rd-edition-abbr { display: none; }
+@media (max-width: 24em) { .rd-pill .rd-edition-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .rd-pill .rd-edition-abbr { display: inline; white-space: nowrap; } }
 .rd-language { border-bottom: 1px solid var(--line); }
 .rd-language summary { min-height: 48px; padding: 12px 0; font-weight: 500; cursor: pointer; }
 .rd-language .rd-edition:last-child { border-bottom: 0; }
+/* The first languages are chips in a row, and what one holds opens below them all. */
+@supports selector(details::details-content) {
+  .rd-languages { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rd-languages > .rd-language { display: contents; }
+  .rd-languages > .rd-language > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); font-size: 0.9375rem; list-style: none; }
+  .rd-languages > .rd-language > summary::-webkit-details-marker { display: none; }
+  .rd-languages > .rd-language[open] > summary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .rd-languages > .rd-language[open] > summary .rd-count { color: inherit; }
+  .rd-languages > .rd-language::details-content { order: 1; flex: 1 0 100%; min-width: 0; }
+  .rd-languages > .rd-language:not([open])::details-content { display: none; }
+  .rd-languages > .rd-language[hidden] { display: none; }
+}
 .rd-segment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: var(--paper-2); }
 .rd-segment > * { display: grid; place-items: center; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 22px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
 .rd-segment > [aria-current], .rd-segment > [aria-pressed='true'] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
@@ -247,9 +279,19 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; min-height: 50px; padding: 4px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .rd-mapping { flex-wrap: wrap; padding: 10px 0 12px; }
 
-/* ── Reading mode: the text and nothing else ── */
+/* ── Reading mode: the text and nothing else, on the book's cloth ── */
 
-.rd-reading .site-header, .rd-reading .rd-bar, .rd-reading .insights-panel, .rd-reading .site-footer { display: none; }
+.rd-reading .site-header, .rd-reading .rd-bar, .rd-reading .rd-tools, .rd-reading .site-footer, .rd-reading .band-art, .rd-reading .band p, .rd-reading .rd-next > svg { display: none; }
+:root.rd-reading.in-book { --paper: var(--a); --surface: var(--d); --ink: var(--t); --ink-2: var(--t); --accent: var(--t); --line: color-mix(in srgb, var(--t) 34%, var(--a)); --paper-2: color-mix(in srgb, var(--t) 12%, var(--a)); --gold-bg: color-mix(in srgb, var(--t) 18%, var(--a)); }
+.rd-reading body { background: var(--a); }
+.rd-reading .band .band-in { max-width: 39rem; min-height: 0; padding: 26px 20px 6px; }
+.rd-reading .band h1, .rd-reading .band[data-len] h1 { max-width: calc(100% - 52px); font-size: 2.125rem; }
+.rd-reading .band .rd-mode { top: 24px; right: 12px; }
+.rd-reading .band .rd-mode::before { inset: 0; background: var(--d); }
+.rd-reading .rd-next { background: var(--d); }
+.rd-reading .rd-page { display: flex; flex-direction: column; min-height: calc(100dvh - 130px); }
+.rd-reading .rd-main, .rd-reading .rd-end { display: flex; flex: 1; flex-direction: column; }
+.rd-reading .rd-end-art { display: block; flex: 1 0 200px; width: 100%; height: 200px; margin: 0 0 -24px; overflow: visible; }
 
 /* ── One verse as a page (`/vers/`) ── */
 
@@ -271,13 +313,14 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-left, .rd-right { position: sticky; top: var(--header-h, 3.5rem); align-self: start; height: calc(100dvh - var(--header-h, 3.5rem)); }
 
   .rd-bar { display: none; }
-  .site-main:has(.rd-page) ~ .site-footer { padding-bottom: 0; }
+  main:has(.rd-page) ~ .site-footer { padding-bottom: 0; }
   body:has(.rd-page) .plus-cta { bottom: 16px; }
 
-  .rd-top { position: sticky; top: var(--header-h, 3.5rem); z-index: 2; flex-wrap: wrap; padding: 20px 0 10px; border-bottom: 1px solid var(--line); background: var(--paper); }
-  .rd-title { flex: 1 1 200px; font-size: 2.125rem; }
-  .rd-title.is-long { font-size: 1.75rem; }
-  .rd-mode { display: none; }
+  /* The insight and the controls in one row that stays in sight. An open insight takes the row below. */
+  .rd-tools { position: sticky; top: var(--header-h, 3.5rem); z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 12px; padding: 7px 0; border-bottom: 1px solid var(--line); background: var(--paper); }
+  .rd-tools:has(.insights-panel[open]) { position: relative; top: 0; }
+  .rd-tools .rd-top-controls { grid-column: 2; grid-row: 1; }
+  .band .rd-mode { display: none; }
   .rd-top-controls { display: flex; align-items: center; gap: 6px; }
   .rd-top-controls .rd-edition-button { display: flex; align-items: center; gap: 7px; min-height: 44px; max-width: 14rem; padding: 0 15px; border: 1px solid var(--line); border-radius: 22px; font-size: 0.9375rem; font-weight: 600; }
   .rd-steps { display: flex; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
@@ -285,12 +328,18 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-steps .rd-step + .rd-step { border-left: 1px solid var(--line); }
   @media (hover: hover) { .rd-top-controls button:hover, a.rd-step:hover, .rd-left .rd-cell:not([aria-current='page']):hover { background: var(--paper-2); } }
 
-  .rd-main .insights-panel { margin: 0 0 12px; border-top: 0; }
-  .rd-page .verses, .rd-page .cm-read-text { font-size: 1.25rem; line-height: 1.7; }
+  .rd-main .insights-panel { border: 0; }
+  @supports selector(details::details-content) {
+    .rd-main .insights-panel { display: contents; }
+    .rd-main .insights-panel::details-content { grid-column: 1 / -1; }
+    .rd-main .insights-panel:not([open])::details-content { display: none; }
+  }
+  .rd-page .verses { padding-top: 14px; }
+  .rd-page .verses, .rd-page .cm-read-text { font-size: 1.28125rem; line-height: 1.66; }
   .rd-main { padding-bottom: 48px; }
   .rd-end { flex-flow: row wrap; align-items: stretch; }
   .rd-end .read-suggestion { flex: 1 0 100%; box-sizing: border-box; }
-  .rd-next { flex: 1 1 17rem; }
+  .rd-next { flex: 1 1 22rem; margin: 0; }
 
   /* The chapters and the books of the group, always in sight. */
   .rd-left .rd-panel { display: block; position: static; width: auto; height: 100%; margin: 0; padding: 26px 0 24px; overflow-y: auto; border: 0; background: none; }
@@ -300,13 +349,13 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-left .rd-near-title { display: block; margin-top: 24px; }
   .rd-left .rd-grid { grid-template-columns: repeat(auto-fill, minmax(max(30px, 1.9rem), 1fr)); gap: 2px; }
   .rd-left .rd-cell { min-height: 34px; border-radius: 10px; background: none; font-size: 0.875rem; font-weight: 500; }
-  .rd-left .rd-cell[aria-current='page'] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
-  .rd-left .rd-grid-books { grid-template-columns: minmax(0, 1fr); }
-  .rd-left .rd-grid-books .rd-cell { grid-template-columns: minmax(0, 1fr) auto; place-items: center start; min-height: 36px; padding: 0 6px; }
-  .rd-left .rd-grid-books .rd-cell[aria-current] { background: none; color: var(--ink); font-weight: 700; }
+  .rd-left .rd-cell[aria-current='page'] { background: var(--a); color: var(--t); font-weight: 700; }
+  /* The books of the group are small covers; the name is read out and shown on hover. */
+  .rd-left .rd-grid-books { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 0 4px; }
+  .rd-left .rd-grid-books .rd-cell { min-height: 0; height: 46px; overflow: hidden; border-radius: 2px 4px 4px 2px; background: var(--a); }
+  .rd-left .rd-grid-books .rd-cell svg { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: auto; }
+  .rd-left .rd-grid-books .rd-cell[aria-current] { overflow: visible; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--mark); }
   .rd-abbr { display: none; }
-  .rd-left .rd-full { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .rd-left .rd-grid-books .rd-count { display: inline; }
   .rd-all-books { display: inline-flex; }
 
   /* The study panel, or the verse that is open. */
@@ -326,9 +375,11 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-half .rd-left { display: none; }
 
   .rd-reading .rd-page { grid-template-columns: minmax(0, 42rem); justify-content: center; }
-  .rd-reading .rd-left, .rd-reading .rd-right, .rd-reading .rd-top-controls { display: none; }
-  .rd-reading .rd-mode { display: grid; }
-  .rd-reading .rd-top { top: 0; }
+  .rd-reading .rd-left, .rd-reading .rd-right { display: none; }
+  .rd-reading .band .rd-mode { display: grid; }
+  .rd-reading .rd-page { display: grid; }
+  .rd-reading .band .band-in { max-width: 42rem; padding: 40px 0 10px; }
+  .rd-reading .band .rd-mode { top: 38px; right: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

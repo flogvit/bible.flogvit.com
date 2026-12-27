@@ -29,23 +29,28 @@ export function Section({ title, group, children }: { title: string; group?: str
 /** A row that opens: a name, one line below it, and what is inside. */
 export function ExpandRow({
   id,
+  cover,
   name,
   line,
   minor,
   open,
+  attrs,
   children,
 }: {
   /** The browser opens the row when the address ends in `#id`. */
   id?: string;
+  cover?: Child;
   name: string;
   line?: Child;
   minor?: boolean;
   open?: boolean;
+  attrs?: Record<string, string>;
   children: Child;
 }) {
   return (
-    <details class={minor ? 'fl-expand is-minor' : 'fl-expand'} open={open}>
+    <details class={minor ? 'fl-expand is-minor' : 'fl-expand'} open={open} {...attrs}>
       <summary class="fl-row">
+        {cover}
         <span class="fl-row-name">{name}</span>
         {line && <span class="fl-row-line">{line}</span>}
       </summary>
@@ -104,23 +109,18 @@ export function DrillLabel({ title, count, line, lineLang }: { title: Child; cou
   );
 }
 
-/** Choice of group, with the number of rows it leaves. Needs JavaScript, so felles.js shows it. */
-export function GroupSelect({
-  label,
-  all,
-  groups,
-}: {
-  label: string;
-  all: string;
-  groups: { id: string; name: string; count: number }[];
-}) {
+/** Choice of group, each with the number of rows it leaves. Needs JavaScript, so felles.js shows it. */
+export function GroupChips({ label, all, groups }: { label: string; all: string; groups: { id: string; name: string; count: number }[] }) {
+  const total = groups.reduce((n, g) => n + g.count, 0);
   return (
-    <select class="fl-select" data-group-select aria-label={label} hidden>
-      <option value="" selected>{all}</option>
-      {groups.map((g) => (
-        <option value={g.id} data-count={g.count}>{`${g.name} (${g.count})`}</option>
+    <div class="fl-chips" role="group" aria-label={label} data-group-chips hidden>
+      {[{ id: '', name: all, count: total }, ...groups].map((g) => (
+        <button type="button" class="fl-chip" value={g.id} aria-pressed={g.id === '' ? 'true' : 'false'}>
+          {g.name}
+          <span class="fl-chip-count"> {g.count}</span>
+        </button>
       ))}
-    </select>
+    </div>
   );
 }
 
@@ -133,15 +133,21 @@ export function ListResult({ children }: { children: Child }) {
 }
 
 /** How many a search found, said where the list begins. */
-export function Hits({ n, shown = n, none }: { n: number; shown?: number; none: string }) {
+export function Hits({ n, shown = n, none, query }: { n: number; shown?: number; none: string; query: string }) {
   const t = tCtx();
   return (
     <div class="fl-head">
       <h2 class="fl-count" data-list-count>
         {n === 0 ? none : n > shown ? t('fl.hitsFirst', { n, shown }) : t('fl.hits', { n })}
       </h2>
+      {n === 0 && <SearchBible query={query} />}
     </div>
   );
+}
+
+/** The way on from a list that has nothing for the search. */
+export function SearchBible({ query }: { query: string }) {
+  return query ? <a class="fl-link" href={lhref(`/sok?q=${encodeURIComponent(query)}`)} rel="nofollow">{tCtx()('fl.searchBible', { q: query })}</a> : null;
 }
 
 /** One choice at a time, each an address of its own. The row scrolls sideways. */
@@ -179,10 +185,11 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: { path: 
   );
 }
 
-/** A row that is a link: a name, one line below it, and a number or a reference at the end. */
-export function LinkRow({ path, name, line, end }: { path: string; name: string; line?: Child; end?: Child }) {
+/** A row that is a link: a cover, a name, one line below it, and a number or a reference at the end. */
+export function LinkRow({ path, name, line, end, cover }: { path: string; name: string; line?: Child; end?: Child; cover?: Child }) {
   return (
     <a class="fl-row fl-link-row" href={lhref(path)}>
+      {cover}
       <span class="fl-link-text">
         <span class="fl-row-name">{name}</span>
         {line && <span class="fl-row-line">{line}</span>}
@@ -239,22 +246,32 @@ export function VerseText({
 }) {
   const [mark] = verseRefMarks();
   const book = getBookInfoById(bookId)?.short_name ?? '';
-  const chapters = [...Map.groupBy(verses, (v) => v.chapter)];
+  const several = new Set(verses.map((v) => v.chapter)).size > 1;
+  // A paragraph for each chapter, and where verses are left out (1 John 4:8 and 16).
+  const parts: { chapter: number; verses: typeof verses; first: boolean }[] = [];
+  for (const v of verses) {
+    const part = parts.at(-1);
+    const last = part?.verses.at(-1);
+    if (last && last.chapter === v.chapter && v.verse - last.verse <= 1) part!.verses.push(v);
+    else parts.push({ chapter: v.chapter, verses: [v], first: last?.chapter !== v.chapter });
+  }
   return (
     <>
-      {chapters.map(([chapter, inChapter], i) => (
+      {parts.map(({ chapter, verses: inPart, first }, i) => (
         <p class="fl-verses">
-          {inChapter.map((v, j) => (
+          {inPart.map((v, j) => (
             <span class="fl-verse" data-verse-ref={verseRefLabel(bookId, chapter, v.verse)}>
               <a class="fl-verse-num" href={lhref(verseUrl(book, chapter, v.verse))}>
-                {j === 0 && chapters.length > 1 ? `${chapter}${mark}` : ''}
+                {j === 0 && first && several ? `${chapter}${mark}` : ''}
                 {v.verse}
                 {v.part || ''}
-              </a>{' '}
+              </a>
+              {/* The number never stands alone at the end of a line. */}
+              {'\u00a0'}
               <span class="fl-verse-text">{v.text}</span>{' '}
             </span>
           ))}
-          {i === chapters.length - 1 && children}
+          {i === parts.length - 1 && children}
         </p>
       ))}
     </>

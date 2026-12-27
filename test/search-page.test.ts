@@ -20,7 +20,7 @@ const html = async (q: string, more = '', lang = 'nb') => {
   expect(res.status).toBe(200);
   return (await res.text()).replaceAll('&amp;', '&');
 };
-const rows = (page: string) => [...page.matchAll(/class="sr-ref">([^<]*)/g)].map((m) => m[1]!);
+const rows = (page: string) => [...page.matchAll(/class="sr-ref">(?:<span class="sr-only">)?(.*?)<\/span>([^<]*)/g)].map((m) => `${m[1]}${m[2]}`);
 const number = (page: string, name: string) => Number(new RegExp(`>\\s*${name} <span class="sr-n">(\\d+)`).exec(page)?.[1]);
 
 describe('what the query names comes first', () => {
@@ -28,7 +28,7 @@ describe('what the query names comes first', () => {
     ['joh 3 16', 'nb', 'Johannes 3,16', 'For så høyt har Gud elsket verden'],
     ['Joh 3,16-17', 'nb', 'Johannes 3,16–17', 'For Gud sendte ikke sin Sønn'],
     ['john 3:16', 'en', 'John 3:16', 'loved the world'],
-    ['römer 8,1', 'de', 'Römer 8:1', 'Verdamm'],
+    ['römer 8,1', 'de', 'Römer 8,1', 'Verdamm'],
     ['1 kong 8 27', 'nb', '1. Kongebok 8,27', 'himmel'],
   ])('«%s» (%s) gives the text of the verse', async (q, lang, title, text) => {
     const page = await html(q, '', lang);
@@ -104,15 +104,18 @@ describe('original words', () => {
 describe('narrowing', () => {
   test('the Old and the New Testament add up, and leave their own verses', async () => {
     const all = await html('kjærlighet');
-    const [ot, nt] = [number(all, 'GT'), number(all, 'NT')];
-    expect(ot + nt).toBe(number(all, 'Hele'));
+    const [ot, nt] = [number(all, 'Det gamle testamente'), number(all, 'Det nye testamente')];
+    expect(ot + nt).toBe(number(all, 'Vers'));
     const verses = (await getSql()`SELECT text FROM verses WHERE bible = 'osnb' AND book_id > 39`) as { text: string }[];
     expect(nt).toBe(verses.filter((v) => /(?<!\p{L})kjærlighet/iu.test(v.text)).length);
     expect(rows(await html('kjærlighet', '&del=nt'))[0]).toStartWith('Matteus');
   });
 
   test('a book leaves the verses of that book', async () => {
-    const found = rows(await html('kjærlighet', '&bok=høys'));
+    const page = await html('kjærlighet', '&bok=høys');
+    const found = rows(page);
+    // Every verse of the book, and a press on its column again gives back the rest.
+    expect(page).toMatch(/aria-label="Høysangen: 15" aria-current="true"/);
     expect(found.length).toBe(15);
     expect(found.every((ref) => ref.startsWith('Høysangen'))).toBe(true);
   });
@@ -177,8 +180,12 @@ describe('on the screen', () => {
     await page.evaluate(() => document.querySelector<HTMLElement>('[data-more]')!.click());
     for (let i = 0; i < 50 && (await refs()).length === before.length; i++) await Bun.sleep(100);
     const after = await refs();
-    expect(after.slice(0, 20)).toEqual(before);
-    expect(new Set(after).size).toBe(40);
+    expect(after.slice(0, before.length)).toEqual(before);
+    expect(new Set(after).size).toBe(after.length);
+    expect(await page.evaluate(() => {
+      const books = [...document.querySelectorAll<HTMLElement>('[data-book]')].map((b) => b.dataset.book);
+      return new Set(books).size === books.length;
+    })).toBe(true);
     expect(await page.evaluate(() => location.search)).not.toContain('side');
   });
 

@@ -1,0 +1,57 @@
+// Which cover a page has, and what is known about each of them
+// (docs/claude/farge-og-omslag.md). A chapter has its own book's; the pages
+// below have the one whose drawing says what the page is.
+
+import { BOOK_WORDS } from './book-words.ts';
+import { booksData } from './books-data.ts';
+import coverVerses from './cover-verses.json' with { type: 'json' };
+
+export const PAGE_BOOK = {
+  persons: 13, // the family tree
+  stories: 9, // the sling and Goliath's helmet
+  timeline: 21, // a time for everything
+  themes: 48, // the nine fruits of the Spirit
+  prophecies: 23, // the shoot from the stump
+  parallels: 40, // the first Gospel
+  churchYear: 26, // the wheel within the wheel
+  numbers: 4, // Numbers
+  statistics: 14, // the four hundred pomegranates
+  search: 36, // searching Jerusalem with lamps
+  translations: 44, // tongues of fire
+  plans: 20, // the path at dawn
+  readingMap: 15, // stone upon stone
+  myVerses: 5, // the ten words
+  manuscripts: 63, // paper and ink
+  catalog: 55, // the books and the parchments
+  offline: 32, // three days out of reach
+  notFound: 42, // the sheep that went astray
+} as const;
+
+/** The verse a cover is drawn from, in osnb's numbering. `excerpt` is what test/book-covers.test.ts finds there. */
+export const coverVerse = (book: number) => coverVerses[book - 1]!;
+
+const WORDS_A_MINUTE = 200;
+export const readingMinutes = (words: number) => Math.max(1, Math.round(words / WORDS_A_MINUTE));
+export const bookMinutes = (book: number) => readingMinutes(BOOK_WORDS[book - 1]!);
+
+const EVENING_MINUTES = 30;
+const DAY_MS = 86_400_000;
+
+/** Four books that can be read in an evening, others each day and far apart in the Bible. */
+export function eveningBooks(date: string, count = 4): number[] {
+  const short = booksData.map((b) => b.id).filter((id) => bookMinutes(id) < EVENING_MINUTES);
+  const day = Date.parse(date) / DAY_MS;
+  return Array.from({ length: count }, (_, i) => short[(day + i * Math.floor(short.length / count)) % short.length]!);
+}
+
+/** The book most of the verses are in; of equals the last one. */
+export function mostIn(bookIds: Iterable<number>): number | null {
+  const count = new Map<number, number>();
+  for (const id of bookIds) count.set(id, (count.get(id) ?? 0) + 1);
+  let best: number | null = null;
+  for (const [id, n] of count) {
+    const lead = best === null ? 1 : n - count.get(best)!;
+    if (lead > 0 || (lead === 0 && id > best!)) best = id;
+  }
+  return best;
+}

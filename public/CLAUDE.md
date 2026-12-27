@@ -117,3 +117,12 @@ kapittelsida: taket er 100 kB komprimert.
 
 Les `docs/claude/forside-og-leseside.md` før du endrer kapittelsida, et panel
 eller ark, `test/study-panel-mobile.test.ts` eller `test/reading-page.test.ts`.
+
+### HVER SIDE HAR FARGEN TIL EN BOK (#390)
+
+Omslagene (`public/img/covers.svg`) er de eneste bildene, og fargene står i
+`public/css/covers.css`. En ny side får en bok (`banded()` i `src/views/cover.tsx`)
+eller en grunn til å stå på papiret i `test/page-colour.test.ts`.
+
+Les `docs/claude/farge-og-omslag.md` før du endrer `covers.css`, `cover.tsx`, en
+tegning, båndet eller kirkeårets hjul.

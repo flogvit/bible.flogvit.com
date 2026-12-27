@@ -7,7 +7,9 @@
 // content (`sync_version`), looked at no more often than every 30 seconds.
 
 import { wordPattern } from './word-match.ts';
-import { getAllPersonsData, getAllStories, type StoryData, type StoryReference } from './bible.ts';
+import { defaultBibleForLanguage, getAllPersonsData, getAllReadingPlansList, getAllStories, getReadingPlanChapterSets, type StoryData, type StoryReference } from './bible.ts';
+import { booksData } from './books-data.ts';
+import { mostIn, PAGE_BOOK } from './covers.ts';
 import { getSql } from './db.ts';
 import { currentContentLanguage } from './lang.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
@@ -38,24 +40,24 @@ export const ERAS = [
   'intertestamental', 'jesus', 'early-church',
 ];
 
-/** The parts the stories are in, in the order of the Bible, and the books each is about. */
-export const STORY_PARTS: { key: string; books: [number, number]; chapters?: [number, number] }[] = [
-  { key: 'skapelsen', books: [1, 1], chapters: [1, 10] },
-  { key: 'patriarkene', books: [1, 1], chapters: [4, 50] },
-  { key: 'moses', books: [2, 5] },
-  { key: 'oerkenvandringen', books: [2, 5] },
-  { key: 'landnaam', books: [6, 7] },
-  { key: 'dommerne', books: [7, 9] },
-  { key: 'kongetiden', books: [9, 14] },
-  { key: 'visdomslitteratur', books: [18, 22] },
-  { key: 'profetene', books: [23, 39] },
-  { key: 'eksil', books: [15, 27] },
-  { key: 'jesus-liv', books: [40, 43] },
-  { key: 'jesu-mirakler', books: [40, 43] },
-  { key: 'jesu-lignelser', books: [40, 42] },
-  { key: 'jesu-lidelse', books: [40, 43] },
-  { key: 'urkirken', books: [44, 66] },
-  { key: 'paulus', books: [44, 57] },
+/** The parts the stories are in, in the order of the Bible, the books each is about, and the book whose cover it has. */
+export const STORY_PARTS: { key: string; books: [number, number]; chapters?: [number, number]; cover: number }[] = [
+  { key: 'skapelsen', books: [1, 1], chapters: [1, 10], cover: 1 },
+  { key: 'patriarkene', books: [1, 1], chapters: [4, 50], cover: 13 },
+  { key: 'moses', books: [2, 5], cover: 2 },
+  { key: 'oerkenvandringen', books: [2, 5], cover: 4 },
+  { key: 'landnaam', books: [6, 7], cover: 6 },
+  { key: 'dommerne', books: [7, 9], cover: 7 },
+  { key: 'kongetiden', books: [9, 14], cover: 10 },
+  { key: 'visdomslitteratur', books: [18, 22], cover: 20 },
+  { key: 'profetene', books: [23, 39], cover: 24 },
+  { key: 'eksil', books: [15, 27], cover: 27 },
+  { key: 'jesus-liv', books: [40, 43], cover: 40 },
+  { key: 'jesu-mirakler', books: [40, 43], cover: 41 },
+  { key: 'jesu-lignelser', books: [40, 42], cover: 42 },
+  { key: 'jesu-lidelse', books: [40, 43], cover: 43 },
+  { key: 'urkirken', books: [44, 66], cover: 44 },
+  { key: 'paulus', books: [44, 57], cover: 55 },
 ];
 
 export interface PersonRow {
@@ -64,6 +66,8 @@ export interface PersonRow {
   title: string;
   era: string;
   roles: RoleKey[];
+  /** The book that names the person most: its cover stands before the name. */
+  book: number;
   /** How many places in the Bible name the person. */
   mentions: number;
   search: string;
@@ -115,10 +119,31 @@ export const personRows = () =>
         title: p.title,
         era: p.era,
         roles: [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
+        book: mostIn((p.references ?? []).map((ref) => ref.bookId)) ?? PAGE_BOOK.persons,
         mentions: p.references?.length ?? 0,
         search: [p.title, p.summary, ...p.roles, ...(p.aliases ?? [])].join(' ').toLowerCase(),
       }))
       .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, lang) || (a.id < b.id ? -1 : 1)));
+
+export interface PlanRow {
+  id: string;
+  /** The books it reads the most of, in the order of the Bible. */
+  books: number[];
+  /** Chapters a day. */
+  pace: number;
+}
+
+/** What each reading plan goes through. The plans are 680 kB of JSON, so it is kept. */
+export const planRows = () =>
+  keptPerLanguage<PlanRow>('plans', async (lang) => {
+    const days = new Map((await getAllReadingPlansList(lang)).map((p) => [p.id, p.days]));
+    return (await getReadingPlanChapterSets(lang)).map((p) => ({
+      id: p.id,
+      books: [...Map.groupBy(p.chapters, (ch) => ch.bookId)]
+        .sort((a, b) => b[1].length - a[1].length || a[0] - b[0]).slice(0, 3).map(([id]) => id).sort((a, b) => a - b),
+      pace: p.chapters.length / (days.get(p.id) || 1),
+    }));
+  });
 
 /** Every story, in the order of the Bible. */
 export const storyRows = () =>
@@ -161,3 +186,15 @@ export function find<T>(rows: readonly T[], query: string, nameOf: (row: T) => s
     .sort((a, b) => a.rank - b.rank)
     .map((r) => r.row);
 }
+
+/** The first verse of every book, in the edition of the language. */
+export const getBookStarts = (language?: string) =>
+  keptPerLanguage('book-starts', async (lang) => {
+    const sql = getSql();
+    const bible = await defaultBibleForLanguage(lang);
+    // The books by number, so that the unique key is used: without them it reads the whole edition.
+    return (await sql`
+      SELECT book_id, text FROM verses
+      WHERE book_id IN ${sql(booksData.map((b) => b.id))} AND chapter = 1 AND verse = 1 AND bible = ${bible}
+    `) as { book_id: number; text: string }[];
+  }, language).then((rows) => new Map(rows.map((r) => [r.book_id, r.text])));

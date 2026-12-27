@@ -1,0 +1,184 @@
+/* The 66 books' colours, their covers and the band at the top of a page
+   (docs/claude/farge-og-omslag.md). The drawings are symbols in
+   public/img/covers.svg and are coloured by these variables.
+
+   `book-N` gives the colours to whatever has it: a cover, a tile, a page.
+   --a cloth  --d dark  --m middle  --l light  --g gold  --t text on the cloth
+   p paper, s line, i links and verse numbers: l = light theme, d = dark theme */
+.book-1{--a:#215944;--d:#083e2d;--m:#4c7d69;--l:#dbf2e7;--g:#e6b557;--t:#e8f8f0;--pl:#f1f8f5;--sl:#c2d9ce;--il:#1e5642;--pd:#0e1411;--sd:#2c3a34;--id:#8fceb3}
+.book-2{--a:#265a41;--d:#0e3f2a;--m:#507f66;--l:#dcf1e5;--g:#e6b557;--t:#e9f8ef;--pl:#f2f8f4;--sl:#c4d9cc;--il:#21563d;--pd:#0e1411;--sd:#2d3a33;--id:#93cdae}
+.book-3{--a:#2b5c3e;--d:#144127;--m:#548063;--l:#ddf1e3;--g:#e6b557;--t:#eaf8ee;--pl:#f2f8f4;--sl:#c5d8cb;--il:#255639;--pd:#0f1410;--sd:#2e3a32;--id:#97cda9}
+.book-4{--a:#305d3a;--d:#194224;--m:#588260;--l:#dff1e1;--g:#e6b557;--t:#ebf8ec;--pl:#f3f8f3;--sl:#c6d8c9;--il:#295633;--pd:#0f1410;--sd:#2f3a31;--id:#9ccca4}
+.book-5{--a:#365e36;--d:#1f4320;--m:#5d835c;--l:#e0f0e0;--g:#e6b557;--t:#ecf7eb;--pl:#f3f8f3;--sl:#c8d8c7;--il:#2e552e;--pd:#10140f;--sd:#303a30;--id:#a1cb9f}
+.book-6{--a:#8d6a00;--d:#6c5102;--m:#b39246;--l:#f4ead7;--g:#f1d066;--t:#f9f3e5;--pl:#faf6ed;--sl:#dbd2be;--il:#5e4604;--pd:#15120d;--sd:#3c362a;--id:#d3bb86}
+.book-7{--a:#8d6807;--d:#6c4f01;--m:#b49045;--l:#f4ead7;--g:#f1d066;--t:#faf3e5;--pl:#faf6ed;--sl:#dcd1be;--il:#604500;--pd:#15120d;--sd:#3c362a;--id:#d5ba86}
+.book-8{--a:#8e6607;--d:#6d4c01;--m:#b58d44;--l:#f5ead7;--g:#f1d066;--t:#fbf2e5;--pl:#faf5ed;--sl:#dcd1bf;--il:#624400;--pd:#15120d;--sd:#3d362a;--id:#d7b986}
+.book-9{--a:#8f6307;--d:#6d4a01;--m:#b68b44;--l:#f6e9d7;--g:#f1d066;--t:#fbf2e5;--pl:#fbf5ed;--sl:#ddd1bf;--il:#634301;--pd:#16120d;--sd:#3d352a;--id:#d9b887}
+.book-10{--a:#906000;--d:#6d4801;--m:#b78843;--l:#f7e9d7;--g:#f1d066;--t:#fcf2e5;--pl:#fbf5ed;--sl:#ded0bf;--il:#654203;--pd:#16120d;--sd:#3d352a;--id:#dab787}
+.book-11{--a:#915e00;--d:#6e4602;--m:#b78643;--l:#f7e9d7;--g:#f1d066;--t:#fcf2e5;--pl:#fbf5ee;--sl:#ded0bf;--il:#674100;--pd:#16120d;--sd:#3e352a;--id:#dcb788}
+.book-12{--a:#925b03;--d:#6e4403;--m:#b88344;--l:#f8e8d8;--g:#f1d066;--t:#fdf1e5;--pl:#fcf5ee;--sl:#dfd0bf;--il:#684002;--pd:#16120d;--sd:#3e352a;--id:#deb689}
+.book-13{--a:#925906;--d:#6f4100;--m:#b88144;--l:#f9e8d8;--g:#f1d066;--t:#fdf1e6;--pl:#fcf5ee;--sl:#e0d0c0;--il:#6b3f00;--pd:#16120d;--sd:#3f352b;--id:#dfb58a}
+.book-14{--a:#92570a;--d:#6f3f00;--m:#b87f45;--l:#f9e8d8;--g:#f1d066;--t:#fef1e6;--pl:#fcf5ee;--sl:#e0cfc0;--il:#6c3e03;--pd:#17120d;--sd:#3f342b;--id:#e0b48b}
+.book-15{--a:#92540e;--d:#6f3d03;--m:#b87c46;--l:#fae7d9;--g:#f1d066;--t:#fef1e6;--pl:#fcf4ee;--sl:#e1cfc1;--il:#6e3c01;--pd:#17120d;--sd:#3f342b;--id:#e2b38c}
+.book-16{--a:#925212;--d:#703a00;--m:#b97a47;--l:#fae7d9;--g:#f1d066;--t:#fef1e7;--pl:#fdf4ee;--sl:#e1cfc1;--il:#703b01;--pd:#17110d;--sd:#40342c;--id:#e3b38e}
+.book-17{--a:#924f15;--d:#703800;--m:#b87848;--l:#fbe7da;--g:#f1d066;--t:#fff0e7;--pl:#fdf4ef;--sl:#e2cec1;--il:#723901;--pd:#17110e;--sd:#40342c;--id:#e4b28f}
+.book-18{--a:#9e4423;--d:#7b2c0b;--m:#c46e50;--l:#fde5dd;--g:#e6b557;--t:#fef0eb;--pl:#fef4f0;--sl:#e4cdc5;--il:#76341c;--pd:#18110f;--sd:#41332e;--id:#e9ae9a}
+.book-19{--a:#9f422c;--d:#7c2a16;--m:#c66c57;--l:#fde5df;--g:#e6b557;--t:#fff0ec;--pl:#fef3f1;--sl:#e4cdc7;--il:#773323;--pd:#18110f;--sd:#41332f;--id:#eaad9e}
+.book-20{--a:#a13f35;--d:#7e271f;--m:#c86a5e;--l:#fee5e1;--g:#e6b557;--t:#fff0ed;--pl:#fef3f1;--sl:#e5ccc8;--il:#773129;--pd:#181110;--sd:#413330;--id:#eaaca2}
+.book-21{--a:#a13d3d;--d:#7e2527;--m:#c96965;--l:#fee4e2;--g:#e6b557;--t:#ffefee;--pl:#fef3f2;--sl:#e5ccca;--il:#77312f;--pd:#181110;--sd:#413231;--id:#eaaba7}
+.book-22{--a:#a23c45;--d:#7e242f;--m:#c9676c;--l:#fee4e4;--g:#e6b557;--t:#ffefef;--pl:#fef3f3;--sl:#e5cccc;--il:#773035;--pd:#181111;--sd:#413232;--id:#eaabac}
+.book-23{--a:#084d70;--d:#02334c;--m:#3c7294;--l:#dbeefc;--g:#e6b557;--t:#e9f5fe;--pl:#f1f7fb;--sl:#c2d6e3;--il:#0d5073;--pd:#0e1417;--sd:#2c3841;--id:#90c5e9}
+.book-24{--a:#104c71;--d:#003250;--m:#3f7195;--l:#dceefd;--g:#e6b557;--t:#eaf5fe;--pl:#f2f7fb;--sl:#c3d5e4;--il:#144f75;--pd:#0e1318;--sd:#2d3841;--id:#93c4ea}
+.book-25{--a:#174a73;--d:#003154;--m:#427097;--l:#ddeefd;--g:#e6b557;--t:#ebf5ff;--pl:#f2f7fb;--sl:#c4d5e4;--il:#1b4e76;--pd:#0e1318;--sd:#2e3842;--id:#96c3ec}
+.book-26{--a:#1c4974;--d:#052f55;--m:#466e98;--l:#deedfe;--g:#e6b557;--t:#ebf5ff;--pl:#f2f7fb;--sl:#c5d4e5;--il:#204d78;--pd:#0f1318;--sd:#2e3842;--id:#9ac2ed}
+.book-27{--a:#224875;--d:#0b2e56;--m:#496d99;--l:#dfedfe;--g:#e6b557;--t:#edf4fd;--pl:#f3f6fc;--sl:#c7d4e5;--il:#264b79;--pd:#0f1318;--sd:#2f3742;--id:#9dc1ee}
+.book-28{--a:#274676;--d:#112d56;--m:#4d6b9a;--l:#e0ecfe;--g:#e6b557;--t:#eef4fd;--pl:#f3f6fc;--sl:#c8d4e5;--il:#2a4a7a;--pd:#0f1318;--sd:#303742;--id:#a1c0ee}
+.book-29{--a:#2b4477;--d:#162b57;--m:#506a9b;--l:#e1ecff;--g:#e6b557;--t:#eef4fd;--pl:#f3f6fc;--sl:#c9d3e6;--il:#2f497b;--pd:#101318;--sd:#313742;--id:#a4beef}
+.book-30{--a:#304377;--d:#1a2a57;--m:#54689b;--l:#e3ebff;--g:#e6b557;--t:#eff3fd;--pl:#f4f6fc;--sl:#cad3e6;--il:#34477c;--pd:#101318;--sd:#313742;--id:#a8bdef}
+.book-31{--a:#344177;--d:#1e2857;--m:#57679b;--l:#e4ebff;--g:#e6b557;--t:#f0f3fd;--pl:#f4f6fc;--sl:#ccd2e6;--il:#38467c;--pd:#111218;--sd:#323642;--id:#acbcef}
+.book-32{--a:#384077;--d:#222757;--m:#5b659b;--l:#e5eaff;--g:#e6b557;--t:#f0f3fd;--pl:#f4f6fc;--sl:#cdd2e6;--il:#3c457c;--pd:#111218;--sd:#333642;--id:#afbbef}
+.book-33{--a:#3b3e76;--d:#252557;--m:#5f639a;--l:#e7eafe;--g:#e6b557;--t:#f1f3fd;--pl:#f5f6fc;--sl:#ced1e5;--il:#40437c;--pd:#111218;--sd:#343642;--id:#b3b9ee}
+.book-34{--a:#3f3c76;--d:#282456;--m:#62629a;--l:#e8e9fe;--g:#e6b557;--t:#f1f2ff;--pl:#f5f5fb;--sl:#d0d1e5;--il:#44427c;--pd:#121218;--sd:#353542;--id:#b7b8ed}
+.book-35{--a:#433a75;--d:#2b2255;--m:#666099;--l:#e9e9fe;--g:#e6b557;--t:#f2f2ff;--pl:#f6f5fb;--sl:#d1d0e5;--il:#48407b;--pd:#121218;--sd:#363542;--id:#bab7ec}
+.book-36{--a:#463974;--d:#2e2154;--m:#695e98;--l:#ebe8fd;--g:#e6b557;--t:#f3f2fe;--pl:#f6f5fb;--sl:#d2d0e4;--il:#4c3f7a;--pd:#131218;--sd:#373541;--id:#beb6eb}
+.book-37{--a:#493772;--d:#311f53;--m:#6d5d96;--l:#ece8fc;--g:#e6b557;--t:#f4f1fe;--pl:#f6f5fb;--sl:#d4cfe3;--il:#4f3d79;--pd:#131218;--sd:#373541;--id:#c1b4e9}
+.book-38{--a:#4d3570;--d:#331e51;--m:#705b94;--l:#eee7fc;--g:#e6b557;--t:#f5f1fe;--pl:#f7f5fb;--sl:#d5cfe3;--il:#533c78;--pd:#131217;--sd:#383441;--id:#c5b3e8}
+.book-39{--a:#50346e;--d:#361c50;--m:#735992;--l:#efe7fb;--g:#e6b557;--t:#f6f0ff;--pl:#f7f5fb;--sl:#d6cee2;--il:#563b76;--pd:#141117;--sd:#393440;--id:#c8b2e6}
+.book-40{--a:#e2b849;--d:#c38d18;--m:#ebd389;--l:#fef7e1;--g:#822e1b;--t:#362107;--pl:#fdf6e4;--sl:#e0d1ae;--il:#7a420a;--pd:#15120d;--sd:#3b362a;--id:#e3c067}
+.book-41{--a:#e3b043;--d:#c38611;--m:#ebcc83;--l:#fff6e3;--g:#822e1b;--t:#372009;--pl:#fdf6e4;--sl:#e0d1ae;--il:#7a420a;--pd:#15120d;--sd:#3b362a;--id:#e3c067}
+.book-42{--a:#e3a93d;--d:#c37e0b;--m:#eac57e;--l:#fff6e5;--g:#822e1b;--t:#38200b;--pl:#fdf6e4;--sl:#e0d1ae;--il:#7a420a;--pd:#15120d;--sd:#3b362a;--id:#e3c067}
+.book-43{--a:#e3a139;--d:#c27709;--m:#e9be79;--l:#fff5e7;--g:#822e1b;--t:#391f0c;--pl:#fdf6e4;--sl:#e0d1ae;--il:#7a420a;--pd:#15120d;--sd:#3b362a;--id:#e3c067}
+.book-44{--a:#e29936;--d:#c06f0a;--m:#e8b775;--l:#fef5ea;--g:#822e1b;--t:#3a1e0e;--pl:#fdf6e4;--sl:#e0d1ae;--il:#7a420a;--pd:#15120d;--sd:#3b362a;--id:#e3c067}
+.book-45{--a:#07596b;--d:#003e4b;--m:#407e8f;--l:#d7f0f8;--g:#e6b557;--t:#e5f7fd;--pl:#f0f8fa;--sl:#bfd8df;--il:#055364;--pd:#0d1416;--sd:#2a3a3e;--id:#85cade}
+.book-46{--a:#045969;--d:#003e4a;--m:#3f7f8e;--l:#d7f0f7;--g:#e6b557;--t:#e5f7fc;--pl:#f0f8f9;--sl:#bfd8de;--il:#035463;--pd:#0d1416;--sd:#2a3a3e;--id:#84cadc}
+.book-47{--a:#025a67;--d:#043e47;--m:#3f7f8c;--l:#d7f1f6;--g:#e6b557;--t:#e5f7fb;--pl:#f0f8f9;--sl:#bfd8de;--il:#015461;--pd:#0d1416;--sd:#2a3a3d;--id:#83cbda}
+.book-48{--a:#015a65;--d:#033e46;--m:#3e7f8a;--l:#d7f1f6;--g:#e6b557;--t:#e5f7fb;--pl:#f0f8f9;--sl:#bfd8dd;--il:#00545f;--pd:#0c1416;--sd:#293a3d;--id:#82cbd8}
+.book-49{--a:#005a63;--d:#033e44;--m:#3e7f88;--l:#d7f1f5;--g:#e6b557;--t:#e5f8fa;--pl:#f0f8f9;--sl:#bed8dc;--il:#00555e;--pd:#0c1415;--sd:#293a3c;--id:#82ccd6}
+.book-50{--a:#005a61;--d:#033e43;--m:#3e7f86;--l:#d7f1f4;--g:#e6b557;--t:#e5f8fa;--pl:#f0f8f9;--sl:#bed8db;--il:#00555c;--pd:#0c1415;--sd:#293a3c;--id:#82ccd4}
+.book-51{--a:#005a5f;--d:#033d41;--m:#3e7f84;--l:#d7f1f3;--g:#e6b557;--t:#e5f8f9;--pl:#f0f8f8;--sl:#bed8da;--il:#01555a;--pd:#0c1415;--sd:#293a3b;--id:#81cdd2}
+.book-52{--a:#005a5d;--d:#033d40;--m:#3e7f82;--l:#d7f1f2;--g:#e6b557;--t:#e5f8f9;--pl:#f0f8f8;--sl:#bed9da;--il:#025559;--pd:#0c1415;--sd:#293a3b;--id:#81cdd0}
+.book-53{--a:#015a5b;--d:#043d3e;--m:#3e7f80;--l:#d7f1f1;--g:#e6b557;--t:#e5f8f8;--pl:#f0f8f8;--sl:#bed9d9;--il:#035657;--pd:#0c1414;--sd:#293a3a;--id:#82cdce}
+.book-54{--a:#035a59;--d:#003e3d;--m:#3f7e7d;--l:#d7f2f1;--g:#e6b557;--t:#e5f8f7;--pl:#f0f8f8;--sl:#bfd9d8;--il:#065655;--pd:#0c1414;--sd:#293a3a;--id:#82cdcc}
+.book-55{--a:#055a57;--d:#003d3c;--m:#3f7e7b;--l:#d7f2f0;--g:#e6b557;--t:#e5f8f7;--pl:#f0f8f7;--sl:#bfd9d7;--il:#005654;--pd:#0d1414;--sd:#2a3a39;--id:#82cec9}
+.book-56{--a:#085955;--d:#013d3a;--m:#407e79;--l:#d7f2ef;--g:#e6b557;--t:#e5f8f6;--pl:#f0f8f7;--sl:#bfd9d6;--il:#025652;--pd:#0d1414;--sd:#2a3a39;--id:#83cec7}
+.book-57{--a:#0b5953;--d:#033d38;--m:#417e77;--l:#d7f2ee;--g:#e6b557;--t:#e5f8f5;--pl:#f0f8f7;--sl:#bfd9d5;--il:#065650;--pd:#0d1413;--sd:#2a3a38;--id:#84cec5}
+.book-58{--a:#692f5a;--d:#4b183f;--m:#8e567e;--l:#f9e4f2;--g:#e6b557;--t:#fdeff8;--pl:#fcf3f9;--sl:#e0ccd9;--il:#6c325d;--pd:#161115;--sd:#3e323b;--id:#deaccf}
+.book-59{--a:#6c2e56;--d:#4d173b;--m:#91557a;--l:#fae4f0;--g:#e6b557;--t:#feeef7;--pl:#fcf3f8;--sl:#e1ccd7;--il:#6e3159;--pd:#171114;--sd:#3f323a;--id:#e1abcb}
+.book-60{--a:#6e2c52;--d:#4f1538;--m:#945476;--l:#fae4ee;--g:#e6b557;--t:#ffeef6;--pl:#fdf3f7;--sl:#e2ccd6;--il:#703154;--pd:#171114;--sd:#403239;--id:#e3abc6}
+.book-61{--a:#712b4d;--d:#511434;--m:#975271;--l:#fbe4ed;--g:#e6b557;--t:#fdeff4;--pl:#fdf3f7;--sl:#e2cbd4;--il:#72304f;--pd:#171113;--sd:#403238;--id:#e5aac2}
+.book-62{--a:#732a48;--d:#53122f;--m:#99526c;--l:#fce4eb;--g:#e6b557;--t:#feeff3;--pl:#fdf3f6;--sl:#e3cbd3;--il:#73304b;--pd:#171113;--sd:#403237;--id:#e6aabe}
+.book-63{--a:#752843;--d:#55102b;--m:#9b5167;--l:#fde4e9;--g:#e6b557;--t:#feeff2;--pl:#fef3f5;--sl:#e4cbd1;--il:#752f46;--pd:#171112;--sd:#413236;--id:#e8aaba}
+.book-64{--a:#77273d;--d:#570f26;--m:#9d5061;--l:#fde4e8;--g:#e6b557;--t:#feeff1;--pl:#fef3f5;--sl:#e4cbcf;--il:#762f41;--pd:#181112;--sd:#413235;--id:#e9aab5}
+.book-65{--a:#792637;--d:#580d20;--m:#9f505b;--l:#fde4e6;--g:#e6b557;--t:#ffeff0;--pl:#fef3f4;--sl:#e4ccce;--il:#762f3c;--pd:#181111;--sd:#413234;--id:#eaaab1}
+.book-66{--a:#261f48;--d:#11082c;--m:#46416b;--l:#f5ead7;--g:#e6b557;--t:#f2f2ff;--pl:#f6f5fb;--sl:#d1d0e5;--il:#494371;--pd:#121218;--sd:#363542;--id:#bbb7ec}
+
+/* The paper takes the colour of the book: <html class="in-book book-43">. On
+   <html>, because --paper-2, --gold-soft and the others are worked out there. */
+:root.in-book { --paper: var(--pl); --line: var(--sl); --accent: var(--il); --mark: var(--a); }
+@media (prefers-color-scheme: dark) {
+  :root.in-book:not([data-fv-theme='light']) { --paper: var(--pd); --line: var(--sd); --accent: var(--id); --ink-2: #a3a197; --mark: var(--m); --mark-tint: 40%; }
+}
+:root.in-book[data-fv-theme='dark'] { --paper: var(--pd); --line: var(--sd); --accent: var(--id); --ink-2: #a3a197; --mark: var(--m); --mark-tint: 40%; }
+
+/* The family's mark stays brown. */
+:root.in-book :is(.fv-dot, .fvmenu-productDot) { color: #7a4a21; }
+@media (prefers-color-scheme: dark) { :root.in-book:not([data-fv-theme='light']) :is(.fv-dot, .fvmenu-productDot) { color: #d9a06b; } }
+:root.in-book[data-fv-theme='dark'] :is(.fv-dot, .fvmenu-productDot) { color: #d9a06b; }
+
+/* Bars, arcs and other marks in a book's colour: the cloth itself is too dark on dark paper. */
+.book-mark { --mark: var(--a); }
+@media (prefers-color-scheme: dark) { :root:not([data-fv-theme='light']) .book-mark { --mark: var(--m); } }
+:root[data-fv-theme='dark'] .book-mark { --mark: var(--m); }
+
+/* ── A cover ── */
+
+.cover { position: relative; display: block; flex: none; overflow: hidden; border-radius: 3px 6px 6px 3px; background: var(--a); color: var(--t); box-shadow: inset 3px 0 0 rgb(0 0 0 / 0.13), 0 1px 2px rgb(45 35 20 / 0.3); }
+.cover > svg { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: auto; }
+/* Beside a line of text. */
+.cover-small { width: 34px; height: 44px; border-radius: 2px 4px 4px 2px; box-shadow: none; }
+.cover-round { width: 44px; height: 44px; border-radius: 50%; box-shadow: none; }
+
+/* A few on top of each other. */
+.covers { position: relative; flex: none; display: block; width: 66px; height: 54px; }
+.covers > .cover { position: absolute; top: 2px; left: 14px; width: 38px; height: 51px; box-shadow: 0 1px 3px rgb(45 35 20 / 0.3); }
+.covers[data-n='2'] > :first-child { left: 7px; transform: rotate(-3deg); }
+.covers[data-n='2'] > :last-child { left: 20px; transform: rotate(3deg); }
+.covers[data-n='3'] > :first-child { left: 1px; transform: rotate(-7deg); }
+.covers[data-n='3'] > :last-child { left: 27px; transform: rotate(7deg); }
+
+/* ── The band at the top of a page ── */
+
+.band { position: relative; overflow: hidden; background: var(--a); color: var(--t); }
+.band-in { position: relative; box-sizing: border-box; max-width: var(--maxw-wide); min-height: 94px; margin: 0 auto; padding: 17px 20px 14px; }
+.band-art { position: absolute; right: -8px; bottom: -14px; width: 136px; height: 136px; overflow: visible; }
+/* The size stops at a share of the screen, so a word is not divided when the text is large on a narrow phone.
+   The share leaves room for the largest size in the settings on a 390 px phone (font-size-setting.test.ts). */
+.band h1 { position: relative; max-width: calc(100% - 100px); margin: 0; color: inherit; font-family: var(--font-serif); font-size: min(2rem, 10.3vw); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; hyphens: auto; overflow-wrap: anywhere; }
+.band p { position: relative; max-width: calc(100% - 100px); margin: 0.2rem 0 0; color: inherit; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
+.band-line { display: block; }
+.only-wide { display: none; }
+@media (min-width: 68.75em) { .only-wide { display: inline; } .only-narrow { display: none; } }
+.band a { color: inherit; }
+.band :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.band[data-len='2'] h1 { font-size: min(1.6rem, 8.3vw); }
+.band[data-len='3'] h1 { font-size: min(1.375rem, 7.4vw); }
+.band-chapter[data-len='3']:not(.band-open) h1 { max-width: calc(100% - 118px); }
+/* One step up: «‹ People». */
+.band-back { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0 -4px -5px; padding-right: 10px; font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.band-back:hover { text-decoration: underline; }
+.band-back .icon { flex: none; }
+
+/* A chapter has the button for reading mode at the top right: the drawing moves aside when the title is short. */
+.band-chapter .band-in:not(:has(p)) { min-height: 78px; }
+.band-chapter[data-len='1'] .band-art { right: 32px; }
+.band-chapter[data-len='1'] :is(h1, p) { max-width: calc(100% - 150px); }
+
+/* What comes below begins close to it, at the same edge. */
+.band ~ .site-main { padding-top: 14px; }
+@media (min-width: 769px) { .band ~ .site-main { max-width: var(--maxw-wide); padding-inline: 24px; } .band ~ .site-main .reading-container { margin-inline: 0; } }
+@media (min-width: 68.75em) { .band ~ .site-main { padding-top: 22px; } }
+
+/* The opening: the first chapter of a book, a story, a person, a theme. */
+.band-open .band-in { min-height: 242px; }
+.band-open .band-art { right: -14px; bottom: -8px; width: 172px; height: 172px; }
+.band-open h1 { max-width: calc(100% - 44px); font-size: min(2.75rem, 14.2vw); line-height: 1.08; letter-spacing: -0.025em; }
+.band-open:not(.band-chapter) p { max-width: calc(100% - 140px); }
+.band-open[data-len='2'] h1 { font-size: min(2.25rem, 11.6vw); }
+.band-open[data-len='3'] h1 { font-size: min(1.75rem, 9.5vw); }
+.band-open.band-chapter .band-in { display: flex; flex-direction: column; min-height: 290px; padding-top: 18px; }
+.band-open.band-chapter .band-art { right: -8px; bottom: -14px; width: 208px; height: 208px; }
+.band-open.band-chapter h1 { max-width: calc(100% - 44px); }
+.band-open.band-chapter[data-len='1'] h1 { font-size: min(3rem, 15.4vw); }
+
+@media (max-width: 359px) {
+  .band-art, .band-chapter[data-len='1'] .band-art { right: -24px; width: 120px; height: 120px; }
+  .band:not(.band-open) :is(h1, p) { max-width: calc(100% - 78px); }
+  .band-open:not(.band-chapter) .band-art { right: -24px; width: 124px; height: 124px; }
+  .band-open.band-chapter[data-len] .band-from { max-width: calc(100% - 84px); }
+}
+
+@media (min-width: 68.75em) {
+  .band-in, .band-chapter .band-in:not(:has(p)) { min-height: 118px; padding: 24px 24px 18px; }
+  .band-art, .band-chapter[data-len] .band-art { right: 60px; bottom: -36px; width: 200px; height: 200px; }
+  .band h1, .band[data-len] h1 { max-width: calc(100% - 270px); font-size: 2.5rem; letter-spacing: -0.025em; }
+  .band p, .band-chapter[data-len] p { max-width: calc(100% - 270px); font-size: 1.03125rem; }
+  .band-open .band-in, .band-open.band-chapter .band-in { min-height: 236px; padding-top: 40px; }
+  .band-open .band-art, .band-open.band-chapter[data-len] .band-art { right: 150px; bottom: -14px; width: 262px; height: 262px; }
+  .band-open h1, .band-open[data-len] h1, .band-open.band-chapter[data-len] h1 { max-width: calc(100% - 420px); font-size: 3.375rem; }
+  .band-open[data-len='3'] h1 { font-size: 2.5rem; }
+  .band-open p { max-width: calc(100% - 420px); }
+}
+
+/* From one page to the next the cloth stays and changes colour. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .band { view-transition-name: band; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.18s; }
+}
+
+/* A browser does not print the background, so the title must be black. */
+@media print {
+  .band { background: none; color: #000; }
+  .band-in, .band-open .band-in, .band-open.band-chapter .band-in { min-height: 0; padding: 0; }
+  .band-art { display: none; }
+}

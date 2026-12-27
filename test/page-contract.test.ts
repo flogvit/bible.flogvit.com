@@ -53,6 +53,7 @@ const UNPREFIXED_OK = [
   /^\/js\//,
   /^\/css\//,
   /^\/api\//,
+  /^\/img\//,
   /^\/\.well-known\//,
   // Rot-filer, med eller uten cache-buster (`/styles.css?v=<hash>`).
   /^\/[^/?]+\.(css|js|svg|png|ico|json|xml|txt|webmanifest)(\?|$)/,
@@ -534,7 +535,8 @@ describe('sidekontrakt', () => {
 
     /** Etikettene i brødsmulestien, i rekkefølge — både lenker og siste ledd. */
     function crumbs(html: string): string[] {
-      return [...html.matchAll(/<nav class="breadcrumbs"[\s\S]*?<\/nav>/g)].flatMap((nav) =>
+      // The way back in the band (#393) is the crumb of a page in colour.
+      return [...html.matchAll(/<nav class="breadcrumbs"[\s\S]*?<\/nav>|(?=<a class="band-back")[\s\S]*?<\/a>/g)].flatMap((nav) =>
         [...nav[0].matchAll(/<(a|span)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) =>
           m[2]!
             .replace(/<[^>]+>/g, '')

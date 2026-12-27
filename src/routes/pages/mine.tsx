@@ -17,6 +17,8 @@ import { layoutProps, lhref, tFor, type MessageKey } from '../../lib/i18n.ts';
 import { chapterReader } from '../../lib/passages.ts';
 import { getUserItems, getUserSingleton } from '../../lib/user-data.ts';
 import { verseRefMarks } from '../../lib/verse-ref-label.ts';
+import { PAGE_BOOK } from '../../lib/covers.ts';
+import { banded } from '../../views/cover.tsx';
 import { Icon } from '../../views/icons.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
 import { Layout } from '../../views/layout.tsx';
@@ -104,19 +106,19 @@ async function page(c: Context<AppEnv>, show: View | 'list', listId?: string) {
   const heading = show === 'list' ? (list?.name ?? t('nav.verseLists')) : t('nav.myVerses');
 
   return c.html(
-    <Layout {...props} noindex={show === 'list'}
+    <Layout {...props} wide noindex={show === 'list'}
+      {...banded({
+        book: PAGE_BOOK.myVerses,
+        title: heading,
+        back: show === 'list' ? { href: '/lister', label: t('nav.verseLists') } : undefined,
+        named: show === 'list',
+      })}
       title={`${show === 'all' || show === 'list' ? heading : `${t(CHIPS.find(([v]) => v === show)![1])} · ${heading}`} — FLOGVIT.bible`}
       description={t('my.out.lead')}
       styles={[FELLES_CSS, 'mine.css']}
       scripts={['user.js']}
     >
       <Mine user={c.var.user}>
-        {show === 'list' && (
-          <a class="fl-link" href={lhref('/lister')}>
-            <Icon name="back" size={16} /> {t('nav.verseLists')}
-          </a>
-        )}
-        <h1 data-list-name={show === 'list'}>{heading}</h1>
         <div data-user-page="mine" data-show={show} data-list-id={listId}
           data-books={JSON.stringify(books)} data-marks={JSON.stringify(marks)} data-item-names={JSON.stringify(names)}>
           {/* The search and the order need JavaScript: user.js shows them. */}

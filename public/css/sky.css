@@ -1,0 +1,30 @@
+/* The sky on the front page (src/views/sky.tsx): the light of the hour, or of the
+   day in the church year. The variables colour the drawings in public/img/sky.svg.
+   h sky  sol sun or moon  j hills  hus/hu2 houses  vi windows  tr trees  st stars */
+
+.sky[data-light='morning'] { --h0:#f8dcc2;--h1:#f9e3cc;--h2:#fbead6;--h3:#fdf3e4;--sol:#f0a043;--j1:#dcaa8c;--j2:#b1705a;--j3:#6a3b3a;--hus:#fdf1e2;--hu2:#e2b796;--vi:#8a4f42;--tr:#8a4f42;--st:0;--fu:#8a4f42;--stj:#ffffff;--fl:#c9361d;color:#401f19;background:#f8dcc2 }
+.sky[data-light='day'] { --h0:#cde4e8;--h1:#d9ebec;--h2:#e5f2f0;--h3:#f2f8f2;--sol:#f3c04b;--j1:#a3c4b4;--j2:#64977d;--j3:#2d5c4a;--hus:#fffaf0;--hu2:#d3d8c4;--vi:#64977d;--tr:#3d725b;--st:0;--fu:#2d5c4a;--stj:#ffffff;--fl:#c9361d;color:#10333b;background:#cde4e8 }
+.sky[data-light='evening'] { --h0:#56284b;--h1:#79344e;--h2:#a4464b;--h3:#cf6b45;--sol:#f8b84e;--j1:#4b2446;--j2:#351a3b;--j3:#200f2b;--hus:#74405f;--hu2:#532a4c;--vi:#f9c75f;--tr:#200f2b;--st:.55;--fu:transparent;--stj:#ffe9b8;--fl:#c9361d;color:#fff1e2;background:#56284b }
+.sky[data-light='night'] { --h0:#13203f;--h1:#1a2a50;--h2:#223662;--h3:#2f4677;--sol:#f4ebd4;--j1:#1c2b52;--j2:#121d3d;--j3:#0a122a;--hus:#2f4173;--hu2:#1f2e58;--vi:#f4c152;--tr:#0a122a;--st:1;--fu:transparent;--stj:#ffe9b8;--fl:#c9361d;color:#eef2fc;background:#13203f }
+.sky[data-light='advent'] { --h0:#2c1f4a;--h1:#3a2a5e;--h2:#4d3872;--h3:#6a4f8c;--sol:#f1dca6;--j1:#33254f;--j2:#241a3b;--j3:#160f28;--hus:#5a4579;--hu2:#3e2f5c;--vi:#f5c459;--tr:#160f28;--st:.8;--fu:transparent;--stj:#ffe9b8;--fl:#c9361d;color:#f6f0ff;background:#2c1f4a }
+.sky[data-light='good-friday'] { --h0:#23252b;--h1:#2a2c33;--h2:#33353d;--h3:#3e404a;--sol:#4a4c57;--j1:#2b2d35;--j2:#1d1f25;--j3:#121317;--hus:#3a3c45;--hu2:#2a2c33;--vi:#54565f;--tr:#121317;--st:0;--fu:transparent;--stj:#fff;--fl:#c9361d;color:#f0eff2;background:#23252b }
+.sky[data-light='easter'] { --h0:#fbe3a4;--h1:#fceab8;--h2:#fdf1cf;--h3:#fff8e6;--sol:#f2a93b;--j1:#cfd59a;--j2:#8bb074;--j3:#48784c;--hus:#fffaf0;--hu2:#e9dcb4;--vi:#a98948;--tr:#48784c;--st:0;--fu:#8a5a1c;--stj:#fff;--fl:#c9361d;color:#46290a;background:#fbe3a4 }
+.sky[data-light='pentecost'] { --h0:#f3b36a;--h1:#f6c07d;--h2:#f9d09a;--h3:#fce3bf;--sol:#fff3d6;--j1:#d98a52;--j2:#b3573a;--j3:#6f2c26;--hus:#fff3e0;--hu2:#e8bd90;--vi:#a43a22;--tr:#6f2c26;--st:0;--fu:#8b3a22;--stj:#fff;--fl:#c9361d;color:#3f1609;background:#f3b36a }
+.sky[data-light='harvest'] { --h0:#dfe6e0;--h1:#e8ede3;--h2:#f1f3e6;--h3:#f9f8ea;--sol:#e9b44c;--j1:#d9c179;--j2:#c1973f;--j3:#7d5a1e;--hus:#fffaf0;--hu2:#ddcfa4;--vi:#a07a34;--tr:#7d5a1e;--st:0;--fu:#6b5322;--stj:#fff;--fl:#c9361d;color:#33290f;background:#dfe6e0 }
+
+/* In the dark theme the sky is never light: the day is evening. */
+@media (prefers-color-scheme: dark) { :root:not([data-fv-theme='light']) .sky:is([data-light='morning'], [data-light='day'], [data-light='easter'], [data-light='pentecost'], [data-light='harvest']) { --h0:#56284b;--h1:#79344e;--h2:#a4464b;--h3:#cf6b45;--sol:#f8b84e;--j1:#4b2446;--j2:#351a3b;--j3:#200f2b;--hus:#74405f;--hu2:#532a4c;--vi:#f9c75f;--tr:#200f2b;--st:.55;--fu:transparent;--stj:#ffe9b8;--fl:#c9361d;color:#fff1e2;background:#56284b } }
+:root[data-fv-theme='dark'] .sky:is([data-light='morning'], [data-light='day'], [data-light='easter'], [data-light='pentecost'], [data-light='harvest']) { --h0:#56284b;--h1:#79344e;--h2:#a4464b;--h3:#cf6b45;--sol:#f8b84e;--j1:#4b2446;--j2:#351a3b;--j3:#200f2b;--hus:#74405f;--hu2:#532a4c;--vi:#f9c75f;--tr:#200f2b;--st:.55;--fu:transparent;--stj:#ffe9b8;--fl:#c9361d;color:#fff1e2;background:#56284b }
+
+.sky { position: relative; display: flex; flex-direction: column; box-sizing: border-box; min-height: 171px; margin: 12px -20px 0; padding: 14px 20px 46px; overflow: hidden; }
+.sky > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 188px; overflow: visible; }
+.sky > :not(svg) { position: relative; max-width: min(66%, 24rem); }
+.sky-high { display: none; }
+
+@media (min-width: 68.75em) {
+  .sky { min-height: 486px; margin: 0; padding: 22px 20px 150px 24px; border-radius: 14px; }
+  .sky > :not(svg) { max-width: none; }
+  .sky > svg { height: 100%; }
+  .sky-low { display: none; }
+  .sky-high { display: block; }
+}

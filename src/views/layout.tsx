@@ -9,6 +9,9 @@
 // innstillinger-knapp. Source Serif 4 beholdes som langlesningstypografi
 // (STYLE.md tillater det for langlesnings-produkter).
 
+import { booksData } from '../lib/books-data.ts';
+import { PAGE_BOOK } from '../lib/covers.ts';
+import { Cover } from './cover.tsx';
 import { Icon } from './icons.tsx';
 import { STI, lenketekst } from '../lib/tilgjengelighet.ts';
 import { raw } from 'hono/html';
@@ -35,7 +38,7 @@ const CHROME_ISLAND_KEYS = [
   'cmdk.aria', 'cmdk.placeholder', 'cmdk.select', 'cmdk.open', 'cmdk.close', 'cmdk.empty',
   'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.downloadBible', 'cmdk.accountSync',
   'cmdk.searchGroup',
-  'nav.mine', 'nav.studies', 'nav.overview', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
+  's.person', 's.theme', 's.greek', 's.hebrew', 'nav.mine', 'menu.lookUp', 'menu.site', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
   'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
   'nav.timeline', 'nav.readingTexts', 'nav.statistics', 'nav.translations',
@@ -76,7 +79,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     // My verses, the reading map, the plans and the manuscripts (#351).
     'rd.isFavorite', 'common.edit', 'common.save', 'common.cancel', 'rd.note', 'my.removeFromList', 'my.none', 'my.onePlace',
     'my.places', 'my.empty', 'my.topicEmpty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
-    'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook',
+    'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook', 'map.missingOne', 'map.missingChapters',
     'plan.pause', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.activeCantHide', 'is.importFailed',
     'set.allOn', 'set.someOn', 'is.untitled',
@@ -294,65 +297,30 @@ function menuRow(p: MenuProduct, t: Translator) {
   );
 }
 
-// Navstrukturen fra redesignets Header.tsx — samme grupper, lenker og URL-er.
-const navGroups = (t: Translator): { label: string; links: { href: string; label: string }[] }[] => [
-  {
-    label: t('nav.mine'),
-    links: [
-      { href: '/mine-vers', label: t('nav.myVerses') },
-      { href: '/leseplan', label: t('nav.readingPlan') },
-      { href: '/lesekart', label: t('nav.readingMap') },
-      { href: '/manuskripter', label: t('nav.manuscripts') },
-      { href: '/mine-bidrag', label: t('contrib.mine') },
-    ],
-  },
-  {
-    label: t('nav.studies'),
-    links: [
-      { href: '/temaer', label: t('nav.themes') },
-      { href: '/historier', label: t('nav.stories') },
-      { href: '/manuskripter/katalog', label: t('pub.catalog') },
-      { href: '/profetier', label: t('nav.prophecies') },
-      { href: '/paralleller', label: t('nav.parallels') },
-      { href: '/personer', label: t('nav.persons') },
-      { href: '/tall', label: t('nav.numbers') },
-    ],
-  },
-  {
-    label: t('nav.overview'),
-    links: [
-      { href: '/tidslinje', label: t('nav.timeline') },
-      { href: '/dager', label: t('nav.days') },
-      { href: '/statistikk', label: t('nav.statistics') },
-      { href: '/oversettelser', label: t('nav.translations') },
-    ],
-  },
-];
-
-/** The menu on a phone (#353): everything on one screen. The first is the Bible itself. */
-const phoneMenu = (t: Translator): { label: string; links: { href: string; label: string }[] }[] => [
+/** The menu, in one order on every screen (#353, #394). On a phone all of it is on one screen, below the Bible itself. */
+const menuGroups = (t: Translator): { label: string; links: { href: string; label: string; book?: number }[] }[] => [
   {
     label: t('menu.lookUp'),
     links: [
-      { href: '/personer', label: t('nav.persons') },
-      { href: '/temaer', label: t('nav.themes') },
-      { href: '/historier', label: t('nav.stories') },
-      { href: '/tidslinje', label: t('nav.timeline') },
-      { href: '/profetier', label: t('nav.prophecies') },
-      { href: '/paralleller', label: t('menu.parallels') },
-      { href: '/dager', label: t('nav.days') },
-      { href: '/tall', label: t('nav.numbers') },
-      { href: '/statistikk', label: t('nav.statistics') },
-      { href: '/manuskripter/katalog', label: t('pub.catalog') },
+      { href: '/personer', book: PAGE_BOOK.persons, label: t('nav.persons') },
+      { href: '/temaer', book: PAGE_BOOK.themes, label: t('nav.themes') },
+      { href: '/historier', book: PAGE_BOOK.stories, label: t('nav.stories') },
+      { href: '/tidslinje', book: PAGE_BOOK.timeline, label: t('nav.timeline') },
+      { href: '/profetier', book: PAGE_BOOK.prophecies, label: t('nav.prophecies') },
+      { href: '/paralleller', book: PAGE_BOOK.parallels, label: t('menu.parallels') },
+      { href: '/dager', book: PAGE_BOOK.churchYear, label: t('nav.days') },
+      { href: '/tall', book: PAGE_BOOK.numbers, label: t('nav.numbers') },
+      { href: '/statistikk', book: PAGE_BOOK.statistics, label: t('nav.statistics') },
+      { href: '/manuskripter/katalog', book: PAGE_BOOK.catalog, label: t('pub.catalog') },
     ],
   },
   {
     label: t('nav.mine'),
     links: [
-      { href: '/mine-vers', label: t('nav.myVerses') },
-      { href: '/lesekart', label: t('nav.readingMap') },
-      { href: '/leseplan', label: t('home.readingPlans') },
-      { href: '/manuskripter', label: t('nav.manuscripts') },
+      { href: '/mine-vers', book: PAGE_BOOK.myVerses, label: t('nav.myVerses') },
+      { href: '/lesekart', book: PAGE_BOOK.readingMap, label: t('nav.readingMap') },
+      { href: '/leseplan', book: PAGE_BOOK.plans, label: t('home.readingPlans') },
+      { href: '/manuskripter', book: PAGE_BOOK.manuscripts, label: t('nav.manuscripts') },
     ],
   },
   {
@@ -385,7 +353,9 @@ function AccountChip({ t }: { t: Translator }) {
     // «Logg inn» kommer tilbake til siden den ble trykket på (konto#62).
     return (
       <a class="account-chip" href={loginUrlHere()} aria-label={t('chrome.login')}>
-        {t('chrome.login')}
+        {/* A narrow phone has room for the sign, not the words: the label says them. */}
+        <Icon name="user" size={20} />
+        <span class="account-chip-login">{t('chrome.login')}</span>
       </a>
     );
   }
@@ -438,7 +408,7 @@ function Header({ t, locale }: { t: Translator; locale: Locale }) {
         </form>
 
         <nav class="site-nav" aria-label={t('chrome.mainNavAria')}>
-          {navGroups(t).map((g) => (
+          {menuGroups(t).map((g) => (
             <details class="nav-dd">
               <summary class="nav-link nav-dd-trigger">
                 {g.label}
@@ -498,15 +468,20 @@ function Header({ t, locale }: { t: Translator; locale: Locale }) {
               </a>
               <a href={lhref('/')} class="menu-read">
                 {t('menu.read')}
-                <Icon name="forward" />
+                <span class="menu-books" aria-hidden="true">
+                  {booksData.map((b) => <span class={`book-mark book-${b.id}`} />)}
+                </span>
               </a>
-              {phoneMenu(t).map((g) => (
+              {menuGroups(t).map((g) => (
                 <section>
                   <h2 class="menu-title">{g.label}</h2>
-                  <ul class="menu-links">
+                  <ul class={g.links[0]!.book ? 'menu-links menu-tiles' : 'menu-links'}>
                     {g.links.map((l) => (
                       <li>
-                        <a href={lhref(l.href)}>{l.label}</a>
+                        <a href={lhref(l.href)}>
+                          {l.book && <Cover book={l.book} />}
+                          <span>{l.label}</span>
+                        </a>
                       </li>
                     ))}
                   </ul>
@@ -621,6 +596,14 @@ export interface LayoutProps {
    * som er riktig for alt som er én spalte.
    */
   wide?: boolean;
+  /**
+   * The book whose cover and colour the page has: the book of a chapter, or the
+   * one that stands for the page (`PAGE_BOOK` in lib/covers.ts). Left out, the paper stays
+   * as it is: settings, account, help and the manuscript editor.
+   */
+  book?: number;
+  /** The band at the top (`Band` in cover.tsx), in the full width of the page. */
+  band?: Child;
 }
 
 /**
@@ -655,7 +638,7 @@ export function Layout(props: LayoutProps) {
   return (
     <>
       {raw('<!DOCTYPE html>')}
-      <html lang={props.locale}>
+      <html lang={props.locale} class={props.book ? `in-book book-${props.book}` : undefined}>
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -698,6 +681,7 @@ export function Layout(props: LayoutProps) {
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
           <link rel="stylesheet" href={GOOGLE_FONTS} />
           <link rel="stylesheet" href={assetUrl('/styles.css')} />
+          <link rel="stylesheet" href={assetUrl('/css/covers.css')} />
           <link rel="stylesheet" href={assetUrl('/css/shortcuts.css')} />
           <link rel="stylesheet" href={assetUrl('/css/cmdk.css')} />
           {(props.styles ?? []).map((s) => (
@@ -713,8 +697,9 @@ export function Layout(props: LayoutProps) {
             {tCtx()('common.skipToContent')}
           </a>
           <Header t={t} locale={props.locale} />
-          <main id="innhold" class={props.wide ? 'site-main site-main-wide' : 'site-main'}>
-            {props.children}
+          <main id="innhold">
+            {props.band}
+            <div class={`site-main${props.wide ? ' site-main-wide' : ''}`}>{props.children}</div>
           </main>
           <Footer t={t} locale={props.locale} />
           {scripts.map((path) => (

@@ -65,6 +65,18 @@ export const READABLE_BIBLES = IMPORTED_BIBLES.filter(
 ) as [Exclude<ImportedBible, (typeof SOURCE_TEXTS)[number]>, ...Exclude<ImportedBible, (typeof SOURCE_TEXTS)[number]>[]];
 
 /** What each edition is, in a few English words: the MCP names every edition by it. */
+/**
+ * What an edition is called in its own language, where the source has it in
+ * English or gives two the same name (#394).
+ */
+export const NATIVE_NAMES: Record<string, { name_native: string; abbreviation?: string }> = {
+  dnb30: { name_native: 'Bibelselskapet 1930', abbreviation: 'NB30' },
+  luther_1912: { name_native: 'Lutherbibel 1912', abbreviation: 'LU12' },
+  finn: { name_native: 'Biblia 1776', abbreviation: 'B1776' },
+  tanach: { name_native: 'תנ"ך (OSHB)' },
+  hebrew: { name_native: 'תנ"ך (UXLC)' },
+} satisfies Partial<Record<ImportedBible, { name_native: string; abbreviation?: string }>>;
+
 export const EDITION_LABELS: Record<ImportedBible, string> = {
   osnb: 'Norwegian Bokmål',
   osnn: 'Norwegian Nynorsk',

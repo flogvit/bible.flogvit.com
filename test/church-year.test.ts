@@ -35,8 +35,8 @@ const html = async (path: string) => {
   return res.text();
 };
 /** The rows of the list: [path, date]. The next day is a card, not a row. */
-const rows = (text: string) => [...text.matchAll(/<a class="fl-row fl-link-row cy-row" href="([^"]+)"><time class="cy-day" datetime="([^"]+)"/g)].map((m) => [m[1]!, m[2]!] as const);
-const nextPath = (text: string) => /<section class="cy-next"[\s\S]*?<h2><a href="([^"]+)"/.exec(text)?.[1];
+const rows = (text: string) => [...text.matchAll(/<a class="fl-row fl-link-row cy-row" href="([^"]+)"><span class="cy-dot[^>]*><\/span><time class="cy-day" datetime="([^"]+)"/g)].map((m) => [m[1]!, m[2]!] as const);
+const nextPath = (text: string) => /<section class="cy-next"[\s\S]*?<a class="cy-wheel-link" href="([^"]+)"/.exec(text)?.[1];
 
 describe('the list', () => {
   test('every day of the year is there once, in order, and none has passed', async () => {

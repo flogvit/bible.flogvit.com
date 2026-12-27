@@ -1,5 +1,28 @@
 # Release notes
 
+## 2026-12-27 — Every book has its own cover and its own colour
+
+**New features**
+- Each of the 66 books has a cover, drawn from one of its verses, and a colour that tells you where in the Bible you are. The first chapter of a book opens with it, and says which verse the drawing comes from.
+- The front page is the whole Bible as a wall of covers. Beside it stands the verse of the day on a sky that follows your clock and the church year.
+- “A whole book tonight” on the front page: books you can read from beginning to end in one sitting.
+- The church year is a wheel in the liturgical colours, with a pointer at today.
+- The timeline is layers in the ground, and a thick layer is a long time. The prophecies are arcs from the Old Testament to the New, and the parallels show at a glance which Gospels tell what.
+- The numbers show themselves: seven has seven dots.
+
+**Polish**
+- The paper takes a faint tint of the book you read, in the light and in the dark theme.
+- The next chapter is a card in the colour of its book.
+- The list of people can be searched and narrowed by role and period at the same time.
+- Editions have a name in their own language, and the most used languages come first in the list.
+- The quick search finds Greek and Hebrew words, and says what kind each result is.
+- The settings show a line of Bible text while you choose the size.
+- A link you share to a chapter shows the cover of the book.
+- On a wide screen all pages begin at the same edge.
+
+**Bug fixes**
+- With large text on a narrow phone, titles are no longer divided in the middle of a word.
+
 ## 2026-12-26 — Searching is quicker, and never keeps a page waiting
 
 **Polish**

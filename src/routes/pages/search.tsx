@@ -7,12 +7,14 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { SearchField } from '../../views/search-field.tsx';
 import { Layout } from '../../views/layout.tsx';
+import { Cover, CoverArt } from '../../views/cover.tsx';
+import { PAGE_BOOK } from '../../lib/covers.ts';
 import {
   defaultBibleForLanguage, normalizeBibleId, searchDays, searchGospelParallels, searchImportantWords,
   searchNumberSymbolism, searchPersons, searchProphecies, searchReadingPlans, searchStories, searchThemes,
   searchTimelineEvents, themeTitle,
 } from '../../lib/bible.ts';
-import { bookName, bookNameById, bookNameByShort, getBookInfoById } from '../../lib/books-data.ts';
+import { bookNameById, bookNameByShort, booksData, getBookInfoById } from '../../lib/books-data.ts';
 import { searchCommentary } from '../../lib/commentary-data.ts';
 import { rememberedSearch } from '../../lib/content-cache.ts';
 import { onSearchConnection } from '../../lib/db.ts';
@@ -20,14 +22,17 @@ import { currentLocale, layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts
 import {
   bookBySlug, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
   originalMatcher, placesOf, placesWith, relatedGreek, versesAt,
-  type NamedHit, type OriginalWord, type PassageHit, type Place, type Testament, type VerseHits, type Within,
+  type NamedHit, type OriginalWord, type PassageHit, type Place, type Testament, type VerseHit, type WordPlaces,
 } from '../../lib/search.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
-import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
+import { verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
 
 const r = new Hono<AppEnv>();
 
 const PAGE_SIZE = 20;
+/** In all of the Bible: so many books on a page, and so many verses of each. */
+const BOOKS = 8;
+const OF_EACH = 3;
 const TESTAMENT_PARAM: Record<Testament, string> = { ot: 'gt', nt: 'nt' };
 
 // ---------- the other kinds of hits ----------
@@ -204,14 +209,17 @@ function Tiles({ theme, word }: { theme: NamedHit | null; word: OriginalWord | n
   );
 }
 
-function VerseRows({ hits, marks, word }: { hits: VerseHits; marks: string[]; word: OriginalWord | null }) {
+function VerseRows({ verses, marks, inside, word }: { verses: VerseHit[]; marks: string[]; inside: boolean; word: OriginalWord | null }) {
   const isWord = word ? originalMatcher(word) : () => false;
-  const parts = (text: string) => markedParts(text, marks).map((p) => (p.hit ? <mark>{p.text}</mark> : p.text));
+  const parts = (text: string) => markedParts(text, marks, inside).map((p) => (p.hit ? <mark>{p.text}</mark> : p.text));
   return (
     <>
-      {hits.verses.map((v) => (
+      {verses.map((v) => (
         <a class="sr-row sr-verse" href={lhref(`/${toUrlSlug(v.book_short_name)}/${v.chapter}#v${v.verse}`)}>
-          <span class="sr-ref">{verseRefName(v.book_id, v.chapter, v.verse)}</span>
+          <span class="sr-ref">
+            <span class="sr-only">{bookNameById(v.book_id)} </span>
+            {verseSpan({ startChapter: v.chapter, startVerse: v.verse, endChapter: v.chapter, endVerse: v.verse })}
+          </span>
           <span class="sr-text">{parts(v.text)}</span>
           {word && v.original && (
             <span class="sr-original" lang={word.language === 'greek' ? 'el' : 'he'} dir={word.language === 'greek' ? 'ltr' : 'rtl'}>
@@ -237,25 +245,63 @@ function OtherRows({ rows }: { rows: Row[] }) {
   );
 }
 
-/** Where the verses are: a book with its number, and a press leaves only that one. */
-function Where({ hits, within, link }: { hits: VerseHits; within: Within; link: Link }) {
+/** What the page shows verses from. */
+interface Within {
+  testament?: Testament;
+  bookId?: number;
+}
+
+/** Where in the Bible the verses are: the 66 books in their colours, and a press leaves only that one. */
+function Where({ byBook, within, link }: { byBook: Map<number, number>; within: Within; link: Link }) {
   const t = tCtx();
-  const books = [...hits.byBook].filter(([id]) => !within.testament || inTestament(id, within.testament));
-  if (hits.byBook.size < 2) return null;
-  const most = Math.max(...books.map(([, n]) => n));
+  const most = Math.max(...byBook.values());
+  const sum = (which: Testament) => [...byBook].reduce((n, [id, k]) => n + (inTestament(id, which) ? k : 0), 0);
+  const isIn = (id: number) => (within.bookId ? id === within.bookId : !within.testament || inTestament(id, within.testament));
   return (
-    <aside class="sr-where">
-      <h2 class="sr-where-head">{t('s.where')}</h2>
-      {within.bookId && <a class="sr-book" href={link({ bok: undefined })} rel="nofollow">{t('s.allBooks')}</a>}
-      {books.map(([id, n]) => (
-        <a
-          class="sr-book"
-          href={link({ bok: toUrlSlug(getBookInfoById(id)!.short_name) })}
-          rel="nofollow"
-          aria-current={within.bookId === id ? 'true' : undefined}
-        >
-          <span class="sr-book-name">{bookNameById(id)}</span>
-          <span class="sr-bar" aria-hidden="true"><span style={`width:${Math.max(3, Math.round((n / most) * 100))}%`} /></span>
+    <nav class="sr-where" aria-label={t('s.where')}>
+      <div class="sr-bars">
+        {booksData.map(({ id, short_name }) => {
+          const n = byBook.get(id);
+          if (!n) return <span class="sr-bar" />;
+          return (
+            <a
+              class={`sr-bar book-mark book-${id}${isIn(id) ? '' : ' is-out'}`}
+              href={link({ bok: within.bookId === id ? undefined : toUrlSlug(short_name) })}
+              rel="nofollow"
+              aria-label={`${bookNameById(id)}: ${n}`}
+              aria-current={within.bookId === id ? 'true' : undefined}
+              title={`${bookNameById(id)}: ${n}`}
+            >
+              <span style={`height:${((n / most) * 100).toFixed(1)}%`} />
+            </a>
+          );
+        })}
+      </div>
+      <div class="sr-parts">
+        {(['ot', 'nt'] as const).map((which) => {
+          const on = !within.bookId && within.testament === which;
+          return sum(which) > 0 && (
+            <a href={link({ del: on ? undefined : TESTAMENT_PARAM[which], bok: undefined })} rel="nofollow" aria-current={on ? 'true' : undefined}>
+              {t(`st.${which}`)} <span class="sr-n">{sum(which)}</span>
+            </a>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+/** The books with the most of them, beside the verses on a wide screen. */
+function Most({ byBook, link }: { byBook: Map<number, number>; link: Link }) {
+  if (byBook.size < 2) return null;
+  const top = [...byBook].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 10);
+  return (
+    <aside class="sr-most">
+      <h2 class="sr-most-head">{tCtx()('s.mostHits')}</h2>
+      {top.map(([id, n]) => (
+        <a class="sr-most-book" href={link({ bok: toUrlSlug(getBookInfoById(id)!.short_name) })} rel="nofollow">
+          <Cover book={id} />
+          <span class="fl-row-name">{bookNameById(id)}</span>
           <span class="sr-n">{n}</span>
         </a>
       ))}
@@ -266,10 +312,7 @@ function Where({ hits, within, link }: { hits: VerseHits; within: Within; link: 
 // ---------- /sok ----------
 
 /** All that a query finds, whichever part of it the page shows. */
-interface Found {
-  places: Place[];
-  /** What to mark in the text of the verses. */
-  marks: string[];
+interface Found extends WordPlaces {
   /** The original word the verses are of, when they are not of the query as it stands. */
   word: OriginalWord | null;
   person: NamedHit | null;
@@ -284,15 +327,16 @@ interface Found {
  */
 async function find(query: string, bible: string, passage: boolean): Promise<Found> {
   const typed = isOriginalScript(query) ? await findOriginalWord(query) : null;
-  const own = typed ? { places: [], marks: [] } : await placesWith(query, bible);
+  const none: WordPlaces = { places: [], whole: [], inside: [], marks: [] };
+  const own = typed ? none : await placesWith(query, bible);
   const person = typed ? null : await findPerson(query);
   const theme = typed ? null : await findTheme(query);
   const kinds = await otherKinds(query);
   // «agape» is in no translation, but it is a Greek word: those are its verses.
   const word = typed ?? (own.places.length ? null : await findOriginalWord(query));
-  const { places, marks } = word ? { places: await placesOf(word), marks: [] } : own;
-  const related = word || person || passage ? null : await relatedGreek(query, places);
-  return { places, marks, word, person, theme, kinds, related };
+  const at = word ? { ...none, places: await placesOf(word) } : own;
+  const related = word || person || passage ? null : await relatedGreek(query, at.places);
+  return { ...at, word, person, theme, kinds, related };
 }
 
 r.get('/sok', async (c) => {
@@ -304,10 +348,10 @@ r.get('/sok', async (c) => {
   const del = c.req.query('del');
   const testament: Testament | undefined = del === 'gt' ? 'ot' : del === 'nt' ? 'nt' : undefined;
   const book = bookBySlug(c.req.query('bok'));
-  const within: Within = { testament, bookId: book?.id };
+  const ord = c.req.query('ord');
   const link: Link = (change) => {
     const params = new URLSearchParams();
-    const now = { q: query, bible: askedBible, slag: c.req.query('slag'), del: testament && TESTAMENT_PARAM[testament], bok: book && toUrlSlug(book.short_name), side: undefined };
+    const now = { q: query, bible: askedBible, slag: c.req.query('slag'), del: testament && TESTAMENT_PARAM[testament], bok: book && toUrlSlug(book.short_name), ord, side: undefined };
     for (const [key, value] of Object.entries({ ...now, ...change })) if (value) params.set(key, value);
     return lhref(`/sok?${params}`);
   };
@@ -321,11 +365,19 @@ r.get('/sok', async (c) => {
         // a real one, in the sitemap.
         noindex={query.length > 0}
         wide
+        book={PAGE_BOOK.search}
+        band={
+          <div class="band sr-band">
+            <div class="band-in">
+              <CoverArt book={PAGE_BOOK.search} cls="band-art" />
+              <SearchField query={query} bible={askedBible} />
+            </div>
+          </div>
+        }
         styles={['felles.css', 'search.css']}
         scripts={['search.js']}
       >
         <div class="sr-page">
-          <SearchField query={query} bible={askedBible} />
           {body as never}
         </div>
       </Layout>,
@@ -339,14 +391,16 @@ r.get('/sok', async (c) => {
   const passage = await findPassage(query, bible);
   if (passage?.chapter) return page(<PassageCard hit={passage} near={await neighbour(passage, bible)} />);
 
-  // The next page, a testament and a book are the same search (#382).
-  const { places, marks, word, person, theme, kinds, related } = await rememberedSearch(
+  // The next page, a testament, a book and the ways a word stands are the same search (#382).
+  const found = await rememberedSearch(
     `${currentLocale()}/${bible}/${query}`, () => onSearchConnection(() => find(query, bible, Boolean(passage))),
   );
-  const offset = (side - 1) * PAGE_SIZE;
-  const hits = await versesAt(places, word, bible, within, PAGE_SIZE, offset);
+  const { marks, word, person, theme, kinds, related } = found;
+  // «jul» is three verses, and stands inside «skjult» in three hundred.
+  const how = ord === 'helt' && found.whole.length ? 'whole' : found.inside.length && (ord === 'inni' || !found.places.length) ? 'inside' : 'starts';
+  const places = how === 'whole' ? found.whole : how === 'inside' ? [...found.places, ...found.inside].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) : found.places;
   const all = places.length;
-  const ntVerses = places.filter(([id]) => inTestament(id, 'nt')).length;
+  const byBook = new Map([...Map.groupBy(places, ([id]) => id)].map(([id, at]) => [id, at.length]));
   if (!all && !kinds.length && !person && !passage) {
     return page(
       <>
@@ -364,21 +418,32 @@ r.get('/sok', async (c) => {
     }))];
   const chosen = chips.find((chip) => chip.key === c.req.query('slag'))?.key ?? chips[0]?.key;
   const list = kinds.find((k) => k.key === chosen);
-  const total = list ? list.rows.length : hits.total;
-  const rest = total - offset - PAGE_SIZE;
-  const ot = all - ntVerses;
+  // Few verses, or those of one book, one after the other; else some of each book.
+  const inside = places.filter(([id]) => (book ? id === book.id : !testament || inTestament(id, testament)));
+  const books = [...Map.groupBy(inside, ([id]) => id)];
+  const byTheBook = books.length > 1 && inside.length > PAGE_SIZE;
+  const size = !list && byTheBook ? BOOKS : PAGE_SIZE;
+  const offset = (side - 1) * size;
+  const shownBooks = byTheBook ? books.slice(offset, offset + size).map(([id, at]) => [id, at.slice(0, OF_EACH)] as const) : [...Map.groupBy(inside.slice(offset, offset + size), ([id]) => id)];
+  const verses = list ? [] : await versesAt(shownBooks.flatMap(([, at]) => at), word, bible);
+  const rest = (list ? list.rows.length : byTheBook ? books.length : inside.length) - offset - size;
+  const ways = [
+    how !== 'starts' && found.places.length > 0 && { ord: undefined, name: t('s.wordBegins', { q: query, n: found.places.length }) },
+    how !== 'whole' && found.whole.length > 0 && found.whole.length < found.places.length && { ord: 'helt', name: t('s.onlyWord', { q: query, n: found.whole.length }) },
+    how !== 'inside' && found.inside.length > 0 && { ord: 'inni', name: t('s.alsoInside', { n: found.inside.length }) },
+  ].filter((w) => w !== false);
 
   return page(
     <div class="sr-results">
-      <h1 class="sr-title">
-        {word ? <span lang={word.language === 'greek' ? 'el' : 'he'}>{word.word}</span> : t('s.heading', { q: query })}
+      <h1 class={word ? 'sr-title' : 'sr-only'}>
+        {word ? <span lang={word.language === 'greek' ? 'el' : 'he'}>{word.word}</span> : all ? t('s.verseCount', { n: all, q: query }) : t('s.heading', { q: query })}
         {word && <span class="sr-line"> {t(word.language === 'greek' ? 's.greek' : 's.hebrew', { n: word.verses })}</span>}
       </h1>
       <nav class="sr-kinds" aria-label={t('s.kinds')}>
         {chips.map((chip) => (
           <a
             class="sr-chip"
-            href={link({ slag: chip.key === 'vers' ? undefined : chip.key, del: undefined, bok: undefined })}
+            href={link({ slag: chip.key === 'vers' ? undefined : chip.key, del: undefined, bok: undefined, ord: undefined })}
             rel="nofollow"
             aria-current={chip.key === chosen ? 'true' : undefined}
             data-search-type={chip.key === 'vers' ? undefined : chip.key}
@@ -393,36 +458,39 @@ r.get('/sok', async (c) => {
         {person && <PersonCard person={person} />}
         <Tiles theme={theme} word={related} />
       </div>
+      {!list && all > 0 && <Where byBook={byBook} within={{ testament, bookId: book?.id }} link={link} />}
       <div class="sr-main">
-        {!list && ot > 0 && ntVerses > 0 && (
-          <div class="sr-testament" role="group" aria-label={t('s.testament')}>
-            {([[undefined, t('s.all'), all], ['ot', t('s.ot'), ot], ['nt', t('s.nt'), ntVerses]] as const).map(([which, name, n]) => (
-              <a
-                href={link({ del: which && TESTAMENT_PARAM[which], bok: undefined })}
-                rel="nofollow"
-                aria-current={!book && testament === which ? 'true' : undefined}
-              >
-                {name} <span class="sr-n">{n}</span>
-              </a>
-            ))}
-          </div>
+        {!list && ways.length > 0 && (
+          <p class="sr-ways">
+            {ways.map((w) => <a href={link({ ord: w.ord, bok: undefined, del: undefined })} rel="nofollow">{w.name}</a>)}
+          </p>
         )}
-        {book && !list && (
-          <a class="sr-only-book" href={link({ bok: undefined })} rel="nofollow" aria-label={`${bookName(book)}. ${t('s.allBooks')}`}>
-            {bookName(book)} <span aria-hidden="true">✕</span>
-          </a>
-        )}
-        <div data-rows>{list ? <OtherRows rows={list.rows.slice(offset, offset + PAGE_SIZE)} /> : <VerseRows hits={hits} marks={marks} word={word} />}</div>
+        <div data-rows>
+          {list ? <OtherRows rows={list.rows.slice(offset, offset + PAGE_SIZE)} /> : shownBooks.map(([id, at]) => {
+            const n = byBook.get(id)!;
+            return (
+              <section class={`sr-of-book book-mark book-${id}`} data-book={id}>
+                <h2>
+                  <Cover book={id} /> {bookNameById(id)} <span class="sr-n">{n}</span>
+                </h2>
+                <VerseRows verses={verses.filter((v) => v.book_id === id)} marks={marks} inside={how === 'inside'} word={word} />
+                {book
+                  ? <a class="fl-link" href={link({ bok: undefined })} rel="nofollow">{t('s.allBooks')}</a>
+                  : at.length < n && byTheBook && <a class="fl-link" href={link({ bok: toUrlSlug(getBookInfoById(id)!.short_name) })} rel="nofollow">{t('fl.showAll', { n })}</a>}
+              </section>
+            );
+          })}
+        </div>
         <div class="sr-pager">
           {side > 1 && <a class="fl-action" href={link({ side: side > 2 ? String(side - 1) : undefined })} rel="nofollow">← {t('rd.prevShort')}</a>}
           {rest > 0 && (
             <a class="fl-action" data-more href={link({ side: String(side + 1) })} rel="nofollow">
-              {t('s.showMore', { n: Math.min(rest, PAGE_SIZE) })}
+              {!list && byTheBook ? t('fl.showMore') : t('s.showMore', { n: Math.min(rest, size) })}
             </a>
           )}
         </div>
       </div>
-      {!list && <Where hits={hits} within={within} link={link} />}
+      {!list && <Most byBook={byBook} link={link} />}
     </div>,
   );
 });

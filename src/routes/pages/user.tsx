@@ -9,17 +9,20 @@ import { ACCOUNT_URL, loginUrlHere } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import type { Child } from 'hono/jsx';
+import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
+import { planRows, type PlanRow } from '../../lib/study-lists.ts';
+import { banded, CoverArt, Covers } from '../../views/cover.tsx';
 import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
 import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
 import { summarizeProgress, fullHeat, nextUnread, planCoverage, type PlanCoverage } from '../../lib/reading-map.ts';
 import {
-  getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
+  defaultBibleForLanguage, editionLang, getBibleEditions, getVerse, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
 } from '../../lib/bible.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
 import { editionGroups, OWN_NAMES, type EditionGroup } from '../../lib/edition-groups.ts';
 import { selectableMappings } from '../../lib/verse-mapper.ts';
 import { getCommentaryWorks } from '../../lib/commentary-data.ts';
-import { layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, lhref } from '../../lib/i18n.ts';
+import { layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, type Translator, lhref } from '../../lib/i18n.ts';
 import { originalScriptLang } from '../../lib/lang.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefBook, verseRefLabel, verseRefMarks } from '../../lib/verse-ref-label.ts';
@@ -30,8 +33,9 @@ import { verseUrl } from '../../views/verse-display.tsx';
 
 const r = new Hono<AppEnv>();
 
-// The frame of the settings, offline and editions pages.
+// The frame of the settings, offline and editions pages. One with a book has its band.
 function UserPage(props: {
+  book?: number;
   title: string;
   crumb: string;
   heading: string;
@@ -48,13 +52,18 @@ function UserPage(props: {
     <Layout locale={props.locale} path={props.path}
       title={`${props.title} — FLOGVIT.bible`}
       description={props.intro || props.heading}
+      {...(props.book && banded({ book: props.book, title: props.heading }))}
       styles={['user.css', ...(props.styles ?? [])]}
       scripts={['user.js', ...(props.scripts ?? [])]}
     >
       <div class="user-main">
         <div class={props.wide ? 'container' : 'reading-container'}>
-          <Breadcrumbs items={[{ label: props.crumb }]} />
-          <h1>{props.heading}</h1>
+          {!props.book && (
+            <>
+              <Breadcrumbs items={[{ label: props.crumb }]} />
+              <h1>{props.heading}</h1>
+            </>
+          )}
           {props.intro && <p class="user-intro">{props.intro}</p>}
           <div data-user-page={props.page}>{props.children}</div>
         </div>
@@ -80,19 +89,24 @@ r.get('/lesekart', async (c) => {
   const next = progress.length > 0 ? nextUnread(progress, await getReadingPlanChapterSets()) : null;
   const nextBook = next && getBookInfoById(next.bookId);
   const testaments = [
-    { name: t('st.nt'), books: fullHeat(progress).filter((b) => b.testament === 'NT') },
     { name: t('st.ot'), books: fullHeat(progress).filter((b) => b.testament === 'OT') },
+    { name: t('st.nt'), books: fullHeat(progress).filter((b) => b.testament === 'NT') },
   ];
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('nav.readingMap')} — FLOGVIT.bible`} description={t('my.out.map')}
+    <Layout {...layoutProps(c)} wide
+      {...banded({
+        book: PAGE_BOOK.readingMap,
+        title: t('nav.readingMap'),
+        sub: (
+          <span data-mine-in hidden={!user?.plus}>
+            <span data-stat-chapters>{summary.chaptersRead}</span> {t('map.readOf', { n: summary.totalChapters })}
+          </span>
+        ),
+      })}
+      title={`${t('nav.readingMap')} — FLOGVIT.bible`} description={t('my.out.map')}
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
       <Mine user={user}>
-        <h1>{t('nav.readingMap')}</h1>
-        <p class="rm-sum">
-          <strong data-stat-chapters>{summary.chaptersRead}</strong> {t('map.readOf', { n: summary.totalChapters })}
-        </p>
-        <div class="mv-meter" aria-hidden="true"><span data-map-meter style={`width:${summary.percent.toFixed(2)}%`}></span></div>
         {next && nextBook && (
           <a class="rm-next" href={lhref(verseUrl(nextBook.short_name, next.chapter))}>
             <span>
@@ -116,12 +130,15 @@ r.get('/lesekart', async (c) => {
                   const path = `/${toUrlSlug(getBookInfoById(b.bookId)!.short_name)}`;
                   return (
                     <>
-                      <a class="rm-book" href={`#rm-${b.bookId}`} data-map-book={b.bookId}
+                      <a class={`rm-book book-${b.bookId}`} href={`#rm-${b.bookId}`} data-map-book={b.bookId}
+                        style={`--read:${(read / b.chapters.length) * 100}%`} data-whole={read === b.chapters.length}
                         aria-label={t('map.bookAria', { book: spoken(b.bookId, b.name), n: read, total: b.chapters.length })}>
+                        {/* The cover without its colours, and over it so much of it with them as is read. */}
+                        <span class="rm-pale"><CoverArt book={b.bookId} /></span>
+                        <span class="rm-coloured"><CoverArt book={b.bookId} /></span>
                         <span class="rm-book-name">{verseRefBook(b.bookId)}</span>
-                        <span class="rm-book-bar"><span style={`width:${(read / b.chapters.length) * 100}%`}></span></span>
                       </a>
-                      <section class="rm-open" id={`rm-${b.bookId}`} aria-label={b.name}>
+                      <section class={`rm-open book-${b.bookId}`} id={`rm-${b.bookId}`} aria-label={b.name}>
                         <div class="rm-open-head">
                           <h3>{b.name}</h3>
                           <span data-map-count>{t('map.bookOf', { n: read, total: b.chapters.length })}</span>
@@ -142,6 +159,11 @@ r.get('/lesekart', async (c) => {
               </div>
             </section>
           ))}
+          {/* The books that lack the least, from user.js: it knows what is read in this browser too. */}
+          <section data-map-almost hidden>
+            <h2 class="fl-section-title">{t('map.almost')}</h2>
+            <div class="fl-list"></div>
+          </section>
           {/* Put in the open book by user.js. A time is not needed: «don't know» is an answer. */}
           <div class="rm-when" data-map-when hidden>
             <label>
@@ -164,6 +186,13 @@ const PLAN_GROUPS: { name: MessageKey; to: number }[] = [
   { name: 'plan.medium', to: 100 },
   { name: 'plan.long', to: Infinity },
 ];
+
+/** «16 days, one chapter a day». */
+function paceOf(t: Translator, days: number, { pace }: PlanRow): string {
+  if (pace <= 1.1) return t('plan.paceOne', { n: days });
+  if (pace < 1.75) return t('plan.paceOneTwo', { n: days });
+  return t('plan.paceAbout', { n: days, chapters: Math.round(pace) });
+}
 
 /** What is already read of each plan, from the reading map (#16). */
 async function plansCovered(user: SessionUser | null): Promise<Map<string, PlanCoverage>> {
@@ -193,6 +222,7 @@ r.get('/leseplan', async (c) => {
   const t = tFor(c);
   const plans = await getAllReadingPlansList();
   const covered = await plansCovered(c.var.user);
+  const about = new Map((await planRows()).map((p) => [p.id, p]));
   let from = 0;
   const groups = PLAN_GROUPS.map(({ name, to }) => {
     const rows = plans.filter((p) => p.days >= from && p.days < to);
@@ -201,19 +231,21 @@ r.get('/leseplan', async (c) => {
   }).filter((g) => g.rows.length > 0);
 
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('home.readingPlans')} — FLOGVIT.bible`} description={t('my.out.plans')}
+    <Layout {...layoutProps(c)} wide
+      {...banded({ book: PAGE_BOOK.plans, title: t('home.readingPlans'), sub: t('plan.count', { n: plans.length }) })}
+      title={`${t('home.readingPlans')} — FLOGVIT.bible`} description={t('my.out.plans')}
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
-      <div class="mv-page" data-user-page="readingplan">
-        <h1>{t('home.readingPlans')}</h1>
+      <div class="mv-page fl-page" data-user-page="readingplan">
         <Today />
         {groups.map((g) => (
           <Section title={g.name}>
             <div class="fl-list">
               {g.rows.map((p) => {
                 const cover = covered.get(p.id);
+                const plan = about.get(p.id);
                 return (
-                  <LinkRow path={`/leseplan/${p.id}`} name={p.name} end={t('u.planDays', { n: p.days })}
-                    line={cover?.read ? t('plan.readOfTotal', { read: cover.read, total: cover.total }) : undefined} />
+                  <LinkRow path={`/leseplan/${p.id}`} name={p.name} cover={plan && <Covers books={plan.books} />}
+                    line={[plan ? paceOf(t, p.days, plan) : t('u.planDays', { n: p.days }), cover?.read && t('plan.readOfTotal', { read: cover.read, total: cover.total })].filter(Boolean).join(' · ')} />
                 );
               })}
             </div>
@@ -243,13 +275,16 @@ r.get('/leseplan/:planId', async (c) => {
   if (!plan) return c.notFound();
   const cover = (await plansCovered(c.var.user)).get(plan.id);
   return c.html(
-    <Layout {...layoutProps(c)} title={`${plan.name} — FLOGVIT.bible`} description={plan.description || plan.name}
+    <Layout {...layoutProps(c)} wide
+      {...banded({
+        book: mostIn((plan.readings as PlanDay[]).flatMap((d) => (d.chapters ?? []).map((ch) => ch.bookId))) ?? PAGE_BOOK.plans,
+        title: plan.name,
+        sub: t('u.planDays', { n: plan.days }),
+        back: { href: '/leseplan', label: t('home.readingPlans') },
+      })}
+      title={`${plan.name} — FLOGVIT.bible`} description={plan.description || plan.name}
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
       <div class="mv-page" data-user-page="readingplan" data-plan-id={plan.id} data-plan-days={plan.days} data-plan-name={plan.name}>
-        <a class="fl-link" href={lhref('/leseplan')}>
-          <Icon name="back" size={16} /> {t('home.readingPlans')}
-        </a>
-        <h1>{plan.name}</h1>
         {plan.description && <p class="mv-lead">{plan.description}</p>}
         {cover?.read ? <p class="mv-under">{t('plan.readOfTotal', { read: cover.read, total: cover.total })}</p> : null}
         <Today />
@@ -287,10 +322,10 @@ r.get('/manuskripter', async (c) => {
   const user = c.var.user;
   const devs = user?.plus ? (await getUserItems<DevotionalItem>(user.id, 'devotionals')).sort((a, b) => b.updatedAt - a.updatedAt) : [];
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('nav.manuscripts')} — FLOGVIT.bible`} description={t('my.out.manuscripts')}
+    <Layout {...layoutProps(c)} wide {...banded({ book: PAGE_BOOK.manuscripts, title: t('nav.manuscripts') })}
+      title={`${t('nav.manuscripts')} — FLOGVIT.bible`} description={t('my.out.manuscripts')}
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
       <Mine user={user}>
-        <h1>{t('nav.manuscripts')}</h1>
         <p><a href={lhref('/manuskripter/ny')} class="fl-action is-main">{t('u.newManuscript')}</a></p>
         <div data-user-page="devotionals">
           <div class="fl-list" data-list>
@@ -357,7 +392,7 @@ r.get('/manuskripter/:slug/rediger', (c) => c.html(<DevotionalEditor {...layoutP
 r.get('/manuskripter/:slug', (c) => {
   const t = tFor(c);
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('nav.manuscripts')} — FLOGVIT.bible`} description={t('u.manuscriptOne')} styles={[FELLES_CSS, 'user.css', 'mine.css']} scripts={['user.js']}>
+    <Layout {...layoutProps(c)} wide book={PAGE_BOOK.manuscripts} title={`${t('nav.manuscripts')} — FLOGVIT.bible`} description={t('u.manuscriptOne')} styles={[FELLES_CSS, 'user.css', 'mine.css']} scripts={['user.js']}>
       <div class="mv-page">
         <a class="fl-link" href={lhref('/manuskripter')}>
           <Icon name="back" size={16} /> {t('nav.manuscripts')}
@@ -460,6 +495,9 @@ r.get('/innstillinger', async (c) => {
   const readable = (await getBibleEditions()).filter((e) => e.philosophy !== 'source_text');
   const groups = editionGroups(readable, layoutProps(c).locale, t);
   const works = await getCommentaryWorks();
+  // A line of the Bible, so the reader sees the size that is chosen.
+  const edition = await defaultBibleForLanguage();
+  const sample = await getVerse(43, 3, 16, edition);
   return c.html(
     <UserPage {...layoutProps(c)} title={t('chrome.settings')} crumb={t('chrome.settings')} heading={t('chrome.settings')} page="settings" styles={[FELLES_CSS, 'settings.css']}>
       <form data-settings-form class="fl-drills">
@@ -483,6 +521,8 @@ r.get('/innstillinger', async (c) => {
             ))}
           </span>
         </div>
+
+        {sample && <p class="set-sample" lang={await editionLang(edition)}>{sample.text}</p>}
 
         <h2 class="set-title">{t('set.bibleText')}</h2>
         <Choice setting="bible" label={t('u.bibleEdition')} names>
@@ -584,6 +624,7 @@ r.get('/offline', async (c) => {
   const first = offered[0]?.id;
   return c.html(
     <UserPage {...layoutProps(c)}
+      book={PAGE_BOOK.offline}
       title={t('nav.offline')}
       crumb={t('nav.offline')}
       heading={t('nav.offline')}
@@ -643,6 +684,7 @@ r.get('/oversettelser', async (c) => {
 
   return c.html(
     <UserPage {...layoutProps(c)}
+      book={PAGE_BOOK.translations}
       title={t('nav.translations')}
       crumb={t('nav.translations')}
       heading={t('nav.translations')}

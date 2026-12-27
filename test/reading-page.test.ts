@@ -40,13 +40,14 @@ const run = <T>(body: string) =>
 const until = (condition: string) => `for (let i = 0; i < 200 && !(${condition}); i++) await new Promise((r) => setTimeout(r, 100));`;
 
 describe('the text comes first', () => {
-  for (const [name, viewport] of [['phone', PHONE], ['wide screen', WIDE]] as const) {
-    test(`${name}: the first verse starts within 200 px, with and without an insight above it`, async () => {
+  // The band with the name of the chapter (#392) stands above it.
+  for (const [name, viewport, within] of [['phone', PHONE, 215], ['wide screen', WIDE, 255]] as const) {
+    test(`${name}: the first verse starts within ${within} px, with and without an insight above it`, async () => {
       await page.setViewport(viewport);
       for (const path of ['/nb/joh/3', '/nb/joh/4', '/en/ps/23']) {
         await page.navigate(url(path));
         const top = await run<number>(`return document.querySelector('#v1').getBoundingClientRect().top;`);
-        expect(top, path).toBeLessThan(200);
+        expect(top, path).toBeLessThan(within);
         expect(top, path).toBeGreaterThan(50);
       }
     });

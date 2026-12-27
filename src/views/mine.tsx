@@ -7,6 +7,7 @@
 
 import type { Child } from 'hono/jsx';
 import { lhref, tCtx } from '../lib/i18n.ts';
+import { Icon } from './icons.tsx';
 import { loginUrlHere, type SessionUser } from '../lib/session.ts';
 
 export function Mine({ user, wide, children }: { user: SessionUser | null; wide?: boolean; children: Child }) {
@@ -21,13 +22,13 @@ export function Mine({ user, wide, children }: { user: SessionUser | null; wide?
   return (
     <div class={wide ? 'mv-page is-wide' : 'mv-page'}>
       <div class="mv-out" data-mine-out hidden={plus}>
-        <h1>{t('nav.mine')}</h1>
+        <h2>{t('nav.mine')}</h2>
         <p class="mv-lead">{t('my.out.lead')}</p>
         <ul class="mv-gets">
           {rows.map(([path, name, line]) => (
             <li>
               {/* The reading plans can be read without an account. */}
-              {path === '/leseplan' ? <a class="mv-get" href={lhref(path)}>{name}</a> : <span class="mv-get">{name}</span>}
+              {path === '/leseplan' ? <a class="mv-get" href={lhref(path)}>{name} <Icon name="forward" size={16} /></a> : <span class="mv-get">{name}</span>}
               <span class="mv-under">{line}</span>
             </li>
           ))}

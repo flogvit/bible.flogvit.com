@@ -158,6 +158,10 @@ p a:not([class]),
   --mono: var(--font-mono);
 }
 
+/* The browser's own boxes and lists follow the theme. */
+:root { color-scheme: light dark; }
+:root[data-fv-theme='light'] { color-scheme: light; }
+:root[data-fv-theme='dark'] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #161614;
@@ -246,7 +250,8 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.015em;
 }
 
-h1 { font-size: 2rem; margin-bottom: 0.5em; hyphens: auto; }
+h1 { font-size: 2rem; margin-bottom: 0.5em; }
+@media (max-width: 47.99em) { h1 { hyphens: auto; } }
 @media (max-width: 480px) { h1 { font-size: 1.625rem; } }
 h2 { font-size: 1.5rem; }
 h3 { font-size: 1.1875rem; }
@@ -526,6 +531,7 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   background: var(--accent);
   color: var(--on-accent);
 }
+.account-chip > .icon { display: none; }
 @media (max-width: 768px) {
   .account-chip { max-width: 8rem; padding: 0 10px; }
 }
@@ -695,27 +701,41 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
     min-height: 58px;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--font-serif);
-    font-size: 1.4375rem;
+    margin-top: 10px;
+    padding: 0 12px 0 15px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    font-size: 1rem;
     font-weight: 600;
     color: var(--ink);
   }
-  .menu-title { margin: 0; padding-top: 14px; font-family: var(--font-ui); font-size: 0.90625rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
+  .menu-books { flex: 1; display: flex; align-items: flex-end; gap: 1px; max-width: 15rem; height: 32px; }
+  .menu-books > span { flex: 1; height: 90%; border-radius: 1px; background: var(--mark); }
+  .menu-books > :nth-child(3n) { height: 100%; }
+  .menu-books > :nth-child(4n + 1) { height: 96%; }
+  .menu-title { margin: 0; padding-top: 10px; font-family: var(--font-ui); font-size: 0.90625rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
   /* One column when the text is large. */
   .menu-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 100%), 1fr)); gap: 0 14px; margin: 0; padding: 0; list-style: none; }
   .menu-links a { display: flex; align-items: center; min-height: 44px; font-size: 1.0625rem; font-weight: 500; line-height: 1.2; color: var(--ink); hyphens: auto; overflow-wrap: anywhere; }
+  .menu-tiles { grid-template-columns: repeat(auto-fill, minmax(min(9.6rem, 100%), 1fr)); gap: 6px; margin: 6px -6px 0; }
+  .menu-tiles a { gap: 12px; min-height: 54px; padding: 4px 6px 4px 8px; box-sizing: border-box; height: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 0.96875rem; font-weight: 600; }
+  .menu-tiles .cover-small { width: 32px; height: 43px; }
 }
 
-/* 360 px has room for the header in one row when the air between the buttons,
-   which have their own, is less (#361). It still breaks when the text is larger. */
+/* A phone has room for the header in one row in every language when the login is
+   a sign (#361, #394). It still breaks when the text is larger. */
+@media (max-width: 26em) {
+  .account-chip:has(> .icon) { justify-content: center; width: 40px; height: 40px; padding: 0; }
+  .account-chip > .icon { display: block; }
+  .account-chip-login { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .site-header-inner, .header-controls { gap: 4px; }
+}
 @media (max-width: 24em) {
   .site-header-inner { padding: 8px 8px 8px 12px; gap: 2px; }
   .header-controls { gap: 2px; }
-  /* «Kirjaudu sisään» and «Iniciar sesión» take two lines in the same button. */
-  .account-chip { max-width: 5.25rem; white-space: normal; line-height: 1.15; text-align: center; }
 }
 
 /* ---------- main + footer ---------- */
@@ -777,6 +797,13 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   .site-main .notfound-page {
     padding-top: 0;
   }
+}
+
+/* On a wide screen the pages with one column begin at the header's left edge, as the lists do (#394). */
+@media (min-width: 68.75em) {
+  .site-main { max-width: var(--maxw-wide); padding-inline: var(--chrome-pad); }
+  .site-main > :is(.user-main, .about-main, .mv-page, .astray) { max-width: calc(var(--maxw) - 40px); margin-inline: 0; }
+  .site-main > :is(.user-main, .about-main) .reading-container { margin-inline: 0; }
 }
 
 /* 404-sida — luftig og midtstilt tomtilstand. Sto som en inline `style` og var

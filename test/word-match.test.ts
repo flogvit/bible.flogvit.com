@@ -37,12 +37,17 @@ describe('where a word begins', () => {
 
 test.each([['ånd', 'hånd'], ['jul', 'skjult']])('«%s» finds no verse with it only inside a word («%s»)', async (query, inside) => {
   const word = new RegExp(`(?<![\\p{L}\\p{M}])${query}`, 'iu');
-  const { places, marks } = await placesWith(query, 'osnb');
-  const page = { ...(await versesAt(places, null, 'osnb', {}, 5000, 0)), marks };
-  expect(page.verses.length).toBe(page.total);
-  expect(page.total).toBeGreaterThan(1);
-  expect(page.verses.filter((v) => !word.test(v.text))).toEqual([]);
-  expect((await searchVerses(query, 1, 0, 'osnb')).total).toBe(page.total);
+  const { places, whole, inside: others } = await placesWith(query, 'osnb');
+  const verses = await versesAt(places, null, 'osnb');
+  expect(verses.length).toBe(places.length);
+  expect(places.length).toBeGreaterThan(1);
+  expect(verses.filter((v) => !word.test(v.text))).toEqual([]);
+  expect((await searchVerses(query, 1, 0, 'osnb')).total).toBe(places.length);
+  // The two other ways a word can stand, which the page has a link to each of.
+  const alone = new RegExp(`(?<![\\p{L}\\p{M}])${query}(?![\\p{L}\\p{M}])`, 'iu');
+  expect(whole.length).toBe(verses.filter((v) => alone.test(v.text)).length);
+  expect(others.length).toBeGreaterThan(places.length);
+  expect((await versesAt(others, null, 'osnb')).filter((v) => word.test(v.text))).toEqual([]);
   expect(markedParts(`en ${inside} og ${query}`, [query]).filter((p) => p.hit)).toEqual([{ text: query, hit: true }]);
 });
 

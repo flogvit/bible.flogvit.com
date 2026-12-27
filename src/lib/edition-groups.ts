@@ -5,7 +5,7 @@ import type { BibleEdition } from './bible.ts';
 import { langName, type Locale, type Translator } from './i18n.ts';
 
 /** Our own editions go by the name of their language; it is the same in every interface. */
-export const OWN_NAMES: Record<string, string> = { osnb: 'Bokmål', osnn: 'Nynorsk', osen: 'English', oses: 'Español' };
+export const OWN_NAMES: Record<string, string> = { osnb: 'Bokmål', osnn: 'Nynorsk', osen: 'English', oses: 'Español', segond_1910: 'Segond 1910' };
 
 /** The languages a reader of this interface reads: Norwegian readers get both forms. */
 export const languagesOf = (locale: Locale): readonly string[] => (locale === 'nb' || locale === 'nn' ? [locale, 'nb', 'nn', 'no'] : [locale]);

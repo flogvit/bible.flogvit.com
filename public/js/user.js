@@ -42,7 +42,7 @@ function showList(root, hasItems) {
   const kept = [KEYS.favorites, KEYS.notes, KEYS.topics, KEYS.verseLists, KEYS.devotionals, KEYS.progress];
   if (out && (hasPlus() || kept.some((key) => Object.keys(readJSON(key, null) ?? {}).length > 0))) {
     out.hidden = true;
-    document.querySelector('[data-mine-in]').hidden = false;
+    for (const mine of document.querySelectorAll('[data-mine-in]')) mine.hidden = false;
   }
 }
 
@@ -976,7 +976,8 @@ if (mapRoot) {
       const chapters = [...open.querySelectorAll('[data-chapter]')];
       const n = chapters.filter((c) => Number(c.dataset.level) >= 1).length;
       sum += n;
-      book.querySelector('.rm-book-bar span').style.width = `${(n / chapters.length) * 100}%`;
+      book.style.setProperty('--read', `${(n / chapters.length) * 100}%`);
+      book.toggleAttribute('data-whole', n === chapters.length);
       const [short, name] = [book.querySelector('.rm-book-name').textContent, open.getAttribute('aria-label')];
       book.setAttribute('aria-label', t('map.bookAria', { book: short === name ? name : `${short}, ${name}`, n, total: chapters.length }));
       open.querySelector('[data-map-count]').textContent =
@@ -984,7 +985,29 @@ if (mapRoot) {
       open.querySelector('[data-mark-book]').hidden = n === chapters.length;
     }
     document.querySelector('[data-stat-chapters]').textContent = String(sum);
-    document.querySelector('[data-map-meter]').style.width = `${(sum / Number(mapRoot.dataset.total)) * 100}%`;
+    almost();
+  }
+
+  /** The books that are begun and lack the least. */
+  function almost() {
+    const books = [...mapRoot.querySelectorAll('.rm-open')].map((open) => {
+      const chapters = [...open.querySelectorAll('[data-chapter]')];
+      return { id: open.id.slice(3), name: open.getAttribute('aria-label'), total: chapters.length, left: chapters.filter((c) => Number(c.dataset.level) < 1) };
+    }).filter((b) => b.left.length > 0 && b.left.length <= b.total / 2).sort((a, b) => a.left.length - b.left.length || b.total - a.total).slice(0, 3);
+    const section = mapRoot.querySelector('[data-map-almost]');
+    if (!section) return; // a page kept from before the section was there
+    section.hidden = books.length === 0;
+    section.querySelector('.fl-list').replaceChildren(...books.map((b) => {
+      const row = el('a', 'fl-row fl-link-row');
+      row.href = b.left[0].getAttribute('href');
+      const cover = el('span', `cover cover-small book-${b.id}`);
+      cover.append(mapRoot.querySelector(`[data-map-book="${b.id}"] .rm-coloured svg`).cloneNode(true));
+      const text = el('span', 'fl-link-text');
+      const line = b.left.length === 1 ? t('map.missingOne') : t('map.missingChapters', { n: b.left.length });
+      text.append(el('span', 'fl-row-name', b.name), el('span', 'fl-row-line', line.charAt(0).toUpperCase() + line.slice(1)));
+      row.append(cover, text);
+      return row;
+    }));
   }
   hydrate();
   document.addEventListener('bibel:sync-rebuilt', hydrate);

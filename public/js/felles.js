@@ -9,23 +9,17 @@ const t = readStrings(document.body);
 
 // ---- choice of group ----
 
-const select = document.querySelector('[data-group-select]');
-if (select) {
-  const count = document.querySelector('[data-group-count]');
-  const total = count?.textContent;
-  const apply = () => {
+const chips = document.querySelector('[data-group-chips]');
+if (chips) {
+  chips.hidden = false;
+  chips.addEventListener('click', (e) => {
+    const chip = e.target.closest('button');
+    if (!chip) return;
+    for (const other of chips.children) other.setAttribute('aria-pressed', String(other === chip));
     for (const section of document.querySelectorAll('[data-group]')) {
-      section.hidden = select.value !== '' && section.dataset.group !== select.value;
+      section.hidden = chip.value !== '' && section.dataset.group !== chip.value;
     }
-    if (count) {
-      const n = select.selectedOptions[0]?.dataset.count;
-      count.textContent = n ? count.dataset.groupCount.replace('{n}', n) : total;
-    }
-  };
-  select.hidden = false;
-  select.addEventListener('change', apply);
-  // The browser keeps the choice when the reader comes back to the page.
-  apply();
+  });
 }
 
 // ---- a list with a search (#343) ----
@@ -84,7 +78,6 @@ if (document.querySelector('[data-list-result]')) {
 
   document.addEventListener('change', (e) => {
     if (!e.target.matches?.('[data-list-choose]')) return;
-    if (search) search.elements.q.value = '';
     showList(formUrl(e.target.form)).then(() => document.querySelector('[data-list-choose]')?.focus());
   });
 

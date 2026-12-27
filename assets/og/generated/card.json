@@ -1,11 +1,17 @@
 {
   "width": 1200,
   "height": 630,
+  "cover": {
+    "x": 800,
+    "y": 0,
+    "w": 400,
+    "h": 630
+  },
   "slots": {
     "book": {
       "x": 96,
       "baseline": 290.5,
-      "maxWidth": 1008,
+      "maxWidth": 660,
       "lineHeight": 105.6,
       "color": [
         27,
@@ -4295,7 +4301,7 @@
     "chapter": {
       "x": 96,
       "baseline": 445.5,
-      "maxWidth": 1008,
+      "maxWidth": 660,
       "lineHeight": 52,
       "color": [
         122,

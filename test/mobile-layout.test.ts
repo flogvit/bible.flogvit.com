@@ -401,115 +401,52 @@ describe('the reading page has one set of controls at a time (#51, #56, #337)', 
  * skjermleser kan lese opp.
  */
 /**
- * #55: mellom headeren og brødsmulestien lå det 80 px tomt på en 390 px-skjerm
- * — 9,5 % av skjermhøyden brukt på ingenting, før leseren i det hele tatt hadde
- * sett en NAVIGASJONS-rad. Årsaken var den samme som i #52, bare på loddrett
- * akse: `.site-main` eide 32 px toppinnrykk, og hver sidecontainer
- * (`.overview-main`, `.user-main`, …) la på sine egne 48 px uten å vite om det.
+ * #55: 80 px of nothing lay between the header and the first line on a 390 px
+ * screen, because two boxes each added their own room at the top.
  *
- * Vakta har derfor to halvdeler, og de fanger hver sin ting:
- *
- *   AVSTANDEN — det brukeren ser. Header-bunn til brødsmule under 40 px på
- *   mobil, og LIKT på alle sidetyper (i dag spriker de ikke). Desktop skal
- *   fortsatt ha sin luftige innledning, ellers ville «fjern padding overalt»
- *   bestått.
- *
- *   EIERSKAPET — det som gjør at neste container ikke kan legge på sitt eget i
- *   stillhet. En wrapper UTEN egen flate (ingen bakgrunn, ramme eller skygge)
- *   er ren layout og skal ikke eie toppinnrykk på mobil; et KORT har sin egen
- *   innvendige luft og stopper gjennomgangen. Invarianten er dermed uavhengig
- *   av hvilke klassenavn som finnes, så en helt ny sidecontainer blir målt uten
- *   at noen har ført den opp.
+ * Asked as the reader sees it: a band (#390) touches the header, and from the
+ * band, or from the header on a page without one, it is short to the first
+ * thing painted. Which boxes the room comes from does not matter, so a new page
+ * is covered without anyone adding it.
  */
 describe('mobil-layout: ett toppinnrykk mellom header og innhold (#55)', () => {
-  /** Under dette er «rett under headeren». `.site-main` eier 32 px selv. */
-  const MOBILE_MAX = 40;
-  /** Kapittelsidas brødsmule står midtstilt i en rad med knapper: +6 px. */
-  const SPREAD = 8;
+  const MOST = 48;
 
-  const gaps = new Map<string, number>();
-
-  /** Avstand fra header-bunn til brødsmulestien, eller null om sida ikke har en. */
-  function crumbGap() {
-    const header = document.querySelector('.site-header');
-    const crumb = document.querySelector('.site-main .breadcrumbs');
-    if (!header || !crumb) return null;
-    return Math.round(crumb.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
-  }
-
-  /**
-   * Går ned den FØRSTE synlige barnekjeden fra `.site-main` og rapporterer hver
-   * ren layout-wrapper som legger på toppinnrykk selv. Stopper ved første
-   * element som har en synlig flate (et kort eier sin egen innvendige luft) og
-   * ved første element som selv bærer tekst.
-   */
-  function topPadders() {
-    const main = document.querySelector('.site-main');
-    const out: { selector: string; paddingTop: string; marginTop: string }[] = [];
-    if (!main) return out;
-
-    const label = (el: Element) => {
-      const cls = typeof el.className === 'string' ? el.className.trim().split(/\s+/).filter(Boolean) : [];
-      return el.tagName.toLowerCase() + cls.slice(0, 2).map((c) => `.${c}`).join('');
-    };
-    const firstVisibleChild = (el: Element) => {
-      for (const kid of el.children) {
-        const r = kid.getBoundingClientRect();
-        // `.sr-only` er 1 px og `clip`-et — skjermlesertekst er ikke det som
-        // skyver innholdet nedover.
-        if (r.width < 2 || r.height < 2 || !(kid as HTMLElement).checkVisibility()) continue;
-        return kid;
-      }
-      return null;
-    };
-    const hasOwnText = (el: Element) =>
-      Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.nodeValue?.trim());
-
-    for (let node = firstVisibleChild(main), depth = 0; node && depth < 12; depth++) {
-      const cs = getComputedStyle(node);
-      // Et KORT — ramme, hjørneradius eller skygge — eier sin egen innvendige
-      // luft, og der stopper gjennomgangen. En bar `background` teller IKKE:
-      // en flate kan male sidebakgrunnen og ellers være ren layout.
-      const card = parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderTopLeftRadius) > 0 || cs.boxShadow !== 'none';
-      if (card) break;
-      if (parseFloat(cs.paddingTop) > 0 || parseFloat(cs.marginTop) > 0) {
-        out.push({ selector: label(node), paddingTop: cs.paddingTop, marginTop: cs.marginTop });
-      }
-      if (hasOwnText(node)) break;
-      node = firstVisibleChild(node);
+  function room() {
+    const header = document.querySelector('.site-header')!.getBoundingClientRect().bottom;
+    // The colour above the text: the band, and the drawing below it on some pages.
+    let from = header;
+    let bare = 0;
+    for (const part of document.querySelector('.site-main')!.parentElement!.children) {
+      if (part.matches('.site-main')) break;
+      const r = part.getBoundingClientRect();
+      if (r.height < 2 || r.bottom <= header) continue;
+      bare = Math.max(bare, Math.round(r.top - from));
+      from = r.bottom;
     }
-    return out;
+    const tops: number[] = [];
+    const walk = document.createTreeWalker(document.querySelector('.site-main')!, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let node = walk.nextNode(); node && tops.length < 40; node = walk.nextNode()) {
+      const el = node.nodeType === 3 ? node.parentElement! : (node as Element);
+      if (node.nodeType === 3 ? !node.nodeValue!.trim() : !el.matches('input, svg, img')) continue;
+      const range = document.createRange();
+      range.selectNode(node);
+      const r = range.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || !el.checkVisibility()) continue;
+      tops.push(r.top);
+    }
+    return { bare, first: Math.round(Math.min(...tops) - from) };
   }
 
   for (const p of PAGES) {
-    test(
-      `${p.path} — ${p.name}`,
-      async () => {
-        await open(DEFAULT_LOCALE, p.path);
-
-        await page.setViewport({ width: 390, height: 844 });
-        const padders = await page.measure(topPadders);
-        expect([
-          p.path,
-          padders.map((o) => `${o.selector} (padding-top: ${o.paddingTop}, margin-top: ${o.marginTop})`),
-        ]).toEqual([p.path, []]);
-
-        const gap = await page.measure(crumbGap);
-        if (gap === null) return; // sider uten brødsmule (forsiden, 404) — eierskapet er sjekket over
-        gaps.set(p.path, gap);
-        expect([p.path, gap <= MOBILE_MAX]).toEqual([p.path, true]);
-      },
-      60_000,
-    );
+    test(`${p.path} — ${p.name}`, async () => {
+      await open(DEFAULT_LOCALE, p.path);
+      await page.setViewport({ width: 390, height: 844 });
+      const { bare, first } = await page.measure(room);
+      expect(bare).toBeLessThanOrEqual(0);
+      expect(first).toBeLessThanOrEqual(MOST);
+    }, 60_000);
   }
-
-  test('alle sidetyper starter på samme sted', () => {
-    expect(gaps.size).toBeGreaterThan(PAGES.length / 2);
-    const målte = [...gaps.values()];
-    const spredning = Math.max(...målte) - Math.min(...målte);
-    const verste = [...gaps.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-    expect([verste, spredning <= SPREAD]).toEqual([verste, true]);
-  });
 });
 
 describe('mobil-chrome: ikonknapper i headeren (#54)', () => {

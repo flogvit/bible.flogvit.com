@@ -18,7 +18,8 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { PAGE_BOOK } from '../../lib/covers.ts';
+import { banded } from '../../views/cover.tsx';
 import { Markdown } from '../../views/markdown.tsx';
 import { layoutProps, tFor, lhref } from '../../lib/i18n.ts';
 import { resolveShare, sharedContent } from '../../lib/shares.ts';
@@ -43,14 +44,12 @@ r.get('/delt/:token', async (c) => {
       title={`${title} — FLOGVIT.bible`}
       description={t('sh.meta')}
       noindex
+      {...banded({ book: PAGE_BOOK.manuscripts, title, sub: t('sh.sharedNote') })}
       styles={['user.css', 'mine.css']}
     >
       <div class="user-main">
         <div class="reading-container">
-          <Breadcrumbs items={[{ label: t('sh.crumb') }]} />
           <article class="devotional-article">
-            <h1>{title}</h1>
-            <p class="user-note">{t('sh.sharedNote')}</p>
             <Markdown quotes text={sharedContent(dev)} />
           </article>
           <p class="user-note">

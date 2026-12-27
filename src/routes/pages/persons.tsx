@@ -7,13 +7,14 @@ import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { PERSON_ID_ALIASES, normalizedPersonId } from '../../lib/person-id-aliases.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { banded, Cover } from '../../views/cover.tsx';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
-import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager } from '../../views/felles.tsx';
+import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager, SearchBible } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import { getPersonData } from '../../lib/bible.ts';
+import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
 import { ERAS, find, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
 import { currentIntlTag, layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
@@ -37,6 +38,9 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+/** «Eliezer (Moses' son)» among the children of Moses: the row says it already. */
+const withoutKin = (name: string) => name.replace(/ \([^)]*['’´][^)]*\)$/, '');
+
 /** Shown at first; the rest is one press away. */
 const TOP = 12;
 const PAGE_SIZE = 100;
@@ -47,7 +51,7 @@ function PersonList({ rows }: { rows: PersonRow[] }) {
   return (
     <div class="fl-list" data-list-rows>
       {rows.map((p) => (
-        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.mentions || undefined} />
+        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.mentions || undefined} cover={<Cover book={p.book} cls="cover-round" />} />
       ))}
     </div>
   );
@@ -66,25 +70,31 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
   const era = ERAS.includes(asked) ? asked : '';
 
   const ofRole = role ? all.filter((p) => p.roles.includes(role)) : all;
-  const chosen = query
-    ? find(all, query, (p) => p.name, (p) => `${p.search} ${eraLabel(t, p.era).toLowerCase()}`)
-    : ofRole.filter((p) => !era || p.era === era);
+  // The search, the role and the period work together, and every number is of what the others leave (#394).
+  const matching = (rows: PersonRow[]) =>
+    query ? find(rows, query, (p) => p.name, (p) => `${p.search} ${eraLabel(t, p.era).toLowerCase()}`) : rows;
+  const inEra = matching(era ? all.filter((p) => p.era === era) : all);
+  const ofRoleHits = matching(ofRole);
+  const chosen = role ? inEra.filter((p) => p.roles.includes(role)) : inEra;
 
   const base = role ? `/personer/rolle/${role}` : '/personer';
   const top = !query && !role && !era && page === null;
   const at = page ?? 1;
   const pages = Math.ceil(chosen.length / PAGE_SIZE);
   if (at > Math.max(1, pages)) return c.notFound();
+  const asQuery = new URLSearchParams({ ...(query && { q: query }), ...(era && { tid: era }) }).toString();
+  const params = asQuery && `?${asQuery}`;
   const pathOf = (n: number) => {
     const path = n === 1 && role ? base : `${base}/side/${n}`;
-    const params = new URLSearchParams({ ...(query && { q: query }), ...(era && !query && { tid: era }) }).toString();
-    return params ? `${path}?${params}` : path;
+    return `${path}${params}`;
   };
   const rows = top ? chosen.slice(0, TOP) : chosen.slice((at - 1) * PAGE_SIZE, at * PAGE_SIZE);
   const title = role ? `${roleLabel(t, role)} — ${t('nav.persons')}` : t('persons.title');
 
   return c.html(
-    <Layout {...layoutProps(c)} wide
+    <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.persons, title: t('nav.persons'), sub: t('persons.count', { n: all.length }) })}
+      wide
       title={`${title}${at > 1 ? ` · ${t('pub.pageN', { page: String(at) })}` : ''} — FLOGVIT.bible`}
       description={t('persons.meta')}
       noindex={query.length > 0}
@@ -92,21 +102,17 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
       scripts={[FELLES_JS]}
     >
       <div class="fl-page">
-        <Breadcrumbs
-          items={role ? [{ label: t('nav.persons'), href: '/personer' }, { label: roleLabel(t, role) }] : [{ label: t('nav.persons') }]}
-        />
-        <h1>{t('nav.persons')}</h1>
-        <SearchField action="/personer" query={query} placeholder={t('persons.searchAmong', { n: all.length })} />
+        <SearchField action={base} query={query} placeholder={t('persons.searchAmong', { n: all.length })} />
         <ListResult>
           <ChipRow
             label={t('persons.role')}
             chips={[
-              { name: t('common.all'), path: '/personer', on: !role && !query },
+              { name: t('common.all'), path: `/personer${params}`, on: !role },
               ...ROLE_KEYS.map((k) => ({
                 name: roleLabel(t, k),
-                count: all.filter((p) => p.roles.includes(k)).length,
-                path: `/personer/rolle/${k}`,
-                on: k === role && !query,
+                count: inEra.filter((p) => p.roles.includes(k)).length,
+                path: `/personer/rolle/${k}${params}`,
+                on: k === role,
               })),
             ]}
           />
@@ -115,17 +121,18 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
               {top ? t('persons.mostMentioned') : t(query ? 'fl.hits' : 'persons.count', { n: chosen.length })}
             </h2>
             <form class="fl-choose" action={lhref(base)} method="get">
+              {query && <input type="hidden" name="q" value={query} />}
               <select class="fl-select" name="tid" aria-label={t('persons.era')} data-list-choose>
-                <option value="" selected={!era || !!query}>{t('persons.allEras')}</option>
+                <option value="" selected={!era}>{t('persons.allEras')}</option>
                 {ERAS.map((e) => {
-                  const n = ofRole.filter((p) => p.era === e).length;
-                  return n > 0 && <option value={e} selected={e === era && !query}>{`${eraLabel(t, e)} (${n})`}</option>;
+                  const n = ofRoleHits.filter((p) => p.era === e).length;
+                  return n > 0 && <option value={e} selected={e === era}>{`${eraLabel(t, e)} (${n})`}</option>;
                 })}
               </select>
               <button class="fl-action" type="submit">{t('fl.show')}</button>
             </form>
           </div>
-          {chosen.length === 0 ? <p class="fl-note">{t('persons.noMatch')}</p> : <PersonList rows={rows} />}
+          {chosen.length === 0 ? <p class="fl-note">{t('persons.noMatch')} <SearchBible query={query} /></p> : <PersonList rows={rows} />}
           {top ? (
             <a class="fl-action fl-wide" href={lhref('/personer/side/1')}>{t('fl.showAll', { n: all.length })}</a>
           ) : (
@@ -202,23 +209,28 @@ r.get('/personer/:personId', async (c) => {
   const places = [...new Map((person.references ?? []).map((ref) => [`${ref.bookId}-${ref.chapterId}-${ref.verseId}`, { bookId: ref.bookId, chapter: ref.chapterId, verse: ref.verseId }])).values()];
   const songs = songsTagged(await songIndex(), 'persons', person.id);
 
+  const book = mostIn((person.references ?? []).map((ref) => ref.bookId)) ?? PAGE_BOOK.persons;
   const roles = new Intl.ListFormat(currentIntlTag(), { type: 'conjunction' }).format(person.roles);
-  const facts = [capitalize(roles), person.lifespan?.replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era)].filter(Boolean).join(' · ');
+  const when = person.lifespan?.replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era);
+  const sub = (
+    <>
+      {person.title}
+      {when && <span class="band-line">{when}</span>}
+    </>
+  );
 
   return c.html(
     <Layout {...layoutProps(c)}
+      {...banded({ book, title: person.name, sub, open: true, back: { href: '/personer', label: t('nav.persons') } })}
       wide
       title={`${person.name} — FLOGVIT.bible`}
       description={withoutRefCodes(person.summary).slice(0, 155)}
       styles={DETAIL_STYLES}
       scripts={DETAIL_SCRIPTS}
     >
-      <Breadcrumbs items={[{ label: t('nav.persons'), href: '/personer' }, { label: person.name }]} />
       <div class="dt-page">
         <div class="dt-main">
-          <h1>{person.name}</h1>
-          <p class="dt-what">{person.title}</p>
-          {facts && <p class="dt-facts">{facts}</p>}
+          {roles && <p class="dt-facts">{capitalize(roles)}</p>}
           {person.aliases && person.aliases.length > 0 && (
             <p class="dt-facts">{t('pe.alsoKnownAs')} {person.aliases.join(', ')}</p>
           )}
@@ -228,11 +240,11 @@ r.get('/personer/:personId', async (c) => {
 
           {events.length > 0 && (
             <DetailSection title={t('persons.life')}>
-              <div class="fl-list">
+              <ol class="dt-path">
                 {events.map(({ event, text }) => (
-                  <EventRow title={event.title} description={withoutRefCodes(event.description)} text={text} />
+                  <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} />
                 ))}
-              </div>
+              </ol>
             </DetailSection>
           )}
         </div>
@@ -246,7 +258,7 @@ r.get('/personer/:personId', async (c) => {
                     <dt>{relation}</dt>
                     <dd>
                       {people.map((p) => (
-                        <a href={lhref(`/personer/${p.id}`)}>{p.name}</a>
+                        <a href={lhref(`/personer/${p.id}`)}>{withoutKin(p.name)}</a>
                       ))}
                     </dd>
                   </div>
@@ -270,17 +282,23 @@ r.get('/personer/:personId', async (c) => {
   );
 });
 
-/** Something that happened, and where to read it. One we have no text for is not a link, and promises none (#73). */
-function EventRow({ title, description, text }: { title: string; description: string; text?: Passage }) {
+/**
+ * A stop on the path through a life, with the cover of the book it stands in.
+ * One we have no text for is not a link, and promises none (#73).
+ */
+function Stop({ title, description, text, book }: { title: string; description: string; text?: Passage; book: number }) {
   const start = text && passageStart(text);
   const inside = (
     <>
-      <span class="fl-row-name">{title}</span>
-      {start && <span class="fl-row-end">{start.label}</span>}
-      <span class="fl-row-line">{description}</span>
+      <Cover book={book} />
+      <span class="dt-stop-text">
+        <span class="fl-row-name">{title}</span>
+        {start && <span class="dt-stop-ref">{start.label}</span>}
+        <span class="fl-row-line">{description}</span>
+      </span>
     </>
   );
-  return start ? <a class="fl-row dt-event" href={lhref(start.path)}>{inside}</a> : <div class="fl-row dt-event">{inside}</div>;
+  return <li class={`book-${book}`}>{start ? <a class="dt-stop" href={lhref(start.path)}>{inside}</a> : <div class="dt-stop">{inside}</div>}</li>;
 }
 
 export default r;

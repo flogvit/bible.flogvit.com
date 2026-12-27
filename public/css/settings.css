@@ -12,6 +12,7 @@
 .set-segment input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* The value stands below the name, and the whole row is the field. */
+.set-sample { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); font-family: var(--font-serif); font-size: 1.1875rem; line-height: 1.55; }
 .set-choice { position: relative; display: block; border-bottom: 1px solid var(--line); }
 .set-choice .set-label { position: absolute; top: 8px; left: 0; right: 28px; pointer-events: none; }
 .set-choice select { width: 100%; min-height: 58px; padding: 1.9rem 28px 7px 0; border: 0; background-color: transparent; background-position: right 6px center; color: var(--ink-2); font: inherit; font-size: 1rem; line-height: 1.3; text-overflow: ellipsis; cursor: pointer; }

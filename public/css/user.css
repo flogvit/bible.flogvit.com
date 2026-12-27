@@ -1,6 +1,6 @@
 /* Brukersider — felles skall, lister, editor. Token-broen. */
 
-.user-main { padding: 48px 0; }
+.user-main { padding: 0 0 48px; }
 .user-intro { color: var(--ink-2); margin-bottom: 24px; max-width: 640px; }
 .user-empty { color: var(--muted); font-style: italic; }
 .user-note { color: var(--muted); font-size: 0.875rem; margin-top: 16px; }

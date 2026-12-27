@@ -10,11 +10,12 @@ import type { BibleEdition } from '../lib/bible.ts';
 import { bookAbbr, bookName, booksData, type BookInfo } from '../lib/books-data.ts';
 import { relFor } from '../lib/crawl.ts';
 import { editionLabel } from '../lib/edition-label.ts';
-import { editionGroups, editionLanguage, OWN_NAMES } from '../lib/edition-groups.ts';
+import { editionGroups, editionLanguage, OWN_NAMES, type EditionGroup } from '../lib/edition-groups.ts';
 import { langName, lhref, type Locale, type MessageKey, type Translator } from '../lib/i18n.ts';
 import { originalScriptLang } from '../lib/lang.ts';
 import { toUrlSlug } from '../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
+import { CoverArt } from './cover.tsx';
 import { Icon } from './icons.tsx';
 
 /** The books that belong together, as on the front page: a wide screen shows only the book's own group. */
@@ -100,6 +101,8 @@ function EditionButton({ edition, t }: Pick<ControlsProps, 'edition' | 't'>) {
       <span class="rd-edition-name" data-edition-name data-proper-names lang={edition ? originalScriptLang(short) : undefined}>
         {short}
       </span>
+      {/* Where the name has no room, the short form stands instead of half a name (#361). */}
+      <span class="rd-edition-abbr" aria-hidden="true" data-proper-names>{edition?.abbreviation || short}</span>
       <span class="sr-only">, {t('rd.chooseEdition')}</span>
       <Down />
     </button>
@@ -132,6 +135,8 @@ export function TopControls({ queryTo, prev, next, edition, t }: ControlsProps) 
 export function BottomBar({ book, chapter, queryTo, prev, next, edition, t }: ControlsProps) {
   return (
     <nav class="rd-bar" data-bottom-bar aria-label={t('rd.chapterNavAria')}>
+      {/* How far down the chapter the reader is (reading.js). It is not kept. */}
+      <span class="rd-progress" data-progress aria-hidden="true"></span>
       <Step to={prev} queryTo={queryTo} label={t('rd.prevChapter')} icon="back" unavailable={t('rd.unavailable')} />
       <div class="rd-pill">
         <button type="button" class="rd-chapter-button" popovertarget="rd-picker">
@@ -168,6 +173,7 @@ function Sheet({ id, title, titleAttrs, t, children }: { id: string; title: stri
 
 export function PickerSheet({ book, chapter, queryTo, t }: ChapterRef & { queryTo: QueryTo; t: Translator }) {
   const group = GROUPS.find((g) => book.id >= g.from && book.id <= g.to)!;
+  const near = (b: BookInfo) => b.id >= group.from && b.id <= group.to;
   const link = (to: ChapterRef) => {
     const path = chapterPath(to, queryTo(to));
     return { href: lhref(path), rel: relFor(path) };
@@ -192,14 +198,14 @@ export function PickerSheet({ book, chapter, queryTo, t }: ChapterRef & { queryT
               .map((b) => (
                 <a
                   {...link({ book: b, chapter: 1 })}
-                  class={`rd-cell ${b.id >= group.from && b.id <= group.to ? 'is-near' : ''}`}
+                  class={`rd-cell ${near(b) ? `is-near book-${b.id}` : ''}`}
                   aria-current={b.id === book.id ? 'true' : undefined}
                   data-picker-slug={toUrlSlug(b.short_name)}
                   data-picker-chapters={String(b.chapters)}
                 >
+                  {near(b) && <CoverArt book={b.id} />}
                   <span class="rd-abbr">{bookAbbr(b)} </span>
                   <span class="rd-full">{bookName(b)}</span>
-                  <span class="rd-count">{b.chapters}</span>
                 </a>
               ))}
           </div>
@@ -209,6 +215,9 @@ export function PickerSheet({ book, chapter, queryTo, t }: ChapterRef & { queryT
     </Sheet>
   );
 }
+
+/** The languages with the most editions are shown at once. */
+const FIRST_LANGUAGES = 5;
 
 export interface EditionSheetProps {
   /** The editions that have this chapter, the language's own first. */
@@ -235,6 +244,8 @@ export function EditionSheet({ editions, locale, bible, secondary, defaultBible,
     ...(other ? [{ id: other.id, name: editionShortName(other), proper: true }] : []),
     { id: 'original', name: t('u.originalText') as string, proper: false },
   ];
+  const rest = languages.slice(FIRST_LANGUAGES);
+  const chosen = (l: EditionGroup) => l.editions.some((e) => e.id === bible);
   const chosenElsewhere = secondary && !choices.some((c) => c.id === secondary);
 
   const Row = ({ e }: { e: BibleEdition }) => {
@@ -254,6 +265,20 @@ export function EditionSheet({ editions, locale, bible, secondary, defaultBible,
     );
   };
 
+  // One is open at a time; those in the rest are a group of their own, or opening one would close the rest.
+  const Language = ({ l, inRest }: { l: EditionGroup; inRest?: boolean }) => (
+    <details class="rd-language" name={inRest ? 'rd-language-rest' : 'rd-language'} open={chosen(l)}>
+      <summary>
+        {l.name} <span class="rd-count">{l.editions.length}</span>
+      </summary>
+      <ul class="rd-editions">
+        {l.editions.map((e) => (
+          <Row e={e} />
+        ))}
+      </ul>
+    </details>
+  );
+
   return (
     <Sheet id="rd-edition" title={t('rd.edition')} t={t}>
       <label class="rd-search" hidden data-edition-search>
@@ -269,18 +294,15 @@ export function EditionSheet({ editions, locale, bible, secondary, defaultBible,
         {languages.length > 0 && (
           <div data-other-editions>
             <h3 class="rd-group">{t('rd.otherLanguages')}</h3>
-            {languages.map((l) => (
-              <details class="rd-language" name="rd-language" open={l.editions.some((e) => e.id === bible)}>
-                <summary>
-                  {l.name} <span class="rd-count">{l.editions.length}</span>
-                </summary>
-                <ul class="rd-editions">
-                  {l.editions.map((e) => (
-                    <Row e={e} />
-                  ))}
-                </ul>
-              </details>
-            ))}
+            <div class="rd-languages">
+              {languages.slice(0, FIRST_LANGUAGES).map((l) => <Language l={l} />)}
+              {rest.length > 0 && (
+                <details class="rd-language rd-rest" name="rd-language" open={rest.some(chosen)}>
+                  <summary>{t('rd.allLanguages', { n: languages.length })}</summary>
+                  <div>{rest.map((l) => <Language l={l} inRest />)}</div>
+                </details>
+              )}
+            </div>
           </div>
         )}
       </ChoiceForm>
