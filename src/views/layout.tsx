@@ -185,9 +185,9 @@ const PREFS_READ_SNIPPET = `<script>
 // (live.css) av i innstillingene settes her av samme grunn: html[data-motion].
 export const TEXT_SIZE_SNIPPET = `<script>
   try {
-    var s = JSON.parse(localStorage.getItem('bible-settings') || '{}') || {}, z = s.fontSize, d = document.documentElement.dataset;
-    if (z === 'small' || z === 'large') d.textSize = z;
-    if (s.liveDrawings === false) d.motion = 'off';
+    var s = JSON.parse(localStorage.getItem('bible-settings') || '{}') || {}, z = s.fontSize, d = document.documentElement;
+    if (z === 'small' || z === 'large') d.dataset.textSize = z;
+    if (s.liveDrawings === false) d.dataset.motion = 'off';
   } catch (e) {}
 </script>`;
 

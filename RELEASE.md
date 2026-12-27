@@ -9,6 +9,7 @@
 
 **Bug fixes**
 - The large first letter of a book shows in Firefox too.
+- The date over the verse of the day can be read when the sky is dark.
 
 ## 2026-12-27 — Every book has its own cover and its own colour
 
