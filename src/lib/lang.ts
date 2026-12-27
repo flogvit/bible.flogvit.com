@@ -46,7 +46,7 @@ const NORWEGIAN_BOKMAAL = 'nb';
  * Nærmeste nabospråk, forsøkt FØR basespråket. Nynorsk-lesere skal få bokmål
  * framfor engelsk når nynorsk mangler.
  */
-const NEIGHBOUR_LANGUAGES: Record<string, string[]> = {
+export const NEIGHBOUR_LANGUAGES: Record<string, string[]> = {
   nn: [NORWEGIAN_BOKMAAL],
 };
 

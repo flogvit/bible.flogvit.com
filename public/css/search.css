@@ -28,6 +28,8 @@
 .sr-best-title { margin: 0; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.2; }
 .sr-best-text { margin: 8px 0 0; font-family: var(--font-serif); font-size: 1.15625rem; line-height: 1.58; }
 .sr-best .fl-action { margin-top: 14px; text-decoration: none; }
+.sr-best-links { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.sr-best > .sr-line { margin: 4px 0 0; }
 .sr-person-line {
   display: -webkit-box;
   overflow: hidden;
@@ -96,6 +98,8 @@ span.sr-bar::after { content: ''; width: 100%; height: 3px; background: var(--li
 .sr-parts a[aria-current] { font-weight: 700; color: var(--accent); }
 
 /* The other ways the word can stand */
+/* What the verses have when none has the query itself */
+.sr-main > .sr-line { margin: 0 0 14px; }
 .sr-ways { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
 .sr-ways a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.875rem; font-weight: 600; color: var(--accent); text-decoration: none; }
 .sr-ways a:hover { text-decoration: underline; }

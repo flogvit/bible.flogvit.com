@@ -3,10 +3,11 @@
 // the text gives.
 import { afterEach, describe, expect, setDefaultTimeout, spyOn, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
-import { commentaryCandidates, fold, makeCommentaryIndex, useCommentaryIndex } from '../src/lib/commentary-index.ts';
+import { commentaryCandidates, makeCommentaryIndex, useCommentaryIndex } from '../src/lib/commentary-index.ts';
 import { searchCommentary } from '../src/lib/commentary-data.ts';
 import { clearContentCache } from '../src/lib/content-cache.ts';
 import { getSql } from '../src/lib/db.ts';
+import { fold } from '../src/lib/word-list.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
