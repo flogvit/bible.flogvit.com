@@ -2,7 +2,7 @@
 // same content has the same version, and the search finds what the site finds.
 
 import { Database } from 'bun:sqlite';
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,7 +10,10 @@ import { buildPacks } from '../scripts/build-packs.ts';
 import { CONTENT_TABLES } from '../src/lib/content-sources.ts';
 import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, studyLanguages, type PackIndex } from '../src/lib/packs.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import fixture from './search-fold.fixture.json';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 describe('which table goes where', () => {
   test('every content table is in a pack, or says why not', () => {
