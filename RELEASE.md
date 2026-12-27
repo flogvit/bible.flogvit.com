@@ -1,6 +1,6 @@
 # Release notes
 
-## 2026-12-28 — A search that knows what you mean
+## 2026-12-27 — A search that knows what you mean
 
 **New features**
 - You find a passage by the name you know it by. “The lost son”, “the Lord's Prayer”, “the Christmas story” and 134 others open at the right verses, in all eight languages, also when you use another word than the heading does.
