@@ -1,0 +1,265 @@
+// Writes the content packs of the native apps (#406) from the database.
+//
+//   bun scripts/build-packs.ts --out <dir> [--only bible/osnb,study/nb]
+//
+// One SQLite file per part, gzipped, with the version in its name, and
+// `index.json` last: whoever reads the list finds every file it names. A part
+// that is there already is not written again. Old files are left, because an app
+// can be in the middle of fetching one.
+
+import { Database } from 'bun:sqlite';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, renameSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { languageEdition } from '../src/lib/bible.ts';
+import { closeSql, getSql } from '../src/lib/db.ts';
+import { LOCALES } from '../src/lib/i18n.ts';
+import { contentLanguageChain } from '../src/lib/lang.ts';
+import { PACK_FORMAT, STUDY_TABLES, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
+import { searchFold } from '../src/lib/search-fold.ts';
+
+type Value = string | number | null;
+interface Table {
+  name: string;
+  /** Column definitions, as SQLite wants them. */
+  columns: string[];
+  rows: Value[][];
+  index?: string;
+  /** Full-text index over this column, by the first one. */
+  search?: number;
+}
+
+const sha = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex');
+
+/** The content's own version: the rows, not the bytes SQLite happens to write. */
+function versionOf(tables: Table[]): string {
+  const hash = createHash('sha256').update(`format ${PACK_FORMAT}\n`);
+  for (const t of tables) {
+    hash.update(JSON.stringify([t.name, t.columns, t.index, t.search]));
+    for (const row of t.rows) hash.update(JSON.stringify(row));
+  }
+  return hash.digest('hex').slice(0, 12);
+}
+
+function sqliteFile(tables: Table[]): Uint8Array {
+  const db = new Database(':memory:');
+  db.run('PRAGMA page_size = 4096');
+  db.run(`PRAGMA user_version = ${PACK_FORMAT}`);
+  db.transaction(() => {
+    for (const t of tables) {
+      db.run(`CREATE TABLE ${t.name} (${t.columns.join(', ')})`);
+      const insert = db.prepare(`INSERT INTO ${t.name} VALUES (${t.columns.map(() => '?').join(', ')})`);
+      for (const row of t.rows) insert.run(...row);
+      if (t.index) db.run(`CREATE INDEX ix_${t.name} ON ${t.name} (${t.index})`);
+      if (t.search !== undefined) {
+        db.run(`CREATE VIRTUAL TABLE ${t.name}_search USING fts5(text, content='', columnsize=0, tokenize="unicode61 remove_diacritics 0 categories 'L* M* N* Co'")`);
+        const add = db.prepare(`INSERT INTO ${t.name}_search (rowid, text) VALUES (?, ?)`);
+        for (const row of t.rows) add.run(row[0]!, searchFold(String(row[t.search] ?? '')));
+        db.run(`INSERT INTO ${t.name}_search (${t.name}_search) VALUES ('optimize')`);
+      }
+    }
+  })();
+  db.run('VACUUM');
+  const bytes = db.serialize();
+  db.close();
+  return bytes;
+}
+
+/** Writes a file so that nobody sees half of it. */
+async function put(path: string, data: string | Uint8Array) {
+  mkdirSync(dirname(path), { recursive: true });
+  await Bun.write(`${path}.part`, data);
+  renameSync(`${path}.part`, path);
+}
+
+async function writePart(out: string, id: string, tables: Table[], book?: number): Promise<PackPart> {
+  const version = versionOf(tables);
+  const path = `${id}${book ? `/${book}` : ''}-${version}.sqlite.gz`;
+  const file = join(out, path);
+  let packed: Uint8Array;
+  if (existsSync(file)) packed = await Bun.file(file).bytes();
+  else {
+    packed = Bun.gzipSync(sqliteFile(tables) as Uint8Array<ArrayBuffer>, { level: 9 });
+    await put(file, packed);
+  }
+  // The last four bytes of a gzip file are the size of what is in it.
+  const size = new DataView(packed.buffer, packed.byteOffset + packed.length - 4, 4).getUint32(0, true);
+  const counts = Object.fromEntries(tables.filter((t) => t.rows.length).map((t) => [t.name, t.rows.length]));
+  return { ...(book ? { book } : {}), version, path, bytes: packed.length, size, sha256: sha(packed), counts };
+}
+
+const query = async <T>(sql: string, params: Value[] = []) => [...((await getSql().unsafe(sql, params)) as unknown as T[])];
+
+/** JSON as it is stored, without the spaces it was written with; other text as it is. */
+function compact(value: unknown): Value {
+  if (typeof value !== 'string') return value === undefined ? null : typeof value === 'bigint' ? Number(value) : (value as Value);
+  if (!/^\s*[[{]/.test(value)) return value;
+  try {
+    return JSON.stringify(JSON.parse(value));
+  } catch {
+    return value;
+  }
+}
+
+const column = (name: string) => (/^(number|year|days|book_id|chapter|verse|sort_order|.*_(book_id|chapter|start|end))$/.test(name) ? `${name} INTEGER` : `${name}`);
+
+async function editionPacks(out: string, wanted: (id: string) => boolean): Promise<Pack[]> {
+  const editions = await query<Record<string, string | null>>(`
+    SELECT id, name_native, name_en, abbreviation, lang_iso639_1, script, direction, philosophy, testament, license_name, license_spdx, license
+    FROM bible_editions ORDER BY id`);
+  const packs: Pack[] = [];
+  for (const e of editions) {
+    const id = `bible/${e.id}`;
+    if (!wanted(id)) continue;
+    const verses = await query<{ book_id: number; chapter: number; verse: number; text: string; versions: string | null; footnotes: string | null; strongs: string | null }>(
+      `SELECT book_id, chapter, verse, text, versions, footnotes, strongs FROM verses FORCE INDEX (idx_verses_bible) WHERE bible = ?`, [e.id!]);
+    if (!verses.length) continue;
+    const rows = verses
+      .map((v): Value[] => [verseKey(v.book_id, v.chapter, v.verse), v.text, compact(v.versions), compact(v.footnotes), compact(v.strongs)])
+      .sort((a, b) => Number(a[0]) - Number(b[0]));
+    const part = await writePart(out, id, [
+      { name: 'verse', columns: ['id INTEGER PRIMARY KEY', 'text TEXT NOT NULL', 'versions', 'footnotes', 'strongs'], rows, search: 1 },
+    ]);
+    const { attribution } = JSON.parse(e.license || '{}') as { attribution?: string };
+    packs.push({
+      id, kind: 'bible', language: e.lang_iso639_1 ?? 'und', title: e.name_native!, parts: [part],
+      about: {
+        nameEn: e.name_en, abbreviation: e.abbreviation, script: e.script, direction: e.direction, source: e.philosophy === 'source_text',
+        testament: e.testament, license: e.license_name, licenseId: e.license_spdx, attribution: attribution ?? null,
+      },
+    });
+  }
+  return packs;
+}
+
+async function studyPack(out: string, language: string): Promise<Pack | null> {
+  const tables: Table[] = [];
+  for (const [name, { columns, order, index }] of Object.entries(STUDY_TABLES)) {
+    const rows = await query<Record<string, unknown>>(`SELECT ${columns.map((c) => `\`${c}\``).join(', ')} FROM ${name} WHERE language = ? ORDER BY ${order}`, [language]);
+    tables.push({ name, columns: columns.map(column), rows: rows.map((r) => columns.map((c) => compact(r[c]))), index });
+  }
+  // The database's own row numbers change with every import, so the readings of a day are numbered here.
+  const texts = tables.find((t) => t.name === 'reading_texts')!;
+  const number = new Map(texts.rows.map((r, i) => [r[0], i + 1]));
+  const fields = ['title', 'display_ref', 'book_id', 'chapter', 'verse_start', 'verse_end', 'part_start', 'part_end', 'sort_order', 'slot_index', 'option_index', 'part_index'];
+  const refs = await query<Record<string, Value>>(`
+    SELECT r.reading_text_id, ${fields.map((f) => `r.${f}`).join(', ')} FROM reading_text_refs r
+    JOIN reading_texts t ON t.id = r.reading_text_id WHERE t.language = ?
+    ORDER BY t.date, t.id, r.sort_order, r.slot_index, r.option_index, r.part_index, r.id`, [language]);
+  tables.push({ name: 'reading_text_refs', columns: ['reading_text_id INTEGER', ...fields.map(column)], rows: refs.map((r) => [number.get(r.reading_text_id!)!, ...fields.map((f) => r[f] ?? null)]), index: 'reading_text_id' });
+  for (const row of texts.rows) row[0] = number.get(row[0]!)!;
+  if (!tables.some((t) => t.rows.length)) return null;
+  return { id: `study/${language}`, kind: 'study', language, parts: [await writePart(out, `study/${language}`, tables)] };
+}
+
+async function referencePack(out: string, language: string): Promise<Pack | null> {
+  const refs = await query<Record<string, number> & { description: string | null }>(`
+    SELECT from_book_id, from_chapter, from_verse, to_book_id, to_chapter, to_verse_start, to_verse_end, description
+    FROM references_ WHERE language = ? ORDER BY from_book_id, from_chapter, from_verse, id`, [language]);
+  if (!refs.length) return null;
+  const rows = refs.map((r): Value[] => [verseKey(r.from_book_id!, r.from_chapter!, r.from_verse!), verseKey(r.to_book_id!, r.to_chapter!, r.to_verse_start!), r.to_verse_end!, r.description]);
+  const part = await writePart(out, `references/${language}`, [
+    { name: 'reference', columns: ['verse INTEGER', 'target INTEGER', 'verse_end INTEGER', 'description'], rows, index: 'verse' },
+  ]);
+  return { id: `references/${language}`, kind: 'references', language, parts: [part] };
+}
+
+async function commentaryPacks(out: string, wanted: (id: string) => boolean): Promise<Pack[]> {
+  const packs: Pack[] = [];
+  const works = await query<Record<string, string>>('SELECT id, title, author, written, source_language, license, url FROM commentary_works ORDER BY id');
+  for (const w of works) {
+    const books = await query<{ language: string; book_id: number }>('SELECT DISTINCT language, book_id FROM commentary_sections WHERE work = ? ORDER BY language, book_id', [w.id!]);
+    for (const [language, own] of Map.groupBy(books, (b) => b.language)) {
+      const id = `commentary/${w.id}/${language}`;
+      if (!wanted(id)) continue;
+      const parts: PackPart[] = [];
+      for (const { book_id } of own) {
+        const columns = ['source_chapter', 'section_no', 'source_from', 'source_to', 'osnb_chapter_from', 'osnb_verse_from', 'osnb_chapter_to', 'osnb_verse_to', 'paragraphs', 'models'];
+        const rows = await query<Record<string, unknown>>(
+          `SELECT ${columns.join(', ')} FROM commentary_sections WHERE work = ? AND book_id = ? AND language = ? ORDER BY source_chapter, section_no`, [w.id!, book_id, language]);
+        parts.push(await writePart(out, id, [
+          { name: 'section', columns: columns.map((c) => (/^(paragraphs|models)$/.test(c) ? c : `${c} INTEGER`)), rows: rows.map((r) => columns.map((c) => compact(r[c]))), index: 'osnb_chapter_from, osnb_chapter_to' },
+        ], book_id));
+      }
+      packs.push({ id, kind: 'commentary', language, title: w.title, about: { work: w.id, author: w.author, written: w.written, sourceLanguage: w.source_language, license: w.license, url: w.url }, parts });
+    }
+  }
+  return packs;
+}
+
+/** `sblgnt-nb` and `tanach-nb` are the two halves of one pack: the words of the original, explained in Norwegian. */
+async function wordPacks(out: string, wanted: (id: string) => boolean): Promise<Pack[]> {
+  const sources = await query<{ bible: string }>('SELECT DISTINCT bible FROM word4word ORDER BY bible');
+  const packs: Pack[] = [];
+  for (const [language, own] of Map.groupBy(sources, (s) => s.bible.slice(s.bible.lastIndexOf('-') + 1))) {
+    const id = `words/${language}`;
+    if (!wanted(id)) continue;
+    const parts: PackPart[] = [];
+    for (let book = 1; book <= 66; book++) {
+      const rows = await query<Record<string, Value>>(`
+        SELECT chapter, verse, word_index, word, original, pronunciation, explanation FROM word4word
+        WHERE book_id = ? AND bible IN (${own.map(() => '?').join(', ')}) ORDER BY chapter, verse, word_index, bible`, [book, ...own.map((s) => s.bible)]);
+      if (!rows.length) continue;
+      parts.push(await writePart(out, id, [{
+        name: 'word', columns: ['verse INTEGER', 'word_index INTEGER', 'word', 'original', 'pronunciation', 'explanation'], index: 'verse',
+        // The original is the word itself nearly everywhere: written only where it differs.
+        rows: rows.map((r) => [verseKey(book, Number(r.chapter), Number(r.verse)), r.word_index!, r.word!, r.original === r.word ? null : r.original!, r.pronunciation!, r.explanation!]),
+      }], book));
+    }
+    packs.push({ id, kind: 'words', language, parts });
+  }
+  return packs;
+}
+
+async function searchPacks(out: string, wanted: (id: string) => boolean): Promise<Pack[]> {
+  const rows = await query<{ key: string; value: string }>("SELECT `key`, value FROM db_meta WHERE `key` LIKE 'search\\_words/%' ORDER BY `key`");
+  const packs: Pack[] = [];
+  for (const { key, value } of rows) {
+    const language = key.slice(key.indexOf('/') + 1);
+    if (!wanted(`search/${language}`)) continue;
+    packs.push({ id: `search/${language}`, kind: 'search', language, parts: [await writePart(out, `search/${language}`, [{ name: 'words', columns: ['json'], rows: [[compact(value)]] }])] });
+  }
+  return packs;
+}
+
+export async function buildPacks(out: string, only?: string[]): Promise<PackIndex> {
+  const wanted = (id: string) => !only || only.includes(id);
+  for (const table of ['works', 'work_verse_refs']) {
+    const [row] = await query<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`);
+    if (Number(row!.n)) throw new Error(`${table} has rows now, and no pack holds them: put it in src/lib/packs.ts`);
+  }
+  const has = async (table: string) => new Set((await query<{ language: string }>(`SELECT DISTINCT language FROM ${table}`)).map((r) => r.language));
+  const complete = await has('stories');
+  const some = new Set<string>();
+  for (const table of Object.keys(STUDY_TABLES)) for (const language of await has(table)) some.add(language);
+
+  const packs = await editionPacks(out, wanted);
+  for (const language of [...some].sort()) {
+    const study = wanted(`study/${language}`) && (await studyPack(out, language));
+    if (study) packs.push(study);
+    const references = wanted(`references/${language}`) && (await referencePack(out, language));
+    if (references) packs.push(references);
+  }
+  packs.push(...(await commentaryPacks(out, wanted)), ...(await wordPacks(out, wanted)), ...(await searchPacks(out, wanted)));
+
+  const languages: PackIndex['languages'] = {};
+  for (const locale of LOCALES) languages[locale] = { edition: await languageEdition(locale), study: studyLanguages(contentLanguageChain(locale), complete, some) };
+  const index: PackIndex = { format: PACK_FORMAT, languages, packs };
+  await put(join(out, 'index.json'), JSON.stringify(index));
+  return index;
+}
+
+if (import.meta.main) {
+  const { values } = parseArgs({ options: { out: { type: 'string' }, only: { type: 'string' } } });
+  if (!values.out) {
+    console.error('Usage: bun scripts/build-packs.ts --out <dir> [--only <pack>,<pack>]');
+    process.exit(2);
+  }
+  const { packs } = await buildPacks(values.out, values.only?.split(','));
+  const mb = (n: number) => `${(n / 1e6).toFixed(1)} MB`;
+  for (const [kind, own] of Map.groupBy(packs, (p) => p.kind)) {
+    console.log(`${kind}: ${own.length} packs, ${mb(own.flatMap((p) => p.parts).reduce((sum, part) => sum + part.bytes, 0))}`);
+  }
+  await closeSql();
+}
