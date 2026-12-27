@@ -67,6 +67,8 @@ export interface CardSlot {
 export interface CardTemplate {
   width: number;
   height: number;
+  /** Where the cover of the book goes. */
+  cover: { x: number; y: number; w: number; h: number };
   slots: Record<string, CardSlot>;
 }
 
@@ -244,6 +246,12 @@ function drawSlot(rgb: Uint8Array, mal: CardTemplate, slot: CardSlot, text: stri
   });
 }
 
+/** The cover of the book, drawn beforehand (0.7 MB each as pixels, so it is read when asked for). */
+function drawCover(rgb: Uint8Array, { width, cover: { x, y, w, h } }: CardTemplate, book: number) {
+  const part = gunzipSync(readFileSync(new URL(`cover-${book}.rgb.gz`, GENERATED)));
+  for (let row = 0; row < h; row++) rgb.set(part.subarray(row * w * 3, (row + 1) * w * 3), ((y + row) * width + x) * 3);
+}
+
 // ── PNG ───────────────────────────────────────────────────────────────────
 // En skraper viser et bilde eller ingenting, og PNG er formatet alle fem
 // flatene (Facebook, LinkedIn, Slack, iMessage, Discord) leser. Koderen er
@@ -314,13 +322,14 @@ function encodePng(rgb: Uint8Array, w: number, h: number): Uint8Array {
  * `null` framfor et halvt kort: en tittel med hull i er verre enn det
  * generiske kortet, og den ville aldri blitt oppdaget innenfra.
  */
-export function renderCardPng(texts: Record<string, string>): Uint8Array | null {
+export function renderCardPng(texts: Record<string, string>, book?: number): Uint8Array | null {
   const mal = cardTemplate();
   for (const [navn, tekst] of Object.entries(texts)) {
     if (!mal.slots[navn] || missingGlyphs(navn, tekst).length) return null;
   }
   const { bg, glyphs } = assets();
   const rgb = new Uint8Array(bg);
+  if (book) drawCover(rgb, mal, book);
   for (const [navn, tekst] of Object.entries(texts)) drawSlot(rgb, mal, mal.slots[navn]!, tekst, glyphs);
   return encodePng(rgb, mal.width, mal.height);
 }
@@ -402,5 +411,5 @@ export function chapterCardPath(bookId: number, chapter: number, locale: Locale)
 export function renderChapterCard(bookId: number, chapter: number, locale: Locale): Uint8Array | null {
   const [book, kapittel] = chapterCardText(bookId, chapter, locale);
   if (!book) return null;
-  return renderCardPng({ book, chapter: kapittel });
+  return renderCardPng({ book, chapter: kapittel }, bookId);
 }

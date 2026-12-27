@@ -995,6 +995,7 @@ if (mapRoot) {
       return { id: open.id.slice(3), name: open.getAttribute('aria-label'), total: chapters.length, left: chapters.filter((c) => Number(c.dataset.level) < 1) };
     }).filter((b) => b.left.length > 0 && b.left.length <= b.total / 2).sort((a, b) => a.left.length - b.left.length || b.total - a.total).slice(0, 3);
     const section = mapRoot.querySelector('[data-map-almost]');
+    if (!section) return; // a page kept from before the section was there
     section.hidden = books.length === 0;
     section.querySelector('.fl-list').replaceChildren(...books.map((b) => {
       const row = el('a', 'fl-row fl-link-row');

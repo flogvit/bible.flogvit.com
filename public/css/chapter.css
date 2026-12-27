@@ -223,7 +223,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(44px, 2.6rem), 1fr)); gap: 4px; }
 .rd-cell { display: grid; place-items: center; text-align: center; min-height: 44px; border-radius: 14px; background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
 .rd-grid-books .rd-cell { font-size: 0.875rem; font-weight: 500; }
-.rd-cell[aria-current] { background: var(--mark); color: var(--t); }
+.rd-cell[aria-current] { background: var(--a); color: var(--t); }
 .rd-near-title, .rd-cell svg, .rd-all-books { display: none; }
 /* The whole name is read out, and the short one is what there is room for. */
 .rd-grid-books .rd-cell { position: relative; }
@@ -349,7 +349,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-left .rd-near-title { display: block; margin-top: 24px; }
   .rd-left .rd-grid { grid-template-columns: repeat(auto-fill, minmax(max(30px, 1.9rem), 1fr)); gap: 2px; }
   .rd-left .rd-cell { min-height: 34px; border-radius: 10px; background: none; font-size: 0.875rem; font-weight: 500; }
-  .rd-left .rd-cell[aria-current='page'] { background: var(--mark); color: var(--t); font-weight: 700; }
+  .rd-left .rd-cell[aria-current='page'] { background: var(--a); color: var(--t); font-weight: 700; }
   /* The books of the group are small covers; the name is read out and shown on hover. */
   .rd-left .rd-grid-books { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 0 4px; }
   .rd-left .rd-grid-books .rd-cell { min-height: 0; height: 46px; overflow: hidden; border-radius: 2px 4px 4px 2px; background: var(--a); }

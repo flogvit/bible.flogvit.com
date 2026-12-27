@@ -13,7 +13,7 @@
 .cy-wheel-link { display: block; color: inherit; text-decoration: none; }
 .cy-wheel svg { display: block; width: 100%; max-width: 424px; margin: 0 auto; overflow: visible; }
 .cy-wheel svg :is(path, circle) { fill: var(--lit); }
-.cy-wheel text { fill: var(--t); font-family: var(--font-ui); font-size: 12.5px; font-weight: 600; }
+.cy-wheel text { fill: var(--t); font-family: var(--font-ui); font-weight: 600; }
 .cy-pointer { fill: #f0b94e; }
 .cy-pointer-edge { fill: var(--a); }
 .cy-wheel-day { position: absolute; left: 50%; top: 50%; width: 148px; margin: 0; transform: translate(-50%, -50%); text-align: center; font-size: 0.84375rem; font-weight: 500; line-height: 1.3; }

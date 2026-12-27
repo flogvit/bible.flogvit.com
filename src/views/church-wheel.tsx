@@ -47,7 +47,7 @@ export function ChurchWheel({ today, days, when, name }: {
           if (!s.name) return null;
           const [x, y] = point((s.from + s.to) / 2 / circle.length, LABELS);
           const anchor = Math.abs(Number(x)) < 40 ? 'middle' : Number(x) > 0 ? 'start' : 'end';
-          return <text x={x} y={(Number(y) + 4).toFixed(1)} text-anchor={anchor}>{t(s.name === 'trinity' ? 'wheel.trinity' : `day.cat.${s.name}`)}</text>;
+          return <text x={x} y={(Number(y) + 4).toFixed(1)} text-anchor={anchor} font-size="12.5">{t(s.name === 'trinity' ? 'wheel.trinity' : `day.cat.${s.name}`)}</text>;
         })}
       </svg>
       <p class="cy-wheel-day">

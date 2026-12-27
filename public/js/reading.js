@@ -67,8 +67,11 @@ if (rootPage) {
     const end = verses.getBoundingClientRect().bottom + scrollY - innerHeight;
     progress.style.transform = `scaleX(${end > 0 ? Math.min(1, scrollY / end) : 0})`;
   };
-  addEventListener('scroll', paintProgress, { passive: true });
-  paintProgress();
+  // A page kept from before the line was there has none.
+  if (progress && verses) {
+    addEventListener('scroll', paintProgress, { passive: true });
+    paintProgress();
+  }
 
   // Skriftstørrelsen gjelder hele siden og alle sider: text-size.js, lastet av
   // chrome.js (#271).

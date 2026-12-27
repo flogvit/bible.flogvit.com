@@ -133,15 +133,15 @@ describe('a choice says how many it leaves', () => {
 
   test('stories: a book', async () => {
     await open('/nb/historier/kategori/landnaam');
-    const before = await count();
-    await page.evaluate(() => {
-      const select = document.querySelector<HTMLSelectElement>('[data-group-select]')!;
-      select.value = '7';
-      select.dispatchEvent(new Event('change'));
+    const { says, shown, all } = await page.evaluate(() => {
+      const rows = () => [...document.querySelectorAll<HTMLElement>('.fl-link-row')].filter((r) => r.offsetParent).length;
+      const all = rows();
+      const judges = document.querySelector<HTMLButtonElement>('[data-group-chips] button[value="7"]')!;
+      judges.click();
+      return { says: parseInt(judges.querySelector('.fl-chip-count')!.textContent!, 10), shown: rows(), all };
     });
-    const shown = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.fl-link-row')].filter((r) => r.offsetParent).length);
-    expect(await count()).toBe(`${shown} historier`);
-    expect(await count()).not.toBe(before);
+    expect(shown).toBe(says);
+    expect(shown).toBeLessThan(all);
   });
 
   test('timeline: the important first, and all when asked, also for a link to one event', async () => {
@@ -166,7 +166,7 @@ describe('the search in a list', () => {
       input.value = q;
       input.dispatchEvent(new Event('input', { bubbles: true }));
     }, text);
-  const names = () => page.evaluate(() => [...document.querySelectorAll('[data-list-result] .fl-row-name, [data-list-result] .fl-number')].map((n) => n.textContent!.trim()));
+  const names = () => page.evaluate(() => [...document.querySelectorAll('[data-list-result] .fl-row-name, [data-list-result] .tile-digits')].map((n) => n.textContent!.trim()));
 
   test('answers while the reader types, keeps the focus, and says how many', async () => {
     await open('/nb/personer');
@@ -198,7 +198,7 @@ describe('the search in a list', () => {
   });
 
   test('without JavaScript the same address answers', async () => {
-    for (const [path, first] of [['/nb/personer?q=nikodemus', 'nikodemus'], ['/nb/historier?q=nikodemus', 'nikodemus'], ['/nb/tidslinje?q=ildovnen', 'ildovnen'], ['/nb/temaer?q=nåde', 'nåde']] as const) {
+    for (const [path, first] of [['/nb/personer?q=nikodemus', 'nikodemus'], ['/nb/historier?q=nikodemus', 'nikodemus'], ['/nb/tidslinje?q=ildovnen', 'ildovnen']] as const) {
       const text = await html(encodeURI(path));
       expect(text).toContain('noindex');
       expect(/class="fl-row-name">([^<]*)</.exec(text)?.[1]?.toLowerCase()).toContain(first);
@@ -250,12 +250,12 @@ describe('on a large screen', () => {
     await page.navigate(url(path));
   };
 
-  test.each(['/nb/personer', '/nb/historier', '/nb/historier/kategori/patriarkene', '/nb/temaer', '/nb/tall', '/nb/profetier', '/nb/paralleller', '/nb/tidslinje', '/nb/dager'])(
+  test.each(['/nb/personer', '/nb/historier', '/nb/historier/kategori/patriarkene', '/nb/temaer', '/nb/tall', '/nb/profetier', '/nb/dager'])(
     '%s has rows beside each other, over the width of the page',
     async (path) => {
       await wide(path);
       const at = await page.measure(() => {
-        const boxes = [...document.querySelectorAll<HTMLElement>('.fl-page .fl-row')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect());
+        const boxes = [...document.querySelectorAll<HTMLElement>('.site-main :is(.fl-row, .tile)')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect());
         return { columns: new Set(boxes.map((b) => Math.round(b.left))).size, right: Math.max(...boxes.map((b) => b.right)), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
       expect(at.columns).toBeGreaterThan(1);

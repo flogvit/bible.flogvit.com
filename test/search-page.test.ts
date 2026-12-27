@@ -28,7 +28,7 @@ describe('what the query names comes first', () => {
     ['joh 3 16', 'nb', 'Johannes 3,16', 'For så høyt har Gud elsket verden'],
     ['Joh 3,16-17', 'nb', 'Johannes 3,16–17', 'For Gud sendte ikke sin Sønn'],
     ['john 3:16', 'en', 'John 3:16', 'loved the world'],
-    ['römer 8,1', 'de', 'Römer 8:1', 'Verdamm'],
+    ['römer 8,1', 'de', 'Römer 8,1', 'Verdamm'],
     ['1 kong 8 27', 'nb', '1. Kongebok 8,27', 'himmel'],
   ])('«%s» (%s) gives the text of the verse', async (q, lang, title, text) => {
     const page = await html(q, '', lang);

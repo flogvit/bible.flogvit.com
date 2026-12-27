@@ -167,16 +167,15 @@ describe('choice of group', () => {
     test(`${path}: every choice shows some, never all, and as many as it says`, async () => {
       await open(path);
       const { all, groups } = await page.evaluate(() => {
-        const select = document.querySelector<HTMLSelectElement>('[data-group-select]')!;
-        const rows = [...document.querySelectorAll<HTMLElement>('[data-group] .fl-row')];
-        const shown = (value: string) => {
-          select.value = value;
-          select.dispatchEvent(new Event('change'));
+        const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-group-chips] button')];
+        const rows = [...document.querySelectorAll<HTMLElement>('[data-group] :is(.fl-row, .pa-row)')];
+        const shown = (chip: HTMLButtonElement) => {
+          chip.click();
           return rows.filter((r) => r.offsetParent).length;
         };
         return {
-          all: shown(''),
-          groups: [...select.options].slice(1).map((o) => ({ value: o.value, says: Number(o.dataset.count), shown: shown(o.value) })),
+          all: shown(chips[0]!),
+          groups: chips.slice(1).map((o) => ({ value: o.value, says: Number(o.querySelector('.fl-chip-count')!.textContent), shown: shown(o) })),
         };
       });
       expect(groups.length).toBeGreaterThan(3);
@@ -207,7 +206,7 @@ describe('text', () => {
   test('the last chapter leads to the next book by its name in the page language, also in the bottom bar', async () => {
     const page = await html('/de/1mos/50');
     const end = page.slice(page.indexOf('class="rd-end"'));
-    expect(end).toMatch(/<a class="rd-next" href="\/de\/2mos\/1"/);
+    expect(end).toMatch(/<a class="rd-next book-2" href="\/de\/2mos\/1"/);
     expect(end).toContain('<span class="rd-next-name">2. Mose 1</span>');
     expect(page).toMatch(/<a [^>]*class="rd-step rd-step-forward"[^>]*aria-label="[^"]*2\. Mose 1"/);
     // Revelation 22 is the end: no next book.

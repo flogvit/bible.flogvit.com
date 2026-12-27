@@ -64,8 +64,9 @@ const open = async (path: string, width = 390) => {
 
 describe('short, on a phone', () => {
   for (const [path, screens] of [
-    ['/nb/personer/moses', 3],
-    ['/nb/historier/jesus-og-nikodemus', 4],
+    // The opening of round 3 (#393) is a third of a screen on its own.
+    ['/nb/personer/moses', 3.25],
+    ['/nb/historier/jesus-og-nikodemus', 4.5],
     ['/nb/temaer/kjerlighet', 7],
     ['/nb/tall/1', 3],
   ] as const) {

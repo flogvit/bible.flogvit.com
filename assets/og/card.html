@@ -108,7 +108,13 @@
       .chapter .wordmark { font-size: 48px; }
       .chapter .slots { display: block; }
       .chapter .domain { margin-top: 0; font-size: 28px; }
-      .chapter .mark { bottom: 80px; }
+      .chapter .mark { display: none; }
+      /* The cover of the book (docs/claude/farge-og-omslag.md), on the right
+         third. The generator draws each of the 66 here and keeps the pictures. */
+      .cover { display: none; }
+      .chapter .cover { display: block; position: absolute; inset: 0 0 0 auto; width: 400px; overflow: hidden; background: var(--a); }
+      .cover svg { position: absolute; left: 0; bottom: 0; width: 400px; height: 400px; overflow: visible; }
+      .chapter .slots { width: 660px; }
 
       /* Bokstittelen får plass til TO linjer, og én linje står midtstilt i
          den samme kassa. Uten den reservasjonen ville «Ensimmäinen
@@ -145,6 +151,7 @@
     </div>
     <p class="domain">bible.flogvit.com</p>
     <span class="mark"></span>
+    <div class="cover" data-og-cover></div>
     <script>
       // Bare for et menneske som åpner fila: generatoren setter klassen selv.
       if (location.hash === '#chapter') document.body.className = 'chapter';

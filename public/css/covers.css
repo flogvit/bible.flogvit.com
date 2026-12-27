@@ -165,6 +165,13 @@
   .band-open p { max-width: calc(100% - 420px); }
 }
 
+/* From one page to the next the cloth stays and changes colour. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .band { view-transition-name: band; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.18s; }
+}
+
 /* A browser does not print the background, so the title must be black. */
 @media print {
   .band { background: none; color: #000; }
