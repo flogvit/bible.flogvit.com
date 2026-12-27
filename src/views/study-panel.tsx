@@ -12,6 +12,7 @@ import type { Film } from '../lib/films.ts';
 import type { Song } from '../lib/songs.ts';
 import { toUrlSlug } from '../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
+import type { PersonRow } from '../lib/study-lists.ts';
 import type { WorkRef } from '../lib/works.ts';
 import { CommentaryBookIntros, CommentaryPanel, commentaryCount, commentaryPath } from './commentary.tsx';
 import { DrillRow } from './felles.tsx';
@@ -19,6 +20,7 @@ import { Icon } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
 import { Markdown } from './markdown.tsx';
 import { FilmList } from './films.tsx';
+import { PersonFace } from './person.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
 import { WorkItem } from './verse-panel.tsx';
@@ -39,6 +41,8 @@ export interface StudyData {
   chapterWorks: WorkRef[];
   songs: Song[];
   films: Film[];
+  /** Who is in the chapter, the most important first. */
+  cast: PersonRow[];
   commentary: CommentaryForChapter[];
 }
 
@@ -130,7 +134,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
             <ul class="rd-list">
               {data.persons.map((p) => (
                 <li>
-                  <a href={lhref(`/personer/${p.id}`)}>{p.name}</a>
+                  <a class="rd-person" href={lhref(`/personer/${p.id}`)}><PersonFace id={p.id} />{p.name}</a>
                   {p.verses.length > 0 && <span class="rd-list-note">{t('cm.verses', { range: verseList(p.verses) })}</span>}
                 </li>
               ))}

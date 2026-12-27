@@ -7,16 +7,18 @@ import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { PERSON_ID_ALIASES, normalizedPersonId } from '../../lib/person-id-aliases.ts';
 import { Layout } from '../../views/layout.tsx';
-import { banded, Cover } from '../../views/cover.tsx';
+import { banded, CoverArt } from '../../views/cover.tsx';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager, SearchBible } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import { getPersonData } from '../../lib/bible.ts';
-import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
+import { PAGE_BOOK } from '../../lib/covers.ts';
+import { personBook, pictureVerse } from '../../lib/person-pictures.ts';
+import { DrawnFrom, Face, PEOPLE_CSS, PersonArt, PersonPicture, PersonScene } from '../../views/person.tsx';
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
-import { ERAS, find, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
+import { ERAS, eventCast, familyOf, find, people, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
 import { currentIntlTag, layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
 import { tCtx } from '../../lib/i18n.ts';
 
@@ -38,20 +40,35 @@ function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/** «Eliezer (Moses' son)» among the children of Moses: the row says it already. */
-const withoutKin = (name: string) => name.replace(/ \([^)]*['’´][^)]*\)$/, '');
-
-/** Shown at first; the rest is one press away. */
-const TOP = 12;
+/** Shown at first, the first of them as large pictures; the rest is one press away. */
+const TOP = 21;
+const TILES = 9;
+/** The three in the band. */
+const BAND = ['david', 'ester', 'moses'];
 const PAGE_SIZE = 100;
 
 const roleLabel = (t: Translator, role: RoleKey) => t(`role.${role}`);
+
+function PersonTiles({ rows }: { rows: PersonRow[] }) {
+  const t = tCtx();
+  return (
+    <div class="person-tiles">
+      {rows.map((p) => (
+        <a href={lhref(`/personer/${p.id}`)}>
+          <PersonPicture id={p.id} book={p.book} cls="person-tile" />
+          <b>{p.name}</b>
+          {p.mentions > 1 && <small>{t('persons.times', { n: p.mentions })}</small>}
+        </a>
+      ))}
+    </div>
+  );
+}
 
 function PersonList({ rows }: { rows: PersonRow[] }) {
   return (
     <div class="fl-list" data-list-rows>
       {rows.map((p) => (
-        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.mentions || undefined} cover={<Cover book={p.book} cls="cover-round" />} />
+        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.mentions || undefined} cover={<PersonPicture id={p.id} book={p.book} />} />
       ))}
     </div>
   );
@@ -89,16 +106,17 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
     return `${path}${params}`;
   };
   const rows = top ? chosen.slice(0, TOP) : chosen.slice((at - 1) * PAGE_SIZE, at * PAGE_SIZE);
+  const tiles = !query && !era && at === 1 ? TILES : 0;
   const title = role ? `${roleLabel(t, role)} — ${t('nav.persons')}` : t('persons.title');
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book: PAGE_BOOK.persons, title: t('nav.persons'), sub: t('persons.count', { n: all.length }) })}
+      {...banded({ book: PAGE_BOOK.persons, title: t('nav.persons'), sub: t('persons.count', { n: all.length }), art: <span class="band-people" aria-hidden="true">{BAND.map((id) => <PersonArt id={id} bare />)}</span> })}
       wide
       title={`${title}${at > 1 ? ` · ${t('pub.pageN', { page: String(at) })}` : ''} — FLOGVIT.bible`}
       description={t('persons.meta')}
       noindex={query.length > 0}
-      styles={[FELLES_CSS]}
+      styles={[FELLES_CSS, PEOPLE_CSS]}
       scripts={[FELLES_JS]}
     >
       <div class="fl-page">
@@ -132,7 +150,13 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
               <button class="fl-action" type="submit">{t('fl.show')}</button>
             </form>
           </div>
-          {chosen.length === 0 ? <p class="fl-note">{t('persons.noMatch')} <SearchBible query={query} /></p> : <PersonList rows={rows} />}
+          {chosen.length === 0 ? <p class="fl-note">{t('persons.noMatch')} <SearchBible query={query} /></p> : (
+            // The one a finger has stopped at moves (live.js).
+            <div data-live-list>
+              {tiles > 0 && <PersonTiles rows={rows.slice(0, tiles)} />}
+              <PersonList rows={rows.slice(tiles)} />
+            </div>
+          )}
           {top ? (
             <a class="fl-action fl-wide" href={lhref('/personer/side/1')}>{t('fl.showAll', { n: all.length })}</a>
           ) : (
@@ -186,32 +210,33 @@ r.get('/personer/:personId', async (c) => {
     return c.notFound();
   }
 
-  // Family and others by name, looked up once each.
-  const named = async (ids: (string | null | undefined)[] = []) => {
-    const found = await Promise.all(ids.filter((id) => !!id).map((id) => getPersonData(id!)));
-    return found.filter((p) => p !== null);
-  };
-  const { family } = person;
-  const siblings = await named(family?.siblings);
-  const children = await named(family?.children);
-  const relatives = [
-    { relation: t('rel.father'), people: await named([family?.father]) },
-    { relation: t('rel.mother'), people: await named([family?.mother]) },
-    { relation: t('rel.spouse'), people: await named([family?.spouse]) },
-    { relation: t(siblings.length > 1 ? 'rel.siblings' : 'rel.sibling'), people: siblings },
-    { relation: t(children.length > 1 ? 'rel.children' : 'rel.child'), people: children },
-  ];
-  const inFamily = new Set(relatives.flatMap((r) => r.people.map((p) => p.id)));
-  relatives.push({ relation: t('persons.seeAlso'), people: await named(person.relatedPersons?.filter((id) => !inFamily.has(id))) });
+  const who = await people();
+  const one = (id?: string | null) => (id ? who([id])[0] : undefined);
+  const family = await familyOf(person.id);
+  const [father, mother] = [one(family.father), one(family.mother)];
+  // The ones with children first, each with theirs; the others are only named.
+  const partners = (family.partners ?? []).flatMap(([id, children]) => {
+    const partner = one(id);
+    return partner ? [{ partner, children: who(children) }] : [];
+  });
+  const parents = partners.filter((p) => p.children.length > 0);
+  const married = partners.filter((p) => p.children.length === 0).map((p) => p.partner);
+  const children = who(family.children ?? []);
+  const siblings = who(family.siblings ?? []);
+  const kin = new Set([father, mother, ...partners.flatMap((p) => [p.partner, ...p.children]), ...children, ...siblings].map((p) => p?.id));
+  const seeAlso = who((person.relatedPersons ?? []).filter((id) => !kin.has(id) && id !== person.id));
 
   const read = await chapterReader();
-  const events = await Promise.all(person.keyEvents.map(async (event) => ({ event, text: (await passages(event.verses, read))[0] })));
+  const others = await eventCast(person.id);
+  const events = await Promise.all(person.keyEvents.map(async (event, i) => ({ event, other: one(others[i]), text: (await passages(event.verses, read))[0] })));
   const places = [...new Map((person.references ?? []).map((ref) => [`${ref.bookId}-${ref.chapterId}-${ref.verseId}`, { bookId: ref.bookId, chapter: ref.chapterId, verse: ref.verseId }])).values()];
   const songs = songsTagged(await songIndex(), 'persons', person.id);
 
-  const book = mostIn((person.references ?? []).map((ref) => ref.bookId)) ?? PAGE_BOOK.persons;
+  const book = personBook(person);
+  const self: PersonRow = one(person.id)!;
   const roles = new Intl.ListFormat(currentIntlTag(), { type: 'conjunction' }).format(person.roles);
   const when = person.lifespan?.replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era);
+  const longestWord = Math.max(...person.name.split(/[\s-]+/).map((word) => word.length));
   const sub = (
     <>
       {person.title}
@@ -221,15 +246,22 @@ r.get('/personer/:personId', async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book, title: person.name, sub, open: true, back: { href: '/personer', label: t('nav.persons') } })}
+      {...banded({
+        book, title: person.name, sub, open: true,
+        // The figure stands beside it, so a long word is what needs a smaller letter.
+        len: longestWord <= 8 ? 1 : longestWord <= 11 ? 2 : 3,
+        back: { href: '/personer', label: t('nav.persons') },
+        art: <><PersonScene id={person.id} /><PersonArt id={person.id} bare cls="band-person" /></>,
+        children: pictureVerse(person.id) && <p class="person-from"><DrawnFrom id={person.id} /></p>,
+      })}
       wide
       title={`${person.name} — FLOGVIT.bible`}
       description={withoutRefCodes(person.summary).slice(0, 155)}
-      styles={DETAIL_STYLES}
+      styles={[...DETAIL_STYLES, PEOPLE_CSS]}
       scripts={DETAIL_SCRIPTS}
     >
-      <div class="dt-page">
-        <div class="dt-main">
+      <div class="pe-page">
+        <div class="pe-about">
           {roles && <p class="dt-facts">{capitalize(roles)}</p>}
           {person.aliases && person.aliases.length > 0 && (
             <p class="dt-facts">{t('pe.alsoKnownAs')} {person.aliases.join(', ')}</p>
@@ -237,43 +269,66 @@ r.get('/personer/:personId', async (c) => {
           <p class="dt-text">
             <InlineRefs text={person.summary} />
           </p>
-
-          {events.length > 0 && (
-            <DetailSection title={t('persons.life')}>
-              <ol class="dt-path">
-                {events.map(({ event, text }) => (
-                  <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} />
-                ))}
-              </ol>
-            </DetailSection>
-          )}
         </div>
 
-        <aside class="dt-aside" aria-label={person.name}>
-          {relatives.some((r) => r.people.length > 0) && (
+        {kin.size > 1 && (
+          <div class="pe-family">
             <DetailSection title={t('persons.family')}>
-              <dl class="dt-family">
-                {relatives.filter((r) => r.people.length > 0).map(({ relation, people }) => (
-                  <div>
-                    <dt>{relation}</dt>
-                    <dd>
-                      {people.map((p) => (
-                        <a href={lhref(`/personer/${p.id}`)}>{withoutKin(p.name)}</a>
-                      ))}
-                    </dd>
+              {(father || mother) && (
+                <>
+                  <div class="kin">
+                    {father && <Face person={father} says={t('rel.father')} />}
+                    {mother && <Face person={mother} says={t('rel.mother')} />}
                   </div>
-                ))}
-              </dl>
+                  <span class="kin-line" aria-hidden="true"></span>
+                </>
+              )}
+              <div class="kin"><Face person={self} big /></div>
+              {parents.length > 0 && (
+                <div class="kin-pairs">
+                  {parents.map(({ partner, children }) => (
+                    <div class="kin-pair">
+                      <Face person={partner} says={t('rel.spouse')} />
+                      <div class="kin">{children.map((p) => <Face person={p} says={t('rel.child')} />)}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Kin title={t(parents.length > 0 ? 'rel.moreChildren' : 'rel.children')} rows={children} />
+              <Kin title={t(parents.length > 0 ? 'rel.alsoMarriedTo' : 'rel.marriedTo')} rows={married} />
+              <Kin title={t('rel.siblings')} rows={siblings} />
             </DetailSection>
-          )}
-          {places.length > 0 && (
+          </div>
+        )}
+
+        {(events.length > 0 || seeAlso.length > 0) && (
+          <div class="pe-life">
+            {events.length > 0 && (
+              <DetailSection title={t('persons.life')}>
+                <ol class="dt-path" data-live-list>
+                  {events.map(({ event, other, text }) => (
+                    <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} other={other} />
+                  ))}
+                </ol>
+              </DetailSection>
+            )}
+            {seeAlso.length > 0 && (
+              <DetailSection title={t('persons.seeAlso')}>
+                <div class="kin kin-also">{seeAlso.map((p) => <Face person={p} />)}</div>
+              </DetailSection>
+            )}
+          </div>
+        )}
+
+        {places.length > 0 && (
+          <div class="pe-places">
             <DetailSection title={t('persons.mentionedIn', { n: places.length })}>
               <Places places={places} />
             </DetailSection>
-          )}
-        </aside>
+          </div>
+        )}
 
-        <div class="dt-foot">
+        <div class="pe-foot">
           <SongsRow songs={songs} />
           <TopicRow itemType="person" itemId={person.id} />
         </div>
@@ -282,15 +337,26 @@ r.get('/personer/:personId', async (c) => {
   );
 });
 
+/** More of the family, without anyone between. */
+function Kin({ title, rows }: { title: string; rows: PersonRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <div class="kin-more">
+      <h3>{title}</h3>
+      <div class="kin">{rows.map((p) => <Face person={p} />)}</div>
+    </div>
+  );
+}
+
 /**
- * A stop on the path through a life, with the cover of the book it stands in.
+ * A stop on the path through a life, with the other person in it, else the cover of the book it stands in.
  * One we have no text for is not a link, and promises none (#73).
  */
-function Stop({ title, description, text, book }: { title: string; description: string; text?: Passage; book: number }) {
+function Stop({ title, description, text, book, other }: { title: string; description: string; text?: Passage; book: number; other?: PersonRow }) {
   const start = text && passageStart(text);
   const inside = (
     <>
-      <Cover book={book} />
+      {other ? <PersonPicture id={other.id} book={other.book} /> : <span class="person-frame person-square" aria-hidden="true"><CoverArt book={book} /></span>}
       <span class="dt-stop-text">
         <span class="fl-row-name">{title}</span>
         {start && <span class="dt-stop-ref">{start.label}</span>}

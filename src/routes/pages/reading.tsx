@@ -25,6 +25,8 @@ import { Band, CoverArt, banded } from '../../views/cover.tsx';
 import { bookMinutes, coverVerse, PAGE_BOOK } from '../../lib/covers.ts';
 import { minutesLabel } from '../../views/minutes.ts';
 import { Icon } from '../../views/icons.tsx';
+import { chapterCast, people } from '../../lib/study-lists.ts';
+import { PEOPLE_CSS, PersonFace, WhoIsHere } from '../../views/person.tsx';
 import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-panel.tsx';
 import { StudyPanel, chapterTheme, type StudyData } from '../../views/study-panel.tsx';
 import {
@@ -230,13 +232,15 @@ async function loadChapterData(
   // Kapittelmetadata bruker osnb-kapittelet (primærinnholdet).
   const primaryChapter = base[0]?.osnbChapter ?? chapter;
 
-  const [study, bookSummary, commentary, allWorks, music, video] = await Promise.all([
+  const [study, bookSummary, commentary, allWorks, music, video, cast, who] = await Promise.all([
     loadStudy(bookId, primaryChapter, lang),
     chapter === 1 ? getBookSummary(bookId, lang) : Promise.resolve(null),
     getCommentaryForChapter(bookId, primaryChapter, lang),
     getWorksForChapter(bookId, primaryChapter),
     songIndex(),
     filmIndex(),
+    chapterCast(bookId, primaryChapter),
+    people(),
   ]);
   // Works on a single verse or passage belong to that verse (/vers).
   const chapterWorks = allWorks
@@ -268,6 +272,7 @@ async function loadChapterData(
     films: filmsForPassage(video, currentLocale(), bookId, osnbChapters),
     bookSummary,
     commentary,
+    cast: who(cast),
     ...study,
   };
 }
@@ -433,10 +438,11 @@ function InsightContent({ t, insight }: { t: Translator; insight: any }) {
  * adressen ikke finnes (#61). Da er det navnet som blir stående, ikke en lenke
  * til 404.
  */
-function PersonLink({ personId, name, className }: { personId?: string; name: string; className: string }) {
+function PersonLink({ personId, name, className, face = true }: { personId?: string; name: string; className: string; face?: boolean }) {
   if (personId) {
     return (
       <a href={lhref(`/personer/${personId}`)} class={className} title={tCtx()('pe.readMoreAbout', { name })}>
+        {face && <PersonFace id={personId} />}
         {name}
       </a>
     );
@@ -482,7 +488,7 @@ function GenealogyContent({ insight }: { insight: any }) {
                 {insight.footer.links.map((link: any, i: number) => (
                   <span>
                     {i > 0 && ', '}
-                    <PersonLink personId={link.personId} name={link.text} className="ins-footer-link" />
+                    <PersonLink personId={link.personId} name={link.text} className="ins-footer-link" face={false} />
                   </span>
                 ))}
               </>
@@ -966,7 +972,7 @@ r.get('/:book/:chapter', async (c) => {
       // kapittellenkene folk deler, og det generiske kortet gjorde en delt
       // `/en/matt/5` umulig å skille fra en delt forside.
       shareCard={chapterShareCard(book.id, chapter, props.locale)}
-      styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
+      styles={[FELLES_CSS, 'reading.css', 'chapter.css', PEOPLE_CSS]}
       scripts={['reading.js', 'studium.js', 'ref-preview.js', 'tagging.js', 'user-bibles.js']}
       book={book.id}
       band={
@@ -1001,6 +1007,7 @@ r.get('/:book/:chapter', async (c) => {
         </div>
 
         <article class="rd-main" data-reading-column>
+          <WhoIsHere people={data.cast} />
           <div class="rd-tools">
             <ChapterInsights t={t} insight={data.insight} />
             <TopControls {...controls} />
