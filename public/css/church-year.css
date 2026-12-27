@@ -36,11 +36,13 @@
 }
 
 /* With large text on a narrow phone the date goes above the name, so the name keeps its whole words. */
-.cy-row { flex-wrap: wrap; row-gap: 2px; }
-.cy-row > .fl-link-text { flex: 1 1 6.5rem; }
-.cy-row > .person-day { margin-left: auto; }
-/* Wide enough for «ma. 24.» and for «Do, 24.»; it grows with the text. */
-.cy-day { flex: none; width: 4.25rem; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
+/* The date stands over the name, so a long name has the width of the row also beside a picture. */
+.fl-row.cy-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 14px; align-items: center; align-content: center; }
+.cy-row > .cy-dot { grid-row: 1 / 3; }
+.cy-row > .cy-day { grid-area: 1 / 2; }
+.cy-row > .fl-link-text { grid-area: 2 / 2; hyphens: auto; }
+.cy-row > .person-day { grid-area: 1 / 3 / 3; }
+.cy-day { font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
 .fl-row-name.is-plain { font-weight: 400; }
 
 .cy-readings { margin-top: 14px; }
