@@ -598,6 +598,18 @@ export class Page {
     await this.chrome.call('Emulation.setFocusEmulationEnabled', { enabled: true }, this.sessionId, left());
   }
 
+  /** What the reader has asked the device for, `{}` for nothing (#396). Not put back on a replacement tab: set it again after a new `open()`. */
+  async emulateMedia(features: Record<string, string>) {
+    await this.repeatable('emulateMedia()', (left) =>
+      this.chrome.call(
+        'Emulation.setEmulatedMedia',
+        { features: Object.entries(features).map(([name, value]) => ({ name, value })) },
+        this.sessionId,
+        left(),
+      ),
+    );
+  }
+
   private async applyTouch(left?: () => number) {
     this.touch = true;
     await this.chrome.call('Emulation.setTouchEmulationEnabled', { enabled: true }, this.sessionId, left?.());

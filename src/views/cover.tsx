@@ -8,10 +8,10 @@ import { lhref } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { Icon } from './icons.tsx';
 
-/** The drawing alone. Always decoration: the name of the book stands beside it. */
+/** The drawing alone; `art` is what moves once (public/css/live.css). Always decoration: the name of the book stands beside it. */
 export function CoverArt({ book, cls, slice }: { book: number; cls?: string; slice?: boolean }) {
   return (
-    <svg class={cls} viewBox="0 0 120 120" preserveAspectRatio={slice ? 'xMidYMid slice' : undefined} aria-hidden="true">
+    <svg class={cls ? `art ${cls}` : 'art'} viewBox="0 0 120 120" preserveAspectRatio={slice ? 'xMidYMid slice' : undefined} aria-hidden="true">
       <use href={`${assetUrl('/img/covers.svg')}#cover-${book}`} />
     </svg>
   );

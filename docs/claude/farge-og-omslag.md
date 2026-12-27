@@ -33,6 +33,24 @@ Change the symbol in `covers.svg`, then `bun scripts/generate-og-card.ts`: the s
 cards are drawn beforehand and do not follow by themselves. The verse in `covers.ts`
 must be the one the drawing shows; the first chapter of the book links to it.
 
+## The drawings move once (#396)
+
+`public/css/live.css` has one clock, `--live`, from 0 to 1 in 4.5 seconds on every
+`<svg class="art">`, and the parts in `covers.svg` and `sky.svg` read the values
+that follow from it (`--sway`, `--lean`, `--shake`, `--glow`, `--out`, `--turn`). At
+0 every part is where it was drawn, which is also what a browser without `@property`
+shows. A part that moves is a `<g style="transform:…calc(var(--sway,0)*…)">` around
+the shapes; always give the `,0`.
+
+- When: the band when a page opens, a cover when it is pointed at, the book that is
+  opened on the front page, and a press on the drawing (`public/js/live.js`).
+- Not: the next chapter in the same book (`same-book` on `<html>`, `VIEW_SCRIPT`),
+  Good Friday, `prefers-reduced-motion`, and `bible-settings.liveDrawings: false`
+  (`data-motion="off"`, set in `<head>`).
+- The figures have their own: the bars in the search, the arcs, the pointer of the
+  church year and the dots of 1 to 12.
+- Nothing goes in a circle and nothing lasts over five seconds (WCAG 2.2.2).
+
 ## What is easily broken
 
 - **`<use>` and `file.svg?v=…#cover-32`:** `public/sw.js` must match an address with
@@ -53,4 +71,5 @@ must be the one the drawing shows; the first chapter of the book links to it.
 `book-covers` (66 of each, contrast in both themes, the verse exists), `page-colour`
 (every page in `PAGES` has a colour or a reason, and one `<h1>`), `book-band` (the 66
 names in eight languages take two lines at most and stay off the drawing),
-`front-page` and `og-chapter-card`.
+`front-page`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
+seconds on every page in `PAGES`, still when asked to be).

@@ -181,11 +181,13 @@ const PREFS_READ_SNIPPET = `<script>
 // Leserens tekststørrelse (#271), lagt på FØR første paint så siden ikke
 // hopper når JS-en kommer: `bible-settings.fontSize` i localStorage →
 // html[data-text-size], som styles.css gjør om til rotstørrelsen. Holdes i takt
-// med public/js/text-size.js, som følger endringer etterpå.
+// med public/js/text-size.js, som følger endringer etterpå. «Levende tegninger»
+// (live.css) av i innstillingene settes her av samme grunn: html[data-motion].
 export const TEXT_SIZE_SNIPPET = `<script>
   try {
-    var z = (JSON.parse(localStorage.getItem('bible-settings') || '{}') || {}).fontSize;
-    if (z === 'small' || z === 'large') document.documentElement.dataset.textSize = z;
+    var s = JSON.parse(localStorage.getItem('bible-settings') || '{}') || {}, z = s.fontSize, d = document.documentElement.dataset;
+    if (z === 'small' || z === 'large') d.textSize = z;
+    if (s.liveDrawings === false) d.motion = 'off';
   } catch (e) {}
 </script>`;
 
@@ -682,6 +684,7 @@ export function Layout(props: LayoutProps) {
           <link rel="stylesheet" href={GOOGLE_FONTS} />
           <link rel="stylesheet" href={assetUrl('/styles.css')} />
           <link rel="stylesheet" href={assetUrl('/css/covers.css')} />
+          <link rel="stylesheet" href={assetUrl('/css/live.css')} />
           <link rel="stylesheet" href={assetUrl('/css/shortcuts.css')} />
           <link rel="stylesheet" href={assetUrl('/css/cmdk.css')} />
           {(props.styles ?? []).map((s) => (

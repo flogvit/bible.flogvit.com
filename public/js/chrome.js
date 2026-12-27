@@ -7,6 +7,7 @@
 import { readPrefs, setPref as writePref } from './prefs.js';
 import { moveSavedChoiceToCookie } from './edition-pref.js';
 import { followTextSize } from './text-size.js';
+import './live.js';
 
 // Leserens tekststørrelse på HVER side (#271); førmalingen gjør layoutens <head>.
 followTextSize();

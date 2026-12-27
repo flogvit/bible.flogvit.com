@@ -1,0 +1,68 @@
+/* The drawings move once, and then they rest (docs/claude/farge-og-omslag.md).
+
+   One clock, --live, runs from 0 to 1 on the <svg> in the page. The parts in
+   covers.svg and sky.svg read the values below, so they all follow the same
+   clock. At 0 every part is where it was drawn: a page without a clock shows
+   exactly the drawing it showed before, and so does a browser that knows
+   neither @property nor sin().
+
+   4.5 seconds, once: moving content that starts by itself may last five
+   without a button that stops it (WCAG 2.2.2). */
+@property --live { syntax: '<number>'; inherits: true; initial-value: 0; }
+@keyframes live { to { --live: 1; } }
+
+.art {
+  /* back and forth, and slower and slower: three swings, two swings, ten quick ones */
+  --sway: calc(sin(var(--live) * 1080deg) * (1 - var(--live)));
+  --lean: calc(sin(var(--live) * 720deg) * (1 - var(--live)));
+  --shake: calc(sin(var(--live) * 3600deg) * (1 - var(--live)) * (1 - var(--live)) * (1 - var(--live)));
+  /* a light that comes and goes, in two rhythms */
+  --glow: calc((1 - cos(var(--live) * 1440deg)) / 2 * (1 - var(--live)));
+  --glow2: calc((1 - cos(var(--live) * 2160deg)) / 2 * (1 - var(--live)));
+  /* out and back once, and once around */
+  --out: calc((1 - cos(var(--live) * 360deg)) / 2);
+  --turn: calc(var(--live) * var(--live) * (3 - 2 * var(--live)));
+}
+/* The sky is large: a layer of its own, so nothing else is painted again. */
+.sky > .art { will-change: transform; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* When the page opens, and when a book on the front page does. */
+  :where(:root:not([data-motion='off'])) :where(.band-art, .sky > .art, .home-book[open] .home-cover .art) { animation: live 4.5s linear; }
+  /* On Good Friday it stands still. */
+  .sky[data-light='good-friday'] > .art { animation: none; }
+  /* The next chapter in the same book is reading on, not coming to a new place. */
+  :root.same-book .band-chapter:not(.band-open) .band-art { animation: none; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  :where(:root:not([data-motion='off'])) :where(a, summary):is(:hover, :focus-visible) .art { animation: live 4.5s linear; }
+}
+
+/* ── The figures draw themselves, once ── */
+
+@keyframes rise { from { transform: scaleY(0); } }
+@keyframes draw { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px 0 -4px 0); } }
+@keyframes to-today { from { transform: rotate(var(--from)); } }
+@keyframes dot { from { transform: scale(0); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Search: the bars rise from Genesis to Revelation. Not again when one book is chosen. */
+  :where(:root:not([data-motion='off'])) .sr-bars:not(:has(.is-out)) .sr-bar > span { transform-origin: bottom; animation: rise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--n, 0) * 8ms) backwards; }
+  /* Prophecies: the arcs are drawn from the Old Testament to the New. */
+  :where(:root:not([data-motion='off'])) .pr-arcs svg { animation: draw 1.4s cubic-bezier(0.45, 0.05, 0.35, 1) backwards; }
+  /* The church year: the pointer goes from the first Sunday in Advent to today. */
+  :where(:root:not([data-motion='off'])) .cy-hand { animation: to-today 1.6s cubic-bezier(0.3, 0.7, 0.25, 1) backwards; }
+  /* Numbers: 1 to 12 are counted, dot by dot. */
+  :where(:root:not([data-motion='off']) .tiles-numbers:not(.tiles-small) .dots > circle) { transform-box: fill-box; transform-origin: center; animation: dot 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards; }
+  .dots > :nth-child(2) { animation-delay: 70ms; }
+  .dots > :nth-child(3) { animation-delay: 140ms; }
+  .dots > :nth-child(4) { animation-delay: 210ms; }
+  .dots > :nth-child(5) { animation-delay: 280ms; }
+  .dots > :nth-child(6) { animation-delay: 350ms; }
+  .dots > :nth-child(7) { animation-delay: 420ms; }
+  .dots > :nth-child(8) { animation-delay: 490ms; }
+  .dots > :nth-child(9) { animation-delay: 560ms; }
+  .dots > :nth-child(10) { animation-delay: 630ms; }
+  .dots > :nth-child(11) { animation-delay: 700ms; }
+  .dots > :nth-child(12) { animation-delay: 770ms; }
+}

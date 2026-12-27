@@ -11,7 +11,7 @@ const SKY_SCRIPT = `(function(){var h=new Date().getHours();document.currentScri
 
 function Drawing({ id, viewBox, cls }: { id: string; viewBox: string; cls: string }) {
   return (
-    <svg class={cls} viewBox={viewBox} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <svg class={`art ${cls}`} viewBox={viewBox} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <use href={`${assetUrl('/img/sky.svg')}#${id}`} />
     </svg>
   );

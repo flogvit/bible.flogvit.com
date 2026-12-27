@@ -859,9 +859,10 @@ r.get('/vers/:ref', async (c) => {
 /**
  * The view the reader has chosen, on <html> before the page is drawn, so the
  * text does not move once it is on the screen. studium.js changes the same
- * classes.
+ * classes. `same-book`: the chapter before this one in the tab was in the same
+ * book, and then the drawing stands still (live.css).
  */
-const VIEW_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('bible-settings')||'{}')||{},h=document.documentElement.classList;h.toggle('rd-reading',s.layoutMode==='reading');h.toggle('rd-half',s.layoutMode==='panel');h.toggle('rd-no-numbers',s.showVerseNumbers===false);h.toggle('rd-flow',s.flowingText===true)}catch(e){}`;
+const VIEW_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('bible-settings')||'{}')||{},h=document.documentElement.classList;h.toggle('rd-reading',s.layoutMode==='reading');h.toggle('rd-half',s.layoutMode==='panel');h.toggle('rd-no-numbers',s.showVerseNumbers===false);h.toggle('rd-flow',s.flowingText===true);var b=(/book-\\d+/.exec(h.value)||[''])[0];h.toggle('same-book',sessionStorage.getItem('bible-last-book')===b);sessionStorage.setItem('bible-last-book',b)}catch(e){}`;
 
 r.get('/:book/:chapter', async (c) => {
   const t = tFor(c);
