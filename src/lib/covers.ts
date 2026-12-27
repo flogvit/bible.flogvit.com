@@ -33,6 +33,11 @@ export const PAGE_BOOK = {
   notFound: 42, // the sheep that went astray
 } as const;
 
+/** The book whose cover a period has. Between the testaments there is no book. */
+export const PERIOD_BOOK: Record<string, number> = {
+  creation: 1, patriarchs: 13, exodus: 2, conquest: 6, 'united-kingdom': 10, 'divided-kingdom': 12, exile: 27, return: 15, jesus: 43, 'early-church': 44,
+};
+
 /** The verse a cover is drawn from, in osnb's numbering. `excerpt` is what test/book-covers.test.ts finds there. */
 export const coverVerse = (book: number) => coverVerses[book - 1]!;
 

@@ -20,7 +20,7 @@ import { registrerMinnekilde } from './minne-regnskap.ts';
  * are what these eight are called there; the key is the address
  * (`/personer/rolle/konge`) and the dictionary has the label.
  */
-const ROLE_WORDS = {
+export const ROLE_WORDS = {
   konge: ['konge', 'king'],
   profet: ['profet', 'prophet'],
   prest: ['prest', 'priest', 'øversteprest', 'yppersteprest', 'high priest'],
