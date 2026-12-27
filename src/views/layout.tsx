@@ -91,6 +91,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'pub.error',
     'is.untitledDoc',
   ],
+  'mcp.js': ['fl.copied', 'fl.copyFailed'],
   'settings.js': [
     'set.allOn', 'set.allShown', 'set.allOff', 'set.hidden', 'set.off', 'set.more', 'set.allEditions', 'set.someEditions', 'set.of',
     'common.none', 'is.activeCantHide', 'is.importedDatasets', 'is.noKnownData', 'is.importFailed',

@@ -8,7 +8,10 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { CARDS_CSS, CardPage, Fold, Folds } from '../../views/cards.tsx';
+import { banded } from '../../views/cover.tsx';
+import { Icon } from '../../views/icons.tsx';
+import { PAGE_BOOK } from '../../lib/covers.ts';
 import { layoutProps, tFor, lhref, type Translator, type MessageKey } from '../../lib/i18n.ts';
 import {
   MCP_EDITIONS, MCP_REGISTRY_NAME, MCP_SOURCE_URL, MCP_TOOL_NAMES, MCP_URL, SNIPPETS, SUPPORT_EMAIL, TOOL_ROWS,
@@ -36,66 +39,67 @@ const FileSnippet = ({ t, file, code, k = 'mcp.fileBody' }: { t: Translator; fil
 r.get('/mcp', (c) => {
   const t = tFor(c);
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('mcp.title')} — FLOGVIT.bible`} description={t('mcp.meta')} styles={['about.css', 'mcp.css']}>
-      <div class="about-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: t('mcp.crumb') }]} />
+    <Layout {...layoutProps(c)} wide {...banded({ book: PAGE_BOOK.assistants, title: t('mcp.crumb'), sub: t('mcp.sub') })}
+      title={`${t('mcp.title')} — FLOGVIT.bible`} description={t('mcp.meta')} styles={[CARDS_CSS, 'mcp.css']} scripts={['mcp.js']}>
+      <CardPage>
+        <p class="card-prose">{t('mcp.intro')}</p>
 
-          <h1>{t('mcp.h1')}</h1>
-          <p class="mcp-lead">{t('mcp.intro')}</p>
+        <section class="set-card mcp-address">
+          <span class="mcp-address-label">{t('mcp.addrLabel')}</span>
+          <code class="mcp-address-url" data-mcp-address>{MCP_URL}</code>
+          <button type="button" class="card-main" data-mcp-copy hidden>
+            <Icon name="copy" size={18} />
+            <span role="status">{t('mcp.copy')}</span>
+          </button>
+          <span class="mcp-address-facts">{t('mcp.facts')}</span>
+        </section>
 
-          <div class="mcp-address">
-            <span class="mcp-address-label">{t('mcp.addrLabel')}</span>
-            <code class="mcp-address-url">{MCP_URL}</code>
-            <span class="mcp-address-facts">{t('mcp.facts')}</span>
-          </div>
-
-          <p>{t('mcp.whatIs')}</p>
-
-          <section class="about-section" id="connect">
-            <h2>{t('mcp.connectH')}</h2>
-
-            <h3 id="claude">{t('mcp.claudeH')}</h3>
+        <h2 class="set-heading" id="connect">{t('mcp.connectH')}</h2>
+        <Folds>
+          <Fold id="claude" name="Claude" line={t('mcp.claudeLine')} open>
             <ol>
               <li>{t('mcp.claude1')}</li>
               <li>{t('mcp.claude2')}</li>
               <li>{t('mcp.claude3')}</li>
             </ol>
             <p class="mcp-note">{t('mcp.claudeTeam')}</p>
-
-            <h3 id="chatgpt">ChatGPT</h3>
+          </Fold>
+          <Fold id="chatgpt" name="ChatGPT" line={t('mcp.chatgptLine')}>
             <ol>
               <li>{t('mcp.chatgpt1')}</li>
               <li>{t('mcp.chatgpt2')}</li>
               <li>{t('mcp.chatgpt3')}</li>
             </ol>
             <p class="mcp-note">{t('mcp.chatgptNote')}</p>
-
-            <h3 id="claude-code">Claude Code</h3>
+          </Fold>
+          <Fold id="claude-code" name="Claude Code">
             <p>{t('mcp.terminal')}</p>
             <Code>{SNIPPETS.claudeCode}</Code>
-
-            <h3 id="cursor">Cursor</h3>
+          </Fold>
+          <Fold id="cursor" name="Cursor">
             <FileSnippet t={t} file="~/.cursor/mcp.json" code={SNIPPETS.cursor} />
-
-            <h3 id="vscode">VS Code</h3>
+          </Fold>
+          <Fold id="vscode" name="VS Code">
             <FileSnippet t={t} file=".vscode/mcp.json" code={SNIPPETS.vscode} k="mcp.vscodeBody" />
-
-            <h3 id="gemini">Gemini CLI</h3>
+          </Fold>
+          <Fold id="gemini" name="Gemini CLI">
             <FileSnippet t={t} file="~/.gemini/settings.json" code={SNIPPETS.gemini} />
-
-            <h3 id="windsurf">Windsurf</h3>
+          </Fold>
+          <Fold id="windsurf" name="Windsurf">
             <FileSnippet t={t} file="~/.codeium/windsurf/mcp_config.json" code={SNIPPETS.windsurf} />
-
-            <h3 id="other">{t('mcp.otherH')}</h3>
+          </Fold>
+          <Fold id="other" name={t('mcp.otherH')}>
             <p>{t('mcp.other1')}</p>
             <Code>{SNIPPETS.bridge}</Code>
             <p>{t('mcp.inspector')}</p>
             <Code>{SNIPPETS.inspector}</Code>
-          </section>
+          </Fold>
+        </Folds>
 
-          <section class="about-section" id="tools">
-            <h2>{t('mcp.toolsH')}</h2>
+        <h2 class="set-heading">{t('mcp.serverH')}</h2>
+        <p class="card-prose">{t('mcp.whatIs')}</p>
+        <Folds>
+          <Fold id="tools" name={t('mcp.toolsH')}>
             <p>{t('mcp.toolsIntro', { n: MCP_TOOL_NAMES.length })}</p>
             <ul class="mcp-tools">
               {TOOL_ROWS.map((row) => (
@@ -109,10 +113,8 @@ r.get('/mcp', (c) => {
               ))}
             </ul>
             <p>{t('mcp.refs')}</p>
-          </section>
-
-          <section class="about-section" id="editions">
-            <h2>{t('mcp.editionsH')}</h2>
+          </Fold>
+          <Fold id="editions" name={t('mcp.editionsH')}>
             <p>{t('mcp.editionsIntro')}</p>
             <ul data-proper-names>
               {MCP_EDITIONS.map((e) => (
@@ -125,17 +127,13 @@ r.get('/mcp', (c) => {
             <p>{t('mcp.licence1')}</p>
             <p>{t('mcp.licence2')}</p>
             <p><a href={lhref('/oversettelser')}>{t('mcp.licenceLink')}</a></p>
-          </section>
-
-          <section class="about-section" id="privacy">
-            <h2>{t('mcp.privacyH')}</h2>
+          </Fold>
+          <Fold id="privacy" name={t('mcp.privacyH')}>
             <p>{t('mcp.privacy1')}</p>
             <p>{t('mcp.limits')}</p>
             <p><a href="https://flogvit.com/personvern">{t('mcp.privacyLink')}</a></p>
-          </section>
-
-          <section class="about-section" id="support">
-            <h2>{t('mcp.supportH')}</h2>
+          </Fold>
+          <Fold id="support" name={t('mcp.supportH')}>
             <p>{withSlot(t, 'mcp.support1', 'email', <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>)}</p>
             <ul>
               <li>
@@ -146,9 +144,9 @@ r.get('/mcp', (c) => {
               </li>
             </ul>
             <p>{withSlot(t, 'mcp.registry', 'name', <code>{MCP_REGISTRY_NAME}</code>)}</p>
-          </section>
-        </div>
-      </div>
+          </Fold>
+        </Folds>
+      </CardPage>
     </Layout>,
   );
 });

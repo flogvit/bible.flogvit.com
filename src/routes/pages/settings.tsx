@@ -22,6 +22,7 @@ import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
 import { selectableMappings } from '../../lib/verse-mapper.ts';
 import { banded, Cover, CoverArt } from '../../views/cover.tsx';
 import { editionShortName } from '../../views/chapter-controls.tsx';
+import { CARDS_CSS } from '../../views/cards.tsx';
 import { Icon } from '../../views/icons.tsx';
 import { Layout } from '../../views/layout.tsx';
 
@@ -237,7 +238,7 @@ r.get('/innstillinger', async (c) => {
       {...banded({ book: PAGE_BOOK.settings, title: t('chrome.settings'), sub: t(user?.plus ? 'set.everyDevice' : 'set.thisBrowser') })}
       title={`${t('chrome.settings')} — FLOGVIT.bible`}
       description={t('chrome.settings')}
-      styles={['settings.css', 'settings-page.css']}
+      styles={['settings.css', CARDS_CSS, 'settings-page.css']}
       scripts={['settings.js']}
     >
       <div class="set-page" data-settings data-standard-edition={standard}>

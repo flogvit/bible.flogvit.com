@@ -21,11 +21,14 @@ says where in the Bible it stands. The covers are the only pictures on the site.
    `in-book book-N` on `<html>` and the band above `.site-main`. A page about one
    thing (a story, a person, a theme) takes the book it is most about, and `open`.
 2. A page that keeps the plain paper goes on `ON_PAPER` in `test/page-colour.test.ts`,
-   with the reason. A page that has neither is red.
+   with the reason. A page that has neither is red. Only the front page is there now.
 3. The band holds the page's only `<h1>`.
 4. In your own CSS, use `--accent` for links and `--mark` for bars and lines. For the
    colour of another book on the page, put `book-N` on the element; add `book-mark`
    when it is a bar or an arc, because the cloth itself is too dark on dark paper.
+5. A page that is mostly text has it in cards (`src/views/cards.tsx`, `cards.css`): what
+   the reader came for first, and a `Fold` for each of the rest, the first one open. The
+   `id` is on what is inside, so an address that ends in `#id` opens the row.
 
 ## A new or changed drawing
 

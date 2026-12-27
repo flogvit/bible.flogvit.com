@@ -1,5 +1,12 @@
 # Release notes
 
+## 2026-12-27 — Help you can find your way in
+
+**Polish**
+- Help and about, What is new, AI assistants, Accessibility and Contribute have a cover and a colour like the rest of the site.
+- Help is ten rows that open where they stand, instead of one long page.
+- The address for your AI assistant is copied with one press, and each assistant has its own row.
+
 ## 2026-12-27 — Settings that show what they do
 
 **New features**

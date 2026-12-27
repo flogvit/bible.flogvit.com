@@ -346,7 +346,7 @@ function DevotionalEditor(props: { slug?: string; user: SessionUser | null; loca
   // et søk — og `/manuskripter/ny?vers=…` er dessuten én adresse per vers
   // (#60). Ingen av dem har noe i en indeks å gjøre.
   return (
-    <Layout locale={props.locale} path={props.path} noindex title={`${t('u.editManuscript')} — FLOGVIT.bible`} description={t('u.manuscriptMeta')}
+    <Layout locale={props.locale} path={props.path} book={PAGE_BOOK.manuscripts} noindex title={`${t('u.editManuscript')} — FLOGVIT.bible`} description={t('u.manuscriptMeta')}
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
       <Mine user={props.user} wide>
         <h1 class="sr-only">{props.slug ? t('u.editManuscript') : t('u.newManuscript')}</h1>

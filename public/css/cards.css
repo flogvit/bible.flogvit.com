@@ -1,0 +1,61 @@
+/* Cards on a page that has the colours of a book, and rows that open where they stand:
+   the settings, Help and about, What is new, AI assistants, Accessibility, Contribute.
+   The parts are in src/views/cards.tsx. */
+
+:is(.set-page, .card-page) { --card: var(--surface); --chip: var(--paper-2); --chosen: var(--surface); margin-inline: -8px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-fv-theme='light']) :is(.set-page, .card-page) { --card: color-mix(in srgb, var(--paper) 92%, var(--accent)); --chip: color-mix(in srgb, var(--paper) 80%, var(--accent)); --chosen: color-mix(in srgb, var(--paper) 62%, var(--accent)); }
+}
+:root[data-fv-theme='dark'] :is(.set-page, .card-page) { --card: color-mix(in srgb, var(--paper) 92%, var(--accent)); --chip: color-mix(in srgb, var(--paper) 80%, var(--accent)); --chosen: color-mix(in srgb, var(--paper) 62%, var(--accent)); }
+
+.set-card, .set-group { box-sizing: border-box; border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow: hidden; }
+.set-heading { margin: 24px 10px 9px; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; line-height: 1.35; letter-spacing: 0; }
+.set-padded { padding: 14px; }
+.set-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; box-sizing: border-box; width: 100%; min-height: 56px; padding: 6px 14px 6px 16px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+.set-line[hidden] { display: none; }
+.set-card > .set-line:first-child, .set-group > .set-line { border-top: 0; }
+.set-line-book { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 12px; min-height: 66px; }
+.set-line-book .cover { width: 32px; height: 43px; }
+.set-what { flex: 1; min-width: 0; }
+.set-name { display: block; font-size: 1.03125rem; font-weight: 600; line-height: 1.25; }
+.set-sub { display: block; margin-top: 2px; color: var(--ink-2); font-size: 0.875rem; line-height: 1.35; }
+.set-groups { border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow: hidden; }
+.set-group { border: 0; border-radius: 0; background: none; }
+.set-group + .set-group { border-top: 1px solid var(--line); }
+.set-group > summary { list-style: none; }
+.set-group > summary::-webkit-details-marker { display: none; }
+.set-button { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; min-height: 48px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); color: var(--ink); font: inherit; font-size: 0.96875rem; font-weight: 600; cursor: pointer; }
+.set-button:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.set-line .icon { flex: none; color: var(--ink-2); }
+.set-group > summary > .icon { transition: transform 0.2s; }
+.set-group[open] > summary > .icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .set-group > summary > .icon { transition: none; } }
+
+.card-page { max-width: 46rem; }
+.card-page .set-line { min-height: 64px; flex-wrap: nowrap; }
+:is(h2, h3).set-name { margin: 0; font-family: var(--font-ui); letter-spacing: 0; }
+.set-name, .set-sub { overflow-wrap: anywhere; }
+.card-prose { margin: 0 12px 16px; line-height: 1.6; }
+.card-prose + .card-prose { margin-top: -8px; }
+.card-small { color: var(--ink-2); font-size: 0.90625rem; }
+.set-card + :is(.set-card, .set-groups), .set-groups + .set-card { margin-top: 12px; }
+
+/* What a row opens to: running text. */
+.card-text { padding: 0 16px 16px; line-height: 1.55; overflow-wrap: break-word; }
+.set-card > .card-text { padding: 16px; }
+.card-text > :first-child { margin-top: 0; }
+.card-text > :last-child { margin-bottom: 0; }
+.card-text p { margin: 0 0 12px; }
+.card-text :is(h3, h4) { margin: 20px 0 6px; font-family: var(--font-ui); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+.card-text :is(ul, ol) { margin: 0 0 12px; padding-left: 20px; }
+.card-text li + li { margin-top: 6px; }
+.card-text :is(ul, ol) ::marker { color: var(--accent); }
+.card-text ol ::marker { font-weight: 700; }
+:is(.card-text, .card-prose) a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.card-text code { overflow-wrap: anywhere; }
+.card-text kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--chip); font-family: var(--font-ui); font-size: 0.875rem; text-align: center; }
+
+.card-main { display: flex; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 13px; padding: 4px 16px; border: 0; border-radius: 24px; background: var(--a); color: var(--t); font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+.set-card a.card-main { color: var(--t); text-decoration: none; }
+
+@media (min-width: 68.75em) { :is(.set-page, .card-page) { margin-inline: 0; } .set-heading { margin-inline: 4px; } .card-prose { margin-inline: 0; } }

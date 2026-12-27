@@ -11,14 +11,6 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const ON_PAPER: Record<string, string> = {
   '/': 'the sky over the town, and all 66 covers',
-  '/om': 'text about the site',
-  '/bidra': 'a form',
-  '/bidra?vers=1mos-1-3': 'a form',
-  '/manuskripter/ny': 'a sheet to write on',
-  '/manuskripter/et-manuskript/rediger': 'a sheet to write on',
-  '/tilgjengelighet': 'the statement of the whole family',
-  '/changes': 'text about the site',
-  '/mcp': 'text about the site',
 };
 
 beforeAll(initBooks);

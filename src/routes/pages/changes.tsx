@@ -12,9 +12,10 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { CARDS_CSS, CardPage, Fold, Folds } from '../../views/cards.tsx';
+import { banded, Cover } from '../../views/cover.tsx';
+import { PAGE_BOOK } from '../../lib/covers.ts';
 import { layoutProps, tFor, lhref, currentIntlTag } from '../../lib/i18n.ts';
-import { FELLES_CSS } from '../../views/felles.tsx';
 import { absoluteUrl } from '../../lib/site-url.ts';
 
 const r = new Hono<AppEnv>();
@@ -177,13 +178,18 @@ function formatMonth(month: string): string {
   return new Intl.DateTimeFormat(currentIntlTag(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
 }
 
+/** The post that says every book has a cover shows some of them. */
+const SHOWS_COVERS = 'Every book has its own cover and its own colour';
+const SOME_COVERS = [1, 8, 19, 24, 32, 43, 50, 66];
+
 function EntryBlock({ entry }: { entry: Entry }) {
   return (
     <article class="changes-entry">
-      <header class="changes-entry-head">
-        <time class="changes-date" datetime={entry.date}>{formatDate(entry.date)}</time>
-        <h2 lang="en">{namedLetterParts(entry.title) as never}</h2>
-      </header>
+      <time class="changes-date" datetime={entry.date}>{formatDate(entry.date)}</time>
+      <h2 lang="en">{namedLetterParts(entry.title) as never}</h2>
+      {entry.title === SHOWS_COVERS && (
+        <div class="changes-covers" aria-hidden="true">{SOME_COVERS.map((book) => <Cover book={book} />)}</div>
+      )}
       {entry.sections.map((section) => (
         <section class="changes-section">
           <h3 lang="en">{section.heading}</h3>
@@ -202,40 +208,32 @@ r.get('/changes', async (c) => {
   const months = Map.groupBy(entries.slice(NEWEST), (e) => e.date.slice(0, 7));
 
   return c.html(
-    <Layout {...layoutProps(c)}
+    <Layout {...layoutProps(c)} wide {...banded({ book: PAGE_BOOK.changes, title: t('ch.title'), sub: t('ch.newest') })}
       title={`${t('ch.title')} — FLOGVIT.bible`}
       description={t('ch.meta')}
-      styles={['about.css', FELLES_CSS, 'settings.css', 'changes.css']}
+      styles={[CARDS_CSS, 'changes.css']}
       canonical={absoluteUrl(lhref('/changes'))}
     >
-      <div class="about-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: t('ch.title') }]} />
-          <h1>{t('ch.title')}</h1>
-          <p class="overview-intro">{t('ch.intro')}</p>
-
-          {entries.length === 0 ? (
-            <p class="user-empty">{t('ch.empty')}</p>
-          ) : (
-            <>
-              <p class="changes-lang-note">{t('ch.englishOnly')}</p>
-              {entries.slice(0, NEWEST).map((entry) => (
-                <EntryBlock entry={entry} />
+      <CardPage>
+        <p class="card-prose">{t('ch.intro')}</p>
+        <p class="card-prose card-small">{t(entries.length === 0 ? 'ch.empty' : 'ch.englishOnly')}</p>
+        {entries.slice(0, NEWEST).map((entry) => (
+          <div class="set-card"><EntryBlock entry={entry} /></div>
+        ))}
+        {months.size > 0 && (
+          <div class="changes-months">
+            <Folds>
+              {[...months].map(([month, list]) => (
+                <Fold name={formatMonth(month)} line={t('ch.count', { n: list.length })}>
+                  {list.map((entry) => (
+                    <EntryBlock entry={entry} />
+                  ))}
+                </Fold>
               ))}
-              <div class="changes-months">
-                {[...months].map(([month, list]) => (
-                  <details class="set-language">
-                    <summary>{formatMonth(month)} <span class="fl-drill-count">{list.length}</span></summary>
-                    {list.map((entry) => (
-                      <EntryBlock entry={entry} />
-                    ))}
-                  </details>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      </div>
+            </Folds>
+          </div>
+        )}
+      </CardPage>
     </Layout>,
   );
 });
