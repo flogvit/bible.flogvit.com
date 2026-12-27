@@ -1,49 +1,76 @@
 /* The front page (src/routes/pages/home.tsx). On a phone the books are a grid of
-   short names; from 68.75em (WIDE in dom.js) they are columns with whole names. */
+   short names; from 68.75em (WIDE in dom.js) they are
+   covers with whole names beside the sky (docs/claude/farge-og-omslag.md). */
 
-.site-main:has(.home-wrap) { padding-top: 14px; }
+.site-main:has(.home-wrap) { padding-top: 10px; }
 .home-wrap { display: flex; flex-direction: column; }
 .home-wrap h1, .home-wrap h2 { font-family: var(--font-ui); letter-spacing: 0; }
 .home-wrap ul, .home-wrap ol { margin: 0; padding: 0; list-style: none; }
 
-.home-search .sr-form { max-width: none; min-height: 52px; margin: 0 -6px; border-radius: 26px; }
+.home-search .sr-form { max-width: none; min-height: 50px; margin: 0 -6px; border-radius: 26px; }
 
 .home-top { display: contents; }
 .home-top h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-.home-order { display: none; }
+.home-order, .home-continue { display: none; }
+.home-main { display: flex; flex-direction: column; }
 .home-books { order: 1; }
-.home-hint { order: 2; }
-.home-band { order: 3; }
+.home-today { order: 2; }
+.home-hint { order: 3; }
 
-.home-continue { display: flex; align-items: center; gap: 12px; min-height: 56px; box-sizing: border-box; margin: 8px -6px 0; padding: 8px 18px; border-radius: 28px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
-.home-continue > span { flex: 1; min-width: 0; }
-.home-continue .icon { flex: none; }
+
 .home-plan { display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; color: var(--accent); }
-.home-continue[hidden], .home-plan[hidden] { display: none; }
-
-.home-hint { margin: 6px 0 0; font-size: 0.90625rem; color: var(--ink-2); }
+.home-plan[hidden], .home-hint[hidden], .home-free[hidden], .home-random[hidden] { display: none; }
+.home-hint { margin: 10px 0 0; font-size: 0.9375rem; color: var(--ink-2); }
 .home-hint a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--accent); }
 
 /* ── The books ── */
 
-.home-testament h2, .home-group { margin: 14px 0 7px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
-.home-group, .home-book-name { display: none; }
+.home-testament h2 { margin: 11px 0 6px; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; color: var(--ink-2); }
 
-.home-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(44px, 3rem), 1fr)); grid-auto-flow: row dense; gap: 4px; margin: 0 -6px; }
-.home-col { display: contents; }
-.home-book summary { display: grid; place-items: center; box-sizing: border-box; min-height: 44px; border-radius: 13px; background: var(--paper-2); color: var(--ink); font-size: 0.875rem; font-weight: 500; line-height: 1.1; text-align: center; cursor: pointer; list-style: none; }
+/* The measures are tried in eight languages: the width is in rem, so a row has
+   fewer books when the text is large (test/front-page.test.ts). */
+.home-wall { --width: 2.6rem; --height: 50px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--width), 1fr)); grid-auto-flow: row dense; gap: 4px; margin: 0 -7px; }
+.home-wall:lang(en), .home-wall:lang(de), .home-wall:lang(sv) { --width: 2.9rem; --height: 44px; }
+.home-wall:lang(fi) { --width: 3rem; --height: 44px; }
+
+.home-book summary { position: relative; box-sizing: border-box; height: var(--height); overflow: hidden; border-radius: 3px 5px 5px 3px; background: var(--a); color: var(--t); box-shadow: inset 2px 0 0 rgb(0 0 0 / 0.13), 0 1px 2px rgb(45 35 20 / 0.3); cursor: pointer; list-style: none; }
 .home-book summary::-webkit-details-marker { display: none; }
-.home-book-abbr { letter-spacing: -0.015em; }
-.home-book[open] summary { background: var(--accent); color: var(--on-accent); }
+.home-book summary svg { position: absolute; left: 0; top: calc(4px + 0.75rem); width: 100%; height: calc(100% - 4px - 0.75rem); }
+.home-book-abbr { position: absolute; left: 5px; top: 4px; font-size: 0.6875rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+.home-book-abbr:lang(fi) { left: 4px; font-size: 0.655rem; letter-spacing: -0.03em; }
+.home-book-name { display: none; }
+@media (max-width: 379px) {
+  .home-wall, .home-wall:lang(en), .home-wall:lang(de), .home-wall:lang(sv), .home-wall:lang(fi) { --width: 2.6rem; --height: 44px; }
+  .home-book-abbr, .home-book-abbr:lang(fi) { left: 3px; font-size: 0.625rem; }
+}
+.home-book[open] summary { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--a); transform: translateY(-4px); }
+/* The book the reader stopped in. */
+.home-book.is-known summary::after { content: ''; position: absolute; right: 5px; top: 0; width: 8px; height: 19px; background: #8a2f22; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+
+/* What is left of the last row. */
+.home-free { display: grid; min-height: var(--height); }
+.home-free > * { position: relative; display: flex; box-sizing: border-box; min-width: 0; overflow: hidden; border-radius: 5px; text-decoration: none; }
+.home-free button { align-items: center; justify-content: center; gap: 9px; padding: 0 6px; border: 1.5px dashed var(--ink-3, var(--line)); background: none; color: var(--accent); font: inherit; font-size: 0.875rem; font-weight: 600; line-height: 1.15; cursor: pointer; }
+.home-free button .icon { flex: none; }
+.home-free.is-known button { display: none; }
+.home-free a { flex-direction: column; justify-content: center; padding: 2px 80px 2px 14px; background: var(--a); color: var(--t); }
+.home-free a svg { position: absolute; right: 2px; bottom: -11px; width: 72px; height: 72px; overflow: visible; }
+.home-free a span { position: relative; font-size: 0.78125rem; font-weight: 600; line-height: 1.25; }
+.home-free a strong { position: relative; overflow: hidden; font-family: var(--font-serif); font-size: 1.09375rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Without ::details-content the open book takes a row of its own. With it, the
    book keeps its place and only the chapters take the row below. */
 .home-book[open] { grid-column: 1 / -1; }
-.home-chapters { box-sizing: border-box; margin: 2px 0; padding: 6px 10px 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); scroll-margin: calc(var(--header-h, 3.5rem) + 60px) 0 16px; }
-.home-chapters-head { display: flex; align-items: baseline; gap: 9px; margin: 0; padding: 6px 4px; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; }
-.home-chapters-head span { font-family: var(--font-ui); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
-.home-chapters ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(44px, 2.6rem), 1fr)); gap: 3px; }
-.home-chapters a { display: grid; place-items: center; min-height: 44px; border-radius: 13px; color: var(--ink); font-weight: 600; text-decoration: none; }
-@media (hover: hover) { .home-chapters a:hover { background: var(--paper-2); } }
+.home-chapters { position: relative; box-sizing: border-box; margin: 6px 0 8px; padding: 16px 18px; overflow: hidden; border-radius: 14px; background: var(--a); color: var(--t); scroll-margin: calc(var(--header-h, 3.5rem) + 60px) 0 0; }
+.home-cover svg { position: absolute; right: 2px; top: 6px; width: 116px; height: 116px; overflow: visible; }
+.home-cover-name { position: relative; max-width: calc(100% - 110px); margin: 0; font-family: var(--font-serif); font-size: 1.625rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; hyphens: auto; overflow-wrap: anywhere; }
+.home-start { position: relative; min-height: 4.2em; max-width: calc(100% - 110px); margin: 6px 0 0; font-family: var(--font-serif); font-size: 0.9375rem; line-height: 1.4; }
+.home-chapters ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(40px, 2.4rem), 1fr)); gap: 5px; margin-top: 12px; }
+.home-chapters a { --button: color-mix(in srgb, var(--a) 78%, #000); display: grid; place-items: center; min-height: 44px; border-radius: 9px; background: var(--button); color: var(--t); font-weight: 700; text-decoration: none; }
+/* Dark text on the gold cloth: the buttons are lighter than it, not darker. */
+:is(.book-40, .book-41, .book-42, .book-43, .book-44) .home-chapters a { --button: color-mix(in srgb, var(--a) 62%, #fff); }
+.home-chapters a:focus-visible { outline-color: var(--t); }
+@media (hover: hover) { .home-chapters a:hover { box-shadow: inset 0 0 0 2px var(--t); } }
 
 @supports selector(details::details-content) {
   @media (max-width: 68.74em) {
@@ -53,55 +80,110 @@
   }
 }
 
-/* ── Below the books ── */
+/* ── The sky and the church (the sky itself: sky.css) ── */
 
-.home-band section { position: relative; margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--line); }
-.home-band h2 { margin: 0; font-size: 1rem; font-weight: 700; }
-.home-verse-text { margin: 8px 0 0; font-family: var(--font-serif); font-size: 1.1875rem; line-height: 1.55; }
-.home-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--accent); text-decoration: none; }
-.home-link:hover { text-decoration: underline; }
-.home-share { position: absolute; top: 6px; right: -10px; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
-.home-church { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+.sky h2 { margin: 0; font-size: 0.84375rem; font-weight: 600; line-height: 1.35; }
+.sky h2::first-letter { text-transform: uppercase; }
+.home-verse-text { margin: 3px 0 0; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.012em; }
+.home-verse-text[data-len='2'] { font-size: 1.0625rem; line-height: 1.32; }
+.home-verse-text[data-len='3'] { font-size: 0.9375rem; line-height: 1.38; letter-spacing: 0; }
+.home-verse-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0; font-size: 0.875rem; font-weight: 600; }
+.home-verse-ref a, .home-verse-ref button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.home-verse-ref button { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .home-verse-ref a:hover { text-decoration: underline; } }
+
+.home-today > section:not(.sky) { margin-top: 22px; }
+.home-church { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; margin: 0; }
+.home-today .home-church, .home-below h2 { font-family: var(--font-serif); font-size: 1.4375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
 .home-church a { color: inherit; text-decoration: none; }
 .home-church a:hover { text-decoration: underline; }
-.home-church time { font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
+.home-church time { font-family: var(--font-ui); font-size: 0.875rem; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
 .home-rows + .home-church { margin-top: 18px; }
-.home-rows a { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 12px; min-height: 54px; padding: 4px 0; box-sizing: border-box; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-.home-row-title { flex: 1 1 10rem; font-family: var(--font-serif); font-size: 1.125rem; }
-.home-row-ref { font-size: 0.90625rem; color: var(--ink-2); }
-.home-explore { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); column-gap: 20px; }
-.home-explore a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); color: var(--ink); font-weight: 500; text-decoration: none; }
-@media (hover: hover) { .home-rows a:hover, .home-explore a:hover { color: var(--accent); } }
+.home-rows a { display: flex; align-items: center; gap: 13px; min-height: 60px; padding: 7px 0; box-sizing: border-box; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.home-row-title { flex: 1 1 0; min-width: 0; font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }
+.home-row-ref { flex: 0 1 auto; max-width: 45%; font-size: 0.875rem; color: var(--ink-2); }
+.home-rows .cover-small:has(+ .home-row-ref) + .home-row-ref { max-width: none; font-size: 1rem; color: var(--ink); }
 
-/* ── Wide screens: all the names, and the chapters over the page ── */
+/* ── Four short books, and the study pages ── */
+
+.home-below section { margin-top: 28px; }
+.home-below h2 { margin: 0; }
+/* Runs out over the edge of a phone, so that it is seen to go on. */
+.home-evening { display: flex; gap: 12px; margin: 12px -20px 0 !important; padding: 2px 20px 6px !important; overflow-x: auto; scrollbar-width: none; scroll-padding: 20px; }
+.home-evening li { flex: none; }
+.home-evening a { display: block; width: 112px; color: var(--ink-2); text-decoration: none; }
+.home-evening .cover { height: 149px; }
+.home-evening-name { position: absolute; left: 10px; right: 5px; top: 8px; font-family: var(--font-serif); font-size: 0.90625rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; hyphens: auto; overflow-wrap: anywhere; }
+.home-minutes { display: block; margin-top: 9px; font-size: 0.875rem; }
+.home-random { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.96875rem; font-weight: 600; cursor: pointer; }
+
+.home-explore { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); gap: 10px; margin: 12px -6px 0 !important; }
+.home-explore a { position: relative; display: block; box-sizing: border-box; min-height: 92px; padding: 11px 14px; overflow: hidden; border-radius: 12px; background: var(--a); color: var(--t); font-weight: 700; line-height: 1.25; text-decoration: none; }
+.home-explore svg { position: absolute; right: -10px; bottom: -10px; width: 100px; height: 100px; overflow: visible; }
+.home-explore span { position: relative; }
+@media (hover: hover) { .home-rows a:hover { color: var(--accent); } .home-explore a:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* ── Wide screens: the sky to the left, and the open book in its place ── */
 
 @media (min-width: 68.75em) {
-  .home-search { display: none; }
-  .home-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 48px; }
-  .home-top h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-family: var(--font-serif); font-size: 2.125rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
-  .home-hint { order: 0; flex: 1 1 15rem; margin: 5px 0 0; }
-  .home-continue { min-height: 44px; margin: 0; padding: 4px 20px; font-size: 0.9375rem; }
-  .home-order:not([hidden]) { display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--paper-2); }
-  .home-order button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: none; color: var(--ink); font: inherit; font-size: 0.90625rem; font-weight: 600; cursor: pointer; }
+  .home-search, .home-random { display: none; }
+  .home-main { --left: 300px; position: relative; display: grid; grid-template-columns: var(--left) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 12px 30px; padding-top: 8px; }
+  .home-today { grid-area: 1 / 1 / 3 / 2; }
+  .home-books { grid-area: 2 / 2; }
+  .home-top { grid-area: 1 / 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; min-height: 40px; }
+  .home-top h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-family: var(--font-serif); font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .home-hint { order: 0; margin: 0; font-size: 0.90625rem; }
+  .home-hint a { min-height: 0; }
+  .home-continue:not([hidden]) { position: relative; display: flex; align-items: center; min-height: 40px; padding: 0 84px 0 16px; overflow: hidden; border-radius: 20px; background: var(--a); color: var(--t); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+  .home-continue svg { position: absolute; right: 4px; bottom: -11px; width: 62px; height: 62px; overflow: visible; }
+  .home-order:not([hidden]) { display: flex; gap: 4px; margin-left: auto; padding: 3px; border-radius: 26px; background: var(--paper-2); }
+  .home-order button { min-height: 34px; padding: 0 15px; border: 0; border-radius: 17px; background: none; color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
   .home-order [aria-pressed='true'] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
 
+  /* One wall across the testaments. */
+  .home-books { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-content: start; gap: 8px; }
+  .home-testament, .home-wall { display: contents; }
   .home-testament h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-  .home-cols { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row; gap: 0 20px; margin: 12px 0 0; }
-  .home-col { display: block; }
-  .home-group { display: block; height: 1.25rem; margin: 0 0 4px; line-height: 1.25rem; white-space: nowrap; }
-  .home-book { position: relative; }
+  .home-book, .home-book[open] { grid-column: auto; }
+  .home-book summary { height: 84px; }
+  .home-free { min-height: 84px; }
+  .home-book summary { display: flex; flex-direction: column; border-radius: 3px 6px 6px 3px; transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1); }
+  .home-book summary svg { position: static; order: 1; flex: 1 1 0; min-height: 0; height: auto; }
   .home-book-abbr { display: none; }
-  .home-book-name { display: block; }
-  .home-book summary { display: flex; align-items: center; min-height: 30px; margin: 0 -10px; padding: 2px 10px; border-radius: 16px; background: none; font-size: 0.96875rem; line-height: 1.25; text-align: left; }
-  .home-book[open] summary { font-weight: 600; }
-  .home-chapters { position: absolute; z-index: 3; top: calc(100% + 4px); left: -10px; width: 20.625rem; margin: 0; border-radius: 22px; box-shadow: var(--shadow-lg); }
-  .home-col:nth-child(n + 5) .home-chapters { left: auto; right: -10px; }
-  .home-chapters ol { max-height: 18.5rem; overflow-y: auto; }
-  .home-chapters a { min-height: 40px; }
+  .home-book-name { position: relative; display: block; padding: 7px 0 2px 8px; font-family: var(--font-serif); font-size: 0.78125rem; font-weight: 600; line-height: 1.08; letter-spacing: -0.015em; hyphens: auto; overflow-wrap: anywhere; }
+  .home-book.is-known summary::after { display: none; }
+  .home-free button { font-size: 1rem; }
+  .home-free.is-known button { display: flex; }
+  .home-free a { display: none; }
 
-  .home-band { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 48px; margin-top: 20px; border-top: 1px solid var(--line); }
-  .home-band section { margin: 0; border: 0; }
-  .home-rows a { min-height: 40px; }
-  .home-explore a { min-height: 36px; border: 0; }
+  /* The open book lies where the sky was, whichever book it is. */
+  .home-main:has(.home-book[open]) .home-today { visibility: hidden; }
+  .home-chapters { position: absolute; left: 0; top: 8px; bottom: 0; display: flex; flex-direction: column; width: var(--left); margin: 0; padding: 0; overflow: visible; border-radius: 0; background: none; color: var(--ink); }
+  .home-cover { position: relative; flex: 0 9 400px; min-height: 230px; overflow: hidden; border-radius: 5px 14px 14px 5px; background: var(--a); color: var(--t); box-shadow: inset 7px 0 0 rgb(0 0 0 / 0.12), 0 18px 30px -14px rgb(45 35 20 / 0.6); }
+  .home-cover svg { left: 0; right: auto; top: auto; bottom: 0; width: 100%; height: auto; }
+  .home-cover-name { max-width: none; padding: 22px 14px 0 26px; font-size: 2.25rem; line-height: 1.08; letter-spacing: -0.02em; }
+  .home-start { flex: none; min-height: 0; max-width: none; margin: 16px 0 0; font-size: 1.0625rem; line-height: 1.45; }
+  .home-chapters ol { flex: 1 1 auto; align-content: start; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; min-height: 6rem; margin-top: 14px; padding: 2px; overflow-y: auto; }
+  .home-chapters a, :is(.book-40, .book-41, .book-42, .book-43, .book-44) .home-chapters a { --button: var(--paper-2); min-height: 36px; color: var(--ink); font-size: 0.9375rem; font-weight: 600; }
+  .home-chapters a:focus-visible { outline-color: var(--accent); }
+  @media (hover: hover) { .home-chapters a:hover { background: var(--accent); color: var(--on-accent); box-shadow: none; } }
+
+  .sky h2 { font-size: 0.875rem; }
+  .home-verse-text { margin-top: 6px; font-size: 1.625rem; line-height: 1.27; }
+  .home-verse-text[data-len='2'] { font-size: 1.3125rem; }
+  .home-verse-text[data-len='3'] { font-size: 1.0625rem; }
+  .home-today .home-church { font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
+  .home-today > section:not(.sky) { margin-top: 20px; }
+  .home-rows a { min-height: 50px; padding: 6px 0; }
+  .home-rows .cover-small { width: 28px; height: 36px; }
+  .home-row-title { font-size: 1rem; line-height: 1.2; }
+  .home-row-ref { font-size: 0.8125rem; }
+
+  .home-below { display: grid; grid-template-columns: 484px minmax(0, 1fr); gap: 0 48px; margin-top: 12px; }
+  .home-evening { margin: 12px 0 0 !important; padding: 2px 0 6px !important; overflow: visible; }
+  .home-explore svg { right: -16px; width: 86px; height: 86px; }
+  .home-explore { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 12px 0 0 !important; }
 }
-@media (min-width: 68.75em) and (hover: hover) { .home-book:not([open]) summary:hover { background: var(--paper-2); } }
+@media (min-width: 68.75em) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-book:not([open]) summary:hover { transform: translateY(-3px) rotate(-1deg); }
+}

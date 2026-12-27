@@ -239,22 +239,32 @@ export function VerseText({
 }) {
   const [mark] = verseRefMarks();
   const book = getBookInfoById(bookId)?.short_name ?? '';
-  const chapters = [...Map.groupBy(verses, (v) => v.chapter)];
+  const several = new Set(verses.map((v) => v.chapter)).size > 1;
+  // A paragraph for each chapter, and where verses are left out (1 John 4:8 and 16).
+  const parts: { chapter: number; verses: typeof verses; first: boolean }[] = [];
+  for (const v of verses) {
+    const part = parts.at(-1);
+    const last = part?.verses.at(-1);
+    if (last && last.chapter === v.chapter && v.verse - last.verse <= 1) part!.verses.push(v);
+    else parts.push({ chapter: v.chapter, verses: [v], first: last?.chapter !== v.chapter });
+  }
   return (
     <>
-      {chapters.map(([chapter, inChapter], i) => (
+      {parts.map(({ chapter, verses: inPart, first }, i) => (
         <p class="fl-verses">
-          {inChapter.map((v, j) => (
+          {inPart.map((v, j) => (
             <span class="fl-verse" data-verse-ref={verseRefLabel(bookId, chapter, v.verse)}>
               <a class="fl-verse-num" href={lhref(verseUrl(book, chapter, v.verse))}>
-                {j === 0 && chapters.length > 1 ? `${chapter}${mark}` : ''}
+                {j === 0 && first && several ? `${chapter}${mark}` : ''}
                 {v.verse}
                 {v.part || ''}
-              </a>{' '}
+              </a>
+              {/* The number never stands alone at the end of a line. */}
+              {'\u00a0'}
               <span class="fl-verse-text">{v.text}</span>{' '}
             </span>
           ))}
-          {i === chapters.length - 1 && children}
+          {i === parts.length - 1 && children}
         </p>
       ))}
     </>

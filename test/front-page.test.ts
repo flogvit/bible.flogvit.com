@@ -8,6 +8,7 @@ import { initBooks } from '../src/lib/bible.ts';
 import { booksData } from '../src/lib/books-data.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { churchDayPath, comingChurchDays } from '../src/lib/church-year.ts';
+import { skyOn } from '../src/lib/sky.ts';
 import { readingPlace } from '../src/lib/reading-text-enrich.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer } from './test-server.ts';
@@ -64,8 +65,11 @@ describe('two presses to a chapter', () => {
       expect(seen).toBe(66);
       const m = await run<{ href: string | null; scrolled: number; moved: number }>(`
         ${pressBook(MATTHEW)}
-        return { href: hit?.closest('a')?.getAttribute('href') ?? null, scrolled: scrollY, moved: after.top - before.top + after.left - before.left };`);
-      expect(m).toEqual({ href: '/nb/matt/5', scrolled: 0, moved: 0 });
+        return { href: hit?.closest('a')?.getAttribute('href') ?? null, scrolled: scrollY, moved: Math.abs(after.top - before.top) + Math.abs(after.left - before.left) };`);
+      expect(m.href).toBe('/nb/matt/5');
+      expect(m.scrolled).toBe(0);
+      // The open book is lifted a little out of its row, no more.
+      expect(m.moved).toBeLessThanOrEqual(5);
     });
 
     test(`${name}: one book is open at a time, Escape closes it, and no open book reaches past the edge`, async () => {
@@ -87,10 +91,19 @@ describe('two presses to a chapter', () => {
     });
   }
 
+  test('on a phone the last book is above what Safari shows of the page, in every language', async () => {
+    await page.setViewport(PHONE);
+    for (const locale of LOCALES) {
+      await page.navigate(url(`/${locale}/`));
+      const end = await run<number>(`return document.querySelector('.home-book[data-book-id="66"] summary').getBoundingClientRect().bottom;`);
+      expect(end, locale).toBeLessThanOrEqual(664);
+    }
+  });
+
   test('no short name is cut or runs out of its button, in any language, at 320 px and with large text', async () => {
     const out: string[] = [];
     for (const locale of LOCALES) {
-      for (const [width, scale] of [[320, 1], [390, 1], [320, 1.5], [390, 1.5]] as const) {
+      for (const [width, scale] of [[320, 1], [360, 1], [390, 1], [320, 1.5], [360, 1.5], [390, 1.5]] as const) {
         await page.setViewport({ width, height: 844 });
         await page.navigate(url(`/${locale}/`));
         out.push(...(await run<string[]>(`
@@ -107,7 +120,7 @@ describe('two presses to a chapter', () => {
   test('every chapter of every book is a link in the page itself, in every language', async () => {
     const chapters = booksData.reduce((n, b) => n + b.chapters, 0);
     for (const locale of LOCALES) {
-      const books = (await html(`/${locale}/`)).split('id="home-books"')[1]!.split('class="home-band"')[0]!;
+      const books = (await html(`/${locale}/`)).split('id="home-books"')[1]!.split('class="home-today"')[0]!;
       expect(new Set([...books.matchAll(/<a href="(\/[a-z]+\/[^"/]+\/\d+)"/g)].map((m) => m[1])).size, locale).toBe(chapters);
     }
   });
@@ -137,26 +150,28 @@ describe('below the books', () => {
     for (const locale of ['nb', 'en']) {
       const [next] = await comingChurchDays(undefined, locale);
       // «St. Stephen's Day»: the page writes the apostrophe as an entity (#379).
-      expect((await html(`/${locale}/`)).replaceAll('&#39;', "'")).toContain(`<a href="/${locale}${churchDayPath(next!)}">${next!.name}</a>`);
+      const front = (await html(`/${locale}/`)).replaceAll('&#39;', "'");
+      expect(front).toContain(`<a href="/${locale}${churchDayPath(next!)}">`);
+      expect(front).toContain(next!.name);
     }
     const [next] = await comingChurchDays(undefined, 'nb');
     expect(next!.readings.length).toBeGreaterThan(0);
   });
 
-  test('with plus, where the reader stopped stands right under the search, and only when there is a place', async () => {
+  test('with plus, where the reader stopped stands after the last book, and only when there is a place', async () => {
     await page.setViewport(PHONE);
     await page.navigate(url('/nb/'));
-    const without = await run<number>(`return document.getElementById('home-continue').getClientRects().length;`);
+    const without = await run<number>(`return document.querySelectorAll('#home-free a').length;`);
     // The place is kept with plus only (plus.js); fv-auth=2 is how the server says so.
     await run(`document.cookie = 'fv-auth=2; path=/'; localStorage.setItem('bible-reading-position', JSON.stringify({ bookSlug: 'joh', bookName: 'Johannes', chapter: 3, verse: 16 }));`);
     await page.navigate(url('/nb/'));
-    const m = await run<{ text: string; href: string; above: boolean }>(`
-      const a = document.getElementById('home-continue');
+    const m = await run<{ text: string; href: string; beside: boolean; marked: string; random: string }>(`
+      const a = document.querySelector('#home-free a');
       localStorage.removeItem('bible-reading-position');
       document.cookie = 'fv-auth=; path=/; max-age=0';
-      return { text: a.textContent.trim(), href: a.getAttribute('href'), above: a.getBoundingClientRect().bottom <= document.getElementById('home-books').getBoundingClientRect().top };`);
+      return { text: a.textContent.trim(), href: a.getAttribute('href'), beside: a.getBoundingClientRect().top === document.querySelector('.home-book[data-book-id="66"] summary').getBoundingClientRect().top, marked: document.querySelector('.home-book.is-known').dataset.bookId, random: getComputedStyle(document.querySelector('#home-free button')).display };`);
     expect(without).toBe(0);
-    expect(m).toEqual({ text: 'Fortsett med Johannes 3', href: '/nb/joh/3#v16', above: true });
+    expect(m).toEqual({ text: 'FortsettJohannes 3', href: '/nb/joh/3#v16', beside: true, marked: '43', random: 'none' });
   });
 });
 
@@ -165,4 +180,62 @@ test('a reading is named in the numbering of our own text, and in several places
   // Isa 9:1-2 in the numbering it is stored in is 8:23-9:1 with us.
   expect(readingPlace([r(9, 1, 2), r(9, 6, 7)])).toEqual({ label: 'Isa 8:23-9:1; 9:5-6', span: null });
   expect(readingPlace([r(2, 1, 20, 42)])).toEqual({ label: 'Luke 2:1-20', span: { chapter: 2, from: 1, to: 20 } });
+});
+
+describe('on a wide screen the book pointed at shows itself', () => {
+  const point = (id: number, type: string) => `document.querySelector('.home-book[data-book-id="${id}"] summary').dispatchEvent(new PointerEvent('${type}', { pointerType: 'mouse' }));`;
+  const open = `[...document.querySelectorAll('.home-book[open]')].map((b) => b.dataset.bookId).join()`;
+
+  test('pointing opens it and leaving closes it; a press keeps it open', async () => {
+    await page.setViewport(WIDE);
+    await page.navigate(url('/nb/'));
+    const m = await run<string[]>(`
+      const seen = [];
+      const wait = (condition) => new Promise((done) => { const t0 = Date.now(); const id = setInterval(() => { if (condition() || Date.now() - t0 > 5000) { clearInterval(id); done(); } }, 20); });
+      ${point(32, 'pointerenter')}
+      await wait(() => ${open} === '32');
+      seen.push(${open});
+      document.querySelector('.home-book[data-book-id="32"]').dispatchEvent(new PointerEvent('pointerleave'));
+      await wait(() => ${open} === '');
+      seen.push(${open});
+      ${point(43, 'pointerenter')}
+      await wait(() => ${open} === '43');
+      document.querySelector('.home-book[data-book-id="43"] summary').click();
+      document.querySelector('.home-book[data-book-id="43"]').dispatchEvent(new PointerEvent('pointerleave'));
+      ${point(1, 'pointerenter')}
+      await new Promise((r) => setTimeout(r, 600));
+      seen.push(${open});
+      return seen;`);
+    expect(m).toEqual(['32', '', '43']);
+  });
+});
+
+describe('the sky', () => {
+  const on = async (date: string) => skyOn(date, await comingChurchDays(date, 'en'));
+
+  test('a day of the church year goes before the clock, an ordinary day follows it', async () => {
+    expect(await on('2026-12-24')).toEqual({ drawing: 'sky-star', light: 'night', star: true, fixed: true });
+    expect(await on('2027-03-26')).toMatchObject({ drawing: 'sky-good-friday', light: 'good-friday', fixed: true });
+    expect(await on('2027-03-28')).toMatchObject({ drawing: 'sky-easter', light: 'easter', fixed: true });
+    expect(await on('2027-10-03')).toMatchObject({ drawing: 'sky-harvest', light: 'harvest', fixed: true });
+    expect(await on('2027-02-09')).toEqual({ drawing: 'sky', light: 'day', star: false, fixed: false });
+  });
+
+  test('every drawing it can ask for is in the file', async () => {
+    const file = await Bun.file('public/img/sky.svg').text();
+    for (let day = Date.parse('2026-12-01'); day < Date.parse('2027-12-01'); day += 86_400_000) {
+      const { drawing, star } = await on(new Date(day).toISOString().slice(0, 10));
+      for (const id of [drawing, star ? 'sky-tall-star' : 'sky-tall']) expect(file).toContain(`id="${id}"`);
+    }
+  });
+
+  test('the light of an ordinary day is set from the reader’s clock before the sky is drawn', async () => {
+    await page.setViewport(PHONE);
+    await page.navigate(url('/nb/'));
+    const m = await run<{ light: string; hour: number; fixed: boolean }>(`
+      const sky = document.querySelector('.sky');
+      return { light: sky.dataset.light, hour: new Date().getHours(), fixed: !sky.querySelector('script') };`);
+    const h = m.hour;
+    if (!m.fixed) expect(m.light).toBe(h < 5 || h > 20 ? 'night' : h < 9 ? 'morning' : h < 17 ? 'day' : 'evening');
+  });
 });

@@ -1,7 +1,9 @@
-// The front page (/). The search first, then all 66 books with their chapters
-// where the book stands, then the verse of the day and the next church day.
+// The front page (/). The search first, then all 66 books as covers with their
+// chapters where the book stands, the sky with the verse of the day, what is read
+// in church, four short books and the study pages (docs/claude/farge-og-omslag.md).
 // Everything is server-rendered; home.js adds what is the reader's own (where
-// they stopped, their reading plan) and the A–Z order on wide screens.
+// they stopped, their reading plan), the A–Z order, and on wide screens the
+// preview of the book pointed at.
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
@@ -9,8 +11,14 @@ import { Icon } from '../../views/icons.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
+import { Cover, CoverArt } from '../../views/cover.tsx';
+import { Sky } from '../../views/sky.tsx';
+import { minutesLabel } from '../../views/minutes.ts';
 import { getDailyVerse } from '../../lib/bible.ts';
-import { churchDayPath, comingChurchDays } from '../../lib/church-year.ts';
+import { getBookStarts } from '../../lib/study-lists.ts';
+import { bookMinutes, eveningBooks, PAGE_BOOK } from '../../lib/covers.ts';
+import { skyOn } from '../../lib/sky.ts';
+import { churchDayPath, comingChurchDays, type ChurchDay } from '../../lib/church-year.ts';
 import { readingPlace, readingTypeKey } from '../../lib/reading-text-enrich.ts';
 import { bookAbbr, bookName, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
 import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
@@ -19,61 +27,36 @@ import { currentIntlTag, islandStrings, layoutProps, lhref, tCtx, tFor, type Mes
 
 const r = new Hono<AppEnv>();
 
-/** The columns on a wide screen. A column without a name continues the group before it. */
-const COLUMNS: { testament: 'st.ot' | 'st.nt'; columns: { key?: MessageKey; from: number; to: number }[] }[] = [
-  {
-    testament: 'st.ot',
-    columns: [
-      { key: 'grp.pentateuch', from: 1, to: 5 },
-      { key: 'grp.historical', from: 6, to: 11 },
-      { from: 12, to: 17 },
-      { key: 'grp.poetic', from: 18, to: 22 },
-      { key: 'grp.prophets', from: 23, to: 31 },
-      { from: 32, to: 39 },
-    ],
-  },
-  {
-    testament: 'st.nt',
-    columns: [
-      { key: 'grp.gospels', from: 40, to: 44 },
-      { key: 'grp.pauline', from: 45, to: 51 },
-      { from: 52, to: 57 },
-      { key: 'grp.other', from: 58, to: 62 },
-      { from: 63, to: 66 },
-    ],
-  },
+const EXPLORE: [path: string, key: MessageKey, book: number][] = [
+  ['/personer', 'nav.persons', PAGE_BOOK.persons],
+  ['/historier', 'nav.stories', PAGE_BOOK.stories],
+  ['/tidslinje', 'nav.timeline', PAGE_BOOK.timeline],
+  ['/temaer', 'nav.themes', PAGE_BOOK.themes],
+  ['/profetier', 'nav.prophecies', PAGE_BOOK.prophecies],
+  ['/dager', 'nav.days', PAGE_BOOK.churchYear],
+  ['/tall', 'nav.numbers', PAGE_BOOK.numbers],
+  ['/leseplan', 'home.readingPlans', PAGE_BOOK.plans],
 ];
 
-/** «The Old Testament · Pentateuch» without the testament, which is the heading. */
-const groupName = (label: string) => label.slice(label.lastIndexOf('·') + 1).trim();
-
-const EXPLORE: [path: string, key: MessageKey][] = [
-  ['/personer', 'nav.persons'],
-  ['/tidslinje', 'nav.timeline'],
-  ['/historier', 'nav.stories'],
-  ['/temaer', 'nav.themes'],
-  ['/leseplan', 'home.readingPlans'],
-  ['/profetier', 'nav.prophecies'],
-  ['/paralleller', 'nav.parallels'],
-  ['/tall', 'nav.numbers'],
-  ['/oversettelser', 'nav.translations'],
-  ['/manuskripter', 'nav.manuscripts'],
-];
-
-/** A book: a press opens its chapters where it stands. `name` keeps one open at a time. */
-function Book({ book }: { book: BookInfo }) {
+/** A book: a press opens its chapters. `name` keeps one open at a time. */
+function Book({ book, start }: { book: BookInfo; start?: string }) {
   const slug = toUrlSlug(book.short_name);
   const name = bookName(book);
   return (
-    <details class="home-book" name="home-book" data-book-id={book.id} data-name={name}>
+    <details class={`home-book book-${book.id}`} name="home-book" data-book-id={book.id} data-name={name}>
       <summary>
+        <CoverArt book={book.id} slice />
         <span class="home-book-abbr">{bookAbbr(book)}</span>
         <span class="home-book-name">{name}</span>
       </summary>
       <div class="home-chapters">
-        <p class="home-chapters-head" aria-hidden="true">
-          {name} <span>{book.chapters}</span>
-        </p>
+        <div class="home-cover">
+          <CoverArt book={book.id} />
+          <p class="home-cover-name" aria-hidden="true">
+            {name}
+          </p>
+        </div>
+        {start && <p class="home-start">{start}</p>}
         <ol>
           {Array.from({ length: book.chapters }, (_, i) => (
             <li>
@@ -86,27 +69,35 @@ function Book({ book }: { book: BookInfo }) {
   );
 }
 
-function Books() {
+async function Books() {
   const t = tCtx();
+  const starts = await getBookStarts();
   return (
     <div class="home-books" id="home-books">
-      {COLUMNS.map(({ testament, columns }) => (
-        <section class="home-testament" aria-labelledby={testament}>
-          <h2 id={testament}>{t(testament)}</h2>
-          <div class="home-cols">
-            {columns.map(({ key, from, to }) => (
-              <div class="home-col">
-                <p class="home-group">{key && groupName(t(key))}</p>
-                {booksData
-                  .filter((b) => b.id >= from && b.id <= to)
-                  .map((b) => (
-                    <Book book={b} />
-                  ))}
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
+      {(['OT', 'NT'] as const).map((testament) => {
+        const key = testament === 'OT' ? 'st.ot' : 'st.nt';
+        return (
+          <section class="home-testament" aria-labelledby={key}>
+            <h2 id={key}>{t(key)}</h2>
+            <div class="home-wall">
+              {booksData
+                .filter((b) => b.testament === testament)
+                .map((b) => (
+                  <Book book={b} start={starts.get(b.id)} />
+                ))}
+              {/* What is left of the last row: home.js says how wide it is, and where the reader stopped. */}
+              {testament === 'NT' && (
+                <div class="home-free" id="home-free" hidden>
+                  <button type="button" data-random>
+                    <Icon name="book" size={20} />
+                    {t('home.random')}
+                  </button>
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -114,12 +105,11 @@ function Books() {
 interface DayTexts {
   href: string;
   name: string;
-  rows: { href: string; title: string; ref: string }[];
+  rows: { href: string; title: string; ref: string; book: number }[];
 }
 
 /** The next church day: with the lectionary where the language has it, else with the main texts of the day. */
-async function nextChurchDay(t: Translator): Promise<{ date: string; days: DayTexts[] } | null> {
-  const coming = await comingChurchDays();
+function nextChurchDay(coming: ChurchDay[], t: Translator): { date: string; days: DayTexts[] } | null {
   const [next] = coming;
   if (!next) return null;
   const days = coming
@@ -139,6 +129,7 @@ async function nextChurchDay(t: Translator): Promise<{ date: string; days: DayTe
                 href: span ? verseUrl(getBookInfoById(bookId)?.short_name ?? '', span.chapter, span.from, span.to) : href,
                 title: title || t(readingTypeKey(bookId)),
                 ref: label,
+                book: bookId,
               };
             })
           : (entry.day?.references ?? [])
@@ -147,21 +138,26 @@ async function nextChurchDay(t: Translator): Promise<{ date: string; days: DayTe
                 href: verseUrl(getBookInfoById(ref.bookId)?.short_name ?? '', ref.chapterId, ref.fromVerseId, ref.toVerseId),
                 title: '',
                 ref: verseRefName(ref.bookId, ref.chapterId, ref.fromVerseId, ref.toVerseId),
+                book: ref.bookId,
               })),
       };
     });
   return { date: next.date, days };
 }
 
-const longDate = (date: string) =>
-  new Intl.DateTimeFormat(currentIntlTag(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+const longDate = (date: string, weekday = true) =>
+  new Intl.DateTimeFormat(currentIntlTag(), { weekday: weekday ? 'long' : undefined, day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
 /** The strings home.js builds DOM with. The server translates, the island fills in. */
-const HOME_ISLAND_KEYS = ['home.continueWith', 'home.dayOf', 'fl.share', 'fl.copied', 'fl.copyFailed'] as const;
+const HOME_ISLAND_KEYS = ['home.continue', 'home.continueWith', 'home.dayOf', 'fl.share', 'fl.copied', 'fl.copyFailed'] as const;
 
 r.get('/', async (c) => {
   const t = tFor(c);
-  const [verse, church] = await Promise.all([getDailyVerse(), nextChurchDay(t)]);
+  const today = new Date().toISOString().slice(0, 10);
+  const [verse, coming] = await Promise.all([getDailyVerse(), comingChurchDays(today)]);
+  const church = nextChurchDay(coming, t);
+  const inChurch = church?.date === today;
+  const day = longDate(today, !inChurch);
   const verseHref = verse && lhref(verseUrl(verse.shortName, verse.chapter, verse.verseStart, verse.verseEnd));
 
   return c.html(
@@ -169,7 +165,7 @@ r.get('/', async (c) => {
       {...layoutProps(c)}
       title={`FLOGVIT.bible — ${t('home.metaTitle')}`}
       description={t('home.metaDesc')}
-      styles={[FELLES_CSS, 'home.css']}
+      styles={[FELLES_CSS, 'home.css', 'sky.css']}
       scripts={['home.js']}
       wide
     >
@@ -177,66 +173,96 @@ r.get('/', async (c) => {
         <div class="home-search">
           <SearchField />
         </div>
-        <div class="home-top">
-          <h1>{t('home.bible')}</h1>
-          <p class="home-hint">
-            {t('home.whereToBegin')} <a href={lhref('/joh/1')}>{verseRefName(43, 1)}</a>
-          </p>
-          {/* Filled by home.js: where the reader stopped, and their reading plan. */}
-          <a class="home-continue" id="home-continue" hidden>
-            <span></span>
-            <Icon name="forward" />
-          </a>
-          <a class="home-plan" id="home-plan" href={lhref('/leseplan')} hidden></a>
-          <div class="home-order" id="home-order" role="group" aria-label={t('home.order')} hidden>
-            <button type="button" data-order="bible" aria-pressed="true">{t('home.bibleOrder')}</button>
-            <button type="button" data-order="alphabetical" aria-pressed="false">{t('home.alphabetical')}</button>
+        <div class="home-main">
+          <div class="home-top">
+            <h1>{t('home.bible')}</h1>
+            {/* Filled by home.js: where the reader stopped, and their reading plan. */}
+            <a class="home-continue" id="home-continue" hidden></a>
+            <a class="home-plan" id="home-plan" href={lhref('/leseplan')} hidden></a>
+            <p class="home-hint" id="home-hint">
+              {t('home.whereToBegin')} <a href={lhref('/joh/1')}>{verseRefName(43, 1)}</a>
+            </p>
+            <div class="home-order" id="home-order" role="group" aria-label={t('home.order')} hidden>
+              <button type="button" data-order="bible" aria-pressed="true">{t('home.bibleOrder')}</button>
+              <button type="button" data-order="alphabetical" aria-pressed="false">{t('home.alphabetical')}</button>
+            </div>
+          </div>
+
+          <Books />
+
+          <div class="home-today">
+            {verse && (
+              <Sky sky={skyOn(today, coming)}>
+                <h2>
+                  <span class="sr-only">{t('home.verseOfDay')}: </span>
+                  {inChurch ? `${church.days[0]!.name} · ${day}` : day}
+                </h2>
+                <p class="home-verse-text" data-len={verse.text.length <= 85 ? 1 : verse.text.length <= 170 ? 2 : 3}>
+                  {verse.text}
+                </p>
+                <p class="home-verse-ref" id="home-verse" data-ref={verseRefLabel(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)}>
+                  <a href={verseHref!}>{verseRefName(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)}</a>
+                </p>
+              </Sky>
+            )}
+            {church && (
+              <section data-setting-show="showChurchYear">
+                {church.days.map((d, i) => (
+                  <>
+                    <h2 class="home-church">
+                      <a href={lhref(d.href)}>{inChurch && i === 0 ? t('home.churchToday') : d.name}</a>
+                      {!inChurch && i === 0 && <time datetime={church.date}>{longDate(church.date)}</time>}
+                    </h2>
+                    <ul class="home-rows">
+                      {d.rows.map((row) => (
+                        <li>
+                          <a href={lhref(row.href)}>
+                            <Cover book={row.book} />
+                            {row.title && <span class="home-row-title">{row.title}</span>}
+                            <span class="home-row-ref">{row.ref}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                ))}
+              </section>
+            )}
           </div>
         </div>
 
-        <Books />
-
-        <div class="home-band">
-          {verse && (
-            <section data-setting-show="showDailyVerse" id="home-verse" data-ref={verseRefLabel(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)}>
-              <h2>{t('home.verseOfDay')}</h2>
-              <p class="home-verse-text">{verse.text}</p>
-              <a class="home-link" href={verseHref!}>
-                {verseRefName(verse.bookId, verse.chapter, verse.verseStart, verse.verseEnd)}
-              </a>
-            </section>
-          )}
-          {church && (
-            <section data-setting-show="showChurchYear">
-              {church.days.map((day, i) => (
-                <>
-                  <h2 class="home-church">
-                    <a href={lhref(day.href)}>{day.name}</a>
-                    {i === 0 && <time datetime={church.date}>{longDate(church.date)}</time>}
-                  </h2>
-                  <ul class="home-rows">
-                    {day.rows.map((row) => (
-                      <li>
-                        <a href={lhref(row.href)}>
-                          {row.title && <span class="home-row-title">{row.title}</span>}
-                          <span class="home-row-ref">{row.ref}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              ))}
-              <a class="home-link" href={lhref('/dager')}>
-                {t('nav.days')} <Icon name="forward" size={16} />
-              </a>
-            </section>
-          )}
+        <div class="home-below">
+          <section>
+            <h2>{t('home.evening')}</h2>
+            <ul class="home-evening">
+              {eveningBooks(today).map((id) => {
+                const book = getBookInfoById(id)!;
+                return (
+                  <li>
+                    <a href={lhref(`/${toUrlSlug(book.short_name)}/1`)}>
+                      <span class={`cover book-${id}`}>
+                        <CoverArt book={id} />
+                        <span class="home-evening-name">{bookName(book)}</span>
+                      </span>
+                      <span class="home-minutes">{minutesLabel(bookMinutes(id), t)}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            <button type="button" class="home-random" id="home-random" data-random hidden>
+              {t('home.random')}
+            </button>
+          </section>
           <section>
             <h2>{t('home.explore')}</h2>
             <ul class="home-explore">
-              {EXPLORE.map(([path, key]) => (
+              {EXPLORE.map(([path, key, book]) => (
                 <li>
-                  <a href={lhref(path)}>{t(key)}</a>
+                  <a href={lhref(path)} class={`book-${book}`}>
+                    <CoverArt book={book} />
+                    <span>{t(key)}</span>
+                  </a>
                 </li>
               ))}
             </ul>

@@ -247,6 +247,7 @@
   color: var(--ink-2);
 }
 .sr-form:focus-within { border-color: var(--accent); }
+.sr-form:has(.sr-input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sr-form .icon { flex: none; }
 .sr-input {
   flex: 1;
@@ -260,8 +261,8 @@
   font-size: 1.0625rem;
   text-overflow: ellipsis;
 }
-/* The field itself shows focus too (2.4.7), not only the frame around it. */
-.sr-input:focus-visible { box-shadow: inset 0 -2px 0 var(--accent); }
+/* The frame around the field shows the focus (2.4.7). */
+.sr-input::-webkit-search-cancel-button { display: none; }
 .sr-input::placeholder { color: var(--ink-2); opacity: 1; }
 .sr-submit {
   flex: none;

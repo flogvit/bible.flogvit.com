@@ -1,5 +1,6 @@
 // The front page. The server renders a page that works as it is; this adds what
-// is the reader's own (where they stopped, their reading plan) and the A–Z order.
+// is the reader's own (where they stopped, their reading plan), the A–Z order, a
+// chapter at random, and on wide screens a preview of the book pointed at.
 //
 // Links go through localeHref() and text through readStrings() (#33): the
 // dictionary is on the server.
@@ -23,12 +24,28 @@ for (const node of document.querySelectorAll('[data-setting-show]')) {
 // ---- where the reader stopped ----
 
 const position = settings.showContinueReading === false ? null : readJSON('bible-reading-position');
+const free = document.getElementById('home-free');
 if (position?.bookSlug && position.chapter) {
-  const link = document.getElementById('home-continue');
-  const place = `${position.bookName || ''} ${position.chapter}`.trim();
-  link.firstElementChild.textContent = t('home.continueWith', { place });
-  link.href = localeHref(`/${position.bookSlug}/${position.chapter}#v${position.verse || 1}`);
-  link.hidden = false;
+  const book = books.find((b) => b.querySelector('.home-chapters a').pathname.endsWith(`/${position.bookSlug}/1`));
+  const name = book?.dataset.name ?? position.bookName ?? '';
+  const place = `${name} ${position.chapter}`.trim();
+  const href = localeHref(`/${position.bookSlug}/${position.chapter}#v${position.verse || 1}`);
+  const cover = () => (book ? [book.querySelector('.home-cover svg').cloneNode(true)] : []);
+  // On a wide screen beside the heading, on a phone in what is left after Revelation.
+  const pill = document.getElementById('home-continue');
+  pill.append(t('home.continueWith', { place }), ...cover());
+  const cell = el('a');
+  cell.append(...cover(), el('span', '', t('home.continue')), el('strong', '', place));
+  for (const link of [pill, cell]) {
+    link.href = href;
+    if (book) link.classList.add(`book-${book.dataset.bookId}`);
+  }
+  pill.hidden = false;
+  free.prepend(cell);
+  free.classList.add('is-known');
+  book?.classList.add('is-known');
+  document.getElementById('home-hint').hidden = true;
+  document.getElementById('home-random').hidden = false;
 }
 
 // ---- the reading plan ----
@@ -61,9 +78,9 @@ if (planId) {
 
 const verse = document.getElementById('home-verse');
 if (verse) {
-  const button = el('button', 'home-share', t('fl.share'));
+  const button = el('button', '', t('fl.share'));
   button.type = 'button';
-  const text = `${verse.querySelector('.home-verse-text').textContent} (${verse.dataset.ref})`;
+  const text = `${document.querySelector('.home-verse-text').textContent} (${verse.dataset.ref})`;
   button.addEventListener('click', () =>
     shareOrCopy({ title: verse.dataset.ref, text, url: verse.querySelector('a').href }, async (url) => {
       try {
@@ -73,55 +90,125 @@ if (verse) {
         button.textContent = t('fl.copyFailed');
       }
     }));
-  verse.querySelector('h2').after(button);
+  verse.append(button);
 }
 
 // ---- the books ----
 
+const wide = matchMedia(WIDE);
+const summaryOf = (book) => book.querySelector('summary');
+const panelOf = (book) => book.querySelector('.home-chapters');
+
+// On a wide screen the book pointed at, or reached with the keyboard, shows
+// itself. It closes again when the reader goes on, unless it was pressed.
+let previewed = null;
+let closedByKey = null;
+const hold = () => {
+  if (previewed) panelOf(previewed).inert = false;
+  previewed = null;
+};
 const shut = (except) => {
+  if (previewed !== except) hold();
   for (const book of books) if (book !== except) book.open = false;
 };
+const preview = (book) => {
+  if (!wide.matches || book.open || books.some((b) => b.open && b !== previewed)) return;
+  shut(book);
+  previewed = book;
+  book.open = true;
+};
+
+const PREVIEW_AFTER = 120;
+const CLOSE_AFTER = 250;
+let timer;
+const after = (ms, what) => {
+  clearTimeout(timer);
+  timer = setTimeout(what, ms);
+};
+
 for (const book of books) {
+  const summary = summaryOf(book);
   book.addEventListener('toggle', () => {
     if (!book.open) return;
     // `name` does this too, but not in every browser.
     shut(book);
-    book.querySelector('.home-chapters').scrollIntoView({ block: 'nearest' });
+    if (book !== previewed) panelOf(book).scrollIntoView({ block: 'nearest' });
   });
+  summary.addEventListener('click', (e) => {
+    clearTimeout(timer);
+    if (book !== previewed) return;
+    e.preventDefault();
+    hold();
+  });
+  summary.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') after(PREVIEW_AFTER, () => preview(book));
+  });
+  summary.addEventListener('focus', () => {
+    if (!summary.matches(':focus-visible') || book === closedByKey) return;
+    preview(book);
+    // Tab goes to the next book, not through the chapters of this one.
+    if (book === previewed) panelOf(book).inert = true;
+  });
+  summary.addEventListener('blur', () => {
+    if (book === previewed && panelOf(book).inert) shut();
+  });
+  // The chapters lie beside the wall, and it is some way over to them.
+  book.addEventListener('pointerleave', () => {
+    if (book === previewed) after(CLOSE_AFTER, () => shut());
+  });
+  panelOf(book).addEventListener('pointerenter', () => clearTimeout(timer));
 }
 document.addEventListener('keydown', (e) => {
   const open = e.key === 'Escape' && books.find((b) => b.open);
   if (!open) return;
-  open.open = false;
-  open.querySelector('summary').focus();
+  shut();
+  // Back on the book, which has just been closed and does not show itself again.
+  closedByKey = open;
+  summaryOf(open).focus();
+  closedByKey = null;
 });
 // On a wide screen the chapters lie over the page: a press beside them closes them.
-const wide = matchMedia(WIDE);
 document.addEventListener('click', (e) => {
   if (wide.matches && !e.target.closest('.home-book')) shut();
 });
 
+// ---- a chapter at random ----
+
+document.querySelectorAll('[data-random]').forEach((button) =>
+  button.addEventListener('click', () => {
+    const chapters = document.querySelectorAll('.home-chapters a');
+    chapters[Math.floor(Math.random() * chapters.length)].click();
+  }));
+
+// What is left of the last row, whatever the number of columns; with less than
+// three books' room it gets a row of its own.
+const container = document.getElementById('home-books');
+const fitFree = () => {
+  const grid = wide.matches ? container : free.parentElement;
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const left = columns - (grid.querySelectorAll('.home-book').length % columns);
+  free.style.gridColumn = left < 3 || left === columns ? '1 / -1' : `span ${left}`;
+};
+free.hidden = false;
+
 // ---- A–Z: only where the names are written out ----
 
 const order = document.getElementById('home-order');
-const container = document.getElementById('home-books');
-const inBibleOrder = books.map((book) => [book, book.parentElement]);
 const testaments = [...container.children];
-const COLUMNS = 6;
+const walls = testaments.map((testament) => {
+  const wall = testament.querySelector('.home-wall');
+  return [wall, [...wall.children]];
+});
 
 const sortName = (book) => book.dataset.name.replace(/^\d+\.? /, '');
 const alphabetical = () => {
   const sorted = [...books].sort((a, b) => sortName(a).localeCompare(sortName(b), document.documentElement.lang) || a.dataset.bookId - b.dataset.bookId);
-  const cols = el('div', 'home-cols');
-  for (let i = 0; i < COLUMNS; i++) {
-    const col = el('div', 'home-col');
-    col.append(...sorted.slice(i * 11, (i + 1) * 11));
-    cols.append(col);
-  }
-  container.replaceChildren(cols);
+  const wall = el('div', 'home-wall');
+  wall.append(...sorted, free);
+  container.replaceChildren(wall);
 };
 const bibleOrder = () => {
-  for (const [book, col] of inBibleOrder) col.append(book);
+  for (const [wall, content] of walls) wall.append(...content);
   container.replaceChildren(...testaments);
 };
 
@@ -131,6 +218,7 @@ const apply = () => {
   if (az) alphabetical();
   else bibleOrder();
   for (const b of order.children) b.setAttribute('aria-pressed', String((b.dataset.order === 'alphabetical') === az));
+  fitFree();
 };
 order.hidden = false;
 order.addEventListener('click', (e) => {
@@ -141,3 +229,4 @@ order.addEventListener('click', (e) => {
 });
 wide.addEventListener('change', apply);
 if (readJSON('bible-book-view') === 'alphabetical') apply();
+new ResizeObserver(fitFree).observe(container);

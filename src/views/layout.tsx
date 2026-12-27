@@ -385,7 +385,9 @@ function AccountChip({ t }: { t: Translator }) {
     // «Logg inn» kommer tilbake til siden den ble trykket på (konto#62).
     return (
       <a class="account-chip" href={loginUrlHere()} aria-label={t('chrome.login')}>
-        {t('chrome.login')}
+        {/* A narrow phone has room for the sign, not the words: the label says them. */}
+        <Icon name="user" size={20} />
+        <span class="account-chip-login">{t('chrome.login')}</span>
       </a>
     );
   }

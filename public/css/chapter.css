@@ -208,7 +208,8 @@ html:not(.rd-flow) .verse.is-initial .verse-text::first-letter { float: left; bo
 @media (max-width: 24em) { .rd-pill button { padding: 0 6px; } }
 /* Little room or large text: the pill gets a line of its own. 360 px, the width
    of most Android phones, has room for one line at normal text (#361). */
-@media (max-width: 22em) {
+@media (max-width: 23em) { .rd-bar { grid-template-columns: 44px minmax(0, 1fr) 40px auto 44px; gap: 3px; padding-inline: 6px; } }
+@media (max-width: 21em) {
   .rd-bar { grid-template-columns: 44px auto auto 44px; justify-content: space-between; }
   .rd-pill { grid-row: 1; grid-column: 1 / -1; }
 }

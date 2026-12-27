@@ -1,7 +1,7 @@
 /* /om og /tilgjengelighet — port av about.module.scss via token-broen.
    Mørk modus følger automatisk av variablene. */
 
-.about-main { padding: 48px 0; }
+.about-main { padding: 0 0 48px; }
 
 .about-section { margin-bottom: 48px; }
 .about-section h2 {

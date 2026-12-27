@@ -7,7 +7,8 @@
 // content (`sync_version`), looked at no more often than every 30 seconds.
 
 import { wordPattern } from './word-match.ts';
-import { getAllPersonsData, getAllStories, type StoryData, type StoryReference } from './bible.ts';
+import { defaultBibleForLanguage, getAllPersonsData, getAllStories, type StoryData, type StoryReference } from './bible.ts';
+import { booksData } from './books-data.ts';
 import { getSql } from './db.ts';
 import { currentContentLanguage } from './lang.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
@@ -161,3 +162,15 @@ export function find<T>(rows: readonly T[], query: string, nameOf: (row: T) => s
     .sort((a, b) => a.rank - b.rank)
     .map((r) => r.row);
 }
+
+/** The first verse of every book, in the edition of the language. */
+export const getBookStarts = (language?: string) =>
+  keptPerLanguage('book-starts', async (lang) => {
+    const sql = getSql();
+    const bible = await defaultBibleForLanguage(lang);
+    // The books by number, so that the unique key is used: without them it reads the whole edition.
+    return (await sql`
+      SELECT book_id, text FROM verses
+      WHERE book_id IN ${sql(booksData.map((b) => b.id))} AND chapter = 1 AND verse = 1 AND bible = ${bible}
+    `) as { book_id: number; text: string }[];
+  }, language).then((rows) => new Map(rows.map((r) => [r.book_id, r.text])));

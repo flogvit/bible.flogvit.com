@@ -1,6 +1,6 @@
 /* Oversiktssider: statistikk, utgaver. Token-broen. */
 
-.overview-main { padding: 48px 0; }
+.overview-main { padding: 0 0 48px; }
 .overview-intro { color: var(--ink-2); margin-bottom: 24px; max-width: 640px; }
 .overview-section { margin-bottom: 40px; }
 .overview-section h2 { margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }

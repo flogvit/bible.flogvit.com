@@ -5,7 +5,7 @@
 
 .sr-line { font-size: 0.90625rem; line-height: 1.45; color: var(--ink-2); }
 .sr-n { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; }
-.sr-page mark { border-radius: 4px; background: var(--gold-bg); color: inherit; }
+.sr-page mark { border-radius: 4px; background: var(--gold-soft); color: inherit; }
 
 /* Nothing asked for, and nothing found */
 .sr-empty-title { margin: 22px 0 6px; font-size: 1.625rem; }
