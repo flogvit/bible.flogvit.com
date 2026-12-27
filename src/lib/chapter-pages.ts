@@ -17,6 +17,7 @@ import { join } from 'node:path';
 import { LOCALES, href } from './i18n.ts';
 import { chapterIsMade, renderInProgress, type CacheEntry, type ChapterStore } from './page-cache.ts';
 import { chapterPaths } from './sitemap-paths.ts';
+import { filmIndex, filmsMark } from './films.ts';
 import { songIndex, songsMark } from './songs.ts';
 
 /**
@@ -28,8 +29,8 @@ const RENEW_AFTER_MS = 24 * 60 * 60 * 1000;
 interface Made {
   /** The content version the page was made for. Another one: never shown. */
   version: string;
-  /** The songs it shows. Others now: due to be made again. */
-  songs: string;
+  /** The songs and films it shows. Others now: due to be made again. */
+  media: string;
   at: number;
   contentType: string;
 }
@@ -76,14 +77,14 @@ export class ChapterPages implements ChapterStore {
    */
   start(url: string, version: string | undefined): ((entry: CacheEntry) => Promise<boolean>) | null {
     if (version === undefined || !this.chapterAt.has(url)) return null;
-    const songs = this.songsOn(url);
+    const media = this.mediaOn(url);
     return async ({ body, contentType }) => {
       const beside = `${this.file(url)}.${++this.writes}`;
       try {
         await writeFile(beside, await Bun.zstdCompress(body));
         // In one step, so what the list says is always about the file that is there.
         renameSync(beside, this.file(url));
-        this.made.set(url, { version, songs, at: Date.now(), contentType });
+        this.made.set(url, { version, media, at: Date.now(), contentType });
         return true;
       } catch (err) {
         this.report(err);
@@ -104,12 +105,12 @@ export class ChapterPages implements ChapterStore {
   }
 
   private dueAt(url: string, made: Made): number {
-    return made.songs === this.songsOn(url) ? made.at + RENEW_AFTER_MS : 0;
+    return made.media === this.mediaOn(url) ? made.at + RENEW_AFTER_MS : 0;
   }
 
-  private songsOn(url: string): string {
+  private mediaOn(url: string): string {
     const { bookId, chapter } = this.chapterAt.get(url)!;
-    return songsMark(bookId, chapter);
+    return `${songsMark(bookId, chapter)}/${filmsMark(bookId, chapter)}`;
   }
 
   private file(url: string): string {
@@ -136,8 +137,8 @@ export async function fillChapterPages(
   } = {},
 ): Promise<void> {
   while (!signal?.aborted) {
-    // A page from a file does not ask for the songs, so new ones are looked for here.
-    await songIndex();
+    // A page from a file does not ask for the songs and films, so new ones are looked for here.
+    await Promise.all([songIndex(), filmIndex()]);
     for (const { url } of CHAPTERS) {
       if (chapterIsMade(url)) continue;
       while (renderInProgress()) await Bun.sleep(20);

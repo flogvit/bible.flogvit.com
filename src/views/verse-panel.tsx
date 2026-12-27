@@ -10,6 +10,7 @@
 
 import type { Prophecy, Reference, Verse, Word4Word } from '../lib/bible.ts';
 import { lhref, tEnum, type Translator } from '../lib/i18n.ts';
+import type { Film } from '../lib/films.ts';
 import type { Song } from '../lib/songs.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { workHref, type WorkRef } from '../lib/works.ts';
@@ -17,6 +18,7 @@ import { DrillLabel, DrillRow } from './felles.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
 import { ItemTagging } from './item-tagging.tsx';
+import { FilmList } from './films.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
 
@@ -29,6 +31,7 @@ export interface VerseDetails {
   prophecies: Prophecy[];
   works: WorkRef[];
   songs: Song[];
+  films: Film[];
   /** The commentary's part for this verse, per work. */
   commentary: { work: string; title: string; range: string; href: string }[];
 }
@@ -170,6 +173,12 @@ export function VerseRows({ data, bookId, hebrew, lang, t }: { data: VerseDetail
             .map((work) => (
               <WorkItem work={work} t={t} />
             ))}
+        </DrillRow>
+      )}
+
+      {data.films.length > 0 && (
+        <DrillRow id="films" title={t('films.title')} count={data.films.length} line={data.films.map((f) => f.title).join(' · ')}>
+          <FilmList films={data.films} />
         </DrillRow>
       )}
 

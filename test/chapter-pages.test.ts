@@ -23,6 +23,7 @@ import {
   withPageCache,
 } from '../src/lib/page-cache.ts';
 import { chapterPaths } from '../src/lib/sitemap-paths.ts';
+import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
 import { resetSongIndex, songIndex } from '../src/lib/songs.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { startServer } from './test-server.ts';
@@ -228,6 +229,25 @@ describe('a page that is due is made again, and served meanwhile when there is n
       server.stop(true);
     }
   });
+});
+
+test('a chapter page is due again when a film is published for it', async () => {
+  const server = startServer({
+    fetch: () => Response.json({ films: [{ id: 'hyrden', book: 19, languages: { nb: { title: 'Hyrden', ref: 'Salme 23,1–6', seconds: 60 } } }] }),
+  });
+  const before = process.env.VIDEO_INDEX_URL;
+  try {
+    process.env.VIDEO_INDEX_URL = new URL('/index.json', server.url).href;
+    const { app, renders } = buildApp();
+    for (const u of ['/nb/sal/23', '/nb/sal/24']) await app.request(u);
+    await filmIndex();
+    for (const u of ['/nb/sal/23', '/nb/sal/23', '/nb/sal/24']) await app.request(u);
+    expect(renders).toEqual(['/nb/sal/23', '/nb/sal/24', '/nb/sal/23']);
+  } finally {
+    process.env.VIDEO_INDEX_URL = before;
+    await resetFilmIndex();
+    server.stop(true);
+  }
 });
 
 describe('only the ordinary chapters are kept', () => {

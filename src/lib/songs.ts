@@ -2,10 +2,7 @@
 //
 // The songs live in FLOGVIT.music's public index (flogvit/flogvit-bible-music
 // publishes it to media.flogvit.com/music/). Bibel reads it, it never copies it:
-// the index is fetched server-side, kept in memory for `MUSIC_INDEX_TTL_MS`, and
-// looked up per page. Same shape as the konto call in session.ts — the address
-// is read per call so a test can point it at a mock server, the timeout is short,
-// and a failure is "no songs", never an error on a page that works without them.
+// the index is fetched and kept by media-index.ts, and looked up per page.
 //
 // The index already speaks bibel's language: passages are osnb numbering, and
 // themes, persons and stories carry bibel's own slugs (they are made from
@@ -15,6 +12,7 @@
 // checks every slug in the live index against the database.
 
 import type { Locale } from './i18n.ts';
+import { MediaIndex, chapterMarks } from './media-index.ts';
 import { PERSON_ID_ALIASES, normalizePersonId } from './person-id-aliases.ts';
 import { STORY_SLUG_ALIASES } from './story-slug-aliases.ts';
 
@@ -49,22 +47,11 @@ export type SongTagKind = 'themes' | 'persons' | 'stories';
 
 const DEFAULT_INDEX_URL = 'https://media.flogvit.com/music/index.json';
 const MUSIC_SITE = 'https://music.flogvit.com';
-const TIMEOUT_MS = 2500;
-/** After a failed fetch, pages go on without (or with the old) songs this long before the next try. */
-const RETRY_MS = 60_000;
 
 /** `MUSIC_INDEX_URL=` (empty) turns the songs off; unset is FLOGVIT.music's own index. */
 function indexUrl(): string {
   return process.env.MUSIC_INDEX_URL ?? DEFAULT_INDEX_URL;
 }
-
-function ttlMs(): number {
-  return Number(process.env.MUSIC_INDEX_TTL_MS) || 10 * 60_000;
-}
-
-let cached: { index: SongIndex; at: number } | null = null;
-let failedAt = 0;
-let inflight: Promise<void> | null = null;
 
 const KINDS: SongTagKind[] = ['themes', 'persons', 'stories'];
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
@@ -98,50 +85,18 @@ function readSongs(raw: unknown, url: string): Song[] | null {
     }));
 }
 
-async function load(url: string): Promise<void> {
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const songs = readSongs(await res.json(), url);
-    if (!songs) throw new Error('no songs array');
-    cached = { index: { url, songs }, at: Date.now() };
-    failedAt = 0;
-  } catch (err) {
-    failedAt = Date.now();
-    console.warn(`[songs] ${url}: ${(err as Error).message} — pages go on without new songs`);
-  }
-}
+const index = new MediaIndex<SongIndex>({
+  name: 'songs',
+  url: indexUrl,
+  ttlMs: () => Number(process.env.MUSIC_INDEX_TTL_MS),
+  read: (raw, url) => {
+    const songs = readSongs(raw, url);
+    return songs && { url, songs };
+  },
+});
 
-/**
- * The index, or null when it is off or has never been read. A fresh copy is
- * returned at once; a stale one is returned at once and refreshed behind the
- * request; only the very first read waits (at most `TIMEOUT_MS`), so the page
- * that fills the microcache after a restart has its songs.
- */
-export async function songIndex(): Promise<SongIndex | null> {
-  const url = indexUrl();
-  if (!url) return null;
-  const mine = cached?.index.url === url ? cached : null;
-  const now = Date.now();
-  if (mine && now - mine.at < ttlMs()) return mine.index;
-  if (now - failedAt < RETRY_MS) return mine?.index ?? null;
-  const refresh = (inflight ??= load(url).finally(() => (inflight = null)));
-  if (mine) return mine.index;
-  await refresh;
-  return cached?.index.url === url ? cached.index : null;
-}
-
-/**
- * Forgets the cached index; for tests that point `MUSIC_INDEX_URL` somewhere new.
- * A refresh still on its way is waited for: one that ended after the reset would
- * put its failure on the next address.
- */
-export async function resetSongIndex(): Promise<void> {
-  if (inflight) await inflight.catch(() => {});
-  cached = null;
-  failedAt = 0;
-  inflight = null;
-}
+export const songIndex = () => index.get();
+export const resetSongIndex = () => index.reset();
 
 function covers(p: SongPassage, bookId: number, chapter: number, verse?: number): boolean {
   if (p.bookId !== bookId || p.chapter !== chapter) return false;
@@ -154,25 +109,8 @@ export function songsForPassage(index: SongIndex | null, bookId: number, chapter
   return (index?.songs ?? []).filter((s) => s.references.some((p) => covers(p, bookId, chapter, verse)));
 }
 
-let marks: { index: SongIndex; byChapter: Map<string, string> } | null = null;
-
-/**
- * Which songs a chapter page shows NOW, every field of them, as one short string:
- * '' without songs, and as long as the index has not been read. A page kept for
- * longer than the index (chapter-pages.ts) knows by it when it is out of date.
- */
-export function songsMark(bookId: number, chapter: number): string {
-  if (!cached) return '';
-  if (marks?.index !== cached.index) marks = { index: cached.index, byChapter: new Map() };
-  const id = `${bookId}-${chapter}`;
-  let mark = marks.byChapter.get(id);
-  if (mark === undefined) {
-    const songs = songsForPassage(cached.index, bookId, chapter);
-    mark = songs.length > 0 ? Bun.hash(JSON.stringify(songs)).toString(36) : '';
-    marks.byChapter.set(id, mark);
-  }
-  return mark;
-}
+/** Which songs a chapter page shows now, for chapter-pages.ts. */
+export const songsMark = chapterMarks(index, songsForPassage);
 
 /** The address bibel serves a tag under today: an old person or story id goes through bibel's alias tables. */
 export function canonicalSlug(kind: SongTagKind, slug: string): string {

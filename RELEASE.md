@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-27 — Films and games beside the text
+
+**New features**
+- Chapters, verses and Bible stories that have been made into a film for children now show it, with the picture, the passage and how long it is. One press opens it on FLOGVIT.video, and most of them can be played on FLOGVIT.games.
+- You get the film in your own language when it is spoken in it, otherwise in English.
+
 ## 2026-12-27 — Help you can find your way in
 
 **Polish**
