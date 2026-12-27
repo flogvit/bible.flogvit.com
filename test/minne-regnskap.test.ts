@@ -78,6 +78,9 @@ function cacherIKilden(): { navn: string; sted: string }[] {
  */
 const UTELATT: Record<string, string> = {
   'minne-regnskap/kilder': 'registeret selv — én oppføring per registrerMinnekilde() i kildekoden',
+  'search-index/making': 'the readings that are under way: one at a time, and each leaves it when done',
+  'search-index/old': 'names of what is in `made`, never more than that has',
+  'search-words/HAS_THOSE': 'a fixed list of five languages',
   'api-ids/BY_PATH': 'bygget av API_COLLECTIONS ved import, én oppføring per deklarert samling',
   'books-data/booksById': 'bygget av booksData ved import — 66 bøker',
   'bible/RTL': 'fast liste over sju språkkoder som skrives fra høyre mot venstre, skrives aldri til (#221)',

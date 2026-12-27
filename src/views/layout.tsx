@@ -38,7 +38,7 @@ const CHROME_ISLAND_KEYS = [
   'cmdk.aria', 'cmdk.placeholder', 'cmdk.select', 'cmdk.open', 'cmdk.close', 'cmdk.empty',
   'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.downloadBible', 'cmdk.accountSync',
   'cmdk.searchGroup',
-  's.person', 's.theme', 's.greek', 's.hebrew', 'nav.mine', 'menu.lookUp', 'menu.site', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
+  's.person', 's.story', 's.theme', 's.greek', 's.hebrew', 'nav.mine', 'menu.lookUp', 'menu.site', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
   'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
   'nav.timeline', 'nav.readingTexts', 'nav.statistics', 'nav.translations',

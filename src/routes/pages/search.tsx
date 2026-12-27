@@ -10,7 +10,7 @@ import { Layout } from '../../views/layout.tsx';
 import { Cover, CoverArt } from '../../views/cover.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import {
-  defaultBibleForLanguage, normalizeBibleId, searchDays, searchGospelParallels, searchImportantWords,
+  defaultBibleForLanguage, getBibleEditions, getVerse, normalizeBibleId, searchDays, searchGospelParallels, searchImportantWords,
   searchNumberSymbolism, searchPersons, searchProphecies, searchReadingPlans, searchStories, searchThemes,
   searchTimelineEvents, themeTitle,
 } from '../../lib/bible.ts';
@@ -20,10 +20,13 @@ import { rememberedSearch } from '../../lib/content-cache.ts';
 import { onSearchConnection } from '../../lib/db.ts';
 import { currentLocale, layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
 import {
-  bookBySlug, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
-  originalMatcher, placesOf, placesWith, relatedGreek, versesAt,
-  type NamedHit, type OriginalWord, type PassageHit, type Place, type Testament, type VerseHit, type WordPlaces,
+  bookBySlug, calledThat, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
+  originalMatcher, placesOf, placesWith, recall, relatedGreek, versesAt,
+  type Known, type NamedHit, type OriginalWord, type PassageHit, type Place, type Recalled, type Testament, type VerseHit, type WordPlaces,
 } from '../../lib/search.ts';
+import { likeParts, named, searchIndexStamp, thingsLike, versesLike, type LikeVerses, type ThingKind } from '../../lib/search-index.ts';
+import { NEAR } from '../../lib/search-words.ts';
+import { currentContentLanguage } from '../../lib/lang.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
 
@@ -33,6 +36,8 @@ const PAGE_SIZE = 20;
 /** In all of the Bible: so many books on a page, and so many verses of each. */
 const BOOKS = 8;
 const OF_EACH = 3;
+/** So many of the words like the query are named on the page. */
+const WORDS_LIKE = 6;
 const TESTAMENT_PARAM: Record<Testament, string> = { ot: 'gt', nt: 'nt' };
 
 // ---------- the other kinds of hits ----------
@@ -52,6 +57,26 @@ interface Kind {
 }
 
 const line = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ') || undefined;
+
+const KIND_OF: Record<ThingKind, string | null> = {
+  passage: null, person: 'persons', theme: 'themes', story: 'stories', prophecy: 'prophecies', parallel: 'parallels', timeline: 'timeline', day: 'days', plan: 'plans',
+};
+/** With so many that have the word itself, those with a word like it are in the way. */
+const ENOUGH = 5;
+const MOST_LIKE = 20;
+
+/** After what has the query as typed: what has it in other words (#404). */
+function addLike(kinds: Kind[], query: string): void {
+  const names = new Map(named(query, currentContentLanguage()).map((k) => [k.url + k.title, k.score]));
+  const score = (k: Known) => (names.get(k.url + k.title) ?? 0) + k.score;
+  const like = Map.groupBy(thingsLike(query, currentContentLanguage()), (k) => KIND_OF[k.kind]);
+  for (const kind of kinds) {
+    const there = new Set(kind.rows.map((row) => row.href + row.title));
+    const near = kind.rows.length < ENOUGH ? 0 : NEAR.ending;
+    const more = (like.get(kind.key) ?? []).filter((k) => k.score >= near && !there.has(k.url + k.title));
+    kind.rows.push(...more.sort((a, b) => score(b) - score(a)).slice(0, MOST_LIKE).map((k) => ({ href: k.url, title: k.title, line: k.line || undefined })));
+  }
+}
 
 async function otherKinds(query: string): Promise<Kind[]> {
   const t = tCtx();
@@ -109,8 +134,9 @@ async function otherKinds(query: string): Promise<Kind[]> {
   ];
   // What is called the query comes before what only mentions it.
   const q = query.toLowerCase();
-  const named = (row: Row) => (row.title.toLowerCase().includes(q) ? 0 : 1);
-  for (const kind of kinds) if (kind.key !== 'commentary') kind.rows.sort((a, b) => named(a) - named(b));
+  const says = (row: Row) => (row.title.toLowerCase().includes(q) ? 0 : 1);
+  for (const kind of kinds) if (kind.key !== 'commentary') kind.rows.sort((a, b) => says(a) - says(b));
+  addLike(kinds, query);
   return kinds.filter((k) => k.rows.length > 0);
 }
 
@@ -179,6 +205,45 @@ function PassageCard({ hit, near }: { hit: PassageHit; near: PassageHit | null }
   );
 }
 
+/** A passage or a story by the name people know it by, with those that nearly are called the same. */
+function KnownCard({ known, text }: { known: Known[]; text?: string }) {
+  const t = tCtx();
+  const [hit, ...others] = known;
+  if (!hit) return null;
+  const isStory = hit.kind === 'story';
+  return (
+    <section class="sr-best" data-best={hit.kind}>
+      <h2 class="sr-best-title">{hit.title}</h2>
+      <p class="sr-line">{isStory ? t('s.story') : hit.line}</p>
+      {(isStory ? hit.line : text) && <p class="sr-best-text">{isStory ? hit.line : text}</p>}
+      <div class="sr-best-links">
+        <a class="fl-action is-main" href={lhref(hit.url)}>{isStory ? t('cmdk.open') : t('fl.readInChapter')}</a>
+        {hit.story && <a class="fl-action" href={lhref(`/historier/${hit.story}`)}>{t('s.story')}</a>}
+      </div>
+      {others.map((o) => (
+        <a class="sr-row sr-other" href={lhref(o.url)}>
+          <span class="sr-other-title">{o.title}</span>
+          <span class="sr-line">{o.line}</span>
+        </a>
+      ))}
+    </section>
+  );
+}
+
+/** The verse someone remembers, and where it stands as they typed it. */
+function RecalledCard({ hit }: { hit: Recalled & { edition?: string } }) {
+  const t = tCtx();
+  return (
+    <section class="sr-best" data-best="recalled">
+      <p class="sr-line">{t('s.recalled')}</p>
+      <h2 class="sr-best-title">{hit.title}</h2>
+      <p class="sr-best-text">{hit.text}</p>
+      {hit.other && <p class="sr-line">{t('s.readsIn', { edition: hit.edition ?? hit.other.bible })} {hit.other.text}</p>}
+      <a class="fl-action is-main" href={lhref(hit.url)}>{t('fl.readInChapter')}</a>
+    </section>
+  );
+}
+
 function PersonCard({ person }: { person: NamedHit }) {
   return (
     <a class="sr-best sr-person" href={lhref(person.url)} data-best="person">
@@ -209,9 +274,9 @@ function Tiles({ theme, word }: { theme: NamedHit | null; word: OriginalWord | n
   );
 }
 
-function VerseRows({ verses, marks, inside, word }: { verses: VerseHit[]; marks: string[]; inside: boolean; word: OriginalWord | null }) {
+function VerseRows({ verses, cut, word }: { verses: VerseHit[]; cut: (text: string) => { text: string; hit: boolean }[]; word: OriginalWord | null }) {
   const isWord = word ? originalMatcher(word) : () => false;
-  const parts = (text: string) => markedParts(text, marks, inside).map((p) => (p.hit ? <mark>{p.text}</mark> : p.text));
+  const parts = (text: string) => cut(text).map((p) => (p.hit ? <mark>{p.text}</mark> : p.text));
   return (
     <>
       {verses.map((v) => (
@@ -320,6 +385,14 @@ interface Found extends WordPlaces {
   theme: NamedHit | null;
   kinds: Kind[];
   related: OriginalWord | null;
+  known: Known[];
+  /** It is called just that: it goes before a person. */
+  exact: boolean;
+  /** The first verse of the passage that is known by the query. */
+  knownText?: string;
+  recalled: (Recalled & { edition?: string }) | null;
+  /** The verses that have it in other words. */
+  like: LikeVerses | null;
 }
 
 /**
@@ -330,14 +403,27 @@ async function find(query: string, bible: string, passage: boolean): Promise<Fou
   const typed = isOriginalScript(query) ? await findOriginalWord(query) : null;
   const none: WordPlaces = { places: [], whole: [], inside: [], marks: [] };
   const own = typed ? none : await placesWith(query, bible);
-  const person = typed ? null : await findPerson(query);
-  const theme = typed ? null : await findTheme(query);
+  const { known, person, theme, exact } = typed
+    ? { known: [], person: null, theme: null, exact: false }
+    : calledThat(query, await findPerson(query), await findTheme(query));
   const kinds = await otherKinds(query);
-  // «agape» is in no translation, but it is a Greek word: those are its verses.
-  const word = typed ?? (own.places.length ? null : await findOriginalWord(query));
+  const like = typed ? null : versesLike(query, bible);
+  // «agape» is in no translation, but it is a Greek word: those are its verses. A word that sounds like it is nearer.
+  const isLike = Boolean(like?.places.length) && like?.guess !== 'spelling';
+  const word = typed ?? (own.places.length || isLike ? null : await findOriginalWord(query));
   const at = word ? { ...none, places: await placesOf(word) } : own;
   const related = word || person || passage ? null : await relatedGreek(query, at.places);
-  return { ...at, word, person, theme, kinds, related };
+  const recalled = typed || exact || own.places.length ? null : await recall(query, bible);
+  const edition = recalled?.other && (await getBibleEditions()).find((e) => e.id === recalled.other!.bible)?.name_native;
+  const first = known[0]?.kind === 'passage' ? await firstVerse(known[0].url, bible) : undefined;
+  return { ...at, word, person, theme, kinds, related, known, exact, knownText: first, recalled: recalled && { ...recalled, edition }, like: word ? null : like };
+}
+
+/** The text of the verse an address of a passage begins at. */
+async function firstVerse(url: string, bible: string): Promise<string | undefined> {
+  const [, slug, chapter, verse] = /^\/([^/]+)\/(\d+)(?:#v(\d+))?/.exec(url) ?? [];
+  const book = bookBySlug(slug);
+  return book && (await getVerse(book.id, Number(chapter), Number(verse ?? 1), bible))?.text;
 }
 
 r.get('/sok', async (c) => {
@@ -394,15 +480,17 @@ r.get('/sok', async (c) => {
 
   // The next page, a testament, a book and the ways a word stands are the same search (#382).
   const found = await rememberedSearch(
-    `${currentLocale()}/${bible}/${query}`, () => onSearchConnection(() => find(query, bible, Boolean(passage))),
+    `${currentLocale()}/${bible}/${searchIndexStamp()}/${query}`, () => onSearchConnection(() => find(query, bible, Boolean(passage))),
   );
-  const { marks, word, person, theme, kinds, related } = found;
+  const { marks, word, person, theme, kinds, related, known, recalled, like } = found;
   // «jul» is three verses, and stands inside «skjult» in three hundred.
-  const how = ord === 'helt' && found.whole.length ? 'whole' : found.inside.length && (ord === 'inni' || !found.places.length) ? 'inside' : 'starts';
-  const places = how === 'whole' ? found.whole : how === 'inside' ? [...found.places, ...found.inside].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) : found.places;
+  const likes = like?.places ?? [];
+  const isLike = likes.length > 0 && (ord === 'lik' ? likes.length > found.places.length : !found.places.length && ord !== 'inni');
+  const how = isLike ? 'like' : ord === 'helt' && found.whole.length ? 'whole' : found.inside.length && (ord === 'inni' || !found.places.length) ? 'inside' : 'starts';
+  const places = how === 'like' ? likes : how === 'whole' ? found.whole : how === 'inside' ? [...found.places, ...found.inside].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) : found.places;
   const all = places.length;
   const byBook = new Map([...Map.groupBy(places, ([id]) => id)].map(([id, at]) => [id, at.length]));
-  if (!all && !kinds.length && !person && !passage) {
+  if (!all && !kinds.length && !person && !passage && !known.length && !recalled) {
     return page(
       <>
         <h1 class="sr-empty-title">{t('search.noHits', { q: query })}</h1>
@@ -428,16 +516,18 @@ r.get('/sok', async (c) => {
   const shownBooks = byTheBook ? books.slice(offset, offset + size).map(([id, at]) => [id, at.slice(0, OF_EACH)] as const) : [...Map.groupBy(inside.slice(offset, offset + size), ([id]) => id)];
   const verses = list ? [] : await versesAt(shownBooks.flatMap(([, at]) => at), word, bible);
   const rest = (list ? list.rows.length : byTheBook ? books.length : inside.length) - offset - size;
+  const wordsLike = like?.words.slice(0, WORDS_LIKE).join(', ') ?? '';
   const ways = [
     how !== 'starts' && found.places.length > 0 && { ord: undefined, name: t('s.wordBegins', { q: query, n: found.places.length }) },
     how !== 'whole' && found.whole.length > 0 && found.whole.length < found.places.length && { ord: 'helt', name: t('s.onlyWord', { q: query, n: found.whole.length }) },
     how !== 'inside' && found.inside.length > 0 && { ord: 'inni', name: t('s.alsoInside', { n: found.inside.length }) },
+    how !== 'like' && found.places.length > 0 && likes.length > found.places.length && wordsLike !== '' && { ord: 'lik', name: t('s.like', { words: wordsLike, n: likes.length }) },
   ].filter((w) => w !== false);
 
   return page(
     <div class="sr-results">
       <h1 class={word ? 'sr-title' : 'sr-only'}>
-        {word ? <span lang={word.language === 'greek' ? 'el' : 'he'}>{word.word}</span> : all ? t('s.verseCount', { n: all, q: query }) : t('s.heading', { q: query })}
+        {word ? <span lang={word.language === 'greek' ? 'el' : 'he'}>{word.word}</span> : all && (how !== 'like' || found.places.length) ? t('s.verseCount', { n: all, q: query }) : t('s.heading', { q: query })}
         {word && <span class="sr-line"> {t(word.language === 'greek' ? 's.greek' : 's.hebrew', { n: word.verses })}</span>}
       </h1>
       <nav class="sr-kinds" aria-label={t('s.kinds')}>
@@ -456,11 +546,15 @@ r.get('/sok', async (c) => {
       </nav>
       <div class="sr-top">
         {passage && <PassageCard hit={passage} near={null} />}
+        {recalled && <RecalledCard hit={recalled} />}
+        {found.exact && <KnownCard known={known} text={found.knownText} />}
         {person && <PersonCard person={person} />}
+        {!found.exact && <KnownCard known={known} text={found.knownText} />}
         <Tiles theme={theme} word={related} />
       </div>
       {!list && all > 0 && <Where byBook={byBook} within={{ testament, bookId: book?.id }} link={link} />}
       <div class="sr-main">
+        {!list && how === 'like' && !found.places.length && wordsLike && <p class="sr-line">{t('s.likeOnly', { q: query, words: wordsLike })}</p>}
         {!list && ways.length > 0 && (
           <p class="sr-ways">
             {ways.map((w) => <a href={link({ ord: w.ord, bok: undefined, del: undefined })} rel="nofollow">{w.name}</a>)}
@@ -474,7 +568,7 @@ r.get('/sok', async (c) => {
                 <h2>
                   <Cover book={id} /> {bookNameById(id)} <span class="sr-n">{n}</span>
                 </h2>
-                <VerseRows verses={verses.filter((v) => v.book_id === id)} marks={marks} inside={how === 'inside'} word={word} />
+                <VerseRows verses={verses.filter((v) => v.book_id === id)} word={word} cut={(text) => (how === 'like' ? likeParts(text, query, bible) : markedParts(text, marks, how === 'inside'))} />
                 {book
                   ? <a class="fl-link" href={link({ bok: undefined })} rel="nofollow">{t('s.allBooks')}</a>
                   : at.length < n && byTheBook && <a class="fl-link" href={link({ bok: toUrlSlug(getBookInfoById(id)!.short_name) })} rel="nofollow">{t('fl.showAll', { n })}</a>}

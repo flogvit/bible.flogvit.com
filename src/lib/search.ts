@@ -11,8 +11,11 @@ import { remembered } from './content-cache.ts';
 import { currentContentLanguage } from './lang.ts';
 import { greekKey, hebrewKey, hebrewPattern, latinAsGreek, latinIsHebrew, plainGreek } from './original-letters.ts';
 import { parseReference } from './reference-parser.ts';
+import { named, remember, type Found as Known, type Place } from './search-index.ts';
 import { verseRefName } from './verse-ref-label.ts';
 import { queryWords, wordForms, wordIn, wordPattern } from './word-match.ts';
+
+export type { Known, Place };
 
 export type Testament = 'ot' | 'nt';
 const TESTAMENTS: Record<Testament, [number, number]> = { ot: [1, 39], nt: [40, 66] };
@@ -130,10 +133,63 @@ export async function findTheme(query: string, lang = currentContentLanguage()):
   return hit ? { title: themeTitle(hit), line: '', url: `/temaer/${encodeURIComponent(hit.name)}` } : null;
 }
 
+// ---------- what people call it ----------
+
+export interface Called {
+  /** The passages and stories the query is a name of, best first. */
+  known: Known[];
+  person: NamedHit | null;
+  theme: NamedHit | null;
+  /** The first of them is called just that, and no person is. */
+  exact: boolean;
+}
+
+const MOST_KNOWN = 3;
+/** The words of the name itself, but for an ending. */
+const IS_EXACT = 0.9;
+
+/** What the query is a name of, in all the ways people say and spell it (#404). */
+export function calledThat(query: string, person: NamedHit | null, theme: NamedHit | null, lang = currentContentLanguage()): Called {
+  const all = named(query, lang);
+  const passages = all.filter((k) => k.kind === 'passage' || k.kind === 'story');
+  // The story about a passage that is there already is a link on it.
+  const told = new Set(passages.map((k) => k.story && `/historier/${k.story}`));
+  const isCalled = (passages[0]?.score ?? 0) >= IS_EXACT;
+  const known = passages
+    .filter((k) => !told.has(k.url))
+    // «Jesus» is the person: that he also is in the name of a passage is a word on the side.
+    .slice(0, isCalled || !person ? MOST_KNOWN : 1)
+    .map((k) => (k.at ? { ...k, line: verseRefName(k.at.book, k.at.chapter, k.at.from, k.at.to) } : k));
+  const first = (kind: Known['kind']) => all.find((k) => k.kind === kind) ?? null;
+  return { known, person: person ?? first('person'), theme: theme ?? first('theme'), exact: isCalled && !person };
+}
+
+export interface Recalled {
+  title: string;
+  url: string;
+  text: string;
+  /** Where it stands in the words typed, when that is another edition than the reader's. */
+  other?: { bible: string; text: string };
+}
+
+/** The verse someone remembers the words of, in whatever translation. */
+export async function recall(query: string, bible: string, lang = currentContentLanguage()): Promise<Recalled | null> {
+  const hit = await remember(query, lang);
+  if (!hit) return null;
+  const [book, chapter, verse] = hit.place;
+  const own = await getVerse(book, chapter, verse, bible);
+  return {
+    title: verseRefName(book, chapter, verse),
+    url: `/${getBookInfoById(book)!.short_name.toLowerCase()}/${chapter}#v${verse}`,
+    text: own?.text ?? hit.text,
+    other: hit.bible === bible || !own || own.text === hit.text ? undefined : { bible: hit.bible, text: hit.text },
+  };
+}
+
 // ---------- the quick search ----------
 
 export interface TopHit {
-  kind: 'passage' | 'person' | 'theme' | OriginalWord['language'];
+  kind: 'passage' | 'story' | 'person' | 'theme' | OriginalWord['language'];
   title: string;
   line?: string;
   /** How many verses an original word is in. */
@@ -155,8 +211,17 @@ export async function topHits(query: string, bible?: string): Promise<TopHit[]> 
   if (query.length < 2) return hits;
   const person = await findPerson(query);
   const theme = await findTheme(query);
-  if (person) hits.push({ kind: 'person', ...person });
-  if (theme) hits.push({ kind: 'theme', ...theme });
+  const called = calledThat(query, person, theme);
+  const known = called.known.map((k): TopHit => ({ kind: k.kind === 'story' ? 'story' : 'passage', title: k.title, line: k.line, url: k.url }));
+  const names: TopHit[] = [
+    ...(called.person ? [{ kind: 'person', ...called.person } as const] : []),
+    ...(called.theme ? [{ kind: 'theme', ...called.theme } as const] : []),
+  ];
+  hits.push(...(called.exact ? [...known, ...names] : [...names, ...known]));
+  if (!called.exact && !names.length) {
+    const recalled = await recall(query, bible ?? (await defaultBibleForLanguage(currentContentLanguage())));
+    if (recalled) hits.unshift({ kind: 'passage', title: recalled.title, line: recalled.text, url: recalled.url });
+  }
   // «agape» names a Greek word, as on the search page: only when it is not a word of the text itself.
   if (!hits.length) {
     const word = await findOriginalWord(query);
@@ -319,8 +384,6 @@ export interface VerseHit extends SearchResult {
   original?: string;
 }
 
-export type Place = [book: number, chapter: number, verse: number];
-
 const placeOf = (row: { book_id: number; chapter: number; verse: number }): Place => [row.book_id, row.chapter, row.verse];
 
 const PLACES_SQL_HEAD = 'SELECT v.book_id, v.chapter, v.verse, ';
@@ -363,11 +426,11 @@ export async function placesWith(query: string, bible: string): Promise<WordPlac
     };
   }
   // A verse with the query as it stands has all of its words.
-  const phrase = wordIn('v.text', query);
   const each = several.map((word) => wordIn('v.text', word));
   const rows = (await getSql().unsafe(
-    `${PLACES_SQL_HEAD}${phrase.where} AS whole${PLACES_SQL_FROM}${each.map((w) => w.where).join(' AND ')}`,
-    [...phrase.params, bible, ...each.flatMap((w) => w.params)],
+    // «frykt ikke for jeg» also stands in «Frykt ikke, for jeg».
+    `${PLACES_SQL_HEAD}${words ? `${text} LIKE ?` : 'v.text LIKE ?'} AS whole${PLACES_SQL_FROM}${each.map((w) => w.where).join(' AND ')}`,
+    [words ? `% ${words}%` : anywhere, bible, ...each.flatMap((w) => w.params)],
   )) as unknown as { book_id: number; chapter: number; verse: number; whole: number | bigint }[];
   const asItStands = rows.filter((row) => Number(row.whole) === 1);
   return {

@@ -9,7 +9,10 @@ import { ChapterPages, fillChapterPages } from './lib/chapter-pages.ts';
 import { useCommentaryIndex } from './lib/commentary-index.ts';
 import { getSql, keepConnectionForSearches, withRetryBudget } from './lib/db.ts';
 import { loggFeil } from './lib/error-handler.ts';
+import { LOCALES } from './lib/i18n.ts';
+import { localeToContentLanguage } from './lib/lang.ts';
 import { setChapterPages, setContentVersionReader } from './lib/page-cache.ts';
+import { makeSearchIndex, useSearchIndex } from './lib/search-index.ts';
 
 await keepConnectionForSearches(true);
 
@@ -43,8 +46,9 @@ setContentVersionReader(() =>
   }, 0),
 );
 
-// Made when the first search asks for it (#382).
+// Made when the first search asks for them (#382, #404).
 useCommentaryIndex(true);
+useSearchIndex(true);
 
 const app = createApp();
 
@@ -53,6 +57,10 @@ const app = createApp();
 if (process.env.NODE_ENV === 'production') {
   setChapterPages(new ChapterPages(join(tmpdir(), 'bible-chapter-pages')));
   void fillChapterPages((url) => app.request(url));
+  // The first to search after a deploy also finds «Den bortkomne sønnen».
+  void (async () => {
+    for (const locale of LOCALES) await makeSearchIndex(localeToContentLanguage(locale));
+  })().catch((err) => loggFeil('[search-index] not made', err));
 }
 
 const port = Number(process.env.PORT || 8080);

@@ -51,6 +51,6 @@ export function everyWordIn(columns: string[], query: string): { where: string; 
 
 /** The same places in a text that is already read; `inside` also takes those inside another word. */
 export function wordPattern(queries: string[], flags: string, inside = false): RegExp {
-  const any = queries.map((q) => `${!inside && startsWord(q) && /^[\p{L}\p{N}]/u.test(q) ? '(?<![\\p{L}\\p{M}\\p{N}])' : ''}${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+  const any = queries.map((q) => `${!inside && startsWord(q) && /^[\p{L}\p{N}]/u.test(q) ? '(?<![\\p{L}\\p{M}\\p{N}])' : ''}${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ +/g, '[^\\p{L}\\p{M}\\p{N}]+')}`);
   return new RegExp(`(${any.join('|')})`, flags);
 }
