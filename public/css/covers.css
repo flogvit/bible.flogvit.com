@@ -96,7 +96,6 @@
 .cover > svg { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: auto; }
 /* Beside a line of text. */
 .cover-small { width: 34px; height: 44px; border-radius: 2px 4px 4px 2px; box-shadow: none; }
-.cover-round { width: 44px; height: 44px; border-radius: 50%; box-shadow: none; }
 
 /* A few on top of each other. */
 .covers { position: relative; flex: none; display: block; width: 66px; height: 54px; }

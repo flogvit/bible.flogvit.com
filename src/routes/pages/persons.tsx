@@ -249,7 +249,7 @@ r.get('/personer/:personId', async (c) => {
       {...banded({
         book, title: person.name, sub, open: true,
         // The figure stands beside it, so a long word is what needs a smaller letter.
-        len: longestWord <= 8 ? 1 : longestWord <= 11 ? 2 : 3,
+        len: longestWord <= 7 ? 1 : longestWord <= 11 ? 2 : 3,
         back: { href: '/personer', label: t('nav.persons') },
         art: <><PersonScene id={person.id} /><PersonArt id={person.id} bare cls="band-person" /></>,
         children: pictureVerse(person.id) && <p class="person-from"><DrawnFrom id={person.id} /></p>,

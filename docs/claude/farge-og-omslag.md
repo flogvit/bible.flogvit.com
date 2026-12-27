@@ -54,6 +54,29 @@ the shapes; always give the `,0`.
   church year and the dots of 1 to 12.
 - Nothing goes in a circle and nothing lasts over five seconds (WCAG 2.2.2).
 
+## The people (#409)
+
+Every person has a picture, put together from parts: a scene, a body, a head and a
+thing in the hand. The faces have no features.
+
+- **`public/img/people.svg`** has the parts, `public/css/people.css` the colours, and
+  **`src/lib/person-pictures.json`** which parts each person has
+  («look;behind;head;front;verse»). `src/views/person.tsx` draws it.
+- **A new person in free-bible** gets a picture with
+  `bun scripts/person-pictures.ts <persons.json>`, where the file is the list of all the
+  Norwegian persons. The best known are chosen by hand in
+  `scripts/person-pictures-known.txt`; the rest follow `person-picture-rules.ts`. Look
+  at what changed in the JSON: the script moves a picture that would be like another.
+  `test/person-pictures.test.ts` is red until it is done.
+- **An id that changes** needs its line in the known list and in
+  `person-id-aliases.ts`, or the picture and the address are lost.
+- **Who belongs together** (families, the people of a chapter, a story and an event) is
+  worked out by `src/lib/person-links.ts` from the persons in the base and kept in
+  `db_meta` (`person_links/*`). It is done at every import and every deploy, so nothing
+  is to be run by hand.
+- **«Who is here»** on the chapter page is links without JavaScript; `reading.js` makes
+  a press open the card.
+
 ## What is easily broken
 
 - **`<use>` and `file.svg?v=…#cover-32`:** `public/sw.js` must match an address with
@@ -74,5 +97,5 @@ the shapes; always give the `,0`.
 `book-covers` (66 of each, contrast in both themes, the verse exists), `page-colour`
 (every page in `PAGES` has a colour or a reason, and one `<h1>`), `book-band` (the 66
 names in eight languages take two lines at most and stay off the drawing),
-`front-page`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
+`front-page`, `person-pictures`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
 seconds on every page in `PAGES`, still when asked to be).

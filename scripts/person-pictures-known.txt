@@ -504,9 +504,7 @@ anammelek||idol-fire+two-cities||||2Kong 17,31
 meni||idol-moon+night||||Jes 65,11
 naama-sofars-hjemby-naama-ikke-en-person-men-et-stedsnavn-knyttet-til-jobs-venn-sofar||town+desert||||Job 2,11
 dan-stedsnavnet-dan-nevnt-i-1-mosebok-1414-ikke-en-person||town+city-wall||||1Mos 14,14
-silla||town+jerusalem||||2Kong 12,21
-lajisj||town+lake||||
-piton||town+pyramids||||2Mos 1,11
+silla|2 1 teal saffron|garden|dress|band long|scarlet-cord|1Mos 4,19
 esjan||town+tents||||Jos 15,52
 asor||town+garden||||Jos 11,10
 ohola||town+two-cities||||Esek 23,4

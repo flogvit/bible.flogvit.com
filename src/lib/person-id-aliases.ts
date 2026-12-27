@@ -22,6 +22,9 @@ export const PERSON_ID_ALIASES: Record<string, string> = {
   'abinadab-isais-snn-bror-av-david': 'abinadab-isais-sonn-bror-av-david',
   'adoramadoniram': 'adoniram',
   'ahasverusxerxes': 'ahasverus',
+  // The same woman was in the list twice (flogvit/free-bible#196).
+  'akinoam': 'ahinoam-fra-jisreel',
+  'merodsatisfied-baladan': 'merodak-baladan',
   'akasja-akabs-snn-konge-av-israel': 'akasja-akabs-sonn-konge-av-israel',
   'amon-amon-byens-verste-i-samaria-under-kong-akab': 'amon-amon-byens-overste-i-samaria-under-kong-akab',
   'ananias-øversteprest': 'ananias-oversteprest',
