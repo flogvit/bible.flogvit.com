@@ -272,3 +272,21 @@ describe('on a large screen', () => {
     expect(await fields()).toBe(2);
   });
 });
+
+test('every page begins at the edge of the logo on a wide screen', async () => {
+  await page.setViewport({ width: 1440, height: 900 });
+  const edges: Record<string, number> = {};
+  for (const path of ['/nb/innstillinger', '/nb/om', '/nb/bidra', '/nb/tilgjengelighet', '/nb/finnes-ikke', '/nb/personer', '/nb/mine', '/nb/offline']) {
+    await page.navigate(`${server.url.origin}${path}`);
+    edges[path] = await page.measure(() =>
+      Math.round(document.querySelector('h1')!.getBoundingClientRect().left - document.querySelector('.site-header-inner')!.getBoundingClientRect().left - parseFloat(getComputedStyle(document.querySelector('.site-header-inner')!).paddingLeft)),
+    );
+  }
+  expect(Object.entries(edges).filter(([, off]) => Math.abs(off) > 2)).toEqual([]);
+});
+
+test('all the parts of the stories are on one screen of 1440 × 900', async () => {
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.navigate(`${server.url.origin}/nb/historier`);
+  expect(await page.measure(() => [...document.querySelectorAll('.tile-art')].map((t) => t.getBoundingClientRect().bottom).filter((b) => b <= innerHeight).length)).toBe(16);
+});

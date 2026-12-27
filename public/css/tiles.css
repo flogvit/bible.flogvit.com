@@ -36,8 +36,8 @@
 }
 @media (min-width: 60em) {
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .tile-art { min-height: 168px; padding: 16px 18px; }
-  .tile-art > svg { right: -4px; bottom: -16px; width: 130px; height: 130px; }
+  .tile-art { min-height: 148px; padding: 14px 18px; }
+  .tile-art > svg { right: -4px; bottom: -16px; width: 120px; height: 120px; }
   .tile-art .tile-name { font-size: 1.4375rem; }
   .tile-art .tile-line { font-size: 0.9375rem; margin-top: 2px; }
   .tile-words { gap: 10px; }

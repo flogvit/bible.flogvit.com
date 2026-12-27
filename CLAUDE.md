@@ -157,7 +157,7 @@ bare på atomære verdier); **#70** mål på det språket som er mest utsatt;
 bredde (`wide`); **#90** lag får eksplisitt `z-index`; **#340** forsidens bøker er `<details>`;
 **#91** adressen bærer versrekka (`public/js/verse-hash.js`); **#93** en brekket
 linje eier ikke høyrekanten; **#94** studiepanelet er en kolonne eller ett trykk unna, ved
-samme brekkpunkt.
+samme brekkpunkt; **#390** hver side har fargen til en bok (`docs/claude/farge-og-omslag.md`).
 
 ## Lenker og tekst — skill `i18n-vakter`
 - **Alle interne lenker bruker `lhref(path)`** (#18), i øyene `localeHref(path)`;

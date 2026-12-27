@@ -799,6 +799,13 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   }
 }
 
+/* On a wide screen the pages with one column begin at the header's left edge, as the lists do (#394). */
+@media (min-width: 68.75em) {
+  .site-main { max-width: var(--maxw-wide); padding-inline: var(--chrome-pad); }
+  .site-main > :is(.user-main, .about-main, .mv-page, .astray) { max-width: calc(var(--maxw) - 40px); margin-inline: 0; }
+  .site-main > :is(.user-main, .about-main) .reading-container { margin-inline: 0; }
+}
+
 /* 404-sida — luftig og midtstilt tomtilstand. Sto som en inline `style` og var
    dermed usynlig for regelen over (og uslåelig av den). */
 .notfound-page {

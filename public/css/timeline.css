@@ -20,7 +20,7 @@
 .tl-layer.book-6 .tl-layer-in > svg { right: -22px; }
 .tl-layer-name { position: relative; max-width: calc(100% - 80px); }
 .tl-name { display: block; font-family: var(--font-serif); font-size: min(1.25rem, 8vw); font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; overflow-wrap: break-word; }
-.tl-line { display: block; max-width: calc(100% - 24px); font-size: 0.875rem; font-weight: 500; line-height: 1.35; }
+.tl-line { display: block; font-size: 0.875rem; font-weight: 500; line-height: 1.35; }
 .tl-seen { display: none; }
 .tl-open { padding: 4px 20px 6px; background: var(--paper); color: var(--ink); }
 .tl-event { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 50px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
