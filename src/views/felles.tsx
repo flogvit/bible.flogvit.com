@@ -33,6 +33,7 @@ export function ExpandRow({
   line,
   minor,
   open,
+  attrs,
   children,
 }: {
   /** The browser opens the row when the address ends in `#id`. */
@@ -41,10 +42,11 @@ export function ExpandRow({
   line?: Child;
   minor?: boolean;
   open?: boolean;
+  attrs?: Record<string, string>;
   children: Child;
 }) {
   return (
-    <details class={minor ? 'fl-expand is-minor' : 'fl-expand'} open={open}>
+    <details class={minor ? 'fl-expand is-minor' : 'fl-expand'} open={open} {...attrs}>
       <summary class="fl-row">
         <span class="fl-row-name">{name}</span>
         {line && <span class="fl-row-line">{line}</span>}
@@ -104,23 +106,18 @@ export function DrillLabel({ title, count, line, lineLang }: { title: Child; cou
   );
 }
 
-/** Choice of group, with the number of rows it leaves. Needs JavaScript, so felles.js shows it. */
-export function GroupSelect({
-  label,
-  all,
-  groups,
-}: {
-  label: string;
-  all: string;
-  groups: { id: string; name: string; count: number }[];
-}) {
+/** Choice of group, each with the number of rows it leaves. Needs JavaScript, so felles.js shows it. */
+export function GroupChips({ label, all, groups }: { label: string; all: string; groups: { id: string; name: string; count: number }[] }) {
+  const total = groups.reduce((n, g) => n + g.count, 0);
   return (
-    <select class="fl-select" data-group-select aria-label={label} hidden>
-      <option value="" selected>{all}</option>
-      {groups.map((g) => (
-        <option value={g.id} data-count={g.count}>{`${g.name} (${g.count})`}</option>
+    <div class="fl-chips" role="group" aria-label={label} data-group-chips hidden>
+      {[{ id: '', name: all, count: total }, ...groups].map((g) => (
+        <button type="button" class="fl-chip" value={g.id} aria-pressed={g.id === '' ? 'true' : 'false'}>
+          {g.name}
+          <span class="fl-chip-count"> {g.count}</span>
+        </button>
       ))}
-    </select>
+    </div>
   );
 }
 
@@ -179,10 +176,11 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: { path: 
   );
 }
 
-/** A row that is a link: a name, one line below it, and a number or a reference at the end. */
-export function LinkRow({ path, name, line, end }: { path: string; name: string; line?: Child; end?: Child }) {
+/** A row that is a link: a cover, a name, one line below it, and a number or a reference at the end. */
+export function LinkRow({ path, name, line, end, cover }: { path: string; name: string; line?: Child; end?: Child; cover?: Child }) {
   return (
     <a class="fl-row fl-link-row" href={lhref(path)}>
+      {cover}
       <span class="fl-link-text">
         <span class="fl-row-name">{name}</span>
         {line && <span class="fl-row-line">{line}</span>}

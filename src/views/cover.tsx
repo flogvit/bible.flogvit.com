@@ -45,6 +45,9 @@ export interface BandProps {
   children?: Child;
 }
 
+/** What a page with a band gives `Layout`: `<Layout {...banded({ book, title })}>`. */
+export const banded = (band: BandProps) => ({ book: band.book, band: <Band {...band} /> });
+
 /** The band at the top of a page: the title on the book's cloth, with its drawing. */
 export function Band({ book, title, heard, sub, back, open, chapter, children }: BandProps) {
   return (

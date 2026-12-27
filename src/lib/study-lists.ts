@@ -9,6 +9,7 @@
 import { wordPattern } from './word-match.ts';
 import { defaultBibleForLanguage, getAllPersonsData, getAllStories, type StoryData, type StoryReference } from './bible.ts';
 import { booksData } from './books-data.ts';
+import { mostIn, PAGE_BOOK } from './covers.ts';
 import { getSql } from './db.ts';
 import { currentContentLanguage } from './lang.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
@@ -39,24 +40,24 @@ export const ERAS = [
   'intertestamental', 'jesus', 'early-church',
 ];
 
-/** The parts the stories are in, in the order of the Bible, and the books each is about. */
-export const STORY_PARTS: { key: string; books: [number, number]; chapters?: [number, number] }[] = [
-  { key: 'skapelsen', books: [1, 1], chapters: [1, 10] },
-  { key: 'patriarkene', books: [1, 1], chapters: [4, 50] },
-  { key: 'moses', books: [2, 5] },
-  { key: 'oerkenvandringen', books: [2, 5] },
-  { key: 'landnaam', books: [6, 7] },
-  { key: 'dommerne', books: [7, 9] },
-  { key: 'kongetiden', books: [9, 14] },
-  { key: 'visdomslitteratur', books: [18, 22] },
-  { key: 'profetene', books: [23, 39] },
-  { key: 'eksil', books: [15, 27] },
-  { key: 'jesus-liv', books: [40, 43] },
-  { key: 'jesu-mirakler', books: [40, 43] },
-  { key: 'jesu-lignelser', books: [40, 42] },
-  { key: 'jesu-lidelse', books: [40, 43] },
-  { key: 'urkirken', books: [44, 66] },
-  { key: 'paulus', books: [44, 57] },
+/** The parts the stories are in, in the order of the Bible, the books each is about, and the book whose cover it has. */
+export const STORY_PARTS: { key: string; books: [number, number]; chapters?: [number, number]; cover: number }[] = [
+  { key: 'skapelsen', books: [1, 1], chapters: [1, 10], cover: 1 },
+  { key: 'patriarkene', books: [1, 1], chapters: [4, 50], cover: 13 },
+  { key: 'moses', books: [2, 5], cover: 2 },
+  { key: 'oerkenvandringen', books: [2, 5], cover: 4 },
+  { key: 'landnaam', books: [6, 7], cover: 6 },
+  { key: 'dommerne', books: [7, 9], cover: 7 },
+  { key: 'kongetiden', books: [9, 14], cover: 10 },
+  { key: 'visdomslitteratur', books: [18, 22], cover: 20 },
+  { key: 'profetene', books: [23, 39], cover: 24 },
+  { key: 'eksil', books: [15, 27], cover: 27 },
+  { key: 'jesus-liv', books: [40, 43], cover: 40 },
+  { key: 'jesu-mirakler', books: [40, 43], cover: 41 },
+  { key: 'jesu-lignelser', books: [40, 42], cover: 42 },
+  { key: 'jesu-lidelse', books: [40, 43], cover: 43 },
+  { key: 'urkirken', books: [44, 66], cover: 44 },
+  { key: 'paulus', books: [44, 57], cover: 55 },
 ];
 
 export interface PersonRow {
@@ -65,6 +66,8 @@ export interface PersonRow {
   title: string;
   era: string;
   roles: RoleKey[];
+  /** The book that names the person most: its cover stands before the name. */
+  book: number;
   /** How many places in the Bible name the person. */
   mentions: number;
   search: string;
@@ -116,6 +119,7 @@ export const personRows = () =>
         title: p.title,
         era: p.era,
         roles: [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
+        book: mostIn((p.references ?? []).map((ref) => ref.bookId)) ?? PAGE_BOOK.persons,
         mentions: p.references?.length ?? 0,
         search: [p.title, p.summary, ...p.roles, ...(p.aliases ?? [])].join(' ').toLowerCase(),
       }))

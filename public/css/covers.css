@@ -105,6 +105,9 @@
 .band-art { position: absolute; right: -8px; bottom: -14px; width: 136px; height: 136px; overflow: visible; }
 .band h1 { position: relative; max-width: calc(100% - 100px); margin: 0; color: inherit; font-family: var(--font-serif); font-size: 2rem; font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; hyphens: auto; overflow-wrap: anywhere; }
 .band p { position: relative; max-width: calc(100% - 100px); margin: 0.2rem 0 0; color: inherit; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
+.band-line { display: block; }
+.only-wide { display: none; }
+@media (min-width: 68.75em) { .only-wide { display: inline; } .only-narrow { display: none; } }
 .band a { color: inherit; }
 .band :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .band[data-len='2'] h1 { font-size: 1.6rem; }
@@ -119,10 +122,15 @@
 .band-chapter[data-len='1'] .band-art { right: 32px; }
 .band-chapter[data-len='1'] :is(h1, p) { max-width: calc(100% - 134px); }
 
+/* What comes below begins close to it. */
+.band ~ .site-main { padding-top: 14px; }
+@media (min-width: 68.75em) { .band ~ .site-main { padding-top: 22px; } }
+
 /* The opening: the first chapter of a book, a story, a person, a theme. */
 .band-open .band-in { min-height: 242px; }
 .band-open .band-art { right: -14px; bottom: -8px; width: 172px; height: 172px; }
 .band-open h1 { max-width: calc(100% - 44px); font-size: 2.75rem; line-height: 1.08; letter-spacing: -0.025em; }
+.band-open:not(.band-chapter) p { max-width: calc(100% - 140px); }
 .band-open[data-len='2'] h1 { font-size: 2.25rem; }
 .band-open[data-len='3'] h1 { font-size: 1.75rem; }
 .band-open.band-chapter .band-in { min-height: 290px; padding-top: 18px; }

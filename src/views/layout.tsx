@@ -625,7 +625,7 @@ export interface LayoutProps {
   wide?: boolean;
   /**
    * The book whose cover and colour the page has: the book of a chapter, or the
-   * one that stands for the page (`lib/page-book.ts`). Left out, the paper stays
+   * one that stands for the page (`PAGE_BOOK` in lib/covers.ts). Left out, the paper stays
    * as it is: settings, account, help and the manuscript editor.
    */
   book?: number;

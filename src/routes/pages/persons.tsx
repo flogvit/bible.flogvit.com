@@ -7,13 +7,14 @@ import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { PERSON_ID_ALIASES, normalizedPersonId } from '../../lib/person-id-aliases.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { banded, Cover } from '../../views/cover.tsx';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import { getPersonData } from '../../lib/bible.ts';
+import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
 import { ERAS, find, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
 import { currentIntlTag, layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
@@ -47,7 +48,7 @@ function PersonList({ rows }: { rows: PersonRow[] }) {
   return (
     <div class="fl-list" data-list-rows>
       {rows.map((p) => (
-        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.mentions || undefined} />
+        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.mentions || undefined} cover={<Cover book={p.book} cls="cover-round" />} />
       ))}
     </div>
   );
@@ -84,7 +85,9 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
   const title = role ? `${roleLabel(t, role)} — ${t('nav.persons')}` : t('persons.title');
 
   return c.html(
-    <Layout {...layoutProps(c)} wide
+    <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.persons, title: t('nav.persons'), sub: t('persons.count', { n: all.length }) })}
+      wide
       title={`${title}${at > 1 ? ` · ${t('pub.pageN', { page: String(at) })}` : ''} — FLOGVIT.bible`}
       description={t('persons.meta')}
       noindex={query.length > 0}
@@ -92,10 +95,6 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
       scripts={[FELLES_JS]}
     >
       <div class="fl-page">
-        <Breadcrumbs
-          items={role ? [{ label: t('nav.persons'), href: '/personer' }, { label: roleLabel(t, role) }] : [{ label: t('nav.persons') }]}
-        />
-        <h1>{t('nav.persons')}</h1>
         <SearchField action="/personer" query={query} placeholder={t('persons.searchAmong', { n: all.length })} />
         <ListResult>
           <ChipRow
@@ -202,23 +201,28 @@ r.get('/personer/:personId', async (c) => {
   const places = [...new Map((person.references ?? []).map((ref) => [`${ref.bookId}-${ref.chapterId}-${ref.verseId}`, { bookId: ref.bookId, chapter: ref.chapterId, verse: ref.verseId }])).values()];
   const songs = songsTagged(await songIndex(), 'persons', person.id);
 
+  const book = mostIn((person.references ?? []).map((ref) => ref.bookId)) ?? PAGE_BOOK.persons;
   const roles = new Intl.ListFormat(currentIntlTag(), { type: 'conjunction' }).format(person.roles);
-  const facts = [capitalize(roles), person.lifespan?.replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era)].filter(Boolean).join(' · ');
+  const when = person.lifespan?.replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era);
+  const sub = (
+    <>
+      {person.title}
+      {when && <span class="band-line">{when}</span>}
+    </>
+  );
 
   return c.html(
     <Layout {...layoutProps(c)}
+      {...banded({ book, title: person.name, sub, open: true, back: { href: '/personer', label: t('nav.persons') } })}
       wide
       title={`${person.name} — FLOGVIT.bible`}
       description={withoutRefCodes(person.summary).slice(0, 155)}
       styles={DETAIL_STYLES}
       scripts={DETAIL_SCRIPTS}
     >
-      <Breadcrumbs items={[{ label: t('nav.persons'), href: '/personer' }, { label: person.name }]} />
       <div class="dt-page">
         <div class="dt-main">
-          <h1>{person.name}</h1>
-          <p class="dt-what">{person.title}</p>
-          {facts && <p class="dt-facts">{facts}</p>}
+          {roles && <p class="dt-facts">{capitalize(roles)}</p>}
           {person.aliases && person.aliases.length > 0 && (
             <p class="dt-facts">{t('pe.alsoKnownAs')} {person.aliases.join(', ')}</p>
           )}
@@ -228,11 +232,11 @@ r.get('/personer/:personId', async (c) => {
 
           {events.length > 0 && (
             <DetailSection title={t('persons.life')}>
-              <div class="fl-list">
+              <ol class="dt-path">
                 {events.map(({ event, text }) => (
-                  <EventRow title={event.title} description={withoutRefCodes(event.description)} text={text} />
+                  <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} />
                 ))}
-              </div>
+              </ol>
             </DetailSection>
           )}
         </div>
@@ -270,17 +274,23 @@ r.get('/personer/:personId', async (c) => {
   );
 });
 
-/** Something that happened, and where to read it. One we have no text for is not a link, and promises none (#73). */
-function EventRow({ title, description, text }: { title: string; description: string; text?: Passage }) {
+/**
+ * A stop on the path through a life, with the cover of the book it stands in.
+ * One we have no text for is not a link, and promises none (#73).
+ */
+function Stop({ title, description, text, book }: { title: string; description: string; text?: Passage; book: number }) {
   const start = text && passageStart(text);
   const inside = (
     <>
-      <span class="fl-row-name">{title}</span>
-      {start && <span class="fl-row-end">{start.label}</span>}
-      <span class="fl-row-line">{description}</span>
+      <Cover book={book} />
+      <span class="dt-stop-text">
+        <span class="fl-row-name">{title}</span>
+        {start && <span class="dt-stop-ref">{start.label}</span>}
+        <span class="fl-row-line">{description}</span>
+      </span>
     </>
   );
-  return start ? <a class="fl-row dt-event" href={lhref(start.path)}>{inside}</a> : <div class="fl-row dt-event">{inside}</div>;
+  return <li class={`book-${book}`}>{start ? <a class="dt-stop" href={lhref(start.path)}>{inside}</a> : <div class="dt-stop">{inside}</div>}</li>;
 }
 
 export default r;

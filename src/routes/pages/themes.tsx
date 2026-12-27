@@ -5,11 +5,13 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { banded, CoverArt } from '../../views/cover.tsx';
+import { DotSymbols, NumberDots } from '../../views/number-dots.tsx';
+import { minutesLabel } from '../../views/minutes.ts';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
-import { ExpandRow, FELLES_CSS, FELLES_JS, GroupSelect, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
+import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
@@ -26,6 +28,7 @@ import {
   themeTitle,
 } from '../../lib/bible.ts';
 import { getBookInfoById, bookAbbrById, bookNameById } from '../../lib/books-data.ts';
+import { mostIn, PAGE_BOOK, readingMinutes } from '../../lib/covers.ts';
 import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
 import { find, STORY_PARTS, storyRows } from '../../lib/study-lists.ts';
 import { verseSpan } from '../../lib/verse-ref-label.ts';
@@ -42,38 +45,31 @@ const storyCat = (t: Translator, key: string) => tEnum(t, 'story.cat.', key);
 
 // ---------- /temaer ----------
 
+/** The sections of a theme; one in the old text format has a line per part, and no verses. */
+const themeSections = (content: string) => {
+  try {
+    return (JSON.parse(content) as ThemeData).sections;
+  } catch {
+    return [];
+  }
+};
+
+/** The book most of a theme's verses are in. */
+const themeBook = (content: string) =>
+  mostIn(themeSections(content).flatMap((s) => s.verses.flatMap((ref) => (ref.verses ?? [ref.verse]).map(() => ref.bookId)))) ?? PAGE_BOOK.themes;
+
+/** Every theme on one screen, as words in the colours of their books. «Abraham - father of faith» says the rest on its own page. */
 r.get('/temaer', async (c) => {
   const t = tFor(c);
-  const query = c.req.query('q')?.trim() ?? '';
-  const themes = (await getAllThemes()).map((theme) => {
-    let line = '';
-    let search = theme.content;
-    try {
-      const parsed = JSON.parse(theme.content) as ThemeData;
-      line = parsed.introduction ?? '';
-      search = [line, ...(parsed.sections || []).flatMap((s) => [s.title, s.description ?? ''])].join(' ');
-    } catch {
-      // A theme in the old text format: its first line says what it is about.
-      line = theme.content.split('\n').find((l) => l.trim())?.split(':')[0] ?? '';
-    }
-    return { id: theme.name, title: themeTitle(theme), line: withoutRefCodes(line), search: search.toLowerCase() };
-  });
-  const shown = query ? find(themes, query, (th) => th.title, (th) => th.search) : themes;
+  const themes = (await getAllThemes()).map((theme) => ({ id: theme.name, name: themeTitle(theme).split(' - ')[0]!, book: themeBook(theme.content) }));
 
   return c.html(
-    <Layout {...layoutProps(c)} wide title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
-      <div class="fl-page">
-        <Breadcrumbs items={[{ label: t('nav.themes') }]} />
-        <h1>{t('nav.themes')}</h1>
-        <SearchField action="/temaer" query={query} placeholder={t('themes.searchPh')} />
-        <ListResult>
-          {query && <Hits n={shown.length} none={t('themes.noMatch')} />}
-          <div class="fl-list">
-            {shown.map((th) => (
-              <LinkRow path={`/temaer/${encodeURIComponent(th.id)}`} name={th.title} line={th.line && <span class="fl-clamp">{th.line}</span>} />
-            ))}
-          </div>
-        </ListResult>
+    <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.themes, title: t('nav.themes'), sub: t('themes.count', { n: themes.length }) })}
+      wide title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} styles={[FELLES_CSS, 'tiles.css']}>
+      <div class="tile-words">
+        {themes.map((th) => (
+          <a class={`tile tile-word book-${th.book}`} href={lhref(`/temaer/${encodeURIComponent(th.id)}`)}>{th.name}</a>
+        ))}
       </div>
     </Layout>,
   );
@@ -103,17 +99,17 @@ r.get('/temaer/:tema', async (c) => {
   const sections = await Promise.all(parts.map(async (part, i) => ({ ...part, id: `del-${i + 1}`, texts: await passages(part.verses, read) })));
 
   return c.html(
-    <Layout {...layoutProps(c)} wide title={`${title} — FLOGVIT.bible`} description={(json?.introduction && withoutRefCodes(json.introduction).slice(0, 155)) || `${t('themes.studyFallback')}: ${title}`} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
-      <Breadcrumbs items={[{ label: t('nav.themes'), href: '/temaer' }, { label: title }]} />
+    <Layout {...layoutProps(c)}
+      {...banded({ book: themeBook(theme.content), title, open: true, back: { href: '/temaer', label: t('nav.themes') } })}
+      wide title={`${title} — FLOGVIT.bible`} description={(json?.introduction && withoutRefCodes(json.introduction).slice(0, 155)) || `${t('themes.studyFallback')}: ${title}`} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
-        <div class="dt-head">
-          <h1>{title}</h1>
-          {json?.introduction && (
+        {json?.introduction && (
+          <div class="dt-head">
             <p class="dt-intro">
               <InlineRefs text={json.introduction} />
             </p>
-          )}
-        </div>
+          </div>
+        )}
         {sections.length > 1 && (
           <nav class="dt-aside dt-contents" aria-label={t('dt.contents')}>
             {sections.map((s) => (
@@ -165,10 +161,10 @@ r.get('/historier', async (c) => {
   const hits = query ? find(stories, query, (s) => s.title, (s) => s.search) : [];
 
   return c.html(
-    <Layout {...layoutProps(c)} wide title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+    <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.stories, title: t('stories.title'), sub: t('stories.inParts', { n: stories.length, parts: STORY_PARTS.length }) })}
+      wide title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS, 'tiles.css']} scripts={[FELLES_JS]}>
       <div class="fl-page">
-        <Breadcrumbs items={[{ label: t('nav.stories') }]} />
-        <h1>{t('stories.title')}</h1>
         <SearchField action="/historier" query={query} placeholder={t('stories.searchAmong', { n: stories.length })} />
         <ListResult>
           {query ? (
@@ -181,14 +177,13 @@ r.get('/historier', async (c) => {
               </div>
             </>
           ) : (
-            <div class="fl-list">
+            <div class="tiles">
               {STORY_PARTS.map((part) => (
-                <LinkRow
-                  path={`/historier/kategori/${part.key}`}
-                  name={storyCat(t, part.key)}
-                  line={partBooks(part)}
-                  end={stories.filter((s) => s.category === part.key).length}
-                />
+                <a class={`tile tile-art book-${part.cover}`} href={lhref(`/historier/kategori/${part.key}`)}>
+                  <CoverArt book={part.cover} />
+                  <span class="tile-name">{storyCat(t, part.key)}</span>
+                  <span class="tile-line">{t('stories.count', { n: stories.filter((s) => s.category === part.key).length })}</span>
+                </a>
               ))}
             </div>
           )}
@@ -212,16 +207,13 @@ r.get('/historier/kategori/:part', async (c) => {
   const name = storyCat(t, part.key);
 
   return c.html(
-    <Layout {...layoutProps(c)} wide title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+    <Layout {...layoutProps(c)}
+      {...banded({ book: part.cover, title: name, sub: `${partBooks(part)} · ${t('stories.count', { n: stories.length })}`, back: { href: '/historier', label: t('nav.stories') } })}
+      wide title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
-        <Breadcrumbs items={[{ label: t('nav.stories'), href: '/historier' }, { label: name }]} />
-        <h1>{name}</h1>
-        <div class="fl-head">
-          <p class="fl-count" role="status" data-group-count={t('stories.count')}>{t('stories.count', { n: stories.length })}</p>
-          {books.length > 1 && (
-            <GroupSelect label={t('st.book')} all={t('stories.allBooks')} groups={books.map((b) => ({ id: b.id, name: b.name, count: b.rows.length }))} />
-          )}
-        </div>
+        {books.length > 1 && (
+          <GroupChips label={t('st.book')} all={t('stories.allBooks')} groups={books.map((b) => ({ id: b.id, name: b.name, count: b.rows.length }))} />
+        )}
         {books.map((b) => (
           <Section title={b.name} group={b.id}>
             <div class="fl-list">
@@ -269,14 +261,22 @@ r.get('/historier/:slug', async (c) => {
   const at = all.findIndex((s) => s.slug === story.slug);
   const neighbour = (i: number) => (all[i] ? { path: `/historier/${all[i].slug}`, name: all[i].title } : undefined);
   const refPath = (ref: StoryReference) => verseUrl(getBookInfoById(ref.bookId)?.short_name ?? '', ref.startChapter, ref.startVerse, ref.startChapter === ref.endChapter ? ref.endVerse : undefined);
+  const part = STORY_PARTS.find((p) => p.key === data.category);
+  const words = told.flatMap((x) => x.verses).reduce((n, v) => n + v.text.split(/\s+/).length, 0);
   const refName = (ref: StoryReference) => `${bookNameById(ref.bookId)} ${verseSpan(ref)}`;
 
   return c.html(
-    <Layout {...layoutProps(c)} wide title={`${data.title} — FLOGVIT.bible`} description={data.description && withoutRefCodes(data.description).slice(0, 155)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
-      <Breadcrumbs items={[{ label: t('nav.stories'), href: '/historier' }, { label: storyCat(t, data.category), href: `/historier/kategori/${data.category}` }, { label: data.title }]} />
+    <Layout {...layoutProps(c)}
+      {...banded({
+        book: whole[0]?.ref.bookId ?? part?.cover ?? PAGE_BOOK.stories,
+        title: data.title,
+        sub: whole[0] && `${refName(whole[0].ref)} · ${minutesLabel(readingMinutes(words), t)}`,
+        open: true,
+        back: { href: `/historier/kategori/${data.category}`, label: storyCat(t, data.category) },
+      })}
+      wide title={`${data.title} — FLOGVIT.bible`} description={data.description && withoutRefCodes(data.description).slice(0, 155)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-main">
-          <h1>{data.title}</h1>
           {data.description && (
             <p class="dt-intro">
               <InlineRefs text={data.description} />
@@ -284,10 +284,9 @@ r.get('/historier/:slug', async (c) => {
           )}
           {told.map(({ ref, verses }) => (
             <section class="dt-story">
-              <h2>
-                <a href={lhref(refPath(ref))}>{refName(ref)}</a>
-              </h2>
+              {told.length > 1 && <h2>{refName(ref)}</h2>}
               <VerseText bookId={ref.bookId} verses={verses} />
+              <a class="fl-link" href={lhref(refPath(ref))}>{t('fl.readInChapter')}</a>
             </section>
           ))}
           {elsewhere.map(({ ref, verses }) => (
@@ -313,21 +312,35 @@ r.get('/historier/:slug', async (c) => {
 interface NumberRow {
   number: number;
   meaning: string;
+  /** The book the number is mentioned most in. */
+  book: number;
   search: string;
 }
 
+const numberBook = (data: NumberSymbolismData) => mostIn(data.references.map((ref) => ref.bookId)) ?? PAGE_BOOK.numbers;
+
 const NUMBER_GROUPS: [number, number][] = [[1, 12], [13, 99], [100, 999], [1000, Infinity]];
 
-function NumberRows({ rows }: { rows: NumberRow[] }) {
+/** «The number 11 stands for disorder»: the number is above it, so the line begins with what it means. */
+const withoutNumber = (meaning: string, n: number) => {
+  const rest = meaning.replace(new RegExp(`^\\p{L}+ ${n} \\p{L}+ `, 'u'), '');
+  return rest === meaning ? meaning : rest.charAt(0).toUpperCase() + rest.slice(1);
+};
+
+/** Each number with its dots: large tiles say what it means, small ones only which it is. */
+function NumberTiles({ rows, small }: { rows: NumberRow[]; small?: boolean }) {
   const t = tCtx();
   const bare = rows.filter((n) => !n.meaning);
   return (
     <>
-      <div class="fl-list">
+      <div class={small ? 'tiles tiles-small' : 'tiles tiles-numbers'}>
         {rows.filter((n) => n.meaning).map((n) => (
-          <a class="fl-row fl-link-row fl-number-row" href={lhref(`/tall/${n.number}`)}>
-            <span class="fl-number">{n.number}</span>
-            <span class="fl-link-text fl-clamp">{n.meaning}</span>
+          <a class={`tile tile-number book-${n.book}`} href={lhref(`/tall/${n.number}`)}>
+            <span class="tile-number-head">
+              <span class="tile-digits">{n.number}</span>
+              <NumberDots n={n.number} />
+            </span>
+            <span class={small ? 'sr-only' : 'tile-line'}>{withoutNumber(n.meaning, n.number)}</span>
           </a>
         ))}
       </div>
@@ -348,9 +361,9 @@ r.get('/tall', async (c) => {
   const numbers: NumberRow[] = (await getAllNumberSymbolism()).map((n) => {
     try {
       const d = JSON.parse(n.content) as NumberSymbolismData;
-      return { number: n.number, meaning: d.meaning ?? '', search: `${d.meaning} ${d.description}`.toLowerCase() };
+      return { number: n.number, meaning: d.meaning ?? '', book: numberBook(d), search: `${d.meaning} ${d.description}`.toLowerCase() };
     } catch {
-      return { number: n.number, meaning: '', search: '' };
+      return { number: n.number, meaning: '', book: PAGE_BOOK.numbers, search: '' };
     }
   });
   const digits = query.replace(/[\s.,]/g, '');
@@ -359,16 +372,17 @@ r.get('/tall', async (c) => {
     : find(numbers, query, (n) => n.meaning, (n) => n.search);
 
   return c.html(
-    <Layout {...layoutProps(c)} wide title={`${t('nav.numbers')} — FLOGVIT.bible`} description={t('numbers.meta')} noindex={query.length > 0} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+    <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.numbers, title: t('nav.numbers'), sub: t('numbers.lead', { n: numbers.length }) })}
+      wide title={`${t('nav.numbers')} — FLOGVIT.bible`} description={t('numbers.meta')} noindex={query.length > 0} styles={[FELLES_CSS, 'tiles.css']} scripts={[FELLES_JS]}>
       <div class="fl-page">
-        <Breadcrumbs items={[{ label: t('nav.numbers') }]} />
-        <h1>{t('numbers.title')}</h1>
+        <DotSymbols />
         <SearchField action="/tall" query={query} placeholder={t('numbers.searchPh')} />
         <ListResult>
           {query ? (
             <>
               <Hits n={hits.length} none={t('numbers.noMatch')} />
-              <NumberRows rows={hits} />
+              <NumberTiles rows={hits} />
             </>
           ) : (
             NUMBER_GROUPS.map(([from, to]) => {
@@ -379,7 +393,7 @@ r.get('/tall', async (c) => {
                     <h2 class="fl-count">{to === Infinity ? t('numbers.from', { n: from }) : `${from}–${to}`}</h2>
                     <span class="fl-row-end">{rows.length}</span>
                   </summary>
-                  <NumberRows rows={rows} />
+                  <NumberTiles rows={rows} small={from > 1} />
                 </details>
               );
             })
@@ -406,13 +420,11 @@ r.get('/tall/:number', async (c) => {
   const places = data.references.map((ref) => ({ bookId: ref.bookId, chapter: ref.chapterId, verse: ref.fromVerseId, end: ref.toVerseId }));
 
   return c.html(
-    <Layout {...layoutProps(c)} wide title={`${t('numbers.crumb', { n: data.number })}: ${data.meaning} — FLOGVIT.bible`} description={data.description.slice(0, 155)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
-      <Breadcrumbs items={[{ label: t('nav.numbers'), href: '/tall' }, { label: t('numbers.crumb', { n: data.number }) }]} />
+    <Layout {...layoutProps(c)}
+      {...banded({ book: numberBook(data), title: String(data.number), sub: withoutNumber(data.meaning, data.number), open: true, back: { href: '/tall', label: t('nav.numbers') } })}
+      wide title={`${t('numbers.crumb', { n: data.number })}: ${data.meaning} — FLOGVIT.bible`} description={data.description.slice(0, 155)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-main">
-          <h1 class="dt-number">
-            <span>{data.number}</span> {data.meaning}
-          </h1>
           <div class="dt-text">
             {data.description}
             {data.footnotes && data.footnotes.length > 0 && <Footnotes footnotes={data.footnotes} defaultOpen />}

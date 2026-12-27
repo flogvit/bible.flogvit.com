@@ -3,15 +3,17 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { Band, banded, Cover, CoverArt } from '../../views/cover.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { EditionCredit } from '../../views/edition-credit.tsx';
 import { DETAIL_STYLES, TopicRow } from '../../views/detail.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
-import { ExpandRow, FELLES_CSS, FELLES_JS, GroupSelect, Hits, LinkRow, ListResult, RunningVerses, Section } from '../../views/felles.tsx';
+import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, RunningVerses, Section } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { find } from '../../lib/study-lists.ts';
-import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
+import { PAGE_BOOK } from '../../lib/covers.ts';
+import { arcPath, BASE, bookLine } from '../../lib/prophecy-arcs.ts';
+import { verseRefBook, verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
 import { bookAbbrByShort, gospelName, GOSPELS } from '../../lib/books-data.ts';
 import {
   getProphecies,
@@ -65,6 +67,11 @@ function ProphecyPassage({ what, passage }: { what: string; passage: ProphecyRef
     </div>
   );
 }
+
+/** Where something stands, on the colour of its book. */
+const RefTile = ({ passage }: { passage: ProphecyReference }) => (
+  <span class={`ref-tile book-${passage.book_id}`}>{prophecyRefLabel(passage)}</span>
+);
 
 // ---------- /oversettelser/:id (info per oversettelse) ----------
 //
@@ -122,6 +129,12 @@ r.get('/oversettelser/:id', async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
+      {...banded({
+        book: PAGE_BOOK.translations,
+        title: name,
+        sub: meta.name?.en && meta.name.en !== name ? <span lang="en">{meta.name.en}</span> : undefined,
+        back: { href: '/oversettelser', label: t('nav.translations') },
+      })}
       title={`${name} — ${t('nav.translations')} — FLOGVIT.bible`}
       description={t('ed.metaDesc', { name: edition.abbreviation ? `${name} (${edition.abbreviation})` : name })}
       styles={['overview.css']}
@@ -129,19 +142,6 @@ r.get('/oversettelser/:id', async (c) => {
     >
       <div class="overview-main">
         <div class="container">
-          <Breadcrumbs
-            items={[
-              { label: tCtx()('nav.translations'), href: '/oversettelser' },
-              { label: edition.abbreviation ?? name },
-            ]}
-          />
-          <header>
-            <h1>{name}</h1>
-            {meta.name?.en && meta.name.en !== name ? (
-              <p class="overview-intro" lang="en">{meta.name.en}</p>
-            ) : null}
-          </header>
-
           <section class="overview-section">
             <h2>{t('ed.about')}</h2>
             <dl class="edition-facts">
@@ -333,37 +333,52 @@ r.get('/profetier', async (c) => {
     .filter((g) => g.rows.length > 0);
 
   return c.html(
-    <Layout {...layoutProps(c)} wide
+    <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.prophecies, title: t('nav.prophecies'), sub: (
+        <>
+          <span class="only-narrow">{t('pr.count', { n: prophecies.length })}</span>
+          <span class="only-wide">{t('pr.fromTo', { n: prophecies.length })}</span>
+        </>
+      ) })}
+      wide
       title={`${t('pr.title')} — FLOGVIT.bible`}
       description={t('pr.meta')}
-      styles={DETAIL_STYLES}
-      scripts={[FELLES_JS, 'tagging.js']}
+      styles={[...DETAIL_STYLES, 'prophecies.css']}
+      scripts={[FELLES_JS, 'tagging.js', 'prophecies.js']}
     >
       <div class="fl-page">
-        <Breadcrumbs items={[{ label: tCtx()('nav.prophecies') }]} />
-        <h1>{t('nav.prophecies')}</h1>
-        <div class="fl-head">
-          <p class="fl-count" role="status" data-group-count={t('pr.count')}>
-            {t('pr.count', { n: prophecies.length })}
-          </p>
-          <GroupSelect
-            label={t('pr.topic')}
-            all={t('pr.allTopics')}
-            groups={groups.map((g) => ({ id: g.id, name: g.name, count: g.rows.length }))}
-          />
-        </div>
+        <figure class="pr-arcs">
+          <svg viewBox="0 0 1000 152" preserveAspectRatio="none" role="img" aria-label={t('pr.arcs')}>
+            {bookLine.map((b) => (
+              <rect class={`book-mark book-${b.id}`} x={b.x.toFixed(1)} y={BASE + 2} width={Math.max(0.5, b.width - 1).toFixed(1)} height="9" />
+            ))}
+            {groups.flatMap((g) => g.rows.flatMap((p) => p.fulfillments.map((f) => (
+              <path class={`book-mark book-${p.prophecy.book_id}`} data-arc={p.id} data-topic={g.id} d={arcPath(p.prophecy, f)} />
+            ))))}
+          </svg>
+          <figcaption>
+            <span>{t('st.ot')}</span>
+            <span>{t('st.nt')}</span>
+          </figcaption>
+        </figure>
+        <GroupChips
+          label={t('pr.topic')}
+          all={t('pr.allTopics')}
+          groups={groups.map((g) => ({ id: g.id, name: g.name, count: g.rows.length }))}
+        />
 
         {groups.map((g) => (
           <Section title={g.name} group={g.id}>
             {g.rows.map((p) => (
               <ExpandRow
                 name={p.title}
+                attrs={{ 'data-prophecy': p.id }}
                 line={
-                  <>
-                    {prophecyRefLabel(p.prophecy)} <span class="fl-arrow" aria-hidden="true">→</span>
-                    <span class="sr-only"> {t('pr.fulfilledIn')} </span>{' '}
-                    {p.fulfillments.map(prophecyRefLabel).join(' · ')}
-                  </>
+                  <span class="pr-refs">
+                    <RefTile passage={p.prophecy} /> <span class="fl-arrow" aria-hidden="true">→</span>
+                    <span class="sr-only"> {t('pr.fulfilledIn')} </span>
+                    {p.fulfillments.map((f) => <><RefTile passage={f} />{' '}</>)}
+                  </span>
                 }
               >
                 <ProphecyPassage what={t('pr.theProphecy')} passage={p.prophecy} />
@@ -398,32 +413,49 @@ r.get('/paralleller', async (c) => {
     .filter((s) => s.rows.length > 0);
 
   return c.html(
-    <Layout {...layoutProps(c)} wide
+    <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.parallels, title: t('nav.parallels'), sub: t('pa.events', { n: parallels.length }) })}
+      wide
       title={`${t('pa.title')} — FLOGVIT.bible`}
       description={t('pa.meta')}
-      styles={[FELLES_CSS]}
+      styles={[FELLES_CSS, 'parallels.css']}
       scripts={[FELLES_JS]}
     >
-      <div class="fl-page">
-        <Breadcrumbs items={[{ label: t('nav.parallels') }]} />
-        <h1>{t('nav.parallels')}</h1>
-        <p class="fl-note">{t('pa.lead')}</p>
-        <div class="fl-head">
-          <p class="fl-count" role="status" data-group-count={t('pa.count')}>{t('pa.count', { n: parallels.length })}</p>
-          <GroupSelect
-            label={t('common.allParts')}
-            all={t('common.allParts')}
-            groups={sections.map((s) => ({ id: s.id, name: s.name, count: s.rows.length }))}
-          />
+      <div class="fl-page pa-page">
+        <GroupChips
+          label={t('common.allParts')}
+          all={t('common.allParts')}
+          groups={sections.map((s) => ({ id: s.id, name: s.name, count: s.rows.length }))}
+        />
+        <div class="pa-head" aria-hidden="true">
+          {GOSPELS.map((g, i) => (
+            <span>
+              <Cover book={40 + i} />
+              <span class="pa-short">{verseRefBook(40 + i)}</span>
+              <span class="pa-long">{gospelName(g)}</span>
+            </span>
+          ))}
         </div>
         {sections.map((s) => (
-          <Section title={s.name} group={s.id}>
-            <div class="fl-list">
-              {s.rows.map((p) => (
-                <LinkRow path={`/paralleller/${p.id}`} name={p.title} line={passagesOf(p).map(passageLabel).join(' · ')} />
-              ))}
-            </div>
-          </Section>
+          <section class="pa-section" data-group={s.id}>
+            <h2>{s.name}</h2>
+            {s.rows.map((p) => (
+              <a class="pa-row" href={lhref(`/paralleller/${p.id}`)}>
+                <span class="fl-row-name">{p.title}</span>
+                <span class="pa-cells">
+                  {GOSPELS.map((g, i) => {
+                    const passage = p.passages?.[g];
+                    return passage ? (
+                      <span class={`pa-cell book-${40 + i}`}>
+                        <span class="sr-only">{gospelName(g)} </span>
+                        {verseSpan({ startChapter: passage.chapter, startVerse: passage.verse_start, endChapter: passage.chapter, endVerse: passage.verse_end })}{' '}
+                      </span>
+                    ) : <span class="pa-cell is-empty" />;
+                  })}
+                </span>
+              </a>
+            ))}
+          </section>
         ))}
       </div>
     </Layout>,
@@ -443,6 +475,12 @@ r.get('/paralleller/:id', async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
+      {...banded({
+        book: passages[0]?.book_id ?? PAGE_BOOK.parallels,
+        title: parallel.title,
+        sub: passages.map(passageLabel).join(' · '),
+        back: { href: '/paralleller', label: t('nav.parallels') },
+      })}
       title={`${parallel.title} — ${t('pa.title')} — FLOGVIT.bible`}
       description={parallel.notes?.slice(0, 155) || t('pa.meta')}
       wide
@@ -450,13 +488,11 @@ r.get('/paralleller/:id', async (c) => {
       scripts={[FELLES_JS, 'parallels.js']}
     >
       <div class="container">
-        <Breadcrumbs items={[{ label: t('nav.parallels'), href: '/paralleller' }, { label: parallel.title }]} />
-        <h1>{parallel.title}</h1>
         {parallel.notes && <p class="fl-note"><InlineRefs text={parallel.notes} /></p>}
         <div class="pa-choice" data-parallel-choice hidden>
           <div class="pa-tabs" role="group" aria-label={t('pa.gospel')}>
             {passages.map((p) => (
-              <button type="button" class="pa-tab" aria-pressed="false" data-gospel={p.gospel}>
+              <button type="button" class={`pa-tab book-${p.book_id}`} aria-pressed="false" data-gospel={p.gospel}>
                 <span class="pa-tab-name">{gospelName(p.gospel)}</span>
                 <span class="pa-tab-ref">{passageLabel(p).replace(/^\D+/, '')}</span>
               </button>
@@ -472,7 +508,7 @@ r.get('/paralleller/:id', async (c) => {
         <div class="pa-texts">
           {passages.map((p) => (
             <section class="pa-text" data-gospel={p.gospel}>
-              <h2 class="pa-gospel">{gospelName(p.gospel)}</h2>
+              <h2 class="pa-gospel"><Cover book={p.book_id} /> {gospelName(p.gospel)}</h2>
               <RunningVerses
                 bookId={p.book_id}
                 chapter={p.chapter}
@@ -533,15 +569,90 @@ function periodYears(t: Translator, events: TimelineEvent[]): string {
   return from < 0 === to < 0 ? `${Math.abs(from)}–${year(to)}` : `${year(from)} – ${year(to)}`;
 }
 
-/** /tidslinje: the periods (#343), or what a search finds in all of them. */
+/** The book whose cover a period has. Between the testaments there is no book. */
+const PERIOD_BOOK: Record<string, number> = {
+  creation: 1, patriarchs: 13, exodus: 2, conquest: 6, 'united-kingdom': 10, 'divided-kingdom': 12, exile: 27, return: 15, jesus: 43, 'early-church': 44,
+};
+
+/** The creation has no year; it is given the height of this many. */
+const WITHOUT_YEARS = 160;
+const yearsOf = (events: TimelineEvent[]) => {
+  const years = events.map((e) => e.year).filter((y) => y !== null);
+  return years.length ? Math.max(...years) - Math.min(...years) : WITHOUT_YEARS;
+};
+
+/** So many of the important events are seen in a layer on a wide screen, and so many when it opens. */
+const SEEN = 3;
+const OPENED = 8;
+
+/** A period as a layer in the ground: the longer it was, the thicker. It opens to the important events. */
+function Layer({ id, name, events }: { id: string; name: string; events: TimelineEvent[] }) {
+  const t = tCtx();
+  const book = PERIOD_BOOK[id];
+  const major = events.filter((e) => e.importance === 'major');
+  return (
+    <details class={book ? `tl-layer book-${book}` : 'tl-layer is-between'} style={`--years:${yearsOf(events)}`}>
+      <summary>
+        <span class="tl-layer-in">
+          {book && <CoverArt book={book} />}
+          <span class="tl-layer-name">
+            <span class="tl-name">{name}</span>
+            <span class="tl-line">{`${periodYears(t, events)} · ${t('tl.count', { n: events.length })}`}</span>
+          </span>
+          <span class="tl-seen" aria-hidden="true">
+            {major.slice(0, SEEN).map((e) => (
+              <span>
+                {e.title}
+                <span>{e.year_display}</span>
+              </span>
+            ))}
+          </span>
+        </span>
+      </summary>
+      <div class="tl-open">
+        <div class="tl-events">
+          {major.slice(0, OPENED).map((e) => (
+            <a class="tl-event" href={lhref(`/tidslinje/${id}#${e.id}`)}>
+              <span class="fl-row-name">{e.title}</span>
+              {e.year_display && <span class="fl-row-end">{e.year_display}</span>}
+            </a>
+          ))}
+        </div>
+        <a class="fl-link" href={lhref(`/tidslinje/${id}`)}>{t('tl.allIn', { n: events.length })}</a>
+      </div>
+    </details>
+  );
+}
+
+/** /tidslinje: the periods as layers, or what a search finds in all of them. */
 r.get('/tidslinje', async (c) => {
   const t = tFor(c);
   const query = c.req.query('q')?.trim() ?? '';
   const { periods, events } = await getBibleTimeline();
   const hits = query ? find(events, query, (e) => e.title, (e) => (e.description ?? '').toLowerCase()) : [];
+  const band = (
+    <>
+      <Band book={PAGE_BOOK.timeline} title={t('nav.timeline')} sub={
+        <>
+          {t('tl.count', { n: events.length })}
+          <span class="only-wide">. {t('tl.taller')}</span>
+        </>
+      } />
+      {!query && (
+        <div class="tl-layers">
+          {periods.map((p) => {
+            const own = events.filter((e) => e.period_id === p.id);
+            return own.length > 0 && <Layer id={p.id} name={p.name} events={own} />;
+          })}
+        </div>
+      )}
+    </>
+  );
 
   return c.html(
     <Layout {...layoutProps(c)} wide
+      book={PAGE_BOOK.timeline}
+      band={band}
       title={`${t('tl.title')} — FLOGVIT.bible`}
       description={t('tl.meta')}
       noindex={query.length > 0}
@@ -549,26 +660,14 @@ r.get('/tidslinje', async (c) => {
       scripts={[FELLES_JS]}
     >
       <div class="fl-page">
-        <Breadcrumbs items={[{ label: t('nav.timeline') }]} />
-        <h1>{t('nav.timeline')}</h1>
+        {/* No typing ahead: the answer takes the place of the layers, which stand above. */}
         <SearchField action="/tidslinje" query={query} placeholder={t('tl.searchAmong', { n: events.length })} />
-        <ListResult>
-          {query ? (
-            <>
-              <Hits n={hits.length} none={t('tl.noMatch')} />
-              <EventRows events={hits} minorToo />
-            </>
-          ) : (
-            <div class="fl-list tl-periods">
-              {periods.map((p) => {
-                const own = events.filter((e) => e.period_id === p.id);
-                return own.length > 0 && (
-                  <LinkRow path={`/tidslinje/${p.id}`} name={p.name} line={periodYears(t, own)} end={own.length} />
-                );
-              })}
-            </div>
-          )}
-        </ListResult>
+        {query && (
+          <ListResult>
+            <Hits n={hits.length} none={t('tl.noMatch')} />
+            <EventRows events={hits} minorToo />
+          </ListResult>
+        )}
       </div>
     </Layout>,
   );
@@ -585,17 +684,21 @@ r.get('/tidslinje/:period', async (c) => {
   const next = periods[at + 1];
 
   return c.html(
-    <Layout {...layoutProps(c)} wide
+    <Layout {...layoutProps(c)}
+      {...banded({
+        book: PERIOD_BOOK[period.id] ?? PAGE_BOOK.timeline,
+        title: period.name,
+        sub: `${periodYears(t, own)} · ${t('tl.count', { n: own.length })}`,
+        back: { href: '/tidslinje', label: t('nav.timeline') },
+      })}
+      wide
       title={`${period.name} — ${t('tl.title')} — FLOGVIT.bible`}
       description={`${period.name}. ${period.description ?? ''}`}
       styles={[FELLES_CSS, 'timeline.css']}
       scripts={[FELLES_JS]}
     >
       <div class="fl-page tl-period">
-        <Breadcrumbs items={[{ label: t('nav.timeline'), href: '/tidslinje' }, { label: period.name }]} />
-        <h1>{period.name}</h1>
         <div class="fl-head">
-          <p class="fl-count">{periodYears(t, own)}</p>
           <label class="tl-all">
             <input type="checkbox" class="tl-all-box" /> {t('fl.showAll', { n: own.length })}
           </label>
@@ -648,6 +751,7 @@ r.get('/statistikk', async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.statistics, title: t('nav.statistics') })}
       title={`${t('st.title')} — FLOGVIT.bible`}
       description={t('st.meta')}
       styles={['overview.css']}
@@ -655,9 +759,6 @@ r.get('/statistikk', async (c) => {
     >
       <div class="overview-main">
         <div class="container">
-          <Breadcrumbs items={[{ label: tCtx()('nav.statistics') }]} />
-          <h1>{t('st.title')}</h1>
-
           <section class="overview-section">
             <h2>{t('st.overview')}</h2>
             <div class="stat-grid">

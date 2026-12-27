@@ -1,0 +1,19 @@
+/* The prophecies as arcs from the Old Testament to the New (docs/claude/farge-og-omslag.md). */
+.pr-arcs { margin: 0; padding: 2px 0 8px; background: var(--paper); }
+.pr-arcs svg { display: block; width: 100%; height: 152px; overflow: visible; }
+.pr-arcs rect { fill: var(--mark); }
+.pr-arcs path { fill: none; stroke: var(--mark); stroke-width: 1.3; vector-effect: non-scaling-stroke; opacity: 0.6; transition: opacity 0.16s; }
+.pr-arcs.is-chosen path { opacity: 0.09; }
+.pr-arcs.is-chosen path.is-on { opacity: 1; stroke-width: 2.4; }
+.pr-arcs figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; font-size: 0.875rem; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .pr-arcs path { transition: none; } }
+
+.pr-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 3px; }
+.ref-tile { padding: 3px 9px; border-radius: 6px; background: var(--a); color: var(--t); font-size: 0.8125rem; font-weight: 700; line-height: 1.4; white-space: nowrap; }
+
+@media (max-width: 59.99em) {
+  /* The arcs answer to what is chosen below, so they stay in sight; not when the text is large or the phone lies down. */
+  @media (min-height: 40em) { .pr-arcs { position: sticky; top: var(--header-h, 3.5rem); z-index: 2; margin: 0 -4px; padding: 2px 4px 8px; } }
+  .fl-page:has(> .pr-arcs) .fl-section-title { position: static; }
+}
+@media (min-width: 60em) { .pr-arcs svg { height: 300px; } }
