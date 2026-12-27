@@ -23,7 +23,7 @@
 /* The ring does not grow with the text: with large text the day stands below it. */
 @container (max-width: 20em) { .cy-wheel-day { position: static; width: auto; margin-top: 8px; transform: none; } }
 @media (hover: hover) { .cy-wheel-link:hover .cy-wheel-name { text-decoration: underline; text-underline-offset: 3px; } }
-.cy-text { display: flex; align-items: center; gap: 14px; min-height: 62px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.cy-text { display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 6px 0; box-sizing: border-box; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .cy-text .cover-small { width: 30px; height: 40px; }
 .cy-text .fl-row-name { font-size: 1.125rem; }
 .cy-text .icon { flex: none; color: var(--ink-2); }

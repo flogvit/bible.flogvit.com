@@ -111,15 +111,16 @@
 .band { position: relative; overflow: hidden; background: var(--a); color: var(--t); }
 .band-in { position: relative; box-sizing: border-box; max-width: var(--maxw-wide); min-height: 94px; margin: 0 auto; padding: 17px 20px 14px; }
 .band-art { position: absolute; right: -8px; bottom: -14px; width: 136px; height: 136px; overflow: visible; }
-.band h1 { position: relative; max-width: calc(100% - 100px); margin: 0; color: inherit; font-family: var(--font-serif); font-size: 2rem; font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; hyphens: auto; overflow-wrap: anywhere; }
+/* The size stops at a share of the screen, so a word is not divided when the text is large on a narrow phone. */
+.band h1 { position: relative; max-width: calc(100% - 100px); margin: 0; color: inherit; font-family: var(--font-serif); font-size: min(2rem, 10vw); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; hyphens: auto; overflow-wrap: anywhere; }
 .band p { position: relative; max-width: calc(100% - 100px); margin: 0.2rem 0 0; color: inherit; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
 .band-line { display: block; }
 .only-wide { display: none; }
 @media (min-width: 68.75em) { .only-wide { display: inline; } .only-narrow { display: none; } }
 .band a { color: inherit; }
 .band :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.band[data-len='2'] h1 { font-size: 1.6rem; }
-.band[data-len='3'] h1 { font-size: 1.375rem; }
+.band[data-len='2'] h1 { font-size: min(1.6rem, 8.2vw); }
+.band[data-len='3'] h1 { font-size: min(1.375rem, 7.4vw); }
 .band-chapter[data-len='3']:not(.band-open) h1 { max-width: calc(100% - 118px); }
 /* One step up: «‹ People». */
 .band-back { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0 -4px -5px; padding-right: 10px; font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
@@ -129,7 +130,7 @@
 /* A chapter has the button for reading mode at the top right: the drawing moves aside when the title is short. */
 .band-chapter .band-in:not(:has(p)) { min-height: 78px; }
 .band-chapter[data-len='1'] .band-art { right: 32px; }
-.band-chapter[data-len='1'] :is(h1, p) { max-width: calc(100% - 134px); }
+.band-chapter[data-len='1'] :is(h1, p) { max-width: calc(100% - 150px); }
 
 /* What comes below begins close to it, at the same edge. */
 .band ~ .site-main { padding-top: 14px; }
@@ -139,18 +140,20 @@
 /* The opening: the first chapter of a book, a story, a person, a theme. */
 .band-open .band-in { min-height: 242px; }
 .band-open .band-art { right: -14px; bottom: -8px; width: 172px; height: 172px; }
-.band-open h1 { max-width: calc(100% - 44px); font-size: 2.75rem; line-height: 1.08; letter-spacing: -0.025em; }
+.band-open h1 { max-width: calc(100% - 44px); font-size: min(2.75rem, 13.5vw); line-height: 1.08; letter-spacing: -0.025em; }
 .band-open:not(.band-chapter) p { max-width: calc(100% - 140px); }
-.band-open[data-len='2'] h1 { font-size: 2.25rem; }
-.band-open[data-len='3'] h1 { font-size: 1.75rem; }
-.band-open.band-chapter .band-in { min-height: 290px; padding-top: 18px; }
+.band-open[data-len='2'] h1 { font-size: min(2.25rem, 11vw); }
+.band-open[data-len='3'] h1 { font-size: min(1.75rem, 9.5vw); }
+.band-open.band-chapter .band-in { display: flex; flex-direction: column; min-height: 290px; padding-top: 18px; }
 .band-open.band-chapter .band-art { right: -8px; bottom: -14px; width: 208px; height: 208px; }
 .band-open.band-chapter h1 { max-width: calc(100% - 44px); }
-.band-open.band-chapter[data-len='1'] h1 { font-size: 3rem; }
+.band-open.band-chapter[data-len='1'] h1 { font-size: min(3rem, 14vw); }
 
 @media (max-width: 359px) {
   .band-art, .band-chapter[data-len='1'] .band-art { right: -24px; width: 120px; height: 120px; }
   .band:not(.band-open) :is(h1, p) { max-width: calc(100% - 78px); }
+  .band-open:not(.band-chapter) .band-art { right: -24px; width: 124px; height: 124px; }
+  .band-open.band-chapter[data-len] .band-from { max-width: calc(100% - 84px); }
 }
 
 @media (min-width: 68.75em) {
