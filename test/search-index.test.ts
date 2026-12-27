@@ -140,6 +140,11 @@ describe('verses with a word like the one typed', () => {
     expect(versesLike('ånd', 'osnb')!.words).not.toContain('and');
   });
 
+  test('another ending of the word counts, also a shorter one', () => {
+    const words = versesLike('profetens', 'osnb')!.words;
+    for (const w of ['profet', 'profeten', 'profeter']) expect(words).toContain(w);
+  });
+
   test('a Greek word in our letters is still the Greek word', async () => {
     expect((await quick('agape')).map((h) => h.kind)).toEqual(['greek']);
   });
