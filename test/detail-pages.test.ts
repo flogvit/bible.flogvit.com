@@ -65,7 +65,8 @@ const open = async (path: string, width = 390) => {
 describe('short, on a phone', () => {
   for (const [path, screens] of [
     // The opening of round 3 (#393) is a third of a screen on its own.
-    ['/nb/personer/moses', 3.25],
+    // The life and the family have pictures (#409).
+    ['/nb/personer/moses', 3.6],
     ['/nb/historier/jesus-og-nikodemus', 4.5],
     ['/nb/temaer/kjerlighet', 7],
     ['/nb/tall/1', 3],
@@ -83,7 +84,7 @@ describe('the songs and the topics', () => {
       await open(path);
       const seen = await page.measure(() => {
         const row = document.querySelector<HTMLDetailsElement>('.dt-songs')!;
-        const main = document.querySelector('.dt-main')!;
+        const main = document.querySelector('.dt-main, .pe-life')!;
         return {
           open: row.open,
           count: row.querySelector('.fl-row-end')!.textContent,
@@ -165,15 +166,14 @@ describe('a person', () => {
   });
 
   test('nobody in the family is under «See also» too', async () => {
-    const family = /<dl class="dt-family">.*?<\/dl>/s.exec(await html('/nb/personer/moses'))![0];
-    const people = [...family.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
+    const people = [...(await html('/nb/personer/moses')).matchAll(/class="face" href="([^"]+)"/g)].map((m) => m[1]!);
     expect(people.length).toBeGreaterThan(5);
     expect(new Set(people).size).toBe(people.length);
   });
 
   test('two columns on a wide screen, one on a phone', async () => {
     const beside = () =>
-      page.measure(() => document.querySelector('.dt-aside')!.getBoundingClientRect().left >= document.querySelector('.dt-main')!.getBoundingClientRect().right);
+      page.measure(() => document.querySelector('.dt-aside, .pe-life')!.getBoundingClientRect().left >= document.querySelector('.dt-main, .pe-about')!.getBoundingClientRect().right);
     for (const path of ['/nb/personer/moses', '/nb/temaer/kjerlighet', '/nb/historier/jesus-og-nikodemus', '/nb/tall/7', '/nb/dager/julaften']) {
       await open(path, 1280);
       expect([path, await beside()]).toEqual([path, true]);
