@@ -195,7 +195,7 @@ describe('contrib-sider', () => {
     const html = await res.text();
     // Back to /bidra after the login (flogvit-com-konto#62).
     const back = encodeURIComponent('https://bible.flogvit.com' + L('/bidra'));
-    expect(html).toContain(`class="contrib-login-cta" href="https://flogvit.com/konto/?return=${back}"`);
+    expect(html).toContain(`class="card-main" href="https://flogvit.com/konto/?return=${back}"`);
     expect(html).not.toContain('data-ref-template');
   });
 
