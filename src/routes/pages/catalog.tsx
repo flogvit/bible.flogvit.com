@@ -16,7 +16,8 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { PAGE_BOOK } from '../../lib/covers.ts';
+import { banded } from '../../views/cover.tsx';
 import { Markdown } from '../../views/markdown.tsx';
 import { layoutProps, tFor, tCtx, lhref, currentIntlTag } from '../../lib/i18n.ts';
 import { catalogPagePath, getPublication, listCatalog } from '../../lib/publications.ts';
@@ -58,18 +59,16 @@ async function renderCatalog(c: Context<AppEnv>, page: number) {
     <Layout {...layoutProps(c)}
       title={`${t('pub.catalog')} — FLOGVIT.bible`}
       description={t('pub.intro')}
+      {...banded({
+        book: PAGE_BOOK.catalog,
+        title: t('pub.catalog'),
+        sub: current > 1 && t('pub.pageN', { page: String(current) }),
+        back: current > 1 ? { href: '/manuskripter/katalog', label: t('pub.catalog') } : undefined,
+      })}
       styles={['user.css', 'mine.css']}
     >
       <div class="user-main">
         <div class="reading-container">
-          <Breadcrumbs
-            items={
-              current > 1
-                ? [{ label: tCtx()('pub.catalog'), href: '/manuskripter/katalog' }, { label: tCtx()('pub.pageN', { page: String(current) }) }]
-                : [{ label: tCtx()('pub.catalog') }]
-            }
-          />
-          <h1>{t('pub.catalog')}</h1>
           <p class="user-intro">{t('pub.intro')}</p>
 
           <div class="user-list">
@@ -132,23 +131,18 @@ r.get('/manuskripter/katalog/:slug', async (c) => {
     <Layout {...layoutProps(c)}
       title={`${pub.title} — ${t('pub.catalog')} — FLOGVIT.bible`}
       description={t('pub.detailMeta', { name: pub.authorName || t('pub.anonymous') })}
+      {...banded({
+        book: PAGE_BOOK.catalog,
+        title: pub.title,
+        sub: [pub.authorName ? t('pub.by', { name: pub.authorName }) : t('pub.byAnonymous'), pub.decidedAt != null && fmtDate(pub.decidedAt)].filter(Boolean).join(' · '),
+        back: { href: '/manuskripter/katalog', label: t('pub.catalog') },
+      })}
       styles={['user.css', 'mine.css']}
       scripts={['publication.js']}
     >
       <div class="user-main">
         <div class="reading-container">
-          <Breadcrumbs
-            items={[
-              { label: tCtx()('pub.catalog'), href: '/manuskripter/katalog' },
-              { label: pub.title },
-            ]}
-          />
           <article class="devotional-article">
-            <h1>{pub.title}</h1>
-            <p class="user-card-meta">
-              {pub.authorName ? t('pub.by', { name: pub.authorName }) : t('pub.byAnonymous')}
-              {pub.decidedAt != null ? ` · ${fmtDate(pub.decidedAt)}` : ''}
-            </p>
             <Markdown quotes text={pub.content} />
           </article>
 

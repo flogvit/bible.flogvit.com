@@ -9,6 +9,9 @@
 // innstillinger-knapp. Source Serif 4 beholdes som langlesningstypografi
 // (STYLE.md tillater det for langlesnings-produkter).
 
+import { booksData } from '../lib/books-data.ts';
+import { PAGE_BOOK } from '../lib/covers.ts';
+import { Cover } from './cover.tsx';
 import { Icon } from './icons.tsx';
 import { STI, lenketekst } from '../lib/tilgjengelighet.ts';
 import { raw } from 'hono/html';
@@ -330,29 +333,29 @@ const navGroups = (t: Translator): { label: string; links: { href: string; label
 ];
 
 /** The menu on a phone (#353): everything on one screen. The first is the Bible itself. */
-const phoneMenu = (t: Translator): { label: string; links: { href: string; label: string }[] }[] => [
+const phoneMenu = (t: Translator): { label: string; links: { href: string; label: string; book?: number }[] }[] => [
   {
     label: t('menu.lookUp'),
     links: [
-      { href: '/personer', label: t('nav.persons') },
-      { href: '/temaer', label: t('nav.themes') },
-      { href: '/historier', label: t('nav.stories') },
-      { href: '/tidslinje', label: t('nav.timeline') },
-      { href: '/profetier', label: t('nav.prophecies') },
-      { href: '/paralleller', label: t('menu.parallels') },
-      { href: '/dager', label: t('nav.days') },
-      { href: '/tall', label: t('nav.numbers') },
-      { href: '/statistikk', label: t('nav.statistics') },
-      { href: '/manuskripter/katalog', label: t('pub.catalog') },
+      { href: '/personer', book: PAGE_BOOK.persons, label: t('nav.persons') },
+      { href: '/temaer', book: PAGE_BOOK.themes, label: t('nav.themes') },
+      { href: '/historier', book: PAGE_BOOK.stories, label: t('nav.stories') },
+      { href: '/tidslinje', book: PAGE_BOOK.timeline, label: t('nav.timeline') },
+      { href: '/profetier', book: PAGE_BOOK.prophecies, label: t('nav.prophecies') },
+      { href: '/paralleller', book: PAGE_BOOK.parallels, label: t('menu.parallels') },
+      { href: '/dager', book: PAGE_BOOK.churchYear, label: t('nav.days') },
+      { href: '/tall', book: PAGE_BOOK.numbers, label: t('nav.numbers') },
+      { href: '/statistikk', book: PAGE_BOOK.statistics, label: t('nav.statistics') },
+      { href: '/manuskripter/katalog', book: PAGE_BOOK.catalog, label: t('pub.catalog') },
     ],
   },
   {
     label: t('nav.mine'),
     links: [
-      { href: '/mine-vers', label: t('nav.myVerses') },
-      { href: '/lesekart', label: t('nav.readingMap') },
-      { href: '/leseplan', label: t('home.readingPlans') },
-      { href: '/manuskripter', label: t('nav.manuscripts') },
+      { href: '/mine-vers', book: PAGE_BOOK.myVerses, label: t('nav.myVerses') },
+      { href: '/lesekart', book: PAGE_BOOK.readingMap, label: t('nav.readingMap') },
+      { href: '/leseplan', book: PAGE_BOOK.plans, label: t('home.readingPlans') },
+      { href: '/manuskripter', book: PAGE_BOOK.manuscripts, label: t('nav.manuscripts') },
     ],
   },
   {
@@ -500,15 +503,20 @@ function Header({ t, locale }: { t: Translator; locale: Locale }) {
               </a>
               <a href={lhref('/')} class="menu-read">
                 {t('menu.read')}
-                <Icon name="forward" />
+                <span class="menu-books" aria-hidden="true">
+                  {booksData.map((b) => <span class={`book-mark book-${b.id}`} />)}
+                </span>
               </a>
               {phoneMenu(t).map((g) => (
                 <section>
                   <h2 class="menu-title">{g.label}</h2>
-                  <ul class="menu-links">
+                  <ul class={g.links[0]!.book ? 'menu-links menu-tiles' : 'menu-links'}>
                     {g.links.map((l) => (
                       <li>
-                        <a href={lhref(l.href)}>{l.label}</a>
+                        <a href={lhref(l.href)}>
+                          {l.book && <Cover book={l.book} />}
+                          <span>{l.label}</span>
+                        </a>
                       </li>
                     ))}
                   </ul>

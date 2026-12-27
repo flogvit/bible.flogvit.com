@@ -12,7 +12,7 @@ import { currentContentLanguage } from './lang.ts';
 import { greekKey, hebrewKey, hebrewPattern, latinAsGreek, latinIsHebrew, plainGreek } from './original-letters.ts';
 import { parseReference } from './reference-parser.ts';
 import { verseRefName } from './verse-ref-label.ts';
-import { queryWords, wordIn, wordPattern } from './word-match.ts';
+import { queryWords, wordForms, wordIn, wordPattern } from './word-match.ts';
 
 export type Testament = 'ot' | 'nt';
 const TESTAMENTS: Record<Testament, [number, number]> = { ot: [1, 39], nt: [40, 66] };
@@ -310,43 +310,69 @@ export interface VerseHit extends SearchResult {
   original?: string;
 }
 
-export interface VerseHits {
-  /** Verses in each book, whatever is chosen. */
-  byBook: Map<number, number>;
-  /** Verses in what is chosen. */
-  total: number;
-  verses: VerseHit[];
-}
-
-export interface Within {
-  testament?: Testament;
-  bookId?: number;
-}
-
 export type Place = [book: number, chapter: number, verse: number];
 
 const placeOf = (row: { book_id: number; chapter: number; verse: number }): Place => [row.book_id, row.chapter, row.verse];
 
 const PLACES_SQL_HEAD = 'SELECT v.book_id, v.chapter, v.verse, ';
 // FORCE INDEX: reads the edition, not the whole table (#282). Sorted in JS for the same reason.
-const PLACES_SQL_FROM = ' AS whole FROM verses v FORCE INDEX (idx_verses_bible) WHERE v.bible = ? AND ';
+const PLACES_SQL_FROM = ' FROM verses v FORCE INDEX (idx_verses_bible) WHERE v.bible = ? AND ';
+
+const inOrder = (places: Place[]) => places.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+
+/** The verses with a word, and how it stands there. */
+export interface WordPlaces {
+  /** Where a word begins with it. */
+  places: Place[];
+  /** The ones of them that have it as a word of its own. */
+  whole: Place[];
+  /** Where it only stands inside another word. */
+  inside: Place[];
+  /** What to mark in the text. */
+  marks: string[];
+}
 
 /**
  * Every verse with the query as it stands; without any, every verse with all of
- * its words. `marks` is what to mark in the text. The edition is read once (#382):
- * a verse with the query as it stands has all of its words.
+ * its words. The edition is read once (#382).
  */
-export async function placesWith(query: string, bible: string): Promise<{ places: Place[]; marks: string[] }> {
-  const whole = wordIn('v.text', query);
-  const words = queryWords(query);
-  const each = words.length > 1 ? words.map((word) => wordIn('v.text', word)) : [whole];
+export async function placesWith(query: string, bible: string): Promise<WordPlaces> {
+  const { anywhere, words, text } = wordForms('v.text', query);
+  const several = queryWords(query);
+  if (several.length < 2) {
+    if (!words) return { places: await placesWhere('v.text LIKE ?', [anywhere], bible), whole: [], inside: [], marks: [query] };
+    const rows = (await getSql().unsafe(
+      `${PLACES_SQL_HEAD}${text} LIKE ? AS starts, ${text} LIKE ? AS whole${PLACES_SQL_FROM}v.text LIKE ?`,
+      [`% ${words}%`, `% ${words} %`, bible, anywhere],
+    )) as unknown as { book_id: number; chapter: number; verse: number; starts: number | bigint; whole: number | bigint }[];
+    const only = (keep: (row: (typeof rows)[number]) => boolean) => inOrder(rows.filter(keep).map(placeOf));
+    return {
+      places: only((row) => Number(row.starts) === 1),
+      whole: only((row) => Number(row.whole) === 1),
+      inside: only((row) => Number(row.starts) === 0),
+      marks: [query],
+    };
+  }
+  // A verse with the query as it stands has all of its words.
+  const phrase = wordIn('v.text', query);
+  const each = several.map((word) => wordIn('v.text', word));
   const rows = (await getSql().unsafe(
-    PLACES_SQL_HEAD + whole.where + PLACES_SQL_FROM + each.map((w) => w.where).join(' AND '),
-    [...whole.params, bible, ...each.flatMap((w) => w.params)],
+    `${PLACES_SQL_HEAD}${phrase.where} AS whole${PLACES_SQL_FROM}${each.map((w) => w.where).join(' AND ')}`,
+    [...phrase.params, bible, ...each.flatMap((w) => w.params)],
   )) as unknown as { book_id: number; chapter: number; verse: number; whole: number | bigint }[];
   const asItStands = rows.filter((row) => Number(row.whole) === 1);
-  const places = (asItStands.length ? asItStands : rows).map(placeOf).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
-  return { places, marks: asItStands.length ? [query] : words };
+  return {
+    places: inOrder((asItStands.length ? asItStands : rows).map(placeOf)),
+    whole: [],
+    inside: [],
+    marks: asItStands.length ? [query] : several,
+  };
+}
+
+async function placesWhere(where: string, params: string[], bible: string): Promise<Place[]> {
+  const rows = (await getSql().unsafe(`${PLACES_SQL_HEAD}1 AS hit${PLACES_SQL_FROM}${where}`, [bible, ...params])) as unknown as
+    { book_id: number; chapter: number; verse: number }[];
+  return inOrder(rows.map(placeOf));
 }
 
 /** Every verse with an original word. Hebrew is compared letter by letter with its vowels: Saul is not Sheol. */
@@ -367,32 +393,24 @@ const VERSES_AT_SQL = `
   LEFT JOIN verses o ON o.book_id = p.book AND o.chapter = p.chapter AND o.verse = p.verse AND o.bible = ?
   ORDER BY p.n`;
 
-/** One page of the places, in the reader's edition, with the original beside it when they are an original word's. */
-export async function versesAt(
-  all: Place[], word: OriginalWord | null, bible: string, { testament, bookId }: Within, limit: number, offset: number,
-): Promise<VerseHits> {
-  const byBook = new Map<number, number>();
-  for (const [book] of all) byBook.set(book, (byBook.get(book) ?? 0) + 1);
-  const chosen = all.filter(([book]) => (bookId ? book === bookId : !testament || inTestament(book, testament)));
-  const shown = chosen.slice(offset, offset + limit);
-  const rows = shown.length
-    ? (await getSql().unsafe(VERSES_AT_SQL, [JSON.stringify(shown), bible, word ? EDITION[word.language].text : ''])) as unknown as
-        { book: number; chapter: number; verse: number; text: string | null; original: string | null }[]
-    : [];
-  const verses = rows.map((row) => {
+/** The verses at some places, in the reader's edition, with the original beside it when they are an original word's. */
+export async function versesAt(places: Place[], word: OriginalWord | null, bible: string): Promise<VerseHit[]> {
+  if (!places.length) return [];
+  const rows = (await getSql().unsafe(VERSES_AT_SQL, [JSON.stringify(places), bible, word ? EDITION[word.language].text : ''])) as unknown as
+    { book: number; chapter: number; verse: number; text: string | null; original: string | null }[];
+  return rows.map((row) => {
     const book = getBookInfoById(row.book)!;
     return {
       book_id: book.id, book_name_no: book.name_no, book_short_name: book.short_name, chapter: row.chapter, verse: row.verse,
       text: row.text ?? '', original: row.original ?? undefined,
     };
   });
-  return { byBook, total: chosen.length, verses };
 }
 
 /** The text cut at what was searched for, so it can be marked. */
-export function markedParts(text: string, marks: string[]): { text: string; hit: boolean }[] {
+export function markedParts(text: string, marks: string[], inside = false): { text: string; hit: boolean }[] {
   if (!marks.length) return [{ text, hit: false }];
-  return text.split(wordPattern(marks, 'giu')).map((part, i) => ({ text: part, hit: i % 2 === 1 })).filter((p) => p.text);
+  return text.split(wordPattern(marks, 'giu', inside)).map((part, i) => ({ text: part, hit: i % 2 === 1 })).filter((p) => p.text);
 }
 
 export const bookBySlug = (slug: string | undefined): BookInfo | undefined =>

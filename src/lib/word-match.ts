@@ -24,12 +24,17 @@ export const queryWords = (query: string): string[] => query.split(/\s+/).filter
  * `\n`, and its n is no letter of the word after it.
  */
 export function wordIn(column: string, query: string): { where: string; params: string[] } {
-  const anywhere = `%${likeEscape(query)}%`;
-  if (!startsWord(query)) return { where: `${column} LIKE ?`, params: [anywhere] };
-  const words = query.replace(NOT_WORD, ' ').trim();
+  const { anywhere, words, text } = wordForms(column, query);
+  if (!words) return { where: `${column} LIKE ?`, params: [anywhere] };
+  return { where: `(${column} LIKE ? AND ${text} LIKE ?)`, params: [anywhere, `% ${words}%`] };
+}
+
+/** What `wordIn()` compares: the column with a space around every word, and the query as it is written there. */
+export function wordForms(column: string, query: string): { anywhere: string; words: string | null; text: string } {
   return {
-    where: `(${column} LIKE ? AND CONCAT(' ', REGEXP_REPLACE(${column}, '\\\\\\\\[a-z]|[^\\\\p{L}\\\\p{M}\\\\p{N}]+', ' ')) LIKE ?)`,
-    params: [anywhere, `% ${words}%`],
+    anywhere: `%${likeEscape(query)}%`,
+    words: startsWord(query) ? query.replace(NOT_WORD, ' ').trim() : null,
+    text: `CONCAT(' ', REGEXP_REPLACE(${column}, '\\\\\\\\[a-z]|[^\\\\p{L}\\\\p{M}\\\\p{N}]+', ' '), ' ')`,
   };
 }
 
@@ -44,8 +49,8 @@ export function everyWordIn(columns: string[], query: string): { where: string; 
   };
 }
 
-/** The same places in a text that is already read. */
-export function wordPattern(queries: string[], flags: string): RegExp {
-  const any = queries.map((q) => `${startsWord(q) && /^[\p{L}\p{N}]/u.test(q) ? '(?<![\\p{L}\\p{M}\\p{N}])' : ''}${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+/** The same places in a text that is already read; `inside` also takes those inside another word. */
+export function wordPattern(queries: string[], flags: string, inside = false): RegExp {
+  const any = queries.map((q) => `${!inside && startsWord(q) && /^[\p{L}\p{N}]/u.test(q) ? '(?<![\\p{L}\\p{M}\\p{N}])' : ''}${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
   return new RegExp(`(${any.join('|')})`, flags);
 }

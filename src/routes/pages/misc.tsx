@@ -10,11 +10,16 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { assetUrl, importedModules } from '../../lib/static-cache.ts';
 import { Layout, pageScripts } from '../../views/layout.tsx';
+import type { Child } from 'hono/jsx';
+import { coverVerse, PAGE_BOOK } from '../../lib/covers.ts';
+import { CoverArt } from '../../views/cover.tsx';
+import { SearchField } from '../../views/search-field.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { layoutProps, makeT, tFor, type Locale, lhref } from '../../lib/i18n.ts';
-import { booksData, bookName, bookAbbr } from '../../lib/books-data.ts';
+import { booksData, bookName, bookAbbr, getBookInfoById } from '../../lib/books-data.ts';
 import { getOriginalLanguage, offlineEditions } from '../../lib/bible.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
+import { verseRefName } from '../../lib/verse-ref-label.ts';
 import { MCP_URL } from '../../lib/mcp-info.ts';
 import { raw } from 'hono/html';
 import { STI, beskrivelse, lenketekst, side, tittel } from '../../lib/tilgjengelighet.ts';
@@ -363,26 +368,36 @@ r.get('/offline-fallback', async (c) => {
  */
 export function GonePage({ locale, path }: { locale: Locale; path: string }) {
   const t = makeT(locale);
-  return (
-    <Layout locale={locale} path={path} title={`${t('error.gone')} — FLOGVIT.bible`}>
-      <div class="reading-container notfound-page">
-        <h1>{t('error.gone')}</h1>
-        <p>{t('error.goneBody')}</p>
-        <a href={lhref('/')}>{t('error.goHome')}</a>
-      </div>
-    </Layout>
-  );
+  return <Astray locale={locale} path={path} title={t('error.gone')}>{t('error.goneBody')}</Astray>;
 }
 
 /** 404-siden — koblet via app.notFound i app.ts. */
 export function NotFoundPage({ locale, path }: { locale: Locale; path: string }) {
   const t = makeT(locale);
+  const [before, after] = t('error.wentAstray').split('{home}');
   return (
-    <Layout locale={locale} path={path} title={`${t('error.notFound')} — FLOGVIT.bible`}>
-      <div class="reading-container notfound-page">
-        <h1>404 – {t('error.notFound')}</h1>
-        <p>{t('error.notFoundBody')}</p>
-        <a href={lhref('/')}>{t('error.goHome')}</a>
+    <Astray locale={locale} path={path} title={t('error.notFound')}>
+      {before}
+      <a href={lhref('/')}>{t('error.homeLink')}</a>
+      {after}
+    </Astray>
+  );
+}
+
+/** The sheep that went astray, and a search field: where a reader comes who did not find the page. */
+function Astray({ locale, path, title, children }: { locale: Locale; path: string; title: string; children: Child }) {
+  const t = makeT(locale);
+  const verse = coverVerse(PAGE_BOOK.notFound);
+  return (
+    <Layout locale={locale} path={path} book={PAGE_BOOK.notFound} title={`${title} — FLOGVIT.bible`} styles={['felles.css', 'astray.css']}
+      band={<div class="astray-field"><CoverArt book={PAGE_BOOK.notFound} slice /></div>}>
+      <div class="astray">
+        <h1>{title}</h1>
+        <p>{children}</p>
+        <SearchField />
+        <p class="astray-verse">
+          {t('cover.drawing')} <a href={lhref(`/${toUrlSlug(getBookInfoById(verse.book)!.short_name)}/${verse.chapter}#v${verse.verse}`)}>{verseRefName(verse.book, verse.chapter, verse.verse)}</a>
+        </p>
       </div>
     </Layout>
   );

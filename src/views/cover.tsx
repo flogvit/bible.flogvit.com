@@ -26,6 +26,15 @@ export function Cover({ book, cls = 'cover-small' }: { book: number; cls?: strin
   );
 }
 
+/** Up to three covers on top of each other: the books of a reading plan. */
+export function Covers({ books }: { books: number[] }) {
+  return (
+    <span class="covers" data-n={books.length} aria-hidden="true">
+      {books.map((book) => <Cover book={book} />)}
+    </span>
+  );
+}
+
 /** What decides the size of a title: up to 12 characters, up to 18, longer. */
 export const titleLength = (title: string) => (title.length <= 12 ? 1 : title.length <= 18 ? 2 : 3);
 
@@ -42,6 +51,8 @@ export interface BandProps {
   open?: boolean;
   /** A chapter: there is a button at the top right. */
   chapter?: boolean;
+  /** The title is the reader's own, and user.js may know a newer one. */
+  named?: boolean;
   children?: Child;
 }
 
@@ -49,7 +60,7 @@ export interface BandProps {
 export const banded = (band: BandProps) => ({ book: band.book, band: <Band {...band} /> });
 
 /** The band at the top of a page: the title on the book's cloth, with its drawing. */
-export function Band({ book, title, heard, sub, back, open, chapter, children }: BandProps) {
+export function Band({ book, title, heard, sub, back, open, chapter, named, children }: BandProps) {
   return (
     <header class={`band${chapter ? ' band-chapter' : ''}${open ? ' band-open' : ''}`} data-len={titleLength(title)}>
       <div class="band-in">
@@ -60,7 +71,7 @@ export function Band({ book, title, heard, sub, back, open, chapter, children }:
             {back.label}
           </a>
         )}
-        <h1>
+        <h1 data-list-name={named}>
           {title}
           {heard && <span class="sr-only"> {heard}</span>}
         </h1>

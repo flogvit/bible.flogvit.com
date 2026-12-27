@@ -29,6 +29,7 @@ export function Section({ title, group, children }: { title: string; group?: str
 /** A row that opens: a name, one line below it, and what is inside. */
 export function ExpandRow({
   id,
+  cover,
   name,
   line,
   minor,
@@ -38,6 +39,7 @@ export function ExpandRow({
 }: {
   /** The browser opens the row when the address ends in `#id`. */
   id?: string;
+  cover?: Child;
   name: string;
   line?: Child;
   minor?: boolean;
@@ -48,6 +50,7 @@ export function ExpandRow({
   return (
     <details class={minor ? 'fl-expand is-minor' : 'fl-expand'} open={open} {...attrs}>
       <summary class="fl-row">
+        {cover}
         <span class="fl-row-name">{name}</span>
         {line && <span class="fl-row-line">{line}</span>}
       </summary>

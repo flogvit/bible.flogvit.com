@@ -7,13 +7,16 @@ import { Hono } from 'hono';
 import type { Child } from 'hono/jsx';
 import type { AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
+import { ChurchWheel } from '../../views/church-wheel.tsx';
+import { banded, Cover } from '../../views/cover.tsx';
+import { Icon } from '../../views/icons.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, TopicRow } from '../../views/detail.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { ChipRow, ExpandRow, FELLES_CSS, FELLES_JS, RunningVerses, Section, VerseText } from '../../views/felles.tsx';
-import { churchDayById, churchDayOn, churchDayPath, comingChurchDays, readingDayNames, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
+import { PAGE_BOOK } from '../../lib/covers.ts';
+import { churchDayById, churchDayOn, churchDayPath, colourOf, comingChurchDays, readingDayNames, todayIso, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
 import { verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { getBookInfoById } from '../../lib/books-data.ts';
 import {
@@ -59,6 +62,7 @@ function DayRow({ entry }: { entry: ChurchDay }) {
   const line = dayLine(tCtx(), entry);
   return (
     <a class="fl-row fl-link-row cy-row" href={lhref(churchDayPath(entry))}>
+      <span class={`cy-dot cy-${colourOf(entry) ?? 'none'}`} aria-hidden="true" />
       <time class="cy-day" datetime={entry.date}>{fmtDate(entry.date, { weekday: 'short', day: 'numeric' })}</time>
       <span class="fl-link-text">
         <span class={entry.day ? 'fl-row-name' : 'fl-row-name is-plain'}>{entry.name}</span>
@@ -85,7 +89,7 @@ function Months({ months }: { months: [month: string, days: ChurchDay[]][] }) {
 }
 
 /** The next church day, with its texts: a press on one opens it on the page of the day. */
-function NextDay({ entry }: { entry: ChurchDay }) {
+function NextDay({ entry, days }: { entry: ChurchDay; days: ChurchDay[] }) {
   const t = tCtx();
   const path = churchDayPath(entry);
   const texts = entry.readings.length
@@ -93,20 +97,28 @@ function NextDay({ entry }: { entry: ChurchDay }) {
         reading.slots.flatMap((slot, j) =>
           (slot.options[0]?.parts ?? [])
             .filter((p) => p.ranges.length > 0)
-            .map((p, k) => ({ id: textId(i, j, 0, k), ref: readingPlace(p.ranges).label, title: p.title || t(readingTypeKey(p.ranges[0]!.book_id)) })),
+            .map((p, k) => ({ id: textId(i, j, 0, k), book: p.ranges[0]!.book_id, ref: readingPlace(p.ranges).label, title: p.title || t(readingTypeKey(p.ranges[0]!.book_id)) })),
         ),
       )
-    : primary(entry.day?.references).map((ref, i) => ({ id: mainTextId(i), ref: refLabel(ref), title: ref.reason ?? '' }));
+    : primary(entry.day?.references).map((ref, i) => ({ id: mainTextId(i), book: ref.bookId, ref: refLabel(ref), title: ref.reason ?? '' }));
   return (
     <section class="cy-next" aria-label={t('days.next')}>
-      <p class="cy-date">{capital(fmtDate(entry.date, { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
-      <h2>
-        <a href={lhref(path)}>{entry.name}</a>
-      </h2>
+      <a class="cy-wheel-link" href={lhref(path)}>
+        <ChurchWheel
+          today={todayIso()}
+          days={days.flatMap((d) => { const colour = colourOf(d); return colour ? [{ date: d.date, colour }] : []; })}
+          when={capital(fmtDate(entry.date, { weekday: 'long', day: 'numeric', month: 'long' }))}
+          name={entry.name}
+        />
+      </a>
       {texts.map((text) => (
         <a class="cy-text" href={lhref(`${path}#${text.id}`)}>
-          <span class="cy-ref">{text.ref}</span>
-          {text.title && <span class="fl-row-line fl-clamp">{text.title}</span>}
+          <Cover book={text.book} />
+          <span class="fl-link-text">
+            <span class="fl-row-name">{text.title || text.ref}</span>
+            {text.title && <span class="fl-row-line">{text.ref}</span>}
+          </span>
+          <Icon name="forward" size={16} />
         </a>
       ))}
     </section>
@@ -134,16 +146,14 @@ r.get('/dager', async (c) => {
   return c.html(
     <Layout
       {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.churchYear, title: t('nav.days') })}
       wide
       title={`${t('nav.days')} — FLOGVIT.bible`}
       description={t('days.meta')}
       styles={[FELLES_CSS, CSS]}
-     
     >
       <div class="fl-page cy-list">
-        <Breadcrumbs items={[{ label: tCtx()('nav.days') }]} />
-        <h1>{t('nav.days')}</h1>
-        {next && <NextDay entry={next} />}
+        {next && <NextDay entry={next} days={all} />}
         <ChipRow
           label={t('fl.show')}
           chips={[
@@ -195,7 +205,7 @@ function ReadingRow({ id, part, verses }: { id: string; part: ReadingPart; verse
   const book = bookId ? (getBookInfoById(bookId)?.short_name ?? '') : '';
   const [first] = verses;
   return (
-    <ExpandRow open id={id} name={label} line={part.title || (bookId ? t(readingTypeKey(bookId)) : '')}>
+    <ExpandRow open id={id} cover={bookId && <Cover book={bookId} />} name={label} line={part.title || (bookId ? t(readingTypeKey(bookId)) : '')}>
       {first ? (
         <>
           <VerseText bookId={bookId!} verses={verses} />
@@ -232,23 +242,34 @@ function Readings({ readings }: { readings: Enriched[] }) {
 }
 
 /** The texts of the day, then what it is about; what else there is stands beside them on a wide screen. */
-function DayPage({ date, name, note, aside, foot, children }: { date: string; name: string; note: string[]; aside?: Child; foot?: Child; children: Child }) {
-  const line = [date && fullDate(date), ...note].filter(Boolean).join(' · ');
+function DayPage({ following, aside, foot, children }: { following?: ChurchDay; aside?: Child; foot?: Child; children: Child }) {
   return (
-    <>
-      <Breadcrumbs items={[{ label: tCtx()('nav.days'), href: '/dager' }, { label: name }]} />
-      <div class="dt-page cy-page">
-        <div class="dt-main">
-          {line && <p class="cy-date">{line}</p>}
-          <h1>{name}</h1>
-          {children}
-        </div>
-        {aside && <div class="dt-aside">{aside}</div>}
-        {foot && <div class="dt-foot">{foot}</div>}
+    <div class="dt-page cy-page">
+      <div class="dt-main">{children}</div>
+      {aside && <div class="dt-aside">{aside}</div>}
+      <div class="dt-foot">
+        {foot}
+        {following && (
+          <Section title={tCtx()('days.following')}>
+            <DayRow entry={following} />
+          </Section>
+        )}
       </div>
-    </>
+    </div>
   );
 }
+
+/** The band over a day: its name, its date and what kind of day it is. */
+const dayBand = (t: Translator, date: string, name: string, note: string[]) =>
+  banded({
+    book: PAGE_BOOK.churchYear,
+    title: name,
+    sub: [date && fullDate(date), ...note].filter(Boolean).join(' · '),
+    back: { href: '/dager', label: t('nav.days') },
+  });
+
+/** The first church day after a date. */
+const dayAfter = async (date: string) => (await comingChurchDays()).find((d) => d.date > date && d.day?.category !== 'jewish');
 
 const seriesNote = (t: Translator, readings: { series: string | null }[]) =>
   [...new Set(readings.map((x) => x.series).filter((s) => s !== null))].map((series) => t('home.lectionarySeries', { series }));
@@ -283,6 +304,7 @@ r.get('/dager/:dayId', async (c) => {
   return c.html(
     <Layout
       {...layoutProps(c)}
+      {...dayBand(t, entry.date, data.name, [tEnum(t, 'day.cat.', data.category), ...seriesNote(t, readings)])}
       wide
       title={`${data.name} — FLOGVIT.bible`}
       description={data.description.slice(0, 155)}
@@ -290,9 +312,7 @@ r.get('/dager/:dayId', async (c) => {
       scripts={DETAIL_SCRIPTS}
     >
       <DayPage
-        date={entry.date}
-        name={data.name}
-        note={[tEnum(t, 'day.cat.', data.category), ...seriesNote(t, readings)]}
+        following={await dayAfter(entry.date)}
         aside={
           <>
             {others.length > 0 && (
@@ -332,7 +352,7 @@ r.get('/dager/:dayId', async (c) => {
           main.length > 0 && (
             <section class="cy-readings">
               {main.map((ref, i) => (
-                <ExpandRow open id={mainTextId(i)} name={refLabel(ref)}>
+                <ExpandRow open id={mainTextId(i)} cover={<Cover book={ref.bookId} />} name={refLabel(ref)}>
                   <RunningVerses
                     bookId={ref.bookId}
                     chapter={ref.chapterId}
@@ -392,6 +412,7 @@ r.get('/lesetekster/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}', async (c) => {
   return c.html(
     <Layout
       {...layoutProps(c)}
+      {...dayBand(t, date, names, seriesNote(t, texts))}
       wide
       locales={locales}
       title={`${names}, ${fmtDate(date, { day: 'numeric', month: 'long', year: 'numeric' })} — FLOGVIT.bible`}
@@ -399,7 +420,7 @@ r.get('/lesetekster/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}', async (c) => {
       styles={[...DETAIL_STYLES, CSS]}
       scripts={[FELLES_JS]}
     >
-      <DayPage date={date} name={names} note={seriesNote(t, texts)}>
+      <DayPage following={await dayAfter(date)}>
         <Readings readings={readings} />
         {day && (
           <section class="cy-about">

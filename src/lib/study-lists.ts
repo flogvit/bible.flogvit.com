@@ -7,7 +7,7 @@
 // content (`sync_version`), looked at no more often than every 30 seconds.
 
 import { wordPattern } from './word-match.ts';
-import { defaultBibleForLanguage, getAllPersonsData, getAllStories, type StoryData, type StoryReference } from './bible.ts';
+import { defaultBibleForLanguage, getAllPersonsData, getAllReadingPlansList, getAllStories, getReadingPlanChapterSets, type StoryData, type StoryReference } from './bible.ts';
 import { booksData } from './books-data.ts';
 import { mostIn, PAGE_BOOK } from './covers.ts';
 import { getSql } from './db.ts';
@@ -124,6 +124,26 @@ export const personRows = () =>
         search: [p.title, p.summary, ...p.roles, ...(p.aliases ?? [])].join(' ').toLowerCase(),
       }))
       .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, lang) || (a.id < b.id ? -1 : 1)));
+
+export interface PlanRow {
+  id: string;
+  /** The books it reads the most of, in the order of the Bible. */
+  books: number[];
+  /** Chapters a day. */
+  pace: number;
+}
+
+/** What each reading plan goes through. The plans are 680 kB of JSON, so it is kept. */
+export const planRows = () =>
+  keptPerLanguage<PlanRow>('plans', async (lang) => {
+    const days = new Map((await getAllReadingPlansList(lang)).map((p) => [p.id, p.days]));
+    return (await getReadingPlanChapterSets(lang)).map((p) => ({
+      id: p.id,
+      books: [...Map.groupBy(p.chapters, (ch) => ch.bookId)]
+        .sort((a, b) => b[1].length - a[1].length || a[0] - b[0]).slice(0, 3).map(([id]) => id).sort((a, b) => a - b),
+      pace: p.chapters.length / (days.get(p.id) || 1),
+    }));
+  });
 
 /** Every story, in the order of the Bible. */
 export const storyRows = () =>

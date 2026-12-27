@@ -299,3 +299,7 @@
   .fl-page > .fl-note { max-width: 44rem; }
   .fl-page [data-list-result] > .fl-list:first-child { margin-top: 12px; }
 }
+
+/* The cover of a book before the name of a row that opens: the heading on the page of a church day. */
+.fl-expand > summary:has(> .cover-small) { position: relative; padding-left: 54px; }
+.fl-expand > summary > .cover-small { position: absolute; left: 10px; top: 10px; width: 30px; height: 40px; }

@@ -701,18 +701,28 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
     min-height: 58px;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--font-serif);
-    font-size: 1.4375rem;
+    margin-top: 10px;
+    padding: 0 12px 0 15px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    font-size: 1rem;
     font-weight: 600;
     color: var(--ink);
   }
+  .menu-books { flex: 1; display: flex; align-items: flex-end; gap: 1px; max-width: 15rem; height: 32px; }
+  .menu-books > span { flex: 1; height: 90%; border-radius: 1px; background: var(--mark); }
+  .menu-books > :nth-child(3n) { height: 100%; }
+  .menu-books > :nth-child(4n + 1) { height: 96%; }
   .menu-title { margin: 0; padding-top: 14px; font-family: var(--font-ui); font-size: 0.90625rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
   /* One column when the text is large. */
   .menu-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 100%), 1fr)); gap: 0 14px; margin: 0; padding: 0; list-style: none; }
   .menu-links a { display: flex; align-items: center; min-height: 44px; font-size: 1.0625rem; font-weight: 500; line-height: 1.2; color: var(--ink); hyphens: auto; overflow-wrap: anywhere; }
+  .menu-tiles { grid-template-columns: repeat(auto-fill, minmax(min(9.6rem, 100%), 1fr)); gap: 6px; margin: 6px -6px 0; }
+  .menu-tiles a { gap: 12px; min-height: 58px; padding: 6px 6px 6px 8px; box-sizing: border-box; height: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 0.96875rem; font-weight: 600; }
+  .menu-tiles .cover-small { width: 32px; height: 43px; }
 }
 
 /* A phone has room for the header in one row in every language when the login is

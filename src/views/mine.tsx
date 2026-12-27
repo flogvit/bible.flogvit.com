@@ -21,7 +21,7 @@ export function Mine({ user, wide, children }: { user: SessionUser | null; wide?
   return (
     <div class={wide ? 'mv-page is-wide' : 'mv-page'}>
       <div class="mv-out" data-mine-out hidden={plus}>
-        <h1>{t('nav.mine')}</h1>
+        <h2>{t('nav.mine')}</h2>
         <p class="mv-lead">{t('my.out.lead')}</p>
         <ul class="mv-gets">
           {rows.map(([path, name, line]) => (
