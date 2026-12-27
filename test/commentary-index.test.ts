@@ -10,6 +10,12 @@ import { getSql } from '../src/lib/db.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
+/**
+ * For a test that makes the whole list (#389): 177 readings of the database, one
+ * after the other. It is 1 s of CPU, but over 60 s on a Mac at a load of 900.
+ */
+const LIST_TIMEOUT_MS = 5 * DB_TEST_TIMEOUT_MS;
+
 /** The index rests between its readings; here nobody is waiting for the CPU. */
 async function make(): Promise<void> {
   const sleep = spyOn(Bun, 'sleep').mockImplementation(async () => {});
@@ -41,12 +47,15 @@ test('the hits are the ones reading all of the text gives', async () => {
   expect(commentaryCandidates('covenant grace', 'en')!.length).toBeLessThan(commentaryCandidates('covenant', 'en')!.length);
   expect(commentaryCandidates('xqzzy', 'en')).toEqual([]);
   expect(commentaryCandidates('--', 'en')).toBeNull();
-});
+}, LIST_TIMEOUT_MS);
 
 test('every pair of letters the database holds equal is one letter in the list', async () => {
-  const letters = new Set('abcdefghijklmnopqrstuvwxyzæøåäöüéèêëáàâãíìîïóòôõúùûýÿñçßœðþđłőű0123456789');
+  const known = 'abcdefghijklmnopqrstuvwxyzæøåäöüéèêëáàâãíìîïóòôõúùûýÿñçßœðþđłőű0123456789';
+  const signs = new Set(known + known.toUpperCase());
   const texts = (await getSql()`SELECT paragraphs FROM commentary_sections`) as { paragraphs: string }[];
-  for (const { paragraphs } of texts) for (const c of new Set(paragraphs)) if (/[\p{L}\p{M}\p{N}]/u.test(c)) letters.add(c);
+  // 64 MB: only what is not ASCII is looked at one by one (#389).
+  for (const { paragraphs } of texts) for (const c of paragraphs.match(/[^\x00-\x7f]/gu) ?? []) signs.add(c);
+  const letters = new Set([...signs].filter((c) => /[\p{L}\p{M}\p{N}]/u.test(c)));
   const list = JSON.stringify([...letters]);
   const equal = (await getSql().unsafe(
     `SELECT a.c AS a, b.c AS b
@@ -83,5 +92,5 @@ describe('no search waits for the list', () => {
     await old;
     useCommentaryIndex(false);
     expect(commentaryCandidates('nåde', 'nb')).toBeNull();
-  });
+  }, LIST_TIMEOUT_MS);
 });
