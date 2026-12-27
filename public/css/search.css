@@ -97,9 +97,9 @@ span.sr-bar::after { content: ''; width: 100%; height: 3px; background: var(--li
 .sr-parts a:hover { text-decoration: underline; }
 .sr-parts a[aria-current] { font-weight: 700; color: var(--accent); }
 
-/* The other ways the word can stand */
 /* What the verses have when none has the query itself */
 .sr-main > .sr-line { margin: 0 0 14px; }
+/* The other ways the word can stand */
 .sr-ways { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 0; }
 .sr-ways a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.875rem; font-weight: 600; color: var(--accent); text-decoration: none; }
 .sr-ways a:hover { text-decoration: underline; }
