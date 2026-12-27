@@ -2314,10 +2314,43 @@ export async function readableBibleCandidates(requested: string): Promise<BibleC
  * adressen (I18N.md-akse 3).
  */
 export async function defaultBibleForLanguage(lang = currentContentLanguage()): Promise<string> {
-  const chosen = currentChosenEdition();
-  if (chosen) return chosen;
+  return currentChosenEdition() || languageEdition(lang);
+}
+
+/** The edition of a language, for the reader who has chosen none. */
+export async function languageEdition(lang = currentContentLanguage()): Promise<string> {
   const [first] = await readableBibleCandidates(lang);
   return first?.id ?? 'osnb';
+}
+
+/**
+ * The two verses the settings show an edition with: the light in John 1, and in
+ * Genesis 1 for an edition without the New Testament.
+ */
+export const SAMPLE = [
+  { book: 43, verses: [4, 5] },
+  { book: 1, verses: [3, 4] },
+] as const;
+
+export interface SampleText {
+  book: number;
+  verses: [string, string];
+}
+
+export async function sampleVerses(): Promise<Map<string, SampleText>> {
+  const rows = await getSql()`
+    SELECT bible, book_id, verse, text FROM verses
+    WHERE chapter = 1 AND ((book_id = 43 AND verse IN (4, 5)) OR (book_id = 1 AND verse IN (3, 4)))
+  ` as { bible: string; book_id: number; verse: number; text: string }[];
+  const texts = new Map<string, SampleText>();
+  for (const { book, verses } of SAMPLE) {
+    const of = Map.groupBy(rows.filter((r) => r.book_id === book), (r) => r.bible);
+    for (const [bible, found] of of) {
+      const [first, second] = verses.map((n) => found.find((r) => r.verse === n)?.text);
+      if (first && second && !texts.has(bible)) texts.set(bible, { book, verses: [first, second] });
+    }
+  }
+  return texts;
 }
 
 export interface OfflineEdition {

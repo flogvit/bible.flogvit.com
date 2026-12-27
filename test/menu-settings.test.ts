@@ -65,33 +65,7 @@ describe('the menu on a phone', () => {
   }
 });
 
-describe('the settings', () => {
-  test('are less than three screens, and every row shows what applies', async () => {
-    await open('/nb/innstillinger', { fontSize: 'large', layoutMode: 'reading', showTimeline: false, searchResultTypes: { stories: false, days: false }, hiddenBibles: ['kjv'] });
-    const editions = (await getBibleEditions()).filter((e) => e.philosophy !== 'source_text').length;
-    const m = await page.measure(() => ({
-      screens: document.documentElement.scrollHeight / innerHeight,
-      size: document.querySelector<HTMLInputElement>('[data-setting="fontSize"]:checked')!.value,
-      view: document.querySelector<HTMLSelectElement>('[data-setting="layoutMode"]')!.selectedOptions[0]!.textContent,
-      lines: Object.fromEntries([...document.querySelectorAll<HTMLElement>('.fl-drill')].map((d) => [d.dataset.blockId, d.querySelector('.fl-drill-line')!.textContent])),
-    }));
-    expect(m.screens).toBeLessThan(3);
-    expect(m.size).toBe('large');
-    expect(m.view).toBe('Lesemodus');
-    expect(m.lines).toMatchObject({ editions: `${editions - 1} av ${editions} på`, 'set-verse': 'Alt på', 'set-front': 'Alt på', 'set-search': '9 av 11 på' });
-    expect(m.lines['set-reading']).toMatch(/^(\d+) av (\d+) på$/);
-  });
-
-  test('a switch is saved, and counted at once', async () => {
-    await open('/nb/innstillinger', {});
-    const m = await page.evaluate(() => {
-      document.querySelector<HTMLInputElement>('[data-setting="showChurchYear"]')!.click();
-      return { line: document.querySelector('[data-block-id="set-front"] .fl-drill-line')!.textContent, saved: JSON.parse(localStorage.getItem('bible-settings')!) };
-    });
-    expect(m.line).toBe('2 av 3 på');
-    expect(m.saved.showChurchYear).toBe(false);
-  });
-
+describe('the settings (the page itself: settings-page.test.ts)', () => {
   test('the church year is one choice, and what the reader had turned off stays off', () => {
     expect(settingOn({}, 'showChurchYear')).toBe(true);
     expect(settingOn({ showTodaysDay: false, showReadingTexts: false }, 'showChurchYear')).toBe(false);
@@ -125,7 +99,8 @@ describe('the editions are one list, by language', () => {
     for (const [locale, first] of [['nb', 'Norsk'], ['de', 'Deutsch'], ['es', 'Español']] as const) {
       const offline = groupsOf(await html(`/${locale}/offline`)).filter((g) => g !== DICTIONARIES[locale]['off.books']);
       expect(offline[0]).toBe(first);
-      expect(groupsOf(await html(`/${locale}/innstillinger`))).toEqual(offline);
+      const shown = [...(await html(`/${locale}/innstillinger`)).matchAll(/data-shown-language="([^"]+)"/g)].map((m) => m[1]!);
+      expect(shown).toEqual(offline);
       expect(groupsOf(await html(`/${locale}/oversettelser`))[0]).toBe(first);
     }
   });

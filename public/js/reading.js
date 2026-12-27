@@ -134,7 +134,9 @@ if (rootPage) {
 
   // ── Leseposisjon ({bookSlug, bookName, chapter, verse}) ──────────
   const verseEls = document.querySelectorAll('.verse[data-verse-num]');
-  if (verseEls.length > 0 && 'IntersectionObserver' in window) {
+  // The settings show this page in a frame beside the choices. Nobody is reading there.
+  const shownInSettings = Boolean(window.frameElement);
+  if (verseEls.length > 0 && !shownInSettings && 'IntersectionObserver' in window) {
     const visible = new Set();
     let saveTimer = null;
     const observer = new IntersectionObserver(
@@ -176,7 +178,7 @@ if (rootPage) {
     paintChapterRead(entry);
   }
 
-  const trackingMode = () => settings().readTracking || 'suggest';
+  const trackingMode = () => (shownInSettings ? 'manual' : settings().readTracking || 'suggest');
 
   function paintChapterRead(entry) {
     const btn = document.querySelector('[data-chapter-read]');

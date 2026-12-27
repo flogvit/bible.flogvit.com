@@ -180,7 +180,7 @@ describe('WITH WHAT THE READER HAS', () => {
 
   test('SAVED: the settings with an edition of their own, and each kind of choice changed', async () => {
     await page.navigate(`${base}/en/innstillinger`);
-    await until(page, '[data-edition-shown="user:mine"]');
+    await until(page, '[data-edition="user:mine"]');
     const held = await page.evaluate(() => ({
       second: document.querySelector<HTMLSelectElement>('[data-setting="secondaryBible"]')!.value,
       size: document.querySelector<HTMLInputElement>('[data-setting="fontSize"]:checked')!.value,

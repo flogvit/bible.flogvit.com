@@ -1,23 +1,8 @@
-/* The settings, and the rows the editions, Offline and What is new share with
-   them (#353). Markup: src/routes/pages/user.tsx, changes.tsx. */
+/* The rows the editions, Offline, What is new and the settings share (#353). */
 
 .set-title { margin: 0; padding: 24px 0 7px; border-bottom: 1px solid var(--line); font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
+
 .set-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 56px; margin: 0; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.set-label { font-size: 1.03125rem; font-weight: 500; line-height: 1.3; }
-.set-segment { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 25px; background: var(--paper-2); }
-.set-segment :is(button, label > span) { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 22px; background: none; color: var(--ink-2); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
-.set-segment label { position: relative; }
-.set-segment input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.set-segment :is(button.on, input:checked + span) { border-color: var(--line); background: var(--surface); color: var(--ink); }
-.set-segment input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-/* The value stands below the name, and the whole row is the field. */
-.set-sample { margin: 0; padding: 14px 0; border-bottom: 1px solid var(--line); font-family: var(--font-serif); font-size: 1.1875rem; line-height: 1.55; }
-.set-choice { position: relative; display: block; border-bottom: 1px solid var(--line); }
-.set-choice .set-label { position: absolute; top: 8px; left: 0; right: 28px; pointer-events: none; }
-.set-choice select { width: 100%; min-height: 58px; padding: 1.9rem 28px 7px 0; border: 0; background-color: transparent; background-position: right 6px center; color: var(--ink-2); font: inherit; font-size: 1rem; line-height: 1.3; text-overflow: ellipsis; cursor: pointer; }
-.set-choice option, .set-choice optgroup { background: var(--surface); color: var(--ink); }
-
 .set-switch { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 1.03125rem; line-height: 1.35; cursor: pointer; }
 .set-switch > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .set-switch input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
@@ -36,8 +21,6 @@
 .set-language[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
 .set-language > :last-child { border-bottom: 0; }
 
-.set-action { position: relative; display: flex; align-items: center; width: 100%; min-height: 54px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 1.03125rem; font-weight: 500; text-align: left; cursor: pointer; }
-.set-action:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .set-note { margin: 14px 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
 .set-note:empty { display: none; }
 .ed-search { margin: 4px 0 8px; }

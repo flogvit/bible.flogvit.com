@@ -104,6 +104,10 @@ kapittelkortet settes sammen per forespørsel (#68).
 Les `docs/claude/adresser-og-deling.md` før du endrer `/delt`, katalogen,
 `site-url.ts`, `og:`-taggene eller kortene.
 
+## Innstillingene — `docs/claude/innstillinger.md`
+Hvert valg vises i prøven eller i den ekte siden ved siden av før leseren går
+derfra, og ingen leser i den rammen. Les fila før du legger til et valg.
+
 ## Drift — skill `db-avbrudd`, skill `lastvern`, skill `minne`
 Retry-budsjettet er forespørselens (#107); et DB-avbrudd er 503 + `Retry-After`,
 en defekt 500 (#108); ruter som fanger eget kast bruker `loggFeil()`/`internFeil()`

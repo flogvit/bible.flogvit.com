@@ -1,11 +1,10 @@
 // Pages of the reader's own (the list of verses is in mine.tsx): the reading map,
-// the reading plans, the manuscripts, settings, offline and editions. What the
+// the reading plans, the manuscripts, offline and editions. What the
 // reader has kept is in the browser (localStorage/IndexedDB) and, with
 // FLOGVIT.plus, synced; the server shows the synced copy and user.js the browser's.
 
 import { Hono } from 'hono';
 import type { AppEnv, SessionUser } from '../../lib/session.ts';
-import { ACCOUNT_URL, loginUrlHere } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import type { Child } from 'hono/jsx';
@@ -16,24 +15,22 @@ import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
 import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
 import { summarizeProgress, fullHeat, nextUnread, planCoverage, type PlanCoverage } from '../../lib/reading-map.ts';
 import {
-  defaultBibleForLanguage, editionLang, getBibleEditions, getVerse, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
+  getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
 } from '../../lib/bible.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
-import { editionGroups, OWN_NAMES, type EditionGroup } from '../../lib/edition-groups.ts';
-import { selectableMappings } from '../../lib/verse-mapper.ts';
-import { getCommentaryWorks } from '../../lib/commentary-data.ts';
+import { editionGroups, OWN_NAMES } from '../../lib/edition-groups.ts';
 import { layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, type Translator, lhref } from '../../lib/i18n.ts';
 import { originalScriptLang } from '../../lib/lang.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefBook, verseRefLabel, verseRefMarks } from '../../lib/verse-ref-label.ts';
-import { DrillRow, FELLES_CSS, LinkRow, Section } from '../../views/felles.tsx';
+import { FELLES_CSS, LinkRow, Section } from '../../views/felles.tsx';
 import { Icon } from '../../views/icons.tsx';
 import { Mine } from '../../views/mine.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 
 const r = new Hono<AppEnv>();
 
-// The frame of the settings, offline and editions pages. One with a book has its band.
+// The frame of the offline and editions pages. One with a book has its band.
 function UserPage(props: {
   book?: number;
   title: string;
@@ -403,213 +400,6 @@ r.get('/manuskripter/:slug', (c) => {
         </div>
       </div>
     </Layout>,
-  );
-});
-
-// ---------- /innstillinger ----------
-//
-// Every row shows what applies (#353). A choice of one is a `<select>`, which
-// says its value itself; switches stand together inside a row that says how many
-// are on (user.js). The switches show their saved state only with JavaScript,
-// where the settings are.
-
-/** What the switches turn on and off, by where the reader meets it. */
-const SWITCHES: { id: string; title: MessageKey; keys: { key: string; label: MessageKey }[] }[] = [
-  {
-    id: 'reading',
-    title: 'set.onReading',
-    keys: ['showBookSummary', 'showChapterSummary', 'showChapterContext', 'showChapterInsights', 'showImportantWords', 'showTimeline', 'showParallels', 'showVerseFootnotes']
-      .map((key) => ({ key, label: `set.${key}` as MessageKey })),
-  },
-  {
-    id: 'verse',
-    title: 'set.onVerse',
-    keys: ['showVerseDetails', 'showOriginalText', 'copyVerseNumbers'].map((key) => ({ key, label: `set.${key}` as MessageKey })),
-  },
-  {
-    id: 'front',
-    title: 'set.onFront',
-    keys: [
-      { key: 'showDailyVerse', label: 'home.verseOfDay' },
-      { key: 'showChurchYear', label: 'nav.days' },
-      { key: 'showContinueReading', label: 'set.showContinueReading' },
-    ],
-  },
-  {
-    id: 'search',
-    title: 'set.onSearch',
-    keys: [
-      { key: 'searchResultTypes.stories', label: 'nav.stories' },
-      { key: 'searchResultTypes.themes', label: 'nav.themes' },
-      { key: 'searchResultTypes.persons', label: 'nav.persons' },
-      { key: 'searchResultTypes.prophecies', label: 'nav.prophecies' },
-      { key: 'searchResultTypes.timeline', label: 'nav.timeline' },
-      { key: 'searchResultTypes.parallels', label: 'nav.parallels' },
-      { key: 'searchResultTypes.plans', label: 'set.type.plans' },
-      { key: 'searchResultTypes.words', label: 'set.type.words' },
-      { key: 'searchResultTypes.commentary', label: 'set.type.commentary' },
-      { key: 'searchResultTypes.numberSymbolism', label: 'nav.numbers' },
-      { key: 'searchResultTypes.days', label: 'nav.days' },
-    ],
-  },
-];
-
-function Switch({ setting, children }: { setting: string; children: Child }) {
-  return (
-    <label class="set-switch">
-      <span>{children}</span>
-      <input type="checkbox" role="switch" data-setting={setting} checked />
-    </label>
-  );
-}
-
-/** A choice of one: its name, and the value that applies below it. */
-function Choice({ setting, label, names, children }: { setting: string; label: string; names?: boolean; children: Child }) {
-  return (
-    <label class="set-choice">
-      <span class="set-label">{label}</span>
-      <select data-setting={setting} data-proper-names={names || undefined}>{children}</select>
-    </label>
-  );
-}
-
-function EditionOptions({ groups }: { groups: EditionGroup[] }) {
-  return (
-    <>
-      {groups.map((g) => (
-        <optgroup label={g.name}>
-          {g.editions.map((e) => (
-            <option value={e.id} lang={originalScriptLang(editionLabel(e))}>{editionLabel(e)}</option>
-          ))}
-        </optgroup>
-      ))}
-    </>
-  );
-}
-
-r.get('/innstillinger', async (c) => {
-  const t = tFor(c);
-  const user = c.var.user;
-  const mappings = selectableMappings();
-  // The source texts are chosen as the second text, not as the text.
-  const readable = (await getBibleEditions()).filter((e) => e.philosophy !== 'source_text');
-  const groups = editionGroups(readable, layoutProps(c).locale, t);
-  const works = await getCommentaryWorks();
-  // A line of the Bible, so the reader sees the size that is chosen.
-  const edition = await defaultBibleForLanguage();
-  const sample = await getVerse(43, 3, 16, edition);
-  return c.html(
-    <UserPage {...layoutProps(c)} title={t('chrome.settings')} crumb={t('chrome.settings')} heading={t('chrome.settings')} page="settings" styles={[FELLES_CSS, 'settings.css']}>
-      <form data-settings-form class="fl-drills">
-        {/* Global family setting (portal/PREFS.md): chrome.js shows it and keeps it. */}
-        <div class="set-row">
-          <span class="set-label">{t('u.theme')}</span>
-          <span class="set-segment" id="fv-theme" role="group" aria-label={t('u.theme')}>
-            <button type="button" class="fvmenu-segBtn" data-theme="system">{t('u.themeSystem')}</button>
-            <button type="button" class="fvmenu-segBtn" data-theme="light">{t('u.themeLight')}</button>
-            <button type="button" class="fvmenu-segBtn" data-theme="dark">{t('u.themeDark')}</button>
-          </span>
-        </div>
-        <div class="set-row" role="radiogroup" aria-labelledby="set-size">
-          <span class="set-label" id="set-size">{t('u.fontSize')}</span>
-          <span class="set-segment">
-            {(['small', 'medium', 'large'] as const).map((size) => (
-              <label>
-                <input type="radio" name="fontSize" value={size} data-setting="fontSize" checked={size === 'medium'} />
-                <span>{t(`u.${size}`)}</span>
-              </label>
-            ))}
-          </span>
-        </div>
-
-        {sample && <p class="set-sample" lang={await editionLang(edition)}>{sample.text}</p>}
-
-        <h2 class="set-title">{t('set.bibleText')}</h2>
-        <Choice setting="bible" label={t('u.bibleEdition')} names>
-          {/* No choice: the interface language decides (#182). */}
-          <option value="">{t('u.editionFollowsLanguage')}</option>
-          <EditionOptions groups={groups} />
-        </Choice>
-        <Choice setting="secondaryBible" label={t('set.second')} names>
-          <option value="">{t('common.none')}</option>
-          <option value="original">{t('u.originalText')}</option>
-          <EditionOptions groups={groups} />
-        </Choice>
-        <Choice setting="layoutMode" label={t('u.display')}>
-          <option value="normal">{t('u.normal')}</option>
-          <option value="reading">{t('u.readingMode')}</option>
-          <option value="panel">{t('u.panelMode')}</option>
-        </Choice>
-        {mappings.length > 0 && (
-          <Choice setting="verseMapping" label={t('u.versification')} names>
-            {/* Empty follows the edition; without it the first in the alphabet stood as the reader's choice (#27). */}
-            <option value="">{t('u.followsEdition')}</option>
-            {mappings.map((m) => (
-              <option value={m.id}>{m.displayName}</option>
-            ))}
-          </Choice>
-        )}
-        <Choice setting="readTracking" label={t('nav.readingMap')}>
-          <option value="suggest">{t('u.readTrackingSuggest')}</option>
-          <option value="auto">{t('u.readTrackingAuto')}</option>
-          <option value="manual">{t('u.readTrackingManual')}</option>
-        </Choice>
-        <DrillRow id="editions" title={t('set.inPicker')} line={t('set.allOn')}>
-          <div data-bible-visibility>
-            {groups.map((g) => (
-              <details class="set-language" open={g.own}>
-                <summary>{g.name} <span class="fl-drill-count">{g.editions.length}</span></summary>
-                {g.editions.map((e) => (
-                  <label class="set-switch">
-                    <span data-proper-names lang={originalScriptLang(editionLabel(e))}>{editionLabel(e)}</span>
-                    <input type="checkbox" role="switch" data-edition-shown={e.id} checked />
-                  </label>
-                ))}
-              </details>
-            ))}
-          </div>
-        </DrillRow>
-
-        <h2 class="set-title">{t('set.shown')}</h2>
-        {SWITCHES.map((group) => (
-          <DrillRow id={`set-${group.id}`} title={t(group.title)} line={t('set.allOn')}>
-            {group.keys.map(({ key, label }) => (
-              <Switch setting={key}>{t(label)}</Switch>
-            ))}
-            {/* One switch per commentary (#286), read from the database: a new work needs no code. */}
-            {group.id === 'reading' &&
-              works.map((w) => (
-                <Switch setting={`commentaries.${w.id}`}>
-                  <span lang={w.title === w.sourceTitle ? w.sourceLanguage : undefined} data-proper-names={w.title === w.sourceTitle || undefined}>
-                    {w.title}
-                  </span>
-                </Switch>
-              ))}
-          </DrillRow>
-        ))}
-
-        <h2 class="set-title">{t('u.yourData')}</h2>
-        <button type="button" class="set-action" data-export-data>{t('set.export')}</button>
-        <label class="set-action">
-          {t('set.import')}
-          <input type="file" class="sr-only" accept="application/json,.json" data-import-data />
-        </label>
-        <p class="set-note" data-data-status role="status"></p>
-        {user?.plus ? (
-          <p class="set-note">
-            {t('u.syncOn')} <a href={ACCOUNT_URL}>{t('u.manageAccount')}</a>
-          </p>
-        ) : user ? (
-          <p class="set-note">
-            {t('set.thisBrowser')} {t('my.out.plus')} <a href="https://flogvit.com/plus/">{t('plus.readAbout')}</a>
-          </p>
-        ) : (
-          <p class="set-note">
-            {t('set.thisBrowser')} <a href={loginUrlHere()}>{t('chrome.login')}</a>
-          </p>
-        )}
-      </form>
-    </UserPage>,
   );
 });
 
