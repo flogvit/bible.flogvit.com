@@ -11,7 +11,6 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const ON_PAPER: Record<string, string> = {
   '/': 'the sky over the town, and all 66 covers',
-  '/innstillinger': 'a form',
   '/om': 'text about the site',
   '/bidra': 'a form',
   '/bidra?vers=1mos-1-3': 'a form',

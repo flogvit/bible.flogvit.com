@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-28 — Settings that show what they do
+
+**New features**
+- The settings show the Bible text the way you choose it: edition, second text, size, verse numbers and theme change in front of you. On a wide screen the page itself stands beside the choices, and goes to what you are changing.
+- When you choose an edition, every edition shows the same verse, so you can see how it reads. The list can be searched.
+- One switch turns a whole language off in the list of editions.
+- “Reset everything” puts the settings back, and can be undone.
+
 ## 2026-12-27 — The drawings come alive
 
 **New features**

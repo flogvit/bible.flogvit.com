@@ -111,6 +111,6 @@ describe('LIVE — the module follows the choice on every page', () => {
   test('chrome.js (every page) starts it, and the settings page tells it', () => {
     expect(read('public/js/chrome.js')).toMatch(/import\s*\{\s*followTextSize\s*\}\s*from\s*'\.\/text-size\.js'/);
     expect(read('public/js/chrome.js')).toMatch(/^followTextSize\(\);/m);
-    expect(read('public/js/user.js')).toMatch(/new CustomEvent\('bibel:font-size'/);
+    expect(read('public/js/settings.js')).toMatch(/new CustomEvent\('bibel:font-size'/);
   });
 });

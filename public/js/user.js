@@ -12,10 +12,8 @@ import { verseHash } from './verse-hash.js';
 import { collectMine, countMine, mineHtml, refsOf } from './mine.js';
 import * as plan from './reading-plan.js';
 import { hasPlus } from './fv-auth.js';
-import { readJSON, settingOn, writeJSON } from './store.js';
+import { readJSON, writeJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
-import { chooseEdition, chosenEdition } from './edition-pref.js';
-import { commentaryOn } from './commentary-render.js';
 
 const t = readStrings(document.body);
 
@@ -23,7 +21,6 @@ const KEYS = {
   favorites: 'bible-favorites',
   notes: 'bible-notes',
   topics: 'bible-topics',
-  settings: 'bible-settings',
   verseLists: 'bible-verse-lists',
   devotionals: 'bible-devotionals',
   progress: 'bible-reading-progress',
@@ -339,154 +336,6 @@ if (root) {
     });
     paint();
     document.addEventListener('bibel:sync-rebuilt', paint);
-  }
-
-  // ---- innstillinger ----
-  if (page === 'settings') {
-    const s = readJSON(KEYS.settings, {});
-    // data-setting støtter dot-path for nestede objekter (searchResultTypes.stories).
-    const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
-    const setPath = (obj, path, value) => {
-      const keys = path.split('.');
-      let o = obj;
-      for (const k of keys.slice(0, -1)) {
-        if (typeof o[k] !== 'object' || o[k] === null) o[k] = {};
-        o = o[k];
-      }
-      o[keys[keys.length - 1]] = value;
-    };
-    // A row says how many of its switches are on.
-    const countSwitches = () => {
-      for (const row of root.querySelectorAll('.fl-drill')) {
-        const switches = [...row.querySelectorAll('[role="switch"]')];
-        const on = switches.filter((x) => x.checked).length;
-        row.querySelector('.fl-drill-line').textContent = on === switches.length ? t('set.allOn') : t('set.someOn', { n: on, total: switches.length });
-      }
-    };
-    root.querySelectorAll('[data-setting]').forEach((input) => {
-      const key = input.dataset.setting;
-      // The edition is the reader's choice for the whole site, read by the
-      // server from `fv-prefs` (#182) — not only this browser's settings.
-      if (key === 'bible') {
-        input.value = chosenEdition();
-        input.addEventListener('change', () => chooseEdition(input.value));
-        return;
-      }
-      const cur = getPath(s, key);
-      // Et kommentarverk (#286) følger den gamle felles bryteren til leseren velger selv.
-      if (key.startsWith('commentaries.')) input.checked = commentaryOn(s, key.slice('commentaries.'.length));
-      else if (input.type === 'checkbox') input.checked = settingOn(s, key);
-      else if (input.type === 'radio') input.checked = input.value === (cur || 'medium');
-      else if (cur !== undefined) input.value = cur;
-      input.addEventListener('change', () => {
-        const next = readJSON(KEYS.settings, {});
-        setPath(next, key, input.type === 'checkbox' ? input.checked : input.value);
-        writeJSON(KEYS.settings, next);
-        countSwitches();
-        // Tekststørrelsen vises med én gang, også her (#271, text-size.js).
-        if (key === 'fontSize') document.dispatchEvent(new CustomEvent('bibel:font-size', { detail: input.value }));
-      });
-    });
-
-    // Which editions the picker on the chapter page offers (settings.hiddenBibles, #14).
-    const box = root.querySelector('[data-bible-visibility]');
-    const inUse = chosenEdition();
-    const wireEdition = (input) => {
-      const id = input.dataset.editionShown;
-      input.checked = id === inUse || !(s.hiddenBibles || []).includes(id);
-      input.disabled = id === inUse;
-      if (input.disabled) input.title = t('is.activeCantHide');
-      input.addEventListener('change', () => {
-        const next = readJSON(KEYS.settings, {});
-        const hidden = new Set(next.hiddenBibles || []);
-        if (input.checked) hidden.delete(id);
-        else hidden.add(id);
-        next.hiddenBibles = [...hidden];
-        writeJSON(KEYS.settings, next);
-        countSwitches();
-      });
-    };
-    box.querySelectorAll('[data-edition-shown]').forEach(wireEdition);
-    countSwitches();
-    // Each choice is stored by its own listener, before the event comes up here.
-    const markChoices = () => markSaved(root.querySelectorAll('[data-setting], [data-edition-shown]'));
-    root.addEventListener('change', markChoices);
-
-    // The reader's own editions, which live in IndexedDB.
-    (async () => {
-      let userBibles = [];
-      try {
-        const idb = await import('./offline-db.js');
-        userBibles = await idb.getUserBibles();
-      } catch {}
-      for (const sel of ['bible', 'secondaryBible']) {
-        const select = root.querySelector(`[data-setting="${sel}"]`);
-        if (!select) continue;
-        for (const b of userBibles) {
-          const opt = el('option');
-          opt.value = b.id;
-          opt.textContent = b.name;
-          select.append(opt);
-        }
-        const cur = sel === 'bible' ? chosenEdition() : getPath(s, sel);
-        if (cur !== undefined) select.value = cur;
-      }
-      // The reader's own uploaded ones stand on top.
-      for (const b of userBibles.toReversed()) {
-        const row = el('label', 'set-switch');
-        const input = el('input');
-        input.type = 'checkbox';
-        input.setAttribute('role', 'switch');
-        input.dataset.editionShown = b.id;
-        row.append(el('span', null, b.name), input);
-        box.prepend(row);
-        wireEdition(input);
-      }
-      countSwitches();
-      markChoices();
-    })();
-
-    // Eksport/import av alle brukerdata (samme localStorage-nøkler).
-    const EXPORT_KEYS = [
-      'bible-favorites', 'bible-notes', 'bible-topics', 'bible-settings',
-      'bible-verse-lists', 'bible-devotionals', 'bible-verse-versions',
-      'bible-reading-position', 'activeReadingPlan', 'readingPlanProgress',
-      'bible-reading-progress',
-    ];
-    const status = root.querySelector('[data-data-status]');
-    root.querySelector('[data-export-data]')?.addEventListener('click', () => {
-      const data = {};
-      for (const key of EXPORT_KEYS) {
-        const val = readJSON(key, undefined);
-        if (val !== undefined) data[key] = val;
-      }
-      const blob = new Blob([JSON.stringify({ app: 'flogvit-bibel', version: 1, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
-      const a = el('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `bibel-data-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    });
-    root.querySelector('[data-import-data]')?.addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const parsed = JSON.parse(await file.text());
-        const data = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-        let n = 0;
-        for (const key of EXPORT_KEYS) {
-          if (key in data) {
-            writeJSON(key, data[key]);
-            n++;
-          }
-        }
-        if (status) status.textContent = n > 0 ? t('is.importedDatasets', { n }) : t('is.noKnownData');
-        if (n > 0) setTimeout(() => location.reload(), 800);
-      } catch {
-        if (status) status.textContent = t('is.importFailed');
-      }
-      e.target.value = '';
-    });
   }
 
   // ---- writing a manuscript ----

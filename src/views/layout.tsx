@@ -81,8 +81,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'my.places', 'my.empty', 'my.topicEmpty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
     'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook', 'map.missingOne', 'map.missingChapters',
     'plan.pause', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
-    'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.activeCantHide', 'is.importFailed',
-    'set.allOn', 'set.someOn', 'is.untitled',
+    'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.untitled',
     // Deling av manuskripter (#15). Glemmer du en nøkkel her, viser øya NØKKELEN.
     'u.share', 'u.shareHint', 'u.shareCreate', 'u.shareCopy', 'u.shareCopied',
     'u.shareNew', 'u.shareRevoke', 'u.shareRevoked', 'u.shareError',
@@ -90,7 +89,11 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'pub.publish', 'pub.publishHint', 'pub.republish', 'pub.withdraw', 'pub.withdrawn',
     'pub.viewInCatalog', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
     'pub.error',
-    'is.importedDatasets', 'is.noKnownData', 'is.untitledDoc',
+    'is.untitledDoc',
+  ],
+  'settings.js': [
+    'set.allOn', 'set.allShown', 'set.allOff', 'set.hidden', 'set.off', 'set.more', 'set.allEditions', 'set.someEditions', 'set.of',
+    'common.none', 'is.activeCantHide', 'is.importedDatasets', 'is.noKnownData', 'is.importFailed',
   ],
   'offline.js': [
     'is.offlineDownload', 'is.downloadProgress', 'is.downloadSkipped', 'is.downloadingSupport',

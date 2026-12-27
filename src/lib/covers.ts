@@ -24,6 +24,7 @@ export const PAGE_BOOK = {
   manuscripts: 63, // paper and ink
   catalog: 55, // the books and the parchments
   offline: 32, // three days out of reach
+  settings: 30, // the plumb line against the wall
   notFound: 42, // the sheep that went astray
 } as const;
 
