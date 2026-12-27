@@ -75,7 +75,7 @@ async function cacheOfflineShell(lang, force = false) {
   if (!res.ok || res.redirected) return false;
   const html = await res.clone().text();
   const assets = new Set();
-  for (const m of html.matchAll(/(?:src|href)="(\/(?!\/)[^"]+?\.(?:js|css|svg|json)(?:\?[^"]*)?)"/g)) {
+  for (const m of html.matchAll(/(?:src|href)="(\/(?!\/)[^"]+?\.(?:js|css|svg|json)(?:\?[^"#]*)?)(?:#[^"]*)?"/g)) {
     assets.add(m[1].replace(/&amp;/g, '&'));
   }
   const seen = new Set();

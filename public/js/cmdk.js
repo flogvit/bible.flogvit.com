@@ -3,7 +3,7 @@
 // i headeren (som ellers faller tilbake til GET /sok uten JS).
 
 import { langParam, localeHref, readStrings } from './locale.js';
-import { esc } from './dom.js';
+import { el, esc } from './dom.js';
 
 const t = readStrings(document.body);
 
@@ -21,17 +21,17 @@ const PAGES = [
   { key: 'nav.readingPlan', to: '/leseplan', group: 'nav.mine', k: 'L' },
   { key: 'nav.manuscripts', to: '/manuskripter', group: 'nav.mine', k: 'M' },
   { key: 'cmdk.newManuscript', to: '/manuskripter/ny', group: 'nav.manuscripts' },
-  { key: 'nav.themes', to: '/temaer', group: 'nav.studies', k: 'C' },
-  { key: 'nav.stories', to: '/historier', group: 'nav.studies', k: 'B' },
-  { key: 'pub.catalog', to: '/manuskripter/katalog', group: 'nav.studies' },
-  { key: 'nav.prophecies', to: '/profetier', group: 'nav.studies', k: 'P' },
-  { key: 'nav.parallels', to: '/paralleller', group: 'nav.studies', k: 'A' },
-  { key: 'nav.persons', to: '/personer', group: 'nav.studies', k: 'O' },
-  { key: 'nav.numbers', to: '/tall', group: 'nav.studies', k: 'Y' },
-  { key: 'nav.timeline', to: '/tidslinje', group: 'nav.overview', k: 'T' },
-  { key: 'nav.days', to: '/dager', group: 'nav.overview', k: 'D' },
-  { key: 'nav.statistics', to: '/statistikk', group: 'nav.overview', k: 'I' },
-  { key: 'nav.translations', to: '/oversettelser', group: 'nav.overview' },
+  { key: 'nav.themes', to: '/temaer', group: 'menu.lookUp', k: 'C' },
+  { key: 'nav.stories', to: '/historier', group: 'menu.lookUp', k: 'B' },
+  { key: 'pub.catalog', to: '/manuskripter/katalog', group: 'menu.lookUp' },
+  { key: 'nav.prophecies', to: '/profetier', group: 'menu.lookUp', k: 'P' },
+  { key: 'nav.parallels', to: '/paralleller', group: 'menu.lookUp', k: 'A' },
+  { key: 'nav.persons', to: '/personer', group: 'menu.lookUp', k: 'O' },
+  { key: 'nav.numbers', to: '/tall', group: 'menu.lookUp', k: 'Y' },
+  { key: 'nav.timeline', to: '/tidslinje', group: 'menu.lookUp', k: 'T' },
+  { key: 'nav.days', to: '/dager', group: 'menu.lookUp', k: 'D' },
+  { key: 'nav.statistics', to: '/statistikk', group: 'menu.lookUp', k: 'I' },
+  { key: 'nav.translations', to: '/oversettelser', group: 'menu.site' },
   { key: 'chrome.settings', to: '/innstillinger', hintKey: 'cmdk.accountSync' },
   { key: 'foot.offline', to: '/offline', hintKey: 'cmdk.downloadBible' },
   { key: 'foot.about', to: '/om', group: null },
@@ -39,8 +39,12 @@ const PAGES = [
 ].map((p) => ({
   label: t(p.key),
   to: p.to,
-  hint: p.hintKey ? t(p.hintKey) : p.group ? `${t(p.group)}${p.k ? ` · ${p.k}` : ''}` : undefined,
+  hint: p.hintKey ? t(p.hintKey) : p.group ? t(p.group) : undefined,
+  key: p.k,
 }));
+
+/** What a hit is; a passage says it itself. */
+const KINDS = { person: 's.person', theme: 's.theme', greek: 's.greek', hebrew: 's.hebrew' };
 
 let backdrop = null;
 let input = null;
@@ -112,7 +116,7 @@ function computeResults() {
     // Enter opens the first row: what the query names, then the page it begins the name of, then the search.
     const begins = (p) => p.label.toLowerCase().startsWith(q.toLowerCase());
     results = [
-      ...hits.map((h) => ({ label: h.title, line: h.line, to: h.url })),
+      ...hits.map((h) => ({ label: h.title, line: h.line, to: h.url, hint: KINDS[h.kind] && t(KINDS[h.kind], { n: h.verses }) })),
       ...(q.length > 2 ? pages.filter(begins) : []),
       { label: t('cmdk.searchInText', { q }), to: `/sok?q=${encodeURIComponent(q)}`, search: true },
       ...pages.filter((p) => q.length <= 2 || !begins(p)),
@@ -145,6 +149,8 @@ function render() {
     row.querySelector('.cmdk-label').textContent = results[i].label;
     const hint = row.querySelector('.cmdk-hint');
     if (hint) hint.textContent = results[i].hint;
+    // The key that opens the page: a phone has none (cmdk.css).
+    if (hint && results[i].key) hint.append(el('span', 'cmdk-key', ` · ${results[i].key}`));
     const line = row.querySelector('.cmdk-line');
     if (line) line.textContent = results[i].line;
     row.addEventListener('mouseenter', () => setSelected(i));

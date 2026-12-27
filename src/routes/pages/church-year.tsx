@@ -31,15 +31,12 @@ import {
   type ReadingPart,
 } from '../../lib/bible.ts';
 import { enrichWithVerseText, formatVerseRefLabel, readingPlace, readingTypeKey, refTextWithoutSystem, type EnrichedVerse } from '../../lib/reading-text-enrich.ts';
-import { currentIntlTag, href, layoutProps, lhref, tCtx, tEnum, tFor, type Translator } from '../../lib/i18n.ts';
+import { fmtDate, href, layoutProps, lhref, tCtx, tEnum, tFor, type Translator } from '../../lib/i18n.ts';
 import { localesWithContent } from '../../lib/lang.ts';
 
 const r = new Hono<AppEnv>();
 const CSS = 'church-year.css';
 
-function fmtDate(date: string, opts: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(currentIntlTag(), { ...opts, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
-}
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const fullDate = (date: string) => capital(fmtDate(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
 

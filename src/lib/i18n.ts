@@ -47,6 +47,11 @@ export function currentIntlTag(): string {
   return INTL_TAG[currentLocale()];
 }
 
+/** A date of the content («2027-03-07») as the page language writes it. */
+export function fmtDate(date: string, opts: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat(currentIntlTag(), { ...opts, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+}
+
 /** The request's UI locale from contextStorage; the base language outside a request. */
 export function currentLocale(): Locale {
   try {

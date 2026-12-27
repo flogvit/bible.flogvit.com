@@ -10,7 +10,7 @@ import { Layout } from '../../views/layout.tsx';
 import { banded, Cover } from '../../views/cover.tsx';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
-import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager } from '../../views/felles.tsx';
+import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager, SearchBible } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import { getPersonData } from '../../lib/bible.ts';
@@ -37,6 +37,9 @@ const eraLabel = (t: Translator, era: string) => tEnum(t, 'era.', era);
 function capitalize(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
+
+/** «Eliezer (Moses' son)» among the children of Moses: the row says it already. */
+const withoutKin = (name: string) => name.replace(/ \([^)]*['’´][^)]*\)$/, '');
 
 /** Shown at first; the rest is one press away. */
 const TOP = 12;
@@ -67,19 +70,23 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
   const era = ERAS.includes(asked) ? asked : '';
 
   const ofRole = role ? all.filter((p) => p.roles.includes(role)) : all;
-  const chosen = query
-    ? find(all, query, (p) => p.name, (p) => `${p.search} ${eraLabel(t, p.era).toLowerCase()}`)
-    : ofRole.filter((p) => !era || p.era === era);
+  // The search, the role and the period work together, and every number is of what the others leave (#394).
+  const matching = (rows: PersonRow[]) =>
+    query ? find(rows, query, (p) => p.name, (p) => `${p.search} ${eraLabel(t, p.era).toLowerCase()}`) : rows;
+  const inEra = matching(era ? all.filter((p) => p.era === era) : all);
+  const ofRoleHits = matching(ofRole);
+  const chosen = role ? inEra.filter((p) => p.roles.includes(role)) : inEra;
 
   const base = role ? `/personer/rolle/${role}` : '/personer';
   const top = !query && !role && !era && page === null;
   const at = page ?? 1;
   const pages = Math.ceil(chosen.length / PAGE_SIZE);
   if (at > Math.max(1, pages)) return c.notFound();
+  const asQuery = new URLSearchParams({ ...(query && { q: query }), ...(era && { tid: era }) }).toString();
+  const params = asQuery && `?${asQuery}`;
   const pathOf = (n: number) => {
     const path = n === 1 && role ? base : `${base}/side/${n}`;
-    const params = new URLSearchParams({ ...(query && { q: query }), ...(era && !query && { tid: era }) }).toString();
-    return params ? `${path}?${params}` : path;
+    return `${path}${params}`;
   };
   const rows = top ? chosen.slice(0, TOP) : chosen.slice((at - 1) * PAGE_SIZE, at * PAGE_SIZE);
   const title = role ? `${roleLabel(t, role)} — ${t('nav.persons')}` : t('persons.title');
@@ -95,17 +102,17 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
       scripts={[FELLES_JS]}
     >
       <div class="fl-page">
-        <SearchField action="/personer" query={query} placeholder={t('persons.searchAmong', { n: all.length })} />
+        <SearchField action={base} query={query} placeholder={t('persons.searchAmong', { n: all.length })} />
         <ListResult>
           <ChipRow
             label={t('persons.role')}
             chips={[
-              { name: t('common.all'), path: '/personer', on: !role && !query },
+              { name: t('common.all'), path: `/personer${params}`, on: !role },
               ...ROLE_KEYS.map((k) => ({
                 name: roleLabel(t, k),
-                count: all.filter((p) => p.roles.includes(k)).length,
-                path: `/personer/rolle/${k}`,
-                on: k === role && !query,
+                count: inEra.filter((p) => p.roles.includes(k)).length,
+                path: `/personer/rolle/${k}${params}`,
+                on: k === role,
               })),
             ]}
           />
@@ -114,17 +121,18 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
               {top ? t('persons.mostMentioned') : t(query ? 'fl.hits' : 'persons.count', { n: chosen.length })}
             </h2>
             <form class="fl-choose" action={lhref(base)} method="get">
+              {query && <input type="hidden" name="q" value={query} />}
               <select class="fl-select" name="tid" aria-label={t('persons.era')} data-list-choose>
-                <option value="" selected={!era || !!query}>{t('persons.allEras')}</option>
+                <option value="" selected={!era}>{t('persons.allEras')}</option>
                 {ERAS.map((e) => {
-                  const n = ofRole.filter((p) => p.era === e).length;
-                  return n > 0 && <option value={e} selected={e === era && !query}>{`${eraLabel(t, e)} (${n})`}</option>;
+                  const n = ofRoleHits.filter((p) => p.era === e).length;
+                  return n > 0 && <option value={e} selected={e === era}>{`${eraLabel(t, e)} (${n})`}</option>;
                 })}
               </select>
               <button class="fl-action" type="submit">{t('fl.show')}</button>
             </form>
           </div>
-          {chosen.length === 0 ? <p class="fl-note">{t('persons.noMatch')}</p> : <PersonList rows={rows} />}
+          {chosen.length === 0 ? <p class="fl-note">{t('persons.noMatch')} <SearchBible query={query} /></p> : <PersonList rows={rows} />}
           {top ? (
             <a class="fl-action fl-wide" href={lhref('/personer/side/1')}>{t('fl.showAll', { n: all.length })}</a>
           ) : (
@@ -250,7 +258,7 @@ r.get('/personer/:personId', async (c) => {
                     <dt>{relation}</dt>
                     <dd>
                       {people.map((p) => (
-                        <a href={lhref(`/personer/${p.id}`)}>{p.name}</a>
+                        <a href={lhref(`/personer/${p.id}`)}>{withoutKin(p.name)}</a>
                       ))}
                     </dd>
                   </div>

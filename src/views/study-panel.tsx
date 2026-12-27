@@ -7,7 +7,7 @@
 import type { GospelParallel, Prophecy, TimelineEvent } from '../lib/bible.ts';
 import { bookName, GOSPELS, gospelName, type BookInfo } from '../lib/books-data.ts';
 import type { CommentaryForChapter } from '../lib/commentary-data.ts';
-import { lhref, tEnum, type Translator } from '../lib/i18n.ts';
+import { fmtDate, lhref, tEnum, type Translator } from '../lib/i18n.ts';
 import type { Song } from '../lib/songs.ts';
 import { toUrlSlug } from '../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
@@ -208,7 +208,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
               {data.readingTexts.map((r) => (
                 <li>
                   <a href={lhref(`/lesetekster/${r.date}`)}>{r.name}</a>
-                  {r.date && <span class="rd-list-note">{r.date}</span>}
+                  {r.date && <span class="rd-list-note">{fmtDate(r.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
                 </li>
               ))}
             </ul>

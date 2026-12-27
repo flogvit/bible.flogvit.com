@@ -1012,6 +1012,9 @@ const en = {
   "s.verseCount": "{n} verses with “{q}”",
   "wheel.trinity": "Trinity",
   "days.following": "The next church day",
+  "rd.allLanguages": "All {n} languages",
+  "s.person": "Person",
+  "fl.searchBible": "Search the whole Bible for “{q}”",
   ...MCP_EN,
   ...COMMENTARY_EN,
 };
@@ -2019,6 +2022,9 @@ const nb: Dict = {
   "s.verseCount": "{n} vers med «{q}»",
   "wheel.trinity": "Treenighet",
   "days.following": "Neste kirkedag",
+  "rd.allLanguages": "Alle {n} språk",
+  "s.person": "Person",
+  "fl.searchBible": "Søk etter «{q}» i hele Bibelen",
   ...MCP_DICTS.nb,
   ...COMMENTARY_DICTS.nb,
 };
@@ -3024,6 +3030,9 @@ const nn: Dict = {
   "s.verseCount": "{n} vers med «{q}»",
   "wheel.trinity": "Treeining",
   "days.following": "Neste kyrkjedag",
+  "rd.allLanguages": "Alle {n} språk",
+  "s.person": "Person",
+  "fl.searchBible": "Søk etter «{q}» i heile Bibelen",
   ...MCP_DICTS.nn,
   ...COMMENTARY_DICTS.nn,
 };
@@ -4029,6 +4038,9 @@ const sv: Dict = {
   "s.verseCount": "{n} verser med ”{q}”",
   "wheel.trinity": "Trefaldighet",
   "days.following": "Nästa kyrkodag",
+  "rd.allLanguages": "Alla {n} språk",
+  "s.person": "Person",
+  "fl.searchBible": "Sök efter ”{q}” i hela Bibeln",
   ...MCP_DICTS.sv,
   ...COMMENTARY_DICTS.sv,
 };
@@ -5034,6 +5046,9 @@ const fr: Dict = {
   "s.verseCount": "{n} versets avec « {q} »",
   "wheel.trinity": "Trinité",
   "days.following": "Le jour suivant de l’année liturgique",
+  "rd.allLanguages": "Les {n} langues",
+  "s.person": "Personne",
+  "fl.searchBible": "Chercher « {q} » dans toute la Bible",
   ...MCP_DICTS.fr,
   ...COMMENTARY_DICTS.fr,
 };
@@ -6039,6 +6054,9 @@ const es: Dict = {
   "s.verseCount": "{n} versículos con «{q}»",
   "wheel.trinity": "Trinidad",
   "days.following": "El siguiente día del año litúrgico",
+  "rd.allLanguages": "Los {n} idiomas",
+  "s.person": "Persona",
+  "fl.searchBible": "Buscar «{q}» en toda la Biblia",
   ...MCP_DICTS.es,
   ...COMMENTARY_DICTS.es,
 };
@@ -7046,6 +7064,9 @@ const fi: Dict = {
   "s.verseCount": "{n} jaetta, joissa on ”{q}”",
   "wheel.trinity": "Kolminaisuus",
   "days.following": "Seuraava kirkkopäivä",
+  "rd.allLanguages": "Kaikki {n} kieltä",
+  "s.person": "Henkilö",
+  "fl.searchBible": "Etsi ”{q}” koko Raamatusta",
   ...MCP_DICTS.fi,
   ...COMMENTARY_DICTS.fi,
 };
@@ -8051,6 +8072,9 @@ const de: Dict = {
   "s.verseCount": "{n} Verse mit „{q}“",
   "wheel.trinity": "Trinitatis",
   "days.following": "Der nächste Tag im Kirchenjahr",
+  "rd.allLanguages": "Alle {n} Sprachen",
+  "s.person": "Person",
+  "fl.searchBible": "„{q}“ in der ganzen Bibel suchen",
   ...MCP_DICTS.de,
   ...COMMENTARY_DICTS.de,
 };

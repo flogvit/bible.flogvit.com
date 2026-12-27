@@ -15,7 +15,7 @@ import { bookAbbrByShort, bookNameByShort } from './books-data.ts';
 import { toUrlSlug } from './url-utils.ts';
 import { bookMentionTest, personChapterCandidates } from './blob-forfilter.ts';
 import { currentChosenEdition } from './edition-choice.ts';
-import { IMPORTED_BIBLES, OWN_EDITIONS } from './editions.ts';
+import { IMPORTED_BIBLES, NATIVE_NAMES, OWN_EDITIONS } from './editions.ts';
 import type { StrongsWord } from './strongs.ts';
 import { everyWordIn, wordIn } from './word-match.ts';
 
@@ -2240,10 +2240,11 @@ const EDITION_COLUMNS = `id, name_native, name_en, abbreviation, lang_iso639_1, 
 /** Alle importerte utgaver, grunntekstene sist (de er hjelpetekster, ikke lesetekst). */
 export async function getBibleEditions(): Promise<BibleEdition[]> {
   const sql = getSql();
-  return await sql.unsafe(`
+  const editions = await sql.unsafe(`
     SELECT ${EDITION_COLUMNS} FROM bible_editions
     ORDER BY philosophy = 'source_text', name_native
   `) as BibleEdition[];
+  return editions.map((e) => ({ ...e, ...NATIVE_NAMES[e.id] }));
 }
 
 export interface BibleCandidate {

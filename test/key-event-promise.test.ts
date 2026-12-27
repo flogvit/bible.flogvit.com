@@ -21,7 +21,7 @@ beforeAll(async () => {
 /** The rows of the events: whether each is a link, and whether it shows a reference. */
 async function events(id: string) {
   const html = await (await app.request(`/nb/personer/${id}`)).text();
-  return [...html.matchAll(/<(a|div) class="fl-row dt-event"([^>]*)>(.*?)<\/\1>/gs)].map((m) => ({ link: /href="[^"]+#v\d/.test(m[2]!), ref: m[3]!.includes('fl-row-end') }));
+  return [...html.matchAll(/<(a|div) class="dt-stop"([^>]*)>(.*?)<\/\1>/gs)].map((m) => ({ link: /href="[^"]+#v\d/.test(m[2]!), ref: m[3]!.includes('dt-stop-ref') }));
 }
 
 test('an event leads to the text exactly when it has one', async () => {

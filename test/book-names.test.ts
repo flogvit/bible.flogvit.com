@@ -138,7 +138,7 @@ describe('boknavn per språk (#69)', () => {
 
         expect(html).toContain(`<title>${name} 5 — FLOGVIT.bible</title>`);
         // Overskriften bruker samme navn — den sto engelsk i saken.
-        expect(html).toMatch(new RegExp(`<h1 class="rd-title[^"]*">${name} 5</h1>`));
+        expect(html).toMatch(new RegExp(`<h1[^>]*>${name} 5</h1>`));
       });
 
       // Kommandopaletten (⌘K) og oppslaget i studiepanelet skriver

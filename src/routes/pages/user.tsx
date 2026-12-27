@@ -16,7 +16,7 @@ import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
 import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
 import { summarizeProgress, fullHeat, nextUnread, planCoverage, type PlanCoverage } from '../../lib/reading-map.ts';
 import {
-  getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
+  defaultBibleForLanguage, editionLang, getBibleEditions, getVerse, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
 } from '../../lib/bible.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
 import { editionGroups, OWN_NAMES, type EditionGroup } from '../../lib/edition-groups.ts';
@@ -495,6 +495,9 @@ r.get('/innstillinger', async (c) => {
   const readable = (await getBibleEditions()).filter((e) => e.philosophy !== 'source_text');
   const groups = editionGroups(readable, layoutProps(c).locale, t);
   const works = await getCommentaryWorks();
+  // A line of the Bible, so the reader sees the size that is chosen.
+  const edition = await defaultBibleForLanguage();
+  const sample = await getVerse(43, 3, 16, edition);
   return c.html(
     <UserPage {...layoutProps(c)} title={t('chrome.settings')} crumb={t('chrome.settings')} heading={t('chrome.settings')} page="settings" styles={[FELLES_CSS, 'settings.css']}>
       <form data-settings-form class="fl-drills">
@@ -518,6 +521,8 @@ r.get('/innstillinger', async (c) => {
             ))}
           </span>
         </div>
+
+        {sample && <p class="set-sample" lang={await editionLang(edition)}>{sample.text}</p>}
 
         <h2 class="set-title">{t('set.bibleText')}</h2>
         <Choice setting="bible" label={t('u.bibleEdition')} names>

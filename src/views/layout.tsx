@@ -38,7 +38,7 @@ const CHROME_ISLAND_KEYS = [
   'cmdk.aria', 'cmdk.placeholder', 'cmdk.select', 'cmdk.open', 'cmdk.close', 'cmdk.empty',
   'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.downloadBible', 'cmdk.accountSync',
   'cmdk.searchGroup',
-  'nav.mine', 'nav.studies', 'nav.overview', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
+  's.person', 's.theme', 's.greek', 's.hebrew', 'nav.mine', 'menu.lookUp', 'menu.site', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
   'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
   'nav.timeline', 'nav.readingTexts', 'nav.statistics', 'nav.translations',
@@ -79,7 +79,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     // My verses, the reading map, the plans and the manuscripts (#351).
     'rd.isFavorite', 'common.edit', 'common.save', 'common.cancel', 'rd.note', 'my.removeFromList', 'my.none', 'my.onePlace',
     'my.places', 'my.empty', 'my.topicEmpty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
-    'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook',
+    'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook', 'map.missingOne', 'map.missingChapters',
     'plan.pause', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.activeCantHide', 'is.importFailed',
     'set.allOn', 'set.someOn', 'is.untitled',
@@ -297,43 +297,8 @@ function menuRow(p: MenuProduct, t: Translator) {
   );
 }
 
-// Navstrukturen fra redesignets Header.tsx — samme grupper, lenker og URL-er.
-const navGroups = (t: Translator): { label: string; links: { href: string; label: string }[] }[] => [
-  {
-    label: t('nav.mine'),
-    links: [
-      { href: '/mine-vers', label: t('nav.myVerses') },
-      { href: '/leseplan', label: t('nav.readingPlan') },
-      { href: '/lesekart', label: t('nav.readingMap') },
-      { href: '/manuskripter', label: t('nav.manuscripts') },
-      { href: '/mine-bidrag', label: t('contrib.mine') },
-    ],
-  },
-  {
-    label: t('nav.studies'),
-    links: [
-      { href: '/temaer', label: t('nav.themes') },
-      { href: '/historier', label: t('nav.stories') },
-      { href: '/manuskripter/katalog', label: t('pub.catalog') },
-      { href: '/profetier', label: t('nav.prophecies') },
-      { href: '/paralleller', label: t('nav.parallels') },
-      { href: '/personer', label: t('nav.persons') },
-      { href: '/tall', label: t('nav.numbers') },
-    ],
-  },
-  {
-    label: t('nav.overview'),
-    links: [
-      { href: '/tidslinje', label: t('nav.timeline') },
-      { href: '/dager', label: t('nav.days') },
-      { href: '/statistikk', label: t('nav.statistics') },
-      { href: '/oversettelser', label: t('nav.translations') },
-    ],
-  },
-];
-
-/** The menu on a phone (#353): everything on one screen. The first is the Bible itself. */
-const phoneMenu = (t: Translator): { label: string; links: { href: string; label: string; book?: number }[] }[] => [
+/** The menu, in one order on every screen (#353, #394). On a phone all of it is on one screen, below the Bible itself. */
+const menuGroups = (t: Translator): { label: string; links: { href: string; label: string; book?: number }[] }[] => [
   {
     label: t('menu.lookUp'),
     links: [
@@ -443,7 +408,7 @@ function Header({ t, locale }: { t: Translator; locale: Locale }) {
         </form>
 
         <nav class="site-nav" aria-label={t('chrome.mainNavAria')}>
-          {navGroups(t).map((g) => (
+          {menuGroups(t).map((g) => (
             <details class="nav-dd">
               <summary class="nav-link nav-dd-trigger">
                 {g.label}
@@ -507,7 +472,7 @@ function Header({ t, locale }: { t: Translator; locale: Locale }) {
                   {booksData.map((b) => <span class={`book-mark book-${b.id}`} />)}
                 </span>
               </a>
-              {phoneMenu(t).map((g) => (
+              {menuGroups(t).map((g) => (
                 <section>
                   <h2 class="menu-title">{g.label}</h2>
                   <ul class={g.links[0]!.book ? 'menu-links menu-tiles' : 'menu-links'}>

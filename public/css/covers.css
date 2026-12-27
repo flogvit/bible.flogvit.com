@@ -76,9 +76,9 @@
    <html>, because --paper-2, --gold-soft and the others are worked out there. */
 :root.in-book { --paper: var(--pl); --line: var(--sl); --accent: var(--il); --mark: var(--a); }
 @media (prefers-color-scheme: dark) {
-  :root.in-book:not([data-fv-theme='light']) { --paper: var(--pd); --line: var(--sd); --accent: var(--id); --ink-2: #a3a197; --mark: var(--m); }
+  :root.in-book:not([data-fv-theme='light']) { --paper: var(--pd); --line: var(--sd); --accent: var(--id); --ink-2: #a3a197; --mark: var(--m); --mark-tint: 40%; }
 }
-:root.in-book[data-fv-theme='dark'] { --paper: var(--pd); --line: var(--sd); --accent: var(--id); --ink-2: #a3a197; --mark: var(--m); }
+:root.in-book[data-fv-theme='dark'] { --paper: var(--pd); --line: var(--sd); --accent: var(--id); --ink-2: #a3a197; --mark: var(--m); --mark-tint: 40%; }
 
 /* The family's mark stays brown. */
 :root.in-book :is(.fv-dot, .fvmenu-productDot) { color: #7a4a21; }
@@ -120,6 +120,7 @@
 .band :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .band[data-len='2'] h1 { font-size: 1.6rem; }
 .band[data-len='3'] h1 { font-size: 1.375rem; }
+.band-chapter[data-len='3']:not(.band-open) h1 { max-width: calc(100% - 118px); }
 /* One step up: «‹ People». */
 .band-back { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0 -4px -5px; padding-right: 10px; font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
 .band-back:hover { text-decoration: underline; }

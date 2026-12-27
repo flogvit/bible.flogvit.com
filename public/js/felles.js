@@ -78,7 +78,6 @@ if (document.querySelector('[data-list-result]')) {
 
   document.addEventListener('change', (e) => {
     if (!e.target.matches?.('[data-list-choose]')) return;
-    if (search) search.elements.q.value = '';
     showList(formUrl(e.target.form)).then(() => document.querySelector('[data-list-choose]')?.focus());
   });
 

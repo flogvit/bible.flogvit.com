@@ -237,7 +237,7 @@ describe('KLIENTEN: en liste som bare finnes på enheten rendres likevel', () =>
       await new Promise((r) => setTimeout(r, 20));
 
       expect(sent).toEqual([{ refs: [{ bookId: 43, chapter: 3, verses: [16] }] }]);
-      expect(document.querySelector('[data-mine-in]:not([hidden]) h1')?.textContent).toBe('Lokal');
+      expect(document.querySelector('h1[data-list-name]')?.textContent).toBe('Lokal');
       const card = document.querySelector('[data-mv-list] .mv-card') as HTMLElement;
       expect(card.querySelector('a')?.getAttribute('href')).toBe('/nb/joh/3#v16');
       expect(card.textContent).toContain(joh316);

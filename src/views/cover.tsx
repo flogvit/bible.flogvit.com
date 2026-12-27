@@ -36,7 +36,7 @@ export function Covers({ books }: { books: number[] }) {
 }
 
 /** What decides the size of a title: up to 12 characters, up to 18, longer. */
-export const titleLength = (title: string) => (title.length <= 12 ? 1 : title.length <= 18 ? 2 : 3);
+export const titleLength = (title: string) => (title.length <= 12 ? 1 : title.length <= 16 ? 2 : 3);
 
 export interface BandProps {
   /** The book whose cover the page has. The colours come from <html> (`Layout` gets the same `book`). */

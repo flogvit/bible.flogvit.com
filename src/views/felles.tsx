@@ -133,15 +133,21 @@ export function ListResult({ children }: { children: Child }) {
 }
 
 /** How many a search found, said where the list begins. */
-export function Hits({ n, shown = n, none }: { n: number; shown?: number; none: string }) {
+export function Hits({ n, shown = n, none, query }: { n: number; shown?: number; none: string; query: string }) {
   const t = tCtx();
   return (
     <div class="fl-head">
       <h2 class="fl-count" data-list-count>
         {n === 0 ? none : n > shown ? t('fl.hitsFirst', { n, shown }) : t('fl.hits', { n })}
       </h2>
+      {n === 0 && <SearchBible query={query} />}
     </div>
   );
+}
+
+/** The way on from a list that has nothing for the search. */
+export function SearchBible({ query }: { query: string }) {
+  return query ? <a class="fl-link" href={lhref(`/sok?q=${encodeURIComponent(query)}`)} rel="nofollow">{tCtx()('fl.searchBible', { q: query })}</a> : null;
 }
 
 /** One choice at a time, each an address of its own. The row scrolls sideways. */

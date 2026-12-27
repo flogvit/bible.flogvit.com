@@ -664,7 +664,7 @@ r.get('/tidslinje', async (c) => {
         <SearchField action="/tidslinje" query={query} placeholder={t('tl.searchAmong', { n: events.length })} />
         {query && (
           <ListResult>
-            <Hits n={hits.length} none={t('tl.noMatch')} />
+            <Hits query={query} n={hits.length} none={t('tl.noMatch')} />
             <EventRows events={hits} minorToo />
           </ListResult>
         )}

@@ -244,9 +244,23 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-edition-title { display: block; font-weight: 600; line-height: 1.3; }
 .rd-edition-line { display: block; font-size: 0.875rem; color: var(--ink-2); }
 .rd-edition-code { font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
+.rd-edition-abbr { display: none; }
+@media (max-width: 24em) { .rd-pill .rd-edition-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .rd-pill .rd-edition-abbr { display: inline; white-space: nowrap; } }
 .rd-language { border-bottom: 1px solid var(--line); }
 .rd-language summary { min-height: 48px; padding: 12px 0; font-weight: 500; cursor: pointer; }
 .rd-language .rd-edition:last-child { border-bottom: 0; }
+/* The first languages are chips in a row, and what one holds opens below them all. */
+@supports selector(details::details-content) {
+  .rd-languages { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rd-languages > .rd-language { display: contents; }
+  .rd-languages > .rd-language > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); font-size: 0.9375rem; list-style: none; }
+  .rd-languages > .rd-language > summary::-webkit-details-marker { display: none; }
+  .rd-languages > .rd-language[open] > summary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .rd-languages > .rd-language[open] > summary .rd-count { color: inherit; }
+  .rd-languages > .rd-language::details-content { order: 1; flex: 1 0 100%; min-width: 0; }
+  .rd-languages > .rd-language:not([open])::details-content { display: none; }
+  .rd-languages > .rd-language[hidden] { display: none; }
+}
 .rd-segment { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: var(--paper-2); }
 .rd-segment > * { display: grid; place-items: center; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 22px; background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
 .rd-segment > [aria-current], .rd-segment > [aria-pressed='true'] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }

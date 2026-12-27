@@ -169,7 +169,7 @@ r.get('/historier', async (c) => {
         <ListResult>
           {query ? (
             <>
-              <Hits n={hits.length} shown={STORY_HITS} none={t('stories.noMatch')} />
+              <Hits query={query} n={hits.length} shown={STORY_HITS} none={t('stories.noMatch')} />
               <div class="fl-list">
                 {hits.slice(0, STORY_HITS).map((s) => (
                   <LinkRow path={`/historier/${s.slug}`} name={s.title} end={s.ref && `${bookAbbrById(s.ref.bookId)} ${verseSpan(s.ref)}`} />
@@ -381,7 +381,7 @@ r.get('/tall', async (c) => {
         <ListResult>
           {query ? (
             <>
-              <Hits n={hits.length} none={t('numbers.noMatch')} />
+              <Hits query={query} n={hits.length} none={t('numbers.noMatch')} />
               <NumberTiles rows={hits} />
             </>
           ) : (

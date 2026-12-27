@@ -2,10 +2,12 @@ import { bookAbbrById, bookNameById } from './books-data.ts';
 import { currentContentLanguage } from './lang.ts';
 
 const isNorwegian = (lang: string) => lang === 'nb' || lang === 'nn';
+/** Norwegian and German write a comma between chapter and verse. */
+const withComma = (lang: string) => isNorwegian(lang) || lang === 'de';
 
 /**
  * How a verse reference is WRITTEN, everywhere (#330): «Joh 3,16–18» and
- * «1 Mos 1,1» in Norwegian, «John 3:16-18» in the other languages. The same page
+ * «1 Mos 1,1» in Norwegian and German, «John 3:16-18» in the other languages. The same page
  * used to say «Johannes 3,1-21» and «Joh 3:1».
  *
  * Only the label. The address comes from `verseUrl()`.
@@ -21,7 +23,7 @@ export function verseRefLabel(
 }
 
 /** What stands between chapter and verse, and between two verses: «3,16–18» and «3:16-18». */
-export const verseRefMarks = (lang = currentContentLanguage()) => (isNorwegian(lang) ? [',', '–'] : [':', '-']) as [mark: string, dash: string];
+export const verseRefMarks = (lang = currentContentLanguage()) => (withComma(lang) ? [',', '–'] : [':', '-']) as [mark: string, dash: string];
 
 /** The book in such a label: «1 Mos». */
 export function verseRefBook(bookId: number, lang = currentContentLanguage()): string {
@@ -50,7 +52,7 @@ export function verseListLabel(bookId: number, chapter: number, verses: number[]
     else runs.push([v, v]);
   }
   const parts = runs.map(([from, to]) => (to > from ? `${from}${dash}${to}` : `${from}`));
-  return `${verseRefBook(bookId, lang)} ${chapter}${mark}${parts.join(isNorwegian(lang) ? '.' : ', ')}`;
+  return `${verseRefBook(bookId, lang)} ${chapter}${mark}${parts.join(withComma(lang) ? '.' : ', ')}`;
 }
 
 /** A passage that may run over several chapters, without the book: «1,1–2,3». */
@@ -59,13 +61,12 @@ export function verseSpan(
   lang = currentContentLanguage(),
 ): string {
   if (startChapter === endChapter) return numbered('', startChapter, startVerse, endVerse, lang).trim();
-  const mark = isNorwegian(lang) ? ',' : ':';
+  const mark = withComma(lang) ? ',' : ':';
   return `${startChapter}${mark}${startVerse}–${endChapter}${mark}${endVerse}`;
 }
 
 function numbered(book: string, chapter: number, start: number | undefined, end: number | null | undefined, lang: string): string {
-  const norwegian = isNorwegian(lang);
   if (!start) return `${book} ${chapter}`;
-  const verses = end && end > start ? `${start}${norwegian ? '–' : '-'}${end}` : `${start}`;
-  return `${book} ${chapter}${norwegian ? ',' : ':'}${verses}`;
+  const [mark, dash] = verseRefMarks(lang);
+  return `${book} ${chapter}${mark}${end && end > start ? `${start}${dash}${end}` : start}`;
 }

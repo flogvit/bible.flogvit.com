@@ -21,8 +21,8 @@ import { StrongsText } from '../../views/strongs-text.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { OriginalVerseStrip, VerseView, verseUrl } from '../../views/verse-display.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
-import { Band, CoverArt } from '../../views/cover.tsx';
-import { bookMinutes, coverVerse } from '../../lib/covers.ts';
+import { Band, CoverArt, banded } from '../../views/cover.tsx';
+import { bookMinutes, coverVerse, PAGE_BOOK } from '../../lib/covers.ts';
 import { minutesLabel } from '../../views/minutes.ts';
 import { Icon } from '../../views/icons.tsx';
 import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-panel.tsx';
@@ -1183,6 +1183,7 @@ r.get('/tekst', async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
+      {...banded({ book: verseRefs[0]?.bookId ?? PAGE_BOOK.search, title: t('rd.passages') })}
       title={`${t('rd.passagesTitle')} — FLOGVIT.bible`}
       description={t('rd.passagesMeta')}
       canonical={absoluteUrl(lhref('/tekst'))}
@@ -1191,10 +1192,6 @@ r.get('/tekst', async (c) => {
     >
       <div class="text-page">
         <div class="reading-container">
-          <Breadcrumbs items={[{ label: tCtx()('rd.passagesCrumb') }]} />
-
-          <h1>{t('rd.passages')}</h1>
-
           <form method="get" class="text-form">
             <label for="text-refs">{t('rd.passagesField')}</label>
             <div class="text-form-row">

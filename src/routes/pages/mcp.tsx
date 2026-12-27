@@ -23,7 +23,7 @@ function withSlot(t: Translator, key: MessageKey, slot: string, el: unknown) {
 }
 
 const Code = ({ children }: { children: string }) => (
-  <pre class="mcp-code"><code>{children}</code></pre>
+  <pre class="mcp-code" tabindex={0}><code>{children}</code></pre>
 );
 
 const FileSnippet = ({ t, file, code, k = 'mcp.fileBody' }: { t: Translator; file: string; code: string; k?: MessageKey }) => (

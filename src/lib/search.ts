@@ -133,9 +133,11 @@ export async function findTheme(query: string, lang = currentContentLanguage()):
 // ---------- the quick search ----------
 
 export interface TopHit {
-  kind: 'passage' | 'person' | 'theme';
+  kind: 'passage' | 'person' | 'theme' | OriginalWord['language'];
   title: string;
-  line: string;
+  line?: string;
+  /** How many verses an original word is in. */
+  verses?: number;
   url: string;
 }
 
@@ -155,6 +157,13 @@ export async function topHits(query: string, bible?: string): Promise<TopHit[]> 
   const theme = await findTheme(query);
   if (person) hits.push({ kind: 'person', ...person });
   if (theme) hits.push({ kind: 'theme', ...theme });
+  // «agape» names a Greek word, as on the search page: only when it is not a word of the text itself.
+  if (!hits.length) {
+    const word = await findOriginalWord(query);
+    if (word && (isOriginalScript(query) || !(await placesWith(query, bible ?? (await defaultBibleForLanguage(currentContentLanguage())))).places.length)) {
+      hits.push({ kind: word.language, title: word.word, verses: word.verses, url: `/sok?q=${encodeURIComponent(word.word)}` });
+    }
+  }
   return hits;
 }
 
