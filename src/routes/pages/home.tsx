@@ -20,7 +20,7 @@ import { bookMinutes, eveningBooks, PAGE_BOOK } from '../../lib/covers.ts';
 import { skyOn } from '../../lib/sky.ts';
 import { churchDayPath, comingChurchDays, type ChurchDay } from '../../lib/church-year.ts';
 import { readingPlace, readingTypeKey } from '../../lib/reading-text-enrich.ts';
-import { bookAbbr, bookName, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
+import { bookName, bookSpine, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
 import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { currentIntlTag, islandStrings, layoutProps, lhref, tCtx, tFor, type MessageKey, type Translator } from '../../lib/i18n.ts';
@@ -46,7 +46,7 @@ function Book({ book, start }: { book: BookInfo; start?: string }) {
     <details class={`home-book book-${book.id}`} name="home-book" data-book-id={book.id} data-name={name}>
       <summary>
         <CoverArt book={book.id} slice />
-        <span class="home-book-abbr">{bookAbbr(book)}</span>
+        <span class="home-book-spine">{bookSpine(book)}</span>
         <span class="home-book-name">{name}</span>
       </summary>
       <div class="home-chapters">

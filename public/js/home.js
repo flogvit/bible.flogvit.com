@@ -118,6 +118,18 @@ const preview = (book) => {
   book.open = true;
 };
 
+// On a phone the chapters open under the row the book stands in, so that no book
+// moves (home.css). Where the row ends is seen before the browser opens the book.
+const shelf = [...books.map(summaryOf), free];
+[...books, free].forEach((cell, i) => cell.style.setProperty('--at', i * 2));
+const placeUnderRow = (book) => {
+  // Below them all while the row is looked at, so that it is not split.
+  book.style.setProperty('--after', shelf.length * 2);
+  let last = books.indexOf(book);
+  while (shelf[last + 1]?.offsetTop === shelf[last].offsetTop) last++;
+  book.style.setProperty('--after', last * 2 + 1);
+};
+
 const PREVIEW_AFTER = 120;
 const CLOSE_AFTER = 250;
 let timer;
@@ -136,9 +148,13 @@ for (const book of books) {
   });
   summary.addEventListener('click', (e) => {
     clearTimeout(timer);
-    if (book !== previewed) return;
-    e.preventDefault();
-    hold();
+    if (book === previewed) {
+      e.preventDefault();
+      hold();
+    } else if (!wide.matches && !book.open) {
+      shut();
+      placeUnderRow(book);
+    }
   });
   summary.addEventListener('pointerenter', (e) => {
     if (e.pointerType === 'mouse') after(PREVIEW_AFTER, () => preview(book));
@@ -180,13 +196,17 @@ document.querySelectorAll('[data-random]').forEach((button) =>
     chapters[Math.floor(Math.random() * chapters.length)].click();
   }));
 
-// What is left of the last row, whatever the number of columns; with less than
-// three books' room it gets a row of its own.
+// What is left of the last row on a wide screen; with less than three books' room
+// it gets a row of its own. On a phone the shelf stretches it (home.css).
 const container = document.getElementById('home-books');
 const fitFree = () => {
-  const grid = wide.matches ? container : free.parentElement;
-  const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-  const left = columns - (grid.querySelectorAll('.home-book').length % columns);
+  if (!wide.matches) {
+    const open = books.find((b) => b.open);
+    if (open) placeUnderRow(open);
+    return;
+  }
+  const columns = getComputedStyle(container).gridTemplateColumns.split(' ').length;
+  const left = columns - (books.length % columns);
   free.style.gridColumn = left < 3 || left === columns ? '1 / -1' : `span ${left}`;
 };
 free.hidden = false;

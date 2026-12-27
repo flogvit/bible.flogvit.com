@@ -293,3 +293,45 @@ export const BOOK_ABBRS: BookNameTable = {
     64: '3. Joh.', 65: 'Juud.', 66: 'Ilm.',
   },
 };
+
+/**
+ * The names on the spines of the front page on a phone (#409), where the name in
+ * BOOK_NAMES is too long for a row of books: «1 Mosebok», not «Första Moseboken».
+ * A book without a name here carries the one in BOOK_NAMES.
+ */
+export const BOOK_SPINES: BookNameTable = {
+  nb: {
+    44: 'Apostlenes gj.',
+  },
+  nn: {
+    44: 'Apostelgj.',
+  },
+  sv: {
+    1: '1 Mosebok', 2: '2 Mosebok', 3: '3 Mosebok', 4: '4 Mosebok',
+    5: '5 Mosebok', 9: '1 Samuel', 10: '2 Samuel', 11: '1 Kungabok',
+    12: '2 Kungabok', 13: '1 Krönike', 14: '2 Krönike', 20: 'Ordspråken',
+    40: 'Matteus', 41: 'Markus', 42: 'Lukas', 43: 'Johannes',
+    44: 'Apostlagärn.', 46: '1 Korinthier', 47: '2 Korinthier', 48: 'Galater',
+    49: 'Efesier', 50: 'Filipper', 51: 'Kolosser', 52: '1 Thessaloniker',
+    53: '2 Thessaloniker', 54: '1 Timotheos', 55: '2 Timotheos', 56: 'Titus',
+    57: 'Filemon', 58: 'Hebreer', 59: 'Jakob', 60: '1 Petrus', 61: '2 Petrus',
+    62: '1 Johannes', 63: '2 Johannes', 64: '3 Johannes', 65: 'Judas',
+    66: 'Uppenbarelsen',
+  },
+  fr: {
+    22: 'Cantique',
+  },
+  fi: {
+    1: '1. Mooses', 2: '2. Mooses', 3: '3. Mooses', 4: '4. Mooses',
+    5: '5. Mooses', 6: 'Joosua', 7: 'Tuomarit', 8: 'Ruut', 9: '1. Samuel',
+    10: '2. Samuel', 11: '1. Kuningasten', 12: '2. Kuningasten', 15: 'Esra',
+    16: 'Nehemia', 17: 'Ester', 18: 'Job', 40: 'Matteus', 41: 'Markus',
+    42: 'Luukas', 43: 'Johannes', 45: 'Roomalaiset', 46: '1. Korinttil.',
+    47: '2. Korinttil.', 48: 'Galatalaiset', 49: 'Efesolaiset',
+    50: 'Filippiläiset', 51: 'Kolossalaiset', 52: '1. Tessalonikal.',
+    53: '2. Tessalonikal.', 54: '1. Timoteus', 55: '2. Timoteus', 56: 'Titus',
+    57: 'Filemon', 58: 'Heprealaiset', 59: 'Jaakob', 60: '1. Pietari',
+    61: '2. Pietari', 62: '1. Johannes', 63: '2. Johannes', 64: '3. Johannes',
+    65: 'Juudas', 66: 'Ilmestys',
+  },
+};
