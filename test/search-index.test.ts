@@ -10,7 +10,8 @@ import { clearContentCache } from '../src/lib/content-cache.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { localeToContentLanguage } from '../src/lib/lang.ts';
 import { makeSearchIndex, named, remember, searchIndexStamp, thingsLike, useSearchIndex, versesLike } from '../src/lib/search-index.ts';
-import { lettersWrong, plainWords, readSearchWords, soundOf } from '../src/lib/search-words.ts';
+import { lettersWrong, plainWords, readSearchWords, soundOf, understand } from '../src/lib/search-words.ts';
+import { wordList } from '../src/lib/word-list.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -141,8 +142,11 @@ describe('verses with a word like the one typed', () => {
   });
 
   test('another ending of the word counts, also a shorter one', () => {
-    const words = versesLike('profetens', 'osnb')!.words;
-    for (const w of ['profet', 'profeten', 'profeter']) expect(words).toContain(w);
+    const there = new Map([['profet', 0], ['profeten', 1], ['profeter', 2], ['prosa', 3]]);
+    const list = wordList([1], [new Uint32Array([0, 1, 2, 3])], there);
+    const [term] = understand('profetens', { endings: ['en', 'er', 'ens'], common: [], same: [], passages: [] }, [list], 'nb');
+    expect([...term!.ways.keys()].sort()).toEqual(['profet', 'profeten', 'profeter']);
+    expect(term!.guess).toBeUndefined();
   });
 
   test('a Greek word in our letters is still the Greek word', async () => {
