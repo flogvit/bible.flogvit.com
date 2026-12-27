@@ -41,6 +41,26 @@ persons: the index has no tags for them. A film is shown in the page's language,
 English (`nn` and `nb` get each other's first), and not at all otherwise. New films
 need no deploy.
 
+## The search finds what people mean (#404)
+`src/lib/search-index.ts` holds in memory the names of the passages, stories, persons
+and themes, and the words of four editions per language. `src/lib/search-words.ts` says
+what a word can stand for, nearest first: itself, another ending, the same meaning, the
+same sound, a letter wrong. Sound and spelling are only asked when the word is not there.
+
+- **The names and the words that mean the same are data**: `generate/search_words/` in
+  free-bible (how to add one: its `docs/supporting-material.md`). The import keeps one
+  document per language in `db_meta` (`search_words/<lang>`), so there is no new table
+  and MCP needs no new grant. Out in prod: `deploy-bibel-data.sh db_meta content_hashes`.
+- **Exact hits come first and are never fewer.** A verse with another word for it is
+  shown at once only when none has the word itself; else it is a choice on the page.
+- **No search waits for it.** It is made after start-up, a quarter of one CPU; until
+  then, and in MCP, the search finds what it did before. After an import the old one
+  answers until the new one is made. A failure is `[search-index] … not made` in the log.
+- **A sound key per language** (`SOUNDS`), not MySQL's SOUNDEX, which is English.
+- What people search for is not logged.
+- The guard is `test/search-index.test.ts`: every name of every passage in every
+  language must be found.
+
 ## Funksjoner — skill `funksjoner`
 - **Utgavevalget (#182): leserens valg slår språket.** `bible.edition` leses
   ETT sted (`src/lib/edition-choice.ts`); `?bible=` slår det, språket avgjør

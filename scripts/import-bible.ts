@@ -60,6 +60,7 @@ import {
   type CommentaryLanguageIndex,
   type CommentaryWorkMeta,
 } from '../src/lib/commentary.ts';
+import { searchWordsKey, type NamedPassage, type SearchWords } from '../src/lib/search-words.ts';
 
 // Kilde for bibelinnhold: FREE_BIBLE_DIR (se import-utils.ts). Standard er
 // ../free-bible relativt til cwd, som er en symlink til det ekte free-bible-repoet.
@@ -147,6 +148,7 @@ const STAT_ROWS = [
   ['stories', 'Bibelhistorier', 'historier'],
   ['numberSymbolism', 'Tallsymbolikk', 'tall'],
   ['days', 'Dager', 'dager'],
+  ['searchWords', 'Søkeord', 'søkeord'],
   ['verseWorks', 'Verk', 'verk'],
   ['commentary', 'Kommentarer', 'kommentar-kapitler'],
 ] as const;
@@ -1252,6 +1254,28 @@ for (const lang of contentLanguages('prophecies')) {
   } else {
     stats.prophecies.unchanged++;
   }
+}
+
+// What a reader can call a passage, and words that mean the same (#404). One
+// document per language in db_meta: read whole or not at all, and never by a query.
+console.log('Importerer søkeord...');
+const searchWordsPath = path.join(GENERATE_PATH, 'search_words');
+if (fs.existsSync(searchWordsPath)) {
+  const readWords = (file: string) => JSON.parse(fs.readFileSync(path.join(searchWordsPath, file), 'utf-8'));
+  const places = readWords('passages.json') as Record<string, Omit<NamedPassage, 'names'>>;
+  for (const lang of fs.readdirSync(searchWordsPath).map((f) => f.replace('.json', '')).filter(isLanguageCode).sort()) {
+    const { names, ...words } = readWords(`${lang}.json`) as Omit<SearchWords, 'passages'> & { names: Record<string, string[]> };
+    const passages = Object.entries(names).map(([id, called]) => ({ ...places[id]!, names: called }));
+    const content = JSON.stringify({ ...words, passages } satisfies SearchWords);
+    const contentHash = computeHash(content);
+    if (unchanged(stats.searchWords, 'search_words', lang, contentHash, lang)) continue;
+    await sql.begin(async (tx) => {
+      await tx`REPLACE INTO db_meta (\`key\`, value) VALUES (${searchWordsKey(lang)}, ${content})`;
+      await setContentHash(tx, 'search_words', lang, contentHash, lang);
+      stats.searchWords.updated++;
+    });
+  }
+  console.log(`  Importerte ${stats.searchWords.updated} språk (${stats.searchWords.unchanged} uendret)`);
 }
 
 // Importer personer

@@ -1,5 +1,16 @@
 # Release notes
 
+## 2026-12-27 — A search that knows what you mean
+
+**New features**
+- You find a passage by the name you know it by. “The lost son”, “the Lord's Prayer”, “the Christmas story” and 134 others open at the right verses, in all eight languages, also when you use another word than the heading does.
+- Names can be spelled the way they sound. Zacheus, Zakkeus and Sakkeus are the same man, and a letter wrong here and there does not matter.
+- Type a verse the way you remember it, in any translation. You get it in yours, and see which one your words are from. “The Lord is my shepherd” works from a Norwegian page too.
+- When no verse has your word, you get those that say the same in other words. When some do, you can add the rest with one press.
+
+**Bug fixes**
+- A phrase is found also where the text has a comma in it.
+
 ## 2026-12-27 — Films and games beside the text
 
 **New features**
