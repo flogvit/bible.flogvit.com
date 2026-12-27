@@ -1,62 +1,14 @@
-/* /changes — endringsloggen. Datoen er ankeret, så den bærer kolonnen til
-   venstre på bred skjerm og faller over innholdet på smal. */
+/* What is new: a card for each of the newest posts, and the older ones by month. */
 
-.changes-lang-note {
-  margin: 0 0 28px;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.changes-entry {
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-}
-.changes-entry + .changes-entry { margin-top: 32px; }
-
-.changes-entry-head { margin-bottom: 18px; }
-.changes-date {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  color: var(--gold-text);
-  margin-bottom: 4px;
-}
-.changes-entry-head h2 {
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  line-height: 1.25;
-  margin: 0;
-}
-
-.changes-section { margin-bottom: 20px; }
-.changes-months { margin-top: 32px; border-top: 1px solid var(--line); }
-.changes-section h3 {
-  font-size: 0.875rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  margin-bottom: 8px;
-}
-.changes-section ul {
-  margin: 0;
-  padding-left: 18px;
-  list-style: disc;
-}
-.changes-section li {
-  margin-bottom: 6px;
-  line-height: 1.6;
-  color: var(--ink-2);
-  max-width: 68ch;
-}
-
-@media (min-width: 900px) {
-  .changes-entry {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: 0 32px;
-  }
-  .changes-entry-head { grid-column: 1; margin-bottom: 0; }
-  .changes-entry > .changes-section { grid-column: 2; }
-  .changes-entry-head h2 { font-size: 1.25rem; }
-}
+.changes-entry { padding: 16px 16px 15px; }
+.changes-date { display: block; color: var(--accent); font-size: 0.90625rem; font-weight: 600; }
+.changes-entry h2 { margin: 3px 0 0; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; overflow-wrap: break-word; }
+.changes-covers { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0 0; }
+.changes-covers .cover { width: 34px; height: 45px; border-radius: 2px 4px 4px 2px; }
+.changes-section h3 { margin: 14px 0 6px; color: var(--ink-2); font-family: var(--font-ui); font-size: 0.90625rem; font-weight: 700; letter-spacing: 0; }
+.changes-section ul { margin: 0; padding-left: 19px; line-height: 1.5; }
+.changes-section ::marker { color: var(--accent); }
+.changes-section li + li { margin-top: 6px; }
+.changes-months { margin-top: 24px; }
+.changes-months .card-text { padding: 0; }
+.changes-months .changes-entry { border-top: 1px solid var(--line); }

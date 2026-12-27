@@ -38,7 +38,7 @@ describe('SIDA', () => {
       const html = decode(await res.text());
       const t = makeT(locale);
       expect(html).toContain(`<html lang="${locale}"`);
-      expect(html).toContain(t('mcp.h1'));
+      expect(html).toContain(`<h1>${t('mcp.crumb')}</h1>`);
       expect(html).toContain(MCP_URL);
       for (const name of MCP_TOOL_NAMES) expect(html).toContain(`<code>${name}</code>`);
       for (const e of MCP_EDITIONS) expect(html).toContain(`href="/${locale}/oversettelser/${e.id}"`);

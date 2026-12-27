@@ -12,9 +12,10 @@ import { assetUrl, importedModules } from '../../lib/static-cache.ts';
 import { Layout, pageScripts } from '../../views/layout.tsx';
 import type { Child } from 'hono/jsx';
 import { coverVerse, PAGE_BOOK } from '../../lib/covers.ts';
-import { CoverArt } from '../../views/cover.tsx';
+import { CARDS_CSS, CardPage, Fold, Folds } from '../../views/cards.tsx';
+import { banded, CoverArt } from '../../views/cover.tsx';
+import { Icon } from '../../views/icons.tsx';
 import { SearchField } from '../../views/search-field.tsx';
-import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import { layoutProps, makeT, tFor, type Locale, lhref } from '../../lib/i18n.ts';
 import { booksData, bookName, bookAbbr, getBookInfoById } from '../../lib/books-data.ts';
 import { getOriginalLanguage, offlineEditions } from '../../lib/bible.ts';
@@ -22,7 +23,7 @@ import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefName } from '../../lib/verse-ref-label.ts';
 import { MCP_URL } from '../../lib/mcp-info.ts';
 import { raw } from 'hono/html';
-import { STI, beskrivelse, lenketekst, side, tittel } from '../../lib/tilgjengelighet.ts';
+import { EPOST, STI, beskrivelse, lenketekst, side, tittel } from '../../lib/tilgjengelighet.ts';
 import { ERKLAERING } from '../../lib/tilgjengelighet-erklaering.ts';
 
 const r = new Hono<AppEnv>();
@@ -30,25 +31,19 @@ const r = new Hono<AppEnv>();
 r.get('/om', (c) => {
   const t = tFor(c);
   return c.html(
-    <Layout {...layoutProps(c)} title={`${t('about.title')} — FLOGVIT.bible`} description={t('about.meta')} styles={['about.css']}>
-      <div class="about-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: t('about.title') }]} />
-
-          <h1>{t('about.h1')}</h1>
-
-          <section id="hjelp" class="about-section">
-            <h2>{t('about.help')}</h2>
-            <p>{t('about.helpIntro')}</p>
-
-            <h3>{t('about.navigation')}</h3>
+    <Layout {...layoutProps(c)} wide {...banded({ book: PAGE_BOOK.about, title: t('menu.help'), sub: t('about.sub') })}
+      title={`${t('menu.help')} — FLOGVIT.bible`} description={t('about.meta')} styles={[CARDS_CSS, 'about.css']}>
+      <CardPage>
+        <p class="card-prose">{t('about.helpIntro')}</p>
+        <Folds id="hjelp">
+          <Fold name={t('about.navigation')} line={t('about.line.find')} open>
             <ul>
               <li>{t('about.nav1')}</li>
               <li>{t('about.nav2a')} <em>&quot;Joh 3:16&quot;</em> {t('about.nav2b')}</li>
               <li>{t('about.nav3')}</li>
             </ul>
-
-            <h3>{t('about.shortcuts')}</h3>
+          </Fold>
+          <Fold name={t('about.shortcuts')} line={t('about.line.keys')}>
             <p>{t('about.pressKey1')} <kbd>?</kbd> {t('about.pressKey2')}</p>
             <ul>
               <li><kbd>/</kbd> {t('common.or')} <kbd>Ctrl</kbd>+<kbd>K</kbd> - {t('about.sc.focusSearch')}</li>
@@ -57,8 +52,8 @@ r.get('/om', (c) => {
               <li><kbd>1-9</kbd> - {t('about.sc.jumpVerse')}</li>
               <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+{t('about.sc.letter')} - {t('about.sc.quickNav')}</li>
             </ul>
-
-            <h3>{t('about.verseInteraction')}</h3>
+          </Fold>
+          <Fold name={t('set.onVerse')} line={t('about.line.verse')}>
             <p>{t('about.verseClickBody')}</p>
             <ul>
               <li><strong>{t('u.originalText')}</strong> - {t('about.vi.originalText')}</li>
@@ -68,21 +63,51 @@ r.get('/om', (c) => {
               <li><strong>{t('nav.notes')}</strong> - {t('about.vi.notes')}</li>
               <li><strong>{t('about.lbl.versions')}</strong> - {t('about.vi.versions')}</li>
             </ul>
-
-            <h3>{t('nav.myVerses')}</h3>
+            <h3>{t('about.studyTools')}</h3>
+            <ul>
+              <li><strong>{t('u.originalText')}</strong> - {t('about.tool.originalText')}</li>
+              <li><strong>{t('common.references')}</strong> - {t('about.tool.refs')}</li>
+              <li><strong>{t('about.lbl.bookSummary')}</strong> - {t('about.tool.bookSummary')}</li>
+              <li><strong>{t('about.lbl.chapterSummary')}</strong> - {t('about.tool.chapterSummary')}</li>
+              <li><strong>{t('rd.keyWords')}</strong> - {t('about.tool.keyWords')}</li>
+              <li><strong>{t('nav.commentaries')}</strong> - {t('about.tool.commentaries')}</li>
+              <li><strong>{t('nav.stories')}</strong> - {t('about.tool.stories')}</li>
+              <li><strong>{t('nav.themes')}</strong> - {t('about.tool.themes')}</li>
+              <li><strong>{t('nav.prophecies')}</strong> - {t('about.tool.prophecies')}</li>
+              <li><strong>{t('nav.parallels')}</strong> - {t('about.tool.parallels')}</li>
+              <li><strong>{t('nav.persons')}</strong> - {t('about.tool.persons')}</li>
+              <li><strong>{t('nav.numbers')}</strong> - {t('about.tool.numbers')}</li>
+              <li><strong>{t('nav.days')}</strong> - {t('about.tool.days')}</li>
+              <li><strong>{t('nav.timeline')}</strong> - {t('about.tool.timeline')}</li>
+            </ul>
+          </Fold>
+          <Fold name={t('nav.myVerses')} line={t('about.line.mine')}>
             <p>
               {t('about.under')} <a href={lhref('/mine-vers')}>{t('nav.myVerses')}</a> {t('about.verseListsBody')}
             </p>
-
-            <h3>{t('nav.manuscripts')}</h3>
+            <h3>{t('about.personalTools')}</h3>
+            <p>
+              {t('about.rememberBody')}{' '}
+              <a href="https://flogvit.com/plus/">FLOGVIT.plus</a>.
+            </p>
+            <ul>
+              <li><strong>{t('nav.favorites')}</strong> - {t('about.pt.favorites')}</li>
+              <li><strong>{t('nav.topicsMine')}</strong> - {t('about.pt.topics')}</li>
+              <li><strong>{t('nav.notes')}</strong> - {t('about.pt.notes')}</li>
+              <li><strong>{t('nav.verseLists')}</strong> - {t('about.pt.verseLists')}</li>
+              <li><strong>{t('home.readingPlans')}</strong> - {t('about.pt.readingPlans')}</li>
+              <li><strong>{t('nav.manuscripts')}</strong> - {t('about.pt.manuscripts')}</li>
+              <li><strong>{t('nav.translations')}</strong> - {t('about.pt.translations')}</li>
+              <li><strong>{t('nav.statistics')}</strong> - {t('about.pt.statistics')}</li>
+            </ul>
+          </Fold>
+          <Fold name={t('nav.manuscripts')} line={t('about.line.manuscripts')}>
             <p>
               {t('about.under')} <a href={lhref('/manuskripter')}>{t('nav.manuscripts')}</a>{' '}
               {t('about.manuscriptsBody1')}
             </p>
-          </section>
-
-          <section id="offline" class="about-section">
-            <h2>{t('about.offline')}</h2>
+          </Fold>
+          <Fold id="offline" name={t('about.offline')} line={t('about.line.offline')}>
             <p>{t('about.offlineBody')}</p>
 
             <h3>{t('about.autoSave')}</h3>
@@ -102,10 +127,12 @@ r.get('/om', (c) => {
 
             <h3>{t('about.updates')}</h3>
             <p>{t('about.updatesBody')}</p>
-          </section>
+          </Fold>
+        </Folds>
 
-          <section class="about-section">
-            <h2>{t('about.project')}</h2>
+        <h2 class="set-heading">{t('about.project')}</h2>
+        <Folds>
+          <Fold name={t('about.source')} line={t('about.line.source')}>
             <p>{t('about.projectBody')}</p>
             <p>
               <a href="https://github.com/flogvit/bible.flogvit.com" target="_blank" rel="noopener noreferrer">
@@ -147,11 +174,8 @@ r.get('/om', (c) => {
               </a>{' '}
               &ndash; {t('about.cli')}
             </p>
-          </section>
-
-          <section class="about-section">
-            <h2>{t('about.translations')}</h2>
-
+          </Fold>
+          <Fold name={t('about.translations')} line={t('about.line.editions')}>
             <h3>{t('about.osnb')}</h3>
             <p>{t('about.osnbBody')}</p>
 
@@ -175,10 +199,8 @@ r.get('/om', (c) => {
                 {t('about.sblgntGitHub')}
               </a>
             </p>
-          </section>
-
-          <section class="about-section">
-            <h2>{t('about.kvn')}</h2>
+          </Fold>
+          <Fold name={t('u.versification')} line={t('about.line.versification')}>
             <p>{t('about.kvnBody1')}</p>
             <p>{t('about.kvnExample')}</p>
             {/* Tekstkolonnen er sitert bibeltekst — egen språkakse, oversettes ikke her. */}
@@ -225,47 +247,8 @@ r.get('/om', (c) => {
               </a>
               {t('about.kvnIncluding')}
             </p>
-          </section>
-
-          <section class="about-section">
-            <h2>{t('rd.aids')}</h2>
-            <h3>{t('about.studyTools')}</h3>
-            <ul>
-              <li><strong>{t('u.originalText')}</strong> - {t('about.tool.originalText')}</li>
-              <li><strong>{t('common.references')}</strong> - {t('about.tool.refs')}</li>
-              <li><strong>{t('about.lbl.bookSummary')}</strong> - {t('about.tool.bookSummary')}</li>
-              <li><strong>{t('about.lbl.chapterSummary')}</strong> - {t('about.tool.chapterSummary')}</li>
-              <li><strong>{t('rd.keyWords')}</strong> - {t('about.tool.keyWords')}</li>
-              <li><strong>{t('nav.commentaries')}</strong> - {t('about.tool.commentaries')}</li>
-              <li><strong>{t('nav.stories')}</strong> - {t('about.tool.stories')}</li>
-              <li><strong>{t('nav.themes')}</strong> - {t('about.tool.themes')}</li>
-              <li><strong>{t('nav.prophecies')}</strong> - {t('about.tool.prophecies')}</li>
-              <li><strong>{t('nav.parallels')}</strong> - {t('about.tool.parallels')}</li>
-              <li><strong>{t('nav.persons')}</strong> - {t('about.tool.persons')}</li>
-              <li><strong>{t('nav.numbers')}</strong> - {t('about.tool.numbers')}</li>
-              <li><strong>{t('nav.days')}</strong> - {t('about.tool.days')}</li>
-              <li><strong>{t('nav.timeline')}</strong> - {t('about.tool.timeline')}</li>
-            </ul>
-
-            <h3>{t('about.personalTools')}</h3>
-            <p>
-              {t('about.rememberBody')}{' '}
-              <a href="https://flogvit.com/plus/">FLOGVIT.plus</a>.
-            </p>
-            <ul>
-              <li><strong>{t('nav.favorites')}</strong> - {t('about.pt.favorites')}</li>
-              <li><strong>{t('nav.topicsMine')}</strong> - {t('about.pt.topics')}</li>
-              <li><strong>{t('nav.notes')}</strong> - {t('about.pt.notes')}</li>
-              <li><strong>{t('nav.verseLists')}</strong> - {t('about.pt.verseLists')}</li>
-              <li><strong>{t('home.readingPlans')}</strong> - {t('about.pt.readingPlans')}</li>
-              <li><strong>{t('nav.manuscripts')}</strong> - {t('about.pt.manuscripts')}</li>
-              <li><strong>{t('nav.translations')}</strong> - {t('about.pt.translations')}</li>
-              <li><strong>{t('nav.statistics')}</strong> - {t('about.pt.statistics')}</li>
-            </ul>
-          </section>
-
-          <section class="about-section">
-            <h2>{t('about.contact')}</h2>
+          </Fold>
+          <Fold name={t('about.contact')} line="support@flogvit.com">
             <p>FLOGVIT</p>
             <p>
               {t('about.email')} <a href="mailto:support@flogvit.com">support@flogvit.com</a>
@@ -276,9 +259,9 @@ r.get('/om', (c) => {
                 github.com/flogvit/free-bible/issues
               </a>
             </p>
-          </section>
-        </div>
-      </div>
+          </Fold>
+        </Folds>
+      </CardPage>
     </Layout>,
   );
 });
@@ -290,20 +273,53 @@ r.get('/om', (c) => {
 // datoer og kjente brudd. Den gamle håndskrevne erklæringen sa «WCAG 2.2 AA» i
 // metabeskrivelsen og «2.1» i teksten, og datoene var fritekst ingen test
 // kunne holde den til.
+//
+// The page shows the statement as cards: the answer first, and how it was made
+// in rows. The text is the family's, word for word (`side()`); only its parts
+// are laid out here.
 r.get(STI, (c) => {
   const lp = layoutProps(c);
   const locale = lp.locale;
+  const t = tFor(c);
+  const { intro, status, exceptions, how, feedback, authority } = statementParts(side(locale, ERKLAERING));
   return c.html(
-    <Layout {...lp} title={`${tittel(locale)} — FLOGVIT.bible`} description={beskrivelse(locale, ERKLAERING)} styles={['about.css']}>
-      <div class="about-main">
-        <div class="reading-container">
-          <Breadcrumbs items={[{ label: lenketekst(locale) }]} />
-          <div class="about-section">{raw(side(locale, ERKLAERING))}</div>
-        </div>
-      </div>
+    <Layout {...lp} wide {...banded({ book: PAGE_BOOK.accessibility, title: lenketekst(locale), sub: t('a11y.sub') })}
+      title={`${tittel(locale)} — FLOGVIT.bible`} description={beskrivelse(locale, ERKLAERING)} styles={[CARDS_CSS, 'about.css']}>
+      <CardPage>
+        <article class="fv-a11y" lang={locale}>
+          <div class="card-prose">{raw(intro.html)}</div>
+          <section class="set-card">
+            <div class="card-text about-answer">
+              {ERKLAERING.status === 'fullt' && <Icon name="check" size={18} />}
+              <h2 class="set-name">{ERKLAERING.status === 'fullt' ? t('a11y.full') : status.name}</h2>
+              {raw(status.html)}
+              {raw(exceptions.html)}
+            </div>
+          </section>
+          <Folds>
+            <Fold name={how.name} line={t('a11y.how')}>{raw(how.html)}</Fold>
+            <Fold name={feedback.name} line={ERKLAERING.epost ?? EPOST}>{raw(feedback.html)}</Fold>
+            <Fold name={authority.name} line="uutilsynet.no">{raw(authority.html)}</Fold>
+          </Folds>
+        </article>
+      </CardPage>
     </Layout>,
   );
 });
+
+/** The parts of the statement, in the order the family's page has them. A page with other parts is a new page to lay out. */
+export function statementParts(html: string) {
+  const inner = html.replace(/^<article[^>]*>\s*<h1>.*?<\/h1>/s, '').replace(/<\/article>\s*$/, '');
+  const [intro, ...rest] = inner.split('<h2>');
+  const parts = rest.map((part) => {
+    const [name, body] = part.split('</h2>');
+    return { name: raw(name!), html: body! };
+  });
+  if (parts.length !== 5) throw new Error(`the accessibility statement has ${parts.length} parts, not 5`);
+  const [status, exceptions, how, feedback, authority] = parts as [Part, Part, Part, Part, Part];
+  return { intro: { html: intro! }, status, exceptions, how, feedback, authority };
+}
+type Part = { name: ReturnType<typeof raw>; html: string };
 
 // Offline-fallback (#14): SW-en serverer denne siden for navigasjoner uten
 // nett. offline-reader.js rendrer nedlastede kapitler fra IndexedDB basert på

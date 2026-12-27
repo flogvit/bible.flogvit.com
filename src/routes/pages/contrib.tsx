@@ -11,9 +11,12 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { loginUrlHere, type AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Breadcrumbs, type Crumb } from '../../views/breadcrumbs.tsx';
+import type { Crumb } from '../../views/breadcrumbs.tsx';
+import { CARDS_CSS } from '../../views/cards.tsx';
+import { banded } from '../../views/cover.tsx';
+import { PAGE_BOOK } from '../../lib/covers.ts';
 import type { Child } from 'hono/jsx';
-import { layoutProps, tFor, href, type Locale, type Translator } from '../../lib/i18n.ts';
+import { layoutProps, makeT, tFor, href, type Locale, type Translator } from '../../lib/i18n.ts';
 import { bookAbbr, bookName, getBookInfoBySlug, type BookInfo } from '../../lib/books-data.ts';
 import { getChapterVerseCount } from '../../lib/verse-counts.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
@@ -25,31 +28,32 @@ const r = new Hono<AppEnv>();
 // Samme skall som brukersidene (UserPage i user.tsx er privat der).
 function ContribShell(props: {
   title: string;
-  crumb: string;
-  heading: string;
+  heading?: string;
   intro?: string;
   page: string;
   children?: Child;
   locale: Locale;
   path: string;
-  /** Teksten leseren kom fra, som et mellomledd i brødsmulene (#57). */
+  /** Teksten leseren kom fra, som veien tilbake i båndet (#57). */
   origin?: Crumb;
   /** Hold varianten ute av indeksen (#60). Se kallstedet. */
   noindex?: boolean;
 }) {
-  const crumbs: Crumb[] = props.origin ? [props.origin, { label: props.crumb }] : [{ label: props.crumb }];
+  const t = makeT(props.locale);
+  const back = props.origin && { href: props.origin.href!, label: props.origin.label };
   return (
     <Layout locale={props.locale} path={props.path} noindex={props.noindex}
+      {...banded({ book: PAGE_BOOK.contribute, title: props.title, sub: t('contrib.sub'), back })}
       title={`${props.title} — FLOGVIT.bible`}
-      description={props.intro || props.heading}
-      styles={['user.css', 'contrib.css']}
+      description={props.intro || props.title}
+      styles={['user.css', CARDS_CSS, 'contrib.css']}
+      wide
       scripts={['contrib.js']}
     >
       <div class="user-main">
-        <div class="reading-container">
-          <Breadcrumbs items={crumbs} />
-          <h1>{props.heading}</h1>
-          {props.intro && <p class="user-intro">{props.intro}</p>}
+        <div class="card-page">
+          {props.heading && <h2 class="card-prose contrib-heading">{props.heading}</h2>}
+          {props.intro && <p class="card-prose">{props.intro}</p>}
           <div data-user-page={props.page}>{props.children}</div>
         </div>
       </div>
@@ -59,11 +63,9 @@ function ContribShell(props: {
 
 function LoginCta({ t }: { t: Translator }) {
   return (
-    <div class="contrib-login">
+    <div class="set-card set-padded">
       <p>{t('contrib.loginRequired')}</p>
-      <p>
-        <a class="contrib-login-cta" href={loginUrlHere()}>{t('contrib.loginCta')}</a>
-      </p>
+      <a class="card-main" href={loginUrlHere()}>{t('contrib.loginCta')}</a>
     </div>
   );
 }
@@ -145,7 +147,7 @@ function prefillRef(origin: Origin | undefined): { raw?: string; kind?: string }
 }
 
 /**
- * Veien TILBAKE til teksten, som et brødsmuleledd (#57). Uten den er /bidra en
+ * Veien TILBAKE til teksten, som lenken øverst i båndet (#57). Uten den er /bidra en
  * blindvei: eneste vei ut av siden er forsiden, og leseren mister plassen sin.
  *
  * Parameteren kommer utenfra, så leddet rendres bare når adressen finnes
@@ -189,7 +191,7 @@ r.get('/bidra', (c) => {
 
   if (!user) {
     return c.html(
-      <ContribShell title={t('contrib.title')} crumb={t('contrib.title')} heading={t('contrib.heading')}
+      <ContribShell title={t('contrib.title')} heading={t('contrib.heading')}
         intro={t('contrib.intro')} page="contrib-form" locale={locale} path={path} origin={origin} noindex={noindex}>
         <LoginCta t={t} />
       </ContribShell>,
@@ -200,9 +202,10 @@ r.get('/bidra', (c) => {
   const requestedContext = resolveMappingId(c.req.query('bible') ?? '') ?? 'osnb';
 
   return c.html(
-    <ContribShell title={t('contrib.title')} crumb={t('contrib.title')} heading={t('contrib.heading')}
+    <ContribShell title={t('contrib.title')} heading={t('contrib.heading')}
       intro={t('contrib.intro')} page="contrib-form" locale={locale} path={path} origin={origin} noindex={noindex}>
       <form
+        class="set-card set-padded"
         data-contrib-form
         data-msg-sent={t('contrib.sent')}
         data-msg-error={t('contrib.sendError')}
@@ -293,7 +296,7 @@ r.get('/bidra', (c) => {
           </label>
         </div>
 
-        <button type="submit" class="contrib-submit">{t('contrib.submit')}</button>
+        <button type="submit" class="card-main">{t('contrib.submit')}</button>
         <p class="contrib-status" data-form-status hidden></p>
       </form>
     </ContribShell>,
@@ -376,7 +379,7 @@ r.get('/mine-bidrag', async (c) => {
   }
 
   return c.html(
-    <ContribShell title={t('contrib.mine')} crumb={t('contrib.mine')} heading={t('contrib.mine')}
+    <ContribShell title={t('contrib.mine')}
       page="contrib-mine" locale={locale} path={path}>
       {content}
     </ContribShell>,

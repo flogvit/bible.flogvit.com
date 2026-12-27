@@ -25,6 +25,11 @@ export const PAGE_BOOK = {
   catalog: 55, // the books and the parchments
   offline: 32, // three days out of reach
   settings: 30, // the plumb line against the wall
+  about: 35, // the watchman in his tower
+  changes: 66, // «I am making all things new»
+  assistants: 57, // the open door
+  accessibility: 64, // two who are helped on their way
+  contribute: 60, // living stones
   notFound: 42, // the sheep that went astray
 } as const;
 

@@ -141,5 +141,6 @@ test('What is new: ten in full, the rest by month, and nothing technical', async
 test('About: the help stands first', async () => {
   const page = await html('/nb/om');
   expect(page.indexOf('id="hjelp"')).toBeLessThan(page.indexOf(DICTIONARIES.nb['about.project']));
-  expect(/<section[^>]*>/.exec(page.slice(page.indexOf('<h1')))![0]).toContain('id="hjelp"');
+  expect(page.match(/<details class="set-group"/g)).toHaveLength(10);
+  expect(page.slice(page.indexOf('id="hjelp"'))).toMatch(/^id="hjelp"><details class="set-group" open/);
 });
