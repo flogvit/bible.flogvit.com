@@ -3,7 +3,7 @@
  * This file can be imported in both client and server components
  */
 import { bookAliases } from './book-aliases.ts';
-import { BOOK_ABBRS, BOOK_NAMES, type BookNameTable } from './book-names.ts';
+import { BOOK_ABBRS, BOOK_NAMES, BOOK_SPINES, type BookNameTable } from './book-names.ts';
 import { contentLanguageChain, currentContentLanguage } from './lang.ts';
 
 export interface BookInfo {
@@ -149,6 +149,11 @@ export function bookName(book: BookInfo, lang = currentContentLanguage()): strin
 /** Forkortelsen slik den skal VISES (referansechips, kompakte lister). */
 export function bookAbbr(book: BookInfo, lang = currentContentLanguage()): string {
   return pickByLanguage(lang, book, BOOK_ABBRS, book.short_name);
+}
+
+/** The name on the spine of the book, on the front page of a phone. */
+export function bookSpine(book: BookInfo, lang = currentContentLanguage()): string {
+  return BOOK_SPINES[lang]?.[book.id] ?? bookName(book, lang);
 }
 
 /** Som `bookName`, men fra en bok-id. Ukjent id gir tom streng. */

@@ -100,7 +100,7 @@ describe('two presses to a chapter', () => {
     }
   });
 
-  test('no short name is cut or runs out of its button, in any language, at 320 px and with large text', async () => {
+  test('no name on a spine is cut or runs out of its book, in any language, at 320 px and with large text', async () => {
     const out: string[] = [];
     for (const locale of LOCALES) {
       for (const [width, scale] of [[320, 1], [360, 1], [390, 1], [320, 1.5], [360, 1.5], [390, 1.5]] as const) {
@@ -110,11 +110,46 @@ describe('two presses to a chapter', () => {
           document.documentElement.style.fontSize = '${scale * 100}%';
           await new Promise((r) => setTimeout(r, 50));
           return [...document.querySelectorAll('.home-book summary')]
-            .filter((s) => { const a = s.querySelector('.home-book-abbr').getBoundingClientRect(), b = s.getBoundingClientRect(); return a.left < b.left || a.right > b.right || a.bottom > b.bottom; })
+            .filter((s) => { const a = s.querySelector('.home-book-spine').getBoundingClientRect(), b = s.getBoundingClientRect(); return a.left < b.left || a.right > b.right || a.bottom > b.bottom || b.left < 0 || b.right > document.documentElement.clientWidth; })
             .map((s) => '/${locale}/ ${width} px ${scale}: ' + s.textContent);`)));
       }
     }
     expect(out).toEqual([]);
+  });
+
+  test('on a phone no book moves when another is opened, and its chapters lie under the row it stands in', async () => {
+    const out: string[] = [];
+    for (const locale of LOCALES) {
+      for (const [width, scale] of [[320, 1.5], [390, 1]] as const) {
+        await page.setViewport({ width, height: 844 });
+        await page.navigate(url(`/${locale}/`));
+        out.push(...(await run<string[]>(`
+          document.documentElement.style.fontSize = '${scale * 100}%';
+          await new Promise((r) => setTimeout(r, 50));
+          const summaries = [...document.querySelectorAll('.home-book summary')];
+          const top = () => summaries.map((s) => [s.offsetLeft, s.offsetTop, s.offsetWidth]);
+          const before = top();
+          const wrong = [];
+          summaries.forEach((summary, i) => {
+            summary.click();
+            const now = top(), panel = summary.parentElement.querySelector('.home-chapters');
+            const height = Math.max(...now.map(([, y], j) => y - before[j][1]));
+            // Along the row and above it nothing moves; the rows below give way, all by the same.
+            const moved = now.some(([x, y, w], j) => x !== before[j][0] || w !== before[j][2] || y !== before[j][1] + (before[j][1] > before[i][1] ? height : 0));
+            const row = summary.getBoundingClientRect().bottom, below = panel.getBoundingClientRect().top;
+            if (moved || below < row || below > row + 12) wrong.push('/${locale}/ ${width} px: ' + summary.parentElement.dataset.name);
+          });
+          return wrong;`)));
+      }
+    }
+    expect(out).toEqual([]);
+  });
+
+  test('the spine has the short name where there is one, and else the whole name', async () => {
+    const front = await html('/nb/');
+    expect(front).toContain('<span class="home-book-spine">Apostlenes gj.</span>');
+    expect(front).toContain('<span class="home-book-spine">1. Mosebok</span>');
+    expect(await html('/sv/')).toContain('<span class="home-book-spine">1 Mosebok</span>');
   });
 
   test('every chapter of every book is a link in the page itself, in every language', async () => {
