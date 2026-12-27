@@ -267,6 +267,7 @@ function Where({ byBook, within, link }: { byBook: Map<number, number>; within: 
             <a
               class={`sr-bar book-mark book-${id}${isIn(id) ? '' : ' is-out'}`}
               href={link({ bok: within.bookId === id ? undefined : toUrlSlug(short_name) })}
+              style={`--n:${id}`}
               rel="nofollow"
               aria-label={`${bookNameById(id)}: ${n}`}
               aria-current={within.bookId === id ? 'true' : undefined}

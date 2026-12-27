@@ -1,5 +1,16 @@
 # Release notes
 
+## 2026-12-27 — The drawings come alive
+
+**New features**
+- Every drawing has one small movement when you open its page, and then it rests. Jonah's fish flicks its tail, the flame in John flickers, and the clouds drift over the town on the front page. Press a drawing to see it again, or point at a cover.
+- The figures draw themselves when you open them: the bars in the search, the arcs of the prophecies, the pointer of the church year and the dots of the numbers.
+- The Bible text always stands still, and so does everything else if you have asked your device for less motion.
+
+**Bug fixes**
+- The large first letter of a book shows in Firefox too.
+- The date over the verse of the day can be read when the sky is dark.
+
 ## 2026-12-27 — Every book has its own cover and its own colour
 
 **New features**

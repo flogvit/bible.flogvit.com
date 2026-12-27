@@ -238,4 +238,16 @@ describe('the sky', () => {
     const h = m.hour;
     if (!m.fixed) expect(m.light).toBe(h < 5 || h > 20 ? 'night' : h < 9 ? 'morning' : h < 17 ? 'day' : 'evening');
   });
+
+  test('the date has the colour of the sky it stands on, whatever the light', async () => {
+    await page.setViewport(PHONE);
+    await page.navigate(url('/nb/'));
+    const wrong = await run<string[]>(`
+      const sky = document.querySelector('.sky'), date = sky.querySelector('h2');
+      return ['morning', 'day', 'evening', 'night', 'advent', 'good-friday', 'easter', 'pentecost', 'harvest'].filter((light) => {
+        sky.dataset.light = light;
+        return getComputedStyle(date).color !== getComputedStyle(sky).color;
+      });`);
+    expect(wrong).toEqual([]);
+  });
 });

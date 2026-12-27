@@ -40,8 +40,11 @@ export function ChurchWheel({ today, days, when, name }: {
           return <circle class={`cy-${d.colour}`} cx={x} cy={y} r="2.7" />;
         })}
         <g transform={`rotate(${(turnOf(today, circle) * 360 - 90).toFixed(1)})`}>
-          <rect class="cy-pointer-edge" x="74" y="-4.5" width="46" height="9" rx="4.5" />
-          <rect class="cy-pointer" x="76" y="-2.5" width="42" height="5" rx="2.5" />
+          {/* It comes from the first Sunday in Advent (live.css). */}
+          <g class="cy-hand" style={`--from:${(-turnOf(today, circle) * 360).toFixed(1)}deg`}>
+            <rect class="cy-pointer-edge" x="74" y="-4.5" width="46" height="9" rx="4.5" />
+            <rect class="cy-pointer" x="76" y="-2.5" width="42" height="5" rx="2.5" />
+          </g>
         </g>
         {circle.seasons.map((s) => {
           if (!s.name) return null;
