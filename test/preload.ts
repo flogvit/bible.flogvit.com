@@ -17,3 +17,5 @@ if (kvn.exitCode !== 0) process.exit(kvn.exitCode ?? 1);
 // and could turn red on a slow connection. Empty turns the songs off; a test that
 // wants songs points `MUSIC_INDEX_URL` at its own server (test/songs.test.ts).
 process.env.MUSIC_INDEX_URL ??= '';
+// The films (src/lib/films.ts, #402), for the same reason.
+process.env.VIDEO_INDEX_URL ??= '';

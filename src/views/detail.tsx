@@ -6,10 +6,12 @@
 import type { Child } from 'hono/jsx';
 import { bookNameById, getBookInfoById } from '../lib/books-data.ts';
 import { lhref, tCtx } from '../lib/i18n.ts';
+import type { Film } from '../lib/films.ts';
 import type { Song } from '../lib/songs.ts';
 import type { Passage } from '../lib/passages.ts';
 import { verseListLabel, verseRefLabel } from '../lib/verse-ref-label.ts';
 import { FELLES_CSS, FELLES_JS, VerseText } from './felles.tsx';
+import { FilmList } from './films.tsx';
 import { ItemTagging, type ItemType } from './item-tagging.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
@@ -112,19 +114,27 @@ export function Places({ places }: { places: Place[] }) {
   );
 }
 
-/** The songs, one row until it is opened: no player is loaded before that. */
-export function SongsRow({ songs }: { songs: Song[] }) {
-  if (songs.length === 0) return null;
+function MediaRow({ title, count, children }: { title: string; count: number; children?: Child }) {
+  if (count === 0) return null;
   return (
     <details class="fl-group dt-songs">
       <summary class="fl-group-head">
-        <h2 class="fl-count">{tCtx()('songs.title')}</h2>
-        <span class="fl-row-end">{songs.length}</span>
+        <h2 class="fl-count">{title}</h2>
+        <span class="fl-row-end">{count}</span>
       </summary>
-      <SongList songs={songs} />
+      {children}
     </details>
   );
 }
+
+/** The songs, one row until it is opened: no player is loaded before that. */
+export const SongsRow = ({ songs }: { songs: Song[] }) => (
+  <MediaRow title={tCtx()('songs.title')} count={songs.length}><SongList songs={songs} /></MediaRow>
+);
+
+export const FilmsRow = ({ films }: { films: Film[] }) => (
+  <MediaRow title={tCtx()('films.title')} count={films.length}><FilmList films={films} /></MediaRow>
+);
 
 /** The reader's own topics on the item. tagging.js opens the row when there are some. */
 export function TopicRow({ itemType, itemId }: { itemType: ItemType; itemId: string }) {

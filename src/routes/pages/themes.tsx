@@ -10,10 +10,11 @@ import { DotSymbols, NumberDots } from '../../views/number-dots.tsx';
 import { minutesLabel } from '../../views/minutes.ts';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
-import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
+import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
+import { filmIndex, filmsForStory } from '../../lib/films.ts';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import {
   getAllThemes,
@@ -33,7 +34,7 @@ import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
 import { find, STORY_PARTS, storyRows } from '../../lib/study-lists.ts';
 import { verseSpan } from '../../lib/verse-ref-label.ts';
 import { STORY_SLUG_ALIASES } from '../../lib/story-slug-aliases.ts';
-import { layoutProps, tFor, lhref, currentIntlTag, tEnum, type Translator } from '../../lib/i18n.ts';
+import { currentLocale, layoutProps, tFor, lhref, currentIntlTag, tEnum, type Translator } from '../../lib/i18n.ts';
 import { tCtx } from '../../lib/i18n.ts';
 
 const r = new Hono<AppEnv>();
@@ -247,6 +248,7 @@ r.get('/historier/:slug', async (c) => {
     return c.notFound();
   }
   const songs = songsTagged(await songIndex(), 'stories', story.slug);
+  const films = filmsForStory(await filmIndex(), currentLocale(), data.references);
   const read = await chapterReader();
   // A text we do not have (Susanna) is not promised with a reference.
   const texts = (await Promise.all(data.references.map(async (ref) => ({ ref, verses: await passageSpan(ref.bookId, ref, read) })))).filter((x) => x.verses.length > 0);
@@ -300,6 +302,7 @@ r.get('/historier/:slug', async (c) => {
           <PrevNext label={t('nav.stories')} prev={neighbour(at - 1)} next={neighbour(at + 1)} />
         </div>
         <div class="dt-foot">
+          <FilmsRow films={films} />
           <SongsRow songs={songs} />
         </div>
       </div>

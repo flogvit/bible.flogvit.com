@@ -8,6 +8,7 @@ import type { GospelParallel, Prophecy, TimelineEvent } from '../lib/bible.ts';
 import { bookName, GOSPELS, gospelName, type BookInfo } from '../lib/books-data.ts';
 import type { CommentaryForChapter } from '../lib/commentary-data.ts';
 import { fmtDate, lhref, tEnum, type Translator } from '../lib/i18n.ts';
+import type { Film } from '../lib/films.ts';
 import type { Song } from '../lib/songs.ts';
 import { toUrlSlug } from '../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
@@ -17,6 +18,7 @@ import { DrillRow } from './felles.tsx';
 import { Icon } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
 import { Markdown } from './markdown.tsx';
+import { FilmList } from './films.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
 import { WorkItem } from './verse-panel.tsx';
@@ -36,6 +38,7 @@ export interface StudyData {
   chapterProphecies: Prophecy[];
   chapterWorks: WorkRef[];
   songs: Song[];
+  films: Film[];
   commentary: CommentaryForChapter[];
 }
 
@@ -274,6 +277,12 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
                 <p class="rd-list-note">{work.level === 'book' ? t('contrib.worksBook') : t('contrib.worksChapterLevel')}</p>
               </>
             ))}
+          </DrillRow>
+        )}
+
+        {data.films.length > 0 && (
+          <DrillRow id="filmer" title={t('films.title')} count={data.films.length} line={names(data.films.map((f) => f.title))}>
+            <FilmList films={data.films} />
           </DrillRow>
         )}
 

@@ -16,6 +16,7 @@ import { initBooks } from '../src/lib/bible.ts';
 import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { LOCALES, type Locale } from '../src/lib/i18n.ts';
 import { clearPageCache } from '../src/lib/page-cache.ts';
+import { resetFilmIndex } from '../src/lib/films.ts';
 import { resetSongIndex } from '../src/lib/songs.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { axeKilde, beskriv, fokusUsynlig, kjørAxe, tekstForstørret } from './tilgjengelighet-sjekk.ts';
@@ -39,6 +40,14 @@ const SONGS = [
   tagged('prodigal', 'Running Home Again', { stories: [{ slug: 'den-fortapte-sonn' }] }),
 ];
 
+/** The films (#402) stand beside the songs, and are measured with them. */
+const film = (id: string, book: number, ref: string) => {
+  const spoken = { title: 'Barmhjertighetsgjerningenesfortelling om den gode gjeteren', ref, seconds: 300, poster: `${id}.jpg`, game: 'g.json' };
+  return { id, book, languages: { nb: spoken, en: { ...spoken, title: 'The Unfathomable Steadfastness of the Shepherd' } } };
+};
+const FILMS = [film('hyrden', 19, 'Salme 23,1–6'), film('sonnen', 42, 'Lukas 15,11–32')];
+const FILM_PAGES = ['/sal/23', '/vers/sal-23-4', '/historier/den-fortapte-sonn'];
+
 const PAGES = ['/sal/23', '/vers/sal-23-4', '/temaer/hap', '/personer/peter', '/historier/den-fortapte-sonn'];
 const VIEWPORTS = [
   { width: 320, height: 693 },
@@ -46,7 +55,7 @@ const VIEWPORTS = [
 ];
 /** English, Norwegian, and whichever other language writes the song texts longest. */
 const songText = (l: Locale) =>
-  Object.entries(DICTIONARIES[l]).filter(([k]) => k.startsWith('songs.')).reduce((n, [, v]) => n + v.length, 0);
+  Object.entries(DICTIONARIES[l]).filter(([k]) => /^(songs|films)\./.test(k)).reduce((n, [, v]) => n + v.length, 0);
 const LONGEST = LOCALES.filter((l) => l !== 'en' && l !== 'nb').reduce((a, b) => (songText(b) > songText(a) ? b : a));
 const MEASURED: Locale[] = ['en', 'nb', LONGEST];
 
@@ -56,12 +65,15 @@ let chrome: Chrome;
 let page: Page;
 let kilde: string;
 const before = process.env.MUSIC_INDEX_URL;
+const filmsBefore = process.env.VIDEO_INDEX_URL;
 
 beforeAll(async () => {
   kilde = axeKilde(ROOT);
-  index = startServer({ fetch: () => Response.json({ version: 1, songs: SONGS }) });
+  index = startServer({ fetch: () => Response.json({ version: 1, songs: SONGS, films: FILMS }) });
   process.env.MUSIC_INDEX_URL = `${index.url.origin}/music/index.json`;
+  process.env.VIDEO_INDEX_URL = `${index.url.origin}/video/index.json`;
   resetSongIndex();
+  resetFilmIndex();
   clearPageCache();
   await initBooks();
   server = startServer({ fetch: createApp().fetch });
@@ -77,31 +89,35 @@ afterAll(async () => {
   index?.stop(true);
   if (before === undefined) delete process.env.MUSIC_INDEX_URL;
   else process.env.MUSIC_INDEX_URL = before;
+  if (filmsBefore === undefined) delete process.env.VIDEO_INDEX_URL;
+  else process.env.VIDEO_INDEX_URL = filmsBefore;
+  resetFilmIndex();
   resetSongIndex();
   clearPageCache();
 }, 30_000);
 
-/** Makes every song on the page visible: the study sheet with its rows and the folded rest open. */
-async function showSongs(): Promise<number> {
+/** Makes every song and film on the page visible: the study sheet with its rows and the folded rest open. */
+async function showSongs(): Promise<{ songs: number; films: number }> {
   return page.evaluate(async () => {
     const opener = document.querySelector('.rd-study-button') as HTMLElement | null;
     if (opener?.getClientRects().length) opener.click();
-    document.querySelectorAll('details.song-more, details[data-block-id="sanger"], details[data-block-id="songs"]').forEach((d) => ((d as HTMLDetailsElement).open = true));
+    document.querySelectorAll('details.song-more, details[data-block-id="sanger"], details[data-block-id="songs"], details[data-block-id="filmer"], details[data-block-id="films"], details.dt-songs').forEach((d) => ((d as HTMLDetailsElement).open = true));
     await new Promise((r) => setTimeout(r, 400));
-    return [...document.querySelectorAll('.song')].filter((el) => el.getClientRects().length).length;
+    const seen = (selector: string) => [...document.querySelectorAll(selector)].filter((el) => el.getClientRects().length).length;
+    return { songs: seen('.song'), films: seen('.film') };
   });
 }
 
 /** A song list adds no side margin of its own: it is as wide as the box it sits in. */
 function insetLists(): string[] {
-  return [...document.querySelectorAll('.song-list')]
+  return [...document.querySelectorAll('.song-list, .film-list')]
     .filter((el) => (el as HTMLElement).offsetParent)
     .flatMap((el) => {
       const p = el.parentElement!;
       const cs = getComputedStyle(p);
       const inner = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const w = el.getBoundingClientRect().width;
-      return w + 1 < inner ? [`.song-list ${Math.round(w)} px in a ${Math.round(inner)} px box`] : [];
+      return w + 1 < inner ? [`${el.className} ${Math.round(w)} px in a ${Math.round(inner)} px box`] : [];
     });
 }
 
@@ -124,7 +140,8 @@ describe('songs in a real browser (#188)', () => {
             await page.navigate(url(locale, path));
             const shown = await showSongs();
             // No silent pass: the songs must be on screen to be measured.
-            expect(shown, `${path} at ${vp.width} px`).toBeGreaterThan(0);
+            expect(shown.songs, `${path} at ${vp.width} px`).toBeGreaterThan(0);
+            expect(shown.films, `${path} at ${vp.width} px`).toBe(FILM_PAGES.includes(path) ? 1 : 0);
             const width = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
             if (width[0]! > width[1]! + 1) problems.push(`${vp.width} px, 100 %: ${width[0]} px wide`);
             problems.push(...(await page.evaluate(insetLists)).map((p) => `${vp.width} px: ${p}`));

@@ -66,10 +66,10 @@ til alle. Standarden er derfor lav og skal MÅLES, ikke gjettes oppover.
   kapitler × 8 språk, uten query, valgt utgave eller sesjon. En side som er laget,
   svares derfra uten renderplass. Pakket er den 21 kB, alle 9 512 ca. 194 MB, i
   containerens egen `/tmp`; minnet holder bare lista, så en ny prosess begynner på
-  nytt. Siden gjelder for den `sync_version` den ble laget for. Andre sanger på
+  nytt. Siden gjelder for den `sync_version` den ble laget for. Andre sanger eller filmer på
   kapittelet, eller et døgn, gjør den moden for ny render, men den serveres til den
   er laget. **Får kapittelsiden en ny kilde som verken importen eller koden eier,
-  hører den i `songsOn()`** — ellers står den gamle siden i et døgn.
+  hører den i `mediaOn()`** — ellers står den gamle siden i et døgn.
 - **#332 Sidene lages i bakgrunnen** (`fillChapterPages()`, bare i produksjon): én om
   gangen, bare når ingen andre rendrer, med tre ganger så lang pause. Hvor mange som
   er laget: `page-cache/chapterPages` i `/api/minne` (9 512 er alle). Står tallet

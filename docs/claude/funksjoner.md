@@ -30,6 +30,17 @@ sanger, aldri en feilside. Testene kjører uten nett (`test/preload.ts`).
 **Sjekk etter en ny sangrunde:** `bun scripts/check-song-tags.ts` — exit 1
 navngir hver sang hvis tema/person/historie eller vers bibel ikke har.
 
+## Films and games from FLOGVIT.video and FLOGVIT.games (#402)
+
+`src/lib/films.ts` reads `media.flogvit.com/video/index.json` (bibel-video publishes
+it) the way the songs are read: both go through `src/lib/media-index.ts`.
+`VIDEO_INDEX_URL=` turns them off. What a film tells is parsed from its Norwegian
+reference («1 Mosebok 7,1–8,22; 9,8–17», osnb numbering); a reference that cannot be
+parsed drops the film. Shown on chapters, verses and stories. Not on themes and
+persons: the index has no tags for them. A film is shown in the page's language, else
+English (`nn` and `nb` get each other's first), and not at all otherwise. New films
+need no deploy.
+
 ## Funksjoner — skill `funksjoner`
 - **Utgavevalget (#182): leserens valg slår språket.** `bible.edition` leses
   ETT sted (`src/lib/edition-choice.ts`); `?bible=` slår det, språket avgjør

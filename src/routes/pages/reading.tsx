@@ -80,11 +80,12 @@ import { mapChapter, resolveMappingId, selectableMappings, versesOfExtraChapter 
 // @ts-expect-error — shared client module without types (#91)
 import { verseHash } from '../../../public/js/verse-hash.js';
 import { getWorksForChapter } from '../../lib/works.ts';
+import { filmIndex, filmsForPassage } from '../../lib/films.ts';
 import { songIndex, songsForPassage } from '../../lib/songs.ts';
 import { getCommentaryForChapter } from '../../lib/commentary-data.ts';
 import { CommentaryParts, CommentaryReader, commentaryAnchor, commentaryPath, sectionCovers, sectionRange } from '../../views/commentary.tsx';
 import { encode as encodeKvn } from '@free-bible/kvn/types';
-import { layoutProps, tCtx, tFor, type Translator, lhref } from '../../lib/i18n.ts';
+import { currentLocale, layoutProps, tCtx, tFor, type Translator, lhref } from '../../lib/i18n.ts';
 import { localeToContentLanguage } from '../../lib/lang.ts';
 import { relFor } from '../../lib/crawl.ts';
 import { remembered } from '../../lib/content-cache.ts';
@@ -229,12 +230,13 @@ async function loadChapterData(
   // Kapittelmetadata bruker osnb-kapittelet (primærinnholdet).
   const primaryChapter = base[0]?.osnbChapter ?? chapter;
 
-  const [study, bookSummary, commentary, allWorks, music] = await Promise.all([
+  const [study, bookSummary, commentary, allWorks, music, video] = await Promise.all([
     loadStudy(bookId, primaryChapter, lang),
     chapter === 1 ? getBookSummary(bookId, lang) : Promise.resolve(null),
     getCommentaryForChapter(bookId, primaryChapter, lang),
     getWorksForChapter(bookId, primaryChapter),
     songIndex(),
+    filmIndex(),
   ]);
   // Works on a single verse or passage belong to that verse (/vers).
   const chapterWorks = allWorks
@@ -263,6 +265,7 @@ async function loadChapterData(
     chapterWorks,
     // A display chapter can span two osnb chapters (see perChapter above).
     songs: [...new Set(osnbChapters.flatMap((ch) => songsForPassage(music, bookId, ch)))],
+    films: filmsForPassage(video, currentLocale(), bookId, osnbChapters),
     bookSummary,
     commentary,
     ...study,
@@ -285,13 +288,14 @@ async function loadVerse(
   const shown = (await displayedVerses(bookId, chapter, bible, mapping))?.find((v) => v.verse.verse === verse);
   if (!shown) return null;
   const { osnbChapter, osnbVerse } = shown;
-  const [original, words, references, prophecies, works, music, commentary] = await Promise.all([
+  const [original, words, references, prophecies, works, music, video, commentary] = await Promise.all([
     getOriginalVerse(bookId, osnbChapter, osnbVerse),
     getOriginalWord4Word(bookId, osnbChapter, osnbVerse, lang),
     getReferences(bookId, osnbChapter, osnbVerse, lang),
     getPropheciesForChapter(bookId, osnbChapter, lang),
     getWorksForChapter(bookId, osnbChapter),
     songIndex(),
+    filmIndex(),
     getCommentaryForChapter(bookId, osnbChapter, lang),
   ]);
   const texts = new Map<string, Verse[]>();
@@ -316,6 +320,7 @@ async function loadVerse(
     prophecies: prophecies.filter((p) => versesInProphecy(p, bookId, osnbChapter, osnbVerse)),
     works: works.filter((w) => (w.level === 'verse' || w.level === 'passage') && w.kvn_from <= kvn + 15 && w.kvn_to >= kvn),
     songs: songsForPassage(music, bookId, osnbChapter, osnbVerse),
+    films: filmsForPassage(video, currentLocale(), bookId, [osnbChapter], osnbVerse),
     commentary: commentary.flatMap((c) =>
       c.sections
         .filter((s) => sectionCovers(s, osnbChapter, osnbVerse))
