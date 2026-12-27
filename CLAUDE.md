@@ -93,6 +93,11 @@ kommentarer (#269) og API-dokumentasjonen (#114: ny rute ⇒ dokumentert eller r
 
 Les `docs/claude/funksjoner.md` før du endrer noen av dem.
 
+Innholdspakkene til appene (`flogvit-com-bibel-app`, #406) bygges av
+`scripts/build-packs.ts`: ny innholdstabell ⇒ i en pakke eller i `NOT_IN_PACKS`.
+Les `docs/claude/app-pakker.md` før du endrer `packs.ts`, `search-fold.ts` eller
+en innholdstabell.
+
 ## Adresser og deling — skill `manuskripter`, skill `publiserte-adresser`, skill `delekort`
 `/delt/<token>` er en capability-URL og katalogen er manuelt reviewet (#15,
 runbook `REVIEW.md`); et tak på en liste er en oppføring ingen finner (#75, #81).
