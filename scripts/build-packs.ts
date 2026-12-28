@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { languageEdition, type BibleEditionLicense, type BibleEditionMeta } from '../src/lib/bible.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
+import { OWN_EDITIONS } from '../src/lib/editions.ts';
 import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
@@ -185,7 +186,7 @@ async function churchYear(tables: Table[], language: string) {
 }
 
 /** What an app's page about each edition says, for all of them: a reader wants to know before fetching one. The notes are in every language that has them. */
-async function editionFacts(): Promise<Table> {
+export async function editionFacts(): Promise<Table> {
   const editions = await query<Record<string, string | number | null>>('SELECT * FROM bible_editions ORDER BY id');
   const names = new Map(editions.map((e) => [e.id, e.name_native]));
   const rows = editions.map((e): Value[] => {
@@ -193,7 +194,7 @@ async function editionFacts(): Promise<Table> {
     const licence = JSON.parse(String(e.license || 'null')) as BibleEditionLicense | null;
     const from = meta.derived_from?.translation;
     const facts = {
-      name: e.name_native, nameEn: e.name_en, abbreviation: e.abbreviation, language: e.lang_iso639_1 || e.lang_iso639_3, script: e.script, rightToLeft: e.direction === 'rtl' || undefined,
+      name: e.name_native, nameEn: e.name_en, isOurs: (OWN_EDITIONS as readonly string[]).includes(String(e.id)) || undefined, abbreviation: e.abbreviation, language: e.lang_iso639_1 || e.lang_iso639_3, script: e.script, rightToLeft: e.direction === 'rtl' || undefined,
       philosophy: e.philosophy, tradition: e.tradition, body: e.body, publisher: meta.publisher, translators: meta.translators, published: e.year_published, revised: meta.year?.revised,
       method: meta.work?.method, from: meta.work?.source_languages, ot: meta.textual_basis?.ot, nt: meta.textual_basis?.nt,
       basedOn: from && { id: from, name: names.get(from) ?? from, isRevision: meta.derived_from!.relation === 'revision_of' }, homepage: meta.links?.homepage,
