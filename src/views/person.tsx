@@ -14,7 +14,7 @@ import { faceName, people, type PersonRow } from '../lib/study-lists.ts';
 
 export const PEOPLE_CSS = 'people.css';
 
-const Parts = ({ ids }: { ids: string[] }) => <>{ids.map((part) => <use href={`${assetUrl('/img/people.svg')}#${part}`} width="120" height="120" />)}</>;
+export const Parts = ({ ids }: { ids: string[] }) => <>{ids.map((part) => <use href={`${assetUrl('/img/people.svg')}#${part}`} width="120" height="120" />)}</>;
 
 /** Everything but the scene; the head is a group of its own, so that it can nod. */
 function Figure({ r }: { r: Recipe }) {

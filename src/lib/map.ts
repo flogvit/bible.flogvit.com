@@ -12,7 +12,7 @@ interface Layer { scale: number; land: string; lakes: string; rivers: string }
 export interface Base { wide: Layer; mid: Layer; near: Layer; origin: [number, number, number] }
 /** `bend` is how far each stretch curves, to the left of the way they go: one for all, or one for each. */
 export interface Route { points: (string | [number, number])[]; bend?: number | number[]; back?: boolean }
-type Point = [number, number];
+export type Point = [number, number];
 type Box = [number, number, number, number];
 
 const [LON, LAT, COS] = [-10, 47, 0.83867];
@@ -24,9 +24,10 @@ const widthOf = (text: string, size: number) => text.length * size * 0.565;
 /** Names in a quiet voice, so that the reader sees where in the world this is. In the language of the page. */
 export interface Names { waters: [name: string, lon: number, lat: number, span: number][]; known: [name: string, lon: number, lat: number][] }
 
-export interface MapOptions { width?: number; height?: number; minSpan?: number; pad?: number; routes?: Route[]; focus?: Point[]; names: Names; label: string; km: string }
+/** `over` draws on top of the land and under the names. */
+export interface MapOptions { width?: number; height?: number; minSpan?: number; pad?: number; routes?: Route[]; focus?: Point[]; names: Names; label: string; km: string; over?: (px: (lon: number, lat: number) => Point) => string }
 
-export function mapOf(places: Place[], base: Base, { width = 350, height = 250, minSpan = 62, pad = 0.16, routes = [], focus, names: quiet, label: heard, km: unit }: MapOptions): string {
+export function mapOf(places: Place[], base: Base, { width = 350, height = 250, minSpan = 62, pad = 0.16, routes = [], focus, names: quiet, label: heard, km: unit, over }: MapOptions): string {
   const spots = places.map((p) => ({ ...p, xy: at(p.lon, p.lat) }));
   const frame = focus ? focus.map(([lon, lat]) => at(lon, lat)) : spots.map((p) => p.xy);
   const xs = frame.map((q) => q[0]), ys = frame.map((q) => q[1]);
@@ -102,7 +103,7 @@ export function mapOf(places: Place[], base: Base, { width = 350, height = 250, 
     if (q) text += `<circle cx="${round(x)}" cy="${round(y)}" r="2.2" class="map-knowndot"/>${q}`;
   }
   const s = layer.scale;
-  return `<svg class="map art" viewBox="0 0 ${width} ${height}" role="img" aria-label="${Bun.escapeHTML(heard)}"><rect width="${width}" height="${height}" class="map-sea"/><g transform="scale(${1 / k / s}) translate(${-X * s} ${-Y * s})"><path d="${layer.land}" class="map-land"/><path d="${layer.rivers}" class="map-river"/><path d="${layer.lakes}" class="map-lake"/></g>${lines}${dots}${text}<g class="map-scale"><path d="M${round(width - 12 - bar)} ${height - 10}h${round(bar)}"/><text x="${round(width - 12 - bar / 2)}" y="${height - 15}" text-anchor="middle">${step} ${unit}</text></g></svg>`;
+  return `<svg class="map art" viewBox="0 0 ${width} ${height}" role="img" aria-label="${Bun.escapeHTML(heard)}"><rect width="${width}" height="${height}" class="map-sea"/><g transform="scale(${1 / k / s}) translate(${-X * s} ${-Y * s})"><path d="${layer.land}" class="map-land"/><path d="${layer.rivers}" class="map-river"/><path d="${layer.lakes}" class="map-lake"/></g>${over?.((lon, lat) => px(at(lon, lat))) ?? ''}${lines}${dots}${text}<g class="map-scale"><path d="M${round(width - 12 - bar)} ${height - 10}h${round(bar)}"/><text x="${round(width - 12 - bar / 2)}" y="${height - 15}" text-anchor="middle">${step} ${unit}</text></g></svg>`;
 }
 
 /** One line of places.json: [id, Norwegian name, English name, lon, lat, sure, kind, verses, other spellings]. */
