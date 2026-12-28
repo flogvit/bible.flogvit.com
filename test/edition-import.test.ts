@@ -232,12 +232,18 @@ describe('the renumbering', () => {
     expect(out.verses[0]?.text).toBe(text);
   });
 
+  test('one sentence that stands in two of our verses stays in the one with its own number (#426)', () => {
+    const text = 'And I stood upon the sand of the sea, and saw a beast rise up out of the sea.';
+    const out = toOsnbNumbering([{ bookId: 66, chapterId: 13, verseId: 1, text }], kjv, osnb);
+    expect(out.verses.filter((v) => v.text)).toMatchObject([{ chapter: 13, verse: 1, text }]);
+  });
+
   test('verses that land on one osnb verse are joined in their own order', () => {
     // A synthetic mapping: the translation's 1:1:1 and 1:1:2 are parts 1 and 2 of osmain 1:1:1.
     const enc = (b: number, c: number, v: number, p = 0) => ((b * 151 + c) * 177 + v) * 16 + p;
     const src = { ...kjv, map: [
       { kvnFrom: enc(1, 1, 1, 1), kvnTo: enc(1, 1, 1, 1), kvnRef: '', tkvnFrom: enc(1, 1, 1), tkvnTo: enc(1, 1, 1), tkvnRef: '', order: 0 },
-      { kvnFrom: enc(1, 1, 1, 2), kvnTo: enc(1, 1, 1, 2), kvnRef: '', tkvnFrom: enc(1, 1, 2), tkvnTo: enc(1, 1, 2), tkvnRef: '', order: 1 },
+      { kvnFrom: enc(1, 1, 1, 2), kvnTo: enc(1, 1, 1, 2), kvnRef: '', tkvnFrom: enc(1, 1, 2), tkvnTo: enc(1, 1, 2), tkvnRef: '', order: 0 },
     ] };
     const id = { ...osnb, map: [] };
     const out = toOsnbNumbering(

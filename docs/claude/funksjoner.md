@@ -172,3 +172,16 @@ answer for five minutes. Nothing here has to be changed or deployed for it to ap
 - See that it is for sale:
   `curl -s https://flogvit.com/api/stripe/config | grep -o '"bible":{[^}]*}}'`, and then the
   price on `https://bible.flogvit.com/nb/abonnement`.
+
+## The reader's own translation (#424)
+
+Stored and synced as it was uploaded, in the numbering the reader chose (`mappingId`); the
+apps read the same text. `public/js/own-chapter.js` moves it when it is read, with `places`
+from `/api/mappings/kvn/:id` (offline: the service worker's copy). Read a chapter of a
+`user:` translation with `ownChapter()`, never with `getChapter()`.
+
+- The rule is KVN's: `CrossMapper.places` says where a verse stands, `divideVerse` divides its
+  text. The import (`toOsnbNumbering`) and the commentaries use the same, so do not write a
+  third. Something wrong is corrected in free-bible.
+- `public/js/verse-part.js` is `divideVerse` for the browser, made from KVN. When
+  `test/own-chapter.test.ts` says it is old: `bun scripts/build-verse-part.ts`.

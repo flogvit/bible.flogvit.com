@@ -8,6 +8,7 @@
 import { langParam, localeHref, readStrings } from './locale.js';
 import * as plan from './reading-plan.js';
 import { el, WIDE } from './dom.js';
+import { putInFront, showPictures } from './chapter-pictures.js';
 import { shareOrCopy } from './share.js';
 import { settingOn, readJSON, writeJSON } from './store.js';
 
@@ -26,7 +27,8 @@ for (const node of document.querySelectorAll('[data-setting-show]')) {
 const position = settings.showContinueReading === false ? null : readJSON('bible-reading-position');
 const free = document.getElementById('home-free');
 if (position?.bookSlug && position.chapter) {
-  const book = books.find((b) => b.querySelector('.home-chapters a').pathname.endsWith(`/${position.bookSlug}/1`));
+  // An address in the browser is encoded, and four books have ø or å in theirs.
+  const book = books.find((b) => decodeURIComponent(b.querySelector('.home-chapters a').pathname).endsWith(`/${position.bookSlug}/1`));
   const name = book?.dataset.name ?? position.bookName ?? '';
   const place = `${name} ${position.chapter}`.trim();
   const href = localeHref(`/${position.bookSlug}/${position.chapter}#v${position.verse || 1}`);
@@ -39,6 +41,13 @@ if (position?.bookSlug && position.chapter) {
   for (const link of [pill, cell]) {
     link.href = href;
     if (book) link.classList.add(`book-${book.dataset.bookId}`);
+  }
+  // The chapter itself, in front of the cover, when there is time for it.
+  if (book) {
+    const later = window.requestIdleCallback ?? setTimeout;
+    later(() => {
+      for (const link of [pill, cell]) putInFront(link.querySelector('svg'), Number(book.dataset.bookId), Number(position.chapter)).catch(() => {});
+    });
   }
   pill.hidden = false;
   free.prepend(cell);
@@ -124,6 +133,7 @@ for (const book of books) {
     if (!book.open) return;
     // `name` does this too, but not in every browser.
     shut(book);
+    showPictures(panelOf(book).querySelector('ol'), Number(book.dataset.bookId));
     panelOf(book).scrollIntoView({ block: 'nearest' });
   });
   summaryOf(book).addEventListener('click', () => {

@@ -28,10 +28,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* When the page opens, and when a book on the front page does. */
-  :where(:root:not([data-motion='off'])) :where(.band-art, .sky > .art, .home-book[open] .home-cover .art) { animation: live 4.5s linear; }
+  :where(:root:not([data-motion='off'])) :where(.band-art, .band-now > .art, .sky > .art, .home-book[open] .home-cover .art) { animation: live 4.5s linear; }
   /* On Good Friday it stands still. */
   .sky[data-light='good-friday'] > .art { animation: none; }
-  /* The next chapter in the same book is reading on, not coming to a new place. */
+  /* The next chapter in the same book is reading on, not coming to a new place: the cover stands still, and the chapter's own picture moves. */
   :root.same-book .band-chapter:not(.band-open) .band-art { animation: none; }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {

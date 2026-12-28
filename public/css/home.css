@@ -64,6 +64,7 @@
 .home-free.is-known button { display: none; }
 .home-free a { flex-direction: column; justify-content: center; padding: 2px 80px 2px 14px; background: var(--a); color: var(--t); }
 .home-free a svg { position: absolute; right: 2px; bottom: -11px; width: 72px; height: 72px; overflow: visible; }
+.home-free a svg.is-front { right: 8px; top: 1px; bottom: auto; width: auto; height: calc(100% - 2px); aspect-ratio: 1; }
 .home-free a span { position: relative; font-size: 0.78125rem; font-weight: 600; line-height: 1.25; }
 .home-free a strong { position: relative; overflow: hidden; font-family: var(--font-serif); font-size: 1.09375rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -72,9 +73,13 @@
 .home-cover-name { position: relative; max-width: calc(100% - 110px); margin: 0; font-family: var(--font-serif); font-size: 1.625rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; hyphens: auto; overflow-wrap: anywhere; }
 .home-start { position: relative; min-height: 4.2em; max-width: calc(100% - 110px); margin: 6px 0 0; font-family: var(--font-serif); font-size: 0.9375rem; line-height: 1.4; }
 .home-chapters ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(40px, 2.4rem), 1fr)); gap: 5px; margin-top: 12px; }
+.home-chapters ol.with-pictures { grid-template-columns: repeat(auto-fill, minmax(max(49px, 3rem), 1fr)); }
+/* A little lower than wide: Matthew opens on a phone without the page moving. */
+.home-chapters ol.with-pictures a { aspect-ratio: 20 / 19; }
 .home-chapters a { --button: color-mix(in srgb, var(--a) 78%, #000); display: grid; place-items: center; min-height: 44px; border-radius: 9px; background: var(--button); color: var(--t); font-weight: 700; text-decoration: none; }
 /* Dark text on the gold cloth: the buttons are lighter than it, not darker. */
 :is(.book-40, .book-41, .book-42, .book-43, .book-44) .home-chapters a { --button: color-mix(in srgb, var(--a) 62%, #fff); }
+.home-chapters ol:is(.book-40, .book-41, .book-42, .book-43, .book-44) a { --button: var(--tile); }
 .home-chapters a:focus-visible { outline-color: var(--t); }
 @media (hover: hover) { .home-chapters a:hover { box-shadow: inset 0 0 0 2px var(--t); } }
 
@@ -134,8 +139,10 @@
   .home-top h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-family: var(--font-serif); font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
   .home-hint { order: 0; margin: 0; font-size: 0.90625rem; }
   .home-hint a { min-height: 0; }
-  .home-continue:not([hidden]) { position: relative; display: flex; align-items: center; min-height: 40px; padding: 0 84px 0 16px; overflow: hidden; border-radius: 20px; background: var(--a); color: var(--t); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
-  .home-continue svg { position: absolute; right: 4px; bottom: -11px; width: 62px; height: 62px; overflow: visible; }
+  .home-continue:not([hidden]) { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 40px; padding: 0 84px 0 16px; overflow: hidden; border-radius: 20px; background: var(--a); color: var(--t); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+  /* Behind the words: a cover can reach far to the left of its square. */
+  .home-continue svg { position: absolute; z-index: -1; right: 4px; bottom: -11px; width: 62px; height: 62px; overflow: visible; }
+  .home-continue svg.is-front { right: 16px; bottom: 1px; width: 38px; height: 38px; }
   .home-order:not([hidden]) { display: flex; gap: 4px; margin-left: auto; padding: 3px; border-radius: 26px; background: var(--paper-2); }
   .home-order button { min-height: 34px; padding: 0 15px; border: 0; border-radius: 17px; background: none; color: var(--ink); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
   .home-order [aria-pressed='true'] { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
@@ -162,9 +169,10 @@
   .home-start { grid-area: 2 / 2; min-height: 0; max-width: none; }
   .home-chapters ol { grid-area: 1 / 3 / 3 / 4; align-content: start; margin-top: 0; }
   .home-chapters a { min-height: 40px; font-size: 0.9375rem; }
-  /* Isaiah and the Psalms: the chapters have the whole width, so they are all in sight. */
-  .home-chapters:has(li:nth-child(61)) { grid-template-columns: 116px minmax(0, 1fr); }
-  .home-chapters:has(li:nth-child(61)) ol { grid-area: 3 / 1 / 4 / 3; margin-top: 14px; }
+  .home-chapters ol.with-pictures { grid-template-columns: repeat(auto-fill, minmax(max(46px, 2.875rem), 1fr)); }
+  /* Isaiah and the Psalms: the chapters have the whole width, so they are all in sight. With pictures, from 41 chapters: they are taller. */
+  .home-chapters:has(li:nth-child(61), .with-pictures li:nth-child(41)) { grid-template-columns: 116px minmax(0, 1fr); }
+  .home-chapters:has(li:nth-child(61), .with-pictures li:nth-child(41)) ol { grid-area: 3 / 1 / 4 / 3; margin-top: 14px; }
 
   .sky h2 { font-size: 0.875rem; }
   .home-verse-text { margin-top: 6px; font-size: 1.625rem; line-height: 1.27; }

@@ -20,7 +20,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { ukvnDecode, ukvnEncode, UKVN_PART_SIZE, sliceVersePart } from '@free-bible/kvn';
+import { CrossMapper, UkvnMapper, ukvnDecode, ukvnEncode } from '@free-bible/kvn';
 import type { UkvnMappingFile } from '@free-bible/kvn';
 import { OSNB_NUMBERED } from './editions.ts';
 import { parseStrongs } from './strongs.ts';
@@ -250,48 +250,21 @@ export interface Renumbered {
 
 /**
  * Move a translation's verses to osnb addresses: own number → osmain (through
- * its mapping) → osnb (through osnb's). Several verses that land on one osnb
- * verse are joined in their own order; a verse whose osmain verse osnb divides
- * into parts is divided the same way (`sliceVersePart`). No text is dropped.
+ * its mapping) → osnb (through osnb's). `CrossMapper.divide` gives the osnb
+ * verses a verse stands in, and its text at each. Several verses that land on one osnb verse are
+ * joined in their own order. No text is dropped. The reader's own
+ * translation is moved the same way in the browser (public/js/own-chapter.js).
  */
 export function toOsnbNumbering(raw: RawVerse[], source: UkvnMappingFile, osnb: UkvnMappingFile): Renumbered {
-  const toKvn = new Map<number, number>();
-  for (const e of source.map) if (!toKvn.has(e.tkvnFrom)) toKvn.set(e.tkvnFrom, e.kvnFrom);
-  const kvnToOsnb = new Map<number, number>();
-  for (const e of osnb.map) kvnToOsnb.set(e.kvnFrom, e.tkvnFrom);
+  const cross = new CrossMapper(new UkvnMapper(source), new UkvnMapper(osnb));
 
-  const sourceKvn = (tkvn: number): number => {
-    const exact = toKvn.get(tkvn);
-    if (exact !== undefined) return exact;
-    const part = tkvn % UKVN_PART_SIZE;
-    const base = part > 0 ? toKvn.get(tkvn - part) : undefined;
-    return base !== undefined ? base + part : tkvn;
-  };
-  const osnbTkvn = (kvn: number): number => {
-    const exact = kvnToOsnb.get(kvn);
-    if (exact !== undefined) return exact;
-    const part = kvn % UKVN_PART_SIZE;
-    const base = part > 0 ? kvnToOsnb.get(kvn - part) : undefined;
-    return base !== undefined ? base + part : kvn;
-  };
-  /** The osnb verses a WHOLE osmain verse is divided into, in order (empty: not divided). */
-  const osnbParts = (kvn: number): number[] => {
-    const parts: number[] = [];
-    for (let p = 1; p < UKVN_PART_SIZE; p++) {
-      const t = kvnToOsnb.get(kvn + p);
-      if (t === undefined) break;
-      parts.push(t);
-    }
-    return parts;
-  };
-
-  // osnb address → pieces, each with a sort key (its own order, then part).
+  // osnb address → pieces, each with its own address in the translation as sort key.
   const pieces = new Map<string, { order: number; text: string; raw: RawVerse; strongs: StrongsWord[] | null }[]>();
-  const add = (tkvn: number, order: number, text: string, raw: RawVerse, strongs: StrongsWord[] | null = null) => {
+  const add = (tkvn: number, order: number, text: string, raw: RawVerse, strongs: StrongsWord[] | null) => {
     const d = ukvnDecode(tkvn);
     const key = `${d.book}:${d.chapter}:${d.verse}`;
     const list = pieces.get(key) ?? [];
-    list.push({ order: order * UKVN_PART_SIZE + d.part, text, raw, strongs });
+    list.push({ order, text, raw, strongs });
     pieces.set(key, list);
   };
 
@@ -309,14 +282,10 @@ export function toOsnbNumbering(raw: RawVerse[], source: UkvnMappingFile, osnb: 
     const strongs = parsed.strongs && text.split(/\s+/).length === parsed.text.split(/\s+/).length ? parsed.strongs : null;
     // The translation's own address is the order its pieces are joined in.
     const order = ukvnEncode(v.bookId, v.chapterId, v.verseId);
-    const kvn = sourceKvn(order);
-    const parts = kvn % UKVN_PART_SIZE === 0 ? osnbParts(kvn) : [];
-    if (parts.length > 1) {
-      split++;
-      parts.forEach((t, i) => add(t, order, sliceVersePart(text, i + 1, parts.length), v));
-    } else {
-      add(osnbTkvn(kvn), order, text, v, strongs);
-    }
+    const places = cross.divide(order, text);
+    if (places.length > 1) split++;
+    // The word indexes belong to the whole verse, so a divided one has none.
+    for (const at of places) add(at.tkvn, order, at.text, v, places.length > 1 ? null : strongs);
   });
 
   let merged = 0;

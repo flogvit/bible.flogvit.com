@@ -132,6 +132,35 @@
 .band-chapter[data-len='1'] .band-art { right: 32px; }
 .band-chapter[data-len='1'] :is(h1, p) { max-width: calc(100% - 150px); }
 
+/* ── The picture of a chapter, in front of the cover ──
+   The cover steps back into its cloth, so the book is still there, and the chapter
+   is what you see. The band is no taller for it. */
+.band-in, .rd-next, .home-continue, .home-free a { --m0: var(--m); --d0: var(--d); }
+.is-back { --l: color-mix(in srgb, var(--m0) 58%, var(--a)); --d: color-mix(in srgb, var(--d0) 62%, var(--a)); --g: color-mix(in srgb, var(--m0) 46%, var(--a)); --m: color-mix(in srgb, var(--m0) 34%, var(--a)); }
+.is-front { overflow: visible; filter: drop-shadow(0 0 1.5px var(--a)) drop-shadow(0 0 1.5px var(--a)); }
+
+.band-now { position: absolute; right: 44px; bottom: 0; width: 90px; height: 90px; border-radius: 14px; }
+.band-now > svg { display: block; width: 100%; height: 100%; }
+.band .band-now:focus-visible { outline-offset: -3px; }
+.band-in:not(:has(p)) .band-now { right: 48px; width: 76px; height: 76px; }
+.has-now:not([data-len='1']) h1 { max-width: calc(100% - 118px); }
+/* Large text: the title stops a little sooner, so it takes no more lines than without the picture. */
+.has-now[data-len='2'] h1 { max-width: calc(100% - 112px); font-size: min(1.6rem, 8.03vw); letter-spacing: -0.03em; }
+@media (min-width: 360px) and (max-width: 68.74em) { .has-now[data-len='2'] .band-in:has(p) .band-now { right: 42px; width: 86px; height: 86px; } }
+@media (max-width: 359px) { .has-now[data-len='2'] h1 { font-size: min(1.6rem, 7.5vw); } }
+.has-now:not([data-len='1']) p { max-width: calc(100% - 101px); }
+
+/* ── Many chapters at once: the number first, then the picture (public/js/chapter-pictures.js) ── */
+.with-pictures { --tile: var(--a); }
+/* Light things on gold: the cloth is darker under them, and the number still stands out at 5 : 1. */
+.with-pictures:is(.book-40, .book-41, .book-42, .book-43, .book-44) { --tile: color-mix(in srgb, var(--d) 55%, var(--a)); }
+:is(ol, div).with-pictures a { --spot: var(--button, var(--tile)); position: relative; display: block; min-height: 0; padding: 3px 0 0 6px; aspect-ratio: 1; overflow: hidden; border-radius: 12px; font-size: 0.8125rem; font-weight: 700; line-height: 1.3; text-align: start; }
+.with-pictures a > b { position: relative; z-index: 1; margin-left: -3px; padding: 0 3px; border-radius: 7px; }
+.with-pictures a > svg { position: absolute; right: 3px; bottom: 2px; display: block; width: 67%; height: 67%; overflow: visible; }
+/* The chapter the cover is drawn from has the cover, and the number a spot of its own to stand on. */
+.with-pictures a > svg.is-cover { right: -3px; bottom: -3px; width: 86%; height: 86%; }
+.with-pictures a:has(> .is-cover) > b { background: color-mix(in srgb, var(--spot) 88%, transparent); }
+
 /* What comes below begins close to it, at the same edge. */
 .band ~ .site-main { padding-top: 14px; }
 @media (min-width: 769px) { .band ~ .site-main { max-width: var(--maxw-wide); padding-inline: 24px; } .band ~ .site-main .reading-container { margin-inline: 0; } }
@@ -154,11 +183,15 @@
   .band:not(.band-open) :is(h1, p) { max-width: calc(100% - 78px); }
   .band-open:not(.band-chapter) .band-art { right: -24px; width: 124px; height: 124px; }
   .band-open.band-chapter[data-len] .band-from { max-width: calc(100% - 84px); }
+  .band-now, .band-in:not(:has(p)) .band-now { right: 47px; width: 65px; height: 65px; }
+  .has-now.band:not([data-len='1']) h1 { max-width: calc(100% - 88px); }
+  .has-now.band p { max-width: calc(100% - 80px); }
 }
 
 @media (min-width: 68.75em) {
   .band-in, .band-chapter .band-in:not(:has(p)) { min-height: 118px; padding: 24px 24px 18px; }
   .band-art, .band-chapter[data-len] .band-art { right: 60px; bottom: -36px; width: 200px; height: 200px; }
+  .band-now, .band-in:not(:has(p)) .band-now { right: 104px; width: 114px; height: 114px; }
   .band h1, .band[data-len] h1 { max-width: calc(100% - 270px); font-size: 2.5rem; letter-spacing: -0.025em; }
   .band p, .band-chapter[data-len] p { max-width: calc(100% - 270px); font-size: 1.03125rem; }
   .band-open .band-in, .band-open.band-chapter .band-in { min-height: 236px; padding-top: 40px; }
@@ -179,5 +212,5 @@
 @media print {
   .band { background: none; color: #000; }
   .band-in, .band-open .band-in, .band-open.band-chapter .band-in { min-height: 0; padding: 0; }
-  .band-art { display: none; }
+  .band-art, .band-now { display: none; }
 }

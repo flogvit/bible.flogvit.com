@@ -1,0 +1,1336 @@
+# What the picture of each chapter shows. Chosen by hand, after reading the chapter.
+#
+#   13 cloud/sea+tent :21
+#
+# is chapter 13: a cloud, with a tent beside it, on the sea, and the cloud is in verse 21.
+#
+#   +  something beside it, smaller and nearer
+#   ^  something in the air to the left
+#   /  what it stands on
+#   :  the verse the first thing is in. The picture leads there.
+#   !  the verse says it in other words than chapter-pictures-words.txt knows
+#   =  the chapter the cover of the book is drawn from: it has the cover
+#
+# The things are symbols in public/img/things.svg. After a change:
+# bun scripts/chapter-pictures.ts
+
+# 1 1. Mosebok
+1 =
+2 fruittree+river :9
+3 snake+fruit :4
+4 altarsmoke+sheep :4
+5 scroll+lineage :1
+6 arkbuild :14
+7 ark^rain/sea :17
+8 doveleaf+ark :11
+9 rainbow^cloud :13
+10 bow+map :9
+11 tower :4
+12 tent+altar :8
+13 roads+flock :9
+14 breadwine :18
+15 constellation+torch :5
+16 spring+dunes :7
+17 crown+baby :6
+18 oak+tent :1
+19 saltpillar+cityfire :26
+20 moon+coins :3
+21 well+lamb :30
+22 ram+thornbush :13
+23 cave+tree :17
+24 waterjar+camel :20
+25 pot+bread :34
+26 well+tent :18
+27 goat+bow :9
+28 ladder+angel :12
+29 sheep+well :9
+30 goat2+rod :39
+31 cairn+stele :46
+32 sunrise+river :32
+33 embrace :4
+34 swords+city :25
+35 stele+oilflask :14
+36 mountains+crown :8
+37 coat+stars :3
+38 signet+staff :18
+39 jail+cloak :20
+40 grapes+goblet :10
+41 spike+cow :5
+42 sack+coins :27
+43 honeyjar+almond :11
+44 goblet+sack :2
+45 wagon+wheat :21
+46 chariot+people :29
+47 bread+pyramid :17
+48 crosshands :14
+49 lion+vine :9
+50 coffin+pyramid :26
+
+# 2 2. Mosebok
+1 bricks+baby :14
+2 reedbasket :3
+3 burningbush+mountain :2
+4 snake+staff :3
+5 bricks+sheaf :7
+6 chainbroken+openhand :6
+7 river+staff :20
+8 frog :2
+9 hail+lightning :23
+10 locust+wind :13
+11 moon+jewelry :4
+12 doorblood+lamb :7
+13 firepillar+cloudpillar :21
+14 =
+15 tambourine+palm :20
+16 manna+quail :15
+17 rockwater :6
+18 scales+people :22
+19 eagle+sinai :4
+20 sinai+trumpet :18
+21 ox :28
+22 cloak+ox :25
+23 donkey+wheat :4
+24 pillars12+mountain :4
+25 arkcovenant :10
+26 curtain+tabernacle :31
+27 hornaltar :2
+28 breastplate :15
+29 oilflask+bread :7
+30 laver+incense :18
+31 tools+tablets :4
+32 calf+tabletsbroken :4
+33 tent+cloudpillar :9
+34 tablets+mountain :1
+35 spindle+gems :25
+36 tabernacle+curtain :8
+37 menorah+table :17
+38 basin+hornaltar :8
+39 bells+robe :25
+40 tabernacle^cloud :34
+
+# 3 3. Mosebok
+1 ox+altar :5
+2 oilflask+flatbread :1
+3 lamb+altar :7
+4 hornaltar+drop :7
+5 doves :7
+6 =
+7 flatbread+hornaltar :12
+8 turban+oilflask :9
+9 altar^fire :24
+10 censer+fire :1
+11 fish+pig :9!
+12 baby+dove :2
+13 cloak+fire :47
+14 bird+hyssop :4
+15 basin+waterjar :12
+16 goat2+dunes :7
+17 drop+altar :11
+18 scroll+roads :5
+19 scales+wheat :36
+20 milkhoney :24
+21 oilhorn+turban :12
+22 sheep+ox :19
+23 booth+sheaf :42
+24 loaves12+menorah :5
+25 ramhorn :9
+26 yokebroken+rain :13
+27 staff+flock :32
+
+# 4 4. Mosebok
+1 tally+people :2
+2 =
+3 tentpegs+tabernacle :37
+4 arkcovenant+curtain :5
+5 claybowl+scroll :17
+6 rays+grapes :25
+7 wagon+ox :3
+8 menorah+lampstand :2
+9 cloudpillar+tents :15
+10 trumpets :2
+11 quails+wind :31
+12 snow+cloudpillar :10
+13 grapepole :23
+14 milkhoney+dunes :8
+15 tassel :38
+16 censer+crack :7
+17 almondrod :23
+18 salt+wheat :19
+19 cow+hyssop :2
+20 rockwater+staff :11
+21 nehushtan :9
+22 donkey+sword :23
+23 altar+lion :1
+24 star+sceptre :17
+25 idol+tent :2
+26 lots+tally :55
+27 openhand+sheep :18
+28 lamb+moon :3
+29 trumpet+moon :1
+30 cord :3
+31 goldbar+swords :50
+32 sheepfold+city :16
+33 footprints+palm :1
+34 map+sea :2
+35 city+measureline :11
+36 borderstone+map :7
+
+# 5 5. Mosebok
+1 stars+crowd :10
+2 dunes+footprints :7
+3 bed+mountain :11
+4 =
+5 sinai+tablets :23
+6 door+heart :9
+7 bee+vine :20
+8 bread+wheat :3
+9 tabletsbroken+mountain :17
+10 chest+tablets :3
+11 rain+grass :14
+12 altar+idolfallen :3
+13 idol+ear :3
+14 deer+bird :5
+15 openhand+coins :8
+16 booth+flatbread :13
+17 scroll+crown :18
+18 fire+ear :16
+19 axe+roads :5
+20 fruittree+axe :19
+21 cow+river :4
+22 nestbird+cloak :6
+23 grapes+basket :25
+24 millstone+sheaf :6
+25 ox+scales :4
+26 fruitbasket :2
+27 stonewrite+altar :2
+28 yoke+basket :48
+29 sandals+dunes :4
+30 roads+heart :19
+31 arkcovenant+scroll :26
+32 eagle+rock :11
+33 dew+ox :28
+34 mountain+palm :1
+
+# 6 Josva
+1 scroll+river :8
+2 windowcord :18
+3 arkcovenant/waves :15
+4 stones12+river :3
+5 sandals+sword :15
+6 =
+7 goldbar+cloak :21
+8 cityfire+spear :19
+9 wineskin+bread :4
+10 sunmoon+hail :13
+11 chariot+horse :4
+12 crown+mountain :24
+13 map+oldman :1
+14 mountain+footprints :12
+15 spring+donkey :19
+16 borderstone+river :1
+17 axetree+hill :15
+18 lots+map :6
+19 lots+tent :51
+20 gate+scales :4
+21 city+lots :41
+22 altar+river :10
+23 thornbush+snare :13
+24 stele+oak :26
+
+# 7 Dommerne
+1 chariot+spring :19
+2 drops+idol :4
+3 ramhorn+river :27
+4 palm+chariot :5
+5 stars+chariot :20
+6 fleece+dew :37
+7 =
+8 earring+camel :24
+9 thornbush+crown :14
+10 idolfallen+donkey :16
+11 door+mountain :31
+12 river :6
+13 fireheaven+angel :20
+14 lion+honeycomb :8
+15 fox2+torch :4
+16 gate+mountain :3
+17 idol+coins :4
+18 swords+city :27
+19 donkey+moon :10
+20 sling+smokepillar :16
+21 vine+tambourine :21
+
+# 8 Rut
+1 roads+wheat :7
+2 =
+3 grainheap+moon :7
+4 sandal+baby :7
+
+# 9 1. Samuel
+1 pray+child :10
+2 robesmall+child :19
+3 lamp+bed :3
+4 arkcovenant+gate :11
+5 idolfallen+arkcovenant :4
+6 wagon+mice :11
+7 stele+lightning :12
+8 crown+people :5
+9 donkey+waterjar :3
+10 oilflask+harp :1
+11 ox+crown :7
+12 wheat+lightning :17
+13 anvil+plough :19
+14 honeycomb+staff :27
+15 robetorn+sheep :27
+16 oilhorn+harp :13
+17 =
+18 robe+bow :4
+19 windowcord+bed :12
+20 arrows+stones :20
+21 sword+bread :9
+22 cave+people :1
+23 cliff+grainheap :25
+24 cloakcut+cave :5
+25 donkey+fig :18
+26 spear+waterjar :12
+27 camel+city :9
+28 cloak+moon :14
+29 sunrise+spring :10
+30 fig+river :12
+31 tree+armor :13
+
+# 10 2. Samuel
+1 shield+bow :21
+2 pool+swords :13
+3 sackcloth+gate :31
+4 child+feet :4
+5 fortress+tree :7
+6 arkcovenant+cymbals :15
+7 throne+cedar :16
+8 shieldsgold+chariot :7
+9 table+bread :7
+10 chariot+robe :18
+11 letter+moon :14
+12 =
+13 robetorn+coalsheap :19
+14 waterjar+pool :14
+15 olivetree+mountain :30
+16 donkey+bread :1
+17 well+wheat :19
+18 runner+gate :24
+19 raft+river :19
+20 wall+trumpet :15
+21 lamp+spear :17
+22 cliff+shield :3
+23 well+sunrise :15
+24 altar+grainheap :18
+
+# 11 1. Kongebok
+1 oilhorn+donkey :39
+2 throne+altar :12
+3 sword+baby :24
+4 sand+bread :20
+5 raft+cedar :23
+6 cherub+temple :23
+7 =
+8 hands+cloud :22
+9 ship+goldbar :26
+10 camel+gems :2
+11 robetorn+crown :30
+12 calf+yoke :28
+13 altarbroken+lion :3
+14 honeyjar+bread :3
+15 idolfallen+fire :13
+16 coins+hill :24
+17 raven+jar :6
+18 fireheaven+cloud :38
+19 bread+wind :6
+20 mountain+chariot :23
+21 vine+scrollsealed1 :1
+22 armorarrow+chariot :34
+
+# 12 2. Kongebok
+1 fire+mountain :10
+2 =
+3 pool+sunrise :16
+4 jars6+oilflask :3
+5 river+chariot :14
+6 axe+waves :5
+7 tents+wheat :7
+8 crown+field :6
+9 chariot+jaroil :21
+10 pillarsbroken+idol :26
+11 crown+child :12
+12 moneychest+coins :9
+13 arrow+window :17
+14 thornbush+cedar :9
+15 crownfallen+crown :10
+16 altar+vessels :10
+17 lion+idol :25
+18 snakebroken+chariot :4
+19 letter+temple :14
+20 sundial+fig :11
+21 dish+idol :13
+22 scroll+temple :8
+23 altarbroken+scroll :15
+24 vessels+chain :13
+25 templefire+pillarsbroken :9
+
+# 13 1. Krønikebok
+1 =
+2 quill+lineage :55
+3 crown+lineage :4
+4 potwheel+pray :23
+5 shield+bow :18
+6 notes+lineage :16
+7 swords+people :5
+8 arrows+lineage :40
+9 key+bread :27
+10 helmet+temple :10
+11 well+swords :17
+12 lion+gazelle :9
+13 wagon+harp :7
+14 tree+cedar :15
+15 cymbals+arkcovenant :16
+16 bread+notes :3
+17 throne+house :12
+18 shieldsgold+horse :7
+19 chariot+coins :7
+20 crown+spear :2
+21 swordflame+grainheap :16
+22 nails+cedar :3
+23 harp+people :5
+24 lots+scroll :5
+25 harp+cymbals :1
+26 gate+lots :13
+27 olivetree+camel :28
+28 scroll+temple :19
+29 gems+goldbar :2
+
+# 14 2. Krønikebok
+1 moon+goldbar :7
+2 letter+cedar :10
+3 cherub+palm :10
+4 =
+5 trumpets^cloud :13
+6 hands+altar :13
+7 fireheaven+temple :1
+8 ship+city :18
+9 lionthrone+camel :18
+10 scorpion+yoke :11
+11 fortress+shield :11
+12 shield+goldbar :10
+13 salt+trumpet :5
+14 fortress+tower :6
+15 trumpet+idolfallen :14
+16 bed+herbs :14
+17 scroll+city :9
+18 ramhorns+arrow :10
+19 scales+city :6
+20 notes+trumpet :21
+21 letter+chariot :12
+22 baby+bed :11
+23 crown+spears :11
+24 moneychest+tools :8
+25 thistle+cedar :18
+26 tower+arrows :15
+27 gate+wall :3
+28 donkey+palm :15
+29 door+lamp :3
+30 letter+lamb :6
+31 grainheap+oilflask :6
+32 tunnel+spring :30
+33 hook+pray :11
+34 scroll+coins :14
+35 lamb+arrows :7
+36 templefire+wall :19
+
+# 15 Esra
+1 vessels+temple :7
+2 donkey+camel :67
+3 =
+4 letter+wall :11
+5 eye+stones :5
+6 scrollrolled+temple :2
+7 quill+goldbar :6
+8 scales+river :26
+9 tentpeg+robetorn :8
+10 rain+temple :9
+
+# 16 Nehemja
+1 gatefire+pray :3
+2 =
+3 gate+tools :3
+4 swordtrowel+wall :11
+5 cloak+coins :13
+6 letter+wall :5
+7 gateclosed+sun :3
+8 scroll+booth :3
+9 cloudpillar+bread :12
+10 scrollsealed1+people :1
+11 city+lots :1
+12 harp+cymbals :27
+13 gateclosed+donkey :19
+
+# 17 Ester
+1 goblets+curtain :7
+2 crown+oilflask :17
+3 signet+lots :10
+4 sackcloth+gate :1
+5 =
+6 horse+robe :8
+7 goblet+crown :2
+8 letters+horse :10
+9 gift+letter :22
+10 scroll+crown :2
+
+# 18 Job
+1 wind+house :19
+2 friends3+moon :11
+3 darksun+stars :9
+4 lion+wind :10
+5 sparks :7
+6 scales+sand :2
+7 loom :6
+8 spiderweb+reeds :14
+9 constellation :9
+10 claybowl+milkjar :9
+11 globe+sea :9
+12 bird+fish :7
+13 leaf+moth :25
+14 stump+flower :8
+15 grapes+wind :33
+16 eye+drops :20
+17 tombclosed :1
+18 lampout+snare :6
+19 stonewrite+tools :24
+20 snake+honeycomb :16
+21 chaff+tambourine :18
+22 goldbar+river :24
+23 goldbar+footprints :10
+24 donkey+dunes :5
+25 moon+stars :5
+26 globe+cloud :7
+27 moth+wind :18
+28 gems+rock :6
+29 lamp+eye :3
+30 harp+ostrich :31
+31 scales+door :6
+32 wineskin :19
+33 bed+ear :15
+34 ear+scales :3
+35 notes+moon :10
+36 cloud+drops :28
+37 snow+lightning :6
+38 =
+39 horse+eagle :19
+40 hippo+reeds :15
+41 seamonster+fire :11!
+42 sheep+ring :12
+
+# 19 Salmene
+1 tree+river :3
+2 jarbroken+crown :9
+3 shield+mountain :4
+4 bed+grapes :9
+5 sunrise+shield :4
+6 bed+drops :7
+7 bow+pit :13
+8 moon+stars :4
+9 snare+gate :16
+10 lion+net :9
+11 bird+mountain :1
+12 furnace+coins :7
+13 lamp+heart :4
+14 eye+bread :2
+15 tent+hill :1
+16 goblet+borderstone :5
+17 eye+wings :8
+18 cliff+shield :3
+19 sun+tent :5
+20 chariot+horse :8
+21 crown :4
+22 lots+robe :19
+23 staff+goblet :4
+24 gate+crown :7
+25 roads+net :4
+26 altar+openhand :6
+27 rays+tent :1
+28 shield+rock :7
+29 lightning+cedar :7
+30 sackcloth+notes :12
+31 openhand+fortress :16
+32 bridle+notes :9
+33 =
+34 angel+lioness :8
+35 chaff+pit :5
+36 spring+mountains :10
+37 grass+tree :2
+38 arrows+ear :3
+39 moth+shadow :12
+40 pit+notes :3
+41 bed+bread :4
+42 deer+river :2
+43 rays+harp :3
+44 sheep2+bow :23
+45 quill+crown :2
+46 river+city :5
+47 trumpet+hands :6
+48 ship+city :8
+49 harp+tombclosed :5
+50 cow+hills :10
+51 hyssop+snow :9
+52 olivetree+coins :10
+53 eye+city :3
+54 altar+ear :8
+55 dove+wind :7
+56 tearbottle+scroll :9
+57 harp+sunrise :9
+58 snail+lion :9
+59 dog+city :7
+60 banner+sandal :6
+61 tower+tent :4
+62 rock+scales :3
+63 dryground+wings :2
+64 arrows+sword :4
+65 field+flock :14
+66 furnace+net :10
+67 fruit+globe :7
+68 chariot+dove :18
+69 bigwave+notes :3
+70 runner :6
+71 oldman+harp :18
+72 rain+grass :6
+73 jewelry+openhand :6
+74 axe+seamonster :5
+75 goblet+ramhorn :9
+76 bowbroken+shield :4
+77 footprints+sea :20
+78 manna+rockwater :24
+79 ruins+city :1
+80 vine+pig :9
+81 honeycomb+moon :17
+82 globecrack+scales :5
+83 chaff+forestfire :14
+84 swallow+altar :4
+85 sprout+embrace :12
+86 heart+roads :11
+87 city+spring :3
+88 moon+hands :2
+89 throne+moon :37
+90 grass+hills :5
+91 wings+shield :4
+92 palm+cedar :13
+93 bigwave+throne :3
+94 ear+eye :9
+95 flock+rock :7
+96 tree+notes :12
+97 lightning+mountains :4
+98 harp+trumpet :5
+99 cherub+cloudpillar :1
+100 gate+notes :4
+101 house+eye :2
+102 owl+ruins :7
+103 eagle+flower :5
+104 whale+ship :26
+105 chain+frog :18
+106 calf+grass :19
+107 ship+bigwave :23
+108 harp+cloud :3
+109 locust+shadow :23
+110 footstool+dew :1
+111 bread+heart :5
+112 rays+house :4
+113 sunpath :3
+114 ram+hills :4
+115 idol+eye :4
+116 goblet+chainbroken :13
+117 globe+people :1
+118 cornerstone+gate :22
+119 lamp+road :105
+120 arrows+coal :4
+121 mountains+moon :1
+122 gate+throne :2
+123 eye+openhand :2
+124 snarebroken :7
+125 mountains+city :2
+126 sheaf+drops :6
+127 arrows+house :4
+128 vine+table :3
+129 plough+cord :3
+130 watchtower+sunrise :6
+131 motherchild :2
+132 arkcovenant+lamp :8
+133 dew+oilflask :3
+134 hands+temple :2
+135 lightning+rain :7
+136 sun+moon :8
+137 harp+willow :2
+138 openhand+notes :7
+139 dawnwings :9
+140 snake+snare :4
+141 censer+hands :2
+142 cave+snare :1
+143 dryground+openhand :6
+144 harp+shield :9
+145 openhand+bread :16
+146 chainbroken+eye :7
+147 stars+raven :4
+148 seamonster+hail :7
+149 tambourine+swords :3
+150 cymbals+harp :5
+
+# 20 Ordspråkene
+1 snare+laurel :17
+2 chestopen+shield :4
+3 fruittree+gems :18
+4 =
+5 well+honeyjar :15
+6 ants+lamp :6
+7 window+moon :6
+8 compass+sea :27
+9 pillars7+table :1
+10 spring+coins :11
+11 pig+ring :22
+12 roots+fruit :12
+13 lamp+fruittree :9
+14 house+ox :1
+15 herbs+ox :17
+16 honeycomb+crown :24
+17 furnace+bread :3
+18 tower+spring :10
+19 lion+dew :12
+20 gems+scales :15
+21 river+house :1
+22 borderstone+goldbar :28
+23 coinswing+goblet :5
+24 honeyjar+thistle :13
+25 goldapple+snow :11
+26 door+dog :14
+27 sharpen+lamb :17
+28 lion+scales :1
+29 net+eye :5
+30 lizard+ants :28
+31 spindle+ship :19
+
+# 21 Forkynneren
+1 sun+wind :5
+2 vine+pool :4
+3 =
+4 cord+hands :12
+5 coins+bed :9
+6 bowlempty+sun :7
+7 pot+thornbush :6
+8 rays+crown :1
+9 bread+goblet :7
+10 fly+oilflask :1
+11 bread+waves :1
+12 jarbroken+almond :6
+
+# 22 Høysangen
+1 tents+vine :5
+2 =
+3 litter+moon :7
+4 gateclosed+pomegranate :12
+5 door+drops :4
+6 moon+sun :10
+7 palm+grapes :8
+8 signet+fire :6
+
+# 23 Jesaja
+1 hut+snow :8
+2 swordplough+mountain :4
+3 jewelry+ring :18
+4 cloud+booth :5
+5 grapes+tower :2
+6 coal+altar :6
+7 baby+milkhoney :14
+8 river+scrollrolled :6
+9 rays+baby :1
+10 axe+forestfire :15
+11 =
+12 waterjar+spring :3
+13 darksun+owl :10
+14 starfall+throne :12
+15 dryground+drops :6
+16 vine+lamb :8
+17 olivebranch+ruins :6
+18 papyrusboat :2
+19 river+idolfallen :1
+20 footprints+sackcloth :2
+21 watchtower+chariot :6
+22 key+tentpeg :22
+23 ship+harp :1
+24 globecrack+vine :19
+25 table+drops :6
+26 gate+dew :2
+27 seamonster+trumpet :1
+28 cornerstone+plough :16
+29 scrollsealed1+claybowl :11
+30 sign+rain :21
+31 birds2+lion :5
+32 rock+wind :2
+33 ship+tentpegs :21
+34 owl+scrollrolled :11
+35 lily+spring :1
+36 staffbroken+wall :6
+37 letter+swords :14
+38 sundial+swallow :8
+39 chestopen+oilflask :2
+40 eagle+lamb :31
+41 sledge+tree :15
+42 reedbent+lampout :3
+43 road+river :19
+44 idol+campfire :15
+45 gate+claybowl :1
+46 donkey+idol :1
+47 millstone+dust :2
+48 furnace+river :10
+49 handwritten+arrow :16
+50 rock+ear :7
+51 rock+goblet :1
+52 feetmountain+ruins :7
+53 lamb+scissors :7
+54 tentbig+gems :2
+55 rain+sprout :10
+56 temple+dog :7
+57 bigwave+road :20
+58 yokebroken+lamp :6
+59 helmet+armor :17
+60 rays+camel :1
+61 crown+oak :3
+62 crownhand+wall :3
+63 winepress+robe :3
+64 potwheel+mountain :7
+65 wolf+lamb :25
+66 throne+footstool :1
+
+# 24 Jeremia
+1 almond+pottilt :11
+2 cisternbroken+spring :13
+3 roads+arkcovenant :2
+4 lion+chariot :7
+5 bigwave+wolf :22
+6 roads+bellows :16
+7 temple+flatbread :4
+8 stork+swallow :7
+9 bow+drops :2
+10 scarecrow+tree :5
+11 olivetree+fire :16
+12 horse+vine :5
+13 loincloth+jar :1
+14 cistern+deer :3
+15 fork+gate :7
+16 net+goat2 :16
+17 tree+river :8
+18 =
+19 jarbroken+gate :10
+20 stocks+fire :2
+21 roads+gatefire :8
+22 cedar+signet :14
+23 hammerrock+wheat :29
+24 figbaskets :1
+25 goblet+millstone :15
+26 temple+gate :2
+27 yoke :2
+28 yokebroken :10
+29 letter+house :1
+30 scroll+chainbroken :2
+31 hearttablet+sun :33
+32 jarscroll+field :14
+33 sunmoon+sprout :20
+34 chain+calf :9
+35 goblets+tent :5
+36 scrollfire :23
+37 bread+cistern :21
+38 cistern+cloak :6
+39 wallgap+cityfire :8
+40 chainbroken+grapes :4
+41 honeyjar+wheat :8
+42 roads+pyramid :3
+43 bricks+pyramid :9
+44 flatbread+censer :19
+45 quill+scroll :1
+46 cow+fly :20
+47 river+swords :2
+48 jar+eagle :11
+49 nest+tents :16
+50 hammerbroken+sheep :23
+51 goblet+scrollstone :7
+52 pillarsbroken+table :17
+
+# 25 Klagesangene
+1 city+drops :1
+2 =
+3 sunrise+heart :23
+4 claybowl+goldbar :2
+5 crownfallen+fox2 :16
+
+# 26 Esekiel
+1 =
+2 scrollrolled+hands :9
+3 scrollhoney+rock :3
+4 citybrick+wall :1
+5 scales+wind :1
+6 altarbroken+mountains :4
+7 rod+trumpet :10
+8 wallhole+idol :7
+9 inkhorn+swords :2
+10 wheel+coalsheap :2
+11 pot+heartstone :3
+12 bundle+wallhole :3
+13 wall+hail :10
+14 idolheart+swords :3
+15 vine+fire :2
+16 jewelry+baby :11
+17 eagle+cedar :3
+18 grapes+child :2
+19 lioness+lion :2
+20 rod+flock :37
+21 sword+roads :14
+22 furnace+wallgap :20
+23 goblet+swords :32
+24 pot+drybones :3
+25 camel+ruins :5
+26 net+rock :5
+27 ship+cedar :4
+28 gems+cherub :13
+29 crocodile+hook :3
+30 swordbroken+darksun :21
+31 cedar+birds2 :3
+32 net+darksun :3
+33 trumpet+watchtower :3
+34 staff+flock :12
+35 mountains+ruins :3
+36 heartwater :26
+37 drybones+wind :3
+38 horses+stormcloud :4
+39 shield+fire :9
+40 reed+gate :3
+41 cherub+palm :18
+42 measureline+robe :20
+43 rays+gate :2
+44 gateclosed+bread :2
+45 scales+wheat :10
+46 pot+gate :23
+47 river+fruittree :12
+48 gate12+map :31
+
+# 27 Daniel
+1 herbs+goblet :12
+2 statue+rock :32
+3 furnace+people4 :21
+4 stumpband+dew :12
+5 writing+menorah :5
+6 =
+7 lionwings+throne :4
+8 ram+goat :3
+9 dots70+pray :24
+10 river+belt :4
+11 ship+crown :30
+12 stars+scrollsealed1 :3
+
+# 28 Hosea
+1 baby+bowbroken :3
+2 =
+3 coins+wheat :2
+4 cow+staff :16
+5 lion+moth :14
+6 rain+sunrise :3
+7 oven+dove :4
+8 whirl+calf :7
+9 fig+grapes :10
+10 plough+vine :12
+11 cord+child :4
+12 scales+staff :8
+13 bear+leopard :8
+14 lily+dew :6
+
+# 29 Joel
+1 =
+2 ramhorn+locust :1
+3 flamepour+moonblood :1
+4 sickle+winepress :13
+
+# 30 Amos
+1 lion+cityfire :2
+2 sandals+wagon :6
+3 snare+lion :5
+4 cow+hook :1
+5 waterfall+constellation :24
+6 bed+harp :4
+7 =
+8 fruitbasket+darksun :1
+9 sieve+booth :9
+
+# 31 Obadja
+1 =
+
+# 32 Jona
+1 ship+bigwave :4
+2 =
+3 sackcloth+city :6
+4 gourd+sun :6
+
+# 33 Mika
+1 mountains+fire :4
+2 sheepfold+gate :12
+3 darksun+moon :6
+4 =
+5 cityhill+lion :1
+6 walker+scales :8
+7 sea+rays :19
+
+# 34 Nahum
+1 whirl+dust :3
+2 =
+3 fig+locust :12
+
+# 35 Habakkuk
+1 net+fishes :15
+2 =
+3 deer+fig :19
+
+# 36 Sefanja
+1 =
+2 owl+flock :14
+3 notes+crown :17
+
+# 37 Haggai
+1 =
+2 signet+temple :23
+
+# 38 Sakarja
+1 horse+tree :8
+2 measureline+wallfire :5
+3 turban+robe :5
+4 =
+5 scrollfly+stork :1
+6 chariot+crown :1
+7 heartstone+ear :12
+8 oldman+children :4
+9 donkey+crown :9
+10 rain+tentpeg :1
+11 staffs2+coins30 :10
+12 rock+torch :3
+13 spring+goldfire :1
+14 mountainsplit+bells :4
+
+# 39 Malaki
+1 sheep+sun :8
+2 rings+scroll :14
+3 =
+
+# 40 Matteus
+1 baby+lineage :21
+2 =
+3 dove+waves :16
+4 net+stones :19
+5 lampstand+salt :15
+6 lily+bird :28
+7 houserock+gate :24
+8 boat+bigwave :24
+9 wineskin+wheat :17
+10 birds2+swordup :29
+11 yoke+reedbent :29
+12 spike+fish :1
+13 handseed+pearl :3
+14 loavesfish :19
+15 dog+bread :27
+16 keys+rock :19
+17 fishcoin+mountain :27
+18 sheep+child :12
+19 needle+camel :24
+20 coin+grapes :9
+21 donkey+palmbranch :7
+22 coin+table :19
+23 hen+dish :37
+24 fig+lightning :32
+25 lamps+oilflask :1
+26 breadwine+rooster :26
+27 thorncrown+curtaintorn :29
+28 tomb+angel :2
+
+# 41 Markus
+1 dove+locust :10
+2 roofhole :4
+3 openhand+boat :5
+4 =
+5 chainbroken+pig :4
+6 baskets+sandals :43
+7 ear+basin :33
+8 loaves+tree :6
+9 robeshine+child :3
+10 needle+cloak :25
+11 fig+donkey :20
+12 coins2+vine :42
+13 door+starfall :34
+14 jaroil+rooster :3
+15 cross+thorncrown :25
+16 tomb+robe :4
+
+# 42 Lukas
+1 writingtablet+incense :63
+2 manger+flock :7
+3 axetree+dove :9
+4 scroll+city :17
+5 netfish+boat :6
+6 houserock+fruittree :48
+7 jaroil+drops :37
+8 handseed+boat :5
+9 plough+loavesfish :62
+10 donkey+oilflask :34
+11 egg+door :12
+12 raven+barn :24
+13 mustard+hen :19
+14 table+tower :16
+15 =
+16 letter+dog :6
+17 treesea+lightning :6
+18 needle+child :25
+19 sycamore+coins :4
+20 cornerstone+coin :17
+21 coins2+fig :2
+22 breadwine+rooster :19
+23 crosses+curtaintorn :33
+24 breadbroken+road :30
+
+# 43 Johannes
+1 =
+2 jars6+goblet :6
+3 wind+nehushtan :8
+4 well+waterjar :6
+5 poolhouse+mat :2
+6 loavesfish+boat :9
+7 river+booth :38
+8 handsand+stones :6
+9 eye+pool :6
+10 sheepfold+wolf :1
+11 tomb+drops :38
+12 palmbranch+spike :13
+13 basin+feet :5
+14 housemany+road :2
+15 vine :5
+16 baby+drops :21
+17 pray+globe :1
+18 torch+rooster :3
+19 cross+robe :17
+20 clothfolded+tomb :7
+21 netfish+fishfire :11
+
+# 44 Apostlenes gjerninger
+1 cloud+lots :9
+2 =
+3 gate+feet :2
+4 cornerstone+coins :11
+5 jailopen+coins :19
+6 table+bread :2
+7 burningbush+robe :30
+8 chariot+scroll :28
+9 wallbasket+rays :25
+10 sheetanimals :11
+11 handout+bowlempty :29
+12 chainbroken+jailopen :7
+13 ship+scroll :4
+14 ox+laurel :13
+15 letter+people :23
+16 purplecloth+jailopen :14
+17 altar+idol :23
+18 tentneedle+ship :3
+19 scrollfire+temple :19
+20 window+lamps :9
+21 belt+ship :11
+22 rays+chain :6
+23 horse+moon :23
+24 jail+scales :27
+25 throne+letter :10
+26 sun+goad :13
+27 anchor+shipwreck :29
+28 snake+campfire :3
+
+# 45 Romerne
+1 =
+2 hearttablet+scales :15
+3 scales+tombclosed :20
+4 stars+oldman :18!
+5 heartpour :5
+6 waves+cross :4
+7 rings+scroll :2
+8 heart+sheep :39
+9 potwheel+sand :21
+10 feet+heart :15
+11 olivetree :17
+12 coalsheap+altar :20
+13 armor+sunrise :12
+14 herbs+goblet :2
+15 stump+notes :12
+16 embrace+feet :16
+
+# 46 1. Korinterne
+1 cross+scroll :18
+2 eye+heart :9
+3 plantwater+temple :6
+4 key+rod :1
+5 dough+flatbread :6
+6 temple+people :19
+7 rings+fire :3
+8 idol+table :4
+9 laurel+runner :24
+10 rockwater+goblet :4
+11 breadwine :26
+12 =
+13 mirror+cymbals :12
+14 flute+harp :7
+15 sprout+trumpet :37
+16 coins+door :2!
+
+# 47 2. Korinterne
+1 heartseal+letter :22
+2 incense+letter :14
+3 letterheart+curtain :3
+4 =
+5 tent+house :1
+6 yoke+temple :14
+7 letter+heart :8
+8 coins+scales :9
+9 handseed+gift :6
+10 fortress+helmet :4
+11 shipwreck+wallbasket :25
+12 thornbush+heaven3 :7
+13 numbers3+embrace :1
+
+# 48 Galaterne
+1 roads+letter :17!
+2 handshake :9
+3 cross+scroll :13
+4 mountain+child :24
+5 =
+6 handseed+bundle :7
+
+# 49 Efeserne
+1 heartseal+eye :13
+2 wallgap+cornerstone :14
+3 roots+heart :17
+4 boat+wind :14
+5 rays+goblet :8
+6 =
+
+# 50 Filipperne
+1 chain+heart :13
+2 stars+globe :15!
+3 runner+laurel :14
+4 =
+
+# 51 Kolosserne
+1 =
+2 crossletter :14
+3 robe+heart :12
+4 salt+door :6
+
+# 52 1. Tessalonikerne
+1 trumpet+idolfallen :8
+2 motherchild+crown :7
+3 road+heart :11
+4 =
+5 moon+helmet :2
+
+# 53 2. Tessalonikerne
+1 fire+angel :8
+2 =
+3 bread+tools :10
+
+# 54 1. Timoteus
+1 shipwreck+crown :19
+2 hands+crown :8
+3 pillars+house :15
+4 scroll+hands :13
+5 ox+goblet :18
+6 =
+
+# 55 2. Timoteus
+1 fire+openhand :6
+2 laurel+vessels :5
+3 scroll+child :15
+4 =
+
+# 56 Titus
+1 =
+2 rays+people :11
+3 basin+flamepour :5
+
+# 57 Filemon
+1 =
+
+# 58 Hebreerne
+1 cherub+robe :7
+2 crown+cherub :7
+3 house+tools :4
+4 swordup+throne :12
+5 milkjar+bread :12
+6 =
+7 crown+altar :1
+8 tabernacle+hearttablet :5
+9 arkcovenant+menorah :4
+10 curtain+road :20
+11 tent+ark :9
+12 cloudpeople+runner :1
+13 door+altar :2
+
+# 59 Jakob
+1 mirror+bigwave :23
+2 ring+robe :2
+3 =
+4 mist+hands :14
+5 rain+moth :7
+
+# 60 1. Peter
+1 goldfire+grass :7
+2 =
+3 ark+jewelry :20
+4 campfire+gift :12
+5 lion+laurel :8
+
+# 61 2. Peter
+1 =
+2 donkey+spring :16
+3 moon+forestfire :10
+
+# 62 1. Johannes
+1 rays+footprints :5
+2 darksun+heart :8
+3 child+heart :1
+4 =
+5 globe+laurel :4!
+
+# 63 2. Johannes
+1 =
+
+# 64 3. Johannes
+1 =
+
+# 65 Judas
+1 =
+
+# 66 Åpenbaringen
+1 menorah+stars :12
+2 crown+whitestone :10
+3 door+key :20
+4 throne+rainbow :3
+5 scrollsealed+lamb :1
+6 horses4+scales :2
+7 palmbranch+people :9
+8 trumpets+starfall :2
+9 locust+key :3
+10 scrollhoney+cloud :10
+11 olivetree2+menorah :4
+12 crown12+dragon :1
+13 beast+sea :1
+14 sickle+cloud :14
+15 harps+sea :2
+16 goblets7+hail :1
+17 goblet+beast :4
+18 millstone+sea :21
+19 horse+crown :11
+20 key+chain :1
+21 =
+22 fruittree+river :2
