@@ -104,6 +104,10 @@ på.
 
 ## Hvordan du får vite at noen venter
 
+**Du får en e-post** innen et kvarter når noen sender inn et manuskript, med teksten og
+kommandoene i. Sendes det inn på nytt med ny tekst, kommer det en ny. Den sendes av
+`smoke-notify.sh` på VM-en (flogvit-com-server#606).
+
 **Tavla teller køen** (`dashboard/`): «venter på deg» på forsiden, og et funn på
 `/helse` med antall, alder og en peker hit. Tallet kommer fra prod i samme
 ssh-runde som resten av prod-panelet, og oppdateres av `bun run sync`.
