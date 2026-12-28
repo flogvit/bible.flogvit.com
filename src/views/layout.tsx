@@ -128,6 +128,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   ],
   'statistics.js': ['common.loading', 'is.noWords'],
   'publication.js': ['pub.reported', 'pub.reportFailed'],
+  'review.js': ['pub.reasonNeeded', 'pub.changed', 'pub.statusApproved', 'pub.statusRejected', 'pub.error'],
   'user-bibles.js': ['is.chapterMissingInOwn', 'is.showingOwn', 'is.ownTranslation'],
 };
 

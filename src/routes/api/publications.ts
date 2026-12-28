@@ -15,13 +15,15 @@
 import { Hono } from 'hono';
 import type { Context, Next } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
-import { requirePlus } from '../../lib/session.ts';
+import { isReviewer, requirePlus } from '../../lib/session.ts';
 import {
   decidePublication,
   getPublicationForReview,
   listOwnPublications,
   listPendingPublications,
   listReportedPublications,
+  openCatalog,
+  openPublication,
   reportPublication,
   submitPublication,
   withdrawPublication,
@@ -46,6 +48,12 @@ registrerMinnekilde('publications/reportLimit', reportLimit.maaling);
 
 export const clientKey = (c: Context<AppEnv>): string => senderOf(c) ?? 'ukjent';
 
+/** The script has the token; the review page has a reviewer who is signed in, with the CSRF token of the session. */
+async function requireReviewer(c: Context<AppEnv>, next: Next): Promise<Response | void> {
+  if (isReviewer(c.var.user) && c.var.user.csrf && c.req.header('x-csrf') === c.var.user.csrf) return next();
+  return requireReviewToken(c, next);
+}
+
 async function requireReviewToken(c: Context<AppEnv>, next: Next): Promise<Response | void> {
   const token = process.env.REVIEW_TOKEN;
   if (!token) return c.json({ error: 'Not found' }, 404);
@@ -62,6 +70,19 @@ r.post('/report/:slug', async (c) => {
   // Samme svar for ukjent og kjent slug: knappen skal ikke kunne brukes til å
   // kartlegge hva som finnes i katalogen.
   return c.json({ reported: true }, 200, NO_CACHE);
+});
+
+// The catalogue for the apps (#433). Open, as the pages are.
+r.get('/catalog', async (c) => {
+  const page = c.req.query('page') ?? '1';
+  if (!/^[1-9][0-9]{0,5}$/.test(page)) return c.json({ error: 'bad_page' }, 400);
+  return c.json(await openCatalog(Number(page)), 200, NO_CACHE);
+});
+
+r.get('/catalog/:slug', async (c) => {
+  const publication = await openPublication(c.req.param('slug'));
+  if (!publication) return c.json({ error: 'not_found' }, 404, NO_CACHE);
+  return c.json({ publication }, 200, NO_CACHE);
 });
 
 // ── Reviewen: kø og avgjørelse ───────────────────────────────────────────
@@ -85,15 +106,16 @@ r.get('/review/:slug', requireReviewToken, async (c) => {
   return c.json({ publication }, 200, NO_CACHE);
 });
 
-r.post('/decide', requireReviewToken, async (c) => {
+r.post('/decide', requireReviewer, async (c) => {
   const body = (await c.req.json().catch(() => null)) as
-    | { slug?: string; status?: string; note?: string }
+    | { slug?: string; status?: string; note?: string; seen?: number }
     | null;
   const slug = body?.slug?.trim();
   const status = body?.status;
   if (!slug) return c.json({ error: 'slug_required' }, 400);
   if (status !== 'approved' && status !== 'rejected') return c.json({ error: 'bad_status' }, 400);
-  const ok = await decidePublication(slug, status, body?.note?.trim() || null);
+  const ok = await decidePublication(slug, status, body?.note?.trim() || null, typeof body?.seen === 'number' ? body.seen : null);
+  if (ok === 'changed') return c.json({ error: 'changed' }, 409, NO_CACHE);
   return c.json({ decided: ok }, ok ? 200 : 404, NO_CACHE);
 });
 

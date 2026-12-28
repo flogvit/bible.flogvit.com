@@ -30,6 +30,7 @@
 // (husking=plus). Å LESE katalogen er gratis, som resten av appen.
 
 import { getSql } from './db.ts';
+import { tellReviewers } from './mail.ts';
 import { sharedContent, type SharedDevotional } from './shares.ts';
 
 export type PublicationStatus = 'pending' | 'approved' | 'rejected';
@@ -134,6 +135,9 @@ export async function submitPublication(
   const existing = (await sql`
     SELECT * FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
   `) as Record<string, unknown>[];
+
+  // Sent again before anybody has looked: they have been told.
+  if (existing[0]?.status !== 'pending') void tellReviewers('submitted', title, authorName);
 
   if (existing[0]) {
     const slug = String(existing[0].slug);
@@ -258,7 +262,48 @@ export async function getPublication(slug: string): Promise<PublicationWithConte
  * til å kartlegge hva som finnes.
  */
 export async function reportPublication(slug: string): Promise<void> {
+  const publication = await getPublication(slug);
+  if (!publication) return;
   await getSql()`UPDATE devotional_publications SET reports = reports + 1 WHERE slug = ${slug}`;
+  // The first one since it was last looked at.
+  if (publication.reports === 0) void tellReviewers('reported', publication.title, publication.authorName);
+}
+
+// ── The open API, for the apps (#433) ────────────────────────────────────
+
+/** What anybody may see of an entry. `author.key` says that two are by the same author, and nothing else. */
+export interface OpenPublication {
+  slug: string;
+  title: string;
+  author: { key: string; name: string | null };
+  publishedAt: number;
+}
+
+async function openRows(publications: Publication[]): Promise<OpenPublication[]> {
+  if (publications.length === 0) return [];
+  const rows = (await getSql()`
+    SELECT p.slug, a.author_key FROM devotional_publications p JOIN publication_authors a ON a.user_id = p.user_id
+    WHERE p.slug IN ${getSql()(publications.map((p) => p.slug))}
+  `) as { slug: string; author_key: string }[];
+  const keys = new Map(rows.map((r) => [String(r.slug), String(r.author_key)]));
+  return publications.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    author: { key: keys.get(p.slug) ?? '', name: p.authorName },
+    publishedAt: p.decidedAt ?? p.submittedAt,
+  }));
+}
+
+export async function openCatalog(page: number): Promise<{ items: OpenPublication[]; page: number; pageCount: number; total: number }> {
+  const catalog = await listCatalog(page);
+  return { ...catalog, items: await openRows(catalog.items) };
+}
+
+export async function openPublication(slug: string): Promise<(OpenPublication & { content: string }) | null> {
+  const publication = await getPublication(slug);
+  if (!publication) return null;
+  const [open] = await openRows([publication]);
+  return { ...open!, content: publication.content };
 }
 
 // ── Review (token-gatet, som contrib) ────────────────────────────────────
@@ -386,19 +431,28 @@ export async function getPublicationForReview(slug: string): Promise<PendingPubl
  * Rapport-telleren nullstilles ved en NY avgjørelse: den gjaldt teksten som ble
  * vurdert, og etter en gjennomgang skal ikke gamle rapporter ligge og se
  * ubehandlede ut.
+ *
+ * `seen` is when the text the reviewer read was submitted (#433). With a newer
+ * one in the table the answer is `changed`: nobody approves what they have not read.
  */
 export async function decidePublication(
   slug: string,
   status: Exclude<PublicationStatus, 'pending'>,
   note: string | null = null,
-): Promise<boolean> {
+  seen: number | null = null,
+): Promise<boolean | 'changed'> {
   const sql = getSql();
-  const before = (await sql`SELECT slug FROM devotional_publications WHERE slug = ${slug}`) as { slug: string }[];
-  if (before.length === 0) return false;
+  const [before] = (await sql`SELECT user_id, submitted_at FROM devotional_publications WHERE slug = ${slug}`) as { user_id: number; submitted_at: number | string }[];
+  if (!before) return false;
+  if (seen != null && Number(before.submitted_at) !== seen) return 'changed';
+  if (status === 'approved') {
+    const key = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await sql`INSERT IGNORE INTO publication_authors (user_id, author_key) VALUES (${before.user_id}, ${key})`;
+  }
   await sql`
     UPDATE devotional_publications
     SET status = ${status}, review_note = ${note}, decided_at = ${Date.now()}, reports = 0
-    WHERE slug = ${slug}
+    WHERE slug = ${slug} AND submitted_at = ${before.submitted_at}
   `;
   return true;
 }

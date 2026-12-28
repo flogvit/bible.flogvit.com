@@ -14,13 +14,16 @@
 
 import { Hono } from 'hono';
 import type { Context } from 'hono';
-import type { AppEnv } from '../../lib/session.ts';
+import { isReviewer, loginUrlHere, type AppEnv } from '../../lib/session.ts';
+import { REVIEW_PATH } from '../../lib/mail.ts';
 import { Layout } from '../../views/layout.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { banded } from '../../views/cover.tsx';
 import { Markdown } from '../../views/markdown.tsx';
 import { layoutProps, tFor, tCtx, lhref, currentIntlTag } from '../../lib/i18n.ts';
-import { catalogPagePath, getPublication, listCatalog } from '../../lib/publications.ts';
+import {
+  catalogPagePath, getPublication, listCatalog, listPendingPublications, listReportedPublications, type PendingPublication,
+} from '../../lib/publications.ts';
 
 const r = new Hono<AppEnv>();
 
@@ -105,12 +108,65 @@ async function renderCatalog(c: Context<AppEnv>, page: number) {
             </nav>
           )}
 
+          {isReviewer(c.var.user) && <p class="user-note"><a href={lhref(REVIEW_PATH)}>{t('pub.review')}</a></p>}
           <p class="user-note">{t('pub.ownHint')} <a href={lhref('/manuskripter')}>{t('nav.manuscripts')}</a></p>
         </div>
       </div>
     </Layout>,
   );
 }
+
+/**
+ * The review (#433): what waits, and what has been reported, with the whole text. For the
+ * accounts in REVIEWER_EMAILS; to anybody else who is signed in the page does not exist.
+ * How the work is done is in REVIEW.md.
+ */
+r.get(REVIEW_PATH, async (c) => {
+  if (!c.var.user) return c.redirect(loginUrlHere(), 302);
+  if (!isReviewer(c.var.user)) return c.notFound();
+  const t = tFor(c);
+  const [pending, reported] = await Promise.all([listPendingPublications(), listReportedPublications()]);
+
+  const entry = (p: PendingPublication) => (
+    <article class="review-entry" data-slug={p.slug} data-seen={String(p.submittedAt)}>
+      <h3>{p.title}</h3>
+      <p class="user-card-meta">
+        {p.authorName ? t('pub.by', { name: p.authorName }) : t('pub.byAnonymous')} · {fmtDate(p.submittedAt)}
+        {p.reports > 0 && ` · ${t('pub.reportsN', { n: String(p.reports) })}`}
+      </p>
+      <div class="devotional-article"><Markdown quotes text={p.content} /></div>
+      <label class="review-note">
+        <span>{t('pub.reason')}</span>
+        <textarea class="user-input" rows={2} />
+      </label>
+      <p class="review-buttons">
+        <button type="button" class="user-btn" data-approve>{t(p.status === 'approved' ? 'pub.keepIt' : 'pub.approve')}</button>
+        <button type="button" class="user-btn-ghost" data-reject>{t(p.status === 'approved' ? 'pub.takeDown' : 'pub.reject')}</button>
+      </p>
+      <p class="user-note" data-status role="status" />
+    </article>
+  );
+
+  return c.html(
+    <Layout {...layoutProps(c)}
+      title={`${t('pub.review')} — FLOGVIT.bible`}
+      description={t('pub.review')}
+      {...banded({ book: PAGE_BOOK.catalog, title: t('pub.review'), back: { href: '/manuskripter/katalog', label: t('pub.catalog') } })}
+      styles={['user.css', 'mine.css']}
+      scripts={['review.js']}
+    >
+      <div class="user-main">
+        <div class="reading-container" data-review={c.var.user.csrf}>
+          <h2>{t('pub.statusPending')} ({pending.total})</h2>
+          {pending.items.map(entry)}
+          {pending.total === 0 && <p class="user-empty">{t('pub.nothingWaits')}</p>}
+          {reported.total > 0 && <h2>{t('pub.reportedStill')} ({reported.total})</h2>}
+          {reported.items.map(entry)}
+        </div>
+      </div>
+    </Layout>,
+  );
+});
 
 /**
  * Én oppføring. Teksten er ØYEBLIKKSBILDET som ble godkjent, ikke forfatterens

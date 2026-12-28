@@ -662,6 +662,13 @@ export const TABLES: string[] = [
     UNIQUE KEY uq_devotional_publications_item (user_id, item_id),
     INDEX idx_devotional_publications_status (status, submitted_at)
   ) ENGINE=InnoDB ${CS}`,
+
+  // What the open API calls an author (#433), so that a reader of the apps can leave one out.
+  // Random: the user id is a small number, and a hash of it is guessed at once.
+  `CREATE TABLE IF NOT EXISTS publication_authors (
+    user_id INT PRIMARY KEY,
+    author_key CHAR(16) NOT NULL
+  ) ENGINE=InnoDB ${CS}`,
 ];
 
 // --- Migreringer ---------------------------------------------------------
