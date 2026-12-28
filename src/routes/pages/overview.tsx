@@ -11,7 +11,7 @@ import { verseUrl } from '../../views/verse-display.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, RunningVerses, Section } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { find } from '../../lib/study-lists.ts';
-import { PAGE_BOOK } from '../../lib/covers.ts';
+import { PAGE_BOOK, PERIOD_BOOK } from '../../lib/covers.ts';
 import { arcPath, BASE, bookLine } from '../../lib/prophecy-arcs.ts';
 import { verseRefBook, verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
 import { bookAbbrByShort, gospelName, GOSPELS } from '../../lib/books-data.ts';
@@ -568,11 +568,6 @@ function periodYears(t: Translator, events: TimelineEvent[]): string {
   const year = (y: number) => t(y < 0 ? 'tl.bc' : 'tl.ad', { year: Math.abs(y) });
   return from < 0 === to < 0 ? `${Math.abs(from)}–${year(to)}` : `${year(from)} – ${year(to)}`;
 }
-
-/** The book whose cover a period has. Between the testaments there is no book. */
-const PERIOD_BOOK: Record<string, number> = {
-  creation: 1, patriarchs: 13, exodus: 2, conquest: 6, 'united-kingdom': 10, 'divided-kingdom': 12, exile: 27, return: 15, jesus: 43, 'early-church': 44,
-};
 
 /** The creation has no year; it is given the height of this many. */
 const WITHOUT_YEARS = 160;
