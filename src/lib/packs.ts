@@ -52,7 +52,7 @@ export const OTHER_PACKS: Record<string, string> = {
   commentary_works: 'the description of commentary/<work>/<language> in index.json',
   commentary_sections: 'commentary/<work>/<language>, one file per book',
   reading_text_refs: 'study/<language>, through reading_texts',
-  db_meta: 'search/<language>: the words the search knows are the same; study/<language>, table people: who belongs together',
+  db_meta: 'search/<language>: the words the search knows are the same; study/<language>, table person_links: who belongs together',
 };
 
 /** Tables no pack has, and why. */

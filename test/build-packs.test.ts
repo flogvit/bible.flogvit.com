@@ -69,13 +69,13 @@ describe('the files', () => {
       expect([table, (study.query(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n > 0]).toEqual([table, true]);
     }
     expect(study.query('SELECT COUNT(*) AS n FROM reading_text_refs r LEFT JOIN reading_texts t ON t.id = r.reading_text_id WHERE t.id IS NULL').get()).toEqual({ n: 0 });
-    // The pictures of the people, and who belongs together (#409).
-    const people = Object.fromEntries((study.query('SELECT kind, json FROM people').all() as { kind: string; json: string }[]).map((r) => [r.kind, JSON.parse(r.json)]));
-    const ids = (study.query("SELECT content->>'$.id' AS id FROM persons").all() as { id: string }[]).map((r) => r.id);
-    expect(ids.filter((id) => !people.pictures[id])).toEqual([]);
-    expect(people.chapters['9-17']).toContain('goliat');
-    expect(Object.keys(people.families.david).length).toBeGreaterThan(1);
-    const days = Object.values(people.days) as { people: string[]; books: Record<string, number> }[];
+    // Who belongs together (#409).
+    const link = (kind: string, key: string) => JSON.parse((study.query('SELECT value FROM person_links WHERE kind = ? AND key = ?').get(kind, key) as { value: string }).value);
+    expect(link('chapters', '9-17').slice(0, 4)).toEqual(['david', 'saul', 'isai', 'goliat']);
+    expect(link('families', 'david').father).toBe('isai');
+    expect(link('stories', 'david-og-goliat')).toContain('goliat');
+    const days = (study.query("SELECT value FROM person_links WHERE kind = 'days'").all() as { value: string }[]).map((r) => JSON.parse(r.value) as { people: string[]; books: Record<string, number> });
+    expect(days.length).toBeGreaterThan(30);
     expect(days.filter((d) => !d.people.length || !Object.keys(d.books).length)).toEqual([]);
     const references = await open('references/nb');
     expect(references.query('SELECT * FROM reference WHERE verse = 43003016').all().length).toBeGreaterThan(0);
