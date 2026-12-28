@@ -20,6 +20,7 @@ import misc from './pages/misc.tsx';
 import mcp from './pages/mcp.tsx';
 import changes from './pages/changes.tsx';
 import shared from './pages/shared.tsx';
+import figures from './pages/figures.tsx';
 import reading from './pages/reading.tsx';
 
 const pages = new Hono<AppEnv>();
@@ -41,6 +42,7 @@ pages.route('/', changes);
 pages.route('/', shared);
 pages.route('/', mcp);
 pages.route('/', misc);
+pages.route('/', figures);
 pages.route('/', reading);
 
 export default pages;

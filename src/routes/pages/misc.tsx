@@ -146,6 +146,10 @@ r.get('/om', (c) => {
               </a>{' '}
               &ndash; {t('about.repoData')}
             </p>
+            <p>
+              <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> &ndash; {t('about.maps')}{' '}
+              <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.
+            </p>
             {/* Referansen (#114) hører her, sammen med kildekoden og dataene:
                 den er den TREDJE måten å ta med seg det som står på sida. Uten
                 en lenke er den bare oppdagbar for den som gjetter adressen —

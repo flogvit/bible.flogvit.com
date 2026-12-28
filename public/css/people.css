@@ -59,6 +59,8 @@
 .person-round { width: 60px; height: 60px; border-radius: 50%; }
 .person-small { width: 40px; height: 40px; border-radius: 50%; }
 .person-tile { width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.person-wide { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; }
+.person-day { width: 76px; aspect-ratio: 4 / 3; border-radius: 11px; }
 .person-group { width: 112px; aspect-ratio: 4 / 3; border-radius: 14px; }
 .person-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -173,4 +175,23 @@
    stopped at does (people-live.js). */
 @media (prefers-reduced-motion: no-preference) {
   :where(:root:not([data-motion='off'])) :where(.band .person, .person-frame.is-near .art, .face-big .art, .who-card:not([hidden]) .art) { animation: live 4.5s linear; }
+}
+
+/* Stories, themes and church days: up to three people in one picture. */
+.person-groups b { font-size: 0.96875rem; line-height: 1.2; hyphens: auto; }
+.person-groups { container-type: inline-size; }
+@container (max-width: 15rem) { .person-groups b { font-size: 0.7rem; letter-spacing: -0.01em; } }
+/* The picture gives way when the text is large, so the words stay whole. */
+.story-list { --picture: clamp(72px, calc(184px - 4.5rem), 112px); }
+.story-list .person-group { width: var(--picture); }
+.story-list + .fl-count { margin: 28px 0 0; }
+.person-large { grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+.person-large .person-wide { border-radius: 18px; }
+.person-large b { font-size: 1.1875rem; }
+.person-large small { font-size: 0.875rem; }
+.story-list .fl-row { gap: 14px; }
+.story-cover { flex: none; display: grid; place-items: center; width: var(--picture); }
+@media (min-width: 60em) {
+  .person-groups { grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); gap: 24px 16px; }
+  .person-large { max-width: 44rem; }
 }

@@ -14,7 +14,7 @@ import { faceName, people, type PersonRow } from '../lib/study-lists.ts';
 
 export const PEOPLE_CSS = 'people.css';
 
-const Parts = ({ ids }: { ids: string[] }) => <>{ids.map((part) => <use href={`${assetUrl('/img/people.svg')}#${part}`} width="120" height="120" />)}</>;
+export const Parts = ({ ids }: { ids: string[] }) => <>{ids.map((part) => <use href={`${assetUrl('/img/people.svg')}#${part}`} width="120" height="120" />)}</>;
 
 /** Everything but the scene; the head is a group of its own, so that it can nod. */
 function Figure({ r }: { r: Recipe }) {
@@ -59,6 +59,33 @@ export function PersonPicture({ id, book, cls = 'person-square' }: { id: string;
   return (
     <span class={`person-frame book-${book} ${cls}`} aria-hidden="true">
       <PersonArt id={id} />
+    </span>
+  );
+}
+
+/** Where one, two or three people stand in a picture of 160 × 120, and how large. The last is in front. */
+const PLACES: [x: number, size: number][][] = [[[26, 108]], [[-6, 98], [66, 98]], [[-18, 88], [90, 88], [30, 104]]];
+
+/** Up to three people together, for a story, a theme or a day; the first is in the middle and gives the scene. */
+export function GroupPicture({ ids, book, cls = 'person-group' }: { ids: string[]; book: number; cls?: string }) {
+  const [main, ...others] = ids.slice(0, 3).map(recipe).filter((r) => r !== null);
+  if (!main) return null;
+  const order = others.length === 2 ? [...others, main] : [main, ...others];
+  return (
+    <span class={`person-frame book-${book} ${cls}`} aria-hidden="true">
+      <svg class="art" viewBox="0 0 160 120" preserveAspectRatio="xMidYMax slice">
+        <svg viewBox="0 0 120 120" width="160" height="120" preserveAspectRatio="xMidYMax slice">
+          <Parts ids={main.back.filter((p) => p.startsWith('scene-'))} />
+        </svg>
+        {order.map((r, i) => {
+          const [x, size] = PLACES[order.length - 1]![i]!;
+          return (
+            <svg class={`person ${r.look}`} x={x} y={121 - size} width={size} height={size} viewBox="0 0 120 120">
+              <Figure r={r} />
+            </svg>
+          );
+        })}
+      </svg>
     </span>
   );
 }

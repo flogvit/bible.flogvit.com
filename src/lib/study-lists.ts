@@ -41,6 +41,12 @@ export const ERAS = [
   'intertestamental', 'jesus', 'early-church',
 ];
 
+/** The stories most readers know, shown first on `/historier`; the first two are large. */
+export const KNOWN_STORIES = [
+  'david-og-goliat', 'noahs-pakt-med-gud', 'isaks-binding', 'rut-og-boas', 'daniel-i-lovehulen', 'ester-blir-dronning', 'bileam-og-balak',
+  'jona-i-fiskens-buk', 'sakkeus', 'paulus-og-silas-i-fengsel', 'debora-og-barak', 'samuel-kalles-av-gud', 'elia-kaller-ild-fra-himmelen',
+];
+
 /** The parts the stories are in, in the order of the Bible, the books each is about, and the book whose cover it has. */
 export const STORY_PARTS: { key: string; books: [number, number]; chapters?: [number, number]; cover: number }[] = [
   { key: 'skapelsen', books: [1, 1], chapters: [1, 10], cover: 1 },
@@ -144,7 +150,7 @@ export async function people(): Promise<(ids: readonly string[]) => PersonRow[]>
 }
 
 /** «Simeon (Leah's son)» under a face is Simeon. */
-export const faceName = (name: string) => name.replace(/\s*\([^)]*\)$/, '');
+export const faceName = (name: string) => name.replace(/\s*\(.*$/, '');
 
 const kept = async <K extends keyof PersonLinks>(kind: K): Promise<PersonLinks[K]> =>
   (await keptPerLanguage<PersonLinks[K]>(`person-links/${kind}`, async () => {
@@ -155,6 +161,8 @@ const kept = async <K extends keyof PersonLinks>(kind: K): Promise<PersonLinks[K
 export const familyOf = async (id: string): Promise<Family> => (await kept('families'))[id] ?? {};
 /** Who is in a chapter, the most important first. */
 export const chapterCast = async (book: number, chapter: number): Promise<string[]> => (await kept('chapters'))[`${book}-${chapter}`] ?? [];
+/** Who is in each story, by its slug: three at most, and nobody in many. */
+export const storyCasts = (): Promise<PersonLinks['stories']> => kept('stories');
 /** The other one in each event of a life. */
 export const eventCast = async (id: string): Promise<(string | null)[]> => (await kept('events'))[id] ?? [];
 

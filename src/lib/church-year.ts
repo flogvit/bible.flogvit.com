@@ -6,6 +6,7 @@
 // decides the date in every language: `days` has the day of prayer five days late
 // and the Easter vigil on Easter Day.
 
+import { PAGE_BOOK } from './covers.ts';
 import {
   getAllDays,
   getReadingTextContentLanguages,
@@ -159,6 +160,14 @@ export async function churchDayById(id: string, today = todayIso(), lang?: strin
 /** The liturgical colour of a church day; a Jewish festival has none. */
 export const colourOf = ({ date, day }: Pick<ChurchDay, 'date' | 'day'>): LiturgicalColour | undefined =>
   day?.category === 'jewish' ? undefined : (day?.colour ?? seasonColour(date));
+
+/** The book whose colour a day's picture has: the one with its liturgical colour, or for a Jewish festival the book it is from. */
+const COLOUR_BOOK: Record<LiturgicalColour, number> = { violet: 36, white: 41, red: 62, green: 3, black: 66 };
+const FESTIVAL_BOOK: Record<string, number> = { hanukkah: 27, pesach: 2, purim: 17, 'rosh-hashana': 1, shavuot: 8, sukkot: 16, 'yom-kippur': 3 };
+export const dayBook = (entry: Pick<ChurchDay, 'date' | 'day'>): number => {
+  const colour = colourOf(entry);
+  return colour ? COLOUR_BOOK[colour] : (FESTIVAL_BOOK[entry.day?.id ?? ''] ?? PAGE_BOOK.churchYear);
+};
 
 /** The day of the year a date of the lectionary is, if it is one. */
 export async function churchDayOn(date: string): Promise<YearDay | undefined> {

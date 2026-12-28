@@ -12,7 +12,8 @@ import pictures from '../src/lib/person-pictures.json' with { type: 'json' };
 import themeCasts from '../src/lib/theme-casts.json' with { type: 'json' };
 import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
 import { LINK_KINDS, personLinks, personLinksKey, syncPersonLinks, type LinkedPerson, type PersonLinks } from '../src/lib/person-links.ts';
-import { chapterCast, familyOf, faceName } from '../src/lib/study-lists.ts';
+import { dayBook } from '../src/lib/church-year.ts';
+import { chapterCast, familyOf, faceName, KNOWN_STORIES, storyRows } from '../src/lib/study-lists.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer } from './test-server.ts';
@@ -107,7 +108,8 @@ describe('who belongs together', () => {
   });
 
   test('the name under a face is without what tells people of the same name apart', () => {
-    expect(faceName("Simeon (Leas sønn)")).toBe('Simeon');
+    expect(faceName('Simeon (Leas sønn)')).toBe('Simeon');
+    expect(faceName('Jotam (Jerubbaals (Gideons) yngste sønn som overlevde)')).toBe('Jotam');
   });
 });
 
@@ -128,6 +130,37 @@ describe('on the pages', () => {
     expect(page).toContain('<a href="/nb/1sam/16#v23">På tegningen: 1 Sam 16,23</a>');
     for (const id of ['isai', 'batseba', 'salomo', 'absalom']) expect(page).toContain(`class="face" href="/nb/personer/${id}"`);
     expect(page).toContain('<span class="sr-only">Far: </span>');
+  });
+
+  test('a story shows who is in it with their names, and one without people the cover of its book', async () => {
+    const page = await html('/nb/historier/kategori/dommerne');
+    const rows = [...page.matchAll(/<a class="fl-row fl-link-row"[^>]*>.*?<\/a>/gs)].map((m) => m[0]);
+    expect(rows.length).toBeGreaterThan(30);
+    expect(rows.filter((row) => !/person-group|class="cover/.test(row))).toEqual([]);
+    expect(rows.filter((row) => row.includes('person-group') && !row.includes('fl-row-line'))).toEqual([]);
+    expect(rows.find((row) => row.includes('/debora-og-barak'))).toContain('Debora');
+  });
+
+  test('the known stories are there, first on the page, in the languages that have the stories', async () => {
+    const stories = new Set((await storyRows()).map((s) => s.slug));
+    expect(KNOWN_STORIES.filter((slug) => !stories.has(slug))).toEqual([]);
+    const page = await html('/nb/historier');
+    expect(page.indexOf('/historier/david-og-goliat')).toBeLessThan(page.indexOf('/historier/kategori/'));
+  });
+
+  test('every theme and every day of the year has its people', async () => {
+    const themes = [...(await html('/nb/temaer')).matchAll(/<a href="\/nb\/temaer\/[^"]+">.*?<\/a>/gs)].map((m) => m[0]);
+    expect(themes.length).toBeGreaterThan(30);
+    expect(themes.filter((a) => !a.includes('person-wide'))).toEqual([]);
+    const days = [...(await html('/nb/dager?utvalg=hoytid')).matchAll(/<a class="fl-row fl-link-row cy-row" href="\/nb\/dager\/[^"]+">.*?<\/a>/gs)].map((m) => m[0]);
+    expect(days.length).toBeGreaterThan(30);
+    expect(days.filter((a) => !a.includes('person-day')).map((a) => /href="([^"]+)"/.exec(a)![1])).toEqual([]);
+  });
+
+  test('a church day has its colour, and a Jewish festival that of its book', () => {
+    const day = (id: string, category: string, colour?: string) => ({ date: '2027-03-26', day: { id, category, colour } }) as unknown as Parameters<typeof dayBook>[0];
+    expect(dayBook(day('langfredag', 'easter', 'black'))).toBe(66);
+    expect(dayBook(day('purim', 'jewish'))).toBe(17);
   });
 
   let server: ReturnType<typeof Bun.serve>;
@@ -159,7 +192,7 @@ describe('on the pages', () => {
 
   test('the words in the band and the names under the faces are inside the page, on a small phone with large text', async () => {
     const out: string[] = [];
-    for (const path of ['/nb/personer', '/nb/personer/johannes-doperen', '/en/personer/nebukadnesar', '/de/personer/david', '/nb/1sam/17']) {
+    for (const path of ['/nb/personer', '/nb/personer/johannes-doperen', '/en/personer/nebukadnesar', '/de/personer/david', '/nb/1sam/17', '/nb/temaer', '/fi/historier', '/nb/dager']) {
       for (const [width, scale] of [[320, 1], [320, 1.5], [390, 1], [390, 1.5]] as const) {
         await page.setViewport({ width, height: 844 });
         await page.navigate(`${server.url.origin}${path}`);
