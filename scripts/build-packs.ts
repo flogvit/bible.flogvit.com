@@ -17,6 +17,7 @@ import { closeSql, getSql } from '../src/lib/db.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 import { PACK_FORMAT, STUDY_TABLES, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
+import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../src/lib/references.ts';
 import { dayBook } from '../src/lib/church-year.ts';
 import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
 import { LINK_KINDS, personLinksKey } from '../src/lib/person-links.ts';
@@ -186,11 +187,14 @@ async function studyPack(out: string, language: string): Promise<Pack | null> {
 }
 
 async function referencePack(out: string, language: string): Promise<Pack | null> {
-  const refs = await query<Record<string, number> & { description: string | null }>(`
+  const read = (from: string) => query<ReferenceKey & { to_verse_end: number; description: string | null }>(`
     SELECT from_book_id, from_chapter, from_verse, to_book_id, to_chapter, to_verse_start, to_verse_end, description
-    FROM references_ WHERE language = ? ORDER BY from_book_id, from_chapter, from_verse, id`, [language]);
-  if (!refs.length) return null;
-  const rows = refs.map((r): Value[] => [verseKey(r.from_book_id!, r.from_chapter!, r.from_verse!), verseKey(r.to_book_id!, r.to_chapter!, r.to_verse_start!), r.to_verse_end!, r.description]);
+    FROM references_ WHERE language = ? ORDER BY from_book_id, from_chapter, from_verse, id`, [from]);
+  const own = await read(language);
+  if (!own.length) return null;
+  // The app reads the references of a verse in the order they lie here.
+  const refs = language === REFERENCE_SOURCE ? own : withSourceReferences(own, await read(REFERENCE_SOURCE));
+  const rows = refs.map((r): Value[] => [verseKey(r.from_book_id, r.from_chapter, r.from_verse), verseKey(r.to_book_id, r.to_chapter, r.to_verse_start), r.to_verse_end, r.description]);
   const part = await writePart(out, `references/${language}`, [
     { name: 'reference', columns: ['verse INTEGER', 'target INTEGER', 'verse_end INTEGER', 'description'], rows, index: 'verse' },
   ]);

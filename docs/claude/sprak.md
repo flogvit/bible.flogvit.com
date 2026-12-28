@@ -57,3 +57,5 @@ unik-nøkkelen**, så flere språk kan ligge side om side. Kontrakten bor i
 - **#77 Sitemapen har en språkakse:** `LANGUAGE_SCOPED_PATHS` i
   `sitemap-paths.ts`, slått opp per forespørsel; klyngen bygges av samme liste
   som `<loc>`.
+
+**Kryssreferanser vises på alle språk (#438).** En referanse er en adresse, bare forklaringen er tekst. `referencesIn()` i `bible.ts` legger referansene som bare finnes på bokmål til etter språkets egne, uten forklaring; `build-packs.ts` gjør det samme for appene. Regelen bor i `src/lib/references.ts`.
