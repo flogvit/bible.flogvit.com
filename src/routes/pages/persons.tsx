@@ -13,7 +13,7 @@ import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, Son
 import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager, SearchBible } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
-import { getPersonData } from '../../lib/bible.ts';
+import { getPersonData, type PersonData } from '../../lib/bible.ts';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { personBook, pictureVerse } from '../../lib/person-pictures.ts';
 import { DrawnFrom, Face, PEOPLE_CSS, PersonArt, PersonPicture, PersonScene } from '../../views/person.tsx';
@@ -64,11 +64,12 @@ function PersonTiles({ rows }: { rows: PersonRow[] }) {
   );
 }
 
-function PersonList({ rows }: { rows: PersonRow[] }) {
+/** `above` is God and the Holy Spirit: not rows of the list, and not counted. */
+function PersonList({ rows, above }: { rows: PersonRow[]; above?: boolean }) {
   return (
-    <div class="fl-list" data-list-rows>
+    <div class="fl-list" data-list-rows={!above}>
       {rows.map((p) => (
-        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.mentions || undefined} cover={<PersonPicture id={p.id} book={p.book} />} />
+        <LinkRow path={`/personer/${p.id}`} name={p.name} line={p.title} end={p.kind === 'god' ? undefined : p.mentions || undefined} cover={<PersonPicture id={p.id} book={p.book} />} />
       ))}
     </div>
   );
@@ -81,10 +82,15 @@ function PersonList({ rows }: { rows: PersonRow[] }) {
  */
 async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number | null) {
   const t = tFor(c);
-  const all = await personRows();
+  const rowsOfAll = await personRows();
   const query = c.req.query('q')?.trim() ?? '';
   const asked = c.req.query('tid') ?? '';
   const era = ERAS.includes(asked) ? asked : '';
+
+  // God and the Holy Spirit stand above the people, not among them (#449); a search finds them all the same.
+  const god = rowsOfAll.filter((p) => p.kind === 'god').sort((a) => (a.id === 'gud' ? -1 : 1));
+  const humans = rowsOfAll.filter((p) => p.kind !== 'god');
+  const all = query && !role ? rowsOfAll : humans;
 
   const ofRole = role ? all.filter((p) => p.roles.includes(role)) : all;
   // The search, the role and the period work together, and every number is of what the others leave (#394).
@@ -111,7 +117,7 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book: PAGE_BOOK.persons, title: t('nav.persons'), sub: t('persons.count', { n: all.length }), art: <span class="band-people" aria-hidden="true">{BAND.map((id) => <PersonArt id={id} bare />)}</span> })}
+      {...banded({ book: PAGE_BOOK.persons, title: t('nav.persons'), sub: t('persons.count', { n: humans.length }), art: <span class="band-people" aria-hidden="true">{BAND.map((id) => <PersonArt id={id} bare />)}</span> })}
       wide
       title={`${title}${at > 1 ? ` · ${t('pub.pageN', { page: String(at) })}` : ''} — FLOGVIT.bible`}
       description={t('persons.meta')}
@@ -120,7 +126,7 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
       scripts={[FELLES_JS]}
     >
       <div class="fl-page">
-        <SearchField action={base} query={query} placeholder={t('persons.searchAmong', { n: all.length })} />
+        <SearchField action={base} query={query} placeholder={t('persons.searchAmong', { n: humans.length })} />
         <ListResult>
           <ChipRow
             label={t('persons.role')}
@@ -134,6 +140,7 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
               })),
             ]}
           />
+          {top && <PersonList rows={god} above />}
           <div class="fl-head">
             <h2 class="fl-count" data-list-count>
               {top ? t('persons.mostMentioned') : t(query ? 'fl.hits' : role === 'gruppe' ? 'persons.groupCount' : 'persons.count', { n: chosen.length })}
@@ -186,6 +193,9 @@ for (const path of ['/personer/rolle/:role', '/personer/rolle/:role/side/:page']
   });
 }
 
+const eventsTitle = (person: PersonData) =>
+  person.id === 'gud' ? 'persons.godDeeds' : person.id === 'den-hellige-and' ? 'persons.spiritDeeds' : person.kind ? 'persons.events' : 'persons.life';
+
 /** /personer/:personId — detalj. Familie/relaterte slås opp server-side. */
 r.get('/personer/:personId', async (c) => {
   const t = tFor(c);
@@ -237,7 +247,9 @@ r.get('/personer/:personId', async (c) => {
   const book = personBook(person);
   const self: PersonRow = one(person.id)!;
   const roles = new Intl.ListFormat(currentIntlTag(), { type: 'conjunction' }).format(person.roles);
-  const when = person.lifespan?.replace(/^\?$/, '').replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era);
+  const being = person.kind && person.kind !== 'group';
+  // A period and years are for those who lived in one.
+  const when = being ? '' : person.lifespan?.replace(/^\?$/, '').replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era);
   const longestWord = Math.max(...person.name.split(/[\s-]+/).map((word) => word.length));
   const sub = (
     <>
@@ -266,7 +278,7 @@ r.get('/personer/:personId', async (c) => {
         <div class="pe-about">
           {roles && <p class="dt-facts">{capitalize(roles)}</p>}
           {person.aliases && person.aliases.length > 0 && (
-            <p class="dt-facts">{t('pe.alsoKnownAs')} {person.aliases.join(', ')}</p>
+            <p class="dt-facts">{t(person.kind === 'god' ? 'persons.godNames' : 'pe.alsoKnownAs')} {person.aliases.join(', ')}</p>
           )}
           <p class="dt-text">
             <InlineRefs text={person.summary} />
@@ -314,7 +326,7 @@ r.get('/personer/:personId', async (c) => {
         {(events.length > 0 || seeAlso.length > 0) && (
           <div class="pe-life">
             {events.length > 0 && (
-              <DetailSection title={t(person.kind === 'group' ? 'persons.events' : 'persons.life')}>
+              <DetailSection title={t(eventsTitle(person))}>
                 <ol class="dt-path" data-live-list>
                   {events.map(({ event, other, text }) => (
                     <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} other={other} />
@@ -330,7 +342,8 @@ r.get('/personer/:personId', async (c) => {
           </div>
         )}
 
-        {places.length > 0 && (
+        {/* The Bible speaks of God on every page: a number of verses would be wrong. */}
+        {places.length > 0 && person.kind !== 'god' && (
           <div class="pe-places">
             <DetailSection title={t('persons.mentionedIn', { n: places.length })}>
               <Places places={places} />

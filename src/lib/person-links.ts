@@ -14,6 +14,7 @@
 // and so does `runMigrations()`, because both can change what they are made of.
 
 import type { SQL } from 'bun';
+import type { PersonKind } from './bible.ts';
 import { godInText, type InText } from './god-in-text.ts';
 
 interface Ref { bookId: number; chapterId: number; verseId: number }
@@ -23,8 +24,8 @@ export interface LinkedPerson {
   id: string;
   name: string;
   era?: string;
-  /** The apostles, the Pharisees (#418): in a chapter as anybody, in a story only when its title or keywords name them. */
-  kind?: 'group';
+  /** A group (#418) is in a chapter as anybody, in a story only when its title or keywords name it. */
+  kind?: PersonKind;
   references?: Ref[];
   family?: { father?: string | null; mother?: string | null; spouse?: string | null; siblings?: string[]; children?: string[] } | null;
   keyEvents?: { title: string; description: string; verses?: EventRef[] }[];

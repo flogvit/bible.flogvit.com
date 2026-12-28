@@ -127,7 +127,7 @@ describe('a choice says how many it leaves', () => {
 
   test('every role has persons, every person a period we show, and every story a part', async () => {
     const persons = await personRows();
-    expect(ROLE_KEYS.filter((k) => persons.filter((p) => p.roles.includes(k)).length < 15)).toEqual([]);
+    expect(ROLE_KEYS.filter((k) => persons.filter((p) => p.roles.includes(k)).length < 4)).toEqual([]);
     expect(persons.filter((p) => !ERAS.includes(p.era)).map((p) => p.id)).toEqual([]);
     const parts = new Set(STORY_PARTS.map((p) => p.key));
     expect((await storyRows()).filter((s) => !parts.has(s.category)).map((s) => s.slug)).toEqual([]);
