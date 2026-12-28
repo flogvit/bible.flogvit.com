@@ -35,6 +35,8 @@ import {
   defaultBibleForLanguage,
 } from '../../lib/bible.ts';
 import { GonePage } from './misc.tsx';
+import { OWN_EDITIONS } from '../../lib/editions.ts';
+import { OwnEdition } from '../../views/own-work.tsx';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { absoluteUrl } from '../../lib/site-url.ts';
 import { layoutProps, tFor, lhref, href, currentIntlTag, langName, scriptName, type Translator } from '../../lib/i18n.ts';
@@ -219,6 +221,7 @@ r.get('/oversettelser/:id', async (c) => {
               begrensninger», og det er nettopp den feilen vi ikke skal gjøre. */}
           <section class="overview-section">
             <h2>{t('ed.license')}</h2>
+            {(OWN_EDITIONS as readonly string[]).includes(edition.id) && <OwnEdition />}
             {license ? (
               <>
                 <dl class="edition-facts">

@@ -69,10 +69,12 @@
 .home-free a strong { position: relative; overflow: hidden; font-family: var(--font-serif); font-size: 1.09375rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; text-overflow: ellipsis; white-space: nowrap; }
 
 .home-chapters { position: relative; box-sizing: border-box; margin: 6px 0 8px; padding: 16px 18px; overflow: hidden; border-radius: 14px; background: var(--a); color: var(--t); scroll-margin: calc(var(--header-h, 3.5rem) + 60px) 0 0; }
-.home-cover svg { position: absolute; right: 2px; top: 6px; width: 116px; height: 116px; overflow: visible; }
+/* Many drawings go on past their square. Here they fade out before the text begins (#447). */
+.home-cover-art { position: absolute; inset: 0 0 0 auto; width: 126px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 26px), transparent); }
+.home-cover-art svg { position: absolute; right: 2px; top: 6px; width: 116px; height: 116px; overflow: visible; }
 .home-cover-name { position: relative; max-width: calc(100% - 110px); margin: 0; font-family: var(--font-serif); font-size: 1.625rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; hyphens: auto; overflow-wrap: anywhere; }
 .home-start { position: relative; min-height: 4.2em; max-width: calc(100% - 110px); margin: 6px 0 0; font-family: var(--font-serif); font-size: 0.9375rem; line-height: 1.4; }
-.home-chapters ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(40px, 2.4rem), 1fr)); gap: 5px; margin-top: 12px; }
+.home-chapters ol { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(40px, 2.4rem), 1fr)); gap: 5px; margin-top: 12px; }
 .home-chapters ol.with-pictures { grid-template-columns: repeat(auto-fill, minmax(max(49px, 3rem), 1fr)); }
 /* A little lower than wide: Matthew opens on a phone without the page moving. */
 .home-chapters ol.with-pictures a { aspect-ratio: 20 / 19; }
@@ -164,7 +166,10 @@
   /* The open book: its drawing, its name and first words, and the chapters beside them. */
   .home-chapters { display: grid; grid-template-columns: 116px 14rem minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 20px; margin: 4px 0; padding: 18px 22px; }
   .home-cover { display: contents; }
-  .home-cover svg { position: static; grid-row: 1 / 3; }
+  .home-cover-art { inset: 0 auto 0 0; width: 152px; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent); }
+  .home-cover-art svg { right: auto; left: 22px; top: 18px; }
+  /* The place of the drawing, so that nothing moves up into it. */
+  .home-chapters::before { content: ''; grid-area: 1 / 1 / 3 / 2; height: 116px; }
   .home-cover-name { grid-area: 1 / 2; max-width: none; }
   .home-start { grid-area: 2 / 2; min-height: 0; max-width: none; }
   .home-chapters ol { grid-area: 1 / 3 / 3 / 4; align-content: start; margin-top: 0; }

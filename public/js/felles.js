@@ -3,9 +3,13 @@
 
 import { readStrings } from './locale.js';
 import { el } from './dom.js';
+import { hideMediaTurnedOff } from './media.js';
 import { shareOrCopy } from './share.js';
+import { readJSON } from './store.js';
 
 const t = readStrings(document.body);
+
+hideMediaTurnedOff(readJSON('bible-settings'));
 
 // ---- choice of group ----
 

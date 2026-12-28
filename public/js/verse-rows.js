@@ -3,6 +3,11 @@
 // open and close by themselves (`<details>`). Loaded on its own by `/vers/`, and
 // imported by verse-panel.js.
 
+import { hideMediaTurnedOff } from './media.js';
+import { readJSON } from './store.js';
+
+hideMediaTurnedOff(readJSON('bible-settings'));
+
 document.addEventListener('click', (e) => {
   const word = e.target instanceof Element ? e.target.closest('[data-w4w-word]') : null;
   const box = word?.closest('[data-w4w]');

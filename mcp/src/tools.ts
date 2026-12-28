@@ -493,7 +493,7 @@ export function registerTools(server: McpServer): void {
         const note = c.sourceOnly
           ? ` Not yet translated into ${lang}; the original (${c.work.sourceLanguage}) is shown.`
           : c.language !== c.work.sourceLanguage
-            ? ` Translated from ${c.work.sourceLanguage}; the page has the original a click away.`
+            ? ` That is the original. The translation from ${c.work.sourceLanguage} is made by the free-bible project (https://github.com/flogvit/free-bible) and is CC BY 4.0; the page has the original a click away.`
             : '';
         const head = [
           `## Commentary: ${c.work.title}${c.work.author ? ` (${c.work.author}${c.work.written ? `, ${c.work.written}` : ''})` : ''}`,
@@ -503,7 +503,7 @@ export function registerTools(server: McpServer): void {
         const body = [...(c.bookIntro ? [c.bookIntro] : []), ...c.sections].map((x) => {
           const range =
             x.id === 'book' ? 'Introduction to the book' : x.from.verse === 0 && x.to.verse === 0 ? 'Introduction' : `Verses ${where(x.from)}–${where(x.to)}`;
-          const models = x.models?.length ? `\n_Translated and checked by ${x.models.join(', ')}._` : '';
+          const models = x.models?.length ? `\n_Translated in free-bible with ${x.models.join(', ')}._` : '';
           return `### ${range}\n${x.paragraphs.map(commentaryMarkdown).join('\n\n')}${models}`;
         });
         s.push([...head, ...body].join('\n\n'));

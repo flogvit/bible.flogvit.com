@@ -55,7 +55,7 @@ describe('the commentary on the chapter page (#286)', () => {
     // The source keeps its own language and stays verbatim (#23), closed by default.
     expect(reader).toMatch(/<details class="cm-original"><summary>Vis originalteksten \(engelsk\)<\/summary><div class="cm-original-text"><div class="cm-p[^"]*" lang="en" data-verbatim="true">/);
     expect(reader).not.toMatch(/<details class="cm-original" open/);
-    expect(reader).toContain('Oversatt og kontrollert av');
+    expect(reader).toContain('Oversatt av oss i free-bible, med');
     expect(reader).toContain('Lisens: Public Domain');
     // Kildens henvisninger er lenker til lesesiden på leserens språk.
     expect(reader).toMatch(/<a class="cm-ref" href="\/nb\/[a-z0-9]+\/\d+(#v\d+(-\d+)?)?"( data-label-numbering="kjv")?>/);
@@ -131,7 +131,7 @@ describe('the commentary on the chapter page (#286)', () => {
     const reader = readerOf(text);
     expect(reader).toMatch(/<div class="cm-p[^"]*" lang="en" data-verbatim="true">/);
     expect(reader).not.toContain('cm-original');
-    expect(reader).not.toContain('Translated and checked by');
+    expect(reader).not.toContain('Translated by us');
     expect(partOf(text, 'cm-mhc-book')).toContain('PREFACE');
     expect(partOf(text, 'cm-mhc-1-0')).not.toContain('PREFACE');
     expect(block(page)).toContain('Complete Commentary on the Whole Bible');
