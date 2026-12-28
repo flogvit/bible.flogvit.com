@@ -30,6 +30,10 @@ already is not written again, and old files are left: an app may be fetching one
   from the same two public indexes the site reads. It is as new as the last build:
   a song published since is in the apps after the next one. When an index cannot be
   read, the build stops before `index.json`.
+- **A study pack also says what the site works out when it shows a page:** which day
+  of the church year a reading is (`reading_days`, and the dates and colour in `days`),
+  and what the page about each edition says (`editions`, all of them in every study
+  pack, because a reader wants to know before fetching one).
 - **The search text is folded by `src/lib/search-fold.ts`.** The app has the same
   function in Swift, held equal by `test/search-fold.fixture.json`. Change both.
 

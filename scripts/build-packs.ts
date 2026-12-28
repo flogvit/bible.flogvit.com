@@ -12,14 +12,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { languageEdition, type BibleEditionLicense } from '../src/lib/bible.ts';
+import { languageEdition, type BibleEditionLicense, type BibleEditionMeta } from '../src/lib/bible.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
 import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 import { PACK_FORMAT, STUDY_TABLES, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
 import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../src/lib/references.ts';
-import { dayBook } from '../src/lib/church-year.ts';
+import { churchYearForPacks, dayBook } from '../src/lib/church-year.ts';
 import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
 import { LINK_KINDS, personLinksKey } from '../src/lib/person-links.ts';
 import { canonicalSlug, resetSongIndex, songIndex, type SongTagKind } from '../src/lib/songs.ts';
@@ -167,6 +167,50 @@ async function personLinks(tables: Table[]): Promise<Table> {
   return table;
 }
 
+/** The dates as the lectionary has them, the liturgical colour of each day, and which day of the year a reading is. */
+async function churchYear(tables: Table[], language: string) {
+  const rowsOf = (name: string) => tables.find((t) => t.name === name)!.rows;
+  const { days, dayOf } = await churchYearForPacks(language);
+  const content = STUDY_TABLES.days!.columns.indexOf('content');
+  for (const row of rowsOf('days')) {
+    const { dates, colour } = days.get(String(row[0]))!;
+    row[content] = JSON.stringify({ ...JSON.parse(String(row[content])), dates: Object.fromEntries(dates.map((date) => [date.slice(0, 4), date])), colour });
+  }
+  const name = STUDY_TABLES.reading_texts!.columns.indexOf('name');
+  const rows = rowsOf('reading_texts').flatMap((row): Value[][] => {
+    const day = dayOf(String(row[name]));
+    return day ? [[row[0]!, day]] : [];
+  });
+  tables.push({ name: 'reading_days', columns: ['reading_text_id INTEGER PRIMARY KEY', 'day'], rows });
+}
+
+/** What an app's page about each edition says, for all of them: a reader wants to know before fetching one. The notes are in every language that has them. */
+async function editionFacts(): Promise<Table> {
+  const editions = await query<Record<string, string | number | null>>('SELECT * FROM bible_editions ORDER BY id');
+  const names = new Map(editions.map((e) => [e.id, e.name_native]));
+  const rows = editions.map((e): Value[] => {
+    const meta = JSON.parse(String(e.meta || '{}')) as BibleEditionMeta;
+    const licence = JSON.parse(String(e.license || 'null')) as BibleEditionLicense | null;
+    const from = meta.derived_from?.translation;
+    const facts = {
+      name: e.name_native, nameEn: e.name_en, abbreviation: e.abbreviation, language: e.lang_iso639_1 || e.lang_iso639_3, script: e.script, rightToLeft: e.direction === 'rtl' || undefined,
+      philosophy: e.philosophy, tradition: e.tradition, body: e.body, publisher: meta.publisher, translators: meta.translators, published: e.year_published, revised: meta.year?.revised,
+      method: meta.work?.method, from: meta.work?.source_languages, ot: meta.textual_basis?.ot, nt: meta.textual_basis?.nt,
+      basedOn: from && { id: from, name: names.get(from) ?? from, isRevision: meta.derived_from!.relation === 'revision_of' }, homepage: meta.links?.homepage,
+      testament: e.testament, books: e.books, chapters: e.chapters, verses: e.verses, deuterocanonical: meta.coverage?.deuterocanonical ?? false, strongs: meta.features?.strongs || undefined,
+      notes: (meta.legacy ?? []).flatMap(({ text }) => (text ? [typeof text === 'string' ? { en: text } : Object.fromEntries(LOCALES.flatMap((l) => (text[l] ? [[l, text[l]]] : [])))] : [])),
+      // Our own note where there are credits; else the publisher's notice, which stands.
+      license: licence && {
+        name: licence.license, spdx: licence.spdx, attribution: licence.attribution_required ?? false, noncommercial: licence.noncommercial ?? false,
+        credits: licence.credits?.length ? licence.credits : undefined, statement: licence.credits?.length ? undefined : licence.statement,
+      },
+      sources: meta.provenance && { method: meta.provenance.method, updated: meta.provenance.generated, urls: (meta.provenance.sources ?? []).flatMap((s) => (s.url ? [s.url] : [])) },
+    };
+    return [String(e.id), JSON.stringify(facts, (_, v) => v ?? undefined)];
+  });
+  return { name: 'editions', columns: ['id TEXT PRIMARY KEY', 'content'], rows };
+}
+
 async function studyPack(out: string, language: string): Promise<Pack | null> {
   const tables: Table[] = [];
   for (const [name, { columns, order, index }] of Object.entries(STUDY_TABLES)) {
@@ -184,6 +228,8 @@ async function studyPack(out: string, language: string): Promise<Pack | null> {
   tables.push({ name: 'reading_text_refs', columns: ['reading_text_id INTEGER', ...fields.map(column)], rows: refs.map((r) => [number.get(r.reading_text_id!)!, ...fields.map((f) => r[f] ?? null)]), index: 'reading_text_id' });
   for (const row of texts.rows) row[0] = number.get(row[0]!)!;
   if (!tables.some((t) => t.rows.length)) return null;
+  await churchYear(tables, language);
+  tables.push(await editionFacts());
   tables.push(await personLinks(tables));
   return { id: `study/${language}`, kind: 'study', language, parts: [await writePart(out, `study/${language}`, tables)] };
 }

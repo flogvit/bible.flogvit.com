@@ -10,6 +10,7 @@ import { buildPacks } from '../scripts/build-packs.ts';
 import { CONTENT_TABLES } from '../src/lib/content-sources.ts';
 import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, studyLanguages, type PackIndex } from '../src/lib/packs.ts';
 import { resetFilmIndex } from '../src/lib/films.ts';
+import { LOCALES } from '../src/lib/i18n.ts';
 import { PERSON_ID_ALIASES } from '../src/lib/person-id-aliases.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
 import { resetSongIndex } from '../src/lib/songs.ts';
@@ -116,8 +117,25 @@ describe('the files', () => {
     const days = (study.query("SELECT value FROM person_links WHERE kind = 'days'").all() as { value: string }[]).map((r) => JSON.parse(r.value) as { people: string[]; books: Record<string, number> });
     expect(days.length).toBeGreaterThan(30);
     expect(days.filter((d) => !d.people.length || !Object.keys(d.books).length)).toEqual([]);
+    // Which day of the church year a reading is, and the colour of the day.
+    const colours = (study.query('SELECT content FROM days').all() as { content: string }[]).map((r) => JSON.parse(r.content).colour as string | undefined);
+    expect(colours.filter(Boolean).length).toBeGreaterThan(20);
+    const read = (study.query('SELECT day, COUNT(*) AS n FROM reading_days d JOIN reading_texts t ON t.id = d.reading_text_id GROUP BY day').all() as { day: string; n: number }[]);
+    const ids = new Set((study.query('SELECT id FROM days').all() as { id: string }[]).map((r) => r.id));
+    expect(read.length).toBeGreaterThan(20);
+    expect(read.filter((r) => !ids.has(r.day))).toEqual([]);
     const references = await open('references/nb');
     expect(references.query('SELECT * FROM reference WHERE verse = 43003016').all().length).toBeGreaterThan(0);
+  });
+
+  test('there is a page about every edition, also those not fetched', async () => {
+    const rows = (await open('study/nb')).query('SELECT id, content FROM editions').all() as { id: string; content: string }[];
+    const editions = new Map(rows.map((r) => [r.id, JSON.parse(r.content)]));
+    expect([...editions.values()].filter((e) => !e.name || !e.language || !e.verses || !e.sources)).toEqual([]);
+    const osnb = editions.get('osnb');
+    expect([osnb.method, osnb.from, osnb.nt, osnb.license.credits.length, osnb.license.statement]).toEqual([['ai_assisted'], ['hbo', 'grc'], ['sblgnt'], 2, undefined]);
+    expect(Object.keys(osnb.notes[0]).sort()).toEqual([...LOCALES].sort());
+    expect(editions.get('kjv').license.statement).toContain('Public Domain');
   });
 
   test('songs and films: where they belong, and only what a row needs', async () => {

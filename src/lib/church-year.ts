@@ -157,6 +157,13 @@ export async function churchDayById(id: string, today = todayIso(), lang?: strin
   return { date, name: day.name, day, readings: day.category === 'jewish' ? [] : readings.filter((r) => r.date === date) };
 }
 
+/** For the apps, which join the two themselves: the days with the right dates, and which day each reading is. */
+export async function churchYearForPacks(lang: string): Promise<{ days: Map<string, { dates: string[]; colour?: LiturgicalColour }>; dayOf(reading: string): string | undefined }> {
+  const { days } = await load(lang);
+  const own = days.filter((d) => d.category !== 'jewish');
+  return { days: new Map(days.map((d) => [d.id, d])), dayOf: (reading) => own.find((d) => sameDay(d.sourceName, reading))?.id };
+}
+
 /** The liturgical colour of a church day; a Jewish festival has none. */
 export const colourOf = ({ date, day }: Pick<ChurchDay, 'date' | 'day'>): LiturgicalColour | undefined =>
   day?.category === 'jewish' ? undefined : (day?.colour ?? seasonColour(date));
