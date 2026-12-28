@@ -29,7 +29,7 @@ describe('all the maps', () => {
         const width = large ? 230 : 358;
         if (/NaN|undefined|Infinity/.test(svg)) wrong.push(`${book}-${chapter}: not a number`);
         if (named.length === 0 || named.some((p) => !p.name || p.verses.length === 0)) wrong.push(`${book}-${chapter}: a place without a name or a verse`);
-        for (const [, x, anchor, name] of svg.matchAll(/<text x="([-\d.]+)" y="[-\d.]+" text-anchor="(\w+)" class="map-place"[^>]*>([^<]*)</g)) {
+        for (const [, x, anchor, name] of svg.matchAll(/<text x="([-\d.]+)" y="[-\d.]+" text-anchor="(\w+)" font-size="13" class="map-place"[^>]*>([^<]*)</g)) {
           const long = name!.replace(/&#?\w+;/g, '’').length * 13 * 0.565;
           const left = anchor === 'start' ? Number(x) : anchor === 'end' ? Number(x) - long : Number(x) - long / 2;
           if (left < 0 || left + long > width) wrong.push(`${book}-${chapter}: ${name}`);

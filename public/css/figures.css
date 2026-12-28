@@ -30,11 +30,12 @@
 .map-land { fill: var(--a); stroke: var(--m); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .map-river { fill: none; stroke: var(--d); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .map-lake { fill: var(--d); stroke: var(--m); stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* How large the letters are, is set in the drawing: they are units of its viewBox. */
 .map text { font-family: var(--font-ui); fill: var(--t); }
-.map-place { font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--a); stroke-width: 3px; stroke-linejoin: round; }
-.map-region { font-size: 10.5px; font-weight: 600; letter-spacing: .14em; opacity: .82; }
-.map .map-water { font-family: var(--font-serif); font-size: 12px; font-style: italic; opacity: .8; }
-.map-known { font-size: 11.5px; font-weight: 500; opacity: .78; }
+.map-place { font-weight: 700; paint-order: stroke; stroke: var(--a); stroke-width: 3px; stroke-linejoin: round; }
+.map-region { font-weight: 600; letter-spacing: .14em; opacity: .82; }
+.map .map-water { font-family: var(--font-serif); font-style: italic; opacity: .8; }
+.map-known { font-weight: 500; opacity: .78; }
 .map-knowndot { fill: var(--t); opacity: .6; }
 .map-dot { fill: var(--g); stroke: var(--a); stroke-width: 1.6; }
 .map-unsure { fill: var(--a); stroke: var(--g); stroke-width: 2.4; }
@@ -42,7 +43,7 @@
 .map-back { stroke: var(--l); }
 .map-walker { fill: var(--t); stroke: var(--g); stroke-width: 2; offset-distance: calc(var(--turn, 0) * 100%); opacity: calc(var(--out, 0) * 3); }
 .map-scale path { fill: none; stroke: var(--t); stroke-width: 1.6; opacity: .75; }
-.map-scale text { font-size: 10.5px; opacity: .85; }
+.map-scale text { opacity: .85; }
 .fig:has([data-place-card]) .map [data-place] { cursor: pointer; }
 .map .is-chosen { stroke: var(--t); stroke-width: 3; r: 6px; }
 .map text.is-chosen { stroke: var(--a); }

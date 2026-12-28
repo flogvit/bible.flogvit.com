@@ -60,7 +60,7 @@ export function mapOf(places: Place[], base: Base, { width = 350, height = 250, 
       const r: Box = [left - 2, c - size * 0.86, left + l + 2, c + size * 0.28];
       if (!free(r) || (cls !== 'map-place' && onRoute.some(hits(r)))) continue;
       taken.push(r);
-      return `<text x="${round(a)}" y="${round(c)}" text-anchor="${anchor}" class="${cls}"${extra}>${Bun.escapeHTML(text)}</text>`;
+      return `<text x="${round(a)}" y="${round(c)}" text-anchor="${anchor}" font-size="${size}" class="${cls}"${extra}>${Bun.escapeHTML(text)}</text>`;
     }
     return '';
   };
@@ -103,7 +103,7 @@ export function mapOf(places: Place[], base: Base, { width = 350, height = 250, 
     if (q) text += `<circle cx="${round(x)}" cy="${round(y)}" r="2.2" class="map-knowndot"/>${q}`;
   }
   const s = layer.scale;
-  return `<svg class="map art" viewBox="0 0 ${width} ${height}" role="img" aria-label="${Bun.escapeHTML(heard)}"><rect width="${width}" height="${height}" class="map-sea"/><g transform="scale(${1 / k / s}) translate(${-X * s} ${-Y * s})"><path d="${layer.land}" class="map-land"/><path d="${layer.rivers}" class="map-river"/><path d="${layer.lakes}" class="map-lake"/></g>${over?.((lon, lat) => px(at(lon, lat))) ?? ''}${lines}${dots}${text}<g class="map-scale"><path d="M${round(width - 12 - bar)} ${height - 10}h${round(bar)}"/><text x="${round(width - 12 - bar / 2)}" y="${height - 15}" text-anchor="middle">${step} ${unit}</text></g></svg>`;
+  return `<svg class="map art" viewBox="0 0 ${width} ${height}" role="img" aria-label="${Bun.escapeHTML(heard)}"><rect width="${width}" height="${height}" class="map-sea"/><g transform="scale(${1 / k / s}) translate(${-X * s} ${-Y * s})"><path d="${layer.land}" class="map-land"/><path d="${layer.rivers}" class="map-river"/><path d="${layer.lakes}" class="map-lake"/></g>${over?.((lon, lat) => px(at(lon, lat))) ?? ''}${lines}${dots}${text}<g class="map-scale"><path d="M${round(width - 12 - bar)} ${height - 10}h${round(bar)}"/><text x="${round(width - 12 - bar / 2)}" y="${height - 15}" text-anchor="middle" font-size="10.5">${step} ${unit}</text></g></svg>`;
 }
 
 /** One line of places.json: [id, Norwegian name, English name, lon, lat, sure, kind, verses, other spellings]. */
