@@ -23,7 +23,8 @@
 // hoppet stille over seg selv når kilden mangler ville vært blind på nøyaktig
 // den maskinen der problemet oppstår.
 
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import {
   CONTENT_TABLES,
   CONTENT_SOURCES,
@@ -33,6 +34,9 @@ import {
   contentSourceReport,
 } from '../src/lib/content-sources.ts';
 import { TABLES } from '../src/lib/schema.ts';
+
+// The sources reach the database module through their imports (#74).
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 describe('REGELEN: hva som er en foreldreløs innholdstabell', () => {
   // `themes` er bare et stedfortreder-eksempel: regelen kjenner ingen
