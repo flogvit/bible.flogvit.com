@@ -10,6 +10,7 @@ import {
   contentLanguageChain,
   currentContentLanguage,
 } from './lang.ts';
+import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from './references.ts';
 import { bookAbbrByShort, bookNameByShort } from './books-data.ts';
 
 import { toUrlSlug } from './url-utils.ts';
@@ -102,6 +103,8 @@ export interface Reference {
   description: string | null;
   book_short_name?: string;
 }
+
+type ReferenceRow = Reference & ReferenceKey & { language: string };
 
 // --- Bok-metadata (synkron cache) ---
 
@@ -397,13 +400,13 @@ export async function getReferencesByVerse(
   // `r.*` med vilje: per-vers-varianten under gjør det samme, og radene går rått
   // ut av /api/references og /api/chapter. En smalere kolonneliste her ville
   // gjort de to kildene ulike — og endret et API-svar på kjøpet.
-  const rows = await inLanguage(lang, (language) => sql`
+  const rows = await referencesIn(lang, (language) => sql`
     SELECT r.*, b.short_name as book_short_name
     FROM references_ r
     JOIN books b ON r.to_book_id = b.id
     WHERE r.from_book_id = ${bookId} AND r.from_chapter = ${chapter} AND r.language = ${language}
-    ORDER BY r.from_verse
-  ` as Promise<(Reference & { from_verse: number })[]>);
+    ORDER BY r.from_verse, r.id
+  ` as Promise<ReferenceRow[]>);
   return groupByVerse(rows, (r) => r.from_verse);
 }
 
@@ -414,13 +417,21 @@ export async function getReferences(
   lang = currentContentLanguage(),
 ): Promise<Reference[]> {
   const sql = getSql();
-  return await inLanguage(lang, (language) => sql`
+  return await referencesIn(lang, (language) => sql`
     SELECT r.*, b.short_name as book_short_name
     FROM references_ r
     JOIN books b ON r.to_book_id = b.id
     WHERE r.from_book_id = ${bookId} AND r.from_chapter = ${chapter} AND r.from_verse = ${verse}
       AND r.language = ${language}
-  ` as Promise<Reference[]>);
+    ORDER BY r.id
+  ` as Promise<ReferenceRow[]>);
+}
+
+/** The references of the reader's language, and after them the ones only the source language has (#438). */
+async function referencesIn(lang: string, run: (language: string) => Promise<ReferenceRow[]>): Promise<ReferenceRow[]> {
+  const rows = await inLanguage(lang, run);
+  if (rows[0]?.language === REFERENCE_SOURCE) return rows;
+  return withSourceReferences(rows, await run(REFERENCE_SOURCE));
 }
 
 export async function getBookSummary(bookId: number, lang = currentContentLanguage()): Promise<string | null> {
