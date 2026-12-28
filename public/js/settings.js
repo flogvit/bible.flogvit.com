@@ -201,7 +201,7 @@ function paint() {
   paintSheet(s);
   paintReset(s);
   // What a field shows is what is stored (#381).
-  markSaved(root.querySelectorAll('[data-setting], [data-edition-shown], [data-language-shown]'));
+  markSaved(root.querySelectorAll('[data-setting], [data-site-language], [data-edition-shown], [data-language-shown]'));
   return paintSample(s);
 }
 
