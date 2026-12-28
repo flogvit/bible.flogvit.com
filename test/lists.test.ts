@@ -192,8 +192,9 @@ describe('the search in a list', () => {
   test('«Show more» adds the next page below', async () => {
     await open('/nb/personer/side/1');
     await page.evaluate(() => document.querySelector<HTMLAnchorElement>('[data-list-more]')!.click());
-    await waitFor(`document.querySelectorAll('[data-list-rows] > a').length === 200`);
-    const hrefs = await page.evaluate(() => [...document.querySelectorAll('[data-list-rows] > a')].map((a) => a.getAttribute('href')));
+    // The first nine are large pictures above the rows.
+    await waitFor(`document.querySelectorAll('.person-tiles > a, [data-list-rows] > a').length === 200`);
+    const hrefs = await page.evaluate(() => [...document.querySelectorAll('.person-tiles > a, [data-list-rows] > a')].map((a) => a.getAttribute('href')));
     expect(new Set(hrefs).size).toBe(200);
   });
 

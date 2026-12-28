@@ -132,6 +132,7 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 .rd-list { margin: 0; padding: 0; list-style: none; }
 .rd-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; border-bottom: 1px solid var(--line); }
 .rd-list a { padding: 11px 0; font-weight: 600; color: var(--ink); text-decoration: none; }
+.rd-list .rd-person { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 0; overflow-wrap: anywhere; }
 .rd-list a:hover { color: var(--accent); }
 .rd-list-note { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
 .rd-refs { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; }
@@ -284,7 +285,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 
 /* ── Reading mode: the text and nothing else, on the book's cloth ── */
 
-.rd-reading .site-header, .rd-reading .rd-bar, .rd-reading .rd-tools, .rd-reading .site-footer, .rd-reading .band-art, .rd-reading .band p, .rd-reading .rd-next > svg { display: none; }
+.rd-reading .site-header, .rd-reading .rd-bar, .rd-reading .rd-tools, .rd-reading .who, .rd-reading .site-footer, .rd-reading .band-art, .rd-reading .band p, .rd-reading .rd-next > svg { display: none; }
 :root.rd-reading.in-book { --paper: var(--a); --surface: var(--d); --ink: var(--t); --ink-2: var(--t); --accent: var(--t); --line: color-mix(in srgb, var(--t) 34%, var(--a)); --paper-2: color-mix(in srgb, var(--t) 12%, var(--a)); --gold-bg: color-mix(in srgb, var(--t) 18%, var(--a)); }
 .rd-reading body { background: var(--a); }
 .rd-reading .band .band-in { max-width: 39rem; min-height: 0; padding: 26px 20px 6px; }

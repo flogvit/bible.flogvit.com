@@ -35,6 +35,7 @@ import {
   formatJsonPruneReport,
 } from '../src/lib/verse-refs.ts';
 import { prunePersonRefs, personPruneReportIsEmpty, formatPersonPruneReport } from '../src/lib/person-refs.ts';
+import { syncPersonLinks } from '../src/lib/person-links.ts';
 import { syncPersonRefBooks, refBooksSyncIsEmpty, formatRefBooksSync } from '../src/lib/blob-forfilter.ts';
 import { CONTENT_TABLES, CONTENT_SOURCES, contentSourceReport } from '../src/lib/content-sources.ts';
 import { parseReadingRefMarkup, unknownMappingSystem } from '../src/lib/reading-ref.ts';
@@ -2068,6 +2069,8 @@ if (personsPruned.skipped) {
 // fortsatt riktige (NULL = kandidat), men uten gevinsten (#110).
 const refBooks = await syncPersonRefBooks(sql);
 if (!refBooksSyncIsEmpty(refBooks)) console.log(`\n${formatRefBooksSync(refBooks)}`);
+const links = await syncPersonLinks(sql);
+if (links.length) console.log(`\nperson_links: ${links.join(', ')} (#409)`);
 
 // PORTEN MOT FORELDRELØST INNHOLD (#58). De to over spør om en ADRESSE peker på
 // noe som finnes; denne spør om KILDEN til en hel innholdstype fortsatt finnes.

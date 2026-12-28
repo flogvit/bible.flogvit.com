@@ -1,0 +1,176 @@
+/* The pictures of the people (src/views/person.tsx, public/img/people.svg).
+
+   Skin, hair, robe and cloth are classes on the <svg>, the rest is the colour of
+   the book. The parts read --sway, --lean, --glow … from .art in live.css, so a
+   person moves by the same clock as the covers: once, and then it is still. */
+
+.person { --go: #ecc15a; --go2: #cc9630; display: block; overflow: visible; }
+.book-40 .person, .book-41 .person, .book-42 .person, .book-43 .person, .book-44 .person { --go: #fff0c4; --go2: #f3d491; }
+/* The head nods a little, whatever the person holds. */
+.person-head { transform-origin: 60px 82px; transform: rotate(calc(var(--lean, 0) * 2.2deg)); }
+
+.skin-1 { --sk: #e8c09a; --sk2: #d2a378; }
+.skin-2 { --sk: #d6a274; --sk2: #bb8455; }
+.skin-3 { --sk: #b97f52; --sk2: #9a643b; }
+.skin-4 { --sk: #8a5636; --sk2: #6d4027; }
+.skin-5 { --sk: #5f3a26; --sk2: #472a1a; }
+.hair-1 { --hr: #2e2320; --hr2: #1f1716; }
+.hair-2 { --hr: #4b3225; --hr2: #372318; }
+.hair-3 { --hr: #7a5233; --hr2: #5e3c23; }
+.hair-4 { --hr: #9d9890; --hr2: #7f7a73; }
+.hair-5 { --hr: #efe9dd; --hr2: #cfc7b8; }
+.hair-6 { --hr: #a2542c; --hr2: #80401f; }
+.robe-wool { --ro: #f0e6d2; --ro2: #d8c8a9; }
+.robe-linen { --ro: #fdf8ec; --ro2: #ddd2bb; }
+.robe-sand { --ro: #dcbf92; --ro2: #c09f6e; }
+.robe-brown { --ro: #86603f; --ro2: #68472c; }
+.robe-red { --ro: #b4472f; --ro2: #8e3321; }
+.robe-blue { --ro: #4a6b9c; --ro2: #37517d; }
+.robe-green { --ro: #76834a; --ro2: #5a6636; }
+.robe-purple { --ro: #7a3f74; --ro2: #5e2e5a; }
+.robe-saffron { --ro: #dba33a; --ro2: #ba8220; }
+.robe-grey { --ro: #9a9285; --ro2: #7b7366; }
+.robe-black { --ro: #3f3531; --ro2: #2c2422; }
+.robe-teal { --ro: #4f8f92; --ro2: #3a7174; }
+.robe-rust { --ro: #c8743f; --ro2: #a55a2b; }
+.robe-rose { --ro: #d99a86; --ro2: #bd7b67; }
+.cloth-wool { --cl: #f0e6d2; --cl2: #d8c8a9; }
+.cloth-linen { --cl: #fdf8ec; --cl2: #ddd2bb; }
+.cloth-sand { --cl: #dcbf92; --cl2: #c09f6e; }
+.cloth-brown { --cl: #86603f; --cl2: #68472c; }
+.cloth-red { --cl: #b4472f; --cl2: #8e3321; }
+.cloth-blue { --cl: #4a6b9c; --cl2: #37517d; }
+.cloth-green { --cl: #76834a; --cl2: #5a6636; }
+.cloth-purple { --cl: #7a3f74; --cl2: #5e2e5a; }
+.cloth-saffron { --cl: #dba33a; --cl2: #ba8220; }
+.cloth-grey { --cl: #9a9285; --cl2: #7b7366; }
+.cloth-black { --cl: #3f3531; --cl2: #2c2422; }
+.cloth-teal { --cl: #4f8f92; --cl2: #3a7174; }
+.cloth-rust { --cl: #c8743f; --cl2: #a55a2b; }
+.cloth-rose { --cl: #d99a86; --cl2: #bd7b67; }
+
+/* ── The frames ── */
+
+.person-frame { position: relative; display: block; flex: none; overflow: hidden; background: var(--a); }
+.person-frame > svg { display: block; width: 100%; height: 100%; }
+/* On the gold books skin and cloth are nearly the same colour: a paler ground. */
+.person-frame:is(.book-42, .book-43, .book-44) { background: color-mix(in srgb, var(--a) 50%, #fff8ea); }
+.person-square { width: 58px; height: 58px; border-radius: 15px; }
+.person-round { width: 60px; height: 60px; border-radius: 50%; }
+.person-small { width: 40px; height: 40px; border-radius: 50%; }
+.person-tile { width: 100%; aspect-ratio: 1; border-radius: 16px; }
+.person-group { width: 112px; aspect-ratio: 4 / 3; border-radius: 14px; }
+.person-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* A face with the name below. */
+.face { display: flex; flex-direction: column; align-items: center; gap: 4px; box-sizing: border-box; width: min-content; min-width: 4.25rem; max-width: 8rem; color: var(--ink); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
+.face > span:last-child { max-width: 100%; }
+@media (hover: hover) { a.face:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; } }
+.face-big { max-width: 11rem; font-size: 1rem; }
+.face-big > .person-round { width: 84px; height: 84px; margin: 5px 5px 3px; overflow: hidden; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--a); }
+
+/* ── The list of people ── */
+
+.band-people { position: absolute; right: -14px; bottom: -1px; width: 212px; height: 96px; }
+.band-people > .person { position: absolute; bottom: 0; width: 96px; height: 96px; }
+.band-people > :nth-child(1) { left: 0; }
+.band-people > :nth-child(2) { left: 58px; }
+.band-people > :nth-child(3) { left: 116px; }
+.person-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(6.25rem, 45%), 1fr)); gap: 13px 11px; margin: 9px 0 12px; }
+.person-tiles a { min-width: 0; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.person-tiles b { display: block; margin-top: 6px; font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.15; }
+.person-tiles small { display: block; margin-top: 2px; font-size: 0.8125rem; line-height: 1.3; color: var(--ink-2); }
+.person-tiles .person-tile { transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.person-tiles a:active .person-tile { transform: scale(0.97); }
+@media (hover: hover) { .person-tiles a:hover b { color: var(--accent); } }
+
+/* ── The page of one person: the figure stands in the band, before its own scene ── */
+
+.band:has(.band-person) { --figure: clamp(130px, 100vw - 10.25rem, 226px); }
+.band-person { position: absolute; right: -14px; bottom: -1px; width: var(--figure); height: var(--figure); }
+.band-open:has(.band-person) .band-in { min-height: 258px; padding-bottom: calc(10px + 2.8rem); }
+/* The words keep to the left of the figure, which gives way when the text is large. */
+.band-open:has(.band-person):not(.band-chapter) :is(h1, p) { max-width: calc(100% - var(--figure) + 52px); }
+.band-open:has(.band-person) h1 { font-size: min(2.375rem, 11vw); }
+.band-open[data-len='2']:has(.band-person) h1 { font-size: min(1.8125rem, 8.5vw); }
+.band-open[data-len='3']:has(.band-person) h1 { font-size: min(1.4375rem, 6.8vw); }
+.band-open .band-in > .person-from { position: absolute; left: 14px; bottom: 10px; max-width: none; margin: 0; }
+.band .person-from a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 1rem; background: rgb(0 0 0 / 0.42); color: #fff; font-size: 0.84375rem; font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .person-from a:hover { text-decoration: underline; } }
+
+.kin { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; margin-top: 12px; }
+.kin-line { display: block; width: 2px; height: 16px; margin: 4px auto -6px; background: var(--mark, var(--accent)); opacity: 0.55; }
+.kin-pair, .kin-more { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.kin-pair { display: flex; align-items: flex-start; }
+.kin-pair > .face { flex: none; }
+.kin-pair > .kin { flex: 1; justify-content: flex-start; margin: 0 0 0 12px; padding-left: 14px; border-left: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.kin-more > .kin, .kin-also { justify-content: flex-start; }
+.kin-more > h3 { margin: 0; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 400; line-height: 1.3; letter-spacing: 0; color: var(--ink-2); }
+.kin-more > .kin { margin-top: 10px; }
+.pe-life .dt-path > li { border-bottom: 1px solid var(--line); }
+.pe-life .dt-path > li::before { display: none; }
+.dt-stop > .person-frame { margin-top: 3px; }
+
+@media (max-width: 359px) { .band-people { right: -58px; } }
+@media (min-width: 68.75em) {
+  .band-people { right: 60px; width: 296px; height: 118px; }
+  .band-people > .person { width: 132px; height: 132px; bottom: -14px; }
+  .band-people > :nth-child(2) { left: 82px; }
+  .band-people > :nth-child(3) { left: 164px; }
+  .band-open:has(.band-person) .band-in { min-height: 318px; padding-top: 14px; }
+  .band:has(.band-person) { --figure: 304px; }
+  .band-person { right: 90px; }
+  .band:has(.band-person) .person-scene { inset: auto -20px 0 auto; width: 524px; height: 524px; mask-image: linear-gradient(90deg, transparent, #000 34%, #000 80%, transparent); }
+  .band-open:has(.band-person):not(.band-chapter) :is(h1, p) { max-width: calc(100% - 420px); }
+  .band-open:has(.band-person) h1 { font-size: 4.5rem; line-height: 1; }
+  .band-open[data-len='2']:has(.band-person) h1 { font-size: 3.375rem; line-height: 1.05; }
+  .band-open[data-len='3']:has(.band-person) h1 { font-size: 2.75rem; line-height: 1.05; }
+  .band-open .band-in > .person-from { position: relative; left: 0; bottom: auto; margin-top: 18px; }
+  .band .person-from a { min-height: 36px; padding: 0 15px; border-radius: 1.2rem; font-size: 0.9375rem; }
+
+  .pe-page { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 18.75rem; grid-template-rows: repeat(2, auto) 1fr; gap: 0 38px; }
+  .pe-about, .pe-places, .pe-foot { grid-column: 1; }
+  .pe-family { grid-column: 2; grid-row: 1 / span 3; }
+  .pe-life { grid-column: 3; grid-row: 1 / span 3; }
+  /* Nobody in the family is known: the life gets the room. */
+  .pe-page:not(:has(> .pe-family)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pe-page:not(:has(> .pe-family)) > .pe-life { grid-column: 2; }
+  .pe-family > .dt-section:first-child, .pe-life > .dt-section:first-child { margin-top: 0; }
+  /* The partners side by side, each with their children below. */
+  .kin-pairs { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 0; margin-top: 14px; }
+  .kin-pair { flex-direction: column; align-items: center; margin: 0; padding: 14px 3px 0; border-top: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+  .kin-pair > .kin { flex: none; flex-direction: column; align-items: center; margin: 9px 0 0; padding: 11px 0 0; border-left: 0; position: relative; }
+  .kin-pair > .kin::before { content: ''; position: absolute; left: 50%; top: 0; width: 2px; height: 9px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .kin-pair > .kin .person-round { width: 52px; height: 52px; }
+}
+
+/* ── Who is in a chapter ──
+
+   A row of faces under the title. A press shows who it is, and the way on
+   (reading.js); without it the face is a link. */
+
+.who { margin: 10px 0 6px; }
+.who h2 { margin: 0 0 4px; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 700; line-height: 1.3; letter-spacing: 0; }
+.who-row { display: flex; gap: 10px; margin: 0 -20px; padding: 5px 20px 4px; overflow-x: auto; scrollbar-width: none; }
+.who-row > .face { flex: none; }
+.who-row > .face[aria-expanded='true'] > .person-round { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--mark); }
+.who-card { position: relative; box-sizing: border-box; min-height: 150px; margin: 8px -8px 4px; padding: 15px 16px 14px; overflow: hidden; border-radius: 18px; background: var(--a); color: var(--t); }
+.who-card[hidden] { display: none; }
+.who-card > .person { position: absolute; right: -10px; bottom: -1px; width: 150px; height: 150px; }
+.who-card p { position: relative; max-width: calc(100% - 118px); margin: 0; font-size: 0.90625rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.who-card .who-name { font-family: var(--font-serif); font-size: min(1.625rem, 8vw); letter-spacing: -0.015em; line-height: 1.1; hyphens: auto; }
+.who-card p + p { margin-top: 4px; }
+.who-card .who-from { font-size: 0.84375rem; font-weight: 400; }
+.who-card a { color: inherit; }
+.who-more { position: relative; display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0 15px; border-radius: 1.4rem; background: rgb(0 0 0 / 0.42); font-size: 0.9375rem; font-weight: 700; text-decoration: none; }
+.who-card .who-more { color: #fff; }
+@media (min-width: 68.75em) { .who-row { flex-wrap: wrap; gap: 6px 3px; margin: 0 -5px; padding-inline: 5px; } .who-row > .face { min-width: 3.25rem; } .who-row .person-round { width: 52px; height: 52px; } .who-card { margin-inline: 0; max-width: 30rem; } }
+
+/* ── When they move ──
+
+   Pointing at a link plays the picture in it (live.css). A person in a band
+   plays when the page opens; in a list on a phone the one the reader has
+   stopped at does (people-live.js). */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion='off'])) :where(.band .person, .person-frame.is-near .art, .face-big .art, .who-card:not([hidden]) .art) { animation: live 4.5s linear; }
+}

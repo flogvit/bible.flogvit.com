@@ -51,6 +51,10 @@ export interface BandProps {
   open?: boolean;
   /** A chapter: there is a button at the top right. */
   chapter?: boolean;
+  /** What stands in the band in place of the cover: people. */
+  art?: Child;
+  /** The size of the title, when something else than its length decides it. */
+  len?: 1 | 2 | 3;
   /** The title is the reader's own, and user.js may know a newer one. */
   named?: boolean;
   children?: Child;
@@ -60,11 +64,11 @@ export interface BandProps {
 export const banded = (band: BandProps) => ({ book: band.book, band: <Band {...band} /> });
 
 /** The band at the top of a page: the title on the book's cloth, with its drawing. */
-export function Band({ book, title, heard, sub, back, open, chapter, named, children }: BandProps) {
+export function Band({ book, title, heard, sub, back, open, chapter, art, len, named, children }: BandProps) {
   return (
-    <header class={`band${chapter ? ' band-chapter' : ''}${open ? ' band-open' : ''}`} data-len={titleLength(title)}>
+    <header class={`band${chapter ? ' band-chapter' : ''}${open ? ' band-open' : ''}`} data-len={len ?? titleLength(title)}>
       <div class="band-in">
-        <CoverArt book={book} cls="band-art" />
+        {art ?? <CoverArt book={book} cls="band-art" />}
         {back && (
           <a class="band-back" href={lhref(back.href)}>
             <Icon name="up" size={17} />

@@ -1,0 +1,524 @@
+# id | hud hår kjortel tøy | bak | kropp | hode | ting | vers
+# ── urhistorien ──
+adam|3 2 brown wool|garden|hair|curly beard-short|deer|1Mos 2,20
+eva|2 2 brown rose|garden|hair|long|fruit|1Mos 3,6
+kain|2 1 rust brown|garden|tunic|short beard-full|produce|1Mos 4,3
+abel|2 2 wool red|garden|tunic|curly|lamb|1Mos 4,4
+set|2 3 green sand|garden|tunic|locks beard-short|sapling|1Mos 4,25
+enosj|3 1 sand blue|garden|mantle|short beard-full|raised-hands|1Mos 4,26
+enok|2 4 linen saffron|night|mantle|locks beard-long|staff|1Mos 5,24
+metusalem|2 5 wool brown|garden|mantle|bald beard-long|tree-rings|1Mos 5,27
+lamek-metusalems-sonn|3 4 brown sand|garden|tunic|short beard-full|spade|1Mos 5,29
+henok-kains-sonn|2 1 blue sand|garden|tunic|short beard-short|gate|1Mos 4,17
+lamek-metusaels-sonn-etterkommer-av-kain|3 1 red black|garden|mantle|locks beard-pointed|sword|1Mos 4,23
+jabal|3 2 sand rust|tents|tunic|beard-full headcloth|flock|1Mos 4,20
+jubal|2 1 purple saffron|tents|tunic|curly beard-short|harp|1Mos 4,21
+tubal-kain|3 1 brown black|tents|tunic|short beard-full band|anvil|1Mos 4,22
+noah|2 5 wool blue|garden|mantle|locks beard-long|ark|1Mos 6,14
+noas-hustru|2 4 blue wool|garden|dress|veil|dove|1Mos 8,11
+sem|2 3 sand red|tents|tunic|beard-full turban|tent|1Mos 9,27
+kam|3 1 linen teal|pyramids|tunic|short beard-chin|lotus|Sal 105,23
+jafet|1 3 blue wool|night|mantle|curly beard-short|ship|1Mos 10,5
+nimrod|3 1 red saffron|ziggurat|fringe|locks beard-curled circlet|bow|1Mos 10,9
+peleg|2 2 green wool|tents|tunic|short beard-full|divided-land|1Mos 10,25
+# ── patriarkene ──
+birsja|2 1 rust purple|city-wall|royal|locks beard-pointed crown|sword|1Mos 14,2
+bera|2 4 purple rust|city-wall|royal|beard-full crown|sword|1Mos 14,2
+ana-seirs-sonn|3 2 brown sand|desert|tunic|beard-full headcloth|donkey|1Mos 36,24
+obil|3 1 sand red|desert|tunic|beard-full headcloth|camel|1Krøn 27,30
+jehdeja|2 3 green wool|hills|tunic|beard-full turban|donkey|1Krøn 27,30
+jasis|3 1 brown red|hills|tunic|beard-pointed headcloth|flock|1Krøn 27,31
+sjitrai|2 2 rust wool|hills|tunic|curly beard-full|cow|1Krøn 27,29
+tarah|2 4 purple rust|ziggurat|fringe|beard-long turban|staff|1Mos 11,31
+haran|2 2 rust sand|ziggurat|fringe|curly beard-full||1Mos 11,28
+abraham|2 5 wool brown|night|mantle|beard-long headcloth|stars crook|1Mos 15,5
+sara|2 4 blue sand|tents|dress|veil|tent|1Mos 18,10
+hagar|3 1 rust wool|desert|dress|shawl|well|1Mos 21,19
+ismael|3 1 sand red|desert|tunic|locks beard-short band|bow|1Mos 21,20
+isak|2 2 wool green|tents|tunic|curly|firewood|1Mos 22,6
+ketura|3 1 saffron purple|desert|dress|veil|camel|1Mos 25,6
+lot|2 3 linen blue|tents|mantle|short beard-full|gate|1Mos 19,1
+melkisedek|2 4 linen saffron|jerusalem|linen|locks beard-full crown|bread-wine|1Mos 14,18
+efron|2 3 blue rust|hills|tunic|beard-pointed turban|cave|1Mos 23,9
+elieser-abrams-tjener-fra-damaskus|2 4 sand brown|desert|tunic|beard-full headcloth|camel|1Mos 24,10
+rebekka|2 2 teal saffron|desert|dress|shawl|jar|1Mos 24,15
+laban|2 3 saffron brown|tents|mantle|beard-full turban|flock|1Mos 30,32
+esau|2 6 brown green|tents|hair|locks beard-full|stew|1Mos 25,34
+jakob-israel|2 4 sand blue|night|mantle|beard-full headcloth|ladder|1Mos 28,12
+lea|2 2 green rose|tents|dress|veil|mandrake|1Mos 30,15
+rakel|2 1 rose saffron|tents|dress|braids|flock|1Mos 29,9
+bilha|3 1 blue sand|tents|dress|shawl|baby|1Mos 30,5
+silpa|2 1 rust wool|tents|dress|shawl|baby|1Mos 30,10
+dina|2 1 rose wool|tents|dress|long flowers||1Mos 34,1
+hamor|2 4 purple sand|city-wall|mantle|beard-pointed circlet|gate|1Mos 34,20
+josef-gt|2 1 blue saffron|tents|stripes|curly|sheaf|1Mos 37,7
+ruben|2 2 rust sand|tents|tunic|locks beard-full|mandrake|1Mos 30,14
+simeon-leas-sonn|3 1 red black|tents|tunic|short beard-full|sword|1Mos 34,25
+levi-leas-sonn|2 1 linen blue|tents|tunic|short beard-pointed|banner-levi|5Mos 33,8
+juda|2 2 purple sand|tents|mantle|beard-full headcloth|lion|1Mos 49,9
+dan|3 1 green brown|tents|tunic|beard-pointed turban|serpent|1Mos 49,17
+naftali|2 3 green wool|hills|tunic|curly beard-short|deer|1Mos 49,21
+gad-silpas-sonn|2 1 brown red|tents|tunic|locks beard-full band|sword-shield|1Mos 49,19
+asjer|2 3 saffron green|hills|tunic|curly beard-full|bread|1Mos 49,20
+jissakar|3 2 sand brown|hills|tunic|short beard-full|donkey|1Mos 49,14
+sebulon|2 1 blue linen|lake|tunic|beard-full band|ship|1Mos 49,13
+benjamin|2 2 wool red|tents|tunic|curly|cup|1Mos 44,12
+tamar-juda|2 1 black red|tents|dress|veil|seal|1Mos 38,18
+peres|2 1 rust wool|tents|tunic|curly beard-short|breach|1Mos 38,29
+serah|2 2 wool blue|tents|tunic|short|scarlet-thread|1Mos 38,30
+hira|3 3 brown sand|hills|tunic|beard-full headcloth|wool-shears|1Mos 38,12
+potifar|3 1 linen teal|pyramids|egypt|wig|keys|1Mos 39,4
+potifers-hustru|3 1 linen red|pyramids|egypt|wig circlet|garment|1Mos 39,12
+faraos-munnskjenk|3 1 linen blue|pyramids|egypt|wig|cup|1Mos 40,11
+faraos-baker|3 1 linen rust|pyramids|egypt|short|bread|1Mos 40,16
+farao-i-josefs-tid|3 1 linen saffron|pyramids|egypt|nemes|cow|1Mos 41,2
+farao-farao-pa-abrams-tid|3 1 linen saffron|pyramids|egypt|nemes|camel|1Mos 12,16
+asenat|3 1 linen teal|pyramids|egypt|wig circlet|lotus|1Mos 41,45
+potifera|3 1 linen saffron|pyramids|egypt|bald|sun|1Mos 41,45
+efraim-josefs-sonn|3 1 linen green|pyramids|tunic|short|blessing|1Mos 48,14
+manasse-josefs-sonn|3 1 linen rust|pyramids|tunic|curly|banner-manasseh|5Mos 33,17
+job|2 5 grey brown|desert|sackcloth|bald beard-long|potsherd|Job 2,8
+elifas|3 4 rust sand|desert|mantle|beard-long headcloth|garment|Job 2,12
+bildad|2 3 blue sand|desert|mantle|beard-full headcloth|garment|Job 2,12
+sofar|3 1 green sand|desert|mantle|beard-pointed headcloth|garment|Job 2,12
+elihu-barakels-sonn|2 1 saffron red|desert|tunic|curly beard-short|rain|Job 36,27
+jemima|2 1 teal wool|desert|dress|long flowers|dove|Job 42,14
+kesia|2 1 rose saffron|desert|dress|braids|ointment|Job 42,14
+keren-happuk|2 1 purple rose|desert|dress|bun|ointment|Job 42,14
+# ── utgangen ──
+sjifra|3 1 linen blue|pyramids|dress|shawl|baby|2Mos 1,17
+jokebed|2 1 brown wool|pyramids|dress|shawl|reed-basket|2Mos 2,3
+faraos-datter|3 1 linen teal|pyramids|egypt|wig circlet|baby|2Mos 2,6
+bitja|3 1 linen purple|pyramids|egypt|wig flowers|baby|1Krøn 4,18
+moses|3 4 wool red|sinai|drape|locks beard-long|tablets|2Mos 34,29
+sippora|4 1 saffron blue|sinai|dress|shawl|flint|2Mos 4,25
+reuel|3 5 brown sand|sinai|mantle|beard-long headcloth|crook flock|2Mos 3,1
+aron|2 5 linen blue|sinai|ephod|beard-long gold-plate|budding-staff|4Mos 17,23
+miriam|3 2 blue red|sinai|dress|braids band|tambourine|2Mos 15,20
+farao-exodus|3 1 linen saffron|pyramids|egypt|nemes|frog|2Mos 7,28
+jannes|3 1 linen black|pyramids|egypt|bald|serpent|2Mos 7,12
+jambres|3 1 linen purple|pyramids|egypt|wig|serpent|2Mos 7,12
+hur|2 4 green sand|sinai|tunic|beard-full headcloth|stone|2Mos 17,12
+amalek|3 1 red black|desert|mantle|beard-full headcloth|sword|2Mos 17,13
+besalel|2 2 blue saffron|sinai|tunic|curly beard-short|lampstand|2Mos 37,17
+oholiab|2 1 purple blue|sinai|tunic|short beard-full|embroidery|2Mos 38,23
+nadab-arons-sonn|2 1 linen red|sinai|linen|beard-short cap|censer|3Mos 10,1
+abihu|2 1 linen rust|sinai|linen|beard-pointed cap|censer|3Mos 10,1
+elasar|2 2 linen blue|sinai|ephod|beard-full gold-plate|garment|4Mos 20,28
+itamar|2 3 linen green|sinai|linen|beard-full cap|scroll|2Mos 38,21
+pinhas|2 1 linen red|sinai|linen|beard-short cap|spear|4Mos 25,7
+josva|3 1 brown red|city-wall|scales|beard-full helmet|rams-horn|Jos 6,20
+kaleb|3 1 green wool|hills|tunic|curly beard-full|grapes|4Mos 13,23
+korah-levitt|2 1 linen blue|sinai|mantle|beard-full turban|censer|4Mos 16,17
+datan|2 1 rust brown|sinai|tunic|locks beard-full|chasm|4Mos 16,31
+abiram|2 3 green brown|sinai|tunic|short beard-pointed|chasm|4Mos 16,31
+eldad|2 4 wool rust|sinai|tunic|beard-long turban|raised-hands|4Mos 11,26
+medad|3 1 blue wool|sinai|tunic|beard-full band|raised-hands|4Mos 11,26
+bileam|3 4 purple saffron|sinai|fringe|beard-curled turban|donkey|4Mos 22,28
+balak|3 1 red saffron|sinai|royal|locks beard-pointed crown|altar|4Mos 23,2
+sihon|3 1 rust brown|sinai|royal|locks beard-full crown|sword|4Mos 21,24
+og|2 1 brown rust|hills|scales|locks beard-full crown|iron-bed|5Mos 3,11
+mahla|2 1 rose wool|sinai|dress|shawl|measuring-line|4Mos 27,7
+noa-selofhads-datter|2 2 blue saffron|sinai|dress|braids|measuring-line|4Mos 27,7
+hogla|3 1 green rose|sinai|dress|veil|measuring-line|4Mos 27,7
+milka-selofhads-datter|2 1 saffron teal|sinai|dress|long band|measuring-line|4Mos 27,7
+tirsa|2 3 purple sand|sinai|dress|bun|measuring-line|4Mos 27,7
+# ── landet og dommerne ──
+rahab|2 1 red rose|city-wall|dress|long circlet|scarlet-cord|Jos 2,18
+akan|2 1 brown sand|city-wall|tunic|short beard-pointed|gold-bar|Jos 7,21
+adoni-sedek|2 4 purple saffron|city-wall|royal|beard-full crown|cave|Jos 10,16
+hoham|2 1 blue rust|city-wall|royal|locks beard-full crown|cave|Jos 10,16
+piram|3 1 green saffron|city-wall|royal|short beard-pointed crown|cave|Jos 10,16
+jafia|2 3 red sand|city-wall|royal|curly beard-full crown|cave|Jos 10,16
+debir|3 4 teal rust|city-wall|royal|locks beard-long crown|cave|Jos 10,16
+horam|2 1 rust blue|city-wall|royal|curly beard-pointed crown|sword|Jos 10,33
+aksa|2 1 teal wool|hills|dress|braids band|well|Jos 15,19
+otniel|3 1 sand blue|hills|scales|beard-full helmet|sword|Dom 3,10
+ehud|2 1 green sand|hills|tunic|locks beard-short|dagger|Dom 3,16
+eglon|3 1 purple saffron|hills|royal|short beard-full crown|purse|Dom 3,17
+sjamgar|3 2 brown wool|hills|tunic|curly beard-full|ox-goad|Dom 3,31
+debora|2 1 blue saffron|hills|dress|long circlet|palm|Dom 4,5
+barak|2 1 rust sand|hills|scales|beard-short helmet|sword|Dom 4,16
+jael|3 1 red black|tents|dress|braids|tent-peg|Dom 4,21
+heber|3 2 rust sand|tents|mantle|locks beard-full band|tent|Dom 4,11
+sisera|2 1 red brown|hills|scales|beard-pointed helmet|chariot-wheel|Dom 4,13
+jabin|2 1 purple rust|city-wall|royal|locks beard-pointed crown|chariot-wheel|Dom 4,3
+gideon|2 2 sand green|hills|tunic|curly beard-short|torch-jar|Dom 7,16
+sebah|3 1 purple saffron|desert|royal|beard-full crown|camel|Dom 8,21
+salmunna|3 4 purple red|desert|royal|locks beard-pointed crown|camel|Dom 8,21
+abimelek|2 1 red black|hills|royal|locks beard-pointed crown|millstone|Dom 9,53
+jotam-jerubbaals-yngste-sonn-som-overlevde-abimeleks-massakre|2 2 wool green|hills|tunic|curly|bramble|Dom 9,14
+jair|2 4 saffron brown|hills|mantle|beard-long turban|donkey|Dom 10,4
+jefta|3 1 rust black|hills|scales|locks beard-full|sword-shield|Dom 11,1
+jeftas-datter|2 1 rose wool|hills|dress|long flowers|tambourine|Dom 11,34
+abdon|2 5 green sand|hills|mantle|beard-long turban|donkey|Dom 12,14
+manoah|2 4 wool brown|hills|tunic|beard-full headcloth|altar|Dom 13,20
+samsons-mor|2 2 blue wool|hills|dress|shawl|baby|Dom 13,24
+samson|2 2 sand rust|hills|tunic|braids beard-short|jawbone|Dom 15,15
+dalila|2 1 purple red|hills|dress|long circlet|shears|Dom 16,19
+rut|3 1 rust saffron|hills|dress|shawl|sheaf|Rut 2,17
+noomi|2 4 blue grey|hills|dress|veil|baby|Rut 4,16
+boas|2 3 sand red|hills|mantle|beard-full headcloth|sandal|Rut 4,8
+elimelech|2 4 brown wool|hills|tunic|beard-full turban|staff|Rut 1,1
+orpa|3 1 green rose|hills|dress|veil||Rut 1,14
+# ── Samuel, Saul og David ──
+hanna|2 2 blue wool|hills|dress|shawl|raised-hands|1Sam 1,10
+peninna|2 1 saffron rust|hills|dress|veil|baby|1Sam 1,2
+eli|2 5 linen blue|hills|ephod|beard-long gold-plate|lamp|1Sam 3,3
+hofni|2 1 linen red|hills|linen|beard-full cap|fork|1Sam 2,13
+pinehas-elis-sonn|2 3 linen black|hills|linen|beard-pointed cap|fork|1Sam 2,13
+samuel|2 4 linen brown|hills|mantle|locks beard-long|oil-horn|1Sam 16,13
+kisj|2 4 sand brown|hills|mantle|beard-full turban|donkey|1Sam 9,3
+saul|2 1 purple red|jerusalem|royal|locks beard-full crown|spear|1Sam 18,10
+jonatan|2 2 green sand|jerusalem|tunic|curly beard-short band|bow|1Sam 20,20
+mikal|2 1 purple rose|jerusalem|dress|long circlet|window|1Sam 19,12
+merab|2 1 teal saffron|jerusalem|dress|braids circlet||1Sam 18,17
+abner|2 4 brown red|jerusalem|scales|beard-full helmet|spear|2Sam 2,23
+nahasj|3 1 red black|desert|royal|locks beard-pointed crown||1Sam 11,2
+agag|3 1 rust saffron|desert|royal|locks beard-full crown|chains|1Sam 15,32
+isai|2 5 wool brown|hills|mantle|beard-long headcloth|bread|1Sam 17,17
+eliab-davids-bror|2 1 brown sand|hills|scales|beard-full helmet|spear-shield|1Sam 17,13
+abinadab-isais-sonn-bror-av-david|2 3 rust sand|hills|scales|beard-short helmet|spear-shield|1Sam 17,13
+sjamma-davids-bror|3 1 green brown|hills|scales|beard-pointed helmet|sword-shield|1Sam 17,13
+goliat|2 1 rust brown|hills|scales|beard-full feathers|spear-shield|1Sam 17,7
+david|2 6 red sand|jerusalem|royal|curly beard-short crown|harp|1Sam 16,23
+akimelek|2 4 linen blue|hills|ephod|beard-full gold-plate|showbread|1Sam 21,7
+doeg|3 1 brown black|hills|tunic|beard-pointed headcloth|flock|1Sam 21,8
+ebjatar|2 2 linen blue|jerusalem|ephod|beard-full gold-plate||1Sam 23,6
+akisj|2 1 red saffron|city-wall|royal|beard-pointed feathers||1Sam 21,13
+nabal|2 1 saffron rust|hills|mantle|beard-full turban|wool-shears|1Sam 25,4
+abigajil|2 1 teal wool|hills|dress|veil|donkey|1Sam 25,18
+joab|2 1 black red|jerusalem|scales|beard-full helmet|rams-horn|2Sam 2,28
+absjai|2 2 red brown|jerusalem|scales|beard-short helmet|spear|2Sam 23,18
+asael-serujas-sonn|2 1 green sand|hills|tunic|curly beard-short band|deer|2Sam 2,18
+seruja|2 1 rust blue|jerusalem|dress|veil||2Sam 2,18
+uria|2 1 brown red|jerusalem|scales|beard-short helmet|letter|2Sam 11,14
+batseba|2 1 purple rose|jerusalem|dress|long circlet|crown-in-hand|1Kong 2,19
+natan|2 4 brown wool|jerusalem|mantle|locks beard-long|lamb|2Sam 12,3
+hanun|3 1 red saffron|desert|royal|locks beard-pointed crown|shears|2Sam 10,4
+amnon|2 1 blue saffron|jerusalem|mantle|curly beard-short circlet||2Sam 13,1
+tamar-absaloms-soster-davids-datter|2 1 rose saffron|jerusalem|stripes|long circlet||2Sam 13,18
+absalom|2 2 saffron red|jerusalem|mantle|locks beard-short circlet|oak|2Sam 18,9
+akitofel|2 4 purple sand|jerusalem|mantle|beard-pointed turban|scroll|2Sam 16,23
+husjai|2 4 grey brown|jerusalem|sackcloth|beard-long headcloth||2Sam 15,32
+ittai|2 1 rust red|jerusalem|scales|beard-short feathers|sword-shield|2Sam 15,21
+siba|3 1 brown sand|jerusalem|tunic|beard-pointed headcloth|donkey|2Sam 16,1
+mefibosjet|2 2 blue sand|jerusalem|mantle|curly beard-full|crutch|2Sam 9,13
+sjimi|2 1 green black|hills|tunic|locks beard-pointed|stone|2Sam 16,6
+barsillai|2 5 saffron brown|hills|mantle|beard-long turban|bread|2Sam 17,28
+ahimaas|2 1 linen green|jerusalem|tunic|curly band|letter|2Sam 18,19
+kusji|5 1 sand red|jerusalem|tunic|curly|letter|2Sam 18,21
+jonatan-son-of-abjatar|2 1 linen rust|jerusalem|linen|curly cap|well|2Sam 17,18
+sjeba|2 1 red green|hills|tunic|locks beard-full|rams-horn|2Sam 20,1
+rispa|2 4 grey black|hills|sackcloth|shawl|raven|2Sam 21,10
+obed-edom|2 4 linen blue|jerusalem|tunic|beard-full turban|covenant-ark|2Sam 6,11
+abinadab-fra-kirjat-jearim|2 5 wool blue|hills|tunic|beard-long headcloth|covenant-ark|1Sam 7,1
+ussa|2 1 sand rust|hills|tunic|short beard-short|ox|2Sam 6,6
+ahjo|2 2 wool green|hills|tunic|curly beard-short|ox|2Sam 6,3
+aravna|2 4 rust sand|jerusalem|tunic|beard-full turban|ox|2Sam 24,22
+benaja-jojadas-sonn|2 1 blue brown|jerusalem|scales|beard-full helmet|lion|2Sam 23,20
+elhanan|2 2 rust brown|jerusalem|scales|beard-short helmet|spear|2Sam 21,19
+jasjobam|3 1 red black|jerusalem|scales|beard-full helmet|spear|1Krøn 11,11
+josjeb-basjebet|2 1 green brown|jerusalem|scales|beard-pointed helmet|spear|2Sam 23,8
+jisjbi-benob|2 1 brown rust|city-wall|scales|beard-full feathers|spear|2Sam 21,16
+lahmi|2 1 red brown|city-wall|scales|beard-pointed feathers|spear|1Krøn 20,5
+asaf|2 4 linen purple|jerusalem|tunic|beard-full turban|cymbals|1Krøn 15,19
+heman|2 1 linen blue|jerusalem|tunic|beard-long turban|cymbals|1Krøn 15,19
+etan|2 3 linen rust|jerusalem|tunic|curly beard-full|cymbals|1Krøn 15,19
+jedutun|2 4 linen green|jerusalem|tunic|beard-full band|harp|1Krøn 25,3
+adonja|2 1 purple saffron|jerusalem|mantle|curly beard-short circlet|altar|1Kong 1,50
+sadok|2 4 linen blue|jerusalem|ephod|beard-full gold-plate|oil-horn|1Kong 1,39
+abisjag|2 1 saffron rose|jerusalem|dress|long|garment|1Kong 1,1
+hadadeser|2 1 rust purple|two-cities|royal|beard-curled crown|shield|2Sam 8,7
+sjobak|2 1 brown rust|two-cities|scales|beard-curled helmet|spear|2Sam 10,16
+makir|2 1 green sand|hills|mantle|beard-full turban|bread|2Sam 17,28
+sjobi|3 1 rust sand|hills|mantle|beard-full headcloth|bread|2Sam 17,28
+# ── Salomo og de to rikene ──
+salomo|2 1 purple blue|jerusalem|royal|locks beard-full crown|temple|1Kong 6,1
+dronningen-av-saba|5 1 saffron purple|desert|royal|braids crown|camel|1Kong 10,2
+hiram-tyrus|2 3 purple teal|lake|royal|beard-curled crown|cedar|1Kong 5,24
+hiram-hiram-handverkeren-fra-tyros-bronsestoperen-som-arbeidet-for-salomo|2 1 brown rust|jerusalem|tunic|short beard-full band|pillar|1Kong 7,15
+adoniram|2 1 sand brown|jerusalem|tunic|beard-full turban|axe|1Kong 5,28
+kalkol|2 4 wool blue|jerusalem|mantle|beard-long turban|scroll|1Kong 5,11
+darda|2 5 wool red|jerusalem|mantle|bald beard-long|scroll|1Kong 5,11
+rehabeam|2 1 purple rust|two-cities|royal|short beard-pointed crown|shield|1Kong 14,27
+jeroboam-i|2 1 green saffron|two-cities|royal|locks beard-pointed crown|golden-calf|1Kong 12,28
+ahia|2 5 blue brown|two-cities|mantle|locks beard-long|twelve-pieces|1Kong 11,30
+asa|2 2 blue saffron|two-cities|royal|beard-full crown|idol|1Kong 15,12
+hanani|2 4 brown wool|two-cities|hair|locks beard-long|chains|2Krøn 16,10
+basja|2 1 red brown|two-cities|royal|locks beard-full crown|trowel|1Kong 15,17
+ela-basjas-sonn|2 3 rust saffron|two-cities|royal|curly beard-short crown|cup|1Kong 16,9
+omri|2 1 purple brown|two-cities|royal|beard-curled crown|purse|1Kong 16,24
+sjemer|2 4 green sand|two-cities|mantle|beard-full turban|purse|1Kong 16,24
+akab|2 1 saffron red|two-cities|royal|locks beard-pointed crown|chariot-wheel|1Kong 18,45
+jesabel|2 1 red purple|two-cities|dress|bun circlet|window|2Kong 9,30
+elia|3 4 brown wool|desert|hair|locks beard-long|raven|1Kong 17,6
+nabot|2 4 green wool|two-cities|tunic|beard-full headcloth|grapes|1Kong 21,1
+hiel|2 1 brown rust|city-wall|tunic|beard-full turban|trowel|1Kong 16,34
+josjafat|2 1 blue linen|two-cities|royal|locks beard-full crown|harp|2Krøn 20,21
+sidkia-sonn-av-kenaana-profet-under-akab|2 1 rust black|two-cities|mantle|locks beard-pointed iron-horns||1Kong 22,11
+elisja|2 1 brown wool|two-cities|hair|bald beard-full|oil-jars|2Kong 4,5
+gehasi|2 1 sand green|two-cities|tunic|short beard-pointed|purse|2Kong 5,23
+sjunemitterkvinnen|2 2 blue rose|two-cities|dress|veil|lamp|2Kong 4,10
+naaman|2 1 purple saffron|two-cities|scales|beard-curled band|water|2Kong 5,14
+naamans-kones-tjenestepike|2 1 wool red|two-cities|dress|braids||2Kong 5,3
+ben-hadad|2 1 red purple|two-cities|royal|beard-curled crown|cup|1Kong 20,16
+hasael|2 1 rust teal|two-cities|royal|beard-curled crown|camel|2Kong 8,9
+jehu|2 1 red black|two-cities|scales|locks beard-pointed circlet|chariot-wheel|2Kong 9,20
+jonadab|3 4 brown sand|tents|mantle|beard-full headcloth|tent|Jer 35,7
+atalja|2 1 purple red|two-cities|dress|bun crown|garment|2Kong 11,14
+josjeba|2 1 teal wool|two-cities|dress|shawl|baby|2Kong 11,2
+jojada-presten-som-veiledet-kong-joasj-av-juda|2 5 linen blue|two-cities|ephod|beard-long gold-plate|chest|2Kong 12,10
+joasj|2 2 blue red|two-cities|royal|curly beard-short crown|chest|2Kong 12,10
+sakarja-jojadas-sonn|2 1 linen rust|two-cities|linen|beard-full cap|stones|2Krøn 24,21
+amasja-joas-sonn|2 1 green rust|two-cities|royal|short beard-full crown|idol|2Krøn 25,14
+joas-israel|2 1 red sand|two-cities|royal|locks beard-pointed crown|bramble|2Kong 14,9
+asarja|2 4 purple saffron|two-cities|royal|beard-long crown|censer|2Krøn 26,19
+jotam-ussias-sonn|2 1 blue sand|two-cities|royal|beard-short crown|tower|2Krøn 27,4
+akas|2 1 rust purple|two-cities|royal|locks beard-pointed crown|altar|2Kong 16,10
+uria-presten|2 3 linen green|two-cities|linen|beard-full cap|altar|2Kong 16,11
+hiskia|2 2 blue saffron|two-cities|royal|locks beard-full crown|sundial|2Kong 20,11
+sjebna|2 3 saffron purple|two-cities|mantle|beard-pointed turban|cave|Jes 22,16
+eljakim|2 1 blue sand|two-cities|mantle|beard-full turban|great-key|Jes 22,22
+joah|2 4 wool green|two-cities|tunic|beard-full turban|pen|2Kong 18,18
+rabsjake|2 1 purple saffron|ziggurat|fringe|locks beard-curled tall-hat||2Kong 18,19
+sankerib|2 1 red saffron|ziggurat|fringe|locks beard-curled tall-hat|letter|2Kong 19,14
+pul|2 1 purple teal|ziggurat|fringe|locks beard-curled tall-hat|purse|2Kong 15,19
+menakem|2 1 brown red|two-cities|royal|locks beard-full crown|purse|2Kong 15,19
+hosea-konge|2 1 green brown|two-cities|royal|short beard-full crown|chains|2Kong 17,4
+manasse-juda|2 1 rust black|two-cities|royal|locks beard-full crown|chains|2Krøn 33,11
+amon|2 1 green purple|two-cities|royal|curly beard-short crown|idol|2Kong 21,21
+josjia|2 2 blue wool|two-cities|royal|curly beard-short crown|scroll|2Kong 22,11
+hilkia-oversteprest|2 5 linen blue|two-cities|ephod|beard-long gold-plate|scroll|2Kong 22,8
+sjafan|2 4 sand blue|two-cities|tunic|beard-full turban|open-scroll|2Kong 22,10
+hulda|2 4 wool purple|two-cities|dress|veil|scroll|2Kong 22,16
+shallum-huldas-mann|2 4 sand green|two-cities|tunic|beard-full turban|garment|2Kong 22,14
+sjisjak|3 1 linen teal|pyramids|egypt|nemes|shield|1Kong 14,26
+neko|3 1 linen red|pyramids|egypt|nemes|bow|2Krøn 35,23
+jojakim|2 1 purple black|two-cities|royal|locks beard-pointed crown|fire-pot|Jer 36,23
+jehudi|2 3 sand rust|two-cities|tunic|short beard-short|open-scroll|Jer 36,21
+jojakin|2 2 blue rust|ziggurat|royal|curly beard-short crown|bread|2Kong 25,29
+sidkia-josias-sonn|2 1 rust purple|two-cities|royal|locks beard-full crown|chains|2Kong 25,7
+nebusaradan|2 1 red black|ziggurat|scales|beard-curled helmet|torch|2Kong 25,9
+gedalja|2 1 green sand|two-cities|mantle|beard-full turban|produce|Jer 40,10
+ismael-ben-netanja|2 1 black red|two-cities|mantle|locks beard-pointed circlet|sword|Jer 41,2
+evil-merodak|2 1 purple saffron|ziggurat|fringe|locks beard-curled tall-hat|chains-broken|2Kong 25,27
+tirhaka|5 1 linen saffron|pyramids|egypt|nemes|bow|2Kong 19,9
+# ── profetene ──
+jesaja|2 4 brown wool|two-cities|drape|locks beard-long|live-coal|Jes 6,6
+jeremia|2 1 brown grey|two-cities|mantle|locks beard-full|yoke|Jer 27,2
+baruk|2 1 sand blue|two-cities|tunic|curly beard-short|pen|Jer 36,4
+hananja-falsk-profet|2 4 purple saffron|two-cities|mantle|locks beard-pointed|yoke-broken|Jer 28,10
+pasjhur|2 1 linen black|two-cities|linen|beard-full cap|chains|Jer 20,2
+ebed-melek|5 1 saffron red|two-cities|tunic|curly|rope|Jer 38,12
+hanamel|2 3 green sand|two-cities|tunic|beard-full turban|seal|Jer 32,10
+seraja-baruks-bror|2 1 wool rust|ziggurat|tunic|beard-short turban|stone|Jer 51,63
+esekiel|2 1 brown wool|ziggurat+wheels|hair|locks beard-long||Esek 1,16
+daniel|2 1 purple blue|ziggurat|mantle|curly beard-short|lion|Dan 6,23
+hananja-sjadrak|2 1 blue saffron|ziggurat|mantle|curly beard-short band|flames|Dan 3,25
+misjael|2 2 green rust|ziggurat|mantle|short beard-short band|flames|Dan 3,25
+abed-nego-asarja|3 1 red sand|ziggurat|mantle|locks beard-short band|flames|Dan 3,25
+nebukadnesar|2 1 purple red|ziggurat|fringe|locks beard-curled tall-hat|gold-statue|Dan 3,1
+belsasar|2 1 red saffron|ziggurat|fringe|locks beard-curled tall-hat|writing-on-wall cup|Dan 5,5
+dareios-mederen|2 4 saffron purple|ziggurat|mantle|locks beard-full persian-crown|seal|Dan 6,18
+aspenas|2 1 teal saffron|ziggurat|fringe|short tall-hat|produce|Dan 1,12
+hosea|2 2 brown rust|two-cities|mantle|locks beard-full|sheaf|Hos 3,2
+gomer|2 1 red saffron|two-cities|dress|long circlet|grapes|Hos 3,1
+jisreel-hoseas-sonn|2 2 wool green|hills|tunic|curly|sheaf|Hos 2,24
+joel|2 4 brown wool|hills|hair|beard-long turban|locust|Joel 1,4
+amos|3 2 brown sand|hills|tunic|beard-full headcloth|figs|Amos 7,14
+obadja|2 1 brown rust|desert|mantle|locks beard-full|tower|Ob 1,4
+jona|2 2 blue wool|great-fish|tunic|curly beard-full|fish-jaw|Jona 2,1
+mika|2 1 brown green|hills|mantle|locks beard-full|ploughshare|Mika 4,3
+nahum|2 1 rust black|ziggurat|mantle|beard-full turban|chariot-wheel|Nah 2,4
+habakkuk|2 4 brown blue|two-cities|mantle|locks beard-long|tower|Hab 2,1
+sefanja|2 1 grey wool|two-cities|mantle|beard-full hood|lamp|Sef 1,12
+haggai|2 5 wool brown|rebuilding|mantle|bald beard-long|leaky-purse|Hag 1,6
+sakarja-profet|2 1 linen blue|rebuilding|mantle|curly beard-full|lampstand|Sak 4,2
+malaki|2 4 linen saffron|rebuilding|mantle|beard-full turban|sun|Mal 3,20
+# ── Persia og hjemkomsten ──
+kyros|2 1 purple saffron|ziggurat|mantle|locks beard-curled persian-crown|cup|Esra 1,7
+dareios-i|2 1 blue saffron|ziggurat|mantle|locks beard-curled persian-crown|scroll|Esra 6,2
+artaxerxes|2 1 red purple|ziggurat|mantle|locks beard-curled persian-crown|letter|Neh 2,8
+ahasverus|2 1 purple red|ziggurat|mantle|locks beard-curled persian-crown|ring|Est 8,2
+vasjti|2 1 teal purple|ziggurat|dress|long circlet|crown-in-hand|Est 1,11
+ester|2 1 purple saffron|ziggurat|dress|long crown|sceptre|Est 5,2
+mordekai|2 4 blue purple|ziggurat|mantle|beard-full crown|ring|Est 8,2
+haman|2 1 red black|ziggurat|mantle|beard-pointed tall-hat|lots|Est 3,7
+hegai|3 1 teal saffron|ziggurat|mantle|short band|ointment|Est 2,9
+hatak|2 1 saffron teal|ziggurat|tunic|short band|scroll|Est 4,8
+serubabel|2 1 blue purple|rebuilding|mantle|curly beard-full circlet|ring|Hag 2,23
+sjesjbassar|2 4 purple sand|rebuilding|mantle|beard-full turban|cup|Esra 1,8
+mitredat|2 1 saffron purple|ziggurat|mantle|beard-curled tall-hat|cup|Esra 1,8
+tattenai|2 1 purple teal|rebuilding|mantle|beard-curled persian-crown|letter|Esra 5,6
+sjetar-bosnai|2 1 saffron rust|rebuilding|mantle|beard-curled tall-hat|letter|Esra 5,6
+rehum|2 1 green saffron|rebuilding|mantle|beard-curled tall-hat|letter|Esra 4,8
+esra|2 4 linen blue|rebuilding|linen|beard-long turban|open-scroll|Neh 8,5
+nehemja|2 1 blue sand|rebuilding|mantle|beard-full turban|trowel|Neh 4,12
+sanballat|2 1 purple rust|rebuilding|mantle|beard-pointed turban|breach|Neh 3,34
+tobia|3 1 red sand|rebuilding|mantle|beard-pointed headcloth|fox|Neh 3,35
+gesjem|3 1 sand black|desert|mantle|beard-full headcloth|letter|Neh 6,6
+eljasjib|2 5 linen blue|rebuilding|ephod|beard-long gold-plate|gate|Neh 3,1
+jesjua-josva|2 1 linen blue|rebuilding|ephod|beard-full gold-plate|garment|Sak 3,4
+agur|2 4 brown sand|desert|mantle|beard-long headcloth|ants|Ordsp 30,25
+sjulammit|3 1 rose saffron|hills|dress|long flowers|grapes|Høys 1,6
+# ── evangeliene ──
+sakarja-far-til-johannes|2 5 linen blue|jerusalem|linen|beard-long cap|writing-tablet|Luk 1,63
+elisabet|2 4 rust wool|hills|dress|veil|baby|Luk 1,57
+maria-jesu-mor|2 2 red blue|hills|dress|veil|baby|Luk 2,7
+josef-marias-mann|2 2 brown sand|hills|tunic|curly beard-full|tools|Matt 13,55
+anna|2 5 blue grey|jerusalem|dress|shawl|raised-hands|Luk 2,37
+vismennene|3 4 purple saffron|night+others|mantle|beard-long turban|star|Matt 2,9
+herodes-den-store|2 1 purple red|arches|royal|curly beard-pointed crown|star|Matt 2,7
+augustus|1 3 linen purple|arches|drape|short laurel|scroll|Luk 2,1
+kvirinius|1 3 linen red|arches|drape|short|scroll|Luk 2,2
+tiberius|1 1 linen purple|arches|drape|short laurel|coins|Luk 3,1
+johannes-doperen|3 2 brown rust|lake|hair|locks beard-full|water|Mark 1,5
+herodes-antipas|2 1 purple saffron|lake|royal|curly beard-short crown|cup|Mark 6,21
+herodias|2 1 red purple|lake|dress|bun circlet||Mark 6,17
+peter|2 4 blue saffron|lake|drape|curly beard-full|keys|Matt 16,19
+andreas|2 2 green wool|lake|tunic|locks beard-full|fish|Joh 6,9
+jakob-sebedeus|2 1 rust sand|lake|tunic|curly beard-full|net|Matt 4,21
+johannes-apostel|2 2 red green|lake|drape|locks|pen|Joh 21,24
+sebedeus|2 5 blue brown|lake|tunic|beard-long headcloth|net|Matt 4,21
+filip|2 1 sand green|lake|tunic|short beard-full|bread|Joh 6,7
+natanael|2 2 wool blue|lake|tunic|curly beard-short|figs|Joh 1,48
+bartolomeus|2 1 rust blue|lake|drape|short beard-full|scroll|Joh 1,45
+matteus|2 1 purple sand|lake|drape|short beard-full|coins|Matt 9,9
+levi-levi-sonn-av-alfeus-tolleren-som-ble-kalt-av-jesus|2 1 saffron blue|lake|tunic|short beard-full|coins|Luk 5,27
+tomas|2 1 teal wool|jerusalem|drape|curly beard-short|open-hand|Joh 20,27
+simon-seloten|2 1 red brown|lake|tunic|locks beard-pointed|dagger|Luk 6,15
+judas-iskariot|2 1 brown saffron|jerusalem|mantle|short beard-pointed|purse|Matt 26,15
+mattias|2 2 blue wool|jerusalem|drape|short beard-full|lots|Apg 1,26
+josef-barsabbas|2 4 green sand|jerusalem|drape|curly beard-full|lots|Apg 1,26
+nikodemus|2 4 blue linen|night|mantle|beard-long turban|lamp|Joh 3,2
+kvinnen-ved-bronnen|2 1 rust saffron|hills|dress|shawl|jar|Joh 4,28
+mannen-ved-betesda-dammen|2 4 sand brown|jerusalem|tunic|locks beard-full|mat|Joh 5,9
+den-blindfodte-mannen|2 1 wool brown|jerusalem|tunic|short beard-short|water|Joh 9,7
+lasarus|2 2 linen wool|hills|tunic|curly beard-short|linen-cloth|Joh 11,44
+marta|2 1 rust wool|hills|dress|shawl|cooking-pot|Luk 10,40
+maria-betania|2 2 blue rose|hills|dress|long|ointment|Joh 12,3
+maria-magdalena|2 6 red green|garden|dress|shawl|ointment|Mark 16,1
+salome-sebedeus-kone|2 4 purple wool|garden|dress|veil|ointment|Mark 16,1
+johanna|2 1 teal purple|lake|dress|braids band|coins|Luk 8,3
+susanna|2 2 rose wool|lake|dress|veil|coins|Luk 8,3
+sakkeus|2 1 saffron red|hills|tunic|short beard-pointed|sycamore|Luk 19,4
+bartimeus|2 1 brown sand|hills|tunic|locks beard-full|garment|Mark 10,50
+jairus|2 4 blue sand|lake|mantle|beard-full turban|raised-hands|Mark 5,22
+jairus-datter|2 1 rose wool|lake|dress|long|bread|Mark 5,43
+enkens-sonn-fra-nain|2 1 wool blue|hills|tunic|curly|mat|Luk 7,14
+den-rike-unge-mannen|2 2 purple saffron|hills|mantle|curly circlet|purse|Matt 19,22
+kaifas|2 4 linen blue|jerusalem|ephod|beard-long gold-plate|garment|Matt 26,65
+annas|2 5 linen purple|jerusalem|linen|beard-long turban||Joh 18,13
+malkus|2 1 sand red|jerusalem|tunic|short beard-short|torch|Joh 18,3
+pontius-pilatus|1 1 linen red|arches|drape|short|basin|Matt 27,24
+barabbas|2 1 brown black|jerusalem|tunic|locks beard-full|chains-broken|Matt 27,26
+simon-fra-kyrene|3 1 wool rust|jerusalem|tunic|curly beard-short|cross|Luk 23,26
+josef-arimatea|2 4 purple sand|garden|mantle|beard-full turban|linen-cloth|Mark 15,46
+kleopas|2 1 green wool|hills|tunic|curly beard-full|bread|Luk 24,35
+teofilus|1 3 linen blue|arches|drape|curly beard-short|scroll|Luk 1,3
+# ── urkirken ──
+stefanus|2 2 linen red|jerusalem|drape|curly beard-short|stones|Apg 7,59
+filip-evangelisten|2 2 blue wool|desert|drape|locks beard-short|chariot-wheel|Apg 8,29
+den-etiopiske-hoffmannen|5 1 saffron purple|desert|mantle|short turban|open-scroll|Apg 8,28
+kandake|5 1 purple saffron|desert|royal|braids crown||Apg 8,27
+paulus|2 4 wool red|arches|drape|bald beard-pointed|pen|Gal 6,11
+barnabas|2 3 green saffron|arches|drape|curly beard-full|purse|Apg 4,37
+ananias-damascus|2 4 blue wool|arches|drape|beard-full turban|open-hand|Apg 9,17
+ananias-ananias-ektemann-til-safira-som-solgte-en-eiendom-og-holdt-tilbake-deler-av-inntekten|2 1 purple sand|jerusalem|drape|short beard-full|purse|Apg 5,2
+safira|2 1 saffron purple|jerusalem|dress|bun|purse|Apg 5,2
+kornelius|1 3 wool red|arches|roman|short|raised-hands|Apg 10,30
+tabita|2 2 teal wool|lake|dress|shawl|needle|Apg 9,39
+simon-garver|2 4 brown rust|lake|tunic|beard-full band|mat|Apg 10,6
+aeneas|2 4 green sand|lake|tunic|locks beard-full|mat|Apg 9,34
+agabus|2 4 brown wool|arches|mantle|locks beard-long|belt|Apg 21,11
+rode|2 2 saffron blue|jerusalem|dress|braids band|gate|Apg 12,13
+silas|2 1 rust green|arches|drape|locks beard-full|chains-broken|Apg 16,26
+lydia|1 2 purple rose|arches|dress|bun|purple-cloth|Apg 16,14
+akvilas|2 1 brown green|arches|tunic|short beard-full|tent-cloth|Apg 18,3
+priskilla|1 2 rust teal|arches|dress|bun|tent-cloth|Apg 18,3
+apollos|3 1 linen saffron|arches|drape|curly beard-short|open-scroll|Apg 18,28
+demetrius-solvsmed|1 1 blue rust|greek-temple|drape|short beard-full|temple|Apg 19,24
+eutychus|1 2 wool green|arches|tunic|curly|window|Apg 20,9
+sjevas-sonner|2 1 brown blue|arches+others|tunic|locks beard-full|garment|Apg 19,16
+claudius-lysias|1 1 wool red|jerusalem|roman|roman-helmet|letter|Apg 23,25
+lysias|1 2 wool red|jerusalem|roman|short|letter|Apg 23,25
+feliks|1 3 linen purple|arches|drape|short|purse|Apg 24,26
+porcius-festus|1 1 linen rust|arches|drape|short|scroll|Apg 25,1
+herodes-agrippa-ii|2 1 purple blue|arches|royal|curly beard-short crown||Apg 25,23
+berenike|2 1 purple rose|arches|dress|bun circlet||Apg 25,23
+julius|1 3 sand red|lake|roman|roman-helmet|ship|Apg 27,1
+publius|1 4 linen green|lake|drape|short|bread|Apg 28,7
+timoteus|1 2 wool blue|arches|drape|curly|open-scroll|2Tim 3,15
+lois|2 5 blue grey|arches|dress|shawl|scroll|2Tim 1,5
+eunike|2 2 teal rose|arches|dress|veil|scroll|2Tim 1,5
+fobe|1 2 rust wool|arches|dress|bun|letter|Rom 16,1
+tertius|1 1 linen brown|arches|drape|short|pen|Rom 16,22
+epafroditus|2 2 green wool|arches|drape|curly beard-short|bundle|Fil 4,18
+onesimus|2 1 sand blue|arches|tunic|short|letter|Filem 1,12
+filemon|1 4 blue wool|arches|drape|short beard-full|letter|Filem 1,1
+demas|1 1 rust sand|arches|drape|short beard-short|staff|2Tim 4,10
+lukas|1 2 blue red|arches|drape|curly beard-short|pen|Luk 1,3
+karpus|2 4 brown rust|arches|drape|short beard-full|garment|2Tim 4,13
+onesiforus|2 1 green rust|arches|drape|curly beard-full|chains|2Tim 1,16
+tykikus|2 1 wool teal|arches|tunic|curly beard-short band|letter|Kol 4,7
+jakob-jesu-bror|2 4 linen brown|jerusalem|drape|locks beard-long|letter|Jak 1,1
+judas-jesu-bror|2 1 brown wool|jerusalem|drape|locks beard-full|letter|Jud 1,1
+de-tolv-apostlene|2 1 wool blue|lake+others|drape|locks beard-full|staff|Mark 6,8
+de-elleve|2 4 wool green|jerusalem+others|drape|locks beard-full||Matt 28,16
+filips-fire-dotre|2 1 rose wool|arches+others|dress|braids|scroll|Apg 21,9
+hamans-10-sonner|2 1 red black|ziggurat+others|mantle|beard-pointed tall-hat|lots|Est 9,24
+# ── ikke mennesker ──
+gud||burning-bush||||2Mos 3,2
+jesus||cross-at-dawn||||1Pet 2,24
+den-hellige-and||descending-dove||||Luk 3,22
+gabriel|2 5 linen linen|night+radiance|mantle|locks|open-hand|Luk 1,28
+mikael|2 6 linen linen|night+radiance|mantle|locks|sword|Åp 12,7
+herrens-engel|2 4 linen linen|night+radiance|mantle|locks||Dom 13,6
+rafael|2 5 linen linen|night+radiance|mantle|curly|fish|
+suriel|2 6 linen linen|night+radiance|mantle|curly|lamp|
+satan||serpent||||Åp 12,9
+abaddon||abyss||||Åp 9,11
+belial||serpent||||2Kor 6,15
+asasel||scapegoat||||3Mos 16,10
+antikrist||broken-crown||||2Tess 2,8
+sina||mountain||||2Mos 19,18
+immanuel|2 1 linen blue|night|dress|veil|baby|Jes 7,14
+profeten||cross-at-dawn||||5Mos 18,15
+sjilo||cross-at-dawn||||1Mos 49,10
+spire||cross-at-dawn||||Sak 6,12
+artemis||idol-crown||||Apg 19,27
+zevs||idol-lightning||||Apg 14,12
+baal-kanaaneisk-gud-dyrket-av-israelittene||idol-horns||||1Kong 18,26
+baal-sebub||idol-wood||||2Kong 1,2
+astarte||idol-moon||||1Kong 11,5
+molok||idol-fire+hills||||3Mos 18,21
+kemosj||idol-horns+desert||||1Kong 11,7
+marduk||idol-sun+ziggurat||||Jer 50,2
+nebo||idol-tablet||||Jes 46,1
+nergal||idol-mane||||2Kong 17,30
+tammuz||idol-wood+two-cities||||Esek 8,14
+sikkut||idol-sun+night||||Amos 5,26
+kijjun||idol-sun+desert||||Amos 5,26
+anammelek||idol-fire+two-cities||||2Kong 17,31
+meni||idol-moon+night||||Jes 65,11
+naama-sofars-hjemby-naama-ikke-en-person-men-et-stedsnavn-knyttet-til-jobs-venn-sofar||town+desert||||Job 2,11
+dan-stedsnavnet-dan-nevnt-i-1-mosebok-1414-ikke-en-person||town+city-wall||||1Mos 14,14
+silla|2 1 teal saffron|garden|dress|band long|scarlet-cord|1Mos 4,19
+esjan||town+tents||||Jos 15,52
+asor||town+garden||||Jos 11,10
+ohola||town+two-cities||||Esek 23,4
+oholiba||town+night||||Esek 23,4
+jisreel-by-i-jisreel-dalen-der-kong-joram-la-syk-kjent-som-jisreel-byen-i-issakars-stamme||town+hills||||1Kong 21,1
+jisreel-by-i-juda-stammes-fjellbygd-nevnt-i-josva-1556||town+sinai||||Jos 15,56
+# ── barn og kvinner som titlene ikke forteller om ──
+jesu-sostre|2 2 blue sand|lake+others|dress|locks shawl|jar|Mark 6,3
+lo-ruhama|2 2 rose wool|hills|dress|braids|purse|Hos 1,6
+lo-ammi|2 2 sand green|two-cities|tunic|curly|writing-tablet|Hos 1,9
+maher-sjalal-hasj-bas|2 1 wool red|two-cities|tunic|short|writing-tablet|Jes 8,1
+ikabod|2 1 grey wool|tents|dress|shawl|baby|1Sam 4,21
+abia-jeroboams-sonn|1 2 blue linen|two-cities|tunic|curly|bread|1Kong 14,3
+ukjent-datter-gift-med-kaifas|2 1 teal linen|arches|dress|bun|lamp|Joh 18,13
+# ── to som mangler i personlista, klare når de legges inn ──
+joakas-josias-sonn|2 2 green saffron|pyramids|royal|curly beard-short crown|chains|2Kong 23,33
+simeon-i-tempelet|2 5 wool blue|jerusalem|mantle|locks beard-long|baby|Luk 2,28

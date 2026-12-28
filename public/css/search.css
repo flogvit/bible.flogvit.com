@@ -38,6 +38,11 @@
   margin-top: 4px;
   line-height: 1.48;
 }
+/* A person has a face before the name. */
+:is(.sr-other, .sr-person):has(> .person-small) { position: relative; padding-left: 54px; }
+:is(.sr-other, .sr-person) > .person-small { position: absolute; left: 0; top: 10px; }
+.sr-person:has(> .person-small) { padding-left: 82px; }
+.sr-person > .person-small { left: 16px; top: 16px; width: 54px; height: 54px; }
 .sr-small-head { margin: 24px 0 2px; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
 
 .sr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 8px; max-width: 44rem; margin-top: 12px; }
