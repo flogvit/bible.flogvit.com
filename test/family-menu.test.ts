@@ -8,29 +8,14 @@
 // FORMEN (kopien er gyldig, ellers måler de andre ingenting).
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { FAMILY_MENU, FlogvitMenu, SELF_PRODUCT } from '../src/views/layout.tsx';
 import { Hono } from 'hono';
 import { contextStorage } from 'hono/context-storage';
 import { LOCALES, href, makeT, type Locale } from '../src/lib/i18n.ts';
+import { portalDir } from './portal-dir.ts';
 
 const ROOT = resolve(import.meta.dir, '..');
-
-/**
- * portal/ ligger ved siden av bibel-utsjekken (flogvit.com/bibel). Et
- * arbeidstre et annet sted (orkesterets `traer/…`) har ingen søsken-portal,
- * så den slås opp ved siden av hovedutsjekken arbeidstreet tilhører — samme
- * oppslag som gallery og dedup bruker for locales.json.
- */
-function portalDir(): string | null {
-  const beside = resolve(ROOT, '../portal');
-  if (existsSync(beside)) return beside;
-  const git = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: ROOT });
-  const commonDir = git.stdout.toString().trim();
-  if (!commonDir) return null;
-  const viaMain = resolve(dirname(dirname(commonDir)), 'portal');
-  return existsSync(viaMain) ? viaMain : null;
-}
 
 const PORTAL = portalDir();
 const PORTAL_FILE = PORTAL ? resolve(PORTAL, 'design/family-menu.json') : null;

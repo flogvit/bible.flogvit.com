@@ -12,7 +12,7 @@ import { cookieChoiceForAccount, EDITION_PREF, refreshedPrefsCookie } from './ed
 import type { Locale } from './i18n.ts';
 
 // Leses ved kall-tid så tester kan peke på en mock-server.
-function accountApiUrl(): string {
+export function accountApiUrl(): string {
   return (
     process.env.ACCOUNT_API_URL ||
     (process.env.NODE_ENV === 'production' ? 'http://konto:3020' : 'http://localhost:3020')
@@ -51,7 +51,7 @@ const TIMEOUT_MS = 2500;
 const SESSION_COOKIE = 'fv-session';
 
 /** This site's name in konto's service passes (`PASS_SERVICES`, flogvit-com#520). */
-const PASS = 'bible';
+export const PASS = 'bible';
 
 export interface SessionUser {
   id: number;

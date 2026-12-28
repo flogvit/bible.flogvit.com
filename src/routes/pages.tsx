@@ -22,6 +22,7 @@ import changes from './pages/changes.tsx';
 import shared from './pages/shared.tsx';
 import figures from './pages/figures.tsx';
 import atlasPage from './pages/atlas.tsx';
+import subscription from './pages/subscription.tsx';
 import reading from './pages/reading.tsx';
 
 const pages = new Hono<AppEnv>();
@@ -45,6 +46,7 @@ pages.route('/', mcp);
 pages.route('/', misc);
 pages.route('/', figures);
 pages.route('/', atlasPage);
+pages.route('/', subscription);
 pages.route('/', reading);
 
 export default pages;

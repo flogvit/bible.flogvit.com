@@ -46,6 +46,8 @@ export const STATIC_PATHS: readonly string[] = [
   '/dager',
   '/paralleller',
   '/statistikk',
+  // What it costs to keep things (#414).
+  '/abonnement',
   // The large map (#422).
   '/kart',
   // Endringsloggen. Samme slag som /om og /tilgjengelighet: en fast,
