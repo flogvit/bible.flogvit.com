@@ -16,7 +16,7 @@
 // ville gått til overskriften. Reglene er de samme som utgaveimporten bruker
 // (`toOsnbNumbering`, #200): egen nummerering → osmain → osnb.
 
-import { UKVN_PART_SIZE, ukvnDecode, ukvnEncode, type UkvnMappingFile } from '@free-bible/kvn';
+import { CrossMapper, UkvnMapper, ukvnDecode, ukvnEncode, type UkvnMappingFile } from '@free-bible/kvn';
 
 // Rendreren, OSIS-tabellen og markdown-formen deles med frakoblet lesing
 // (public/js/commentary-render.js), så siden og det nedlastede kapittelet
@@ -147,34 +147,18 @@ export interface OsnbAt {
 
 /**
  * Oversetter (bok, kapittel, vers) i en mappings nummerering til osnb. `end`
- * velger SISTE osnb-vers når et osmain-vers er delt (en salmes overskrift og
- * tekst), ellers det første — så et område dekker hele det delte verset.
+ * velger SISTE osnb-vers når verset står i flere (en salmes overskrift og
+ * tekst), ellers det første — så et område dekker hele verset.
  */
 export type ToOsnb = (book: number, chapter: number, verse: number, end?: boolean) => OsnbAt;
 
 export function osnbTranslator(source: UkvnMappingFile, osnb: UkvnMappingFile): ToOsnb {
-  const toKvn = new Map<number, number>();
-  for (const e of source.map) if (!toKvn.has(e.tkvnFrom)) toKvn.set(e.tkvnFrom, e.kvnFrom);
-  const kvnToOsnb = new Map<number, number>();
-  for (const e of osnb.map) kvnToOsnb.set(e.kvnFrom, e.tkvnFrom);
-  const sourceKvn = (tkvn: number): number => toKvn.get(tkvn) ?? tkvn;
-  const osnbTkvn = (kvn: number): number => kvnToOsnb.get(kvn) ?? kvn;
+  const cross = new CrossMapper(new UkvnMapper(source), new UkvnMapper(osnb));
   return (book, chapter, verse, end = false) => {
-    if (verse === 0) {
-      // Innledningen står foran kapittelets første vers, der det havner.
-      const first = ukvnDecode(osnbTkvn(sourceKvn(ukvnEncode(book, chapter, 1))));
-      return { chapter: first.chapter, verse: 0 };
-    }
-    const kvn = sourceKvn(ukvnEncode(book, chapter, verse));
-    const parts: number[] = [];
-    for (let p = 1; p < UKVN_PART_SIZE; p++) {
-      const t = kvnToOsnb.get(kvn - (kvn % UKVN_PART_SIZE) + p);
-      if (t === undefined) break;
-      parts.push(t);
-    }
-    const target = parts.length ? parts[end ? parts.length - 1 : 0]! : osnbTkvn(kvn);
-    const d = ukvnDecode(target);
-    return { chapter: d.chapter, verse: d.verse };
+    // Innledningen (vers 0) står foran kapittelets første vers, der det havner.
+    const places = cross.places(ukvnEncode(book, chapter, verse || 1));
+    const at = ukvnDecode(end ? places.at(-1)! : places[0]!);
+    return { chapter: at.chapter, verse: verse && at.verse };
   };
 }
 

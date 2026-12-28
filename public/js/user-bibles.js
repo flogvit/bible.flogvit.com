@@ -4,7 +4,8 @@
 // inn som undertekst-linje per vers. Øya utvider også bibelvelgeren med egne
 // bibler og respekterer settings.hiddenBibles.
 
-import { getChapter, getUserBibles } from './offline-db.js';
+import { getUserBibles } from './offline-db.js';
+import { ownChapter } from './own-chapter.js';
 import { readStrings } from './locale.js';
 import { readJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
@@ -27,9 +28,22 @@ const bookId = parseInt(ds.bookId || '', 10);
 const chapter = parseInt(ds.chapter || '', 10);
 if (bookId && chapter) init();
 
+/** The address with us of a verse on the page: with another numbering chosen it is not the number shown. */
+const addressOf = (verseEl) => verseEl.dataset.osnb || `${chapter}-${verseEl.dataset.verseNum}`;
+
+/** The text for each verse on the page, by its address with us; null when the translation has none of them. */
+async function textsOf(bible) {
+  const texts = new Map();
+  const chapters = new Set([...document.querySelectorAll('.verse')].map((v) => Number(addressOf(v).split('-')[0])));
+  for (const c of chapters) {
+    for (const v of (await ownChapter(bookId, c, bible))?.verses || []) texts.set(`${c}-${v.verse}`, v.text);
+  }
+  return texts.size ? texts : null;
+}
+
 async function applyUserPrimary(userBibleId, bibles) {
-  const stored = await getChapter(bookId, chapter, userBibleId);
   const meta = bibles.find((b) => b.id === userBibleId);
+  const texts = meta && (await textsOf(meta));
   const name = meta ? meta.name : t('is.ownTranslation');
   const verses = document.querySelector('[data-verses]');
   // Kan kjøres to ganger: først fra den lokale kopien, så igjen når synken
@@ -37,17 +51,15 @@ async function applyUserPrimary(userBibleId, bibles) {
   document.querySelector('.user-bible-note')?.remove();
   const note = document.createElement('p');
   note.className = 'user-bible-note';
-  if (!stored) {
+  if (!texts) {
     note.textContent = t('is.chapterMissingInOwn', { name, fallback: fallbackName() });
     verses?.before(note);
     return;
   }
-  const byVerse = new Map(stored.verses.map((v) => [v.verse, v.text]));
   document.querySelectorAll('.verse').forEach((verseEl) => {
-    const n = parseInt(verseEl.dataset.verseNum || '', 10);
     const plain = verseEl.querySelector('[data-verse-plain]');
     if (!plain) return;
-    const text = byVerse.get(n);
+    const text = texts.get(addressOf(verseEl));
     if (text !== undefined) {
       plain.textContent = text;
       // `lang` var osnb-tekstens; en egen bibels språk vet vi ikke (3.1.2, #163).
@@ -61,21 +73,18 @@ async function applyUserPrimary(userBibleId, bibles) {
 }
 
 async function applyUserSecondary(userSecondaryId, bibles) {
-  const stored = await getChapter(bookId, chapter, userSecondaryId);
-  if (!stored) return;
   const meta = bibles.find((b) => b.id === userSecondaryId);
-  const label = meta ? meta.name : t('is.ownTranslation');
-  const byVerse = new Map(stored.verses.map((v) => [v.verse, v.text]));
+  const texts = meta && (await textsOf(meta));
+  if (!texts) return;
   document.querySelectorAll('.verse').forEach((verseEl) => {
-    const n = parseInt(verseEl.dataset.verseNum || '', 10);
-    const text = byVerse.get(n);
+    const text = texts.get(addressOf(verseEl));
     if (text === undefined || verseEl.querySelector('.secondary-verse')) return;
     const div = document.createElement('div');
     div.className = 'secondary-verse';
     const span = document.createElement('span');
     span.className = 'undertekst-label';
     span.setAttribute('aria-hidden', 'true');
-    span.textContent = label;
+    span.textContent = meta.name;
     div.append(span, text);
     verseEl.querySelector('[data-verse-text]')?.after(div);
   });

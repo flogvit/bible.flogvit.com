@@ -9,6 +9,13 @@
 **Bug fixes**
 - “Continue” on the front page has the colour and the cover of its book for Chronicles, the Song of Songs and Revelation too, and the cover no longer lies over the words.
 
+## 2026-12-28 — Every verse at its own number
+
+**Bug fixes**
+- Your own translation is shown at the right verses, also when it numbers them another way than we do: Malachi 4 of an English Bible stands at Malachi 3:19–24, and the psalms with a numbered title are no longer one verse off. Translations you have uploaded before are right without a new upload.
+- Psalm 54 has its title in verse 1 in most translations, and 3 John 15, Revelation 12:18 and 1 Chronicles 5:2 have their text where it was missing.
+- The Norwegian Bible of 1930 has every verse where it belongs. More than a hundred verses, most of them in the Psalms, stood together with the verse before.
+
 ## 2026-12-28 — What a subscription costs
 
 **New features**

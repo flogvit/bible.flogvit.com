@@ -697,6 +697,7 @@ function VerseBlock({
       id={`v${n}`}
       class={initial ? 'verse is-initial' : 'verse'}
       data-verse-num={n}
+      data-osnb={data.osnbChapter === v.chapter && data.osnbVerse === n ? undefined : `${data.osnbChapter}-${data.osnbVerse}`}
       data-verse-id={`${bookId}-${v.chapter}-${n}`}
       data-ref={verseRefLabel(bookId, v.chapter, n)}
     >
