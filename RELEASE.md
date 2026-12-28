@@ -5,6 +5,7 @@
 **New features**
 - Open a verse, and you see everybody it names, with a way to each of them.
 - God is among the people of every chapter that names him, also in Habakkuk 1, where the Lord answers the prophet. So is the Holy Spirit, and so is Jesus where he speaks without being named, as in Matthew 5.
+- Matthew Henry's commentary on Jeremiah can be read in Norwegian Bokmål.
 
 ## 2026-12-28 — A picture for every chapter
 
