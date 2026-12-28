@@ -558,7 +558,7 @@ export function registerTools(server: McpServer): void {
     'get_person',
     {
       title: 'A person in the Bible',
-      description: 'One person: summary, family, related people and key events with the passages where they happen.',
+      description: 'One person, or a group such as the apostles or the Pharisees: summary, family or members, related people and key events with the passages where they happen.',
       inputSchema: { id: z.string().describe('Person id from search_people or get_chapter_study, e.g. "tamar-juda".'), mapping: labelMapping, language },
       annotations: READ_ONLY,
     },
@@ -588,6 +588,7 @@ export function registerTools(server: McpServer): void {
         x.summary,
       ];
       if (family.length) s.push(`## Family (person ids)\n${family.join('\n')}`);
+      if (x.members?.length) s.push(`## Members known by name (person ids)\n${x.members.join(', ')}`);
       if (x.relatedPersons?.length) s.push(`## Related (person ids)\n${x.relatedPersons.join(', ')}`);
       if (x.keyEvents?.length) s.push(`## Key events\n${x.keyEvents.map((e) => `- **${e.title}** (${verseRefs(e.verses)}): ${e.description}`).join('\n')}`);
       return text(s.join('\n\n') + numberedAs(numbering.id));

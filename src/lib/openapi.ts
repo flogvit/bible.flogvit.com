@@ -550,7 +550,8 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'People',
     summary: 'One person, with family and mentions',
     description:
-      'Old spellings are redirected rather than 404-ed: an id with `ø`/`æ`/`å`, and the 68 corrected ids, answer `301` to the canonical address with the query kept (#61).',
+      'A group, such as the apostles, has `kind: "group"` and `members`, the ids of those known by name. '
+      + 'Old spellings are redirected rather than 404-ed: an id with `ø`/`æ`/`å`, and the 68 corrected ids, answer `301` to the canonical address with the query kept (#61).',
     params: [pp('id', 'The person id, as handed out in `id`.', 'abraham')],
     lang: true,
     responses: {

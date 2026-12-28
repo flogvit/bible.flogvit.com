@@ -16,12 +16,14 @@ import { personBook } from './person-pictures.ts';
 import { personLinksKey, type Family, type PersonLinks } from './person-links.ts';
 
 /**
- * The eight roles a reader can choose. In the data a role is free text, already
+ * The roles a reader can choose. In the data a role is free text, already
  * in the language of the row: 382 different ones in Norwegian. The words here
- * are what these eight are called there; the key is the address
+ * are what they are called there; the key is the address
  * (`/personer/rolle/konge`) and the dictionary has the label.
  */
 const ROLE_WORDS = {
+  /** Not a word in the data: every group has it (#418). */
+  gruppe: [],
   konge: ['konge', 'king'],
   profet: ['profet', 'prophet'],
   prest: ['prest', 'priest', 'øversteprest', 'yppersteprest', 'high priest'],
@@ -78,6 +80,8 @@ export interface PersonRow {
   /** How many places in the Bible name the person. */
   mentions: number;
   search: string;
+  /** The ones we know by name in a group. */
+  members?: string[];
 }
 
 export interface StoryRow {
@@ -132,7 +136,8 @@ export const personRows = async () =>
         name: p.name,
         title: p.title,
         era: p.era,
-        roles: [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
+        roles: p.kind === 'group' ? ['gruppe' as const] : [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
+        ...(p.kind === 'group' && { members: p.members ?? [] }),
         book: personBook(p),
         mentions: p.references?.length ?? 0,
         search: [p.title, p.summary, ...p.roles, ...(p.aliases ?? [])].join(' ').toLowerCase(),
@@ -148,6 +153,9 @@ export async function people(): Promise<(ids: readonly string[]) => PersonRow[]>
   byId.set(rows, index);
   return (ids) => ids.map((id) => index.get(id)).filter((p) => p !== undefined);
 }
+
+/** The groups somebody is in. */
+export const groupsOf = async (id: string): Promise<PersonRow[]> => (await personRows()).filter((p) => p.members?.includes(id));
 
 /** «Simeon (Leah's son)» under a face is Simeon. */
 export const faceName = (name: string) => name.replace(/\s*\(.*$/, '');
