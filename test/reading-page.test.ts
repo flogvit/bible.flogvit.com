@@ -160,3 +160,28 @@ describe('the commentary is fetched when a part is opened', () => {
     expect((await fetch(url('/nb/joh/99/kommentar'))).status).toBe(404);
   });
 });
+
+test('wide screen: the small covers of the group carry their short names, whole, in every language (#415)', async () => {
+  await page.setViewport(WIDE);
+  const wrong: string[] = [];
+  let seen = 0;
+  // One book from each group.
+  for (const slug of ['1mos', 'jos', 'job', 'jes', 'hos', 'matt', 'rom', 'hebr'])
+    for (const locale of LOCALES) {
+      await page.navigate(url(`/${locale}/${slug}/1`));
+      const { count, cut } = await run<{ count: number; cut: string[] }>(`
+        await document.fonts.ready;
+        const covers = [...document.querySelectorAll('.rd-left .rd-grid-books .is-near')];
+        const cut = covers.filter((cover) => {
+          const range = document.createRange();
+          range.selectNodeContents(cover.querySelector('.rd-abbr'));
+          const name = range.getBoundingClientRect(), box = cover.getBoundingClientRect(), art = cover.querySelector('svg').getBoundingClientRect();
+          return !name.width || name.left < box.left || name.right > box.right || name.bottom > art.top + 1;
+        });
+        return { count: covers.length, cut: cut.map((cover) => cover.textContent) };`);
+      seen += count;
+      wrong.push(...cut.map((name) => `${locale}: ${name}`));
+    }
+  expect(wrong).toEqual([]);
+  expect(seen).toBeGreaterThanOrEqual(8 * 60);
+});
