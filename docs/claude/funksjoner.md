@@ -144,6 +144,12 @@ same sound, a letter wrong. Sound and spelling are only asked when the word is n
   `src/lib/study-lists.ts`, never from `getAllPersonsData()` in a route (8 MB per
   request). A new list uses `ListResult`, `LinkRow` and `Pager` in
   `src/views/felles.tsx`. Guard: `test/lists.test.ts`, which crawls to every row.
+- **Not everybody in the list is a person (#449):** `kind` on a person (free-bible)
+  is `group`, `god`, `angel`, `satan` or `idol`, and a person has none. God and the
+  Holy Spirit stand by themselves over the count on `/personer` and are not in it;
+  angels and idols are found by `/personer/rolle/engel` and `/avgud`. None of them
+  has a role, a period or a lifespan, and the heading of God's page is «What God has
+  done», never «Life». Jesus is among the persons. Guard: `test/beings.test.ts`.
 - **The church year (#346):** `/dager` is the only list; `/lesetekster` is a 301 to
   it. `src/lib/church-year.ts` joins `days` (every language) and `reading_texts`
   (Norwegian) by NAME, and the lectionary decides the date in every language. A

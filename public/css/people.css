@@ -138,6 +138,7 @@
   .pe-page:not(:has(> .pe-family)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .pe-page:not(:has(> .pe-family)) > .pe-life { grid-column: 2; }
   .pe-family > .dt-section:first-child, .pe-life > .dt-section:first-child { margin-top: 0; }
+  .pe-foot { margin-top: 24px; }
   /* The partners side by side, each with their children below. */
   .kin-pairs { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 0; margin-top: 14px; }
   .kin-pair { flex-direction: column; align-items: center; margin: 0; padding: 14px 3px 0; border-top: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); }

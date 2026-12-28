@@ -134,7 +134,7 @@ const FAST_ADRESSE: Record<string, string> = {
   // The ways to every person and story (#343): keys and page numbers in the code.
   '/personer/side/:page': '/personer/side/2',
   '/personer/rolle/:role': '/personer/rolle/dommer',
-  '/personer/rolle/:role/side/:page': '/personer/rolle/prest/side/2',
+  '/personer/rolle/:role/side/:page': '/personer/rolle/konge/side/2',
   '/historier/kategori/:part': '/historier/kategori/skapelsen',
 };
 

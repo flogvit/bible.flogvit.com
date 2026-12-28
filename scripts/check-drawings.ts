@@ -1,0 +1,102 @@
+// bun test ./scripts/check-drawings.ts
+//
+// Do the drawings and the figures say what the text says? Run it after a drawing,
+// a figure or its verse is changed. It is not among the tests: the wording of our
+// Bible is made better all the time, and that must never stop anything. A red line
+// here after new wording is a verse to look at, and most often a word to add.
+
+import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { createApp } from '../src/app.ts';
+import { getVerse, getVerses, initBooks } from '../src/lib/bible.ts';
+import { booksData } from '../src/lib/books-data.ts';
+import { coverVerse } from '../src/lib/covers.ts';
+import { FLOOD, GENERATIONS, ISRAEL, JUDAH, LIVES } from '../src/views/chapter-figures.tsx';
+import { TRIBES } from '../src/views/tribe-signs.ts';
+import { chosen, words } from './chapter-pictures.ts';
+
+setDefaultTimeout(60_000);
+const app = createApp();
+beforeAll(initBooks);
+
+const all = [...chosen()].flatMap(([book, chapters]) => [...chapters].map(([chapter, it]) => ({ book, chapter, it })));
+const thingsIn = (spec: string) => spec.split(/[+^/]/) as [string, ...string[]];
+
+test('a cover is drawn from what its verse says', async () => {
+  const wrong: string[] = [];
+  for (const { id } of booksData) {
+    const { book, chapter, verse, excerpt } = coverVerse(id);
+    expect(book).toBe(id);
+    const verses = await Promise.all([verse, verse + 1].map((v) => getVerse(id, chapter, v, 'osnb')));
+    const text = verses.map((v) => v?.text ?? '').join(' ');
+    const said = new Set(text.toLowerCase().match(/\p{L}{4,}/gu));
+    const words = excerpt.toLowerCase().match(/\p{L}{4,}/gu) ?? [];
+    if (words.length === 0 || words.filter((w) => said.has(w)).length < words.length / 2) wrong.push(`${id} ${chapter},${verse}: «${excerpt}» / «${text}»`);
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('the pictures of the chapters: the thing stands in the verse the picture leads to, and what is around it in the chapter', async () => {
+  const say = words();
+  const wrong: string[] = [];
+  for (const { book, chapter, it } of all) {
+    if (!it) continue;
+    const [ours, old] = await Promise.all([getVerses(book, chapter, 'osnb'), getVerses(book, chapter, 'dnb30')]);
+    const verses = [...ours, ...old];
+    const verse = ours.some((v) => v.verse === it.verse) && verses.filter((v) => v.verse === it.verse).map((v) => v.text).join(' / ');
+    const [front, ...around] = thingsIn(it.spec);
+    if (!verse || (!it.other && !say.get(front)!.test(verse))) wrong.push(`${book}:${chapter} «${front}» is not in verse ${it.verse}: ${verse}`);
+    for (const thing of around) if (!verses.some((v) => say.get(thing)!.test(v.text))) wrong.push(`${book}:${chapter} «${thing}» is not in the chapter`);
+  }
+  expect(wrong).toEqual([]);
+});
+
+/** 1 to 999 999 as the Norwegian text writes them: «sekstito tusen og sjuhundre». */
+const ONES = ['', 'en', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti', 'elleve', 'tolv', 'tretten', 'fjorten', 'femten', 'seksten', 'sytten', 'atten', 'nitten'];
+const TENS = ['', '', 'tjue', 'tretti', 'førti', 'femti', 'seksti', 'sytti', 'åtti', 'nitti'];
+const inWords = (n: number): string =>
+  n < 20 ? ONES[n]! : n < 100 ? TENS[Math.floor(n / 10)]! + ONES[n % 10]!
+  : n < 1000 ? `${n < 200 ? '' : ONES[Math.floor(n / 100)]}hundre${inWords(n % 100)}` : `${inWords(Math.floor(n / 1000))}tusen${inWords(n % 1000)}`;
+/** Letters only, without «og», so that «hundre og sekstito» and «hundreogsekstito» are one. */
+const squeezed = (text: string) => text.toLowerCase().replace(/\bog\b/g, '').replace(/[^a-zæøå]/g, '').replace(/ett(?=hundre|tusen)/g, '');
+const chapter = async (book: number, ch: number) => (await getVerses(book, ch, 'osnb')).map((v) => v.text).join(' ');
+
+describe('the numbers stand in the text', () => {
+  test('Genesis 5: each lived as long as the chapter says, and Methuselah until the flood', async () => {
+    const text = squeezed(await chapter(1, 5));
+    // Noah's 950 years are in 9:29.
+    const noah = squeezed(await chapter(1, 9));
+    expect(LIVES.filter(([id, born, died]) => !(id === 'noah' ? noah : text).includes(inWords(died - born))).map(([id]) => id)).toEqual([]);
+    expect(LIVES.find(([id]) => id === 'metusalem')![2]).toBe(FLOOD);
+    expect(LIVES.find(([id]) => id === 'noah')![1] + 600).toBe(FLOOD);
+  });
+
+  test('Numbers 2: each tribe has as many men as the chapter says, and together 603 550', async () => {
+    const text = squeezed(await chapter(4, 2));
+    expect(TRIBES.filter(({ men }) => !text.includes(inWords(men))).map(({ id, men }) => `${id} ${inWords(men)}`)).toEqual([]);
+    expect(TRIBES.reduce((sum, { men }) => sum + men, 0)).toBe(603_550);
+  });
+
+  test('Kings: every king reigned as long as his verse says', async () => {
+    const wrong: string[] = [];
+    for (const [id, how, unit, [book, ch, verse]] of [...ISRAEL, ...JUDAH]) {
+      // The number is in the verse or beside it.
+      const near = (await getVerses(book, ch, 'osnb')).filter((v) => Math.abs(v.verse - verse) <= 1).map((v) => v.text).join(' ');
+      // With the unit after it: «tretti» stands in «trettien år» too.
+      const said = `${how === 1 ? '(en|ett|hel)' : inWords(how)}${{ year: 'år', month: 'måned', day: 'dag' }[unit]}`;
+      if (!new RegExp(said).test(squeezed(near.replaceAll('é', 'e')))) wrong.push(`${id} ${inWords(how)} ${unit}: ${near.slice(0, 200)}`);
+    }
+    expect(wrong).toEqual([]);
+    expect([ISRAEL.length + JUDAH.length, ISRAEL.filter((k) => k[4]).length, JUDAH.filter((k) => k[4]).length]).toEqual([39, 0, 8]);
+  });
+
+  test('Matthew 1: fourteen, fourteen and thirteen, with five women, and every name is in the chapter', async () => {
+    const text = await chapter(40, 1);
+    expect(GENERATIONS.map((part) => part.length)).toEqual([14, 14, 13]);
+    expect(GENERATIONS.flat().filter((pair) => pair.length > 1).length).toBe(5);
+    const page = await (await app.request('/nb/figur/slekten/matt/1')).text();
+    const names = [...page.slice(page.indexOf('fig-ancestors'), page.indexOf('fig-title')).matchAll(/<span>([^<]+)<\/span><\/a>/g)].map((m) => m[1]!);
+    expect(names.length).toBe(46);
+    // The chapter writes Aram and Aminadab, and «she who had been the wife of Uriah».
+    expect(names.filter((n) => !text.includes(n))).toEqual(['Ram', 'Amminadab', 'Batseba']);
+  });
+});

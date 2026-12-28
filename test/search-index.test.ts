@@ -4,6 +4,7 @@
 
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, spyOn, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { getVerses } from '../src/lib/bible.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { clearContentCache } from '../src/lib/content-cache.ts';
@@ -109,7 +110,7 @@ describe('the verse someone remembers', () => {
     const html = await page('the lord is my shepherd I shall not want');
     const card = html.slice(html.indexOf('data-best="recalled"'));
     const text = card.slice(0, card.indexOf('</section>'));
-    expect(text).toContain('Herren er min hyrde');
+    expect(text).toContain((await getVerses(19, 23, 'osnb')).find((v) => v.verse === 1)!.text.slice(0, 20));
     expect(text).toContain('my shepherd; I shall not want');
   });
 

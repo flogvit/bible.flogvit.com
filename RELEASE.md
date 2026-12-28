@@ -8,6 +8,18 @@
 **Bug fixes**
 - With a language chosen, you get the site in it also when you come from a bookmark or a link in another language. Before, the text around the Bible stayed in the language of the link.
 
+## 2026-12-28 — God is not one among the people
+
+**New features**
+- God and the Holy Spirit stand by themselves above the people. God's page begins with who he is, and tells what he has done; it no longer calls him a leader.
+- Angels and idols have their own lists, and are no longer counted as people.
+
+**Bug fixes**
+- Every article about a person in the Bible is gone through. A role is there only when the Bible gives one, and 320 articles where two people were mixed, or a father was given what his son did, are corrected.
+- More than 130 names are spelled right, most of them English ones.
+- Fathers, mothers and children agree on each other's pages: hundreds of links went to somebody else with the same name.
+- What the Bible says of Satan is on his page, not on that of the idol of Ekron.
+
 ## 2026-12-28 — The Old Testament in our own words
 
 **Polish**

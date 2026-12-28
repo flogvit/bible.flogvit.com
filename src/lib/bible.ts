@@ -1569,6 +1569,12 @@ export interface PersonReference {
   verseId: number;
 }
 
+/**
+ * What is not one human being: a group (#418), and those who are no people at
+ * all (#449). `god` is God and the Holy Spirit, and they stand by themselves.
+ */
+export type PersonKind = 'group' | 'god' | 'angel' | 'satan' | 'idol';
+
 export interface PersonData {
   id: string;
   name: string;
@@ -1581,8 +1587,8 @@ export interface PersonData {
   references?: PersonReference[];
   family?: PersonFamily;
   relatedPersons?: string[];
-  /** The apostles, the Pharisees (#418), with the ids of those we know by name. */
-  kind?: 'group';
+  kind?: PersonKind;
+  /** In a group: the ids of those we know by name. */
   members?: string[];
   keyEvents: PersonKeyEvent[];
 }

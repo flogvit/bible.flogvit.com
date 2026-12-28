@@ -7,7 +7,7 @@
 // content (`sync_version`), looked at no more often than every 30 seconds.
 
 import { wordPattern } from './word-match.ts';
-import { defaultBibleForLanguage, getAllPersonsData, getAllReadingPlansList, getAllStories, getReadingPlanChapterSets, type StoryData, type StoryReference } from './bible.ts';
+import { defaultBibleForLanguage, getAllPersonsData, getAllReadingPlansList, getAllStories, getReadingPlanChapterSets, type PersonKind, type StoryData, type StoryReference } from './bible.ts';
 import { booksData } from './books-data.ts';
 import { getSql } from './db.ts';
 import { contentLanguageChain, currentContentLanguage } from './lang.ts';
@@ -22,8 +22,6 @@ import { personLinksKey, type Family, type PersonLinks } from './person-links.ts
  * (`/personer/rolle/konge`) and the dictionary has the label.
  */
 export const ROLE_WORDS = {
-  /** Not a word in the data: every group has it (#418). */
-  gruppe: [],
   konge: ['konge', 'king'],
   profet: ['profet', 'prophet'],
   prest: ['prest', 'priest', 'øversteprest', 'yppersteprest', 'high priest'],
@@ -32,9 +30,15 @@ export const ROLE_WORDS = {
   apostel: ['apostel', 'apostle'],
   patriark: ['patriark', 'patriarch'],
   matriark: ['matriark', 'matriarch'],
+  // Not words in the data, but what the article is about (`KIND_ROLE`).
+  gruppe: [],
+  engel: [],
+  avgud: [],
 } as const;
 export type RoleKey = keyof typeof ROLE_WORDS;
 export const ROLE_KEYS = Object.keys(ROLE_WORDS) as RoleKey[];
+/** Where the ones who are not one human being are found (#418, #449). God is in no list of them, and Satan is only himself. */
+const KIND_ROLE: Partial<Record<PersonKind, RoleKey>> = { group: 'gruppe', angel: 'engel', idol: 'avgud' };
 const roleOf = (word: string) => ROLE_KEYS.find((k) => (ROLE_WORDS[k] as readonly string[]).includes(word.toLowerCase()));
 
 /** The periods in the order they came, which is not the alphabet's. */
@@ -74,6 +78,7 @@ export interface PersonRow {
   name: string;
   title: string;
   era: string;
+  kind?: PersonKind;
   roles: RoleKey[];
   /** The book that names the person most: its cover stands before the name. */
   book: number;
@@ -136,7 +141,8 @@ export const personRows = async () =>
         name: p.name,
         title: p.title,
         era: p.era,
-        roles: p.kind === 'group' ? ['gruppe' as const] : [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
+        ...(p.kind && { kind: p.kind }),
+        roles: p.kind ? [KIND_ROLE[p.kind]].filter((r) => r !== undefined) : [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
         ...(p.kind === 'group' && { members: p.members ?? [] }),
         book: personBook(p),
         mentions: p.references?.length ?? 0,

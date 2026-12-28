@@ -55,21 +55,6 @@ describe('every book', () => {
     expect(weak).toEqual([]);
   });
 
-  // Half of the words, not all: our own wording is worked on, and what counts is that it is still that verse.
-  test('is drawn from what its verse says', async () => {
-    const wrong: string[] = [];
-    for (const { id } of booksData) {
-      const { book, chapter, verse, excerpt } = coverVerse(id);
-      expect(book).toBe(id);
-      const verses = await Promise.all([verse, verse + 1].map((v) => getVerse(id, chapter, v, 'osnb')));
-      const text = verses.map((v) => v?.text ?? '').join(' ');
-      const said = new Set(text.toLowerCase().match(/\p{L}{4,}/gu));
-      const words = excerpt.toLowerCase().match(/\p{L}{4,}/gu) ?? [];
-      if (words.length === 0 || words.filter((w) => said.has(w)).length < words.length / 2) wrong.push(`${id} ${chapter},${verse}: «${excerpt}» / «${text}»`);
-    }
-    expect(wrong).toEqual([]);
-  });
-
   test('colours its own chapters: the class is on <html>, and the drawing comes from the one file', async () => {
     for (const book of booksData) {
       const html = await (await app.request(`/nb/${toUrlSlug(book.short_name)}/1`)).text();

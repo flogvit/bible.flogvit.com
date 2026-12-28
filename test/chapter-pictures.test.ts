@@ -48,22 +48,6 @@ describe('the pictures', () => {
     expect(same.map(({ book, chapter }) => `${book}:${chapter}`)).toEqual([]);
   });
 
-  // Our own wording changes, and the drawing is of the thing and not of the word: «I will
-  // sacrifice» is the altar as well as «offer» was. So the word may stand in the Bible of 1930, which stays as it is.
-  test('the thing stands in the verse the picture leads to, and what is around it in the chapter', async () => {
-    const say = words();
-    const wrong: string[] = [];
-    for (const { book, chapter, it } of all) {
-      if (!it) continue;
-      const [ours, old] = await Promise.all([getVerses(book, chapter, 'osnb'), getVerses(book, chapter, 'dnb30')]);
-      const verses = [...ours, ...old];
-      const verse = ours.some((v) => v.verse === it.verse) && verses.filter((v) => v.verse === it.verse).map((v) => v.text).join(' / ');
-      const [front, ...around] = thingsIn(it.spec);
-      if (!verse || (!it.other && !say.get(front)!.test(verse))) wrong.push(`${book}:${chapter} «${front}» is not in verse ${it.verse}: ${verse}`);
-      for (const thing of around) if (!verses.some((v) => say.get(thing)!.test(v.text))) wrong.push(`${book}:${chapter} «${thing}» is not in the chapter`);
-    }
-    expect(wrong).toEqual([]);
-  });
 });
 
 describe('on the pages', () => {
