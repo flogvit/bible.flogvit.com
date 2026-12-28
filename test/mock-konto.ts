@@ -17,6 +17,8 @@ export interface MockKontoUser {
   email?: string;
   displayName?: string;
   plusUntil?: string | null;
+  /** Service → the date its pass runs to. */
+  passes?: Record<string, string>;
 }
 
 /** Kontoens svar for en innlogget bruker; `prefs` er kontoens lagrede prefs (portal/PREFS.md). */
@@ -29,6 +31,7 @@ export function kontoUser(user: MockKontoUser, csrf = 'csrf', prefs?: Record<str
       verified: true,
       plus: user.plus,
       plusUntil: user.plusUntil ?? null,
+      passes: user.passes ?? {},
     },
     csrf,
     ...(prefs ? { prefs } : {}),
@@ -43,7 +46,7 @@ export interface MockKontoPut {
 }
 
 /**
- * `sessions` er cookie-verdi → svar, prøvd i rekkefølge med `includes` (som
+ * `sessions` er cookie-verdi (eller app-token) → svar, prøvd i rekkefølge med `includes` (som
  * kopiene gjorde). Alt annet får `fallback` — standard «ikke innlogget».
  * `PUT /api/prefs` legges i `puts` (når den er gitt) og svarer 200.
  */
@@ -60,7 +63,7 @@ export function startMockKonto(
         return Response.json({});
       }
       for (const [value, respond] of Object.entries(sessions)) {
-        if (cookie.includes(`fv-session=${value}`)) return respond();
+        if (cookie.includes(`fv-session=${value}`) || req.headers.get('authorization') === `Bearer ${value}`) return respond();
       }
       return fallback();
     },
