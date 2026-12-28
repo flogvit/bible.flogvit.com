@@ -16,7 +16,7 @@ import { dayBook } from '../src/lib/church-year.ts';
 import { chapterCast, familyOf, faceName, KNOWN_STORIES, storyRows } from '../src/lib/study-lists.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
-import { startServer } from './test-server.ts';
+import { startServer, withRootSize } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 const app = createApp();
@@ -167,7 +167,7 @@ describe('on the pages', () => {
   let chrome: Chrome;
   let page: Page;
   beforeAll(async () => {
-    server = startServer({ idleTimeout: 60, fetch: app.fetch });
+    server = startServer({ idleTimeout: 60, fetch: withRootSize(app.fetch) });
     chrome = await Chrome.launch();
     page = await chrome.open('about:blank');
   }, 60_000);
@@ -195,9 +195,8 @@ describe('on the pages', () => {
     for (const path of ['/nb/personer', '/nb/personer/johannes-doperen', '/en/personer/nebukadnesar', '/de/personer/david', '/nb/1sam/17', '/nb/temaer', '/fi/historier', '/nb/dager']) {
       for (const [width, scale] of [[320, 1], [320, 1.5], [390, 1], [390, 1.5]] as const) {
         await page.setViewport({ width, height: 844 });
-        await page.navigate(`${server.url.origin}${path}`);
+        await page.navigate(`${server.url.origin}${path}?root=${scale * 16}px`);
         out.push(...(await run<string[]>(`
-          document.documentElement.style.fontSize = '${scale * 100}%';
           await new Promise((r) => setTimeout(r, 50));
           const wrong = [];
           if (document.documentElement.scrollWidth > innerWidth) wrong.push('the page is wider than the screen');

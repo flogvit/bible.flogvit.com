@@ -18,3 +18,21 @@ export function startServer(options: {
 }) {
   return Bun.serve({ port: 0, ...options, hostname: '127.0.0.1' });
 }
+
+/**
+ * `fetch` with one thing added: a page asked for with `?root=24px` has that root
+ * font size from its first layout, as for a reader who has large text on the phone.
+ *
+ * Setting the size after the page is laid out is not the same. Once in about 200
+ * loads Chrome does not look at a `@container` rule in rem again when the root
+ * size changes, and that stopped a deploy (#409).
+ */
+export const withRootSize = (fetch: (req: Request) => Response | Promise<Response>) => async (req: Request) => {
+  const url = new URL(req.url);
+  const size = url.searchParams.get('root');
+  if (!size) return fetch(req);
+  url.searchParams.delete('root');
+  return new HTMLRewriter()
+    .on('head', { element: (head) => void head.append(`<style>html { font-size: ${size} !important; }</style>`, { html: true }) })
+    .transform(await fetch(new Request(url, req)));
+};

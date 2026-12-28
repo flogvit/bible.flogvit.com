@@ -225,3 +225,10 @@ hver tekstnode med hebraisk eller gresk; `test/lang-of-parts.test.ts` måler det
 samme uten nettleser.
 Footer-lenka står i den FASTE raden, med fellesdelens `lenketekst()`;
 kommandopalettens `foot.a11y` holdes lik den av testen.
+
+## Large text in a layout test
+
+Ask for the page with `?root=24px` through `withRootSize()` (`test-server.ts`), so
+the size is there from the first layout, as it is for a reader. Setting
+`documentElement.style.fontSize` afterwards is wrong once in about 200 loads where
+a `@container` rule is in rem.
