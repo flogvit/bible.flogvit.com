@@ -40,7 +40,7 @@ export const PERIOD_BOOK: Record<string, number> = {
   creation: 1, patriarchs: 13, exodus: 2, conquest: 6, 'united-kingdom': 10, 'divided-kingdom': 12, exile: 27, return: 15, jesus: 43, 'early-church': 44,
 };
 
-/** The verse a cover is drawn from, in osnb's numbering. `excerpt` is what test/book-covers.test.ts finds there. */
+/** The verse a cover is drawn from, in osnb's numbering. `excerpt` is what it said when the drawing was made; test/book-covers.test.ts sees that it is still that verse. */
 export const coverVerse = (book: number) => coverVerses[book - 1]!;
 
 const WORDS_A_MINUTE = 200;

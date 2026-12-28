@@ -102,8 +102,9 @@ is the book and has the large cover; the chapter the cover is drawn from has the
   the thing. A new one also needs a line in `chapter-pictures-words.txt`: the Norwegian
   words that say it. A `~` after the name is a thing that hangs in the air.
 - **What it may show:** things, animals, places, plants, and small figures without a face.
-  The verse must have the thing in it. The test looks for it in the text we have, so when
-  a verse gets new wording the word may need a place in `chapter-pictures-words.txt`.
+  The verse must have the thing in it: run `bun test ./scripts/check-drawings.ts` when a
+  drawing, a figure or its verse is chosen. It is not among the tests, because new wording
+  in our Bible must never stop anything.
   Nobody is hurt or dies in a picture. Where somebody takes his own life in the chapter,
   the picture is from another part of it and shows nothing of how.
 - **In the band** the picture is part of the page (`views/chapter-picture.tsx`), half a
@@ -129,7 +130,7 @@ page and takes `[data-figure]` out of it. No figure is in the chapter page itsel
   `src/lib/figures.ts` says which chapter has which. A new one needs a line there, a
   component in `DRAWN`, an icon, its texts in all eight languages and a path in
   `test/chapter-figures.test.ts` and `test/pages.ts`. A number from the Bible is
-  checked against `osnb` in that test: add the check with the figure.
+  checked against `osnb` in `scripts/check-drawings.ts`: add the check with the figure.
 - **Names in the figures** come from the people, through `nameInFigure()`: the camp
   and the ages have the names in the reader's own language, the others have them in
   Norwegian and English.

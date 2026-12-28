@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from '
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { getVerse } from '../../src/lib/bible.ts';
 import { closeSql } from '../../src/lib/db.ts';
 import { CLI_USER_AGENT, createHandler } from '../src/server.ts';
 import { MAX_CHECK_TEXT } from '../src/tools.ts';
@@ -183,7 +184,7 @@ describe('check', () => {
     const r = await run(['check', manuscript, '--language', 'nb']);
     expect(r.code).toBe(1);
     expect(r.stdout).toContain('line 1, column 16: Joh 3,16 → Johannes 3:16');
-    expect(r.stdout).toContain('For så høyt har Gud elsket verden');
+    expect(r.stdout).toContain((await getVerse(43, 3, 16, 'osnb'))!.text);
     expect(r.stdout).toContain('line 2, column 1: Sal 23,9 — PROBLEM: Salmene 23 has 6 verses, not 9.');
     expect(r.stdout).toContain('line 4, column 9: Rom 8:28; 9:1');
     expect(r.stdout).toContain('3 Bible references, 1 with problems.');
