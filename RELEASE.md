@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-28 — The language you have chosen
+
+**New features**
+- Choose the language of the site in the settings. The Bible text follows, and can be changed by itself afterwards. Until you choose, the site follows your FLOGVIT account.
+
+**Bug fixes**
+- With a language chosen, you get the site in it also when you come from a bookmark or a link in another language. Before, the text around the Bible stayed in the language of the link.
+
 ## 2026-12-28 — The Nynorsk Bible in our own words
 
 **Polish**

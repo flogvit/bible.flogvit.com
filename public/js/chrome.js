@@ -14,7 +14,6 @@ followTextSize();
 
 function applyPrefs(p) {
   const d = document.documentElement;
-  if (p.lang) d.lang = p.lang;
   if (p.theme === 'light' || p.theme === 'dark') d.dataset.fvTheme = p.theme;
   else delete d.dataset.fvTheme;
   reflectTheme();

@@ -8,7 +8,7 @@
 import type { Context, Next } from 'hono';
 import { getContext } from 'hono/context-storage';
 import { absoluteUrl } from './site-url.ts';
-import { cookieChoiceForAccount, EDITION_PREF, refreshedPrefsCookie } from './edition-choice.ts';
+import { cookieChoicesForAccount, refreshedPrefsCookie } from './edition-choice.ts';
 import type { Locale } from './i18n.ts';
 
 // Leses ved kall-tid så tester kan peke på en mock-server.
@@ -48,7 +48,7 @@ const TIMEOUT_MS = 2500;
 
 // Navnet på kontoens sesjonscookie — brukes bare til å slippe API-kallet for
 // anonyme besøkende. Selve cookien leses av konto; vi videresender rått.
-const SESSION_COOKIE = 'fv-session';
+export const SESSION_COOKIE = 'fv-session';
 
 /** This site's name in konto's service passes (`PASS_SERVICES`, flogvit-com#520). */
 export const PASS = 'bible';
@@ -179,9 +179,9 @@ export async function withSession(c: Context<AppEnv>, next: Next): Promise<void>
   // A choice only this browser has goes to the account first, once; then the
   // account's choice reaches this browser's cookie, so the settings page and
   // the offline reader show what the server shows (#182).
-  const unsaved = user ? cookieChoiceForAccount(cookieHeader, user.prefs) : undefined;
-  if (user && unsaved !== undefined && (await saveOnAccount(cookieHeader, user.csrf, { [EDITION_PREF]: unsaved }))) {
-    user.prefs = { ...user.prefs, [EDITION_PREF]: unsaved };
+  const unsaved = user ? cookieChoicesForAccount(cookieHeader, user.prefs) : null;
+  if (user && unsaved && (await saveOnAccount(cookieHeader, user.csrf, unsaved))) {
+    user.prefs = { ...user.prefs, ...unsaved };
   }
   const refreshed = user && refreshedPrefsCookie(cookieHeader, user.prefs, new URL(c.req.url).hostname);
   if (refreshed) c.header('Set-Cookie', refreshed, { append: true });

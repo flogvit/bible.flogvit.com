@@ -18,6 +18,7 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { IMPORTED_BIBLES } from '../src/lib/editions.ts';
+import { LANG_PREF } from '../src/lib/i18n.ts';
 
 const ROOT = resolve(import.meta.dir, '..');
 
@@ -55,6 +56,10 @@ describe('every edition can be kept on the account', () => {
     expect(refused, `konto (${KONTO_PREFS}) refuses ${refused.join(', ')} with ${pattern}`).toEqual([]);
     // "follow the interface language" is a choice too.
     expect(pattern.test('')).toBe(true);
+  });
+
+  test.skipIf(!KONTO_PREFS)('konto keeps the language chosen on this site (#452)', () => {
+    expect(readFileSync(KONTO_PREFS!, 'utf8')).toContain(`'${LANG_PREF}':`);
   });
 
   test('konto is found from this checkout (the test above is not skipped in silence)', () => {

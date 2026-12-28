@@ -30,3 +30,19 @@ share (`.set-language`, `.set-switch`, `.set-row`, `.set-title`, `.set-note`) ar
 - **The edition in use is never hidden** from the list, also when its language is turned off.
 - «Put everything back» removes the keys of this page and nothing else in `bible-settings`.
   Undo is there until the page is left.
+
+## The language (#452)
+
+The language is `bible.lang` in `fv-prefs`, and on the account for a signed-in reader
+(`portal/PREFS.md`). Empty is «Follow the FLOGVIT account», which is `lang` there.
+
+- **The choice goes before the address** (the owner). `followChosenLanguage()` in
+  `src/lib/chosen-language.ts` sends a page visit to the chosen language with a 302. Without
+  a choice the address decides, so crawlers and new readers see what the link says.
+- **It stands twice in `app.ts`**: before the page cache for a reader without a session, and
+  after the session for one who has it. The account decides there, not the cookie.
+- **Choosing a language lets the edition follow it** (`bible.edition` is emptied). The edition
+  can be chosen by itself afterwards.
+- **An account without `lang` has not chosen.** konto wrote `nb` for everyone until #452, so
+  such a `lang` is taken out of the cookie.
+- «Put everything back» leaves the language alone: the page would leave, and undo with it.
