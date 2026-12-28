@@ -276,6 +276,6 @@ describe('on a wide screen', () => {
     await open({}, SCREEN);
     await choose('layoutMode', 'panel');
     await until(() => document.querySelector('[data-screen]')!.hasAttribute('data-wide') && document.querySelector('iframe')!.contentWindow!.innerWidth === 1240);
-    await frameHas(`(p) => p.documentElement.classList.contains('rd-half')`);
+    await frameHas(`(p) => p.documentElement?.classList.contains('rd-half')`);
   });
 });
