@@ -8,13 +8,16 @@
 import { describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
-import { readableBibleCandidates } from '../src/lib/bible.ts';
+import { getVerses, readableBibleCandidates } from '../src/lib/bible.ts';
 import { IMPORTED_BIBLES, OWN_EDITIONS } from '../src/lib/editions.ts';
 import { loadChapterWithFallback } from '../src/routes/pages/reading.tsx';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const app = createApp();
+
+/** Genesis 1:1 as it is today: our own wording changes. */
+const firstVerse = async (bible: string) => (await getVerses(1, 1, bible)).find((v) => v.verse === 1)!.text;
 
 describe('readableBibleCandidates', () => {
   // Our own editions lead, in the language chain's order; the harvested ones
@@ -130,7 +133,7 @@ describe('kapittel-fallback i ruta', () => {
     const res = await app.request('/nn/1mos/1');
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('I byrjinga skapte Gud');
+    expect(html).toContain(await firstVerse('osnn'));
     expect(html).not.toContain('data-untranslated');
   });
 
@@ -143,7 +146,7 @@ describe('kapittel-fallback i ruta', () => {
     const res = await app.request('/en/1mos/1?bible=osnn');
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('I byrjinga skapte Gud');
+    expect(html).toContain(await firstVerse('osnn'));
     expect(html).not.toContain('data-untranslated');
   });
 
