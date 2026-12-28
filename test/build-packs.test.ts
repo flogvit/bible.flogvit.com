@@ -15,6 +15,7 @@ import { PERSON_ID_ALIASES } from '../src/lib/person-id-aliases.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
 import { resetSongIndex } from '../src/lib/songs.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { startServer } from './test-server.ts';
 import fixture from './search-fold.fixture.json';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -78,7 +79,7 @@ describe('the files', () => {
   const only = ['bible/osnb', 'study/nb', 'references/nb', 'media/all'];
   let index: PackIndex;
   // The suite is off the network (test/preload.ts), so the two public indexes are served here.
-  const server = Bun.serve({ port: 0, fetch: (request) => Response.json(new URL(request.url).pathname.startsWith('/music') ? MUSIC : VIDEO) });
+  const server = startServer({ fetch: (request) => Response.json(new URL(request.url).pathname.startsWith('/music') ? MUSIC : VIDEO) });
   const before = { MUSIC_INDEX_URL: process.env.MUSIC_INDEX_URL, VIDEO_INDEX_URL: process.env.VIDEO_INDEX_URL };
   const forget = () => Promise.all([resetSongIndex(), resetFilmIndex()]);
   beforeAll(async () => {
