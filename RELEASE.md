@@ -1,5 +1,12 @@
 # Release notes
 
+## 2026-12-28 — Maps, and ten drawings that explain the text
+
+**New features**
+- 843 chapters have a map. Press “Map” under the title to see where it happens, and press a place to read the verse that names it. An open ring means that nobody knows exactly where it was.
+- Ten drawings stand in the chapter they explain: how tall Goliath was, Gideon's three hundred against 135,000, who lived at the same time in Genesis 5, the camp in the desert, the kings after Solomon, the family of Jesus in faces, a debt of ten thousand talents you can scroll through, Good Friday hour by hour, the journeys of Paul, and the new Jerusalem laid over the map.
+- Stories, themes and church days show the people they are about.
+
 ## 2026-12-28 — The people of the Bible have a face
 
 **New features**
