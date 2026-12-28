@@ -179,7 +179,7 @@ describe('the search in a list', () => {
     expect(await page.evaluate(() => document.querySelector('p[role=status].sr-only')!.textContent)).toMatch(/^\s*\d+ treff\s*$/);
     await type('');
     await waitFor(`location.search === ''`);
-    expect(await names()).toHaveLength(12);
+    expect(await names()).toHaveLength(14); // God and the Holy Spirit above, and twelve people
   });
 
   test('a number gives that number first, though 12 also begins 120', async () => {
