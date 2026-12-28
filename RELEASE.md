@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-28 — The small covers under the pointer
+
+**Bug fixes**
+- On a wide screen a small cover beside a chapter keeps its colour when you point at it, so the name can be read. It gets a thin frame instead.
+
 ## 2026-12-28 — The apostles, the Pharisees and the others
 
 **New features**

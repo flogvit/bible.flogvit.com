@@ -330,7 +330,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-steps { display: flex; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
   .rd-steps .rd-step { border-radius: 0; }
   .rd-steps .rd-step + .rd-step { border-left: 1px solid var(--line); }
-  @media (hover: hover) { .rd-top-controls button:hover, a.rd-step:hover, .rd-left .rd-cell:not([aria-current='page']):hover { background: var(--paper-2); } }
+  @media (hover: hover) { .rd-top-controls button:hover, a.rd-step:hover, .rd-left .rd-grid:not(.rd-grid-books) > .rd-cell:not([aria-current='page']):hover { background: var(--paper-2); } }
 
   .rd-main .insights-panel { border: 0; }
   @supports selector(details::details-content) {
@@ -360,6 +360,8 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-left .rd-grid-books .rd-cell { min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; border-radius: 2px 4px 4px 2px; background: var(--a); color: var(--t); }
   .rd-left .rd-grid-books .rd-cell svg { order: 1; display: block; width: 100%; height: auto; }
   .rd-left .rd-abbr { padding: 3px 0 2px 6px; font-size: 0.8125rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; text-align: left; white-space: nowrap; }
+  /* A cover keeps its colour, so its name can be read; a thin frame says it can be pressed. */
+  @media (hover: hover) { .rd-left .rd-grid-books .rd-cell:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink-2); } }
   .rd-left .rd-grid-books .rd-cell[aria-current] { overflow: visible; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--mark); }
   .rd-all-books { display: inline-flex; }
 
