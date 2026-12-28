@@ -43,7 +43,7 @@ test('what God has done, in every language, and nothing about a life, a period o
     expect(page).toContain(t('persons.godDeeds'));
     expect(page).not.toContain(`>${t('persons.life')}<`);
     expect(page).not.toContain('pe-places');
-    expect(page).not.toContain(t('era.creation'));
+    expect(page.split('pe-life')[0]).not.toContain(t('era.creation')); // «Creation» is also something God has done
     expect(main(await html(`/${locale}/personer/den-hellige-and`))).toContain(t('persons.spiritDeeds'));
   }
 });
