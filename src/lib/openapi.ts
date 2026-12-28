@@ -794,7 +794,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       200: '`{ syncedAt, changes }` — the server’s side of the delta.',
       400: 'Missing `deviceId`.',
       401: 'Not signed in.',
-      402: 'FLOGVIT.plus required — cloud storage is part of the subscription.',
+      402: 'FLOGVIT.plus or the Bible pass required — cloud storage is part of the subscription.',
       429: 'Too many requests.',
       500: SERVER_ERROR,
     },
@@ -808,7 +808,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description: 'Metadata only — the chapters go through the two endpoints below.',
     auth: 'plus',
     body: { required: true, description: 'The client’s editions.', example: { bibles: [] } },
-    responses: { 200: '`{ bibles }` — the server’s full set afterwards.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.', 500: SERVER_ERROR },
+    responses: { 200: '`{ bibles }` — the server’s full set afterwards.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 500: SERVER_ERROR },
     prove: { url: '/api/sync/user-bibles', body: { bibles: [] }, forventet: [401] },
   },
   {
@@ -819,7 +819,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     auth: 'plus',
     params: [pp('id', 'The edition id.', 'min-bibel')],
     body: { required: true, description: 'Chapters, in chunks.', example: { chapters: [] } },
-    responses: { 200: '`{ ok, count }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.', 404: 'Not your edition.', 500: SERVER_ERROR },
+    responses: { 200: '`{ ok, count }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 404: 'Not your edition.', 500: SERVER_ERROR },
     prove: { url: '/api/sync/user-bible-chapters/vakt', body: { chapters: [] }, forventet: [401] },
   },
   {
@@ -829,7 +829,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     summary: 'Download the chapters of your own edition',
     auth: 'plus',
     params: [pp('id', 'The edition id.', 'min-bibel')],
-    responses: { 200: '`{ chapters }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.', 404: 'Not your edition.', 500: SERVER_ERROR },
+    responses: { 200: '`{ chapters }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 404: 'Not your edition.', 500: SERVER_ERROR },
     prove: { url: '/api/sync/user-bible-chapters/vakt', forventet: [401] },
   },
 
@@ -840,7 +840,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Sharing',
     summary: 'Your share links',
     auth: 'plus',
-    responses: { 200: '`{ shares }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.' },
+    responses: { 200: '`{ shares }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.' },
     prove: { url: '/api/shares', forventet: [401] },
   },
   {
@@ -852,7 +852,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       'Idempotent: an existing link comes back unchanged. `regenerate: true` issues a new token and revokes the old one — there is only ever one live link per manuscript.',
     auth: 'plus',
     body: { required: true, description: 'The sync item id of the manuscript.', example: { itemId: 'dev-1750000000000' } },
-    responses: { 200: '`{ share }`.', 400: '`itemId` missing.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.', 404: 'Unknown manuscript, or not yours.' },
+    responses: { 200: '`{ share }`.', 400: '`itemId` missing.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 404: 'Unknown manuscript, or not yours.' },
     prove: { url: '/api/shares', body: { itemId: 'vakt' }, forventet: [401] },
   },
   {
@@ -862,7 +862,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     summary: 'Revoke a share link',
     auth: 'plus',
     params: [pp('itemId', 'The sync item id of the manuscript.', 'dev-1750000000000')],
-    responses: { 200: '`{ revoked }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.' },
+    responses: { 200: '`{ revoked }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.' },
     prove: { url: '/api/shares/vakt', forventet: [401] },
   },
   {
@@ -871,7 +871,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Sharing',
     summary: 'Your catalogue entries',
     auth: 'plus',
-    responses: { 200: '`{ publications }` — yours, whatever their review status.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.' },
+    responses: { 200: '`{ publications }` — yours, whatever their review status.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.' },
     prove: { url: '/api/publications', forventet: [401] },
   },
   {
@@ -882,7 +882,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description: 'The text is frozen at submission and goes to review. Re-submitting an approved entry sends it back to `pending` with the new text.',
     auth: 'plus',
     body: { required: true, description: 'The sync item id of the manuscript.', example: { itemId: 'dev-1750000000000' } },
-    responses: { 200: '`{ publication }`.', 400: '`itemId` missing.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.', 404: 'Unknown or empty manuscript, or not yours.', 429: 'Too many requests.' },
+    responses: { 200: '`{ publication }`.', 400: '`itemId` missing.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 404: 'Unknown or empty manuscript, or not yours.', 429: 'Too many requests.' },
     prove: { url: '/api/publications', body: { itemId: 'vakt' }, forventet: [401] },
   },
   {
@@ -892,7 +892,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     summary: 'Withdraw a catalogue entry',
     auth: 'plus',
     params: [pp('itemId', 'The sync item id of the manuscript.', 'dev-1750000000000')],
-    responses: { 200: '`{ withdrawn }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus required.' },
+    responses: { 200: '`{ withdrawn }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.' },
     prove: { url: '/api/publications/vakt', forventet: [401] },
   },
   {
@@ -1100,7 +1100,7 @@ const SECURITY_SCHEMES: Record<string, Record<string, unknown>> = {
     in: 'cookie',
     name: 'fv-session',
     description:
-      'The FLOGVIT account session cookie, on an account with FLOGVIT.plus. Cloud storage — “husking” — is part of the subscription; everything local is free.',
+      'The FLOGVIT account session cookie, on an account with FLOGVIT.plus or the Bible pass. Cloud storage — “husking” — is part of the subscription; everything local is free. A FLOGVIT app sends its token as `Authorization: Bearer …` instead; 503 `account_unavailable` then means the account service did not answer, not that the token is refused.',
   },
   contribToken: {
     type: 'apiKey',

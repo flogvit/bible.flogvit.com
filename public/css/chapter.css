@@ -354,12 +354,13 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-left .rd-grid { grid-template-columns: repeat(auto-fill, minmax(max(30px, 1.9rem), 1fr)); gap: 2px; }
   .rd-left .rd-cell { min-height: 34px; border-radius: 10px; background: none; font-size: 0.875rem; font-weight: 500; }
   .rd-left .rd-cell[aria-current='page'] { background: var(--a); color: var(--t); font-weight: 700; }
-  /* The books of the group are small covers; the name is read out and shown on hover. */
-  .rd-left .rd-grid-books { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 0 4px; }
-  .rd-left .rd-grid-books .rd-cell { min-height: 0; height: 46px; overflow: hidden; border-radius: 2px 4px 4px 2px; background: var(--a); }
-  .rd-left .rd-grid-books .rd-cell svg { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: auto; }
+  /* The books of the group are small covers with the short name over the drawing (#415);
+     the whole name is read out and shown on hover. They grow with the text. */
+  .rd-left .rd-grid-books { grid-template-columns: repeat(auto-fill, minmax(max(44px, 2.8rem), 1fr)); gap: 6px; padding: 0 4px; }
+  .rd-left .rd-grid-books .rd-cell { min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; border-radius: 2px 4px 4px 2px; background: var(--a); color: var(--t); }
+  .rd-left .rd-grid-books .rd-cell svg { order: 1; display: block; width: 100%; height: auto; }
+  .rd-left .rd-abbr { padding: 3px 0 2px 6px; font-size: 0.8125rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.03em; text-align: left; white-space: nowrap; }
   .rd-left .rd-grid-books .rd-cell[aria-current] { overflow: visible; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--mark); }
-  .rd-abbr { display: none; }
   .rd-all-books { display: inline-flex; }
 
   /* The study panel, or the verse that is open. */

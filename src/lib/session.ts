@@ -50,12 +50,21 @@ const TIMEOUT_MS = 2500;
 // anonyme besøkende. Selve cookien leses av konto; vi videresender rått.
 const SESSION_COOKIE = 'fv-session';
 
+/** This site's name in konto's service passes (`PASS_SERVICES`, flogvit-com#520). */
+const PASS = 'bible';
+
 export interface SessionUser {
   id: number;
   email: string;
   displayName: string | null;
   verified: boolean;
+  /**
+   * Has what plus gives on this site: FLOGVIT.plus, or the pass for the Bible
+   * alone (#414). Decided in `getCentralSession()` and nowhere else.
+   */
   plus: boolean;
+  /** Has it from the pass, not from FLOGVIT.plus. */
+  onlyPass?: boolean;
   plusUntil: string | null;
   csrf: string;
   /** The account's family prefs (portal/PREFS.md), product keys included. */
@@ -64,7 +73,14 @@ export interface SessionUser {
 
 // `locale` settes av språkmonteringen i app.ts (I18N.md §2) og leses av
 // layoutProps()/tFor() — UI-locale, ikke innholdsspråk eller bibelutgave.
-export type AppEnv = { Variables: { user: SessionUser | null; locale: Locale } };
+export type AppEnv = {
+  Variables: {
+    user: SessionUser | null;
+    locale: Locale;
+    /** An app asked with a token, and konto did not answer: we do not know who it is. */
+    accountDown?: boolean;
+  };
+};
 
 interface CentralSessionResponse {
   user?: {
@@ -74,6 +90,8 @@ interface CentralSessionResponse {
     verified: boolean;
     plus: boolean;
     plusUntil: string | null;
+    /** Service → the date its pass runs to; konto sends only those that count now. */
+    passes?: Record<string, string>;
   } | null;
   csrf?: string;
   prefs?: Record<string, unknown> | null;
@@ -86,44 +104,71 @@ function stringPrefs(raw: Record<string, unknown> | null | undefined): Record<st
   return out;
 }
 
-async function getCentralSession(cookieHeader: string): Promise<SessionUser | null> {
-  if (!cookieHeader || !cookieHeader.includes(`${SESSION_COOKIE}=`)) return null;
+/** `down`: konto did not answer, so whether the reader is signed in is not known. */
+interface CentralSession {
+  user: SessionUser | null;
+  down: boolean;
+}
+
+async function getCentralSession(credentials: Record<string, string>): Promise<CentralSession> {
   try {
     const res = await fetch(`${accountApiUrl()}/api/auth/session`, {
-      headers: { cookie: cookieHeader },
+      headers: credentials,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { user: null, down: res.status !== 401 && res.status !== 403 };
     const data = (await res.json()) as CentralSessionResponse | null;
     const u = data?.user;
-    if (!u) return null;
-    return {
+    if (!u) return { user: null, down: false };
+    const pass = !!u.passes?.[PASS];
+    const user = {
       id: u.id,
       email: u.email,
       displayName: u.displayName ?? null,
       verified: !!u.verified,
-      plus: !!u.plus,
+      plus: !!u.plus || pass,
+      onlyPass: !u.plus && pass,
       plusUntil: u.plusUntil ?? null,
       csrf: data?.csrf || '',
       prefs: stringPrefs(data?.prefs),
     };
+    return { user, down: false };
   } catch {
-    return null;
+    return { user: null, down: true };
   }
 }
 
 // Ikke-HttpOnly markørcookie som speiler innloggings- og plus-status, slik at
 // klient-øyer (sync.js) kan la være å kalle API-er som uansett gir 401/402.
-// '1' = innlogget, '2' = innlogget med FLOGVIT.plus. Innholdet er verdiløst
+// '1' = innlogget, '2' = innlogget med FLOGVIT.plus eller Bibel-passet. Innholdet er verdiløst
 // for en angriper; selve sesjonen ligger i fv-session, og all gating skjer
 // server-side.
 const AUTH_MARKER = 'fv-auth';
 
+/**
+ * Who asks: the session cookie, or on `/api/*` an app's token (#414).
+ *
+ * The cookie wins when both are there, as in konto. A page is never rendered for
+ * a token: page-cache.ts tells a signed-in reader by the cookie, so a page made
+ * for a token would be kept and shown to others.
+ */
+function credentialsOf(c: Context<AppEnv>, cookieHeader: string): { cookie: string } | { authorization: string } | null {
+  if (cookieHeader.includes(`${SESSION_COOKIE}=`)) return { cookie: cookieHeader };
+  const authorization = c.req.header('authorization') ?? '';
+  return c.req.path.startsWith('/api/') && /^Bearer \S+$/i.test(authorization) ? { authorization } : null;
+}
+
 /** Løser konto-sesjonen inn på c.var.user for hver request (null = anonym). */
 export async function withSession(c: Context<AppEnv>, next: Next): Promise<void> {
   const cookieHeader = c.req.header('cookie') ?? '';
-  const user = await getCentralSession(cookieHeader);
+  const credentials = credentialsOf(c, cookieHeader);
+  const { user, down } = credentials ? await getCentralSession(credentials) : { user: null, down: false };
   c.set('user', user);
+  // The rest is about this browser's cookies, and an app has none.
+  if (credentials && 'authorization' in credentials) {
+    c.set('accountDown', down);
+    return next();
+  }
   const current = cookieHeader.match(new RegExp(`(?:^|;\\s*)${AUTH_MARKER}=([^;]+)`))?.[1] ?? null;
   const desired = user ? (user.plus ? '2' : '1') : null;
   if (desired && current !== desired) {
@@ -159,20 +204,27 @@ async function saveOnAccount(cookieHeader: string, csrf: string, prefs: Record<s
   }
 }
 
+/** An app deletes its token on 401, so a konto that did not answer is 503 (#414). */
+function notSignedIn(c: Context<AppEnv>): Response {
+  if (!c.var.accountDown) return c.json({ error: 'unauthorized' }, 401);
+  c.header('retry-after', '5');
+  return c.json({ error: 'account_unavailable' }, 503);
+}
+
 /** 401 for API-ruter som krever innlogget bruker (sync m.m.). */
 export async function requireUser(c: Context<AppEnv>, next: Next): Promise<Response | void> {
-  if (!c.var.user) return c.json({ error: 'unauthorized' }, 401);
+  if (!c.var.user) return notSignedIn(c);
   await next();
 }
 
 /**
- * 402 for API-ruter som krever FLOGVIT.plus — «husking» (skylagring/sync) er
- * en del av plus-abonnementet (Vegards beslutning 2026-07-22). Samme
+ * 402 for API-ruter som krever FLOGVIT.plus eller Bibel-passet — «husking»
+ * (skylagring/sync) er en del av abonnementet (Vegards beslutning 2026-07-22). Samme
  * responsform som kontos sync-API. Alt lokalt (localStorage/IndexedDB) er
  * gratis; kildekoden er åpen så selvhosting uten gating kan komme senere.
  */
 export async function requirePlus(c: Context<AppEnv>, next: Next): Promise<Response | void> {
-  if (!c.var.user) return c.json({ error: 'unauthorized' }, 401);
+  if (!c.var.user) return notSignedIn(c);
   if (!c.var.user.plus) return c.json({ error: 'plus_required' }, 402);
   await next();
 }
