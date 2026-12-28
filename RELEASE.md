@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-28 — The New Testament in our own words
+
+**Polish**
+- Our Bokmål Bible is weighed against the Greek once more: 1,317 verses in the New Testament are closer to the source or read better, and the footnotes follow. The former wording is kept in the history of each verse.
+
 ## 2026-12-28 — Cross references in every language
 
 **New features**
