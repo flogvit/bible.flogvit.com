@@ -925,7 +925,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description: 'Open — no account. The text as it was approved, in Markdown, with verses as `[ref:Joh 3,16]`. 404 also when the author has withdrawn it.',
     params: [pp('slug', 'The catalogue address.', 'nytt-liv-a1b2c3')],
     responses: { 200: '`{ publication }` with `content`.', 404: 'Unknown, not approved, or withdrawn.' },
-    prove: { url: '/api/publications/catalog/vakt-ukjent-slug', forventet: [404] },
+    prove: { url: '/api/publications/catalog/nytt-liv-a1b2c3', forventet: [404] },
   },
   {
     route: '/api/publications/pending',
