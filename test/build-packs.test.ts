@@ -53,6 +53,14 @@ describe('the files', () => {
   const find = (db: Database, words: string) =>
     db.query('SELECT rowid AS id FROM verse_search WHERE verse_search MATCH ? ORDER BY rowid').all(words).map((r) => (r as { id: number }).id);
 
+  test('the edition says who its licence asks to be credited', () => {
+    const { credits } = index.packs.find((p) => p.id === 'bible/osnb')!.about as { credits: { name: string; url: string; relation: string }[] };
+    expect(credits.map((c) => [c.name, c.url, c.relation])).toEqual([
+      ['SBLGNT', 'https://sblgnt.com', 'translated_from'],
+      ['Leningrad Codex', 'https://www.tanach.us', 'translated_from'],
+    ]);
+  });
+
   test('the edition has its verses, and the search finds them', async () => {
     const db = await open('bible/osnb');
     const { n } = db.query('SELECT COUNT(*) AS n FROM verse').get() as { n: number };
