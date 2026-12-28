@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-28 — The chapters open where the book is
+
+**Polish**
+- On a wide screen the chapters of a book open right under the row you pressed, as on a phone, instead of far to the left. The verse of the day stays where it is, and all 150 Psalms are in sight at once.
+- The small covers beside a chapter carry the short name of their book.
+
+**Behind the scenes**
+- The site is ready for the FLOGVIT apps to keep the reader's favourites, notes and progress in the same place, and for a pass for the Bible alone.
+
 ## 2026-12-28 — Maps, and ten drawings that explain the text
 
 **New features**

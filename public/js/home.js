@@ -1,6 +1,6 @@
 // The front page. The server renders a page that works as it is; this adds what
 // is the reader's own (where they stopped, their reading plan), the A–Z order, a
-// chapter at random, and on wide screens a preview of the book pointed at.
+// chapter at random, and where the chapters of a book open.
 //
 // Links go through localeHref() and text through readStrings() (#33): the
 // dictionary is on the server.
@@ -99,93 +99,44 @@ const wide = matchMedia(WIDE);
 const summaryOf = (book) => book.querySelector('summary');
 const panelOf = (book) => book.querySelector('.home-chapters');
 
-// On a wide screen the book pointed at, or reached with the keyboard, shows
-// itself. It closes again when the reader goes on, unless it was pressed.
-let previewed = null;
-let closedByKey = null;
-const hold = () => {
-  if (previewed) panelOf(previewed).inert = false;
-  previewed = null;
-};
 const shut = (except) => {
-  if (previewed !== except) hold();
   for (const book of books) if (book !== except) book.open = false;
 };
-const preview = (book) => {
-  if (!wide.matches || book.open || books.some((b) => b.open && b !== previewed)) return;
-  shut(book);
-  previewed = book;
-  book.open = true;
-};
 
-// On a phone the chapters open under the row the book stands in, so that no book
-// moves (home.css). Where the row ends is seen before the browser opens the book.
-const shelf = [...books.map(summaryOf), free];
-[...books, free].forEach((cell, i) => cell.style.setProperty('--at', i * 2));
+// The chapters open under the row the book stands in, so that no book moves
+// (home.css). Where the row ends is seen before the browser opens the book.
+let shelf = [];
+const stand = (inOrder) => {
+  shelf = [...inOrder.map(summaryOf), free];
+  [...inOrder, free].forEach((cell, i) => cell.style.setProperty('--at', i * 2));
+};
+stand(books);
 const placeUnderRow = (book) => {
   // Below them all while the row is looked at, so that it is not split.
   book.style.setProperty('--after', shelf.length * 2);
-  let last = books.indexOf(book);
+  let last = shelf.indexOf(summaryOf(book));
   while (shelf[last + 1]?.offsetTop === shelf[last].offsetTop) last++;
   book.style.setProperty('--after', last * 2 + 1);
 };
 
-const PREVIEW_AFTER = 120;
-const CLOSE_AFTER = 250;
-let timer;
-const after = (ms, what) => {
-  clearTimeout(timer);
-  timer = setTimeout(what, ms);
-};
-
 for (const book of books) {
-  const summary = summaryOf(book);
   book.addEventListener('toggle', () => {
     if (!book.open) return;
     // `name` does this too, but not in every browser.
     shut(book);
-    if (book !== previewed) panelOf(book).scrollIntoView({ block: 'nearest' });
+    panelOf(book).scrollIntoView({ block: 'nearest' });
   });
-  summary.addEventListener('click', (e) => {
-    clearTimeout(timer);
-    if (book === previewed) {
-      e.preventDefault();
-      hold();
-    } else if (!wide.matches && !book.open) {
-      shut();
-      placeUnderRow(book);
-    }
+  summaryOf(book).addEventListener('click', () => {
+    if (book.open) return;
+    shut();
+    placeUnderRow(book);
   });
-  summary.addEventListener('pointerenter', (e) => {
-    if (e.pointerType === 'mouse') after(PREVIEW_AFTER, () => preview(book));
-  });
-  summary.addEventListener('focus', () => {
-    if (!summary.matches(':focus-visible') || book === closedByKey) return;
-    preview(book);
-    // Tab goes to the next book, not through the chapters of this one.
-    if (book === previewed) panelOf(book).inert = true;
-  });
-  summary.addEventListener('blur', () => {
-    if (book === previewed && panelOf(book).inert) shut();
-  });
-  // The chapters lie beside the wall, and it is some way over to them.
-  book.addEventListener('pointerleave', () => {
-    if (book === previewed) after(CLOSE_AFTER, () => shut());
-  });
-  panelOf(book).addEventListener('pointerenter', () => clearTimeout(timer));
 }
 document.addEventListener('keydown', (e) => {
   const open = e.key === 'Escape' && books.find((b) => b.open);
   if (!open) return;
   shut();
-  // Back on the book, which has just been closed and does not show itself again.
-  closedByKey = open;
   summaryOf(open).focus();
-  closedByKey = null;
-});
-// On a wide screen the chapters lie over the page: a press beside them closes them.
-document.addEventListener('click', (e) => {
-  if (wide.matches && !e.target.closest('.home-book')) shut();
 });
 
 // ---- a chapter at random ----
@@ -200,14 +151,13 @@ document.querySelectorAll('[data-random]').forEach((button) =>
 // it gets a row of its own. On a phone the shelf stretches it (home.css).
 const container = document.getElementById('home-books');
 const fitFree = () => {
-  if (!wide.matches) {
-    const open = books.find((b) => b.open);
-    if (open) placeUnderRow(open);
-    return;
+  if (wide.matches) {
+    const columns = getComputedStyle(container).gridTemplateColumns.split(' ').length;
+    const left = columns - (books.length % columns);
+    free.style.gridColumn = left < 3 || left === columns ? '1 / -1' : `span ${left}`;
   }
-  const columns = getComputedStyle(container).gridTemplateColumns.split(' ').length;
-  const left = columns - (books.length % columns);
-  free.style.gridColumn = left < 3 || left === columns ? '1 / -1' : `span ${left}`;
+  const open = books.find((b) => b.open);
+  if (open) placeUnderRow(open);
 };
 free.hidden = false;
 
@@ -226,10 +176,12 @@ const alphabetical = () => {
   const wall = el('div', 'home-wall');
   wall.append(...sorted, free);
   container.replaceChildren(wall);
+  stand(sorted);
 };
 const bibleOrder = () => {
   for (const [wall, content] of walls) wall.append(...content);
   container.replaceChildren(...testaments);
+  stand(books);
 };
 
 const apply = () => {
