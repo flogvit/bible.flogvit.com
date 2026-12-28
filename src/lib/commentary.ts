@@ -44,6 +44,9 @@ export const commentaryPlain: (text: string) => string = shared.commentaryPlain;
 /** Begynnelsen av en ren tekst, kuttet ved et ordskille. */
 export const commentaryTeaser: (text: string, max?: number) => string = shared.commentaryTeaser;
 
+/** Et avsnitt delt i Henrys nummererte punkter (#293). */
+export const commentaryPoints: (text: string) => string[] = shared.commentaryPoints;
+
 /** En seksjon slik den ligger i basen, før formingen (#286). */
 export interface RawCommentarySection {
   /** Verkets eget kapittel og seksjonsnummer: nøkkelen kilden og gjengivelsen deler. */

@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from '
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildPacks } from '../scripts/build-packs.ts';
+import { buildPacks, commentaryRows } from '../scripts/build-packs.ts';
 import { CONTENT_TABLES } from '../src/lib/content-sources.ts';
 import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, studyLanguages, type PackIndex } from '../src/lib/packs.ts';
 import { resetFilmIndex } from '../src/lib/films.ts';
@@ -51,6 +51,26 @@ describe('which table goes where', () => {
 
 describe('how a text is folded for the search', () => {
   for (const [text, folded] of fixture as [string, string][]) test(text, () => expect(searchFold(text)).toBe(folded));
+});
+
+describe('a commentary, as the site shows it', () => {
+  const row = (source_chapter: number, section_no: number, verses: [number, number], paragraphs: string[]) => ({
+    source_chapter, section_no, source_from: verses[0], source_to: verses[1], osnb_chapter_from: source_chapter, osnb_verse_from: verses[0], osnb_chapter_to: source_chapter, osnb_verse_to: verses[1],
+    paragraphs: JSON.stringify(paragraphs), models: null,
+  });
+  test('without the quoted verses, the introductions apart, and a numbered point a paragraph', () => {
+    const rows = [
+      row(1, 1, [1, 2], ['<h>Ruth</h>', 'About the book.', 'About the chapter.', '<h>Moab</h>', '<sup>1</sup> Now it came to pass.', 'Here is, 1. A famine. 2. A journey.']),
+      row(1, 2, [3, 5], ['<sup>3</sup> And Elimelech died.', 'He died.']),
+    ];
+    const out = commentaryRows(rows, rows).map((r) => [r[0], r[1], r[4], r[5], r[7], JSON.parse(String(r[8]))]);
+    expect(out).toEqual([
+      [0, 0, 1, 0, 0, ['<h>Ruth</h>', 'About the book.']],
+      [1, 1, 1, 0, 0, ['About the chapter.']],
+      [1, 1, 1, 1, 2, ['<h>Moab</h>', 'Here is,', '1. A famine.', '2. A journey.']],
+      [1, 2, 1, 3, 5, ['He died.']],
+    ]);
+  });
 });
 
 describe('the files', () => {

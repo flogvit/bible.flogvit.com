@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { languageEdition, type BibleEditionLicense, type BibleEditionMeta } from '../src/lib/bible.ts';
+import { commentaryPoints, shapeCommentary } from '../src/lib/commentary.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
 import { OWN_EDITIONS } from '../src/lib/editions.ts';
 import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
@@ -250,6 +251,28 @@ async function referencePack(out: string, language: string): Promise<Pack | null
   return { id: `references/${language}`, kind: 'references', language, parts: [part] };
 }
 
+const COMMENTARY_COLUMNS = ['source_chapter', 'section_no', 'source_from', 'source_to', 'osnb_chapter_from', 'osnb_verse_from', 'osnb_chapter_to', 'osnb_verse_to', 'paragraphs', 'models'] as const;
+type CommentaryColumns = Record<(typeof COMMENTARY_COLUMNS)[number], unknown>;
+
+/** One book of a commentary as the reader sees it on the site: without the quoted verses, the introductions apart, a numbered point a paragraph. */
+export function commentaryRows(rows: CommentaryColumns[], source: CommentaryColumns[]): Value[][] {
+  const list = (v: unknown) => (typeof v === 'string' ? JSON.parse(v) : v ?? null) as string[] | null;
+  const key = (r: CommentaryColumns) => `${r.source_chapter}:${r.section_no}`;
+  const original = new Map(source.map((r) => [key(r), list(r.paragraphs)]));
+  const raw = rows.map((r) => ({
+    sourceChapter: Number(r.source_chapter), sectionNo: Number(r.section_no),
+    from: { chapter: Number(r.osnb_chapter_from), verse: Number(r.osnb_verse_from) }, to: { chapter: Number(r.osnb_chapter_to), verse: Number(r.osnb_verse_to) },
+    paragraphs: list(r.paragraphs) ?? [], sourceParagraphs: rows === source ? null : original.get(key(r)) ?? null, models: list(r.models),
+  }));
+  const verses = new Map(rows.map((r) => [key(r), [Number(r.source_from), Number(r.source_to)]]));
+  const { bookIntro, sections } = shapeCommentary(raw);
+  return [bookIntro, ...sections].flatMap((s) => {
+    if (!s) return [];
+    const [from, to] = s.from.verse === 0 ? [0, 0] : verses.get(`${s.sourceChapter}:${s.sectionNo}`)!;
+    return [[s.sourceChapter, s.sectionNo, from!, to!, s.from.chapter, s.from.verse, s.to.chapter, s.to.verse, JSON.stringify(s.paragraphs.flatMap(commentaryPoints)), s.models?.length ? JSON.stringify(s.models) : null]];
+  });
+}
+
 async function commentaryPacks(out: string, wanted: (id: string) => boolean): Promise<Pack[]> {
   const packs: Pack[] = [];
   const works = await query<Record<string, string>>('SELECT id, title, author, written, source_language, license, url FROM commentary_works ORDER BY id');
@@ -260,11 +283,12 @@ async function commentaryPacks(out: string, wanted: (id: string) => boolean): Pr
       if (!wanted(id)) continue;
       const parts: PackPart[] = [];
       for (const { book_id } of own) {
-        const columns = ['source_chapter', 'section_no', 'source_from', 'source_to', 'osnb_chapter_from', 'osnb_verse_from', 'osnb_chapter_to', 'osnb_verse_to', 'paragraphs', 'models'];
-        const rows = await query<Record<string, unknown>>(
-          `SELECT ${columns.join(', ')} FROM commentary_sections WHERE work = ? AND book_id = ? AND language = ? ORDER BY source_chapter, section_no`, [w.id!, book_id, language]);
+        const sections = (l: string) => query<CommentaryColumns>(
+          `SELECT ${COMMENTARY_COLUMNS.join(', ')} FROM commentary_sections WHERE work = ? AND book_id = ? AND language = ? ORDER BY source_chapter, section_no`, [w.id!, book_id, l]);
+        const rows = await sections(language);
+        const source = language === w.source_language ? rows : await sections(w.source_language!);
         parts.push(await writePart(out, id, [
-          { name: 'section', columns: columns.map((c) => (/^(paragraphs|models)$/.test(c) ? c : `${c} INTEGER`)), rows: rows.map((r) => columns.map((c) => compact(r[c]))), index: 'osnb_chapter_from, osnb_chapter_to' },
+          { name: 'section', columns: COMMENTARY_COLUMNS.map((c) => (/^(paragraphs|models)$/.test(c) ? c : `${c} INTEGER`)), rows: commentaryRows(rows, source), index: 'osnb_chapter_from, osnb_chapter_to' },
         ], book_id));
       }
       packs.push({ id, kind: 'commentary', language, title: w.title, about: { work: w.id, author: w.author, written: w.written, sourceLanguage: w.source_language, license: w.license, url: w.url }, parts });
