@@ -95,7 +95,7 @@
 .fig-king.fig-right > .person-round { box-shadow: 0 0 0 3px var(--g); }
 .fig-king > span:last-child { min-width: 0; flex: 1; }
 .fig-king b { display: block; font-size: 0.90625rem; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
-.fig-reign { display: flex; align-items: center; gap: 6px; font-size: 0.78125rem; line-height: 1.2; }
+.fig-reign { display: flex; align-items: center; gap: 6px; font-size: 0.78125rem; line-height: 1.2; white-space: nowrap; }
 .fig-reign i { flex: 0 1 auto; height: 7px; border-radius: 4px; background: var(--m); }
 .fig-right .fig-reign i { background: var(--g); }
 .fig .fig-kings p { margin: 10px 8px 0; font-size: 0.8125rem; line-height: 1.3; }

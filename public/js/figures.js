@@ -155,6 +155,7 @@ for (const root of document.querySelectorAll('[data-figures]')) {
         }
       }
       show(button);
+      button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       play(opened.get(button).querySelector('.fig-art:not([hidden]) > .art'));
     });
   }

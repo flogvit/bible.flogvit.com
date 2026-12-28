@@ -93,6 +93,16 @@ page and takes `[data-figure]` out of it. No figure is in the chapter page itsel
   `src/lib/places.json`. `src/lib/chapter-map.ts` chooses the names: Norwegian as the
   chapter spells them, the others from `place-names.json`, and the English name with
   `lang="en"` where the language has none.
+- **The ten that explain a text** are drawn in `src/views/chapter-figures.tsx`;
+  `src/lib/figures.ts` says which chapter has which. A new one needs a line there, a
+  component in `DRAWN`, an icon, its texts in all eight languages and a path in
+  `test/chapter-figures.test.ts` and `test/pages.ts`. A number from the Bible is
+  checked against `osnb` in that test: add the check with the figure.
+- **Names in the figures** come from the people, through `nameInFigure()`: the camp
+  and the ages have the names in the reader's own language, the others have them in
+  Norwegian and English.
+- **What changes when the reader presses or drags** is in `figures.js`. Every step
+  stands in the page, so without JavaScript nothing is missing.
 - **New places or a new edition:** `scripts/make-places.py` makes `places.json` from
   OpenBible.info, and `bun scripts/make-place-names.ts` reads the names out of our own
   editions afterwards. With a language after it, it prints what it left out: read that
