@@ -74,6 +74,8 @@
 .home-start { position: relative; min-height: 4.2em; max-width: calc(100% - 110px); margin: 6px 0 0; font-family: var(--font-serif); font-size: 0.9375rem; line-height: 1.4; }
 .home-chapters ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(40px, 2.4rem), 1fr)); gap: 5px; margin-top: 12px; }
 .home-chapters ol.with-pictures { grid-template-columns: repeat(auto-fill, minmax(max(49px, 3rem), 1fr)); }
+/* A little lower than wide: Matthew opens on a phone without the page moving. */
+.home-chapters ol.with-pictures a { aspect-ratio: 20 / 19; }
 .home-chapters a { --button: color-mix(in srgb, var(--a) 78%, #000); display: grid; place-items: center; min-height: 44px; border-radius: 9px; background: var(--button); color: var(--t); font-weight: 700; text-decoration: none; }
 /* Dark text on the gold cloth: the buttons are lighter than it, not darker. */
 :is(.book-40, .book-41, .book-42, .book-43, .book-44) .home-chapters a { --button: color-mix(in srgb, var(--a) 62%, #fff); }

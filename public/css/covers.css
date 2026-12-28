@@ -145,7 +145,9 @@
 .band-in:not(:has(p)) .band-now { right: 48px; width: 76px; height: 76px; }
 .has-now:not([data-len='1']) h1 { max-width: calc(100% - 118px); }
 /* Large text: the title stops a little sooner, so it takes no more lines than without the picture. */
-.has-now[data-len='2'] h1 { font-size: min(1.6rem, 7.5vw); }
+.has-now[data-len='2'] h1 { max-width: calc(100% - 112px); font-size: min(1.6rem, 8.03vw); letter-spacing: -0.03em; }
+@media (min-width: 360px) and (max-width: 68.74em) { .has-now[data-len='2'] .band-in:has(p) .band-now { right: 42px; width: 86px; height: 86px; } }
+@media (max-width: 359px) { .has-now[data-len='2'] h1 { font-size: min(1.6rem, 7.5vw); } }
 .has-now:not([data-len='1']) p { max-width: calc(100% - 101px); }
 
 /* ── Many chapters at once: the number first, then the picture (public/js/chapter-pictures.js) ── */
