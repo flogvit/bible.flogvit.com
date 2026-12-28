@@ -4,7 +4,7 @@
 // typer mot den, så en nøkkel som mangler her er en kompileringsfeil der.
 //
 // {placeholders} fylles av t(): {range} er en versrekke («1–15», «7:26–8:11»),
-// {models} er modellnavnene som de står i kilden, {language} et språknavn.
+// {language} et språknavn. Hvem som har oversatt, står i dictionaries-own.ts.
 //
 // `cm.work.<id>` er verkets tittel på leserens språk (#286). Et verk uten
 // nøkkel viser tittelen fra free-bibles meta.json, så et nytt verk vises uten
@@ -16,7 +16,6 @@ export const COMMENTARY_EN = {
   "cm.bookIntro": "Introduction to the book",
   "cm.verses": "Verses {range}",
   "cm.showOriginal": "Show the original ({language})",
-  "cm.models": "Translated and checked by {models}",
   "cm.sourceOnly": "Not yet translated into your language; shown in the original language.",
   "cm.license": "Licence: {license}",
   "cm.sourceLink": "Source",
@@ -36,7 +35,6 @@ const nb: CommentaryDict = {
   "cm.bookIntro": "Innledning til boka",
   "cm.verses": "Vers {range}",
   "cm.showOriginal": "Vis originalteksten ({language})",
-  "cm.models": "Oversatt og kontrollert av {models}",
   "cm.sourceOnly": "Ikke oversatt til ditt språk ennå; vises på originalspråket.",
   "cm.license": "Lisens: {license}",
   "cm.sourceLink": "Kilde",
@@ -54,7 +52,6 @@ const nn: CommentaryDict = {
   "cm.bookIntro": "Innleiing til boka",
   "cm.verses": "Vers {range}",
   "cm.showOriginal": "Vis originalteksten ({language})",
-  "cm.models": "Omsett og kontrollert av {models}",
   "cm.sourceOnly": "Ikkje omsett til språket ditt enno; vert vist på originalspråket.",
   "cm.license": "Lisens: {license}",
   "cm.sourceLink": "Kjelde",
@@ -72,7 +69,6 @@ const sv: CommentaryDict = {
   "cm.bookIntro": "Inledning till boken",
   "cm.verses": "Vers {range}",
   "cm.showOriginal": "Visa originaltexten ({language})",
-  "cm.models": "Översatt och kontrollerad av {models}",
   "cm.sourceOnly": "Ännu inte översatt till ditt språk; visas på originalspråket.",
   "cm.license": "Licens: {license}",
   "cm.sourceLink": "Källa",
@@ -90,7 +86,6 @@ const fr: CommentaryDict = {
   "cm.bookIntro": "Introduction au livre",
   "cm.verses": "Versets {range}",
   "cm.showOriginal": "Afficher le texte original ({language})",
-  "cm.models": "Traduit et vérifié par {models}",
   "cm.sourceOnly": "Pas encore traduit dans votre langue ; affiché dans la langue d’origine.",
   "cm.license": "Licence : {license}",
   "cm.sourceLink": "Source",
@@ -108,7 +103,6 @@ const es: CommentaryDict = {
   "cm.bookIntro": "Introducción al libro",
   "cm.verses": "Versículos {range}",
   "cm.showOriginal": "Mostrar el texto original ({language})",
-  "cm.models": "Traducido y revisado por {models}",
   "cm.sourceOnly": "Aún no está traducido a tu idioma; se muestra en el idioma original.",
   "cm.license": "Licencia: {license}",
   "cm.sourceLink": "Fuente",
@@ -126,7 +120,6 @@ const fi: CommentaryDict = {
   "cm.bookIntro": "Kirjan johdanto",
   "cm.verses": "Jakeet {range}",
   "cm.showOriginal": "Näytä alkuteksti ({language})",
-  "cm.models": "Kääntänyt ja tarkistanut {models}",
   "cm.sourceOnly": "Ei vielä käännetty kielellesi; näytetään alkuperäiskielellä.",
   "cm.license": "Lisenssi: {license}",
   "cm.sourceLink": "Lähde",
@@ -144,7 +137,6 @@ const de: CommentaryDict = {
   "cm.bookIntro": "Einleitung zum Buch",
   "cm.verses": "Verse {range}",
   "cm.showOriginal": "Originaltext anzeigen ({language})",
-  "cm.models": "Übersetzt und geprüft von {models}",
   "cm.sourceOnly": "Noch nicht in deine Sprache übersetzt; wird in der Originalsprache angezeigt.",
   "cm.license": "Lizenz: {license}",
   "cm.sourceLink": "Quelle",

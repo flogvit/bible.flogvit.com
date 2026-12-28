@@ -20,7 +20,7 @@ import { FigureButtons } from './figures.tsx';
 import { Icon } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
 import { Markdown } from './markdown.tsx';
-import { FilmList } from './films.tsx';
+import { FilmList, filmsRow } from './films.tsx';
 import { PersonFace } from './person.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
@@ -287,13 +287,13 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
         )}
 
         {data.films.length > 0 && (
-          <DrillRow id="filmer" title={t('films.title')} count={data.films.length} line={names(data.films.map((f) => f.title))}>
+          <DrillRow id="filmer" attrs={filmsRow()} title={t('films.title')} count={data.films.length} line={names(data.films.map((f) => f.title))}>
             <FilmList films={data.films} />
           </DrillRow>
         )}
 
         {data.songs.length > 0 && (
-          <DrillRow id="sanger" title={t('songs.title')} count={data.songs.length} line={names(data.songs.map((s) => s.title))}>
+          <DrillRow id="sanger" attrs={{ 'data-media': 'songs' }} title={t('songs.title')} count={data.songs.length} line={names(data.songs.map((s) => s.title))}>
             <SongList songs={data.songs} />
           </DrillRow>
         )}
