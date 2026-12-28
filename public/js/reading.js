@@ -19,6 +19,7 @@ import { readJSON, writeJSON } from './store.js';
 import { hideCommentariesTurnedOff } from './commentary-render.js';
 import { initVersePanel } from './verse-panel.js';
 import { play } from './live.js';
+import './figures.js';
 
 const t = readStrings(document.body);
 

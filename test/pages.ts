@@ -21,6 +21,7 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/1mos/12', name: 'kapittel med personer og profetier' },
   { path: '/matt/1', name: 'kapittel med evangelieparalleller' },
   { path: '/vers/joh-3-16', name: 'ett vers (radene versarket henter)' },
+  { path: '/figur/kart/1sam/17', name: 'a figure of a chapter (the page figures.js fetches)' },
   { path: '/joh/3/kommentar', name: 'kommentaren til et kapittel' },
   { path: '/profetier', name: 'profetier' },
   { path: '/paralleller', name: 'evangelieparalleller' },

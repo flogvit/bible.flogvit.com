@@ -2,6 +2,7 @@
 // around them carries the name.
 
 const PATHS = {
+  map: 'M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5zM9 4.5v13M15 6.5v13',
   back: 'M19 12H5M11 6l-6 6 6 6',
   forward: 'M5 12h14M13 6l6 6-6 6',
   down: 'M6 9l6 6 6-6',

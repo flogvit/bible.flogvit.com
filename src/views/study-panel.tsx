@@ -16,6 +16,7 @@ import type { PersonRow } from '../lib/study-lists.ts';
 import type { WorkRef } from '../lib/works.ts';
 import { CommentaryBookIntros, CommentaryPanel, commentaryCount, commentaryPath } from './commentary.tsx';
 import { DrillRow } from './felles.tsx';
+import { FigureButtons } from './figures.tsx';
 import { Icon } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
 import { Markdown } from './markdown.tsx';
@@ -99,6 +100,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
           <Icon name="close" size={18} />
         </button>
       </div>
+      <FigureButtons book={book} chapter={chapter} place="panel" />
       <div class="fl-drills">
         {theme && <p class="rd-theme">{theme}</p>}
 

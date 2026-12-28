@@ -81,6 +81,25 @@ thing in the hand. The faces have no features.
 - **«Who is here»** on the chapter page is links without JavaScript; `reading.js` makes
   a press open the card.
 
+## The figures of a chapter (#409)
+
+A button under «Who is here» opens a figure where it stands. On a wide screen the
+buttons stand first in the study panel instead. `src/views/figures.tsx` has the
+buttons, `src/routes/pages/figures.tsx` the page each one leads to
+(`/figur/<name>/<book>/<chapter>`, noindex), and `public/js/figures.js` fetches that
+page and takes `[data-figure]` out of it. No figure is in the chapter page itself.
+
+- **The map** is drawn by `src/lib/map.ts` for the 843 chapters with a place in
+  `src/lib/places.json`. `src/lib/chapter-map.ts` chooses the names: Norwegian as the
+  chapter spells them, the others from `place-names.json`, and the English name with
+  `lang="en"` where the language has none.
+- **New places or a new edition:** `scripts/make-places.py` makes `places.json` from
+  OpenBible.info, and `bun scripts/make-place-names.ts` reads the names out of our own
+  editions afterwards. With a language after it, it prints what it left out: read that
+  list before you commit.
+- **Large text** gets the same map on fewer units (`?tekst=stor`), so the names grow.
+- OpenBible.info (CC BY 4.0) must be named on `/om` and under the map.
+
 ## What is easily broken
 
 - **`<use>` and `file.svg?v=…#cover-32`:** `public/sw.js` must match an address with
