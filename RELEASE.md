@@ -1,5 +1,30 @@
 # Release notes
 
+## 2026-12-28 — Maps, and ten drawings that explain the text
+
+**New features**
+- 843 chapters have a map. Press “Map” under the title to see where it happens, and press a place to read the verse that names it. An open ring means that nobody knows exactly where it was.
+- Ten drawings stand in the chapter they explain: how tall Goliath was, Gideon's three hundred against 135,000, who lived at the same time in Genesis 5, the camp in the desert, the kings after Solomon, the family of Jesus in faces, a debt of ten thousand talents you can scroll through, Good Friday hour by hour, the journeys of Paul, and the new Jerusalem laid over the map.
+- Stories, themes and church days show the people they are about.
+
+## 2026-12-28 — The people of the Bible have a face
+
+**New features**
+- Every one of the 1913 people in the Bible has a picture of their own: Moses with the tablets, David with the harp, Goliath with the spear. You see it on their page, in the lists, in the search and beside their name.
+- “Who is here” stands at the top of a chapter, with the faces of those you are going to read about. Press one to see who it is.
+- The page of a person shows the family with faces, both parents and children, and the life from chapter to chapter.
+
+**Bug fixes**
+- Some people had been mixed up with a place or with somebody of the same name. They have their own page now, and the old addresses lead to the right one.
+
+## 2026-12-28 — Every book by its name, and a cleaner Norwegian text
+
+**Polish**
+- On a phone the front page is a shelf: all 66 books carry their whole name instead of a short code. The chapters open under the row the book stands in, and no book moves.
+
+**Bug fixes**
+- The Bokmål and Nynorsk translations have been read through. Misspellings are corrected, Bokmål forms are gone from the Nynorsk text, a name is spelled the same way everywhere, and quotation marks open and close where somebody speaks.
+
 ## 2026-12-27 — A search that knows what you mean
 
 **New features**

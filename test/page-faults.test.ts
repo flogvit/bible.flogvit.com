@@ -13,7 +13,7 @@ import { initBooks } from '../src/lib/bible.ts';
 import { booksData, bookName } from '../src/lib/books-data.ts';
 import { withoutRefCodes } from '../src/views/inline-refs.tsx';
 import { Chrome, type Page } from './chrome-cdp.ts';
-import { startServer } from './test-server.ts';
+import { startServer, withRootSize } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -31,7 +31,7 @@ const html = async (path: string) => (await app.request(path)).text();
 
 beforeAll(async () => {
   await initBooks();
-  server = startServer({ fetch: app.fetch });
+  server = startServer({ fetch: withRootSize(app.fetch) });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
 }, 60_000);
@@ -123,11 +123,9 @@ describe('on a phone', () => {
   });
 
   test('a reading day keeps its date inside the card, and its name in whole words', async () => {
-    await open('/nb/dager', { width: 320, height: 693 });
     // 150 % text, the size that pushed the date out.
-    await page.evaluate(() => {
-      document.documentElement.style.fontSize = '24px';
-    });
+    await open('/nb/dager?root=24px', { width: 320, height: 693 });
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('24px');
     const out = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('.fl-link-row')]
         .filter((c) => [...c.children].some((k) => k.getBoundingClientRect().right > c.getBoundingClientRect().right))
@@ -135,6 +133,10 @@ describe('on a phone', () => {
     );
     expect(out).toEqual([]);
     expect(await page.evaluate(brokenWords, '.fl-link-row .fl-row-name')).toEqual([]);
+    for (const [path, names] of [['/nb/historier', '.story-list .fl-row-name'], ['/nb/temaer', '.person-groups b'], ['/en/temaer', '.person-groups b']] as const) {
+      await open(`${path}?root=24px`, { width: 320, height: 693 });
+      expect(await page.evaluate(brokenWords, names), path).toEqual([]);
+    }
   });
 
   test('settings show the text size that applies', async () => {

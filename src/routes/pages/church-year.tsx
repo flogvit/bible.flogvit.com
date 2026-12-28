@@ -15,8 +15,10 @@ import { Footnotes } from '../../views/footnotes.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, TopicRow } from '../../views/detail.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { ChipRow, ExpandRow, FELLES_CSS, FELLES_JS, RunningVerses, Section, VerseText } from '../../views/felles.tsx';
+import dayCasts from '../../lib/day-casts.json' with { type: 'json' };
+import { GroupPicture, PEOPLE_CSS } from '../../views/person.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
-import { churchDayById, churchDayOn, churchDayPath, colourOf, comingChurchDays, readingDayNames, todayIso, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
+import { churchDayById, churchDayOn, churchDayPath, colourOf, comingChurchDays, dayBook, readingDayNames, todayIso, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
 import { verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { getBookInfoById } from '../../lib/books-data.ts';
 import {
@@ -55,7 +57,10 @@ function dayLine(t: Translator, { day, readings }: ChurchDay): string {
   return primary(day?.references).map(refLabel).join(' · ') || day?.description || '';
 }
 
+const DAY_CASTS: Record<string, string[]> = dayCasts;
+
 function DayRow({ entry }: { entry: ChurchDay }) {
+  const cast = DAY_CASTS[entry.day?.id ?? ''] ?? [];
   const line = dayLine(tCtx(), entry);
   return (
     <a class="fl-row fl-link-row cy-row" href={lhref(churchDayPath(entry))}>
@@ -65,6 +70,7 @@ function DayRow({ entry }: { entry: ChurchDay }) {
         <span class={entry.day ? 'fl-row-name' : 'fl-row-name is-plain'}>{entry.name}</span>
         {line && <span class="fl-row-line fl-clamp">{line}</span>}
       </span>
+      <GroupPicture ids={cast} book={dayBook(entry)} cls="person-day" />
     </a>
   );
 }
@@ -147,9 +153,9 @@ r.get('/dager', async (c) => {
       wide
       title={`${t('nav.days')} — FLOGVIT.bible`}
       description={t('days.meta')}
-      styles={[FELLES_CSS, CSS]}
+      styles={[FELLES_CSS, CSS, PEOPLE_CSS]}
     >
-      <div class="fl-page cy-list">
+      <div class="fl-page cy-list" data-live-list>
         {next && <NextDay entry={next} days={all} />}
         <ChipRow
           label={t('fl.show')}
@@ -305,7 +311,7 @@ r.get('/dager/:dayId', async (c) => {
       wide
       title={`${data.name} — FLOGVIT.bible`}
       description={data.description.slice(0, 155)}
-      styles={[...DETAIL_STYLES, CSS]}
+      styles={[...DETAIL_STYLES, CSS, PEOPLE_CSS]}
       scripts={DETAIL_SCRIPTS}
     >
       <DayPage
@@ -414,7 +420,7 @@ r.get('/lesetekster/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}', async (c) => {
       locales={locales}
       title={`${names}, ${fmtDate(date, { day: 'numeric', month: 'long', year: 'numeric' })} — FLOGVIT.bible`}
       description={t('rt.detailMeta', { name: names })}
-      styles={[...DETAIL_STYLES, CSS]}
+      styles={[...DETAIL_STYLES, CSS, PEOPLE_CSS]}
       scripts={[FELLES_JS]}
     >
       <DayPage following={await dayAfter(date)}>

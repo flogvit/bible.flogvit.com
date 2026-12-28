@@ -9,10 +9,11 @@
 import { wordPattern } from './word-match.ts';
 import { defaultBibleForLanguage, getAllPersonsData, getAllReadingPlansList, getAllStories, getReadingPlanChapterSets, type StoryData, type StoryReference } from './bible.ts';
 import { booksData } from './books-data.ts';
-import { mostIn, PAGE_BOOK } from './covers.ts';
 import { getSql } from './db.ts';
-import { currentContentLanguage } from './lang.ts';
+import { contentLanguageChain, currentContentLanguage } from './lang.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
+import { personBook } from './person-pictures.ts';
+import { personLinksKey, type Family, type PersonLinks } from './person-links.ts';
 
 /**
  * The eight roles a reader can choose. In the data a role is free text, already
@@ -38,6 +39,12 @@ const roleOf = (word: string) => ROLE_KEYS.find((k) => (ROLE_WORDS[k] as readonl
 export const ERAS = [
   'creation', 'patriarchs', 'exodus', 'conquest', 'judges', 'united-kingdom', 'divided-kingdom', 'exile', 'return',
   'intertestamental', 'jesus', 'early-church',
+];
+
+/** The stories most readers know, shown first on `/historier`; the first two are large. */
+export const KNOWN_STORIES = [
+  'david-og-goliat', 'noahs-pakt-med-gud', 'isaks-binding', 'rut-og-boas', 'daniel-i-lovehulen', 'ester-blir-dronning', 'bileam-og-balak',
+  'jona-i-fiskens-buk', 'sakkeus', 'paulus-og-silas-i-fengsel', 'debora-og-barak', 'samuel-kalles-av-gud', 'elia-kaller-ild-fra-himmelen',
 ];
 
 /** The parts the stories are in, in the order of the Bible, the books each is about, and the book whose cover it has. */
@@ -109,8 +116,15 @@ export async function keptPerLanguage<T>(name: string, load: (lang: string) => P
 
 registrerMinnekilde('study-lists/lists', () => ({ oppforinger: lists.size }));
 
+/** The language the people are read in: the first in the chain that has them. The lists are kept once for it, not once per reader's language. */
+async function personLanguage(lang = currentContentLanguage()): Promise<string> {
+  const have = await keptPerLanguage('person-languages', async () =>
+    ((await getSql()`SELECT DISTINCT language FROM persons`) as { language: string }[]).map((r) => r.language), '');
+  return contentLanguageChain(lang).find((l) => have.includes(l)) ?? lang;
+}
+
 /** Every person, the most mentioned first. */
-export const personRows = () =>
+export const personRows = async () =>
   keptPerLanguage<PersonRow>('persons', async (lang) =>
     (await getAllPersonsData(lang))
       .map((p) => ({
@@ -119,11 +133,38 @@ export const personRows = () =>
         title: p.title,
         era: p.era,
         roles: [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
-        book: mostIn((p.references ?? []).map((ref) => ref.bookId)) ?? PAGE_BOOK.persons,
+        book: personBook(p),
         mentions: p.references?.length ?? 0,
         search: [p.title, p.summary, ...p.roles, ...(p.aliases ?? [])].join(' ').toLowerCase(),
       }))
-      .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, lang) || (a.id < b.id ? -1 : 1)));
+      .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, lang) || (a.id < b.id ? -1 : 1)), await personLanguage());
+
+const byId = new WeakMap<PersonRow[], Map<string, PersonRow>>();
+
+/** Look people up by id; an id nobody has is left out. */
+export async function people(): Promise<(ids: readonly string[]) => PersonRow[]> {
+  const rows = await personRows();
+  const index = byId.get(rows) ?? new Map(rows.map((p) => [p.id, p]));
+  byId.set(rows, index);
+  return (ids) => ids.map((id) => index.get(id)).filter((p) => p !== undefined);
+}
+
+/** «Simeon (Leah's son)» under a face is Simeon. */
+export const faceName = (name: string) => name.replace(/\s*\(.*$/, '');
+
+const kept = async <K extends keyof PersonLinks>(kind: K): Promise<PersonLinks[K]> =>
+  (await keptPerLanguage<PersonLinks[K]>(`person-links/${kind}`, async () => {
+    const rows = (await getSql()`SELECT value FROM db_meta WHERE \`key\` = ${personLinksKey(kind)}`) as { value: string }[];
+    return [rows[0] ? (JSON.parse(rows[0].value) as PersonLinks[K]) : ({} as PersonLinks[K])];
+  }, ''))[0]!;
+
+export const familyOf = async (id: string): Promise<Family> => (await kept('families'))[id] ?? {};
+/** Who is in a chapter, the most important first. */
+export const chapterCast = async (book: number, chapter: number): Promise<string[]> => (await kept('chapters'))[`${book}-${chapter}`] ?? [];
+/** Who is in each story, by its slug: three at most, and nobody in many. */
+export const storyCasts = (): Promise<PersonLinks['stories']> => kept('stories');
+/** The other one in each event of a life. */
+export const eventCast = async (id: string): Promise<(string | null)[]> => (await kept('events'))[id] ?? [];
 
 export interface PlanRow {
   id: string;

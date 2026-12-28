@@ -39,6 +39,7 @@ import {
   formatJsonPruneReport,
 } from './verse-refs.ts';
 import { prunePersonRefs, personPruneReportIsEmpty, formatPersonPruneReport } from './person-refs.ts';
+import { syncPersonLinks } from './person-links.ts';
 import { syncPersonRefBooks, refBooksSyncIsEmpty, formatRefBooksSync } from './blob-forfilter.ts';
 import {
   repairReadingRefs,
@@ -333,7 +334,7 @@ export const TABLES: string[] = [
 
   `CREATE TABLE IF NOT EXISTS db_meta (
     \`key\` VARCHAR(100) PRIMARY KEY,
-    value TEXT NOT NULL
+    value MEDIUMTEXT NOT NULL
   ) ENGINE=InnoDB ${CS}`,
 
   `CREATE TABLE IF NOT EXISTS gospel_parallel_sections (
@@ -865,6 +866,14 @@ async function columnExists(sql: SQL, table: string, column: string): Promise<bo
   return rows.length > 0;
 }
 
+async function columnType(sql: SQL, table: string, column: string): Promise<string | undefined> {
+  const rows = (await sql`
+    SELECT data_type AS type FROM information_schema.columns
+    WHERE table_schema = DATABASE() AND table_name = ${table} AND column_name = ${column}
+  `) as { type: string }[];
+  return rows[0]?.type;
+}
+
 /** Kolonnene i en indeks, i nøkkelrekkefølge. Tom liste = indeksen finnes ikke. */
 async function indexColumns(sql: SQL, table: string, index: string): Promise<string[]> {
   // Alias eksplisitt: information_schema svarer med VERSALE kolonnenavn.
@@ -1058,6 +1067,13 @@ async function runMigrations(sql: SQL): Promise<void> {
   }
   const refBooks = await syncPersonRefBooks(sql);
   if (!refBooksSyncIsEmpty(refBooks)) console.log(formatRefBooksSync(refBooks));
+  // The families are more than the 64 kB a TEXT holds (#409).
+  if ((await columnType(sql, 'db_meta', 'value')) === 'text') {
+    await sql.unsafe('ALTER TABLE db_meta MODIFY value MEDIUMTEXT NOT NULL').simple();
+  }
+  // After prunePersonRefs(), for the same reason as ref_books.
+  const links = await syncPersonLinks(sql);
+  if (links.length) console.log(`person_links: ${links.join(', ')} (#409)`);
 }
 
 /** Oppretter alle tabeller og kjører migreringene (idempotent). */

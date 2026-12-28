@@ -18,6 +18,8 @@ import { parseVerseHash } from './verse-hash.js';
 import { readJSON, writeJSON } from './store.js';
 import { hideCommentariesTurnedOff } from './commentary-render.js';
 import { initVersePanel } from './verse-panel.js';
+import { play } from './live.js';
+import './figures.js';
 
 const t = readStrings(document.body);
 
@@ -34,6 +36,32 @@ if (rootPage) {
   const chapter = parseInt(document.body.dataset.chapter || '0', 10);
   const bookSlug = document.body.dataset.bookSlug || '';
   const bookName = document.body.dataset.bookName || '';
+
+  // ── Who is in the chapter: a face opens the card about that person ──
+  for (const row of document.querySelectorAll('[data-who] .who-row')) {
+    const faces = [...row.children];
+    const cards = [...row.parentElement.querySelectorAll('.who-card')];
+    const show = (chosen) => faces.forEach((face, i) => {
+      face.setAttribute('aria-expanded', String(i === chosen));
+      cards[i].hidden = i !== chosen;
+    });
+    faces.forEach((face, i) => {
+      face.setAttribute('role', 'button');
+      face.addEventListener('click', (e) => {
+        // A press with ⌘ or the middle button is on its way to a new tab.
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        show(cards[i].hidden ? i : -1);
+        play(cards[i].querySelector('.art'));
+      });
+      face.addEventListener('keydown', (e) => {
+        if (e.key !== ' ') return;
+        e.preventDefault();
+        face.click();
+      });
+    });
+    show(-1);
+  }
 
   // ── Reading mode, and the text and the panel side by side (P) ─────
   // On <html>, where the page has already put the saved choice (VIEW_SCRIPT in

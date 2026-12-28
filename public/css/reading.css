@@ -266,6 +266,8 @@
   color: var(--muted);
 }
 
+:is(.ins-person-link, .ins-person-card-name, .ins-hero-name):has(> .person-small) { display: inline-flex; align-items: center; gap: 8px; }
+
 .ins-person-link {
   color: var(--gold-text);
   text-decoration: none;

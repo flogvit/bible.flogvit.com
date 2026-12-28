@@ -97,7 +97,9 @@ test('no list is more than three screens when it opens on a phone', async () => 
   for (const path of ['/nb/personer', '/nb/historier', '/nb/tidslinje', '/nb/tall', '/de/personer', '/fi/historier']) {
     await open(path);
     const screens = await page.measure(() => document.querySelector('main, #main-content, body')!.scrollHeight / innerHeight);
-    expect(`${path} ${screens <= 3}`).toBe(`${path} true`);
+    // The known stories with their pictures stand above the parts of the Bible (#409).
+    const most = path.endsWith('/historier') ? 4 : 3;
+    expect(`${path} ${screens <= most}`).toBe(`${path} true`);
   }
 });
 
@@ -192,8 +194,9 @@ describe('the search in a list', () => {
   test('«Show more» adds the next page below', async () => {
     await open('/nb/personer/side/1');
     await page.evaluate(() => document.querySelector<HTMLAnchorElement>('[data-list-more]')!.click());
-    await waitFor(`document.querySelectorAll('[data-list-rows] > a').length === 200`);
-    const hrefs = await page.evaluate(() => [...document.querySelectorAll('[data-list-rows] > a')].map((a) => a.getAttribute('href')));
+    // The first nine are large pictures above the rows.
+    await waitFor(`document.querySelectorAll('.person-tiles > a, [data-list-rows] > a').length === 200`);
+    const hrefs = await page.evaluate(() => [...document.querySelectorAll('.person-tiles > a, [data-list-rows] > a')].map((a) => a.getAttribute('href')));
     expect(new Set(hrefs).size).toBe(200);
   });
 
@@ -255,7 +258,7 @@ describe('on a large screen', () => {
     async (path) => {
       await wide(path);
       const at = await page.measure(() => {
-        const boxes = [...document.querySelectorAll<HTMLElement>('.site-main :is(.fl-row, .tile)')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect());
+        const boxes = [...document.querySelectorAll<HTMLElement>('.site-main :is(.fl-row, .tile, .person-groups > a)')].filter((r) => r.checkVisibility()).map((r) => r.getBoundingClientRect());
         return { columns: new Set(boxes.map((b) => Math.round(b.left))).size, right: Math.max(...boxes.map((b) => b.right)), over: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
       expect(at.columns).toBeGreaterThan(1);
@@ -285,8 +288,13 @@ test('every page begins at the edge of the logo on a wide screen', async () => {
   expect(Object.entries(edges).filter(([, off]) => Math.abs(off) > 2)).toEqual([]);
 });
 
-test('all the parts of the stories are on one screen of 1440 × 900', async () => {
+test('the known stories fill the first screen of 1440 × 900, and all the parts of the Bible follow', async () => {
   await page.setViewport({ width: 1440, height: 900 });
   await page.navigate(`${server.url.origin}/nb/historier`);
-  expect(await page.measure(() => [...document.querySelectorAll('.tile-art')].map((t) => t.getBoundingClientRect().bottom).filter((b) => b <= innerHeight).length)).toBe(16);
+  const at = await page.measure(() => ({
+    known: Math.max(...[...document.querySelectorAll('.person-large > a, .story-list > a')].map((a) => a.getBoundingClientRect().bottom)) / innerHeight,
+    parts: document.querySelectorAll('.tile-art').length,
+  }));
+  expect(at.known).toBeLessThan(1.15);
+  expect(at.parts).toBe(16);
 });

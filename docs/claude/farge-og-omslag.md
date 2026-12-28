@@ -54,6 +54,62 @@ the shapes; always give the `,0`.
   church year and the dots of 1 to 12.
 - Nothing goes in a circle and nothing lasts over five seconds (WCAG 2.2.2).
 
+## The people (#409)
+
+Every person has a picture, put together from parts: a scene, a body, a head and a
+thing in the hand. The faces have no features.
+
+- **`public/img/people.svg`** has the parts, `public/css/people.css` the colours, and
+  **`src/lib/person-pictures.json`** which parts each person has
+  («look;behind;head;front;verse»). `src/views/person.tsx` draws it.
+- **A new person in free-bible** gets a picture with
+  `bun scripts/person-pictures.ts <persons.json>`, where the file is the list of all the
+  Norwegian persons. The best known are chosen by hand in
+  `scripts/person-pictures-known.txt`; the rest follow `person-picture-rules.ts`. Look
+  at what changed in the JSON: the script moves a picture that would be like another.
+  `test/person-pictures.test.ts` is red until it is done.
+- **An id that changes** needs its line in the known list and in
+  `person-id-aliases.ts`, or the picture and the address are lost.
+- **Who belongs together** (families, the people of a chapter, a story and an event) is
+  worked out by `src/lib/person-links.ts` from the persons in the base and kept in
+  `db_meta` (`person_links/*`). It is done at every import and every deploy, so nothing
+  is to be run by hand.
+- **A story, a theme and a church day** has up to three people in one picture
+  (`GroupPicture`). The stories' come from the verses, the themes' and the days' are
+  chosen by hand in `src/lib/theme-casts.json` and `day-casts.json`. A church day has its
+  liturgical colour behind it (`dayBook()` in `church-year.ts`).
+- **«Who is here»** on the chapter page is links without JavaScript; `reading.js` makes
+  a press open the card.
+
+## The figures of a chapter (#409)
+
+A button under «Who is here» opens a figure where it stands. On a wide screen the
+buttons stand first in the study panel instead. `src/views/figures.tsx` has the
+buttons, `src/routes/pages/figures.tsx` the page each one leads to
+(`/figur/<name>/<book>/<chapter>`, noindex), and `public/js/figures.js` fetches that
+page and takes `[data-figure]` out of it. No figure is in the chapter page itself.
+
+- **The map** is drawn by `src/lib/map.ts` for the 843 chapters with a place in
+  `src/lib/places.json`. `src/lib/chapter-map.ts` chooses the names: Norwegian as the
+  chapter spells them, the others from `place-names.json`, and the English name with
+  `lang="en"` where the language has none.
+- **The ten that explain a text** are drawn in `src/views/chapter-figures.tsx`;
+  `src/lib/figures.ts` says which chapter has which. A new one needs a line there, a
+  component in `DRAWN`, an icon, its texts in all eight languages and a path in
+  `test/chapter-figures.test.ts` and `test/pages.ts`. A number from the Bible is
+  checked against `osnb` in that test: add the check with the figure.
+- **Names in the figures** come from the people, through `nameInFigure()`: the camp
+  and the ages have the names in the reader's own language, the others have them in
+  Norwegian and English.
+- **What changes when the reader presses or drags** is in `figures.js`. Every step
+  stands in the page, so without JavaScript nothing is missing.
+- **New places or a new edition:** `scripts/make-places.py` makes `places.json` from
+  OpenBible.info, and `bun scripts/make-place-names.ts` reads the names out of our own
+  editions afterwards. With a language after it, it prints what it left out: read that
+  list before you commit.
+- **Large text** gets the same map on fewer units (`?tekst=stor`), so the names grow.
+- OpenBible.info (CC BY 4.0) must be named on `/om` and under the map.
+
 ## What is easily broken
 
 - **`<use>` and `file.svg?v=…#cover-32`:** `public/sw.js` must match an address with
@@ -74,5 +130,5 @@ the shapes; always give the `,0`.
 `book-covers` (66 of each, contrast in both themes, the verse exists), `page-colour`
 (every page in `PAGES` has a colour or a reason, and one `<h1>`), `book-band` (the 66
 names in eight languages take two lines at most and stay off the drawing),
-`front-page`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
+`front-page`, `person-pictures`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
 seconds on every page in `PAGES`, still when asked to be).

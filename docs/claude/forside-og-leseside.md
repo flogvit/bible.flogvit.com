@@ -6,9 +6,11 @@ hva hver vakt måler.
 ## BØKENE står på første skjerm, og kapitlene åpner seg der boka står (#340)
 
 Forsiden er `<details name="home-book">` per bok, så alt virker uten JavaScript.
-På telefon er bøkene et rutenett: `::details-content` tar raden under, og
-`grid-auto-flow: dense` fyller resten av bokas egen rad. En nettleser uten
-`::details-content` gir den åpne boka en egen rad. Fra `68.75em` er bøkene
+På telefon er bøkene en hylle (#409): hver rygg er så bred som navnet
+(`bookSpine()`, korte navn i `BOOK_SPINES`), og nettleseren bryter radene.
+`home.js` setter `order`, så kapitlene ligger under raden boka står i og ingen
+bok flytter seg. En nettleser uten `::details-content` gir den åpne boka en egen
+rad. Fra `68.75em` er bøkene
 kolonner, og kapitlene ligger over sida (`z-index` satt, se #90: dekor og lag får
 alltid en eksplisitt rekkefølge). Vakta er `test/front-page.test.ts`.
 

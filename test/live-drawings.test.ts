@@ -14,22 +14,27 @@ import { startServer } from './test-server.ts';
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const read = (path: string) => readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8');
-const FILES = ['img/covers.svg', 'img/sky.svg'];
+const FILES = ['img/covers.svg', 'img/sky.svg', 'img/people.svg'];
 
 let server: ReturnType<typeof Bun.serve>;
 let chrome: Chrome;
 let page: Page;
 
+const drawings = (svg: string) => [...svg.matchAll(/<symbol\b[^>]*\bid="([\w-]+)" viewBox="([\d. -]+)"/g)];
+
 /** Every drawing of a file on one page; `drawn` leaves out everything that can move it. */
 function sheet(file: string, drawn: boolean, live = 0): string {
   const svg = read(file);
-  const symbols = drawn ? svg.replace(/ style="[^"]*calc[^"]*"/g, '') : svg;
-  const boxes = [...svg.matchAll(/<symbol\b[^>]*\bid="([\w-]+)" viewBox="([\d. -]+)"/g)].map(([, id, box]) => {
+  // In the pictures of the people the same style also says where a thing is, so
+  // there only the movement is taken out of it.
+  const still = file === 'img/people.svg' ? svg.replace(/var\(--\w+,0\)/g, '0') : svg.replace(/ style="[^"]*calc[^"]*"/g, '');
+  const symbols = drawn ? still : svg;
+  const boxes = drawings(svg).map(([, id, box]) => {
     const book = /^cover-(\d+)$/.exec(id!)?.[1];
-    return `<div class="${book ? `book-${book}` : 'sky'}" data-light="evening"><svg class="art" style="--live:${live}" viewBox="${box}"><use href="#${id}"/></svg></div>`;
+    return `<div class="${book ? `book-${book}` : file === 'img/people.svg' ? 'person book-1 skin-2 hair-2 robe-red cloth-blue' : 'sky'}" data-light="evening"><svg class="art" style="--live:${live}" viewBox="${box}"><use href="#${id}"/></svg></div>`;
   });
   if (boxes.length < 10) throw new Error(`${file}: ${boxes.length} drawings`);
-  return `<!doctype html><link rel="stylesheet" href="/css/covers.css"><link rel="stylesheet" href="/css/sky.css"><link rel="stylesheet" href="/css/live.css">
+  return `<!doctype html><link rel="stylesheet" href="/css/covers.css"><link rel="stylesheet" href="/css/sky.css"><link rel="stylesheet" href="/css/people.css"><link rel="stylesheet" href="/css/live.css">
     <style>*{animation:none!important}body{margin:0;display:flex;flex-wrap:wrap}body>div{all:unset;width:120px;height:120px;overflow:hidden;background:var(--a,#888)}svg.art{display:block;position:static;width:120px;height:120px}</style>
     <body><svg width="0" height="0" style="position:absolute">${symbols.replace(/<\/?svg[^>]*>/g, '')}</svg>${boxes.join('')}`;
 }
@@ -73,9 +78,10 @@ describe('at rest', () => {
   for (const file of FILES) {
     test(`${file}: every drawing is as it was drawn`, async () => {
       const width = 1200;
+      const height = Math.ceil(drawings(read(file)).length / 10) * 120;
       const shots: string[] = [];
       for (const query of ['', '&drawn', '&live=0.13']) {
-        await page.setViewport({ width, height: 844, mobile: false });
+        await page.setViewport({ width, height, mobile: false });
         await go(`/sheet?file=${file}${query}`);
         shots.push(Buffer.from(await page.screenshot()).toString('base64'));
       }
