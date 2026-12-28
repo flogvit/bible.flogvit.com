@@ -9,11 +9,28 @@ import { join } from 'node:path';
 import { buildPacks } from '../scripts/build-packs.ts';
 import { CONTENT_TABLES } from '../src/lib/content-sources.ts';
 import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, studyLanguages, type PackIndex } from '../src/lib/packs.ts';
+import { resetFilmIndex } from '../src/lib/films.ts';
+import { PERSON_ID_ALIASES } from '../src/lib/person-id-aliases.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
+import { resetSongIndex } from '../src/lib/songs.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import fixture from './search-fold.fixture.json';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
+
+const MUSIC = {
+  songs: [
+    {
+      id: 'so-loved', collection: 'bible', title: 'So Loved', style: ['ballad'], lyrics: 'not in the pack', music: { duration: '3:21' }, files: { mp3: 'bible/so-loved.mp3' },
+      references: [{ bookId: 43, chapter: 3, verseStart: 16, verseEnd: 17 }, { bookId: 43, chapter: 1, verseStart: 14 }],
+      tags: { themes: [{ slug: 'nade' }], persons: ['jesus', ...Object.entries(PERSON_ID_ALIASES)[0]!].map((slug) => ({ slug })) },
+    },
+    { id: 'shepherd', collection: 'bible', title: 'Shepherd', files: { mp3: 'bible/shepherd.mp3' }, references: [{ bookId: 19, chapter: 23 }], tags: {} },
+  ],
+};
+const VIDEO = {
+  films: [{ id: 'skapelsen', book: 1, languages: { nb: { title: 'Skapelsen', ref: '1 Mosebok 1,1–2,3', seconds: 350.7, poster: 'skapelsen/nb.jpg', game: 'skapelsen/nb-game.json' } } }],
+};
 
 describe('which table goes where', () => {
   test('every content table is in a pack, or says why not', () => {
@@ -37,10 +54,24 @@ describe('how a text is folded for the search', () => {
 
 describe('the files', () => {
   const out = mkdtempSync(join(tmpdir(), 'packs-'));
-  const only = ['bible/osnb', 'study/nb', 'references/nb'];
+  const only = ['bible/osnb', 'study/nb', 'references/nb', 'media/all'];
   let index: PackIndex;
-  beforeAll(async () => { index = await buildPacks(out, only); });
-  afterAll(() => rmSync(out, { recursive: true, force: true }));
+  // The suite is off the network (test/preload.ts), so the two public indexes are served here.
+  const server = Bun.serve({ port: 0, fetch: (request) => Response.json(new URL(request.url).pathname.startsWith('/music') ? MUSIC : VIDEO) });
+  const before = { MUSIC_INDEX_URL: process.env.MUSIC_INDEX_URL, VIDEO_INDEX_URL: process.env.VIDEO_INDEX_URL };
+  const forget = () => Promise.all([resetSongIndex(), resetFilmIndex()]);
+  beforeAll(async () => {
+    process.env.MUSIC_INDEX_URL = new URL('/music/index.json', server.url).href;
+    process.env.VIDEO_INDEX_URL = new URL('/video/index.json', server.url).href;
+    await forget();
+    index = await buildPacks(out, only);
+  });
+  afterAll(async () => {
+    for (const [name, value] of Object.entries(before)) if (value === undefined) delete process.env[name]; else process.env[name] = value;
+    await forget();
+    await server.stop(true);
+    rmSync(out, { recursive: true, force: true });
+  });
 
   const open = async (id: string) => {
     const [part] = index.packs.find((p) => p.id === id)!.parts;
@@ -87,6 +118,37 @@ describe('the files', () => {
     expect(days.filter((d) => !d.people.length || !Object.keys(d.books).length)).toEqual([]);
     const references = await open('references/nb');
     expect(references.query('SELECT * FROM reference WHERE verse = 43003016').all().length).toBeGreaterThan(0);
+  });
+
+  test('songs and films: where they belong, and only what a row needs', async () => {
+    const db = await open('media/all');
+    const all = (sql: string) => db.query(sql).values() as unknown[][];
+    expect(all('SELECT * FROM song')).toEqual([
+      [1, 'bible/so-loved', 'So Loved', '["ballad"]', '3:21', new URL('/music/bible/so-loved.mp3', server.url).href],
+      [2, 'bible/shepherd', 'Shepherd', '[]', null, new URL('/music/bible/shepherd.mp3', server.url).href],
+    ]);
+    // Without verses it is the whole chapter, and one verse is from itself to itself.
+    expect(all('SELECT * FROM song_place')).toEqual([[43, 3, 16, 17, 1], [43, 1, 14, 14, 1], [19, 23, null, null, 2]]);
+    // An old address is written as the one bibel has today, once.
+    const [old, today] = Object.entries(PERSON_ID_ALIASES)[0]!;
+    expect(MUSIC.songs[0]!.tags.persons!.map((p) => p.slug)).toEqual(['jesus', old, today]);
+    expect(all('SELECT * FROM song_tag')).toEqual([['themes', 'nade', 1], ['persons', 'jesus', 1], ['persons', today, 1]]);
+    expect(all('SELECT id, page FROM film')).toEqual([[1, 'skapelsen']]);
+    expect(JSON.parse(all('SELECT languages FROM film')[0]![0] as string)).toEqual({
+      nb: { title: 'Skapelsen', ref: '1 Mosebok 1,1–2,3', minutes: 6, poster: new URL('/video/skapelsen/nb.jpg', server.url).href, game: true },
+    });
+    expect(all('SELECT * FROM film_span')).toEqual([[1, 1001001, 1002003, 1]]);
+  });
+
+  test('without the two indexes the build stops, and the list stands', async () => {
+    const url = process.env.MUSIC_INDEX_URL;
+    try {
+      process.env.MUSIC_INDEX_URL = '';
+      await expect(buildPacks(out, ['media/all'])).rejects.toThrow('songs could not be read');
+      expect(await Bun.file(join(out, 'index.json')).json()).toEqual(index);
+    } finally {
+      process.env.MUSIC_INDEX_URL = url;
+    }
   });
 
   test('the same content is the same version', async () => {

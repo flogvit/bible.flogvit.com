@@ -26,6 +26,10 @@ already is not written again, and old files are left: an app may be fetching one
   part per book, so a new book is a small download.
 - **Every content table is either in a pack or in `NOT_IN_PACKS` with the
   reason** (`src/lib/packs.ts`). `test/build-packs.test.ts` is red otherwise.
+- **`media/all` holds the songs and films** (titles, where they belong, addresses),
+  from the same two public indexes the site reads. It is as new as the last build:
+  a song published since is in the apps after the next one. When an index cannot be
+  read, the build stops before `index.json`.
 - **The search text is folded by `src/lib/search-fold.ts`.** The app has the same
   function in Swift, held equal by `test/search-fold.fixture.json`. Change both.
 

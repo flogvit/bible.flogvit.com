@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { languageEdition, type BibleEditionLicense } from '../src/lib/bible.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
+import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 import { PACK_FORMAT, STUDY_TABLES, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
@@ -21,6 +22,7 @@ import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../sr
 import { dayBook } from '../src/lib/church-year.ts';
 import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
 import { LINK_KINDS, personLinksKey } from '../src/lib/person-links.ts';
+import { canonicalSlug, resetSongIndex, songIndex, type SongTagKind } from '../src/lib/songs.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
 import themeCasts from '../src/lib/theme-casts.json' with { type: 'json' };
 
@@ -259,6 +261,48 @@ async function searchPacks(out: string, wanted: (id: string) => boolean): Promis
   return packs;
 }
 
+/**
+ * The songs of FLOGVIT.music (#188) and the films and games (#402), as the site
+ * shows them: only what a row needs. The files themselves are played from the net.
+ */
+async function mediaPack(out: string): Promise<Pack> {
+  // A page gives up on an index quickly, because it can do without; a build cannot.
+  const read = async <T>(get: () => Promise<T | null>, reset: () => Promise<void>) => {
+    for (let i = 0; i < 4; i++) {
+      const index = await get();
+      if (index) return index;
+      await reset();
+    }
+    return null;
+  };
+  const [music, video] = [await read(songIndex, resetSongIndex), await read(filmIndex, resetFilmIndex)];
+  // A list without them would take the songs and films from every reader.
+  if (!music?.songs.length || !video?.films.length) throw new Error(`The ${music?.songs.length ? 'films' : 'songs'} could not be read from media.flogvit.com: nothing is written`);
+  const places: Value[][] = [];
+  const tags: Value[][] = [];
+  const songs = music.songs.map((s, i): Value[] => {
+    const id = i + 1;
+    for (const p of s.references) places.push([p.bookId, p.chapter, p.verseStart ?? null, p.verseEnd ?? p.verseStart ?? null, id]);
+    for (const [kind, own] of Object.entries(s.tags)) {
+      for (const slug of new Set(own.map((n) => canonicalSlug(kind as SongTagKind, n.slug)))) tags.push([kind, slug, id]);
+    }
+    return [id, `${s.collection}/${s.id}`, s.title, JSON.stringify(s.style), s.music?.duration ?? null, s.audio];
+  });
+  const spans: Value[][] = [];
+  const films = video.films.map((f, i): Value[] => {
+    for (const s of f.spans) spans.push([f.bookId, verseKey(f.bookId, s.startChapter, s.startVerse), verseKey(f.bookId, s.endChapter, s.endVerse), i + 1]);
+    return [i + 1, f.id, JSON.stringify(f.languages)];
+  });
+  const part = await writePart(out, 'media/all', [
+    { name: 'song', columns: ['id INTEGER PRIMARY KEY', 'page', 'title', 'style', 'duration', 'audio'], rows: songs },
+    { name: 'song_place', columns: ['book_id INTEGER', 'chapter INTEGER', 'verse_start INTEGER', 'verse_end INTEGER', 'song INTEGER'], rows: places, index: 'book_id, chapter' },
+    { name: 'song_tag', columns: ['kind', 'slug', 'song INTEGER'], rows: tags, index: 'kind, slug' },
+    { name: 'film', columns: ['id INTEGER PRIMARY KEY', 'page', 'languages'], rows: films },
+    { name: 'film_span', columns: ['book_id INTEGER', 'verse_from INTEGER', 'verse_to INTEGER', 'film INTEGER'], rows: spans, index: 'book_id' },
+  ]);
+  return { id: 'media/all', kind: 'media', language: 'mul', parts: [part] };
+}
+
 export async function buildPacks(out: string, only?: string[]): Promise<PackIndex> {
   const wanted = (id: string) => !only || only.includes(id);
   for (const table of ['works', 'work_verse_refs']) {
@@ -278,6 +322,7 @@ export async function buildPacks(out: string, only?: string[]): Promise<PackInde
     if (references) packs.push(references);
   }
   packs.push(...(await commentaryPacks(out, wanted)), ...(await wordPacks(out, wanted)), ...(await searchPacks(out, wanted)));
+  if (wanted('media/all')) packs.push(await mediaPack(out));
 
   const languages: PackIndex['languages'] = {};
   for (const locale of LOCALES) languages[locale] = { edition: await languageEdition(locale), study: studyLanguages(contentLanguageChain(locale), complete, some) };
