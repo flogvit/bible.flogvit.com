@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-28 — Cross references in every language
+
+**New features**
+- Open a verse in any of the eight languages, and you see every cross reference we have for it, with the text of the verse it points to. The explanation is there where it is translated.
+
+**Bug fixes**
+- Our own Bible texts in Bokmål, Nynorsk, English and Spanish are checked against the Hebrew and Greek in all 66 books, and thousands of verses are corrected.
+
 ## 2026-12-28 — The manuscript catalogue, ready for the apps
 
 **Polish**
