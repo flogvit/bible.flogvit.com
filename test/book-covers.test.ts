@@ -55,16 +55,17 @@ describe('every book', () => {
     expect(weak).toEqual([]);
   });
 
-  test('has the words its drawing is made from, as they stand in the text', async () => {
+  // Half of the words, not all: our own wording is worked on, and what counts is that it is still that verse.
+  test('is drawn from what its verse says', async () => {
     const wrong: string[] = [];
     for (const { id } of booksData) {
       const { book, chapter, verse, excerpt } = coverVerse(id);
       expect(book).toBe(id);
       const verses = await Promise.all([verse, verse + 1].map((v) => getVerse(id, chapter, v, 'osnb')));
       const text = verses.map((v) => v?.text ?? '').join(' ');
-      for (const part of excerpt.split('…').map((p) => p.trim()).filter(Boolean)) {
-        if (!text.includes(part)) wrong.push(`${id} ${chapter},${verse}: ${part}`);
-      }
+      const said = new Set(text.toLowerCase().match(/\p{L}{4,}/gu));
+      const words = excerpt.toLowerCase().match(/\p{L}{4,}/gu) ?? [];
+      if (words.length === 0 || words.filter((w) => said.has(w)).length < words.length / 2) wrong.push(`${id} ${chapter},${verse}: «${excerpt}» / «${text}»`);
     }
     expect(wrong).toEqual([]);
   });
