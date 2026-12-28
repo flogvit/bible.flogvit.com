@@ -375,7 +375,7 @@ function AccountChip({ t }: { t: Translator }) {
     // for a logged-in reader (page-cache.ts).
     <a class="account-chip account-chip-in" href={ACCOUNT_URL} title={user.email} data-csrf={user.csrf}>
       <span class="account-chip-name">{name}</span>
-      {user.plus && <span class="account-chip-plus">plus</span>}
+      {user.plus && !user.onlyPass && <span class="account-chip-plus">plus</span>}
     </a>
   );
 }
