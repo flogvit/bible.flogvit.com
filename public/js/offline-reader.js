@@ -195,6 +195,9 @@ function languageName(code) {
   }
 }
 
+/** The licence of what is made in free-bible; a name, the same in every language. */
+const OUR_LICENCE = 'CC BY 4.0';
+
 // Samme form som lesesiden (#286): bare leserens språk, originalen bak én
 // lukket bryter, bokas innledning først og aldri under en versrekke. Et
 // kapittel lastet ned før formingen kom (uten `bookIntro`), formes her.
@@ -211,7 +214,9 @@ function commentaryPanel(works, chapter) {
     work.dataset.commentaryWork = c.work.id;
     const title = el('h3', 'cm-work-title', c.work.title);
     if (c.work.title === (c.work.sourceTitle ?? c.work.title)) title.lang = c.work.sourceLanguage;
-    work.append(title, el('p', 'cm-work-meta', t('cm.license', { license: c.work.license })));
+    const licence = t('cm.license', { license: c.work.license });
+    const origin = translated ? [t('own.original'), licence].join(': ') : licence;
+    work.append(title, el('p', 'cm-work-meta', origin));
     if (c.sourceOnly) work.append(el('p', 'cm-source-only', t('cm.sourceOnly')));
     const parts = shaped.bookIntro ? [shaped.bookIntro, ...shaped.sections] : shaped.sections;
     for (const s of parts) {
@@ -232,7 +237,7 @@ function commentaryPanel(works, chapter) {
         original.append(el('summary', '', t('cm.showOriginal', { language: languageName(c.work.sourceLanguage) })), inner);
         sec.append(original);
       }
-      if (s.models?.length) sec.append(el('p', 'cm-models', t('cm.models', { models: s.models.join(', ') })));
+      if (translated) sec.append(el('p', 'cm-models', `${t('own.translated', { models: (s.models ?? []).join(', ') })} · ${OUR_LICENCE}`));
       work.append(sec);
     }
     box.append(work);

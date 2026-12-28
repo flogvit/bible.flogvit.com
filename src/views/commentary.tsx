@@ -17,6 +17,7 @@ import { commentaryPlain, commentaryTeaser, isHeadingOnly, osnbTranslator, parse
 import { getBookInfoById } from '../lib/books-data.ts';
 import { getKvnMappingRaw } from '../lib/verse-mapper.ts';
 import { langName, lhref, type Translator } from '../lib/i18n.ts';
+import { OwnTranslation } from './own-work.tsx';
 import { verseUrl } from './verse-display.tsx';
 // @ts-expect-error — delt klient-modul uten typer (formen bor ett sted, se #91)
 import { verseHash } from '../../public/js/verse-hash.js';
@@ -219,8 +220,9 @@ export function CommentaryParts({ commentary, chapter, chapterHref, t }: { comme
               </details>
             )}
             <footer class="cm-read-foot">
-              {part.models && part.models.length > 0 && <p class="cm-models">{t('cm.models', { models: part.models.join(', ') })}</p>}
+              {translated && <OwnTranslation models={part.models ?? []} />}
               <p class="cm-work-meta">
+                {translated && `${t('own.original')}: `}
                 {[c.work.author, c.work.written].filter(Boolean).join(', ')}
                 {(c.work.author || c.work.written) && ' · '}
                 {t('cm.license', { license: c.work.license })}
