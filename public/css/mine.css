@@ -138,3 +138,14 @@ textarea.mv-field { resize: vertical; }
 .mv-offer .mv-under { margin: 12px 0 0; }
 .mv-offer .fl-action { justify-content: center; min-height: 52px; font-size: 1.0625rem; text-decoration: none; }
 .mv-said { padding: 12px 16px; border-radius: var(--radius-lg); background: var(--paper-2); font-weight: 600; }
+
+/* The review of manuscripts (#433). */
+.review-entry { border-top: 1px solid var(--line); padding: 1rem 0; }
+.review-entry[data-done] .devotional-article,
+.review-entry[data-done] .review-note,
+.review-entry[data-done] .review-buttons { display: none; }
+.review-entry .devotional-article { margin-top: 1rem; }
+.review-note { display: block; margin-top: 1rem; }
+.review-note textarea { display: block; width: 100%; margin-top: 0.25rem; }
+.review-buttons { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.review-buttons button { min-height: 2.75rem; }

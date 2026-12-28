@@ -71,6 +71,7 @@ a.user-card:hover { border-color: var(--gold); }
 .user-card-meta { color: var(--muted); font-size: 0.8125rem; }
 
 .devotional-article { font-family: var(--font-serif); line-height: 1.7; }
+.devotional-article :is(ul, ol) { padding-left: 1.25rem; }
 .devotional-article h1 { font-size: 1.75rem; margin-bottom: 16px; }
 .devotional-article .inline-ref { color: var(--gold-text); }
 .devotional-article .user-btn-ghost { margin-top: 24px; font-family: var(--font-ui); }

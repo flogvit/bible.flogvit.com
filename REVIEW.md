@@ -8,10 +8,27 @@ Contrib har sin egen runbook (`../free-bible/contrib/README.md`) og er en ANNEN
 flate: der er innsendingen data som havner i innholdstabellene. Dette er
 brukerens egen tekst, og den blir aldri innholdsdata.
 
+## På telefonen
+
+`https://bible.flogvit.com/nb/manuskripter/gjennomgang`, innlogget med en konto
+som står i `REVIEWER_EMAILS` (`server/bibel.env`; deploy-skriptet kopierer
+`ADMIN_EMAILS` fra konto når linja mangler). Siden viser hele teksten i det som
+venter og det som er rapportert, med «Godkjenn» og «Avvis». Lenken står også
+nederst i katalogen når du er innlogget.
+
+Du får en e-post når et manuskript kommer inn, og ved den første rapporten på
+et som er publisert. Sender forfatteren samme manuskript på nytt før du har
+svart, kommer det ingen ny e-post, og en side du alt har åpen nekter å godkjenne
+teksten du ikke har lest: last den på nytt.
+
+Kommer det ingen e-post: se etter `[mail]` i loggen til `bibel-hono`. Køen står
+uansett på siden, på tavla og i kommandoene under.
+
+Resten av denne fila gjelder begge veiene; kommandoene er for terminalen.
+
 ## Legitimasjonen
 
-`REVIEW_TOKEN` er hele adgangskontrollen — det finnes ingen innlogging for
-review. To endepunkter sjekker headeren `x-review-token` mot env-variabelen:
+For kommandoene er `REVIEW_TOKEN` hele adgangskontrollen. To endepunkter sjekker headeren `x-review-token` mot env-variabelen:
 
 - `GET /api/publications/pending`
 - `GET /api/publications/review/<slug>`

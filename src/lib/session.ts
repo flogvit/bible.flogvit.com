@@ -10,6 +10,7 @@ import { getContext } from 'hono/context-storage';
 import { absoluteUrl } from './site-url.ts';
 import { cookieChoiceForAccount, EDITION_PREF, refreshedPrefsCookie } from './edition-choice.ts';
 import type { Locale } from './i18n.ts';
+import { reviewerEmails } from './mail.ts';
 
 // Leses ved kall-tid så tester kan peke på en mock-server.
 export function accountApiUrl(): string {
@@ -210,6 +211,10 @@ function notSignedIn(c: Context<AppEnv>): Response {
   c.header('retry-after', '5');
   return c.json({ error: 'account_unavailable' }, 503);
 }
+
+/** One of those who approve manuscripts (#433): an account in `REVIEWER_EMAILS` whose address is confirmed. */
+export const isReviewer = (user: SessionUser | null): user is SessionUser =>
+  !!user?.verified && reviewerEmails().includes(user.email.toLowerCase());
 
 /** 401 for API-ruter som krever innlogget bruker (sync m.m.). */
 export async function requireUser(c: Context<AppEnv>, next: Next): Promise<Response | void> {

@@ -13,6 +13,12 @@ Runbooken for review er `REVIEW.md`.
   virker likevel (alle spørringer JOIN-er levende `sync_items`). Adressen er
   tittel-slug + seks tilfeldige tegn. Rapporter skjuler ingenting av seg selv.
   Hele katalogen er `NEVER_CACHED`. `catalog.tsx` monteres FØR `user.tsx`.
+- **Katalogen har et åpent API (#433)** som appene leser: `/api/publications/catalog`
+  og `/catalog/:slug`. Forfatteren er en tilfeldig nøkkel (`publication_authors`),
+  aldri bruker-ID-en. Eieren godkjenner på `/manuskripter/gjennomgang`
+  (`REVIEWER_EMAILS`), og en godkjenning gjelder teksten siden viste: er den
+  sendt inn på nytt, svarer `/decide` 409. Appene stoler på at 404 med
+  `not_found` betyr trukket tilbake; svar aldri det ved en feil.
 - **Et tak på en liste er en oppføring ingen finner (#75, #81):** katalogen
   pagineres på STI (`/side/N`, total sortering med `slug ASC`, 404 forbi siste
   side), review-køen på ARGUMENT (`kø 2`), og CLI-en skriver `total`. CLI-en er
