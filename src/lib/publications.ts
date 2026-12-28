@@ -30,7 +30,6 @@
 // (husking=plus). Å LESE katalogen er gratis, som resten av appen.
 
 import { getSql } from './db.ts';
-import { tellReviewers } from './mail.ts';
 import { sharedContent, type SharedDevotional } from './shares.ts';
 
 export type PublicationStatus = 'pending' | 'approved' | 'rejected';
@@ -135,9 +134,6 @@ export async function submitPublication(
   const existing = (await sql`
     SELECT * FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
   `) as Record<string, unknown>[];
-
-  // Sent again before anybody has looked: they have been told.
-  if (existing[0]?.status !== 'pending') void tellReviewers('submitted', title, authorName);
 
   if (existing[0]) {
     const slug = String(existing[0].slug);
@@ -262,11 +258,7 @@ export async function getPublication(slug: string): Promise<PublicationWithConte
  * til å kartlegge hva som finnes.
  */
 export async function reportPublication(slug: string): Promise<void> {
-  const publication = await getPublication(slug);
-  if (!publication) return;
   await getSql()`UPDATE devotional_publications SET reports = reports + 1 WHERE slug = ${slug}`;
-  // The first one since it was last looked at.
-  if (publication.reports === 0) void tellReviewers('reported', publication.title, publication.authorName);
 }
 
 // ── The open API, for the apps (#433) ────────────────────────────────────
