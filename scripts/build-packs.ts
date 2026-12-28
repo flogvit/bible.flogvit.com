@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { languageEdition } from '../src/lib/bible.ts';
+import { languageEdition, type BibleEditionLicense } from '../src/lib/bible.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
@@ -125,12 +125,13 @@ async function editionPacks(out: string, wanted: (id: string) => boolean): Promi
     const part = await writePart(out, id, [
       { name: 'verse', columns: ['id INTEGER PRIMARY KEY', 'text TEXT NOT NULL', 'versions', 'footnotes', 'strongs'], rows, search: 1 },
     ]);
-    const { attribution } = JSON.parse(e.license || '{}') as { attribution?: string };
+    // Who the licence asks to be credited: the apps name them where the translation is fetched.
+    const { credits } = JSON.parse(e.license || '{}') as BibleEditionLicense;
     packs.push({
       id, kind: 'bible', language: e.lang_iso639_1 ?? 'und', title: e.name_native!, parts: [part],
       about: {
         nameEn: e.name_en, abbreviation: e.abbreviation, script: e.script, direction: e.direction, source: e.philosophy === 'source_text',
-        testament: e.testament, license: e.license_name, licenseId: e.license_spdx, attribution: attribution ?? null,
+        testament: e.testament, license: e.license_name, licenseId: e.license_spdx, credits: credits?.length ? credits : null,
       },
     });
   }
