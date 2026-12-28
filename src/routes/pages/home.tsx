@@ -31,6 +31,7 @@ const EXPLORE: [path: string, key: MessageKey, book: number][] = [
   ['/personer', 'nav.persons', PAGE_BOOK.persons],
   ['/historier', 'nav.stories', PAGE_BOOK.stories],
   ['/tidslinje', 'nav.timeline', PAGE_BOOK.timeline],
+  ['/kart', 'fig.map', PAGE_BOOK.map],
   ['/temaer', 'nav.themes', PAGE_BOOK.themes],
   ['/profetier', 'nav.prophecies', PAGE_BOOK.prophecies],
   ['/dager', 'nav.days', PAGE_BOOK.churchYear],

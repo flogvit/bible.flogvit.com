@@ -119,6 +119,8 @@
 .home-explore a { position: relative; display: block; box-sizing: border-box; min-height: 92px; padding: 11px 14px; overflow: hidden; border-radius: 12px; background: var(--a); color: var(--t); font-weight: 700; line-height: 1.25; text-decoration: none; }
 .home-explore svg { position: absolute; right: -10px; bottom: -10px; width: 100px; height: 100px; overflow: visible; }
 .home-explore span { position: relative; }
+/* One left over in the last row has the row to itself, in two columns and in four. */
+.home-explore > :last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
 @media (hover: hover) { .home-rows a:hover { color: var(--accent); } .home-explore a:hover span { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* ── Wide screens: the sky to the left of the books ── */

@@ -24,10 +24,13 @@ const widthOf = (text: string, size: number) => text.length * size * 0.565;
 /** Names in a quiet voice, so that the reader sees where in the world this is. In the language of the page. */
 export interface Names { waters: [name: string, lon: number, lat: number, span: number][]; known: [name: string, lon: number, lat: number][] }
 
-/** `over` draws on top of the land and under the names. */
-export interface MapOptions { width?: number; height?: number; minSpan?: number; pad?: number; routes?: Route[]; focus?: Point[]; names: Names; label: string; km: string; over?: (px: (lon: number, lat: number) => Point) => string }
+/**
+ * `over` draws on top of the land and under the names. The large map (#422) opens
+ * with what stands in `data-here`: the places, the routes, the book and `square`.
+ */
+export interface MapOptions { width?: number; height?: number; minSpan?: number; pad?: number; routes?: Route[]; focus?: Point[]; names: Names; label: string; km: string; book?: number; square?: [west: number, north: number, east: number, south: number]; over?: (px: (lon: number, lat: number) => Point) => string }
 
-export function mapOf(places: Place[], base: Base, { width = 350, height = 250, minSpan = 62, pad = 0.16, routes = [], focus, names: quiet, label: heard, km: unit, over }: MapOptions): string {
+export function mapOf(places: Place[], base: Base, { width = 350, height = 250, minSpan = 62, pad = 0.16, routes = [], focus, names: quiet, label: heard, km: unit, book, square, over }: MapOptions): string {
   const spots = places.map((p) => ({ ...p, xy: at(p.lon, p.lat) }));
   const frame = focus ? focus.map(([lon, lat]) => at(lon, lat)) : spots.map((p) => p.xy);
   const xs = frame.map((q) => q[0]), ys = frame.map((q) => q[1]);
@@ -43,7 +46,8 @@ export function mapOf(places: Place[], base: Base, { width = 350, height = 250, 
   const km = ((k * width) / 100) * 111.2;
   const step = [5, 10, 20, 50, 100, 200, 500, 1000].filter((q) => q < km / 3.2).pop() ?? 5;
   const bar = (step / km) * width;
-  const taken: Box[] = [[width - 20 - bar, height - 30, width, height]];
+  // The scale, and the button that opens the large map (views/atlas.tsx).
+  const taken: Box[] = [[width - 20 - bar, height - 30, width, height], [width - 50, 0, width, 50]];
   const onRoute: Box[] = [];
   const hits = (r: Box) => (q: Box) => q[0] < r[2] && r[0] < q[2] && q[1] < r[3] && r[1] < q[3];
   const free = (r: Box) => r[0] > 3 && r[2] < width - 3 && r[1] > 3 && r[3] < height - 3 && !taken.some(hits(r));
@@ -103,7 +107,13 @@ export function mapOf(places: Place[], base: Base, { width = 350, height = 250, 
     if (q) text += `<circle cx="${round(x)}" cy="${round(y)}" r="2.2" class="map-knowndot"/>${q}`;
   }
   const s = layer.scale;
-  return `<svg class="map art" viewBox="0 0 ${width} ${height}" role="img" aria-label="${Bun.escapeHTML(heard)}"><rect width="${width}" height="${height}" class="map-sea"/><g transform="scale(${1 / k / s}) translate(${-X * s} ${-Y * s})"><path d="${layer.land}" class="map-land"/><path d="${layer.rivers}" class="map-river"/><path d="${layer.lakes}" class="map-lake"/></g>${over?.((lon, lat) => px(at(lon, lat))) ?? ''}${lines}${dots}${text}<g class="map-scale"><path d="M${round(width - 12 - bar)} ${height - 10}h${round(bar)}"/><text x="${round(width - 12 - bar / 2)}" y="${height - 15}" text-anchor="middle" font-size="10.5">${step} ${unit}</text></g></svg>`;
+  const here = {
+    book,
+    square,
+    places: places.map((p) => [p.id, p.name]),
+    routes: routes.map(({ points, bend = 0.14, back }) => ({ back, bend, points: points.map((p) => (typeof p === 'string' ? spots.filter((s) => s.id === p).map((s) => [s.lon, s.lat])[0] : p)) })),
+  };
+  return `<svg class="map art" data-here="${Bun.escapeHTML(JSON.stringify(here))}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${Bun.escapeHTML(heard)}"><rect width="${width}" height="${height}" class="map-sea"/><g transform="scale(${1 / k / s}) translate(${-X * s} ${-Y * s})"><path d="${layer.land}" class="map-land"/><path d="${layer.rivers}" class="map-river"/><path d="${layer.lakes}" class="map-lake"/></g>${over?.((lon, lat) => px(at(lon, lat))) ?? ''}${lines}${dots}${text}<g class="map-scale"><path d="M${round(width - 12 - bar)} ${height - 10}h${round(bar)}"/><text x="${round(width - 12 - bar / 2)}" y="${height - 15}" text-anchor="middle" font-size="10.5">${step} ${unit}</text></g></svg>`;
 }
 
 /** One line of places.json: [id, Norwegian name, English name, lon, lat, sure, kind, verses, other spellings]. */

@@ -46,6 +46,8 @@ export const STATIC_PATHS: readonly string[] = [
   '/dager',
   '/paralleller',
   '/statistikk',
+  // The large map (#422).
+  '/kart',
   // Endringsloggen. Samme slag som /om og /tilgjengelighet: en fast,
   // offentlig side med ekte innhold på alle åtte språk, lenket fra bunnteksten.
   '/changes',

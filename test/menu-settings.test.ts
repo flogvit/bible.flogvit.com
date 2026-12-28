@@ -57,7 +57,7 @@ describe('the menu on a phone', () => {
           low: Math.min(...links.map((r) => Math.round(r.height))),
         };
       });
-      expect(m.links).toBe(22);
+      expect(m.links).toBe(23);
       expect(m.below).toBeLessThanOrEqual(0);
       expect(m.lowest).toBeLessThanOrEqual(844);
       expect(m.low).toBeGreaterThanOrEqual(44);
