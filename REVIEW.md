@@ -16,13 +16,9 @@ som står i `REVIEWER_EMAILS` (`server/bibel.env`; deploy-skriptet kopierer
 venter og det som er rapportert, med «Godkjenn» og «Avvis». Lenken står også
 nederst i katalogen når du er innlogget.
 
-Du får en e-post når et manuskript kommer inn, og ved den første rapporten på
-et som er publisert. Sender forfatteren samme manuskript på nytt før du har
-svart, kommer det ingen ny e-post, og en side du alt har åpen nekter å godkjenne
-teksten du ikke har lest: last den på nytt.
-
-Kommer det ingen e-post: se etter `[mail]` i loggen til `bibel-hono`. Køen står
-uansett på siden, på tavla og i kommandoene under.
+E-posten du får når noe er sendt inn eller rapportert (se «Hvordan du får vite at
+noen venter»), lenker hit. Sender forfatteren ny tekst mens du har siden åpen,
+nekter den å godkjenne teksten du ikke har lest: last den på nytt.
 
 Resten av denne fila gjelder begge veiene; kommandoene er for terminalen.
 
@@ -122,7 +118,8 @@ på.
 ## Hvordan du får vite at noen venter
 
 **Du får en e-post** innen et kvarter når noen sender inn et manuskript, med teksten og
-kommandoene i. Sendes det inn på nytt med ny tekst, kommer det en ny. Den sendes av
+lenken til godkjenning i. Sendes det inn på nytt med ny tekst, kommer det en ny, og det
+kommer én når en leser rapporterer noe som er publisert. Den sendes av
 `smoke-notify.sh` på VM-en (flogvit-com-server#606).
 
 **Tavla teller køen** (`dashboard/`): «venter på deg» på forsiden, og et funn på

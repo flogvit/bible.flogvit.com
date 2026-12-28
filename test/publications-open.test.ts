@@ -24,8 +24,6 @@ const as = (who: string, csrf?: string) => ({ cookie: `fv-session=${who}`, 'cont
 
 let konto: ReturnType<typeof Bun.serve>;
 let app: ReturnType<typeof createApp>;
-const mails: { to: string; subject: string; text: string }[] = [];
-const realFetch = globalThis.fetch;
 
 async function cleanup() {
   const sql = getSql();
@@ -61,29 +59,16 @@ beforeAll(async () => {
     'open-reviewer': () => kontoUser({ id: REVIEWER, plus: false, email: MAIL }),
   });
   process.env.REVIEWER_EMAILS = `other@flogvit.test, ${MAIL.toUpperCase()}`;
-  process.env.SCW_TEM_API_KEY = 'test';
-  process.env.SCW_DEFAULT_PROJECT_ID = 'test';
-  globalThis.fetch = Object.assign(async (url: string | URL | Request, init?: RequestInit) => {
-    if (!String(url).startsWith('https://api.scaleway.com/')) return realFetch(url, init);
-    const mail = JSON.parse(String(init!.body));
-    mails.push({ to: mail.to[0].email, subject: mail.subject, text: mail.text });
-    return Response.json({});
-  }, { preconnect: realFetch.preconnect });
   app = createApp();
   await ensureSchema(getSql());
 });
 
-beforeEach(async () => {
-  await cleanup();
-  mails.length = 0;
-});
+beforeEach(cleanup);
 
 afterAll(async () => {
   await cleanup();
   await closeSql();
   konto.stop(true);
-  globalThis.fetch = realFetch;
-  for (const k of ['REVIEWER_EMAILS', 'SCW_TEM_API_KEY', 'SCW_DEFAULT_PROJECT_ID']) delete process.env[k];
 });
 
 describe('the open catalogue', () => {
@@ -141,27 +126,5 @@ describe('the review page', () => {
     await submit('dev-o1', 'Til vurdering', 'Noe helt annet');
     expect((await decide({ slug, status: 'approved', seen })).status).toBe(409);
     expect((await app.request(`/api/publications/catalog/${slug}`)).status).toBe(404);
-  });
-});
-
-describe('the reviewer is told', () => {
-  test('once when a text comes in, and again when an approved one is replaced', async () => {
-    const slug = await submit('dev-o1', 'Nytt\r\nliv');
-    await submit('dev-o1', 'Nytt\r\nliv');
-    const mine = () => mails.filter((m) => m.to === MAIL);
-    expect(mine()).toHaveLength(1);
-    expect(mine()[0]!.subject).toBe('Manuskript venter på deg: Nytt liv');
-    expect(mine()[0]!.text).toContain('/nb/manuskripter/gjennomgang');
-    await decide({ slug, status: 'approved' });
-    await submit('dev-o1', 'Nytt liv');
-    expect(mine()).toHaveLength(2);
-  });
-
-  test('at the first report, and not at the next', async () => {
-    const slug = await submit('dev-o1', 'Rapportert');
-    await decide({ slug, status: 'approved' });
-    mails.length = 0;
-    for (let i = 0; i < 2; i++) await app.request(`/api/publications/report/${slug}`, { method: 'POST' });
-    expect(mails.filter((m) => m.to === MAIL).map((m) => m.subject)).toEqual(['Manuskript er rapportert: Rapportert']);
   });
 });

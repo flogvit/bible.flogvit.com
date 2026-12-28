@@ -15,7 +15,6 @@
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { isReviewer, loginUrlHere, type AppEnv } from '../../lib/session.ts';
-import { REVIEW_PATH } from '../../lib/mail.ts';
 import { Layout } from '../../views/layout.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { banded } from '../../views/cover.tsx';
@@ -24,6 +23,9 @@ import { layoutProps, tFor, tCtx, lhref, currentIntlTag } from '../../lib/i18n.t
 import {
   catalogPagePath, getPublication, listCatalog, listPendingPublications, listReportedPublications, type PendingPublication,
 } from '../../lib/publications.ts';
+
+/** Known to server/smoke-notify.sh too, which sends the owner here by e-mail. */
+const REVIEW_PATH = '/manuskripter/gjennomgang';
 
 const r = new Hono<AppEnv>();
 
