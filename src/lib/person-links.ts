@@ -4,7 +4,8 @@
 //   families  the family read both ways: a person who names David as father is
 //             one of David's children, whether David names them or not
 //   chapters  «9-17» -> who is in 1 Samuel 17, the most important first, and
-//             those who are only named there (Noah in Luke 17) after them
+//             those who are only named there (Noah in Luke 17) after them.
+//             God, the Spirit and Jesus are there when the text names them (#428)
 //   stories   story -> up to three people, for its picture
 //   events    person -> the other one in each event of the life, or null
 //
@@ -13,6 +14,7 @@
 // and so does `runMigrations()`, because both can change what they are made of.
 
 import type { SQL } from 'bun';
+import { godInText, type InText } from './god-in-text.ts';
 
 interface Ref { bookId: number; chapterId: number; verseId: number }
 /** Without verses it is the whole chapter. */
@@ -45,6 +47,7 @@ export const personLinksKey = (kind: keyof PersonLinks) => `person_links/${kind}
 
 /** «Israel» and the names of the tribes are the people, not the man, after the start of Exodus. */
 const PEOPLES = new Set(['jakob-israel', 'ruben', 'simeon-leas-sonn', 'levi-leas-sonn', 'juda', 'dan', 'naftali', 'gad-silpas-sonn', 'asjer', 'jissakar', 'sebulon', 'josef-gt', 'benjamin', 'efraim-josefs-sonn', 'manasse-josefs-sonn', 'sikem']);
+/** In nearly every story, and so in no picture of one. In a chapter they are when the text names them. */
 const NEVER = new Set(['gud', 'den-hellige-and']);
 const LAST_VERSE = 176;
 const IN_CHAPTER = 12;
@@ -57,11 +60,12 @@ const PERIODS = ['creation', 'patriarchs', 'exodus', 'conquest', 'judges', 'unit
 const BOOK_FROM: [lastBook: number, period: string][] = [[1, 'creation'], [6, 'exodus'], [8, 'conquest'], [9, 'judges'], [12, 'united-kingdom'], [13, 'creation'], [14, 'united-kingdom'], [16, 'divided-kingdom'], [17, 'exile'], [22, 'creation'], [39, 'divided-kingdom'], [66, 'intertestamental']];
 /** Moses and Elijah on the mountain, and the angels in every time. */
 const THERE = new Set(['40-17', '41-9', '42-9'].flatMap((at) => [`${at} moses`, `${at} elia`]));
-const TIMELESS = new Set(['englene', 'gabriel', 'mikael', 'herrens-engel', 'satan']);
+const TIMELESS = new Set(['englene', 'gabriel', 'mikael', 'herrens-engel', 'satan', 'gud', 'den-hellige-and']);
 
 const plain = (text: string) => text.toLowerCase().replace(/[^a-zæøå0-9]/g, '');
 
-export function personLinks(people: LinkedPerson[], stories: LinkedStory[]): PersonLinks {
+/** `text` is «35-1» -> the verses that name God, the Spirit and Jesus. */
+export function personLinks(people: LinkedPerson[], stories: LinkedStory[], text: ReadonlyMap<string, Map<InText, number[]>> = new Map()): PersonLinks {
   const known = new Map(people.map((p) => [p.id, p]));
   const mentions = new Map(people.map((p) => [p.id, p.references?.length ?? 0]));
   const most = (a: string, b: string) => mentions.get(b)! - mentions.get(a)! || a.localeCompare(b, 'en');
@@ -140,11 +144,22 @@ export function personLinks(people: LinkedPerson[], stories: LinkedStory[]): Per
   };
 
   const chapters: PersonLinks['chapters'] = {};
-  for (const at of new Set([...inVerse.keys()].map((k) => k.slice(0, k.lastIndexOf('-'))))) {
+  for (const at of new Set([...[...inVerse.keys()].map((k) => k.slice(0, k.lastIndexOf('-'))), ...text.keys()])) {
     const [bookId, chapter] = at.split('-').map(Number) as [number, number];
-    const cast = byWeight(weights([{ bookId, startChapter: chapter, startVerse: 1, endChapter: chapter, endVerse: LAST_VERSE }])).slice(0, IN_CHAPTER);
-    const ids = cast.map(([id]) => id);
-    if (ids.length) chapters[at] = [...ids.filter((id) => !onlyNamed(id, bookId, chapter)), ...ids.filter((id) => onlyNamed(id, bookId, chapter))];
+    const w = weights([{ bookId, startChapter: chapter, startVerse: 1, endChapter: chapter, endVerse: LAST_VERSE }]);
+    const ids = byWeight(w).slice(0, IN_CHAPTER).map(([id]) => id);
+    const there = ids.filter((id) => !onlyNamed(id, bookId, chapter));
+    // God and the Spirit after the one the chapter is most about. Jesus is one of
+    // the people, and the first where he speaks without being named.
+    for (const [id, verses] of text.get(at) ?? []) {
+      if (ids.includes(id) || !known.has(id)) continue;
+      const weight = id !== 'jesus' ? verses.length * GROUP : verses.length || Infinity;
+      w.set(id, weight);
+      const after = there.findIndex((other, i) => w.get(other)! < weight && (i > 0 || id === 'jesus'));
+      there.splice(after < 0 ? there.length : after, 0, id);
+    }
+    const all = [...there, ...ids.filter((id) => onlyNamed(id, bookId, chapter))];
+    if (all.length) chapters[at] = all;
   }
 
   const casts: PersonLinks['stories'] = {};
@@ -193,6 +208,8 @@ export function personLinks(people: LinkedPerson[], stories: LinkedStory[]): Per
 export async function syncPersonLinks(sql: SQL): Promise<string[]> {
   const people = (await sql`SELECT content FROM persons WHERE language = 'nb' ORDER BY id`) as { content: string }[];
   const stories = (await sql`SELECT slug, title, keywords, content FROM stories WHERE language = 'nb' ORDER BY slug`) as { slug: string; title: string; keywords: string | null; content: string }[];
+  const verses = (await sql`SELECT book_id, chapter, verse, text FROM verses WHERE bible = 'osnb' ORDER BY book_id, chapter, verse`) as { book_id: number; chapter: number; verse: number; text: string }[];
+  const text = new Map([...Map.groupBy(verses, (v) => `${v.book_id}-${v.chapter}`)].map(([at, all]) => [at, godInText(all[0]!.book_id, all)]));
   const links = personLinks(
     people.map((r) => JSON.parse(r.content) as LinkedPerson),
     stories.map(({ slug, title, keywords, content }) => ({
@@ -200,6 +217,7 @@ export async function syncPersonLinks(sql: SQL): Promise<string[]> {
       keywords: (keywords ?? '').split(','),
       references: (JSON.parse(content) as { references?: StoryRef[] }).references ?? [],
     })),
+    text,
   );
   const written: string[] = [];
   for (const kind of LINK_KINDS) {

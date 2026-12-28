@@ -17,6 +17,7 @@ import { workHref, type WorkRef } from '../lib/works.ts';
 import { DrillLabel, DrillRow } from './felles.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
+import { PersonFace } from './person.tsx';
 import { ItemTagging } from './item-tagging.tsx';
 import { FilmList } from './films.tsx';
 import { SongList } from './songs.tsx';
@@ -24,6 +25,8 @@ import { verseUrl } from './verse-display.tsx';
 
 export interface VerseDetails {
   verse: Verse;
+  /** Everybody the verse names, the most important in the chapter first. */
+  persons: { id: string; name: string }[];
   originalText: string | null;
   word4word: Word4Word[];
   /** With the text each reference leads to, in the edition being read. */
@@ -69,6 +72,16 @@ export function VerseRows({ data, bookId, hebrew, lang, t }: { data: VerseDetail
 
   return (
     <>
+      {data.persons.length > 0 && (
+        <DrillRow id="persons" title={t('nav.persons')} count={data.persons.length} line={data.persons.map((p) => p.name).join(' · ')}>
+          <ul class="rd-list">
+            {data.persons.map((p) => (
+              <li><a class="rd-person" href={lhref(`/personer/${p.id}`)}><PersonFace id={p.id} />{p.name}</a></li>
+            ))}
+          </ul>
+        </DrillRow>
+      )}
+
       {data.references.length > 0 && (
         <DrillRow
           id="references"

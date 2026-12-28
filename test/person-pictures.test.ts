@@ -122,7 +122,7 @@ describe('on the pages', () => {
       expect(who, locale).toContain(`href="/${locale}/personer/goliat"`);
       expect(who.match(/class="who-card/g)?.length, locale).toBe(who.match(/class="face"/g)?.length);
     }
-    expect(await html('/nb/sal/117')).not.toContain('data-who');
+    expect(await html('/nb/ordsp/4')).not.toContain('data-who');
   });
 
   test('the page of a person says which verse the drawing is from, and shows the family and the others in the life', async () => {
