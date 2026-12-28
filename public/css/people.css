@@ -180,7 +180,7 @@
 /* Stories, themes and church days: up to three people in one picture. */
 .person-groups b { font-size: 0.96875rem; line-height: 1.2; hyphens: auto; }
 .person-groups { container-type: inline-size; }
-@container (max-width: 15rem) { .person-groups b { font-size: 0.75rem; letter-spacing: -0.01em; } }
+@container (max-width: 15rem) { .person-groups b { font-size: 0.7rem; letter-spacing: -0.01em; } }
 /* The picture gives way when the text is large, so the words stay whole. */
 .story-list { --picture: clamp(72px, calc(184px - 4.5rem), 112px); }
 .story-list .person-group { width: var(--picture); }
