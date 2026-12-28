@@ -81,7 +81,8 @@ export interface PackPart {
 
 export interface Pack {
   id: string;
-  kind: 'bible' | 'study' | 'references' | 'commentary' | 'words' | 'search';
+  kind: 'bible' | 'study' | 'references' | 'commentary' | 'words' | 'search' | 'media';
+  /** `mul` for the one of the songs and films, which every language has a part in. */
   language: string;
   title?: string;
   about?: Record<string, unknown>;

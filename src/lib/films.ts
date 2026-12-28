@@ -22,7 +22,7 @@ export interface FilmSpan {
   endVerse: number;
 }
 
-interface FilmLanguage {
+export interface FilmLanguage {
   title: string;
   ref: string;
   minutes: number;
@@ -31,7 +31,7 @@ interface FilmLanguage {
   game: boolean;
 }
 
-interface IndexFilm {
+export interface IndexFilm {
   id: string;
   bookId: number;
   spans: FilmSpan[];

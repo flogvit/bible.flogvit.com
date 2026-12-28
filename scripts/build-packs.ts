@@ -12,15 +12,19 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { languageEdition, type BibleEditionLicense } from '../src/lib/bible.ts';
+import { languageEdition, type BibleEditionLicense, type BibleEditionMeta } from '../src/lib/bible.ts';
+import { commentaryPoints, shapeCommentary } from '../src/lib/commentary.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
+import { OWN_EDITIONS } from '../src/lib/editions.ts';
+import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 import { PACK_FORMAT, STUDY_TABLES, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
 import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../src/lib/references.ts';
-import { dayBook } from '../src/lib/church-year.ts';
+import { churchYearForPacks, dayBook } from '../src/lib/church-year.ts';
 import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
 import { LINK_KINDS, personLinksKey } from '../src/lib/person-links.ts';
+import { canonicalSlug, resetSongIndex, songIndex, type SongTagKind } from '../src/lib/songs.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
 import themeCasts from '../src/lib/theme-casts.json' with { type: 'json' };
 
@@ -165,6 +169,50 @@ async function personLinks(tables: Table[]): Promise<Table> {
   return table;
 }
 
+/** The dates as the lectionary has them, the liturgical colour of each day, and which day of the year a reading is. */
+async function churchYear(tables: Table[], language: string) {
+  const rowsOf = (name: string) => tables.find((t) => t.name === name)!.rows;
+  const { days, dayOf } = await churchYearForPacks(language);
+  const content = STUDY_TABLES.days!.columns.indexOf('content');
+  for (const row of rowsOf('days')) {
+    const { dates, colour } = days.get(String(row[0]))!;
+    row[content] = JSON.stringify({ ...JSON.parse(String(row[content])), dates: Object.fromEntries(dates.map((date) => [date.slice(0, 4), date])), colour });
+  }
+  const name = STUDY_TABLES.reading_texts!.columns.indexOf('name');
+  const rows = rowsOf('reading_texts').flatMap((row): Value[][] => {
+    const day = dayOf(String(row[name]));
+    return day ? [[row[0]!, day]] : [];
+  });
+  tables.push({ name: 'reading_days', columns: ['reading_text_id INTEGER PRIMARY KEY', 'day'], rows });
+}
+
+/** What an app's page about each edition says, for all of them: a reader wants to know before fetching one. The notes are in every language that has them. */
+export async function editionFacts(): Promise<Table> {
+  const editions = await query<Record<string, string | number | null>>('SELECT * FROM bible_editions ORDER BY id');
+  const names = new Map(editions.map((e) => [e.id, e.name_native]));
+  const rows = editions.map((e): Value[] => {
+    const meta = JSON.parse(String(e.meta || '{}')) as BibleEditionMeta;
+    const licence = JSON.parse(String(e.license || 'null')) as BibleEditionLicense | null;
+    const from = meta.derived_from?.translation;
+    const facts = {
+      name: e.name_native, nameEn: e.name_en, isOurs: (OWN_EDITIONS as readonly string[]).includes(String(e.id)) || undefined, abbreviation: e.abbreviation, language: e.lang_iso639_1 || e.lang_iso639_3, script: e.script, rightToLeft: e.direction === 'rtl' || undefined,
+      philosophy: e.philosophy, tradition: e.tradition, body: e.body, publisher: meta.publisher, translators: meta.translators, published: e.year_published, revised: meta.year?.revised,
+      method: meta.work?.method, from: meta.work?.source_languages, ot: meta.textual_basis?.ot, nt: meta.textual_basis?.nt,
+      basedOn: from && { id: from, name: names.get(from) ?? from, isRevision: meta.derived_from!.relation === 'revision_of' }, homepage: meta.links?.homepage,
+      testament: e.testament, books: e.books, chapters: e.chapters, verses: e.verses, deuterocanonical: meta.coverage?.deuterocanonical ?? false, strongs: meta.features?.strongs || undefined,
+      notes: (meta.legacy ?? []).flatMap(({ text }) => (text ? [typeof text === 'string' ? { en: text } : Object.fromEntries(LOCALES.flatMap((l) => (text[l] ? [[l, text[l]]] : [])))] : [])),
+      // Our own note where there are credits; else the publisher's notice, which stands.
+      license: licence && {
+        name: licence.license, spdx: licence.spdx, attribution: licence.attribution_required ?? false, noncommercial: licence.noncommercial ?? false,
+        credits: licence.credits?.length ? licence.credits : undefined, statement: licence.credits?.length ? undefined : licence.statement,
+      },
+      sources: meta.provenance && { method: meta.provenance.method, updated: meta.provenance.generated, urls: (meta.provenance.sources ?? []).flatMap((s) => (s.url ? [s.url] : [])) },
+    };
+    return [String(e.id), JSON.stringify(facts, (_, v) => v ?? undefined)];
+  });
+  return { name: 'editions', columns: ['id TEXT PRIMARY KEY', 'content'], rows };
+}
+
 async function studyPack(out: string, language: string): Promise<Pack | null> {
   const tables: Table[] = [];
   for (const [name, { columns, order, index }] of Object.entries(STUDY_TABLES)) {
@@ -182,6 +230,8 @@ async function studyPack(out: string, language: string): Promise<Pack | null> {
   tables.push({ name: 'reading_text_refs', columns: ['reading_text_id INTEGER', ...fields.map(column)], rows: refs.map((r) => [number.get(r.reading_text_id!)!, ...fields.map((f) => r[f] ?? null)]), index: 'reading_text_id' });
   for (const row of texts.rows) row[0] = number.get(row[0]!)!;
   if (!tables.some((t) => t.rows.length)) return null;
+  await churchYear(tables, language);
+  tables.push(await editionFacts());
   tables.push(await personLinks(tables));
   return { id: `study/${language}`, kind: 'study', language, parts: [await writePart(out, `study/${language}`, tables)] };
 }
@@ -201,6 +251,28 @@ async function referencePack(out: string, language: string): Promise<Pack | null
   return { id: `references/${language}`, kind: 'references', language, parts: [part] };
 }
 
+const COMMENTARY_COLUMNS = ['source_chapter', 'section_no', 'source_from', 'source_to', 'osnb_chapter_from', 'osnb_verse_from', 'osnb_chapter_to', 'osnb_verse_to', 'paragraphs', 'models'] as const;
+type CommentaryColumns = Record<(typeof COMMENTARY_COLUMNS)[number], unknown>;
+
+/** One book of a commentary as the reader sees it on the site: without the quoted verses, the introductions apart, a numbered point a paragraph. */
+export function commentaryRows(rows: CommentaryColumns[], source: CommentaryColumns[]): Value[][] {
+  const list = (v: unknown) => (typeof v === 'string' ? JSON.parse(v) : v ?? null) as string[] | null;
+  const key = (r: CommentaryColumns) => `${r.source_chapter}:${r.section_no}`;
+  const original = new Map(source.map((r) => [key(r), list(r.paragraphs)]));
+  const raw = rows.map((r) => ({
+    sourceChapter: Number(r.source_chapter), sectionNo: Number(r.section_no),
+    from: { chapter: Number(r.osnb_chapter_from), verse: Number(r.osnb_verse_from) }, to: { chapter: Number(r.osnb_chapter_to), verse: Number(r.osnb_verse_to) },
+    paragraphs: list(r.paragraphs) ?? [], sourceParagraphs: rows === source ? null : original.get(key(r)) ?? null, models: list(r.models),
+  }));
+  const verses = new Map(rows.map((r) => [key(r), [Number(r.source_from), Number(r.source_to)]]));
+  const { bookIntro, sections } = shapeCommentary(raw);
+  return [bookIntro, ...sections].flatMap((s) => {
+    if (!s) return [];
+    const [from, to] = s.from.verse === 0 ? [0, 0] : verses.get(`${s.sourceChapter}:${s.sectionNo}`)!;
+    return [[s.sourceChapter, s.sectionNo, from!, to!, s.from.chapter, s.from.verse, s.to.chapter, s.to.verse, JSON.stringify(s.paragraphs.flatMap(commentaryPoints)), s.models?.length ? JSON.stringify(s.models) : null]];
+  });
+}
+
 async function commentaryPacks(out: string, wanted: (id: string) => boolean): Promise<Pack[]> {
   const packs: Pack[] = [];
   const works = await query<Record<string, string>>('SELECT id, title, author, written, source_language, license, url FROM commentary_works ORDER BY id');
@@ -211,11 +283,12 @@ async function commentaryPacks(out: string, wanted: (id: string) => boolean): Pr
       if (!wanted(id)) continue;
       const parts: PackPart[] = [];
       for (const { book_id } of own) {
-        const columns = ['source_chapter', 'section_no', 'source_from', 'source_to', 'osnb_chapter_from', 'osnb_verse_from', 'osnb_chapter_to', 'osnb_verse_to', 'paragraphs', 'models'];
-        const rows = await query<Record<string, unknown>>(
-          `SELECT ${columns.join(', ')} FROM commentary_sections WHERE work = ? AND book_id = ? AND language = ? ORDER BY source_chapter, section_no`, [w.id!, book_id, language]);
+        const sections = (l: string) => query<CommentaryColumns>(
+          `SELECT ${COMMENTARY_COLUMNS.join(', ')} FROM commentary_sections WHERE work = ? AND book_id = ? AND language = ? ORDER BY source_chapter, section_no`, [w.id!, book_id, l]);
+        const rows = await sections(language);
+        const source = language === w.source_language ? rows : await sections(w.source_language!);
         parts.push(await writePart(out, id, [
-          { name: 'section', columns: columns.map((c) => (/^(paragraphs|models)$/.test(c) ? c : `${c} INTEGER`)), rows: rows.map((r) => columns.map((c) => compact(r[c]))), index: 'osnb_chapter_from, osnb_chapter_to' },
+          { name: 'section', columns: COMMENTARY_COLUMNS.map((c) => (/^(paragraphs|models)$/.test(c) ? c : `${c} INTEGER`)), rows: commentaryRows(rows, source), index: 'osnb_chapter_from, osnb_chapter_to' },
         ], book_id));
       }
       packs.push({ id, kind: 'commentary', language, title: w.title, about: { work: w.id, author: w.author, written: w.written, sourceLanguage: w.source_language, license: w.license, url: w.url }, parts });
@@ -259,6 +332,48 @@ async function searchPacks(out: string, wanted: (id: string) => boolean): Promis
   return packs;
 }
 
+/**
+ * The songs of FLOGVIT.music (#188) and the films and games (#402), as the site
+ * shows them: only what a row needs. The files themselves are played from the net.
+ */
+async function mediaPack(out: string): Promise<Pack> {
+  // A page gives up on an index quickly, because it can do without; a build cannot.
+  const read = async <T>(get: () => Promise<T | null>, reset: () => Promise<void>) => {
+    for (let i = 0; i < 4; i++) {
+      const index = await get();
+      if (index) return index;
+      await reset();
+    }
+    return null;
+  };
+  const [music, video] = [await read(songIndex, resetSongIndex), await read(filmIndex, resetFilmIndex)];
+  // A list without them would take the songs and films from every reader.
+  if (!music?.songs.length || !video?.films.length) throw new Error(`The ${music?.songs.length ? 'films' : 'songs'} could not be read from media.flogvit.com: nothing is written`);
+  const places: Value[][] = [];
+  const tags: Value[][] = [];
+  const songs = music.songs.map((s, i): Value[] => {
+    const id = i + 1;
+    for (const p of s.references) places.push([p.bookId, p.chapter, p.verseStart ?? null, p.verseEnd ?? p.verseStart ?? null, id]);
+    for (const [kind, own] of Object.entries(s.tags)) {
+      for (const slug of new Set(own.map((n) => canonicalSlug(kind as SongTagKind, n.slug)))) tags.push([kind, slug, id]);
+    }
+    return [id, `${s.collection}/${s.id}`, s.title, JSON.stringify(s.style), s.music?.duration ?? null, s.audio];
+  });
+  const spans: Value[][] = [];
+  const films = video.films.map((f, i): Value[] => {
+    for (const s of f.spans) spans.push([f.bookId, verseKey(f.bookId, s.startChapter, s.startVerse), verseKey(f.bookId, s.endChapter, s.endVerse), i + 1]);
+    return [i + 1, f.id, JSON.stringify(f.languages)];
+  });
+  const part = await writePart(out, 'media/all', [
+    { name: 'song', columns: ['id INTEGER PRIMARY KEY', 'page', 'title', 'style', 'duration', 'audio'], rows: songs },
+    { name: 'song_place', columns: ['book_id INTEGER', 'chapter INTEGER', 'verse_start INTEGER', 'verse_end INTEGER', 'song INTEGER'], rows: places, index: 'book_id, chapter' },
+    { name: 'song_tag', columns: ['kind', 'slug', 'song INTEGER'], rows: tags, index: 'kind, slug' },
+    { name: 'film', columns: ['id INTEGER PRIMARY KEY', 'page', 'languages'], rows: films },
+    { name: 'film_span', columns: ['book_id INTEGER', 'verse_from INTEGER', 'verse_to INTEGER', 'film INTEGER'], rows: spans, index: 'book_id' },
+  ]);
+  return { id: 'media/all', kind: 'media', language: 'mul', parts: [part] };
+}
+
 export async function buildPacks(out: string, only?: string[]): Promise<PackIndex> {
   const wanted = (id: string) => !only || only.includes(id);
   for (const table of ['works', 'work_verse_refs']) {
@@ -278,6 +393,7 @@ export async function buildPacks(out: string, only?: string[]): Promise<PackInde
     if (references) packs.push(references);
   }
   packs.push(...(await commentaryPacks(out, wanted)), ...(await wordPacks(out, wanted)), ...(await searchPacks(out, wanted)));
+  if (wanted('media/all')) packs.push(await mediaPack(out));
 
   const languages: PackIndex['languages'] = {};
   for (const locale of LOCALES) languages[locale] = { edition: await languageEdition(locale), study: studyLanguages(contentLanguageChain(locale), complete, some) };

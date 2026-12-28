@@ -161,6 +161,17 @@ export function renderCommentaryParagraph(text, link) {
 }
 
 /**
+ * Et avsnitt delt i Henrys nummererte punkter, for appenes pakker: hvert punkt er et avsnitt.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function commentaryPoints(text) {
+  const src = String(text);
+  const at = [0, ...outlineCuts(src).map((c) => c.at), src.length];
+  return at.slice(1).map((end, i) => src.slice(at[i], end).trim()).filter(Boolean);
+}
+
+/**
  * Er avsnittet bare en overskrift? Da står det som overskrift, ikke som brødtekst.
  * @param {string} text
  */
