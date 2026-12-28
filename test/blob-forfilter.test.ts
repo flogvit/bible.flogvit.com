@@ -37,12 +37,14 @@ import {
   syncPersonRefBooks,
 } from '../src/lib/blob-forfilter.ts';
 import { getSql } from '../src/lib/db.ts';
+import { godInText } from '../src/lib/god-in-text.ts';
 import { ensureSchema } from '../src/lib/schema.ts';
 import {
   getNumberSymbolismByChapter,
   getPersonsByChapter,
   getStoriesByChapter,
   getThemesByChapter,
+  getVerses,
   initBooks,
   parsePersonContent,
 } from '../src/lib/bible.ts';
@@ -192,14 +194,15 @@ describe('SVARET — getterne gir ordrett det de ga før', () => {
     for (const language of contentLanguageChain(lang)) {
       const rows = (await sql.unsafe(PERSONER_I_SPRAAK, [language])) as unknown as { content: string }[];
       if (rows.length === 0) continue;
-      return rows
+      const ids = rows
         .map((r) => parsePersonContent(r.content))
         .filter(
           (p) =>
             p !== null && !!p.references?.some((r) => r.bookId === bookId && r.chapterId === chapter),
         )
-        .map((p) => p!.id)
-        .sort();
+        .map((p) => p!.id);
+      // The getter has God, the Spirit and Jesus from the text as well (#428).
+      return [...new Set([...ids, ...godInText(bookId, await getVerses(bookId, chapter, 'osnb')).keys()])].sort();
     }
     return [];
   }

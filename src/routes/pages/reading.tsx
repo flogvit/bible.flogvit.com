@@ -295,7 +295,7 @@ async function loadVerse(
   const shown = (await displayedVerses(bookId, chapter, bible, mapping))?.find((v) => v.verse.verse === verse);
   if (!shown) return null;
   const { osnbChapter, osnbVerse } = shown;
-  const [original, words, references, prophecies, works, music, video, commentary] = await Promise.all([
+  const [original, words, references, prophecies, works, music, video, commentary, persons, cast] = await Promise.all([
     getOriginalVerse(bookId, osnbChapter, osnbVerse),
     getOriginalWord4Word(bookId, osnbChapter, osnbVerse, lang),
     getReferences(bookId, osnbChapter, osnbVerse, lang),
@@ -304,7 +304,10 @@ async function loadVerse(
     songIndex(),
     filmIndex(),
     getCommentaryForChapter(bookId, osnbChapter, lang),
+    getPersonsByChapter(bookId, osnbChapter, lang),
+    chapterCast(bookId, osnbChapter),
   ]);
+  const place = (id: string) => (cast.includes(id) ? cast.indexOf(id) : cast.length);
   const texts = new Map<string, Verse[]>();
   await Promise.all(
     [...new Set(references.map((r) => `${r.to_book_id}-${r.to_chapter}`))].map(async (key) => {
@@ -321,6 +324,10 @@ async function loadVerse(
   const kvn = encodeKvn(bookId, osnbChapter, osnbVerse);
   return {
     verse: shown.verse,
+    persons: persons
+      .filter((p) => p.references?.some((ref) => ref.bookId === bookId && ref.chapterId === osnbChapter && ref.verseId === osnbVerse))
+      .sort((a, b) => place(a.id) - place(b.id))
+      .map((p) => ({ id: p.id, name: p.name })),
     originalText: original?.text ?? null,
     word4word: words,
     references: references.map((r) => ({ ...r, text: textOf(r) })),
@@ -846,7 +853,7 @@ r.get('/vers/:ref', async (c) => {
         title={`${name} — FLOGVIT.bible`}
         description={excerpt(data.verse.text)}
         canonical={absoluteUrl(lhref(`/${slug}/${chapter}`))}
-        styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
+        styles={[FELLES_CSS, 'reading.css', 'chapter.css', PEOPLE_CSS]}
         scripts={['ref-preview.js', 'verse-rows.js']}
         noindex
         book={book.id}

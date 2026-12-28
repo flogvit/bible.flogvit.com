@@ -13,7 +13,7 @@ import { LOCALES } from '../src/lib/i18n.ts';
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 const app = createApp();
 const html = async (path: string) => (await app.request(path)).text();
-const LUKE_17 = ['jesus', 'disiplene', 'samaritanerne', 'de-tolv-apostlene', 'fariseerne', 'lot', 'noah'];
+const LUKE_17 = ['jesus', 'gud', 'disiplene', 'samaritanerne', 'de-tolv-apostlene', 'fariseerne', 'lot', 'noah'];
 let groups: PersonData[];
 
 beforeAll(async () => {

@@ -18,6 +18,7 @@ import { currentChosenEdition } from './edition-choice.ts';
 import { IMPORTED_BIBLES, NATIVE_NAMES, OWN_EDITIONS } from './editions.ts';
 import type { StrongsWord } from './strongs.ts';
 import { everyWordIn, wordIn } from './word-match.ts';
+import { godInText } from './god-in-text.ts';
 
 // --- Språk-scopet uthenting ---
 //
@@ -1639,11 +1640,22 @@ export async function getPersonsByChapter(
     personChapterCandidates(sql, language, bookId),
   );
 
-  return rows
+  const here = (ref: { bookId: number; chapterId: number }) => ref.bookId === bookId && ref.chapterId === chapter;
+  const found = rows
     .map(r => (r.content === null ? null : parsePersonContent(r.content)))
-    .filter((p): p is PersonData =>
-      p !== null && !!p.references?.some(ref => ref.bookId === bookId && ref.chapterId === chapter)
-    );
+    .filter((p): p is PersonData => p !== null && !!p.references?.some(here));
+
+  // God, the Spirit and Jesus where the text names them (#428).
+  for (const [id, verses] of godInText(bookId, await getVerses(bookId, chapter, 'osnb'))) {
+    const at = found.findIndex((p) => p.id === id);
+    const person = found[at] ?? (await getPersonData(id, lang));
+    if (!person) continue;
+    const have = new Set(person.references?.filter(here).map((ref) => ref.verseId));
+    const references = [...(person.references ?? []), ...verses.filter((v) => !have.has(v)).map((verseId) => ({ bookId, chapterId: chapter, verseId }))]
+      .sort((a, b) => a.bookId - b.bookId || a.chapterId - b.chapterId || a.verseId - b.verseId);
+    found.splice(at < 0 ? found.length : at, 1, { ...person, references });
+  }
+  return found;
 }
 
 export async function getNumberSymbolismByChapter(
