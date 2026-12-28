@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-28 — A large map to explore
+
+**New features**
+- Press a map, and it opens large. Zoom with two fingers, the wheel or the buttons, and more names appear the closer you get.
+- Choose what it shows: the places of the chapter, of the whole book or of the whole Bible, and whether you want towns, regions, mountains and valleys, or waters.
+- Find a place by name, or press one, to see every chapter it is named in.
+- Ask how far it is from one place to another, and about how many days it takes on foot.
+- The map has a page of its own, “Map”, in the menu and on the front page.
+
 ## 2026-12-28 — The small covers under the pointer
 
 **Bug fixes**

@@ -17,6 +17,7 @@ import { Layout } from '../../views/layout.tsx';
 import { Band } from '../../views/cover.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
 import { FIGURES_CSS, FIGURES_JS } from '../../views/figures.tsx';
+import { OpenAtlas } from '../../views/atlas.tsx';
 import { DRAWN } from '../../views/chapter-figures.tsx';
 import { PEOPLE_CSS } from '../../views/person.tsx';
 
@@ -30,7 +31,7 @@ async function MapFigure({ book, chapter, large, t }: { book: BookInfo; chapter:
   const at = lhref(`/${toUrlSlug(book.short_name)}/${chapter}`);
   return (
     <>
-      <div class="fig-art">{raw(svg)}</div>
+      <div class="fig-art">{raw(svg)}<OpenAtlas /></div>
       {places.map((p, i) => (
         <div class="fig-place" data-place-card={i}>
           <h3 lang={p.english ? 'en' : undefined}>{p.name}</h3>

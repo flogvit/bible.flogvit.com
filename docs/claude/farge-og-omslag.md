@@ -112,6 +112,13 @@ page and takes `[data-figure]` out of it. No figure is in the chapter page itsel
   OpenBible.info, and `bun scripts/make-place-names.ts` reads the names out of our own
   editions afterwards. With a language after it, it prints what it left out: read that
   list before you commit.
+- **The large map** (#422) is `/kart`: `src/views/atlas.tsx` has the `<dialog>` with all
+  the places as JSON, and `public/js/atlas.js` draws it. A press on any small map makes
+  `figures.js` fetch that page, once, and open the dialog over the page, in the colours
+  of the book. What stands on the small map comes with it in `data-here` on the
+  `<svg>` (`mapOf()`): a new figure with a map only needs `<OpenAtlas />` in its
+  `.fig-art`. Names are laid out again for every view, the most named first; a place
+  without room has a small dot, or nothing until the reader is closer.
 - **Large text** gets the same map on fewer units (`?tekst=stor`), so the names grow.
 - OpenBible.info (CC BY 4.0) must be named on `/om` and under the map.
 
