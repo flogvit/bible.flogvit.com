@@ -8,6 +8,7 @@ import {
   listUkvnMappings,
   ukvnEncode,
   ukvnDecode,
+  UKVN_PART_SIZE,
   MAPPING_META,
   resolveMappingId,
 } from '@free-bible/kvn';
@@ -38,6 +39,22 @@ interface MappingInfo {
   displayName: string;
 }
 
+/** Where a verse stands in osnb: `at` is «book-chapter-verse», more than one when it stands in several. */
+export interface VersePlace {
+  at: string[];
+  /** The verse holds several osmain verses; see KVN's `divideVerse`. */
+  joined?: true;
+}
+
+export interface MappingData {
+  id: string;
+  name: string;
+  bookNames: Record<string, number>;
+  verseMap: Record<string, string>;
+  /** Every verse of the numbering that is not one verse at the same address in osnb (#424). */
+  places: Record<string, VersePlace>;
+}
+
 // Cachede mappere og mapping-filer.
 const mappingFiles = new Map<string, UkvnMappingFile>();
 const mappers = new Map<string, UkvnMapper>();
@@ -45,7 +62,7 @@ const crossMappers = new Map<string, CrossMapper>();
 /** Ferdig bygget MappingData per id — verseMap-en skannes over ALLE oppføringer. */
 const mappingData = new Map<
   string,
-  { id: string; name: string; bookNames: Record<string, number>; verseMap: Record<string, string> }
+  MappingData
 >();
 
 // Å slippe en mapping igjen koster ~300 ms på neste kapittelrender (#19), mens
@@ -217,6 +234,28 @@ export function selectableMappings(): MappingInfo[] {
   return getAvailableMappings().filter((m) => MAPPING_META[m.id]);
 }
 
+/** Every verse the two mapping files say anything about; the rest have the same address in both. */
+function placesInOsnb(mappingId: string): Record<string, VersePlace> {
+  if (mappingId === 'osnb') return {};
+  const own = getMapper(mappingId);
+  const cross = new CrossMapper(own, getMapper('osnb'));
+  const whole = (tkvn: number) => tkvn - (tkvn % UKVN_PART_SIZE);
+  const verses = new Set<number>();
+  for (const entry of mappingFile(mappingId).map) verses.add(whole(entry.tkvnFrom));
+  for (const entry of mappingFile('osnb').map) verses.add(whole(own.toTkvn(whole(entry.kvnFrom))));
+  const address = (tkvn: number) => {
+    const { book, chapter, verse } = ukvnDecode(tkvn);
+    return `${book}-${chapter}-${verse}`;
+  };
+  const places: Record<string, VersePlace> = {};
+  for (const verse of [...verses].sort((a, b) => a - b)) {
+    const at = cross.places(verse);
+    if (at.length === 1 && at[0] === verse) continue;
+    places[address(verse)] = { at: at.map(address), ...(at.length > 1 && own.allOf(verse).length > 1 && { joined: true as const }) };
+  }
+  return places;
+}
+
 /**
  * MappingData (bookNames + verseMap) fra en KVN-mapping, kompatibel med
  * bibleTextParsers importformat. verseMap: "bok-målkap-målvers" →
@@ -224,7 +263,7 @@ export function selectableMappings(): MappingInfo[] {
  */
 export function getKvnMappingData(
   mappingId: string,
-): { id: string; name: string; bookNames: Record<string, number>; verseMap: Record<string, string> } | null {
+): MappingData | null {
   const resolved = resolveMappingId(mappingId);
   if (!resolved) return null;
   const cached = mappingData.get(resolved);
@@ -256,6 +295,7 @@ export function getKvnMappingData(
     name: meta?.displayName || file.name || resolved,
     bookNames: file.bookNames,
     verseMap,
+    places: placesInOsnb(resolved),
   };
   mappingData.set(resolved, data);
   return data;

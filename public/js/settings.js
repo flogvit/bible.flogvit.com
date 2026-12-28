@@ -114,9 +114,11 @@ async function sampleOf(id, book) {
     return { book: verse.dataset.book, texts: [verse.dataset.first, verse.dataset.second], lang: verse.lang };
   }
   if (id.startsWith('user:')) {
-    const { getChapter } = await import('./offline-db.js');
+    const [{ getUserBibles }, { ownChapter }] = await Promise.all([import('./offline-db.js'), import('./own-chapter.js')]);
+    const bible = (await getUserBibles()).find((b) => b.id === id);
+    if (!bible) return null;
     for (const b of book ? [book] : ['43', '1']) {
-      const stored = await getChapter(Number(b), 1, id);
+      const stored = await ownChapter(Number(b), 1, bible);
       const texts = numbersIn(b).map((n) => stored?.verses.find((v) => v.verse === n)?.text);
       if (texts.every(Boolean)) return { book: b, texts, lang: '' };
     }

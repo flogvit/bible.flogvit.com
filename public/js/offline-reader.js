@@ -14,7 +14,8 @@
 // (`data-books`/`data-editions`): den caches per språk, og IndexedDB har bare
 // norske navn fra nedlastingstidspunktet.
 
-import { getChapter, getAllChapterKeys, countChapters } from './offline-db.js';
+import { getChapter, getAllChapterKeys, getUserBibles, countChapters } from './offline-db.js';
+import { ownChapter } from './own-chapter.js';
 import { readStrings, localeHref } from './locale.js';
 import { el } from './dom.js';
 import { chosenEdition } from './edition-pref.js';
@@ -78,9 +79,11 @@ async function pickChapter(book, chapter) {
   for (const [bookId, ch, bible] of await getAllChapterKeys()) {
     if (bookId === book.id && ch === chapter && !String(bible).startsWith('user:')) order.push(bible);
   }
+  const own = await getUserBibles();
   let text = null;
   for (const bible of [...new Set(order)]) {
-    text = await getChapter(book.id, chapter, bible);
+    const mine = own.find((b) => b.id === bible);
+    text = await (mine ? ownChapter(book.id, chapter, mine) : getChapter(book.id, chapter, bible));
     if (text) break;
   }
   if (!text) return null;

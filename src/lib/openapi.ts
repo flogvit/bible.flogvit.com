@@ -748,7 +748,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Verse numbering',
     summary: 'One KVN mapping',
     params: [pp('id', 'The mapping id, as handed out by `/api/mappings/kvn`.', 'kjv')],
-    responses: { 200: '`{ bookNames, verseMap }`.', 404: 'No such mapping.', 500: SERVER_ERROR },
+    responses: { 200: '`{ bookNames, verseMap, places }`. `verseMap` says which of our verses an address is; `places` says, for text in this numbering, every verse of ours that a verse stands in, for all verses that are not at the same address.', 404: 'No such mapping.', 500: SERVER_ERROR },
     prove: { url: '/api/mappings/kvn/kjv', forventet: [200] },
   },
   {
