@@ -9,7 +9,7 @@ import { testUserId } from './test-users.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 const app = createApp();
-const UID = testUserId(101);
+const UID = testUserId(23);
 const until = '2027-12-28T00:00:00.000Z';
 let konto: ReturnType<typeof startMockKonto>;
 const accountBefore = process.env.ACCOUNT_API_URL;
