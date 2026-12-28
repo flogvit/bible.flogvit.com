@@ -97,11 +97,11 @@ export function DrillLabel({ title, count, line, lineLang }: { title: Child; cou
   return (
     <span class="fl-drill-label">
       <span class="fl-drill-title">
-        {title}
-        {count ? <span class="fl-drill-count"> {count}</span> : null}
+        <span data-media-title>{title}</span>
+        {count ? <span class="fl-drill-count" data-media-count> {count}</span> : null}
       </span>
       {line && (
-        <span class="fl-drill-line" lang={lineLang}>
+        <span class="fl-drill-line" lang={lineLang} data-media-line>
           {line}
         </span>
       )}

@@ -8,6 +8,7 @@
 
 import { MCP_DICTS, MCP_EN } from './dictionaries-mcp.ts';
 import { COMMENTARY_DICTS, COMMENTARY_EN } from './dictionaries-commentary.ts';
+import { OWN_DICTS, OWN_EN } from './dictionaries-own.ts';
 
 const en = {
   "chrome.menuAria": "FLOGVIT — all products",
@@ -149,6 +150,7 @@ const en = {
   "films.title": "Films",
   "films.watch": "Watch the film on FLOGVIT.video",
   "films.play": "Play it on FLOGVIT.games",
+  "games.title": "Games",
   "songs.title": "Songs",
   "songs.play": "Play {title}",
   "songs.open": "Sing along on FLOGVIT.music",
@@ -292,6 +294,7 @@ const en = {
   "set.shown": "What you see",
   "set.onReading": "On the chapter page",
   "set.onVerse": "When you press a verse",
+  "set.media": "Songs, films and games",
   "set.onFront": "On the front page",
   "set.onSearch": "In the search",
   "set.allOn": "Everything is on",
@@ -1218,6 +1221,7 @@ const en = {
   "fl.searchBible": "Search the whole Bible for “{q}”",
   ...MCP_EN,
   ...COMMENTARY_EN,
+  ...OWN_EN,
 };
 
 type Dict = Record<keyof typeof en, string>;
@@ -1362,6 +1366,7 @@ const nb: Dict = {
   "films.title": "Filmer",
   "films.watch": "Se filmen på FLOGVIT.video",
   "films.play": "Spill den på FLOGVIT.games",
+  "games.title": "Spill",
   "songs.title": "Sanger",
   "songs.play": "Spill av {title}",
   "songs.open": "Syng med på FLOGVIT.music",
@@ -1505,6 +1510,7 @@ const nb: Dict = {
   "set.shown": "Det du ser",
   "set.onReading": "På lesesiden",
   "set.onVerse": "Når du trykker på et vers",
+  "set.media": "Sanger, filmer og spill",
   "set.onFront": "På forsiden",
   "set.onSearch": "I søket",
   "set.allOn": "Alt er på",
@@ -2429,6 +2435,7 @@ const nb: Dict = {
   "fl.searchBible": "Søk etter «{q}» i hele Bibelen",
   ...MCP_DICTS.nb,
   ...COMMENTARY_DICTS.nb,
+  ...OWN_DICTS.nb,
 };
 
 const nn: Dict = {
@@ -2571,6 +2578,7 @@ const nn: Dict = {
   "films.title": "Filmar",
   "films.watch": "Sjå filmen på FLOGVIT.video",
   "films.play": "Spel han på FLOGVIT.games",
+  "games.title": "Spel",
   "songs.title": "Songar",
   "songs.play": "Spel av {title}",
   "songs.open": "Syng med på FLOGVIT.music",
@@ -2714,6 +2722,7 @@ const nn: Dict = {
   "set.shown": "Det du ser",
   "set.onReading": "På lesesida",
   "set.onVerse": "Når du trykkjer på eit vers",
+  "set.media": "Songar, filmar og spel",
   "set.onFront": "På framsida",
   "set.onSearch": "I søket",
   "set.allOn": "Alt er på",
@@ -3638,6 +3647,7 @@ const nn: Dict = {
   "fl.searchBible": "Søk etter «{q}» i heile Bibelen",
   ...MCP_DICTS.nn,
   ...COMMENTARY_DICTS.nn,
+  ...OWN_DICTS.nn,
 };
 
 const sv: Dict = {
@@ -3780,6 +3790,7 @@ const sv: Dict = {
   "films.title": "Filmer",
   "films.watch": "Se filmen på FLOGVIT.video",
   "films.play": "Spela den på FLOGVIT.games",
+  "games.title": "Spel",
   "songs.title": "Sånger",
   "songs.play": "Spela {title}",
   "songs.open": "Sjung med på FLOGVIT.music",
@@ -3923,6 +3934,7 @@ const sv: Dict = {
   "set.shown": "Det du ser",
   "set.onReading": "På lässidan",
   "set.onVerse": "När du trycker på en vers",
+  "set.media": "Sånger, filmer och spel",
   "set.onFront": "På startsidan",
   "set.onSearch": "I sökningen",
   "set.allOn": "Allt är på",
@@ -4847,6 +4859,7 @@ const sv: Dict = {
   "fl.searchBible": "Sök efter ”{q}” i hela Bibeln",
   ...MCP_DICTS.sv,
   ...COMMENTARY_DICTS.sv,
+  ...OWN_DICTS.sv,
 };
 
 const fr: Dict = {
@@ -4989,6 +5002,7 @@ const fr: Dict = {
   "films.title": "Films",
   "films.watch": "Regarder le film sur FLOGVIT.video",
   "films.play": "Y jouer sur FLOGVIT.games",
+  "games.title": "Jeux",
   "songs.title": "Chants",
   "songs.play": "Écouter {title}",
   "songs.open": "Chanter avec FLOGVIT.music",
@@ -5132,6 +5146,7 @@ const fr: Dict = {
   "set.shown": "Ce que vous voyez",
   "set.onReading": "Sur la page du chapitre",
   "set.onVerse": "Quand vous touchez un verset",
+  "set.media": "Chants, films et jeux",
   "set.onFront": "Sur la page d’accueil",
   "set.onSearch": "Dans la recherche",
   "set.allOn": "Tout est activé",
@@ -6056,6 +6071,7 @@ const fr: Dict = {
   "fl.searchBible": "Chercher « {q} » dans toute la Bible",
   ...MCP_DICTS.fr,
   ...COMMENTARY_DICTS.fr,
+  ...OWN_DICTS.fr,
 };
 
 const es: Dict = {
@@ -6198,6 +6214,7 @@ const es: Dict = {
   "films.title": "Películas",
   "films.watch": "Ver la película en FLOGVIT.video",
   "films.play": "Jugar en FLOGVIT.games",
+  "games.title": "Juegos",
   "songs.title": "Canciones",
   "songs.play": "Reproducir {title}",
   "songs.open": "Canta con FLOGVIT.music",
@@ -6341,6 +6358,7 @@ const es: Dict = {
   "set.shown": "Lo que ves",
   "set.onReading": "En la página del capítulo",
   "set.onVerse": "Cuando tocas un versículo",
+  "set.media": "Canciones, películas y juegos",
   "set.onFront": "En la portada",
   "set.onSearch": "En la búsqueda",
   "set.allOn": "Todo está activado",
@@ -7265,6 +7283,7 @@ const es: Dict = {
   "fl.searchBible": "Buscar «{q}» en toda la Biblia",
   ...MCP_DICTS.es,
   ...COMMENTARY_DICTS.es,
+  ...OWN_DICTS.es,
 };
 
 const fi: Dict = {
@@ -7407,6 +7426,7 @@ const fi: Dict = {
   "films.title": "Elokuvat",
   "films.watch": "Katso elokuva: FLOGVIT.video",
   "films.play": "Pelaa: FLOGVIT.games",
+  "games.title": "Pelit",
   "songs.title": "Laulut",
   "songs.play": "Toista {title}",
   "songs.open": "Laula mukana: FLOGVIT.music",
@@ -7550,6 +7570,7 @@ const fi: Dict = {
   "set.shown": "Mitä näet",
   "set.onReading": "Lukusivulla",
   "set.onVerse": "Kun painat jaetta",
+  "set.media": "Laulut, elokuvat ja pelit",
   "set.onFront": "Etusivulla",
   "set.onSearch": "Haussa",
   "set.allOn": "Kaikki on käytössä",
@@ -8476,6 +8497,7 @@ const fi: Dict = {
   "fl.searchBible": "Etsi ”{q}” koko Raamatusta",
   ...MCP_DICTS.fi,
   ...COMMENTARY_DICTS.fi,
+  ...OWN_DICTS.fi,
 };
 
 const de: Dict = {
@@ -8618,6 +8640,7 @@ const de: Dict = {
   "films.title": "Filme",
   "films.watch": "Den Film auf FLOGVIT.video ansehen",
   "films.play": "Auf FLOGVIT.games spielen",
+  "games.title": "Spiele",
   "songs.title": "Lieder",
   "songs.play": "{title} abspielen",
   "songs.open": "Mitsingen auf FLOGVIT.music",
@@ -8761,6 +8784,7 @@ const de: Dict = {
   "set.shown": "Was du siehst",
   "set.onReading": "Auf der Kapitelseite",
   "set.onVerse": "Wenn du auf einen Vers tippst",
+  "set.media": "Lieder, Filme und Spiele",
   "set.onFront": "Auf der Startseite",
   "set.onSearch": "In der Suche",
   "set.allOn": "Alles ist an",
@@ -9685,6 +9709,7 @@ const de: Dict = {
   "fl.searchBible": "„{q}“ in der ganzen Bibel suchen",
   ...MCP_DICTS.de,
   ...COMMENTARY_DICTS.de,
+  ...OWN_DICTS.de,
 };
 
 export const DICTIONARIES = { en, nb, nn, sv, fr, es, fi, de };

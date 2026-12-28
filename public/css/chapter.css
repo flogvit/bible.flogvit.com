@@ -317,9 +317,11 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
     grid-template-columns: 200px minmax(0, 1fr) var(--rd-side, 344px);
     gap: 0 var(--rd-gap);
     max-width: 1240px;
+    min-height: calc(100dvh - var(--header-h, 3.5rem));
     margin: 0 auto;
   }
-  .rd-left, .rd-right { position: sticky; top: var(--header-h, 3.5rem); align-self: start; height: calc(100dvh - var(--header-h, 3.5rem)); }
+  /* side-room.js gives the height that is seen: less at the top, where the title of the chapter stands above. */
+  .rd-left, .rd-right { position: sticky; top: var(--header-h, 3.5rem); align-self: start; height: var(--rd-room, calc(100dvh - var(--header-h, 3.5rem))); }
 
   .rd-bar { display: none; }
   main:has(.rd-page) ~ .site-footer { padding-bottom: 0; }

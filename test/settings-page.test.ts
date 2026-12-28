@@ -67,7 +67,7 @@ describe('the page as it is served', () => {
     const wanted = [
       'fontSize', 'showVerseNumbers', 'flowingText', 'liveDrawings', 'bible', 'secondaryBible', 'layoutMode', 'verseMapping', 'readTracking',
       'showBookSummary', 'showChapterSummary', 'showChapterContext', 'showChapterInsights', 'showImportantWords', 'showTimeline', 'showParallels', 'showVerseFootnotes',
-      'showVerseDetails', 'showOriginalText', 'copyVerseNumbers', 'showDailyVerse', 'showChurchYear', 'showContinueReading',
+      'showSongs', 'showFilms', 'showGames', 'showVerseDetails', 'showOriginalText', 'copyVerseNumbers', 'showDailyVerse', 'showChurchYear', 'showContinueReading',
       ...['stories', 'themes', 'persons', 'prophecies', 'timeline', 'parallels', 'plans', 'words', 'commentary', 'numberSymbolism', 'days'].map((k) => `searchResultTypes.${k}`),
     ];
     expect(wanted.filter((n) => !names.has(n))).toEqual([]);

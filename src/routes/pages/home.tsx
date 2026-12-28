@@ -53,7 +53,7 @@ function Book({ book, start }: { book: BookInfo; start?: string }) {
       </summary>
       <div class="home-chapters">
         <div class="home-cover">
-          <CoverArt book={book.id} />
+          <span class="home-cover-art"><CoverArt book={book.id} /></span>
           <p class="home-cover-name" aria-hidden="true">
             {name}
           </p>

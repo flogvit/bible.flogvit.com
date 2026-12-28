@@ -9,6 +9,7 @@
 
 import './verse-rows.js';
 import { hideCommentariesTurnedOff } from './commentary-render.js';
+import { hideMediaTurnedOff } from './media.js';
 import { el, WIDE } from './dom.js';
 import { shareOrCopy } from './share.js';
 import { hasPlus } from './fv-auth.js';
@@ -214,6 +215,7 @@ export function initVersePanel(tracking) {
     status.after(...rows);
     const s = settings();
     hideCommentariesTurnedOff(s, panel);
+    hideMediaTurnedOff(s, panel);
     const drop = (id) => panel.querySelector(`[data-fetched][data-block-id="${id}"]`)?.remove();
     if (s.showVerseFootnotes === false) drop('footnotes');
     if (s.showOriginalText === false) drop('original');

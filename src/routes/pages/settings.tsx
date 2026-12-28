@@ -29,7 +29,7 @@ import { Layout } from '../../views/layout.tsx';
 const r = new Hono<AppEnv>();
 
 interface Group {
-  id: 'reading' | 'verse' | 'front' | 'search';
+  id: 'reading' | 'verse' | 'media' | 'front' | 'search';
   title: MessageKey;
   book: number;
   keys: { key: string; label: MessageKey }[];
@@ -49,6 +49,16 @@ const GROUPS: Group[] = [
     title: 'set.onVerse',
     book: 47,
     keys: ['showVerseDetails', 'showOriginalText', 'copyVerseNumbers'].map((key) => ({ key, label: `set.${key}` as MessageKey })),
+  },
+  {
+    id: 'media',
+    title: 'set.media',
+    book: 19,
+    keys: [
+      { key: 'showSongs', label: 'songs.title' },
+      { key: 'showFilms', label: 'films.title' },
+      { key: 'showGames', label: 'games.title' },
+    ],
   },
   {
     id: 'front',

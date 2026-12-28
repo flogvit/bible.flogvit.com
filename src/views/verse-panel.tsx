@@ -19,7 +19,7 @@ import { Icon, type IconName } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
 import { PersonFace } from './person.tsx';
 import { ItemTagging } from './item-tagging.tsx';
-import { FilmList } from './films.tsx';
+import { FilmList, filmsRow } from './films.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
 
@@ -190,13 +190,13 @@ export function VerseRows({ data, bookId, hebrew, lang, t }: { data: VerseDetail
       )}
 
       {data.films.length > 0 && (
-        <DrillRow id="films" title={t('films.title')} count={data.films.length} line={data.films.map((f) => f.title).join(' · ')}>
+        <DrillRow id="films" attrs={filmsRow()} title={t('films.title')} count={data.films.length} line={data.films.map((f) => f.title).join(' · ')}>
           <FilmList films={data.films} />
         </DrillRow>
       )}
 
       {data.songs.length > 0 && (
-        <DrillRow id="songs" title={t('songs.title')} count={data.songs.length} line={data.songs.map((s) => s.title).join(' · ')}>
+        <DrillRow id="songs" attrs={{ 'data-media': 'songs' }} title={t('songs.title')} count={data.songs.length} line={data.songs.map((s) => s.title).join(' · ')}>
           <SongList songs={data.songs} />
         </DrillRow>
       )}

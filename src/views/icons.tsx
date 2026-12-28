@@ -1,7 +1,7 @@
 // The line icons of the reading page (#337). Decoration: the button or link
 // around them carries the name.
 
-const PATHS = {
+export const PATHS = {
   height: 'M7 3v18M7 3h4M7 9h3M7 15h3M7 21h4M17 8v13M17 8l-2.5 3M17 8l2.5 3',
   dots: 'M6 7h.01M12 7h.01M18 7h.01M6 12h.01M12 12h.01M18 12h.01M6 17h.01M12 17h.01M18 17h.01',
   bars: 'M4 7h9M7.5 12h10M11 17h9',

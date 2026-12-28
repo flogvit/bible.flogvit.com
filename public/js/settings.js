@@ -355,7 +355,7 @@ root.querySelector('[data-undo]').addEventListener('click', () => {
 // ── The page itself, beside the choices ────────────────────────────
 
 /** Where a choice is seen: what stands in the study sheet, and the list of editions. */
-const IN_THE_STUDY_SHEET = new Set(['showBookSummary', 'showChapterSummary', 'showChapterContext', 'showImportantWords', 'showTimeline', 'showParallels']);
+const IN_THE_STUDY_SHEET = new Set(['showBookSummary', 'showChapterSummary', 'showChapterContext', 'showImportantWords', 'showTimeline', 'showParallels', 'showSongs', 'showFilms', 'showGames']);
 
 const preview = {
   box: root.querySelector('.set-preview'),
@@ -374,7 +374,9 @@ const preview = {
   show(group, name = '') {
     this.group = group;
     this.name = name;
-    for (const b of this.box.querySelectorAll('[data-preview]')) b.setAttribute('aria-pressed', String(b.dataset.preview === group));
+    // The songs, films and games stand on the chapter page too.
+    const shown = group === 'media' ? 'reading' : group;
+    for (const b of this.box.querySelectorAll('[data-preview]')) b.setAttribute('aria-pressed', String(b.dataset.preview === shown));
     for (const g of root.querySelectorAll('[data-group]')) g.toggleAttribute('data-seen', wide.matches && g.dataset.group === group);
     if (!wide.matches) return;
     if (!this.frame) {
@@ -387,7 +389,7 @@ const preview = {
       this.screen.append(this.frame);
     }
     // The wide study panel is only on a wide screen: the whole of it, made small.
-    this.screen.toggleAttribute('data-wide', group === 'reading' && settings().layoutMode === 'panel');
+    this.screen.toggleAttribute('data-wide', shown === 'reading' && settings().layoutMode === 'panel');
     this.frame.contentWindow.location.replace(this.address());
   },
 
