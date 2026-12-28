@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-28 — The Old Testament in our own words
+
+**Polish**
+- Our Bokmål Bible is weighed against the Hebrew once more: 1,984 verses in the Old Testament are closer to the source or read better. With the New Testament, 3,301 verses are now in our own words. The former wording is kept in the history of each verse.
+
 ## 2026-12-28 — What is ours, and more that you decide
 
 **New features**
