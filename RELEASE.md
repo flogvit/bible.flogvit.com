@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-28 — The manuscript catalogue, ready for the apps
+
+**Polish**
+- Lists in a manuscript have their marks inside the page on a phone, not at the very edge.
+
+**Behind the scenes**
+- The catalogue of manuscripts can be read by the coming apps, and what is sent in is read and approved on a page made for a phone.
+
 ## 2026-12-28 — God is among those who are here
 
 **New features**
