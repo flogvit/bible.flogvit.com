@@ -12,7 +12,8 @@
 import { describe, expect, it } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PAGE_ISLAND_KEYS, islandKeysFor } from '../src/views/layout.tsx';
+import { DICTIONARIES } from '../src/lib/dictionaries.ts';
+import { PAGE_ISLAND_KEYS, islandKeysFor, pageScripts } from '../src/views/layout.tsx';
 
 const JS_DIR = join(import.meta.dir, '..', 'public', 'js');
 
@@ -154,8 +155,12 @@ describe('nøklene øyene bruker', () => {
   const BODY_READER = /\bconst t = readStrings\(document\.body\)/;
   const files = readdirSync(JS_DIR).filter((f) => f.endsWith('.js'));
   const source = (f: string) => readFileSync(join(JS_DIR, f), 'utf8');
+  // What `t()` is called with, and every other string that is a key: the lines of
+  // the palette are a list, `{ key: 'fig.map' }`, and `t(p.key)` names none of them (#440).
   const keysIn = (f: string) =>
-    new Set([...stripComments(source(f)).matchAll(/\bt\(\s*'([\w.]+)'/g)].map((m) => m[1]!));
+    new Set([...stripComments(source(f)).matchAll(/(\bt\(\s*)?'([\w.]+)'/g)]
+      .filter((m) => m[1] || Object.hasOwn(DICTIONARIES.en, m[2]!))
+      .map((m) => m[2]!));
   const importsOf = (f: string) =>
     [...source(f).matchAll(/from\s+'\.\/([\w.-]+\.js)'/g)].map((m) => m[1]!);
 
@@ -180,6 +185,17 @@ describe('nøklene øyene bruker', () => {
         for (const k of keysIn(f)) if (!delivered.has(k)) missing.push(`${page} → ${f}: ${k}`);
       }
     }
+    expect(missing).toEqual([]);
+  });
+
+  it('are sent to every page by the scripts that every page loads', () => {
+    const everywhere = pageScripts().map((path) => path.replace('/js/', ''));
+    expect(everywhere).toContain('cmdk.js');
+    expect(keysIn('cmdk.js')).toContain('nav.themes');
+
+    const delivered = new Set<string>(islandKeysFor([]));
+    const missing = [...new Set(everywhere.flatMap(bodyReadersReachedFrom))]
+      .flatMap((f) => [...keysIn(f)].filter((k) => !delivered.has(k)).map((k) => `${f}: ${k}`));
     expect(missing).toEqual([]);
   });
 

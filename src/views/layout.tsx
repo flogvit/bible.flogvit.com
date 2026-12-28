@@ -42,7 +42,7 @@ const CHROME_ISLAND_KEYS = [
   'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
   'nav.timeline', 'nav.readingTexts', 'nav.statistics', 'nav.translations',
-  'pub.catalog',
+  'pub.catalog', 'fig.map',
   'foot.home', 'foot.about', 'foot.a11y', 'foot.offline',
   'pwa.offline', 'pwa.backOnline',
   'ref.notFound',

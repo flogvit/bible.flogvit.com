@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-28 — The map has its name in the search box
+
+**Bug fixes**
+- Press the search field without typing, and the line for the map says «Map» in your language, not «fig.map».
+
 ## 2026-12-28 — The New Testament in our own words
 
 **Polish**
