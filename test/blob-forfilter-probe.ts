@@ -19,7 +19,8 @@
 // står stille.
 
 import { getSql } from '../src/lib/db.ts';
-import { getPersonsByChapter, initBooks, parsePersonContent } from '../src/lib/bible.ts';
+import { godInText } from '../src/lib/god-in-text.ts';
+import { getPersonsByChapter, getVerses, initBooks, parsePersonContent } from '../src/lib/bible.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 
 const modus = process.argv[2] === 'gammel' ? 'gammel' : 'ny';
@@ -34,12 +35,15 @@ async function gammelVei(bookId: number, chapter: number, lang: string): Promise
   for (const language of contentLanguageChain(lang)) {
     const rows = (await sql.unsafe(GAMMEL_SQL, [language])) as unknown as { content: string }[];
     if (rows.length === 0) continue;
-    return rows
+    const ids = rows
       .map((r) => parsePersonContent(r.content))
       .filter(
         (p) =>
           p !== null && !!p.references?.some((r) => r.bookId === bookId && r.chapterId === chapter),
-      ).length;
+      )
+      .map((p) => p!.id);
+    // The new way has God, the Spirit and Jesus from the text as well (#428).
+    return new Set([...ids, ...godInText(bookId, await getVerses(bookId, chapter, 'osnb')).keys()]).size;
   }
   return 0;
 }

@@ -118,6 +118,9 @@ export function GroupPicture({ ids, book, cls = 'person-group' }: { ids: string[
   );
 }
 
+/** «Den Hellige Ånd» takes two lines under a face, not three: the article stays with the next word. */
+const underFace = (name: string) => faceName(name).replace(/^(\S{1,3}) (?=\S+ )/, '$1\u00a0');
+
 /** A person as a face with the name below, in a family or a row of people. `says` is what the picture cannot: «Father». */
 export function Face({ person, says, big }: { person: PersonRow; says?: string; big?: boolean }) {
   const inside: Child = (
@@ -125,7 +128,7 @@ export function Face({ person, says, big }: { person: PersonRow; says?: string; 
       <PersonPicture id={person.id} book={person.book} cls="person-round" />
       <span>
         {says && <span class="sr-only">{says}: </span>}
-        {faceName(person.name)}
+        {underFace(person.name)}
       </span>
     </>
   );
