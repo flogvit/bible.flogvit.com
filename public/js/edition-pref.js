@@ -9,7 +9,7 @@
 // `bible-settings.bible` in localStorage is kept equal to the cookie: the
 // offline reader and the settings page read it.
 
-import { persistPref, readPrefs, setPref, writePrefCookie } from './prefs.js';
+import { persistPref, readPrefs, savePrefs, setPref, writePrefCookie } from './prefs.js';
 import { readJSON, writeJSON } from './store.js';
 
 export const EDITION_PREF = 'bible.edition';
@@ -24,13 +24,29 @@ export function chosenEdition() {
   return (readJSON(SETTINGS, {}) || {}).bible || '';
 }
 
-/** Choose an edition ('' follows the interface language). */
-export function chooseEdition(id) {
+function keepHere(id) {
   const settings = readJSON(SETTINGS, {}) || {};
   if (id) settings.bible = id;
   else delete settings.bible;
   writeJSON(SETTINGS, settings);
+}
+
+/** Choose an edition ('' follows the interface language). */
+export function chooseEdition(id) {
+  keepHere(id);
   setPref(EDITION_PREF, SERVED.test(id) ? id : '');
+}
+
+export const LANG_PREF = 'bible.lang';
+
+/**
+ * Choose the language of the site ('' follows the FLOGVIT account), and the
+ * edition with it: the text is then the one of that language, until the reader
+ * chooses another (#452). Resolves when the account has it.
+ */
+export function chooseLanguage(lang) {
+  keepHere('');
+  return savePrefs({ [LANG_PREF]: lang, [EDITION_PREF]: '' });
 }
 
 /**

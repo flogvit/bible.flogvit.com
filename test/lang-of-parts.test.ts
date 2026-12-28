@@ -106,7 +106,7 @@ describe('the pages #166 was measured on', () => {
 
   test('the sweep finds something to measure', async () => {
     // Without Hebrew or Greek on the pages, the sweep above measures nothing.
-    const html = await (await app.request('http://x/en/personer/abaddon')).text();
+    const html = await (await app.request('http://x/en/tall/7')).text();
     expect(html).toMatch(/<span lang="he" dir="rtl">[^<]*[א-ת]/);
   });
 });

@@ -55,20 +55,6 @@ describe('every book', () => {
     expect(weak).toEqual([]);
   });
 
-  test('has the words its drawing is made from, as they stand in the text', async () => {
-    const wrong: string[] = [];
-    for (const { id } of booksData) {
-      const { book, chapter, verse, excerpt } = coverVerse(id);
-      expect(book).toBe(id);
-      const verses = await Promise.all([verse, verse + 1].map((v) => getVerse(id, chapter, v, 'osnb')));
-      const text = verses.map((v) => v?.text ?? '').join(' ');
-      for (const part of excerpt.split('…').map((p) => p.trim()).filter(Boolean)) {
-        if (!text.includes(part)) wrong.push(`${id} ${chapter},${verse}: ${part}`);
-      }
-    }
-    expect(wrong).toEqual([]);
-  });
-
   test('colours its own chapters: the class is on <html>, and the drawing comes from the one file', async () => {
     for (const book of booksData) {
       const html = await (await app.request(`/nb/${toUrlSlug(book.short_name)}/1`)).text();

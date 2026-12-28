@@ -15,7 +15,7 @@ import { getCommentaryWorks } from '../../lib/commentary-data.ts';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { editionGroups, editionLanguage, OWN_NAMES, type EditionGroup } from '../../lib/edition-groups.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
-import { langName, layoutProps, lhref, tFor, type MessageKey, type Translator } from '../../lib/i18n.ts';
+import { LOCALE_NAMES, LOCALES, langName, layoutProps, lhref, tFor, type MessageKey, type Translator } from '../../lib/i18n.ts';
 import { originalScriptLang } from '../../lib/lang.ts';
 import { assetUrl } from '../../lib/static-cache.ts';
 import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
@@ -294,6 +294,20 @@ r.get('/innstillinger', async (c) => {
               <Chip setting="flowingText" on={false}>{t('rd.flowingText')}</Chip>
               <Chip setting="liveDrawings">{t('set.live')}</Chip>
             </div>
+          </section>
+
+          {/* The language of the site (#452). settings.js shows the choice, and takes the page there. */}
+          <section class="set-card">
+            <label class="set-line">
+              <span class="set-label">{t('ed.language')}</span>
+              <span class="set-value">
+                <select data-site-language data-proper-names>
+                  <option value="">{t('set.followAccount')}</option>
+                  {LOCALES.map((l) => <option value={l} lang={l}>{LOCALE_NAMES[l]}</option>)}
+                </select>
+                <Icon name="down" size={17} />
+              </span>
+            </label>
           </section>
 
           <h2 class="set-heading">{t('set.bibleText')}</h2>

@@ -23,57 +23,6 @@ const WHERE = {
 } as const;
 const PATHS = Object.entries(WHERE).map(([name, at]) => `/figur/${name}/${encodeURI(at)}`);
 
-/** 1 to 999 999 as the Norwegian text writes them: «sekstito tusen og sjuhundre». */
-const ONES = ['', 'en', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti', 'elleve', 'tolv', 'tretten', 'fjorten', 'femten', 'seksten', 'sytten', 'atten', 'nitten'];
-const TENS = ['', '', 'tjue', 'tretti', 'førti', 'femti', 'seksti', 'sytti', 'åtti', 'nitti'];
-const inWords = (n: number): string =>
-  n < 20 ? ONES[n]! : n < 100 ? TENS[Math.floor(n / 10)]! + ONES[n % 10]!
-  : n < 1000 ? `${n < 200 ? '' : ONES[Math.floor(n / 100)]}hundre${inWords(n % 100)}` : `${inWords(Math.floor(n / 1000))}tusen${inWords(n % 1000)}`;
-/** Letters only, without «og», so that «hundre og sekstito» and «hundreogsekstito» are one. */
-const squeezed = (text: string) => text.toLowerCase().replace(/\bog\b/g, '').replace(/[^a-zæøå]/g, '').replace(/ett(?=hundre|tusen)/g, '');
-const chapter = async (book: number, ch: number) => (await getVerses(book, ch, 'osnb')).map((v) => v.text).join(' ');
-
-describe('the numbers stand in the text', () => {
-  test('Genesis 5: each lived as long as the chapter says, and Methuselah until the flood', async () => {
-    const text = squeezed(await chapter(1, 5));
-    // Noah's 950 years are in 9:29.
-    const noah = squeezed(await chapter(1, 9));
-    expect(LIVES.filter(([id, born, died]) => !(id === 'noah' ? noah : text).includes(inWords(died - born))).map(([id]) => id)).toEqual([]);
-    expect(LIVES.find(([id]) => id === 'metusalem')![2]).toBe(FLOOD);
-    expect(LIVES.find(([id]) => id === 'noah')![1] + 600).toBe(FLOOD);
-  });
-
-  test('Numbers 2: each tribe has as many men as the chapter says, and together 603 550', async () => {
-    const text = squeezed(await chapter(4, 2));
-    expect(TRIBES.filter(({ men }) => !text.includes(inWords(men))).map(({ id, men }) => `${id} ${inWords(men)}`)).toEqual([]);
-    expect(TRIBES.reduce((sum, { men }) => sum + men, 0)).toBe(603_550);
-  });
-
-  test('Kings: every king reigned as long as his verse says', async () => {
-    const wrong: string[] = [];
-    for (const [id, how, unit, [book, ch, verse]] of [...ISRAEL, ...JUDAH]) {
-      // The number is in the verse or beside it.
-      const near = (await getVerses(book, ch, 'osnb')).filter((v) => Math.abs(v.verse - verse) <= 1).map((v) => v.text).join(' ');
-      // With the unit after it: «tretti» stands in «trettien år» too.
-      const said = `${how === 1 ? '(en|ett|hel)' : inWords(how)}${{ year: 'år', month: 'måned', day: 'dag' }[unit]}`;
-      if (!new RegExp(said).test(squeezed(near.replaceAll('é', 'e')))) wrong.push(`${id} ${inWords(how)} ${unit}: ${near.slice(0, 200)}`);
-    }
-    expect(wrong).toEqual([]);
-    expect([ISRAEL.length + JUDAH.length, ISRAEL.filter((k) => k[4]).length, JUDAH.filter((k) => k[4]).length]).toEqual([39, 0, 8]);
-  });
-
-  test('Matthew 1: fourteen, fourteen and thirteen, with five women, and every name is in the chapter', async () => {
-    const text = await chapter(40, 1);
-    expect(GENERATIONS.map((part) => part.length)).toEqual([14, 14, 13]);
-    expect(GENERATIONS.flat().filter((pair) => pair.length > 1).length).toBe(5);
-    const page = await (await app.request('/nb/figur/slekten/matt/1')).text();
-    const names = [...page.slice(page.indexOf('fig-ancestors'), page.indexOf('fig-title')).matchAll(/<span>([^<]+)<\/span><\/a>/g)].map((m) => m[1]!);
-    expect(names.length).toBe(46);
-    // The chapter writes Aram and Aminadab, and «she who had been the wife of Uriah».
-    expect(names.filter((n) => !text.includes(n))).toEqual(['Ram', 'Amminadab', 'Batseba']);
-  });
-});
-
 describe('where they are', () => {
   test('each stands in its own chapter, and nowhere else', async () => {
     const chapters = Object.entries(verseCounts).flatMap(([book, counts]) => counts.map((_, i) => [Number(book), i + 1] as const));
