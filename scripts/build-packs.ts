@@ -17,7 +17,12 @@ import { closeSql, getSql } from '../src/lib/db.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 import { PACK_FORMAT, STUDY_TABLES, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
+import { dayBook } from '../src/lib/church-year.ts';
+import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
+import { LINK_KINDS, personLinksKey } from '../src/lib/person-links.ts';
+import pictures from '../src/lib/person-pictures.json' with { type: 'json' };
 import { searchFold } from '../src/lib/search-fold.ts';
+import themeCasts from '../src/lib/theme-casts.json' with { type: 'json' };
 
 type Value = string | number | null;
 interface Table {
@@ -133,6 +138,29 @@ async function editionPacks(out: string, wanted: (id: string) => boolean): Promi
   return packs;
 }
 
+/**
+ * The people as the pages show them (#409): what each picture is put together
+ * from, and who belongs together. The parts of the pictures are in the app.
+ */
+async function peopleTable(tables: Table[]): Promise<Table> {
+  const table: Table = { name: 'people', columns: ['kind TEXT PRIMARY KEY', 'json'], rows: [] };
+  const rowsOf = (name: string) => tables.find((t) => t.name === name)!.rows;
+  if (!rowsOf('persons').length) return table;
+  for (const kind of LINK_KINDS) {
+    const [row] = await query<{ value: string }>('SELECT value FROM db_meta WHERE `key` = ?', [personLinksKey(kind)]);
+    if (!row) throw new Error(`${personLinksKey(kind)} is not in the base: bun scripts/init-db.ts`);
+    table.rows.push([kind, row.value]);
+  }
+  // The colour behind a day follows the season, so it can differ from year to year.
+  const days = rowsOf('days').map(([id, , content]) => {
+    const day = JSON.parse(String(content)) as { dates?: Record<string, string> };
+    const books = Object.values(day.dates ?? {}).map((date) => [date, dayBook({ date, day } as unknown as Parameters<typeof dayBook>[0])]);
+    return [id, { people: (dayCasts as Record<string, string[]>)[String(id)] ?? [], books: Object.fromEntries(books) }];
+  });
+  table.rows.push(['pictures', JSON.stringify(pictures)], ['themes', JSON.stringify(themeCasts)], ['days', JSON.stringify(Object.fromEntries(days))]);
+  return table;
+}
+
 async function studyPack(out: string, language: string): Promise<Pack | null> {
   const tables: Table[] = [];
   for (const [name, { columns, order, index }] of Object.entries(STUDY_TABLES)) {
@@ -150,6 +178,7 @@ async function studyPack(out: string, language: string): Promise<Pack | null> {
   tables.push({ name: 'reading_text_refs', columns: ['reading_text_id INTEGER', ...fields.map(column)], rows: refs.map((r) => [number.get(r.reading_text_id!)!, ...fields.map((f) => r[f] ?? null)]), index: 'reading_text_id' });
   for (const row of texts.rows) row[0] = number.get(row[0]!)!;
   if (!tables.some((t) => t.rows.length)) return null;
+  tables.push(await peopleTable(tables));
   return { id: `study/${language}`, kind: 'study', language, parts: [await writePart(out, `study/${language}`, tables)] };
 }
 

@@ -69,6 +69,14 @@ describe('the files', () => {
       expect([table, (study.query(`SELECT COUNT(*) AS n FROM ${table}`).get() as { n: number }).n > 0]).toEqual([table, true]);
     }
     expect(study.query('SELECT COUNT(*) AS n FROM reading_text_refs r LEFT JOIN reading_texts t ON t.id = r.reading_text_id WHERE t.id IS NULL').get()).toEqual({ n: 0 });
+    // The pictures of the people, and who belongs together (#409).
+    const people = Object.fromEntries((study.query('SELECT kind, json FROM people').all() as { kind: string; json: string }[]).map((r) => [r.kind, JSON.parse(r.json)]));
+    const ids = (study.query("SELECT content->>'$.id' AS id FROM persons").all() as { id: string }[]).map((r) => r.id);
+    expect(ids.filter((id) => !people.pictures[id])).toEqual([]);
+    expect(people.chapters['9-17']).toContain('goliat');
+    expect(Object.keys(people.families.david).length).toBeGreaterThan(1);
+    const days = Object.values(people.days) as { people: string[]; books: Record<string, number> }[];
+    expect(days.filter((d) => !d.people.length || !Object.keys(d.books).length)).toEqual([]);
     const references = await open('references/nb');
     expect(references.query('SELECT * FROM reference WHERE verse = 43003016').all().length).toBeGreaterThan(0);
   });
