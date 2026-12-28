@@ -41,15 +41,15 @@ const until = (condition: string) => `for (let i = 0; i < 200 && !(${condition})
 
 describe('the text comes first', () => {
   // The band with the name of the chapter (#392) stands above it, and the row
-  // of those who are in the chapter (#409), which is one row of faces.
+  // of those who are in the chapter (#409), which is one row of faces, and one of buttons.
   for (const [name, viewport, within] of [['phone', PHONE, 215], ['wide screen', WIDE, 255]] as const) {
     test(`${name}: the first verse starts within ${within} px, with and without an insight above it`, async () => {
       await page.setViewport(viewport);
       for (const path of ['/nb/joh/3', '/nb/joh/4', '/en/ps/23']) {
         await page.navigate(url(path));
         const top = await run<number>(`return document.querySelector('#v1').getBoundingClientRect().top;`);
-        const who = await run<number>(`const w = document.querySelector('.who'); return w ? w.getBoundingClientRect().height + 16 : 0;`);
-        expect(who, path).toBeLessThan(150);
+        const who = await run<number>(`return [...document.querySelectorAll('.who, .figs-text')].filter((w) => w.checkVisibility()).reduce((h, w) => h + w.getBoundingClientRect().height + 16, 0);`);
+        expect(who, path).toBeLessThan(215);
         expect(top - who, path).toBeLessThan(within);
         expect(top, path).toBeGreaterThan(50);
       }
