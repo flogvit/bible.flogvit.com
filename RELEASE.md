@@ -1,5 +1,16 @@
 # Release notes
 
+## 2026-12-28 — The apostles, the Pharisees and the others
+
+**New features**
+- Groups of people have a picture and a page of their own: the apostles, the disciples, the Pharisees, the Levites, the Philistines and more than twenty others. The page tells who they were, what happened, who we know by name and where they are in the Bible.
+- «Who is here» beside a chapter shows the groups too. Those who are there come first, and those who are only spoken of, like Noah in Luke 17, come after them.
+- The page of a person shows the groups they were in.
+
+**Bug fixes**
+- Dan, Naphtali, Asher, Zebulun, Benjamin and Joseph no longer stand among the people in chapters that are about the tribes named after them.
+- The Norwegian Bible spells the Midianites one way.
+
 ## 2026-12-28 — The chapters open where the book is
 
 **Polish**

@@ -71,6 +71,7 @@ export const PERSON_REF_KEYS: readonly string[] = [
   'siblings',
   'children',
   'relatedPersons',
+  'members',
   'personId',
 ];
 

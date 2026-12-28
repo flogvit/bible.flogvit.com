@@ -68,6 +68,11 @@ thing in the hand. The faces have no features.
   `scripts/person-pictures-known.txt`; the rest follow `person-picture-rules.ts`. Look
   at what changed in the JSON: the script moves a picture that would be like another.
   `test/person-pictures.test.ts` is red until it is done.
+- **Groups of people (#418)** are persons with `kind: 'group'` and `members` (free-bible,
+  `docs/supporting-material.md`). Their line in `person-pictures-known.txt` has `+others` in
+  the scene, and `PersonArt` then draws two more with the same clothes in other colours. In a
+  chapter a verse with a group counts a quarter (`GROUP` in `person-links.ts`), and those who
+  lived before the book is about are only named there, so they come last (`BOOK_FROM`).
 - **An id that changes** needs its line in the known list and in
   `person-id-aliases.ts`, or the picture and the address are lost.
 - **Who belongs together** (families, the people of a chapter, a story and an event) is

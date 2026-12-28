@@ -81,6 +81,8 @@ const UTELATT: Record<string, string> = {
   'chapter-map/byChapter': 'made from places.json at import: 843 chapters, and they point to its 1206 places',
   'person-links/PEOPLES': 'a fixed list of the names that are also a people',
   'person-links/NEVER': 'a fixed list of two names, never written to',
+  'person-links/THERE': 'a fixed list of two people in three chapters, never written to',
+  'person-links/TIMELESS': 'a fixed list of angels, never written to',
   'search-index/making': 'the readings that are under way: one at a time, and each leaves it when done',
   'search-index/old': 'names of what is in `made`, never more than that has',
   'search-words/HAS_THOSE': 'a fixed list of five languages',
