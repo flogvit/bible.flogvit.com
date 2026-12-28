@@ -388,7 +388,7 @@ r.get('/innstillinger', async (c) => {
             {user?.plus ? (
               <>{t('u.syncOn')} <a href={ACCOUNT_URL}>{t('u.manageAccount')}</a></>
             ) : (
-              <>{t('set.plusLine')} {user ? <a href="https://flogvit.com/plus/">{t('plus.readAbout')}</a> : <a href={loginUrlHere()}>{t('chrome.login')}</a>}</>
+              <>{t('set.plusLine')} {user ? <a href={lhref('/abonnement')}>{t('plus.readAbout')}</a> : <a href={loginUrlHere()}>{t('chrome.login')}</a>}</>
             )}
           </p>
           <button type="button" class="set-reset" data-reset hidden>{t('set.reset')}</button>

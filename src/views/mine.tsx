@@ -10,9 +10,9 @@ import { lhref, tCtx } from '../lib/i18n.ts';
 import { Icon } from './icons.tsx';
 import { loginUrlHere, type SessionUser } from '../lib/session.ts';
 
-export function Mine({ user, wide, children }: { user: SessionUser | null; wide?: boolean; children: Child }) {
+/** What a reader with a subscription can keep. */
+export function Kept({ open }: { open?: boolean }) {
   const t = tCtx();
-  const plus = !!user?.plus;
   const rows = [
     ['/mine-vers', t('nav.myVerses'), t('my.out.verses')],
     ['/lesekart', t('nav.readingMap'), t('my.out.map')],
@@ -20,23 +20,31 @@ export function Mine({ user, wide, children }: { user: SessionUser | null; wide?
     ['/manuskripter', t('nav.manuscripts'), t('my.out.manuscripts')],
   ] as const;
   return (
+    <ul class="mv-gets">
+      {rows.map(([path, name, line]) => (
+        <li>
+          {/* The reading plans can be read without an account. */}
+          {open || path === '/leseplan' ? <a class="mv-get" href={lhref(path)}>{name} <Icon name="forward" size={16} /></a> : <span class="mv-get">{name}</span>}
+          <span class="mv-under">{line}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Mine({ user, wide, children }: { user: SessionUser | null; wide?: boolean; children: Child }) {
+  const t = tCtx();
+  const plus = !!user?.plus;
+  return (
     <div class={wide ? 'mv-page is-wide' : 'mv-page'}>
       <div class="mv-out" data-mine-out hidden={plus}>
         <h2>{t('nav.mine')}</h2>
         <p class="mv-lead">{t('my.out.lead')}</p>
-        <ul class="mv-gets">
-          {rows.map(([path, name, line]) => (
-            <li>
-              {/* The reading plans can be read without an account. */}
-              {path === '/leseplan' ? <a class="mv-get" href={lhref(path)}>{name} <Icon name="forward" size={16} /></a> : <span class="mv-get">{name}</span>}
-              <span class="mv-under">{line}</span>
-            </li>
-          ))}
-        </ul>
+        <Kept />
         <p>{t('my.out.plus')}</p>
         <p class="mv-ways">
           {!user && <a class="fl-action is-main" href={loginUrlHere()}>{t('chrome.login')}</a>}
-          <a class="fl-action" href="https://flogvit.com/plus/">{t('plus.readAbout')}</a>
+          <a class="fl-action" href={lhref('/abonnement')}>{t('plus.readAbout')}</a>
         </p>
       </div>
       <div data-mine-in hidden={!plus}>{children}</div>

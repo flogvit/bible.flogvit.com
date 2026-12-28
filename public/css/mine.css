@@ -129,3 +129,12 @@ textarea.mv-field { resize: vertical; }
   .ms-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
   .ms-preview { padding-left: 40px; border-left: 1px solid var(--line); }
 }
+
+/* ── /abonnement: what a subscription costs ── */
+.mv-offer { margin: 22px 0 0; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.mv-offer h2 { margin: 0; }
+.mv-offer p { margin: 8px 0 14px; }
+.mv-offer .mv-price { margin: 4px 0 0; font-size: 1.25rem; font-weight: 700; }
+.mv-offer .mv-under { margin: 12px 0 0; }
+.mv-offer .fl-action { justify-content: center; min-height: 52px; font-size: 1.0625rem; text-decoration: none; }
+.mv-said { padding: 12px 16px; border-radius: var(--radius-lg); background: var(--paper-2); font-weight: 600; }

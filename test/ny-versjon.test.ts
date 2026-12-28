@@ -16,35 +16,20 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { WATCHED, buildId, computeBuildId } from '../src/lib/build-id.ts';
 import { PAGES } from './pages.ts';
+import { portalDir } from './portal-dir.ts';
 import { L } from './paths.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const ROOT = resolve(import.meta.dir, '..');
 const KOPI = resolve(ROOT, 'public/js/ny-versjon.js');
-
-/**
- * portal/ ligger ved siden av bibel-utsjekken (flogvit.com/bibel). Et
- * arbeidstre et annet sted har ingen søsken-portal, så den slås opp ved siden
- * av hovedutsjekken arbeidstreet tilhører — samme oppslag som
- * `family-menu.test.ts`.
- */
-function portalDir(): string | null {
-  const beside = resolve(ROOT, '../portal');
-  if (existsSync(beside)) return beside;
-  const git = Bun.spawnSync(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: ROOT });
-  const commonDir = git.stdout.toString().trim();
-  if (!commonDir) return null;
-  const viaMain = resolve(dirname(dirname(commonDir)), 'portal');
-  return existsSync(viaMain) ? viaMain : null;
-}
 
 /** Portalens fil slik den er på `origin/main` — ellers den på disken. */
 function portalensFil(portal: string): Buffer | null {

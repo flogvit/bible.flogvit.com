@@ -34,7 +34,7 @@ function showCta(what) {
   text.textContent = t('plus.requires', { what });
   const link = document.createElement('a');
   link.className = 'plus-cta-link';
-  link.href = 'https://flogvit.com/plus/';
+  link.href = localeHref('/abonnement');
   link.textContent = t('plus.readAbout');
   cta.append(text, link);
   if (!loggedIn()) {

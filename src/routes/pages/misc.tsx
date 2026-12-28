@@ -88,7 +88,7 @@ r.get('/om', (c) => {
             <h3>{t('about.personalTools')}</h3>
             <p>
               {t('about.rememberBody')}{' '}
-              <a href="https://flogvit.com/plus/">FLOGVIT.plus</a>.
+              <a href={lhref('/abonnement')}>{t('pass.part')}</a>.
             </p>
             <ul>
               <li><strong>{t('nav.favorites')}</strong> - {t('about.pt.favorites')}</li>

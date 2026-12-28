@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-28 — What a subscription costs
+
+**New features**
+- “Subscription” says what you can keep with one, and what it costs. Wherever something asks for a subscription, the link now leads there.
+
+**Behind the scenes**
+- The page can sell a pass for this site alone, as soon as the account service offers it.
+
 ## 2026-12-28 — A large map to explore
 
 **New features**
