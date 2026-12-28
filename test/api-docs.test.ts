@@ -228,6 +228,8 @@ describe('EKSEMPLENE', () => {
     const mayBeMissing = [
       // The row id is renumbered by every content import (#40).
       'GET /api/reading-texts/:id{[0-9]+}',
+      // Written by a reader, who may withdraw it at any time (#433).
+      'GET /api/publications/catalog/:slug',
     ];
     const withId = medProve.filter(
       (op) => !op.auth && op.responses[404] && op.params?.some((p) => p.in === 'path'),
