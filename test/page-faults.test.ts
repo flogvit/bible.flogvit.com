@@ -135,6 +135,13 @@ describe('on a phone', () => {
     );
     expect(out).toEqual([]);
     expect(await page.evaluate(brokenWords, '.fl-link-row .fl-row-name')).toEqual([]);
+    for (const [path, names] of [['/nb/historier', '.story-list .fl-row-name'], ['/nb/temaer', '.person-groups b'], ['/en/temaer', '.person-groups b']] as const) {
+      await open(path, { width: 320, height: 693 });
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '24px';
+      });
+      expect(await page.evaluate(brokenWords, names), path).toEqual([]);
+    }
   });
 
   test('settings show the text size that applies', async () => {
