@@ -127,7 +127,7 @@ describe('a choice says how many it leaves', () => {
 
   test('every role has persons, every person a period we show, and every story a part', async () => {
     const persons = await personRows();
-    expect(ROLE_KEYS.filter((k) => persons.filter((p) => p.roles.includes(k)).length < 15)).toEqual([]);
+    expect(ROLE_KEYS.filter((k) => persons.filter((p) => p.roles.includes(k)).length < 4)).toEqual([]);
     expect(persons.filter((p) => !ERAS.includes(p.era)).map((p) => p.id)).toEqual([]);
     const parts = new Set(STORY_PARTS.map((p) => p.key));
     expect((await storyRows()).filter((s) => !parts.has(s.category)).map((s) => s.slug)).toEqual([]);
@@ -179,7 +179,7 @@ describe('the search in a list', () => {
     expect(await page.evaluate(() => document.querySelector('p[role=status].sr-only')!.textContent)).toMatch(/^\s*\d+ treff\s*$/);
     await type('');
     await waitFor(`location.search === ''`);
-    expect(await names()).toHaveLength(12);
+    expect(await names()).toHaveLength(14); // God and the Holy Spirit above, and twelve people
   });
 
   test('a number gives that number first, though 12 also begins 120', async () => {

@@ -584,7 +584,11 @@ export function registerTools(server: McpServer): void {
       ].filter(Boolean);
       const s = [
         `# ${x.name} — ${x.title}\n${pageUrl(language, `/personer/${x.id}`)}`,
-        `Era: ${x.era}${x.lifespan ? `, ${x.lifespan}` : ''}. Roles: ${x.roles.join(', ')}.`,
+        [
+          x.kind ? `Kind: ${x.kind}.` : '',
+          !x.kind || x.kind === 'group' ? `Era: ${x.era}${x.lifespan ? `, ${x.lifespan}` : ''}.` : '',
+          x.roles.length ? `Roles: ${x.roles.join(', ')}.` : '',
+        ].filter(Boolean).join(' '),
         x.summary,
       ];
       if (family.length) s.push(`## Family (person ids)\n${family.join('\n')}`);
