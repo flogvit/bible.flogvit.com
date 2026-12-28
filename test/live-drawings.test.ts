@@ -14,7 +14,7 @@ import { startServer } from './test-server.ts';
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const read = (path: string) => readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8');
-const FILES = ['img/covers.svg', 'img/sky.svg', 'img/people.svg'];
+const FILES = ['img/covers.svg', 'img/sky.svg', 'img/people.svg', 'img/things.svg'];
 
 let server: ReturnType<typeof Bun.serve>;
 let chrome: Chrome;
@@ -31,7 +31,9 @@ function sheet(file: string, drawn: boolean, live = 0): string {
   const symbols = drawn ? still : svg;
   const boxes = drawings(svg).map(([, id, box]) => {
     const book = /^cover-(\d+)$/.exec(id!)?.[1];
-    return `<div class="${book ? `book-${book}` : file === 'img/people.svg' ? 'person book-1 skin-2 hair-2 robe-red cloth-blue' : 'sky'}" data-light="evening"><svg class="art" style="--live:${live}" viewBox="${box}"><use href="#${id}"/></svg></div>`;
+    // A thing in the picture of a chapter has its own corner; the others begin at 0 0.
+    const [x, y, w, h] = box!.split(' ');
+    return `<div class="${book ? `book-${book}` : file === 'img/people.svg' ? 'person book-1 skin-2 hair-2 robe-red cloth-blue' : file === 'img/things.svg' ? 'book-1' : 'sky'}" data-light="evening"><svg class="art" style="--live:${live}" viewBox="${box}"><use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/></svg></div>`;
   });
   if (boxes.length < 10) throw new Error(`${file}: ${boxes.length} drawings`);
   return `<!doctype html><link rel="stylesheet" href="/css/covers.css"><link rel="stylesheet" href="/css/sky.css"><link rel="stylesheet" href="/css/people.css"><link rel="stylesheet" href="/css/live.css">

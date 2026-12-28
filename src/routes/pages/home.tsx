@@ -12,6 +12,7 @@ import { SearchField } from '../../views/search-field.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { Cover, CoverArt } from '../../views/cover.tsx';
+import { pictureFiles } from '../../views/chapter-picture.tsx';
 import { Sky } from '../../views/sky.tsx';
 import { minutesLabel } from '../../views/minutes.ts';
 import { getDailyVerse } from '../../lib/bible.ts';
@@ -74,7 +75,7 @@ async function Books() {
   const t = tCtx();
   const starts = await getBookStarts();
   return (
-    <div class="home-books" id="home-books">
+    <div class="home-books" id="home-books" {...pictureFiles()}>
       {(['OT', 'NT'] as const).map((testament) => {
         const key = testament === 'OT' ? 'st.ot' : 'st.nt';
         return (

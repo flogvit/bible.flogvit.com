@@ -6,6 +6,7 @@
 
 import { readStrings, localeHref } from './locale.js';
 import { el, WIDE } from './dom.js';
+import { showPictures } from './chapter-pictures.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON, writeJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
@@ -80,6 +81,15 @@ const grid = document.querySelector('[data-picker-grid]');
 if (grid) {
   const { currentSlug, currentChapter } = grid.dataset;
   const books = document.querySelectorAll('[data-picker-slug]');
+  // In the sheet the chapters have their pictures; in the column of a wide screen they are numbers.
+  const wide = matchMedia(WIDE);
+  const pictured = () => {
+    if (!wide.matches) showPictures(grid, Number(grid.dataset.bookId));
+  };
+  grid.closest('[popover]').addEventListener('beforetoggle', (e) => {
+    if (e.newState === 'open') pictured();
+  });
+  wide.addEventListener('change', () => grid.classList.toggle('with-pictures', !wide.matches && 'pictures' in grid.dataset));
   books.forEach((book) => {
     book.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -96,6 +106,10 @@ if (grid) {
           return a;
         }),
       );
+      grid.className = 'rd-grid';
+      grid.dataset.bookId = book.dataset.bookId;
+      delete grid.dataset.pictures;
+      pictured();
       grid.closest('.rd-panel').scrollTop = 0;
       grid.firstElementChild.focus({ preventScroll: true });
     });

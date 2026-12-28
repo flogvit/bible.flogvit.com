@@ -91,6 +91,7 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 /* The next chapter on its book's cloth: another colour when another book begins. */
 .rd-next { position: relative; box-sizing: border-box; min-height: 132px; margin: 0 -8px; padding: 17px 20px 18px; overflow: hidden; border-radius: 18px; background: var(--a); color: var(--t); text-decoration: none; }
 .rd-next > svg { position: absolute; right: -10px; bottom: -14px; width: 160px; height: 160px; overflow: visible; }
+.rd-next > svg.is-front { right: 14px; bottom: 4px; width: 108px; height: 108px; }
 .rd-next > span { position: relative; display: block; max-width: calc(100% - 126px); }
 .rd-next-head { font-size: 0.875rem; font-weight: 600; }
 .rd-next-name { margin-top: 2px; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
@@ -229,6 +230,10 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 .rd-cell { display: grid; place-items: center; text-align: center; min-height: 44px; border-radius: 14px; background: var(--paper-2); color: var(--ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
 .rd-grid-books .rd-cell { font-size: 0.875rem; font-weight: 500; }
 .rd-cell[aria-current] { background: var(--a); color: var(--t); }
+/* The chapters with their pictures stand on the cloth of the book. */
+.rd-grid.with-pictures { grid-template-columns: repeat(auto-fill, minmax(max(58px, 3.4rem), 1fr)); gap: 5px; padding-top: 4px; }
+.with-pictures > .rd-cell { background: var(--tile); color: var(--t); }
+.with-pictures > .rd-cell[aria-current='page'] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--mark); }
 .rd-near-title, .rd-cell svg, .rd-all-books { display: none; }
 /* The whole name is read out, and the short one is what there is room for. */
 .rd-grid-books .rd-cell { position: relative; }
@@ -285,7 +290,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 
 /* ── Reading mode: the text and nothing else, on the book's cloth ── */
 
-.rd-reading .site-header, .rd-reading .rd-bar, .rd-reading .rd-tools, .rd-reading .who, .rd-reading .site-footer, .rd-reading .band-art, .rd-reading .band p, .rd-reading .rd-next > svg { display: none; }
+.rd-reading .site-header, .rd-reading .rd-bar, .rd-reading .rd-tools, .rd-reading .who, .rd-reading .site-footer, .rd-reading .band-art, .rd-reading .band-now, .rd-reading .band p, .rd-reading .rd-next > svg { display: none; }
 :root.rd-reading.in-book { --paper: var(--a); --surface: var(--d); --ink: var(--t); --ink-2: var(--t); --accent: var(--t); --line: color-mix(in srgb, var(--t) 34%, var(--a)); --paper-2: color-mix(in srgb, var(--t) 12%, var(--a)); --gold-bg: color-mix(in srgb, var(--t) 18%, var(--a)); }
 .rd-reading body { background: var(--a); }
 .rd-reading .band .band-in { max-width: 39rem; min-height: 0; padding: 26px 20px 6px; }

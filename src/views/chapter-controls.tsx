@@ -16,6 +16,7 @@ import { originalScriptLang } from '../lib/lang.ts';
 import { toUrlSlug } from '../lib/url-utils.ts';
 import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
 import { CoverArt } from './cover.tsx';
+import { pictureFiles } from './chapter-picture.tsx';
 import { Icon } from './icons.tsx';
 
 /** The books that belong together, as on the front page: a wide screen shows only the book's own group. */
@@ -180,7 +181,7 @@ export function PickerSheet({ book, chapter, queryTo, t }: ChapterRef & { queryT
   };
   return (
     <Sheet id="rd-picker" title={bookName(book)} titleAttrs={{ 'data-picker-book': true }} t={t}>
-      <div class="rd-grid" data-picker-grid data-current-slug={toUrlSlug(book.short_name)} data-current-chapter={String(chapter)}>
+      <div class="rd-grid" data-picker-grid data-book-id={String(book.id)} {...pictureFiles()} data-current-slug={toUrlSlug(book.short_name)} data-current-chapter={String(chapter)}>
         {Array.from({ length: book.chapters }, (_, i) => i + 1).map((ch) => (
           <a {...link({ book, chapter: ch })} class="rd-cell" aria-current={ch === chapter ? 'page' : undefined}>
             {ch}
@@ -201,6 +202,7 @@ export function PickerSheet({ book, chapter, queryTo, t }: ChapterRef & { queryT
                   class={`rd-cell ${near(b) ? `is-near book-${b.id}` : ''}`}
                   aria-current={b.id === book.id ? 'true' : undefined}
                   data-picker-slug={toUrlSlug(b.short_name)}
+                  data-book-id={String(b.id)}
                   data-picker-chapters={String(b.chapters)}
                 >
                   {near(b) && <CoverArt book={b.id} />}

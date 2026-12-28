@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-28 — A picture for every chapter
+
+**New features**
+- Every chapter has a picture of its own at the top, in front of the cover of its book: the ram in Genesis 22, the lamp in Matthew 5. Press it to go to the verse it is from.
+- On a phone the chapters have their pictures where you choose one, and so has a book you open on the front page.
+
+**Bug fixes**
+- “Continue” on the front page has the colour and the cover of its book for Chronicles, the Song of Songs and Revelation too, and the cover no longer lies over the words.
+
 ## 2026-12-28 — What a subscription costs
 
 **New features**

@@ -22,6 +22,7 @@ import { InlineRefs } from '../../views/inline-refs.tsx';
 import { OriginalVerseStrip, VerseView, verseUrl } from '../../views/verse-display.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
 import { Band, CoverArt, banded } from '../../views/cover.tsx';
+import { ChapterArt, chapterNow } from '../../views/chapter-picture.tsx';
 import { bookMinutes, coverVerse, PAGE_BOOK } from '../../lib/covers.ts';
 import { minutesLabel } from '../../views/minutes.ts';
 import { Icon } from '../../views/icons.tsx';
@@ -984,6 +985,7 @@ r.get('/:book/:chapter', async (c) => {
           title={first ? bookName(book) : chapterName}
           heard={first ? '1' : undefined}
           sub={first ? bookSize : hint}
+          now={first ? undefined : chapterNow(book.id, data.verses)}
         >
           {first && (
             <p class="band-from">
@@ -1064,7 +1066,7 @@ r.get('/:book/:chapter', async (c) => {
             </button>
             {next && (
               <a class={`rd-next book-${next.book.id}`} href={lhref(`/${toUrlSlug(next.book.short_name)}/${next.chapter}${queryTo(next)}`)} rel={relFor(queryTo(next))}>
-                <CoverArt book={next.book.id} />
+                <ChapterArt book={next.book.id} chapter={next.chapter} />
                 <span class="rd-next-head">{t('rd.nextHead')}</span>
                 <span class="rd-next-name">{verseRefName(next.book.id, next.chapter)}</span>
                 {nextTheme && <span class="rd-next-theme">{nextTheme}</span>}

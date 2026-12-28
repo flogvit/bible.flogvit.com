@@ -86,6 +86,33 @@ thing in the hand. The faces have no features.
 - **«Who is here»** on the chapter page is links without JavaScript; `reading.js` makes
   a press open the card.
 
+## The pictures of the chapters
+
+Every chapter has a picture: one or two things that stand in it, in the colours of the
+book. In the band it stands in front of the cover, which steps back into its cloth
+(`is-back`, `is-front` in `covers.css`). The band is no taller for it. The first chapter
+is the book and has the large cover; the chapter the cover is drawn from has the cover.
+
+- **`scripts/chapter-pictures.txt`** is what is chosen, by hand, one line for a chapter:
+  `22 ram+thornbush :13` is a ram beside a bush, and the ram is in verse 13. The signs
+  are explained at the top of the file. **After a change:**
+  `bun scripts/chapter-pictures.ts`, which writes `public/js/chapter-lines.js`.
+- **`public/img/things.svg`** has the drawings, 511 of them, in the same variables as the
+  covers. The `viewBox` is the drawing itself, without air: the script reads it to place
+  the thing. A new one also needs a line in `chapter-pictures-words.txt`: the Norwegian
+  words that say it. A `~` after the name is a thing that hangs in the air.
+- **What it may show:** things, animals, places, plants, and small figures without a face.
+  The verse must have the thing in it. The test looks for it in the text we have, so when
+  a verse gets new wording the word may need a place in `chapter-pictures-words.txt`.
+  Nobody is hurt or dies in a picture. Where somebody takes his own life in the chapter,
+  the picture is from another part of it and shows nothing of how.
+- **In the band** the picture is part of the page (`views/chapter-picture.tsx`), half a
+  kilobyte, and is the way to its verse. **Where there are many** (the sheet a chapter is
+  chosen from, a book that is open on the front page) `public/js/chapter-pictures.js` puts
+  them in when they are to be seen; then `things.svg` is fetched once. Without JavaScript
+  or a connection the numbers stand as before. In the column of a wide screen the chapters are numbers.
+- **On gold** (the Gospels and Acts) the cloth is darker under light things: `--tile`.
+
 ## The figures of a chapter (#409)
 
 A button under «Who is here» opens a figure where it stands. On a wide screen the
@@ -142,5 +169,5 @@ page and takes `[data-figure]` out of it. No figure is in the chapter page itsel
 `book-covers` (66 of each, contrast in both themes, the verse exists), `page-colour`
 (every page in `PAGES` has a colour or a reason, and one `<h1>`), `book-band` (the 66
 names in eight languages take two lines at most and stay off the drawing),
-`front-page`, `person-pictures`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
+`front-page`, `person-pictures`, `chapter-pictures`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
 seconds on every page in `PAGES`, still when asked to be).

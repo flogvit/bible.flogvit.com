@@ -417,9 +417,14 @@ if (rootPage) {
   // referansen gjaldt: «Romerne 12:14-15» ser ut som tretti andre linjer når
   // man først står der. Rekka kommer fra ADRESSEN (`#v14-15`) — hele kjeden fra
   // etiketten til markeringen går gjennom `verse-hash.js`.
-  const jump = parseVerseHash(location.hash);
-  const jumpTarget = jump && document.getElementById(`v${jump.start}`);
-  if (jumpTarget) {
+  //
+  // The picture in the band leads to its verse without a new page, so this is
+  // done for every new hash, and the marks of the one before are taken away.
+  const jumpToHash = () => {
+    document.querySelectorAll('.is-jump-target').forEach((verse) => verse.classList.remove('is-jump-target'));
+    const jump = parseVerseHash(location.hash);
+    const jumpTarget = jump && document.getElementById(`v${jump.start}`);
+    if (!jumpTarget) return;
     for (let n = jump.start; n <= jump.end; n++) {
       document.getElementById(`v${n}`)?.classList.add('is-jump-target');
     }
@@ -436,5 +441,7 @@ if (rootPage) {
       jumpTarget.prepend(anker);
     }
     setTimeout(() => jumpTarget.scrollIntoView({ block: 'center' }), 50);
-  }
+  };
+  jumpToHash();
+  window.addEventListener('hashchange', jumpToHash);
 }
