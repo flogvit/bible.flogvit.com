@@ -16,7 +16,7 @@ export interface SkyOnADay {
 }
 
 /** By the ids of `days`. */
-const DAYS: Record<string, Partial<SkyOnADay>> = {
+export const SKY_DAYS: Record<string, Partial<SkyOnADay>> = {
   'advent-1': { light: 'advent' },
   'advent-2': { light: 'advent' },
   'advent-3': { light: 'advent' },
@@ -38,7 +38,7 @@ export function skyOn(date: string, days: Pick<ChurchDay, 'date' | 'day'>[]): Sk
   const [, monthDay] = /^\d{4}-(.*)$/.exec(date)!;
   const star = monthDay! >= '12-24' || monthDay! <= '01-06';
   const own =
-    days.flatMap((d) => (d.date === date && d.day && DAYS[d.day.id]) || [])[0] ??
+    days.flatMap((d) => (d.date === date && d.day && SKY_DAYS[d.day.id]) || [])[0] ??
     (isHarvest(date) ? { light: 'harvest' as const, drawing: 'sky-harvest' } : undefined);
   return { drawing: star ? 'sky-star' : 'sky', light: 'day', star, ...own, fixed: own !== undefined };
 }

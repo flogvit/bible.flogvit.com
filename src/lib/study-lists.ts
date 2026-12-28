@@ -21,7 +21,7 @@ import { personLinksKey, type Family, type PersonLinks } from './person-links.ts
  * are what they are called there; the key is the address
  * (`/personer/rolle/konge`) and the dictionary has the label.
  */
-const ROLE_WORDS = {
+export const ROLE_WORDS = {
   /** Not a word in the data: every group has it (#418). */
   gruppe: [],
   konge: ['konge', 'king'],
