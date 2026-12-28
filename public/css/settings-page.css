@@ -157,3 +157,7 @@
   .set-sheet { width: 34rem; max-height: calc(100dvh - 8rem); margin: auto auto auto max(24px, calc((100vw - var(--maxw-wide)) / 2 + 24px)); border-radius: 22px; box-shadow: 0 22px 60px rgb(20 20 30 / 0.35); }
   .set-sheet::backdrop { background: rgb(20 20 30 / 0.06); }
 }
+
+/* The whole of «Follow the FLOGVIT account» in a narrow window with large text: a list cannot take two lines. */
+.set-value:has([data-site-language]) { flex-basis: 15.5em; }
+.set-value select[data-site-language] { font-size: min(1em, 5.2vw); }

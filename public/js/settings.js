@@ -7,7 +7,8 @@ import { readStrings, intlLocale, langParam } from './locale.js';
 import { el, WIDE } from './dom.js';
 import { readJSON, settingOn, writeJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
-import { chooseEdition, chosenEdition } from './edition-pref.js';
+import { chooseEdition, chooseLanguage, chosenEdition, LANG_PREF } from './edition-pref.js';
+import { readPrefs } from './prefs.js';
 import { commentaryOn } from './commentary-render.js';
 import { play } from './live.js';
 
@@ -314,6 +315,17 @@ root.addEventListener('change', (e) => {
     });
     changed('hiddenBibles', 'reading');
   }
+});
+
+// The language of the site (#452): the page goes there, and the text with it.
+const siteLanguage = root.querySelector('[data-site-language]');
+siteLanguage.value = readPrefs()[LANG_PREF] || '';
+siteLanguage.addEventListener('change', async (e) => {
+  e.stopPropagation();
+  await chooseLanguage(siteLanguage.value);
+  const lang = siteLanguage.value || readPrefs().lang || document.documentElement.lang;
+  sessionStorage.removeItem('bibel-url-override');
+  location.assign(`/${lang}/innstillinger`);
 });
 
 // The theme is the family's (portal/PREFS.md): chrome.js has stored it when the press comes up here.

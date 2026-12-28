@@ -10,6 +10,7 @@
 
 import { getContext } from 'hono/context-storage';
 import { IMPORTED_BIBLES } from './editions.ts';
+import { isLocale, LANG_PREF } from './i18n.ts';
 import type { AppEnv } from './session.ts';
 
 export const EDITION_PREF = 'bible.edition';
@@ -68,35 +69,41 @@ export function currentChosenEdition(): string | undefined {
 }
 
 /**
- * A choice in this browser's cookie that the account has not got, to be saved
- * there: a reader who chose before the account could keep it (#182) still
- * has it only on this device. undefined when the account already has a choice,
- * or the cookie has none. '' ("follow the interface language") is a choice.
+ * The choices in this browser's cookie that the account has not got, to be
+ * saved there: a reader who chose before the account could keep it (#182) still
+ * has it only on this device. null when there is nothing to save. ''
+ * ("follow the interface language", "follow the account") is a choice.
  */
-export function cookieChoiceForAccount(
+export function cookieChoicesForAccount(
   cookieHeader: string | undefined,
   accountPrefs: Record<string, string>,
-): string | undefined {
-  if (EDITION_PREF in accountPrefs) return undefined;
-  const raw = parsePrefs(prefsCookieIn(cookieHeader))[EDITION_PREF];
-  if (raw === '') return '';
-  return editionIn(raw);
+): Record<string, string> | null {
+  const prefs = parsePrefs(prefsCookieIn(cookieHeader));
+  const out: Record<string, string> = {};
+  const edition = prefs[EDITION_PREF] === '' ? '' : editionIn(prefs[EDITION_PREF]);
+  if (edition !== undefined && !(EDITION_PREF in accountPrefs)) out[EDITION_PREF] = edition;
+  const lang = prefs[LANG_PREF];
+  if (typeof lang === 'string' && (lang === '' || isLocale(lang)) && !(LANG_PREF in accountPrefs)) out[LANG_PREF] = lang;
+  return Object.keys(out).length ? out : null;
 }
 
 /**
- * The Set-Cookie line that brings the account's choice into this browser's
- * `fv-prefs`, or null when the cookie already says the same (or the account has
- * made no choice). Keeps every other key in the cookie.
+ * The Set-Cookie line that brings the account's choices into this browser's
+ * `fv-prefs`, or null when the cookie already says the same. A product choice
+ * the account has not made is left as it is; a `lang` the account has not got is
+ * taken out, for konto used to write Bokmål there for everyone (#452). Keeps
+ * every other key in the cookie.
  */
 export function refreshedPrefsCookie(
   cookieHeader: string | undefined,
   accountPrefs: Record<string, string>,
   hostname: string,
 ): string | null {
-  if (!(EDITION_PREF in accountPrefs)) return null;
   const prefs = parsePrefs(prefsCookieIn(cookieHeader));
-  if (prefs[EDITION_PREF] === accountPrefs[EDITION_PREF]) return null;
-  prefs[EDITION_PREF] = accountPrefs[EDITION_PREF];
+  const before = JSON.stringify(prefs);
+  for (const key of [EDITION_PREF, LANG_PREF, 'lang']) if (key in accountPrefs) prefs[key] = accountPrefs[key];
+  if (!('lang' in accountPrefs)) delete prefs.lang;
+  if (JSON.stringify(prefs) === before) return null;
   // The family cookie lives on .flogvit.com (PREFS.md); on localhost it is host-only.
   const family = hostname === 'flogvit.com' || hostname.endsWith('.flogvit.com');
   return (

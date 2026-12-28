@@ -20,6 +20,12 @@ export const LOCALES = ['en', 'nb', 'nn', 'sv', 'fr', 'es', 'fi', 'de'] as const
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = LOCALES[0];
 
+/** Each language in its own words, so a reader finds it whatever the page is in. */
+export const LOCALE_NAMES: Record<Locale, string> = {
+  en: 'English', nb: 'Norsk bokmål', nn: 'Norsk nynorsk', sv: 'Svenska',
+  fr: 'Français', es: 'Español', fi: 'Suomi', de: 'Deutsch',
+};
+
 export function isLocale(v: string | undefined | null): v is Locale {
   return !!v && (LOCALES as readonly string[]).includes(v);
 }
@@ -83,11 +89,22 @@ function negotiateAcceptLanguage(header: string | undefined | null): Locale | nu
   return null;
 }
 
+/** The language chosen on this site; '' follows the FLOGVIT account (portal/PREFS.md, #452). */
+export const LANG_PREF = 'bible.lang';
+
+/** The language a reader has chosen: on this site first, then on the FLOGVIT account. null = none. */
+export function chosenLocale(prefs: Record<string, unknown> | null | undefined): Locale | null {
+  for (const v of [prefs?.[LANG_PREF], prefs?.lang]) {
+    const locale = typeof v === 'string' ? normalizeLocale(v) : null;
+    if (locale) return locale;
+  }
+  return null;
+}
+
 function localeFromPrefsCookie(raw: string | undefined | null): Locale | null {
   if (!raw) return null;
   try {
-    const p = JSON.parse(decodeURIComponent(raw)) as { lang?: unknown };
-    return typeof p.lang === 'string' ? normalizeLocale(p.lang) : null;
+    return chosenLocale(JSON.parse(decodeURIComponent(raw)) as Record<string, unknown>);
   } catch { return null; }
 }
 

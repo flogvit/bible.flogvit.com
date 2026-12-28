@@ -9,6 +9,7 @@ import { ensureBooks } from './lib/bible.ts';
 import { STATIC_MOUNTS, staticCache, staticMountNotFound } from './lib/static-cache.ts';
 import { contextStorage } from 'hono/context-storage';
 import type { AppEnv } from './lib/session.ts';
+import { followChosenLanguage, localeWithoutAddress } from './lib/chosen-language.ts';
 import { ACCOUNT_URL, loginUrl, withSession } from './lib/session.ts';
 import { withPageCache } from './lib/page-cache.ts';
 import { withLanguageOfParts } from './lib/lang-of-parts.ts';
@@ -47,7 +48,7 @@ import version from './routes/api/version.ts';
 import word4word from './routes/api/word4word.ts';
 import apiDocs from './routes/api/docs.tsx';
 import { getCookie } from 'hono/cookie';
-import { LOCALES, href, layoutProps, negotiateLocale, apiLocale } from './lib/i18n.ts';
+import { LOCALES, href, layoutProps, apiLocale } from './lib/i18n.ts';
 import { ogRoutes } from './routes/og.ts';
 import { seoRoutes } from './routes/seo.ts';
 import { skadetKapitteladresse } from './lib/skadet-adresse.ts';
@@ -131,6 +132,7 @@ export function createApp() {
 
   // Mikrocache for anonyme sidevisninger — FØR withSession, så cache-treff
   // hverken rendrer eller validerer sesjon (GitHub #4).
+  app.use('*', followChosenLanguage('anonymous'));
   app.use('*', withPageCache);
 
   // Hebraiske og greske ord i prosa får sitt `lang` (WCAG 3.1.2, #166). INNENFOR
@@ -141,6 +143,7 @@ export function createApp() {
   // Konto-sesjonen løses inn på c.var.user for hver request (fail-open til
   // anonym). Login/konto bor sentralt — vi bare redirecter dit.
   app.use('*', withSession);
+  app.use('*', followChosenLanguage('signed-in'));
   app.get('/logg-inn', toLogin);
   app.get('/konto', (c) => c.redirect(ACCOUNT_URL, 302));
 
@@ -213,7 +216,8 @@ export function createApp() {
   app.use('/*', staticMountNotFound(STATIC_MOUNTS));
 
   // Én montering per språk (I18N.md §2). Locale settes av monteringen, ikke av
-  // cookie: URL-en vinner, ellers ville en delt lenke vist mottakerens språk.
+  // cookie. Har leseren valgt et språk, er hen alt sendt dit
+  // (followChosenLanguage, #452); en side rendres alltid på adressens språk.
   //
   // MERK: dette er UI-locale. Innholdsspråket (deriverte tekster) utledes fra
   // den via localeToContentLanguage() i lib/lang.ts, mens BIBELUTGAVEN
@@ -254,7 +258,7 @@ export function createApp() {
       const trimmed = p.replace(/\/+$/, '') || '/';
       return trimmed !== p ? c.redirect(trimmed + url.search, 301) : c.notFound();
     }
-    const locale = negotiateLocale(getCookie(c, 'fv-prefs'), c.req.header('accept-language'));
+    const locale = localeWithoutAddress(c);
     return c.redirect(href(locale, p) + url.search, 302);
   });
 

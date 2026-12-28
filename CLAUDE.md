@@ -74,7 +74,8 @@ verse-refs/person-refs, bibel-ID-ene eller kilden.
 ## Språkdimensjon — skill `sprakakse`
 Innholdet har en `language`-kolonne i unik-nøkkelen; et nytt språk er bare en ny
 katalog i `free-bible/generate/<type>/<språk>/`. UI-locale og innholdsspråk er to
-akser (`localeToContentLanguage()`). Fallback er `contentLanguageChain()`, med
+akser (`localeToContentLanguage()`). Et valgt språk går foran adressen (#452,
+`docs/claude/innstillinger.md`). Fallback er `contentLanguageChain()`, med
 engelsk som terminalt ledd (#26). **Enhver spørring mot en språk-scopet tabell
 MÅ filtrere på språk** — bruk getterne i `bible.ts`, aldri rå SQL i en rute.
 Skjemaendringer på eksisterende tabeller går i `runMigrations()`. En side som
