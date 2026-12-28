@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-28 — The Nynorsk Bible in our own words
+
+**Polish**
+- Our Nynorsk Bible is weighed against the Hebrew and Greek once more, as the Bokmål one was: 3,562 verses are closer to the source or read better, each in its own Nynorsk. The former wording is kept in the history of each verse.
+
 ## 2026-12-28 — God is not one among the people
 
 **New features**
