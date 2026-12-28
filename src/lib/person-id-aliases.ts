@@ -28,6 +28,7 @@ export const PERSON_ID_ALIASES: Record<string, string> = {
   'asor': 'asor-eljakims-sonn',
   'seeb': 'seeb-midjansk-fyrste-drept-av-gideons-menn',
   'elale': 'elifal',
+  'refa-davids-aett': 'refaja',
   'abed-negoasarja': 'abed-nego-asarja',
   'abinadab-isais-snn-bror-av-david': 'abinadab-isais-sonn-bror-av-david',
   'adoramadoniram': 'adoniram',
