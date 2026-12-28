@@ -54,10 +54,11 @@ describe('who may keep things', () => {
     });
 
   test('the reader with the pass has it open on the pages, without the word plus on the account', async () => {
-    const own = async (who: string) => (await app.request('/nb/favoritter', { headers: cookie(who) })).text();
+    const own = async (who: string) => (await app.request('/nb/mine-vers', { headers: cookie(who) })).text();
     const [pass, plus, nothing] = await Promise.all(['bible-pass', 'has-plus', 'has-nothing'].map(own));
-    const refused = 'Å lagre krever FLOGVIT.plus';
-    expect([pass!.includes(refused), plus!.includes(refused), nothing!.includes(refused)]).toEqual([false, false, true]);
+    // The offer of plus stands in the page for everybody, and is hidden for who has it.
+    const offered = (page: string) => !/data-mine-out(="[^"]*")? hidden/.test(page);
+    expect([offered(pass!), offered(plus!), offered(nothing!)]).toEqual([false, false, true]);
     expect([pass!.includes('account-chip-plus'), plus!.includes('account-chip-plus')]).toEqual([false, true]);
   });
 });
@@ -84,7 +85,7 @@ describe('an app with a token', () => {
 
   // The pages lie in a cache for everybody, and it knows a reader by the cookie.
   test('a page is not made for a token', async () => {
-    const page = await (await app.request('/nb/favoritter', { headers: token('has-plus') })).text();
+    const page = await (await app.request('/nb/mine-vers', { headers: token('has-plus') })).text();
     expect(page).not.toContain('account-chip-in');
   });
 });
