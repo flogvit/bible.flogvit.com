@@ -1,5 +1,47 @@
 # Release notes
 
+## 2026-12-28 — What a subscription costs
+
+**New features**
+- “Subscription” says what you can keep with one, and what it costs. Wherever something asks for a subscription, the link now leads there.
+
+**Behind the scenes**
+- The page can sell a pass for this site alone, as soon as the account service offers it.
+
+## 2026-12-28 — A large map to explore
+
+**New features**
+- Press a map, and it opens large. Zoom with two fingers, the wheel or the buttons, and more names appear the closer you get.
+- Choose what it shows: the places of the chapter, of the whole book or of the whole Bible, and whether you want towns, regions, mountains and valleys, or waters.
+- Find a place by name, or press one, to see every chapter it is named in.
+- Ask how far it is from one place to another, and about how many days it takes on foot.
+- The map has a page of its own, “Map”, in the menu and on the front page.
+
+## 2026-12-28 — The small covers under the pointer
+
+**Bug fixes**
+- On a wide screen a small cover beside a chapter keeps its colour when you point at it, so the name can be read. It gets a thin frame instead.
+
+## 2026-12-28 — The apostles, the Pharisees and the others
+
+**New features**
+- Groups of people have a picture and a page of their own: the apostles, the disciples, the Pharisees, the Levites, the Philistines and more than twenty others. The page tells who they were, what happened, who we know by name and where they are in the Bible.
+- «Who is here» beside a chapter shows the groups too. Those who are there come first, and those who are only spoken of, like Noah in Luke 17, come after them.
+- The page of a person shows the groups they were in.
+
+**Bug fixes**
+- Dan, Naphtali, Asher, Zebulun, Benjamin and Joseph no longer stand among the people in chapters that are about the tribes named after them.
+- The Norwegian Bible spells the Midianites one way.
+
+## 2026-12-28 — The chapters open where the book is
+
+**Polish**
+- On a wide screen the chapters of a book open right under the row you pressed, as on a phone, instead of far to the left. The verse of the day stays where it is, and all 150 Psalms are in sight at once.
+- The small covers beside a chapter carry the short name of their book.
+
+**Behind the scenes**
+- The site is ready for the FLOGVIT apps to keep the reader's favourites, notes and progress in the same place, and for a pass for the Bible alone.
+
 ## 2026-12-28 — Maps, and ten drawings that explain the text
 
 **New features**

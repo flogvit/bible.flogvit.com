@@ -6,6 +6,7 @@
 // grow with the text around it, so the drawing gets larger ones.
 import { raw } from 'hono/html';
 import type { Child, FC } from 'hono/jsx';
+import { OpenAtlas } from './atlas.tsx';
 import { CITY_KM, cityMap, JOURNEYS, journeyMap, journeyOf } from '../lib/chapter-map.ts';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { nameInFigure } from '../lib/figure-names.ts';
@@ -441,7 +442,7 @@ const Journeys: FC<FigureProps> = async ({ chapter, large }) => {
   return (
     <div data-steps={journeyOf(chapter)}>
       {JOURNEYS.map((_, i) => (
-        <div class="fig-art" data-only={i}>{raw(journeyMap(i, locale, { large, label: `${say(i, '')}: ${say(i, 'Head')}` }))}</div>
+        <div class="fig-art" data-only={i}>{raw(journeyMap(i, locale, { large, label: `${say(i, '')}: ${say(i, 'Head')}` }))}<OpenAtlas /></div>
       ))}
       <Steps label={t('fig.reiseneWhich')} names={JOURNEYS.map((_, i) => say(i, ''))} />
       {JOURNEYS.map(({ from, to, km, people: ids }, i) => {
@@ -470,7 +471,7 @@ const City: FC<FigureProps> = ({ large }) => {
   const t = tCtx();
   return (
     <>
-      <div class="fig-art">{raw(cityMap(currentLocale(), { large, label: t('fig.byen') }))}</div>
+      <div class="fig-art">{raw(cityMap(currentLocale(), { large, label: t('fig.byen') }))}<OpenAtlas /></div>
       <Heading>{t('fig.byenHead')}</Heading>
       <p>{t('fig.byenText', { km: measure(CITY_KM, 'kilometer') })} <Verse at={[66, 21, 16]} /></p>
       <p class="fig-note"><Text k="fig.byenNote" with={{ a: <Verse at={[66, 21, 13]} /> }} /> {t('fig.mapFrom')}</p>

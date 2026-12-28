@@ -656,6 +656,11 @@ export class Page {
     });
   }
 
+  /** The pointer over the point (x, y), with nothing pressed: what `:hover` answers to. */
+  async mouseMove(x: number, y: number) {
+    await this.changing('mouseMove()', () => this.chrome.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }, this.sessionId));
+  }
+
   /** Et fingertrykk på viewport-punktet (x, y), med touch-emulering slått på. */
   async tap(x: number, y: number) {
     await this.changing('tap()', async () => {

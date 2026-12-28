@@ -1569,6 +1569,9 @@ export interface PersonData {
   references?: PersonReference[];
   family?: PersonFamily;
   relatedPersons?: string[];
+  /** The apostles, the Pharisees (#418), with the ids of those we know by name. */
+  kind?: 'group';
+  members?: string[];
   keyEvents: PersonKeyEvent[];
 }
 

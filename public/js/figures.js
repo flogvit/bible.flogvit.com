@@ -122,6 +122,38 @@ function places(figure) {
   }
 }
 
+/** The large map: from /kart, the first time, and the same one after that (#422). */
+let atlas;
+async function openAtlas(link, map, place) {
+  try {
+    atlas ??= (async () => {
+      const { start } = await import('./atlas.js');
+      let dialog = document.querySelector('[data-atlas]');
+      if (!dialog) {
+        const res = await fetch(link.href);
+        if (!res.ok) throw new Error(String(res.status));
+        dialog = document.adoptNode(new DOMParser().parseFromString(await res.text(), 'text/html').querySelector('[data-atlas]'));
+        document.body.append(dialog);
+      }
+      return start(dialog);
+    })();
+    (await atlas).open(map, map.closest('[class*="book-"]'), place);
+  } catch {
+    atlas = undefined;
+    if (link.pathname !== location.pathname) location.assign(link.href);
+  }
+}
+document.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const chip = e.target.closest?.('[data-atlas-place]');
+  // A place on the small map opens its verses below it; the rest of the map opens the large one.
+  const art = chip ? chip.closest('.fig').querySelector('.fig-art') : e.target.closest?.('.fig-art');
+  const link = art?.querySelector('[data-open-atlas]');
+  if (!link || e.defaultPrevented) return;
+  e.preventDefault();
+  openAtlas(link, art.querySelector('.map'), chip?.dataset.atlasPlace);
+});
+
 for (const root of document.querySelectorAll('[data-figures]')) {
   const buttons = [...root.querySelectorAll('.figs-row > a')];
   const opened = new Map();

@@ -45,6 +45,8 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/temaer', name: 'temaer (studiekort)' },
   { path: '/historier', name: 'historier' },
   { path: '/tidslinje', name: 'tidslinje' },
+  { path: '/abonnement', name: 'the subscription' },
+  { path: '/kart', name: 'the large map' },
   // The pages under the lists, and a list as a search leaves it (#343).
   { path: '/personer/rolle/profet', name: 'persons: one role, with more pages' },
   { path: '/personer?q=david', name: 'persons: a search' },

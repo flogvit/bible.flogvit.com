@@ -3,7 +3,8 @@
 //
 //   families  the family read both ways: a person who names David as father is
 //             one of David's children, whether David names them or not
-//   chapters  «9-17» -> who is in 1 Samuel 17, the most important first
+//   chapters  «9-17» -> who is in 1 Samuel 17, the most important first, and
+//             those who are only named there (Noah in Luke 17) after them
 //   stories   story -> up to three people, for its picture
 //   events    person -> the other one in each event of the life, or null
 //
@@ -19,6 +20,9 @@ interface EventRef { bookId: number; chapter: number; verses?: number[] }
 export interface LinkedPerson {
   id: string;
   name: string;
+  era?: string;
+  /** The apostles, the Pharisees (#418): in a chapter as anybody, in a story only when its title or keywords name them. */
+  kind?: 'group';
   references?: Ref[];
   family?: { father?: string | null; mother?: string | null; spouse?: string | null; siblings?: string[]; children?: string[] } | null;
   keyEvents?: { title: string; description: string; verses?: EventRef[] }[];
@@ -40,11 +44,20 @@ export const LINK_KINDS = ['families', 'chapters', 'stories', 'events'] as const
 export const personLinksKey = (kind: keyof PersonLinks) => `person_links/${kind}`;
 
 /** «Israel» and the names of the tribes are the people, not the man, after the start of Exodus. */
-const PEOPLES = new Set(['jakob-israel', 'ruben-leas-sonn', 'simeon-leas-sonn', 'levi-leas-sonn', 'juda', 'dan-bilhas-sonn', 'naftali-bilhas-sonn', 'gad-silpas-sonn', 'asjer-silpas-sonn', 'jissakar', 'sebulon-leas-sonn', 'josef', 'benjamin-rakels-sonn', 'efraim-josefs-sonn', 'manasse-josefs-sonn', 'sikem']);
+const PEOPLES = new Set(['jakob-israel', 'ruben', 'simeon-leas-sonn', 'levi-leas-sonn', 'juda', 'dan', 'naftali', 'gad-silpas-sonn', 'asjer', 'jissakar', 'sebulon', 'josef-gt', 'benjamin', 'efraim-josefs-sonn', 'manasse-josefs-sonn', 'sikem']);
 const NEVER = new Set(['gud', 'den-hellige-and']);
 const LAST_VERSE = 176;
-const IN_CHAPTER = 9;
+const IN_CHAPTER = 12;
+/** What a verse with a group counts for: 1 Samuel 17 is about David and Goliath, though it names the Philistines most. */
+const GROUP = 0.25;
 const IN_STORY = 3;
+
+/** The periods in order, and the first that people in a book can be from: who lived before it is only named there. */
+const PERIODS = ['creation', 'patriarchs', 'exodus', 'conquest', 'judges', 'united-kingdom', 'divided-kingdom', 'exile', 'return', 'intertestamental', 'jesus', 'early-church'];
+const BOOK_FROM: [lastBook: number, period: string][] = [[1, 'creation'], [6, 'exodus'], [8, 'conquest'], [9, 'judges'], [12, 'united-kingdom'], [13, 'creation'], [14, 'united-kingdom'], [16, 'divided-kingdom'], [17, 'exile'], [22, 'creation'], [39, 'divided-kingdom'], [66, 'intertestamental']];
+/** Moses and Elijah on the mountain, and the angels in every time. */
+const THERE = new Set(['40-17', '41-9', '42-9'].flatMap((at) => [`${at} moses`, `${at} elia`]));
+const TIMELESS = new Set(['englene', 'gabriel', 'mikael', 'herrens-engel', 'satan']);
 
 const plain = (text: string) => text.toLowerCase().replace(/[^a-zæøå0-9]/g, '');
 
@@ -116,22 +129,32 @@ export function personLinks(people: LinkedPerson[], stories: LinkedStory[]): Per
         }
       }
     }
-    return new Map([...count].map(([id, n]) => [id, n * (1 + n / Math.max(1, mentions.get(id)!))]));
+    return new Map([...count].map(([id, n]) => [id, n * (1 + n / Math.max(1, mentions.get(id)!)) * (known.get(id)!.kind === 'group' ? GROUP : 1)]));
   };
   const byWeight = (w: Map<string, number>) => [...w].sort((a, b) => b[1] - a[1] || most(a[0], b[0]));
+
+  const onlyNamed = (id: string, bookId: number, chapter: number) => {
+    const era = PERIODS.indexOf(known.get(id)!.era ?? '');
+    const from = PERIODS.indexOf(BOOK_FROM.find(([last]) => bookId <= last)![1]);
+    return era >= 0 && era < from && !TIMELESS.has(id) && !THERE.has(`${bookId}-${chapter} ${id}`);
+  };
 
   const chapters: PersonLinks['chapters'] = {};
   for (const at of new Set([...inVerse.keys()].map((k) => k.slice(0, k.lastIndexOf('-'))))) {
     const [bookId, chapter] = at.split('-').map(Number) as [number, number];
     const cast = byWeight(weights([{ bookId, startChapter: chapter, startVerse: 1, endChapter: chapter, endVerse: LAST_VERSE }])).slice(0, IN_CHAPTER);
-    if (cast.length) chapters[at] = cast.map(([id]) => id);
+    const ids = cast.map(([id]) => id);
+    if (ids.length) chapters[at] = [...ids.filter((id) => !onlyNamed(id, bookId, chapter)), ...ids.filter((id) => onlyNamed(id, bookId, chapter))];
   }
 
   const casts: PersonLinks['stories'] = {};
   for (const { slug, title, keywords, references } of stories) {
     const said = [...keywords, ...title.split(/\s+/)].map(plain);
     const w = weights(references);
-    for (const [id, n] of w) if (said.some((word) => isNamed(word, id))) w.set(id, n + 12);
+    for (const [id, n] of w) {
+      if (said.some((word) => isNamed(word, id))) w.set(id, n + 12);
+      else if (known.get(id)!.kind === 'group') w.delete(id);
+    }
     const ranked = byWeight(w);
     const least = Math.min(3, (ranked[0]?.[1] ?? 0) * 0.08);
     const cast = ranked.filter(([, n]) => n >= least).slice(0, IN_STORY);

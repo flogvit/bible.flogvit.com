@@ -312,6 +312,7 @@ const menuGroups = (t: Translator): { label: string; links: { href: string; labe
       { href: '/temaer', book: PAGE_BOOK.themes, label: t('nav.themes') },
       { href: '/historier', book: PAGE_BOOK.stories, label: t('nav.stories') },
       { href: '/tidslinje', book: PAGE_BOOK.timeline, label: t('nav.timeline') },
+      { href: '/kart', book: PAGE_BOOK.map, label: t('fig.map') },
       { href: '/profetier', book: PAGE_BOOK.prophecies, label: t('nav.prophecies') },
       { href: '/paralleller', book: PAGE_BOOK.parallels, label: t('menu.parallels') },
       { href: '/dager', book: PAGE_BOOK.churchYear, label: t('nav.days') },
@@ -375,7 +376,7 @@ function AccountChip({ t }: { t: Translator }) {
     // for a logged-in reader (page-cache.ts).
     <a class="account-chip account-chip-in" href={ACCOUNT_URL} title={user.email} data-csrf={user.csrf}>
       <span class="account-chip-name">{name}</span>
-      {user.plus && <span class="account-chip-plus">plus</span>}
+      {user.plus && !user.onlyPass && <span class="account-chip-plus">plus</span>}
     </a>
   );
 }

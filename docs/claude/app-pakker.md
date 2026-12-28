@@ -31,6 +31,16 @@ already is not written again, and old files are left: an app may be fetching one
 
 ## Publish them
 
-Not decided yet: where the files are served from (#406). When it is, building and
-uploading is a step in the server repository's `deploy-bibel-data.sh`, after the
-content is in production, so that a new commentary book reaches the apps by itself.
+`server/deploy-bibel-data.sh` builds and publishes the packs after the content is in
+production, so a new commentary book reaches the apps by itself. By hand:
+
+```sh
+bun scripts/publish-packs.ts --from ../bibel-app-packs --dry-run    # what would change
+bun scripts/publish-packs.ts --from ../bibel-app-packs
+```
+
+They are in the bucket `flogvit-media` under `system/bible-packs/`, public, and served as
+<https://media.flogvit.com/bible-packs/index.json> (a 302 in `server/Caddyfile`). The list is
+written last. The files of the list before it are left until the next time, because an app may
+be fetching them; older ones are removed. The last line, `read back from …`, says that an app
+can fetch the list and a file.

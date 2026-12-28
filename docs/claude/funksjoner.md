@@ -156,3 +156,19 @@ same sound, a letter wrong. Sound and spelling are only asked when the word is n
   bottom. Verses are read with `src/lib/passages.ts` (one query per chapter) and
   shown with `VerseText`: a text we lack gives no reference. Guard:
   `test/detail-pages.test.ts`.
+
+## The subscription page (#414)
+
+`/abonnement` (`src/routes/pages/subscription.tsx`) says what a subscription gives and
+what it costs. It sells the pass for this site alone (`pass:bible`) from the moment konto
+has it in `/api/stripe/config` → `checkout.passes.bible`; `src/lib/pass.ts` remembers that
+answer for five minutes. Nothing here has to be changed or deployed for it to appear.
+
+- No amount is written in our texts. `src/lib/pris.mjs` is the portal's file, byte for byte.
+- The page is in the cache for everybody who is not signed in, so the price follows the
+  language of the page and never `Accept-Language`.
+- The button posts to the page itself, which opens Stripe's checkout through konto as the
+  reader. Back again, the page looks every three seconds until konto has heard from Stripe.
+- See that it is for sale:
+  `curl -s https://flogvit.com/api/stripe/config | grep -o '"bible":{[^}]*}}'`, and then the
+  price on `https://bible.flogvit.com/nb/abonnement`.

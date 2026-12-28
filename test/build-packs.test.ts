@@ -71,7 +71,7 @@ describe('the files', () => {
     expect(study.query('SELECT COUNT(*) AS n FROM reading_text_refs r LEFT JOIN reading_texts t ON t.id = r.reading_text_id WHERE t.id IS NULL').get()).toEqual({ n: 0 });
     // Who belongs together (#409).
     const link = (kind: string, key: string) => JSON.parse((study.query('SELECT value FROM person_links WHERE kind = ? AND key = ?').get(kind, key) as { value: string }).value);
-    expect(link('chapters', '9-17').slice(0, 4)).toEqual(['david', 'saul', 'isai', 'goliat']);
+    expect(link('chapters', '9-17').slice(0, 5)).toEqual(['david', 'saul', 'filisterne', 'isai', 'goliat']);
     expect(link('families', 'david').father).toBe('isai');
     expect(link('stories', 'david-og-goliat')).toContain('goliat');
     const days = (study.query("SELECT value FROM person_links WHERE kind = 'days'").all() as { value: string }[]).map((r) => JSON.parse(r.value) as { people: string[]; books: Record<string, number> });

@@ -65,7 +65,7 @@ const tagAnchor = (tag: string): string => `tag-${tag.toLowerCase().replace(/[^a
 
 const AUTH_TEXT: Record<NonNullable<ApiOperation['auth']>, string> = {
   session: 'Signed-in account',
-  plus: 'FLOGVIT.plus account',
+  plus: 'FLOGVIT.plus account, or the Bible pass',
   contribToken: 'x-contrib-token header',
   reviewToken: 'x-review-token header',
 };

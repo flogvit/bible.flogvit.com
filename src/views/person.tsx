@@ -14,13 +14,41 @@ import { faceName, people, type PersonRow } from '../lib/study-lists.ts';
 
 export const PEOPLE_CSS = 'people.css';
 
+/** In a recipe: this is a group, so two more stand behind. */
+const OTHERS = 'behind-others';
+
 export const Parts = ({ ids }: { ids: string[] }) => <>{ids.map((part) => <use href={`${assetUrl('/img/people.svg')}#${part}`} width="120" height="120" />)}</>;
+
+const ROBES = ['wool', 'brown', 'blue', 'rust', 'green', 'sand', 'grey'];
+
+/** The one who stands behind in a group: the same clothes and head as the one in front, in other colours. */
+function beside(look: string, n: number): string {
+  return look
+    .replace(/skin-(\d)/, (_, k) => `skin-${((Number(k) + n - 1) % 4) + 1}`)
+    .replace(/hair-(\d)/, (_, k) => `hair-${((Number(k) + n) % 5) + 1}`)
+    .replace(/cloth-(\w+)/, (_, c) => `cloth-${ROBES[(ROBES.indexOf(c) + n * 2 + ROBES.length) % ROBES.length]}`);
+}
+
+/** Two more, dressed as the one in front (#418). */
+function Others({ r }: { r: Recipe }) {
+  const body = r.back.filter((p) => p.startsWith('body-'));
+  return (
+    <>
+      {[-19, 57].map((x, i) => (
+        <svg class={`person ${beside(r.look, i + 1)}`} x={x} y="19" width="82" height="102" viewBox="0 0 120 120" preserveAspectRatio="xMidYMax slice">
+          <Parts ids={[...body, 'head', ...r.head]} />
+        </svg>
+      ))}
+    </>
+  );
+}
 
 /** Everything but the scene; the head is a group of its own, so that it can nod. */
 function Figure({ r }: { r: Recipe }) {
-  const body = r.back.filter((p) => !p.startsWith('scene-'));
+  const body = r.back.filter((p) => !p.startsWith('scene-') && p !== OTHERS);
   return (
     <>
+      {r.back.includes(OTHERS) && <Others r={r} />}
       <Parts ids={body} />
       {body.some((p) => p.startsWith('body-')) && (
         <g class="person-head">

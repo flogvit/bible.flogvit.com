@@ -4,7 +4,7 @@
 // French and German are read out of our editions (scripts/make-place-names.ts).
 // Where a language has no name of its own, the place has the English one.
 import type { Locale } from './i18n.ts';
-import { mapOf, placesIn, spelled, type Base, type Names, type PlaceLine, type Route } from './map.ts';
+import { mapOf, placesIn, spelled, type Base, type Kind, type Names, type PlaceLine, type Route } from './map.ts';
 import base from './map-base.json';
 import quietNames from './map-names.json';
 import lines from './places.json';
@@ -51,6 +51,7 @@ export function chapterMap(book: number, chapter: number, locale: Locale, { larg
   const svg = mapOf(places, base as unknown as Base, {
     ...(large ? { width: 230, height: 230 } : { width: 358, height: 268 }),
     routes: ROUTES[`${book}-${chapter}`],
+    book,
     names: QUIET[locale],
     label: label(places.map((p) => p.name).join(', ')),
     km,
@@ -104,7 +105,7 @@ export function journeyMap(journey: number, locale: Locale, { large, label }: Fi
     // Acts writes «Tyros», not «Tyrus».
     return { id, name: placeName(line, locale, 'Tyros').name, lon: line[3], lat: line[4], sure: line[5], kind: 't' as const, verses: [] };
   });
-  return mapOf(places, base as unknown as Base, { ...sizeOf(large), routes, names: QUIET[locale], label, km: 'km' });
+  return mapOf(places, base as unknown as Base, { ...sizeOf(large), routes, names: QUIET[locale], label, km: 'km', book: 44 });
 }
 
 /** The city of Revelation 21:16, twelve thousand stadia on each side, over Jerusalem, with its twelve gates. */
@@ -114,7 +115,7 @@ export function cityMap(locale: Locale, { large, label }: FigureMap): string {
   const [, , , lon, lat] = line;
   const tall = CITY_KM / 2 / 111.2, wide = tall / Math.cos((lat * Math.PI) / 180);
   return mapOf([{ id: 'city', name: placeName(line, locale, '').name, lon, lat, sure: 1, kind: 't', verses: [] }], base as unknown as Base, {
-    ...sizeOf(large), names: QUIET[locale], label, km: 'km', minSpan: 4100, focus: [[lon - 1.7, lat]],
+    ...sizeOf(large), names: QUIET[locale], label, km: 'km', minSpan: 4100, focus: [[lon - 1.7, lat]], book: 66, square: [lon - wide, lat + tall, lon + wide, lat - tall],
     over: (px) => {
       const [x0, y0] = px(lon - wide, lat + tall), [x1, y1] = px(lon + wide, lat - tall);
       const along = [1 / 6, 1 / 2, 5 / 6];
@@ -122,4 +123,45 @@ export function cityMap(locale: Locale, { large, label }: FigureMap): string {
       return `<rect x="${round(x0)}" y="${round(y0)}" width="${round(x1 - x0)}" height="${round(y1 - y0)}" rx="3" class="map-city"/>${gates.map(([x, y]) => `<circle cx="${round(x!)}" cy="${round(y!)}" r="5" class="map-gate"/>`).join('')}`;
     },
   });
+}
+
+/** What the large map needs (public/js/atlas.js): every place, by how often it is named, and the coast. */
+export interface Atlas {
+  base: Base;
+  quiet: Names;
+  /** [id, name, lon, lat, sure, kind, where, the name is English, other spellings]; `where` is «6:10.1,12.10;7:1.7»: book, chapter and first verse. */
+  places: [string, string, number, number, 0 | 1, Kind, string, 0 | 1, string[]][];
+}
+
+const byWeight = [...PLACES].sort((a, b) => b[7].length - a[7].length);
+
+function whereOf(verses: PlaceLine[7]): string {
+  const books = new Map<number, Map<number, number>>();
+  for (const [book, chapter, verse] of verses) {
+    const chapters = books.get(book) ?? books.set(book, new Map()).get(book)!;
+    chapters.set(chapter, Math.min(verse, chapters.get(chapter) ?? verse));
+  }
+  return [...books].map(([book, chapters]) => `${book}:${[...chapters].map(([c, v]) => `${c}.${v}`).join(',')}`).join(';');
+}
+
+export function atlas(locale: Locale): Atlas {
+  return {
+    base: base as unknown as Base,
+    quiet: QUIET[locale],
+    places: byWeight.map((line) => {
+      const [id, norwegian, , lon, lat, sure, kind, verses, also = []] = line;
+      const { name, english } = placeName(line, locale, '');
+      const other = locale === 'nb' || locale === 'nn' ? [norwegian, ...also].filter((n) => n !== name) : [];
+      return [id, name, lon, lat, sure, kind, whereOf(verses), english ? 1 : 0, other];
+    }),
+  };
+}
+
+/** The lands of the Bible with the places named most, for the page of the map. */
+export function overviewMap(locale: Locale, label: string): { svg: string; named: { id: string; name: string; english: boolean; first: [book: number, chapter: number, verse: number] }[] } {
+  const seen = new Set<string>();
+  const most = byWeight.filter(({ 3: lon, 4: lat }) => !seen.has(`${lon} ${lat}`) && seen.add(`${lon} ${lat}`)).slice(0, 40);
+  const places = most.map((line) => ({ id: line[0], ...placeName(line, locale, ''), lon: line[3], lat: line[4], sure: line[5], kind: line[6], verses: [], weight: line[7].length }));
+  const svg = mapOf(places, base as unknown as Base, { width: 358, height: 268, focus: [[28, 37], [46, 28]], names: QUIET[locale], label, km: 'km' });
+  return { svg, named: places.map(({ id, name, english }, i) => ({ id, name, english, first: most[i]![7][0]! })) };
 }

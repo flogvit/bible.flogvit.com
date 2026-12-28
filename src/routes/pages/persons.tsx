@@ -18,7 +18,7 @@ import { PAGE_BOOK } from '../../lib/covers.ts';
 import { personBook, pictureVerse } from '../../lib/person-pictures.ts';
 import { DrawnFrom, Face, PEOPLE_CSS, PersonArt, PersonPicture, PersonScene } from '../../views/person.tsx';
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
-import { ERAS, eventCast, familyOf, find, people, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
+import { ERAS, eventCast, familyOf, find, groupsOf, people, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
 import { currentIntlTag, layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
 import { tCtx } from '../../lib/i18n.ts';
 
@@ -136,7 +136,7 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
           />
           <div class="fl-head">
             <h2 class="fl-count" data-list-count>
-              {top ? t('persons.mostMentioned') : t(query ? 'fl.hits' : 'persons.count', { n: chosen.length })}
+              {top ? t('persons.mostMentioned') : t(query ? 'fl.hits' : role === 'gruppe' ? 'persons.groupCount' : 'persons.count', { n: chosen.length })}
             </h2>
             <form class="fl-choose" action={lhref(base)} method="get">
               {query && <input type="hidden" name="q" value={query} />}
@@ -224,7 +224,9 @@ r.get('/personer/:personId', async (c) => {
   const children = who(family.children ?? []);
   const siblings = who(family.siblings ?? []);
   const kin = new Set([father, mother, ...partners.flatMap((p) => [p.partner, ...p.children]), ...children, ...siblings].map((p) => p?.id));
-  const seeAlso = who((person.relatedPersons ?? []).filter((id) => !kin.has(id) && id !== person.id));
+  const members = who(person.members ?? []);
+  const near = [...(await groupsOf(person.id)).map((g) => g.id), ...(person.relatedPersons ?? [])];
+  const seeAlso = who([...new Set(near)].filter((id) => !kin.has(id) && id !== person.id && !person.members?.includes(id)));
 
   const read = await chapterReader();
   const others = await eventCast(person.id);
@@ -235,7 +237,7 @@ r.get('/personer/:personId', async (c) => {
   const book = personBook(person);
   const self: PersonRow = one(person.id)!;
   const roles = new Intl.ListFormat(currentIntlTag(), { type: 'conjunction' }).format(person.roles);
-  const when = person.lifespan?.replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era);
+  const when = person.lifespan?.replace(/^\?$/, '').replace(/ ?- ?(?=(ca\. )?\d)/, '–') || eraLabel(t, person.era);
   const longestWord = Math.max(...person.name.split(/[\s-]+/).map((word) => word.length));
   const sub = (
     <>
@@ -271,6 +273,14 @@ r.get('/personer/:personId', async (c) => {
           </p>
         </div>
 
+        {members.length > 0 && (
+          <div class="pe-family">
+            <DetailSection title={t('persons.members')}>
+              <div class="kin kin-also">{members.map((p) => <Face person={p} />)}</div>
+            </DetailSection>
+          </div>
+        )}
+
         {kin.size > 1 && (
           <div class="pe-family">
             <DetailSection title={t('persons.family')}>
@@ -304,7 +314,7 @@ r.get('/personer/:personId', async (c) => {
         {(events.length > 0 || seeAlso.length > 0) && (
           <div class="pe-life">
             {events.length > 0 && (
-              <DetailSection title={t('persons.life')}>
+              <DetailSection title={t(person.kind === 'group' ? 'persons.events' : 'persons.life')}>
                 <ol class="dt-path" data-live-list>
                   {events.map(({ event, other, text }) => (
                     <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} other={other} />

@@ -160,3 +160,52 @@ describe('the commentary is fetched when a part is opened', () => {
     expect((await fetch(url('/nb/joh/99/kommentar'))).status).toBe(404);
   });
 });
+
+test('wide screen: the small covers of the group carry their short names, whole, in every language (#415)', async () => {
+  await page.setViewport(WIDE);
+  const wrong: string[] = [];
+  let seen = 0;
+  // One book from each group.
+  for (const slug of ['1mos', 'jos', 'job', 'jes', 'hos', 'matt', 'rom', 'hebr'])
+    for (const locale of LOCALES) {
+      await page.navigate(url(`/${locale}/${slug}/1`));
+      const { count, cut } = await run<{ count: number; cut: string[] }>(`
+        await document.fonts.ready;
+        const covers = [...document.querySelectorAll('.rd-left .rd-grid-books .is-near')];
+        const cut = covers.filter((cover) => {
+          const range = document.createRange();
+          range.selectNodeContents(cover.querySelector('.rd-abbr'));
+          const name = range.getBoundingClientRect(), box = cover.getBoundingClientRect(), art = cover.querySelector('svg').getBoundingClientRect();
+          return !name.width || name.left < box.left || name.right > box.right || name.bottom > art.top + 1;
+        });
+        return { count: covers.length, cut: cut.map((cover) => cover.textContent) };`);
+      seen += count;
+      wrong.push(...cut.map((name) => `${locale}: ${name}`));
+    }
+  expect(wrong).toEqual([]);
+  expect(seen).toBeGreaterThanOrEqual(8 * 60);
+});
+
+test('wide screen: a small cover keeps its colours under the pointer, so its name can be read (#420)', async () => {
+  await page.setViewport(WIDE);
+  for (const theme of ['light', 'dark']) {
+    await page.navigate(url('/nb/1kor/5'));
+    const look = (selector: string) => run<{ x: number; y: number; over: boolean; colours: string[]; frame: string }>(`
+      document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+      const el = document.querySelector(${JSON.stringify(selector)}), box = el.getBoundingClientRect(), css = getComputedStyle(el);
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2, over: el.matches(':hover'), colours: [css.backgroundColor, css.color], frame: css.boxShadow };`);
+    const cover = '.rd-left .rd-grid-books .is-near:not([aria-current])';
+    await page.mouseMove(1, 1);
+    const before = await look(cover);
+    await page.mouseMove(before.x, before.y);
+    const under = await look(cover);
+    expect([before.over, under.over]).toEqual([false, true]);
+    expect(under.colours).toEqual(before.colours);
+    expect(under.frame).not.toBe(before.frame);
+    // A chapter number still gets its background.
+    const number = '.rd-left [data-picker-grid] .rd-cell:not([aria-current])';
+    const chapter = await look(number);
+    await page.mouseMove(chapter.x, chapter.y);
+    expect((await look(number)).colours[0]).not.toBe(chapter.colours[0]);
+  }
+});

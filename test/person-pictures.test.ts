@@ -115,7 +115,7 @@ describe('who belongs together', () => {
 
 describe('on the pages', () => {
   test('the chapter shows who is in it, in every language, and a chapter without people shows nothing', async () => {
-    expect((await chapterCast(9, 17)).slice(0, 4)).toEqual(['david', 'saul', 'isai', 'goliat']);
+    expect((await chapterCast(9, 17)).slice(0, 5)).toEqual(['david', 'saul', 'filisterne', 'isai', 'goliat']);
     for (const locale of LOCALES) {
       const page = await html(`/${locale}/1sam/17`);
       const who = page.split('data-who')[1]?.split('</section>')[0] ?? '';
@@ -185,7 +185,7 @@ describe('on the pages', () => {
       const faces = [...document.querySelectorAll('.who-row .face')];
       const open = () => [...document.querySelectorAll('.who-card:not([hidden]) .who-name')].map((n) => n.textContent);
       const seen = [open()];
-      for (const i of [0, 3, 3]) { faces[i].click(); seen.push(open()); }
+      for (const i of [0, 4, 4]) { faces[i].click(); seen.push(open()); }
       return [...seen, [location.pathname]];`);
     expect(seen).toEqual([[], ['David'], ['Goliat'], [], ['/nb/1sam/17']]);
   });

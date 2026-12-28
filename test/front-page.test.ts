@@ -117,12 +117,13 @@ describe('two presses to a chapter', () => {
     expect(out).toEqual([]);
   });
 
-  test('on a phone no book moves when another is opened, and its chapters lie under the row it stands in', async () => {
+  test('no book moves when another is opened, and its chapters lie under the row it stands in', async () => {
     const out: string[] = [];
     for (const locale of LOCALES) {
-      for (const [width, scale] of [[320, 1.5], [390, 1]] as const) {
-        await page.setViewport({ width, height: 844 });
+      for (const [width, scale, az] of [[320, 1.5, false], [390, 1, false], [1280, 1, false], [1280, 1, true], [1440, 1.25, false]] as const) {
+        await page.setViewport({ width, height: 844, mobile: width < 800 });
         await page.navigate(url(`/${locale}/`));
+        if (az) await run(`document.querySelector('[data-order="alphabetical"]').click();`);
         out.push(...(await run<string[]>(`
           document.documentElement.style.fontSize = '${scale * 100}%';
           await new Promise((r) => setTimeout(r, 50));
@@ -139,6 +140,7 @@ describe('two presses to a chapter', () => {
             const row = summary.getBoundingClientRect().bottom, below = panel.getBoundingClientRect().top;
             if (moved || below < row || below > row + 12) wrong.push('/${locale}/ ${width} px: ' + summary.parentElement.dataset.name);
           });
+          localStorage.removeItem('bible-book-view');
           return wrong;`)));
       }
     }
@@ -217,32 +219,19 @@ test('a reading is named in the numbering of our own text, and in several places
   expect(readingPlace([r(2, 1, 20, 42)])).toEqual({ label: 'Luke 2:1-20', span: { chapter: 2, from: 1, to: 20 } });
 });
 
-describe('on a wide screen the book pointed at shows itself', () => {
-  const point = (id: number, type: string) => `document.querySelector('.home-book[data-book-id="${id}"] summary').dispatchEvent(new PointerEvent('${type}', { pointerType: 'mouse' }));`;
-  const open = `[...document.querySelectorAll('.home-book[open]')].map((b) => b.dataset.bookId).join()`;
-
-  test('pointing opens it and leaving closes it; a press keeps it open', async () => {
-    await page.setViewport(WIDE);
-    await page.navigate(url('/nb/'));
-    const m = await run<string[]>(`
-      const seen = [];
-      const wait = (condition) => new Promise((done) => { const t0 = Date.now(); const id = setInterval(() => { if (condition() || Date.now() - t0 > 5000) { clearInterval(id); done(); } }, 20); });
-      ${point(32, 'pointerenter')}
-      await wait(() => ${open} === '32');
-      seen.push(${open});
-      document.querySelector('.home-book[data-book-id="32"]').dispatchEvent(new PointerEvent('pointerleave'));
-      await wait(() => ${open} === '');
-      seen.push(${open});
-      ${point(43, 'pointerenter')}
-      await wait(() => ${open} === '43');
-      document.querySelector('.home-book[data-book-id="43"] summary').click();
-      document.querySelector('.home-book[data-book-id="43"]').dispatchEvent(new PointerEvent('pointerleave'));
-      ${point(1, 'pointerenter')}
-      await new Promise((r) => setTimeout(r, 600));
-      seen.push(${open});
-      return seen;`);
-    expect(m).toEqual(['32', '', '43']);
-  });
+test('on a wide screen the sky stays where it is, all the Psalms are in sight, and pointing at a book opens nothing', async () => {
+  await page.setViewport(WIDE);
+  await page.navigate(url('/nb/'));
+  const m = await run<{ pointed: number; sky: boolean; height: number }>(`
+    const book = document.querySelector('.home-book[data-book-id="19"]'), summary = book.querySelector('summary');
+    summary.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    await new Promise((r) => setTimeout(r, 400));
+    const pointed = document.querySelectorAll('.home-book[open]').length;
+    summary.click();
+    await new Promise((r) => setTimeout(r, 200));
+    return { pointed, sky: document.querySelector('.sky').checkVisibility({ visibilityProperty: true }), height: book.querySelector('.home-chapters').getBoundingClientRect().height };`);
+  expect(m).toMatchObject({ pointed: 0, sky: true });
+  expect(m.height).toBeLessThan(WIDE.height - 200);
 });
 
 describe('the sky', () => {

@@ -24,6 +24,8 @@ export const PAGE_BOOK = {
   manuscripts: 63, // paper and ink
   catalog: 55, // the books and the parchments
   offline: 32, // three days out of reach
+  subscription: 40, // the treasure that lasts, Matt 6:20
+  map: 6, // the land that is divided
   settings: 30, // the plumb line against the wall
   about: 35, // the watchman in his tower
   changes: 66, // «I am making all things new»
