@@ -15,6 +15,7 @@ import { coverVerse, PAGE_BOOK } from '../../lib/covers.ts';
 import { CARDS_CSS, CardPage, Fold, Folds } from '../../views/cards.tsx';
 import { banded, CoverArt } from '../../views/cover.tsx';
 import { Icon } from '../../views/icons.tsx';
+import { OwnWork } from '../../views/own-work.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { layoutProps, makeT, tFor, type Locale, lhref } from '../../lib/i18n.ts';
 import { booksData, bookName, bookAbbr, getBookInfoById } from '../../lib/books-data.ts';
@@ -132,6 +133,9 @@ r.get('/om', (c) => {
 
         <h2 class="set-heading">{t('about.project')}</h2>
         <Folds>
+          <Fold id="laget-av-oss" name={t('own.title')} line={t('own.line')} open>
+            <OwnWork />
+          </Fold>
           <Fold name={t('about.source')} line={t('about.line.source')}>
             <p>{t('about.projectBody')}</p>
             <p>

@@ -140,7 +140,7 @@
   .set-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; border: 0; border-radius: 0; background: none; overflow: visible; }
   .set-group, .set-group + .set-group { border: 1px solid var(--line); border-radius: 18px; background: var(--card); transition: border-color 0.2s; }
   .set-group[data-seen] { border-color: var(--accent); }
-  .set-group[data-group='reading'] { grid-row: span 2; }
+  .set-group[data-group='reading'] { grid-row: span 3; }
   .set-group[data-group='search'] { grid-column: 1 / -1; }
   .set-group > summary { padding-inline: 14px; cursor: default; }
   .set-group[open] > summary > .icon { display: none; }

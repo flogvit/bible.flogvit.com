@@ -17,6 +17,8 @@ import { readStrings, intlLocale } from './locale.js';
 import { parseVerseHash } from './verse-hash.js';
 import { readJSON, writeJSON } from './store.js';
 import { hideCommentariesTurnedOff } from './commentary-render.js';
+import { hideMediaTurnedOff } from './media.js';
+import './side-room.js';
 import { initVersePanel } from './verse-panel.js';
 import { play } from './live.js';
 import './figures.js';
@@ -158,6 +160,7 @@ if (rootPage) {
     // Ett bryter per kommentarverk (#286): panelet, bokas innledning,
     // versets rad (verse-panel.js) og lesevisningen bærer data-commentary-work.
     hideCommentariesTurnedOff(s);
+    hideMediaTurnedOff(s);
   }
 
   // ── Leseposisjon ({bookSlug, bookName, chapter, verse}) ──────────

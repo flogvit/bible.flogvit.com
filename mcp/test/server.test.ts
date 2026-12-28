@@ -247,14 +247,14 @@ test('get_chapter_study includes the commentary on the chapter', async () => {
   // Pentateuch as the book's introduction, not under verses 1–2.
   expect(nb).toContain('## Commentary: Matthew Henrys kommentar til hele Bibelen');
   expect(nb).toContain('Licence: Public Domain.');
-  expect(nb).toContain('Translated and checked by');
+  expect(nb).toContain('Translated in free-bible with');
   expect(nb).not.toMatch(/<(?:h|i|b|ref)\b/);
   const verses12 = nb.slice(nb.indexOf('### Verses 1–2'));
   expect(nb.indexOf('### Introduction to the book')).toBeGreaterThan(-1);
   expect(verses12.slice(0, verses12.indexOf('\n### ', 4))).not.toContain('FORORD');
   const en = (await call('get_chapter_study', { reference: 'Gen 1', language: 'en' })).text;
   expect(en).toContain('## Commentary:');
-  expect(en).not.toContain('Translated and checked by');
+  expect(en).not.toContain('Translated in free-bible with');
 });
 
 // #276: what the container runs must be readable with a GET, without ssh.

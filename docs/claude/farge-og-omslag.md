@@ -164,6 +164,13 @@ page and takes `[data-figure]` out of it. No figure is in the chapter page itsel
 - **The first letter** of a book is `::first-letter`: the text is one piece for a
   screen reader and for copying.
 
+## The drawings in free-bible
+
+Every drawing lies as a file of its own in `free-bible/graphics`, CC BY 4.0 (#442).
+After a change in a drawing: `bun scripts/export-graphics.ts --out <free-bible>/graphics`,
+commit it there, and update the free-bible the deploy uses. `graphics-in-free-bible`
+is red until then.
+
 ## The tests
 
 `book-covers` (66 of each, contrast in both themes, the verse exists), `page-colour`

@@ -1,5 +1,24 @@
 # Release notes
 
+## 2026-12-28 — The Old Testament in our own words
+
+**Polish**
+- Our Bokmål Bible is weighed against the Hebrew once more: 1,984 verses in the Old Testament are closer to the source or read better. With the New Testament, 3,301 verses are now in our own words. The former wording is kept in the history of each verse.
+
+## 2026-12-28 — What is ours, and more that you decide
+
+**New features**
+- «Help and about» says what we have made ourselves: four Bible translations, Matthew Henry in Norwegian Bokmål, the texts around the Bible and every drawing. All of it is free to use, and lies in the open project free-bible.
+- Songs, films and games can be switched off, each by itself, in the settings.
+
+**Polish**
+- Our own translations stand first in their language in every list of editions.
+- A commentary we have translated says so.
+
+**Bug fixes**
+- The panel beside the text scrolls by itself all the way, also at the top of the chapter. Its lower end was below the edge of the screen.
+- The drawing of a book you open on the front page no longer lies under its text.
+
 ## 2026-12-28 — The map has its name in the search box
 
 **Bug fixes**
