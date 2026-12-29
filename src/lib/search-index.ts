@@ -167,7 +167,12 @@ type ContentRow = ThingRow & { kind: Exclude<ThingKind, 'passage'> };
 async function contentRows(language: string): Promise<ContentRow[]> {
   const all: ContentRow[] = [];
   for (const [kind, sql] of THINGS_SQL) {
-    const rows = await resting(async () => (await getSql().unsafe(sql, [language])) as unknown as ThingRow[]);
+    let rows: ThingRow[] = [];
+    // A kind that is not there in the language yet is read in the next one, as on its pages.
+    for (const each of contentLanguageChain(language)) {
+      rows = await resting(async () => (await getSql().unsafe(sql, [each])) as unknown as ThingRow[]);
+      if (rows.length) break;
+    }
     all.push(...rows.map((row) => ({ ...row, kind: kind as ContentRow['kind'] })));
   }
   return all;
@@ -286,9 +291,13 @@ const editionsOf = (language: string) => kept(`editions/${language}`, async () =
 
 const editionLanguages = () => kept('languages', async () => new Map((await getBibleEditions()).map((e) => [e.id, e.lang_iso639_1 ?? ''])));
 
+/** The languages the content is in: people first, then the rest (#467). */
+const languagesOfContent = async () =>
+  ((await getSql()`SELECT DISTINCT language FROM persons UNION SELECT DISTINCT language FROM stories`) as { language: string }[]).map((r) => r.language);
+
 const contentLanguage = (language: string) => kept(`content-language/${language}`, async () => {
-  const rows = (await getSql()`SELECT DISTINCT language FROM stories`) as { language: string }[];
-  return contentLanguageChain(language).find((l) => rows.some((r) => r.language === l)) ?? null;
+  const have = await languagesOfContent();
+  return contentLanguageChain(language).find((l) => have.includes(l)) ?? null;
 });
 
 /** The things of a language: its own names of passages, and the content in the first language of the chain that has it. */
@@ -299,9 +308,7 @@ function thingsOf(language: string): Things[] {
   return [passages, things].filter((t) => t !== undefined);
 }
 
-/** The languages the content is in. */
-const contentLanguages = () => kept('content-languages', async () =>
-  ((await getSql()`SELECT DISTINCT language FROM persons UNION SELECT DISTINCT language FROM stories`) as { language: string }[]).map((r) => r.language));
+const contentLanguages = () => kept('content-languages', languagesOfContent);
 
 /** The things of a language by their names in the others we have them in. */
 function thingsElsewhere(language: string): { other: string; words: SearchWords; things: Things }[] {

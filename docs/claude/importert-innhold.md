@@ -108,3 +108,10 @@ Import leser `$FREE_BIBLE_DIR` (default: `flogvit.com/free-bible`, som er en **s
 → det ekte `../free-bible`-repoet). Historisk felle: `flogvit.com/free-bible` var en
 egen, stale klon — standard-importen leste da feil data og rapporterte «0 endringer».
 Symlinken fikser dette; sett `FREE_BIBLE_DIR` eksplisitt om du er i tvil.
+
+## Nynorsk comes step by step (#467)
+free-bible translates the supporting material from bokmål (`docs/nynorsk.md` there). A list
+is read in one language, so the import fills what `nn` does not have with the file from `nb`
+(`filled()` and `fileIn()` in `scripts/import-utils.ts`), and says how many. It is for
+people, themes, stories, numbers, days and plans. What is kept per chapter needs nothing: the
+page falls back by itself. Guard: `test/import-filled.test.ts`.
