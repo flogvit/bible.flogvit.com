@@ -7,6 +7,7 @@
 export const WALK_EN = {
   "walk.title": "Walk through time",
   "walk.meta": "Walk along the timeline of the Bible, from the creation to the new city, with a verse at every stop.",
+  "walk.cardAlt": "Drawing: the people walk on dry ground between two walls of water, towards the sunrise.",
   "walk.from": "From the first light to the new city",
   "walk.how": "Scroll down to walk",
   "walk.elsewhere": "Elsewhere: {event}",
@@ -37,6 +38,7 @@ type WalkDict = Record<keyof typeof WALK_EN, string>;
 const nb: WalkDict = {
   "walk.title": "Vandre gjennom tiden",
   "walk.meta": "Gå langs Bibelens tidslinje, fra skapelsen til den nye byen, med et bibelvers på hvert stopp.",
+  "walk.cardAlt": "Tegning: folket går på tørr grunn mellom to murer av vann, mot soloppgangen.",
   "walk.from": "Fra det første lyset til den nye byen",
   "walk.how": "Rull nedover for å gå",
   "walk.elsewhere": "Ellers i verden: {event}",
@@ -65,6 +67,7 @@ const nb: WalkDict = {
 const nn: WalkDict = {
   "walk.title": "Vandre gjennom tida",
   "walk.meta": "Gå langs tidslinja til Bibelen, frå skapinga til den nye byen, med eit bibelvers på kvart stopp.",
+  "walk.cardAlt": "Teikning: folket går på tørr grunn mellom to murar av vatn, mot soloppgangen.",
   "walk.from": "Frå det første lyset til den nye byen",
   "walk.how": "Rull nedover for å gå",
   "walk.elsewhere": "Elles i verda: {event}",
@@ -93,6 +96,7 @@ const nn: WalkDict = {
 const sv: WalkDict = {
   "walk.title": "Vandra genom tiden",
   "walk.meta": "Gå längs Bibelns tidslinje, från skapelsen till den nya staden, med en bibelvers vid varje stopp.",
+  "walk.cardAlt": "Teckning: folket går på torr mark mellan två murar av vatten, mot soluppgången.",
   "walk.from": "Från det första ljuset till den nya staden",
   "walk.how": "Rulla nedåt för att gå",
   "walk.elsewhere": "I övriga världen: {event}",
@@ -121,6 +125,7 @@ const sv: WalkDict = {
 const fr: WalkDict = {
   "walk.title": "Marcher à travers le temps",
   "walk.meta": "Marchez le long de la chronologie de la Bible, de la création à la ville nouvelle, avec un verset à chaque étape.",
+  "walk.cardAlt": "Dessin : le peuple marche à pied sec entre deux murailles d’eau, vers le soleil levant.",
   "walk.from": "De la première lumière à la ville nouvelle",
   "walk.how": "Faites défiler vers le bas pour avancer",
   "walk.elsewhere": "Ailleurs dans le monde : {event}",
@@ -149,6 +154,7 @@ const fr: WalkDict = {
 const es: WalkDict = {
   "walk.title": "Caminar a través del tiempo",
   "walk.meta": "Camina por la cronología de la Biblia, desde la creación hasta la ciudad nueva, con un versículo en cada parada.",
+  "walk.cardAlt": "Dibujo: el pueblo camina en seco entre dos murallas de agua, hacia la salida del sol.",
   "walk.from": "De la primera luz a la ciudad nueva",
   "walk.how": "Desplázate hacia abajo para caminar",
   "walk.elsewhere": "En otras partes del mundo: {event}",
@@ -177,6 +183,7 @@ const es: WalkDict = {
 const fi: WalkDict = {
   "walk.title": "Vaellus läpi ajan",
   "walk.meta": "Kulje Raamatun aikajanaa pitkin luomisesta uuteen kaupunkiin. Jokaisella pysähdyksellä on raamatunjae.",
+  "walk.cardAlt": "Piirros: kansa kulkee kuivaa maata kahden vesimuurin välissä kohti auringonnousua.",
   "walk.from": "Ensimmäisestä valosta uuteen kaupunkiin",
   "walk.how": "Kulje vierittämällä alaspäin",
   "walk.elsewhere": "Muualla maailmassa: {event}",
@@ -205,6 +212,7 @@ const fi: WalkDict = {
 const de: WalkDict = {
   "walk.title": "Durch die Zeit wandern",
   "walk.meta": "Wandere die Zeitleiste der Bibel entlang, von der Schöpfung bis zur neuen Stadt, mit einem Bibelvers an jeder Station.",
+  "walk.cardAlt": "Zeichnung: Das Volk geht auf trockenem Boden zwischen zwei Mauern aus Wasser, der aufgehenden Sonne entgegen.",
   "walk.from": "Vom ersten Licht bis zur neuen Stadt",
   "walk.how": "Nach unten scrollen, um zu gehen",
   "walk.elsewhere": "Anderswo in der Welt: {event}",

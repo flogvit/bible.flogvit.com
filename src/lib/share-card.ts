@@ -128,6 +128,22 @@ export function shareCard(): ShareCard {
 }
 
 /**
+ * The card of the walk through time: the road through the Red Sea, with the title in the
+ * language of the link. Made by `bun scripts/generate-walk-card.ts`. A new scene needs a new
+ * file name: those who fetch cards keep a picture for as long as its address is the same.
+ */
+export const walkCardPath = (locale: Locale) => `/img/share/walk-red-sea-${locale}.jpg`;
+
+export function walkShareCard(locale: Locale): ShareCard {
+  return {
+    url: absoluteUrl(walkCardPath(locale)),
+    width: SHARE_CARD_WIDTH,
+    height: SHARE_CARD_HEIGHT,
+    alt: makeT(locale)('walk.cardAlt'),
+  };
+}
+
+/**
  * Kortet for ÉN kapittelside (#68) — «Matthew 5» framfor bare merkenavnet.
  *
  * Det er kapittel- og verselenkene folk deler, så det er her et kort som sier

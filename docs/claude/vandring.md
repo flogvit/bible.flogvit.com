@@ -20,6 +20,12 @@ to the city with twelve gates: 161 stops, each with a drawing, a year and a vers
 - **`public/js/walk-scenery.js`**: what grows, and what stands far off. Paper shapes.
 - **`public/js/walk.js`**: the road. **`public/css/walk.css`**: the list first, then the road.
 
+## The share card
+
+A shared link shows the Red Sea with the title, `public/img/share/walk-red-sea-<lang>.jpg`
+(`walkShareCard()`, #478). `bun scripts/generate-walk-card.ts` draws it from the page itself:
+run it when that scene or `walk.title` changes. Another scene needs another file name.
+
 ## A new or changed stop
 
 One line in `walk-stops.ts`, at its place in the order. The event must be on the

@@ -15,6 +15,7 @@ import { Walk, WalkEnd } from '../../views/walk.tsx';
 import { find } from '../../lib/study-lists.ts';
 import { periodYears } from '../../lib/timeline.ts';
 import { walkWords } from '../../lib/walk-words.ts';
+import { walkShareCard } from '../../lib/share-card.ts';
 import { PAGE_BOOK, PERIOD_BOOK } from '../../lib/covers.ts';
 import { arcPath, BASE, bookLine } from '../../lib/prophecy-arcs.ts';
 import { verseRefBook, verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
@@ -685,6 +686,7 @@ r.get('/tidslinje/vandring', async (c) => {
       band={<Walk stops={stops} periods={periods} />}
       title={`${t('walk.title')} — FLOGVIT.bible`}
       description={t('walk.meta')}
+      shareCard={walkShareCard(c.get('locale'))}
       styles={['walk.css']}
       scripts={['walk.js']}
     >
