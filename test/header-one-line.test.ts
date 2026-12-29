@@ -13,7 +13,7 @@ import { initBooks } from '../src/lib/bible.ts';
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 const app = createApp();
 const accountBefore = process.env.ACCOUNT_API_URL;
-const reader = (id: number, displayName: string, plus: boolean) => () => kontoUser({ id: testUserId(id), displayName, plus });
+const reader = (id: number, displayName: string, plus: boolean) => () => kontoUser({ id, displayName, plus });
 let konto: ReturnType<typeof startMockKonto>;
 let server: ReturnType<typeof Bun.serve>;
 let chrome: Chrome;
@@ -32,7 +32,7 @@ const asReader = (req: Request) => {
 
 beforeAll(async () => {
   await initBooks();
-  konto = startMockKonto({ plus: reader(24, 'Flogvit', true), long: reader(25, 'Wilhelmina Alexandersdatter', true), free: reader(26, 'Åse', false) });
+  konto = startMockKonto({ plus: reader(testUserId(24), 'Flogvit', true), long: reader(testUserId(25), 'Wilhelmina Alexandersdatter', true), free: reader(testUserId(26), 'Åse', false) });
   server = startServer({ fetch: withRootSize(asReader) });
   chrome = await Chrome.launch();
   page = await chrome.open('about:blank');
