@@ -11,7 +11,7 @@ import { DotSymbols, NumberDots } from '../../views/number-dots.tsx';
 import { minutesLabel } from '../../views/minutes.ts';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
-import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
+import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, Paragraphs, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { GroupPicture, PEOPLE_CSS } from '../../views/person.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
@@ -58,6 +58,19 @@ const themeSections = (content: string) => {
   }
 };
 
+/** The parts of /temaer, in order. The labels are in the dictionary (`themes.group.*`). */
+const THEME_GROUPS = ['gud', 'jesus', 'frelse', 'menigheten', 'liv-med-gud', 'hverdag', 'vanskelig', 'siste-tid', 'personer'];
+
+/** The part a theme is in; '' when the data do not say, and then it stands last. */
+const themeGroup = (content: string): string => {
+  try {
+    const { group = '' } = JSON.parse(content) as ThemeData;
+    return THEME_GROUPS.includes(group) ? group : '';
+  } catch {
+    return '';
+  }
+};
+
 /** The book most of a theme's verses are in. */
 const themeBook = (content: string) =>
   mostIn(themeSections(content).flatMap((s) => s.verses.flatMap((ref) => (ref.verses ?? [ref.verse]).map(() => ref.bookId)))) ?? PAGE_BOOK.themes;
@@ -67,19 +80,25 @@ const THEME_CASTS: Record<string, string[]> = themeCasts;
 /** Every theme with the people it is about, in the colour of its book. «Abraham - father of faith» says the rest on its own page. */
 r.get('/temaer', async (c) => {
   const t = tFor(c);
-  const themes = (await getAllThemes()).map((theme) => ({ id: theme.name, name: themeTitle(theme).split(' - ')[0]!, book: themeBook(theme.content) }));
+  const themes = (await getAllThemes()).map((theme) => ({ id: theme.name, name: themeTitle(theme).split(' - ')[0]!, book: themeBook(theme.content), group: themeGroup(theme.content) }));
+  const order = new Intl.Collator(currentIntlTag());
+  const groups = [...THEME_GROUPS, ''].map((key) => ({ key, rows: themes.filter((th) => th.group === key).sort((a, b) => order.compare(a.name, b.name)) })).filter((g) => g.rows.length > 0);
 
   return c.html(
     <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.themes, title: t('nav.themes'), sub: t('themes.count', { n: themes.length }) })}
       wide title={`${t('themes.title')} — FLOGVIT.bible`} description={t('themes.meta')} styles={[FELLES_CSS, PEOPLE_CSS]}>
-      <div class="person-tiles person-groups" data-live-list>
-        {themes.map((th) => (
-          <a href={lhref(`/temaer/${encodeURIComponent(th.id)}`)}>
-            <GroupPicture ids={THEME_CASTS[th.id] ?? []} book={th.book} cls="person-wide" />
-            <b>{th.name}</b>
-          </a>
-        ))}
-      </div>
+      {groups.map(({ key, rows }) => (
+        <Section title={key && tEnum(t, 'themes.group.', key)}>
+          <div class="person-tiles person-groups" data-live-list>
+            {rows.map((th) => (
+              <a href={lhref(`/temaer/${encodeURIComponent(th.id)}`)}>
+                <GroupPicture ids={THEME_CASTS[th.id] ?? []} book={th.book} cls="person-wide" />
+                <b>{th.name}</b>
+              </a>
+            ))}
+          </div>
+        </Section>
+      ))}
     </Layout>,
   );
 });
@@ -133,11 +152,7 @@ r.get('/temaer/:tema', async (c) => {
           {sections.map((s) => (
             <section class="dt-part" id={s.id}>
               <h2>{s.title}</h2>
-              {s.description && (
-                <p class="dt-part-line">
-                  <InlineRefs text={s.description} />
-                </p>
-              )}
+              {s.description && <Paragraphs text={s.description} />}
               {s.texts.map((passage) => (
                 <PassageText passage={passage} />
               ))}

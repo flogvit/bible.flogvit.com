@@ -1,144 +1,551 @@
 {
-"abraham": [
-"abraham",
-"sara",
-"isak"
-],
-"bergprekenen": [
-"jesus",
-"matteus"
-],
-"bonn": [
-"hanna",
-"samuel"
-],
-"dapen": [
-"johannes-doperen",
-"jesus"
-],
-"david": [
-"david"
-],
-"de-ti-bud": [
-"moses"
-],
-"den-hellige-and": [
-"den-hellige-and"
-],
-"ekteskap": [
-"boas",
-"rut"
-],
-"endetiden": [
-"johannes-apostel",
-"mikael"
-],
-"frelsen": [
-"jesus"
-],
-"frykt": [
-"josva",
-"kaleb"
-],
-"glede": [
-"miriam"
-],
-"guds-hellighet": [
-"jesaja"
-],
-"guds-trofasthet": [
-"jeremia"
-],
-"hap": [
-"simeon-i-tempelet",
-"anna"
-],
-"josef": [
-"josef-gt",
-"jakob-israel"
-],
-"jul": [
-"maria-jesu-mor",
-"josef-marias-mann"
-],
-"kjerlighet": [
-"rut",
-"noomi"
-],
-"korset": [
-"jesus",
-"maria-jesu-mor",
-"johannes-apostel"
-],
-"lidelse": [
-"job"
-],
-"lignelsene": [
-"jesus",
-"lasarus"
-],
-"menigheten": [
-"priskilla",
-"akvilas",
-"paulus"
-],
-"moses": [
-"moses",
-"aron",
-"miriam"
-],
-"nade": [
-"david",
-"mefibosjet"
-],
-"nattverden": [
-"jesus",
-"peter",
-"judas-iskariot"
-],
-"oppstandelsen": [
-"maria-magdalena",
-"jesus"
-],
-"pakten": [
-"noah"
-],
-"paulus": [
-"paulus"
-],
-"penger": [
-"den-rike-unge-mannen"
-],
-"peter": [
-"peter"
-],
-"pinse": [
-"peter",
-"den-hellige-and"
-],
-"skapelsen": [
-"adam",
-"eva"
-],
-"synden": [
-"eva",
-"adam",
-"satan"
-],
-"tilgivelse": [
-"josef-gt",
-"benjamin",
-"juda"
-],
-"tro": [
-"abraham",
-"rahab",
-"henok-kains-sonn"
-],
-"visdom": [
-"salomo"
-],
-"ydmykhet": [
-"maria-betania"
-]
+  "a-elske-sine-fiender": [
+    "david",
+    "stefanus",
+    "jesus"
+  ],
+  "a-folge-jesus": [
+    "peter",
+    "jesus"
+  ],
+  "abraham": [
+    "abraham",
+    "sara",
+    "isak"
+  ],
+  "alderdom": [
+    "abraham",
+    "moses"
+  ],
+  "andelig-kamp": [
+    "david",
+    "daniel",
+    "jesus"
+  ],
+  "andens-frukt": [
+    "stefanus",
+    "paulus",
+    "jesus"
+  ],
+  "arbeid": [
+    "paulus",
+    "rut",
+    "jesus"
+  ],
+  "barmhjertighet": [
+    "paulus",
+    "jona",
+    "jesus"
+  ],
+  "barn": [
+    "samuel",
+    "hanna",
+    "jesus"
+  ],
+  "bekymring": [
+    "hanna",
+    "peter",
+    "paulus"
+  ],
+  "bergprekenen": [
+    "jesus",
+    "matteus"
+  ],
+  "bonn": [
+    "hanna",
+    "samuel"
+  ],
+  "dapen": [
+    "johannes-doperen",
+    "jesus"
+  ],
+  "david": [
+    "david"
+  ],
+  "de-dodes-oppstandelse": [
+    "job",
+    "daniel",
+    "paulus"
+  ],
+  "de-fattige-og-svake": [
+    "rut",
+    "hanna",
+    "jesus"
+  ],
+  "de-ti-bud": [
+    "moses"
+  ],
+  "den-gode-hyrde": [
+    "jesus",
+    "david",
+    "peter"
+  ],
+  "den-hellige-and": [
+    "den-hellige-and"
+  ],
+  "den-nye-jorden": [
+    "abraham",
+    "peter",
+    "jesus"
+  ],
+  "djevelen": [
+    "job",
+    "peter",
+    "jesus"
+  ],
+  "doden": [
+    "stefanus",
+    "paulus",
+    "jesus"
+  ],
+  "dommen": [
+    "abraham",
+    "noah",
+    "jesus"
+  ],
+  "ekteskap": [
+    "boas",
+    "rut"
+  ],
+  "endetiden": [
+    "johannes-apostel",
+    "mikael"
+  ],
+  "engler": [
+    "maria-jesu-mor",
+    "daniel",
+    "peter"
+  ],
+  "enhet": [
+    "paulus",
+    "peter",
+    "jesus"
+  ],
+  "ensomhet": [
+    "elia",
+    "hagar",
+    "david"
+  ],
+  "evig-liv": [
+    "job",
+    "peter",
+    "jesus"
+  ],
+  "fadervar": [
+    "jesus",
+    "david",
+    "peter"
+  ],
+  "faste": [
+    "daniel",
+    "moses",
+    "jesus"
+  ],
+  "foreldre-og-barn": [
+    "hanna",
+    "maria-jesu-mor",
+    "jesus"
+  ],
+  "forfolgelse": [
+    "stefanus",
+    "paulus",
+    "daniel"
+  ],
+  "fortapelsen": [
+    "sakkeus",
+    "paulus",
+    "jesus"
+  ],
+  "fred": [
+    "gideon",
+    "paulus",
+    "jesus"
+  ],
+  "frelsen": [
+    "jesus"
+  ],
+  "frelsesvisshet": [
+    "abraham",
+    "david",
+    "paulus"
+  ],
+  "fristelse": [
+    "josef-gt",
+    "david",
+    "jesus"
+  ],
+  "frykt": [
+    "josva",
+    "kaleb"
+  ],
+  "gjestfrihet": [
+    "abraham",
+    "sakkeus",
+    "jesus"
+  ],
+  "glede": [
+    "miriam"
+  ],
+  "guds-allmakt": [
+    "abraham",
+    "job",
+    "maria-jesu-mor"
+  ],
+  "guds-hellighet": [
+    "jesaja"
+  ],
+  "guds-kjerlighet": [
+    "hosea",
+    "paulus",
+    "jesus"
+  ],
+  "guds-navn": [
+    "moses",
+    "peter",
+    "jesus"
+  ],
+  "guds-omsorg": [
+    "elia",
+    "josef-gt",
+    "moses"
+  ],
+  "guds-ord": [
+    "moses",
+    "jeremia",
+    "jesus"
+  ],
+  "guds-rettferdighet": [
+    "abraham",
+    "daniel",
+    "paulus"
+  ],
+  "guds-rike": [
+    "david",
+    "daniel",
+    "jesus"
+  ],
+  "guds-trofasthet": [
+    "jeremia"
+  ],
+  "guds-vilje": [
+    "josef-gt",
+    "paulus",
+    "jesus"
+  ],
+  "guds-vrede": [
+    "moses",
+    "job",
+    "jesus"
+  ],
+  "hap": [
+    "simeon-i-tempelet",
+    "anna"
+  ],
+  "hellighet": [
+    "moses",
+    "jesaja",
+    "jesus"
+  ],
+  "himmelen": [
+    "stefanus",
+    "elia",
+    "jesus"
+  ],
+  "himmelfarten": [
+    "jesus",
+    "stefanus",
+    "elia"
+  ],
+  "hjertet": [
+    "david",
+    "maria-jesu-mor"
+  ],
+  "hovmod": [
+    "nebukadnesar",
+    "peter"
+  ],
+  "hvile": [
+    "elia",
+    "moses",
+    "jesus"
+  ],
+  "israel": [
+    "moses",
+    "paulus"
+  ],
+  "jeg-er-ordene": [
+    "jesus",
+    "moses"
+  ],
+  "jesu-gjenkomst": [
+    "jesus",
+    "daniel",
+    "paulus"
+  ],
+  "jesu-under": [
+    "jesus",
+    "peter",
+    "maria-jesu-mor"
+  ],
+  "jesus-messias": [
+    "jesus",
+    "david",
+    "peter"
+  ],
+  "josef": [
+    "josef-gt",
+    "jakob-israel"
+  ],
+  "jul": [
+    "maria-jesu-mor",
+    "josef-marias-mann"
+  ],
+  "kall": [
+    "abraham",
+    "moses",
+    "paulus"
+  ],
+  "kjerlighet": [
+    "rut",
+    "noomi"
+  ],
+  "korset": [
+    "jesus",
+    "maria-jesu-mor",
+    "johannes-apostel"
+  ],
+  "lidelse": [
+    "job"
+  ],
+  "lignelsene": [
+    "jesus",
+    "lasarus"
+  ],
+  "loven": [
+    "moses",
+    "paulus",
+    "jesus"
+  ],
+  "lovsang": [
+    "david",
+    "moses",
+    "maria-jesu-mor"
+  ],
+  "lydighet": [
+    "abraham",
+    "jona",
+    "jesus"
+  ],
+  "menigheten": [
+    "priskilla",
+    "akvilas",
+    "paulus"
+  ],
+  "mennesket-i-guds-bilde": [
+    "adam",
+    "eva",
+    "jesus"
+  ],
+  "misjon": [
+    "paulus",
+    "jona",
+    "abraham"
+  ],
+  "misunnelse": [
+    "josef-gt",
+    "david"
+  ],
+  "moses": [
+    "moses",
+    "aron",
+    "miriam"
+  ],
+  "mot": [
+    "david",
+    "daniel",
+    "peter"
+  ],
+  "nade": [
+    "david",
+    "mefibosjet"
+  ],
+  "nadegaver": [
+    "paulus",
+    "moses",
+    "peter"
+  ],
+  "nattverden": [
+    "jesus",
+    "peter",
+    "judas-iskariot"
+  ],
+  "nestekjerlighet": [
+    "rut",
+    "jesus"
+  ],
+  "ny-fodsel": [
+    "nikodemus",
+    "peter",
+    "paulus"
+  ],
+  "offer-og-tempel": [
+    "moses",
+    "abraham",
+    "jesus"
+  ],
+  "omvendelse": [
+    "david",
+    "peter",
+    "sakkeus"
+  ],
+  "oppstandelsen": [
+    "maria-magdalena",
+    "jesus"
+  ],
+  "ordene-vi-sier": [
+    "peter",
+    "job",
+    "jesus"
+  ],
+  "ovrigheten": [
+    "daniel",
+    "david",
+    "jesus"
+  ],
+  "pakten": [
+    "noah"
+  ],
+  "paske": [
+    "jesus",
+    "moses",
+    "peter"
+  ],
+  "paulus": [
+    "paulus"
+  ],
+  "penger": [
+    "den-rike-unge-mannen"
+  ],
+  "peter": [
+    "peter"
+  ],
+  "pinse": [
+    "peter",
+    "den-hellige-and"
+  ],
+  "renhet": [
+    "david",
+    "jesaja",
+    "peter"
+  ],
+  "rettferdiggjort": [
+    "abraham",
+    "david",
+    "paulus"
+  ],
+  "rettferdighet": [
+    "abraham",
+    "job",
+    "jesus"
+  ],
+  "sannhet": [
+    "david",
+    "jeremia",
+    "jesus"
+  ],
+  "sinne": [
+    "david",
+    "jona",
+    "jesus"
+  ],
+  "skapelsen": [
+    "adam",
+    "eva"
+  ],
+  "skyld-og-skam": [
+    "david",
+    "peter"
+  ],
+  "soningen": [
+    "jesus",
+    "moses",
+    "abraham"
+  ],
+  "sorg": [
+    "job",
+    "hanna",
+    "david"
+  ],
+  "sykdom-og-helbredelse": [
+    "job",
+    "paulus",
+    "jesus"
+  ],
+  "syndefallet": [
+    "adam",
+    "eva",
+    "jesus"
+  ],
+  "synden": [
+    "eva",
+    "adam",
+    "satan"
+  ],
+  "takknemlighet": [
+    "david",
+    "daniel",
+    "paulus"
+  ],
+  "talmodighet": [
+    "abraham",
+    "job",
+    "jesus"
+  ],
+  "tilbedelse": [
+    "abraham",
+    "job"
+  ],
+  "tilgivelse": [
+    "josef-gt",
+    "benjamin",
+    "juda"
+  ],
+  "tjeneste": [
+    "moses",
+    "stefanus",
+    "jesus"
+  ],
+  "treenigheten": [
+    "paulus",
+    "jesus"
+  ],
+  "tro": [
+    "abraham",
+    "rahab",
+    "henok-kains-sonn"
+  ],
+  "trost": [
+    "paulus",
+    "job",
+    "jesus"
+  ],
+  "tvil": [
+    "abraham",
+    "peter"
+  ],
+  "velsignelse": [
+    "abraham",
+    "jesus"
+  ],
+  "vennskap": [
+    "david",
+    "abraham",
+    "jesus"
+  ],
+  "visdom": [
+    "salomo"
+  ],
+  "ydmykhet": [
+    "maria-betania"
+  ]
 }

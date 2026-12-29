@@ -12,6 +12,7 @@ import type { Passage } from '../lib/passages.ts';
 import { verseListLabel, verseRefLabel } from '../lib/verse-ref-label.ts';
 import { FELLES_CSS, FELLES_JS, VerseText } from './felles.tsx';
 import { FilmList, filmsRow } from './films.tsx';
+import { InlineRefs } from './inline-refs.tsx';
 import { ItemTagging, type ItemType } from './item-tagging.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
@@ -36,6 +37,11 @@ function firstRun(verses: { chapter: number; verse: number }[]) {
 export function passageStart({ bookId, verses }: Passage): { path: string; label: string } {
   const { chapter, start, end } = firstRun(verses);
   return { path: verseUrl(slugOf(bookId), chapter, start, end), label: verseRefLabel(bookId, chapter, start, end) };
+}
+
+/** Running text: a paragraph for each part between blank lines. */
+export function Paragraphs({ text }: { text: string }) {
+  return <>{text.split(/\n{2,}/).map((p) => <p class="dt-text"><InlineRefs text={p} /></p>)}</>;
 }
 
 /** A passage in one chapter as running text, with its one reference below. */

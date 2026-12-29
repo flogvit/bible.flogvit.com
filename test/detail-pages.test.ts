@@ -63,17 +63,18 @@ const open = async (path: string, width = 390) => {
 };
 
 describe('short, on a phone', () => {
-  for (const [path, screens] of [
+  // The longer text (#457) stands after what is said in short, and a theme begins with its parts.
+  for (const [path, screens, longer] of [
     // The opening of round 3 (#393) is a third of a screen on its own.
     // The life and the family have pictures (#409).
-    ['/nb/personer/moses', 3.6],
-    ['/nb/historier/jesus-og-nikodemus', 4.5],
-    ['/nb/temaer/kjerlighet', 7],
-    ['/nb/tall/1', 3],
+    ['/nb/personer/moses', 3.8, '.pe-stories'],
+    ['/nb/historier/jesus-og-nikodemus', 4.5, null],
+    ['/nb/temaer/kjerlighet', 1.6, '.dt-main'],
+    ['/nb/tall/1', 3, null],
   ] as const) {
-    test(`${path} is under ${screens} screens`, async () => {
+    test(`${path} is under ${screens} screens${longer ? ' before the longer text' : ''}`, async () => {
       await open(path);
-      expect(await page.measure(() => document.documentElement.scrollHeight / innerHeight)).toBeLessThan(screens);
+      expect(await page.measure((q) => (q ? document.querySelector(q)!.getBoundingClientRect().top + scrollY : document.documentElement.scrollHeight) / innerHeight, longer)).toBeLessThan(screens);
     });
   }
 });
@@ -123,11 +124,11 @@ describe('running text', () => {
 
   test('a theme has one reference per passage, and a press on a verse opens the sheet', async () => {
     const text = await html('/nb/temaer/kjerlighet');
-    expect(text).toContain('>1 Joh 4,8.16</a>');
+    expect(text).toContain('>1 Joh 4,7–12</a>');
     expect(text).not.toContain('original-verse');
     await open('/nb/temaer/kjerlighet');
     await page.evaluate(() => document.querySelector<HTMLElement>('.dt-passage .fl-verse-text')!.click());
-    expect(await page.evaluate(() => document.querySelector('.fl-sheet-title')!.textContent)).toBe('1 Joh 4,8');
+    expect(await page.evaluate(() => document.querySelector('.fl-sheet-title')!.textContent)).toBe('1 Joh 4,7');
   });
 
   test('a story that has the same text twice in its references shows it once', async () => {

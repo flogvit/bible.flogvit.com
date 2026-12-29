@@ -20,7 +20,34 @@
 export const PERSON_ID_ALIASES: Record<string, string> = {
   // A name that is not in the Bible; the man is Ard (flogvit/free-bible#216).
   'arda': 'ard',
+  // Names of the Messiah, not people of their own (flogvit/free-bible#225).
+  'profeten': 'jesus',
+  'spire': 'jesus',
+  'sjilo': 'jesus',
+  'immanuel': 'jesus',
+  // The town a man came from, and half of a name.
+  'naama-sofars-hjemby-naama-ikke-en-person-men-et-stedsnavn-knyttet-til-jobs-venn-sofar': 'sofar',
+  'samgar': 'nergal-sareser',
   // Two articles about the same man.
+  'zemira': 'semira',
+  'asgad': 'azgad',
+  'elaal': 'elpaal',
+  'haggadol': 'haggedolim',
+  'shearja-sjette-sonn': 'sjearja',
+  'sjiftans-datter': 'sjiftan',
+  'sotlah': 'sjutelah',
+  'efal': 'eflal',
+  'zetam': 'sjetam',
+  'ammon-ammon-som-stedsnavn-ikke-en-person-i-dette-verset': 'ben-ammi',
+  'jesjohaja': 'asarela',
+  'adino': 'jasjobam',
+  'josjeb-basjebet': 'jasjobam',
+  'joka': 'jakin',
+  'sjefi': 'sjefo',
+  'mikaja-uriels-datter': 'maaka-absaloms-datter',
+  'josva-jadduason': 'jesjua-josva',
+  'levi-levi-sonn-av-alfeus-tolleren-som-ble-kalt-av-jesus': 'matteus',
+  'sjeva-davids-statsskriver': 'seraja-skriver-under-kong-david',
   'meshullam-simeonitt': 'mesjobab',
   'jaasanja': 'jaasai',
   'simran': 'zimran',
@@ -72,7 +99,7 @@ export const PERSON_ID_ALIASES: Record<string, string> = {
   'korah-esaus-snn-med-oholibama': 'korah-esaus-sonn-med-oholibama',
   'kvinnen-ved-brnnen': 'kvinnen-ved-bronnen',
   'lamek-metusaels-snn-etterkommer-av-kain': 'lamek-metusaels-sonn-etterkommer-av-kain',
-  'levi-levi-snn-av-alfeus-tolleren-som-ble-kalt-av-jesus': 'levi-levi-sonn-av-alfeus-tolleren-som-ble-kalt-av-jesus',
+  'levi-levi-snn-av-alfeus-tolleren-som-ble-kalt-av-jesus': 'matteus',
   'maaka-snn-av-nahor-og-hans-medhustru-reuma': 'maaka-sonn-av-nahor-og-hans-medhustru-reuma',
   'maaseja-far-til-asarja-som-arbeidet-pa-muren-i-nehemja-323-snn-av-ananja': 'maaseja-far-til-asarja-som-arbeidet-pa-muren-i-nehemja-323-sonn-av-ananja',
   'mattatias-mattatias-i-jesu-ttetavle-snn-av-amos': 'mattatias-mattatias-i-jesu-aettetavle-sonn-av-amos',
@@ -218,7 +245,7 @@ export const PERSON_ID_ALIASES: Record<string, string> = {
   tykikos: 'tykikus',
   'urija-hetitten': 'uria',
   'ussia-asarja': 'asarja',
-  zetan: 'zetam',
+  zetan: 'sjetam',
 };
 
 /**
