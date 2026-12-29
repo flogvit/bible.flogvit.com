@@ -45,6 +45,7 @@ export const LIFE_EN = {
   "life.era.egypt": "Israel in Egypt",
   "life.era.between": "Between the testaments",
   "life.workedOut": "The Bible does not say when they lived. Where a father, a mother or a child is known, the years are worked out from the family; otherwise they are only roughly right.",
+  "life.everything": "The whole Bible",
 };
 
 type LifeDict = Record<keyof typeof LIFE_EN, string>;
@@ -93,6 +94,7 @@ const nb: LifeDict = {
   "life.era.egypt": "Israel i Egypt",
   "life.era.between": "Mellom testamentene",
   "life.workedOut": "Bibelen sier ikke når alle disse levde. Der vi kjenner far, mor eller barn, er årene regnet ut fra slekten. Ellers er de bare omtrentlige.",
+  "life.everything": "Hele Bibelen",
 };
 
 const nn: LifeDict = {
@@ -139,6 +141,7 @@ const nn: LifeDict = {
   "life.era.egypt": "Israel i Egypt",
   "life.era.between": "Mellom testamenta",
   "life.workedOut": "Bibelen seier ikkje når alle desse levde. Der vi kjenner far, mor eller barn, er åra rekna ut frå slekta. Elles er dei berre omtrentlege.",
+  "life.everything": "Heile Bibelen",
 };
 
 const sv: LifeDict = {
@@ -185,6 +188,7 @@ const sv: LifeDict = {
   "life.era.egypt": "Israel i Egypten",
   "life.era.between": "Mellan testamentena",
   "life.workedOut": "Bibeln säger inte när alla dessa levde. Där vi känner till far, mor eller barn är åren uträknade från släkten. Annars är de bara ungefärliga.",
+  "life.everything": "Hela Bibeln",
 };
 
 const fr: LifeDict = {
@@ -231,6 +235,7 @@ const fr: LifeDict = {
   "life.era.egypt": "Israël en Égypte",
   "life.era.between": "Entre les deux Testaments",
   "life.workedOut": "La Bible ne dit pas quand tous ont vécu. Quand on connaît le père, la mère ou un enfant, les années sont calculées d’après la famille ; sinon, elles sont approximatives.",
+  "life.everything": "Toute la Bible",
 };
 
 const es: LifeDict = {
@@ -277,6 +282,7 @@ const es: LifeDict = {
   "life.era.egypt": "Israel en Egipto",
   "life.era.between": "Entre los dos Testamentos",
   "life.workedOut": "La Biblia no dice cuándo vivieron todos ellos. Si se conoce al padre, a la madre o a un hijo, los años se calculan a partir de la familia; si no, son solo aproximados.",
+  "life.everything": "Toda la Biblia",
 };
 
 const fi: LifeDict = {
@@ -323,6 +329,7 @@ const fi: LifeDict = {
   "life.era.egypt": "Israel Egyptissä",
   "life.era.between": "Testamenttien välissä",
   "life.workedOut": "Raamattu ei kerro, milloin he kaikki elivät. Jos isä, äiti tai lapsi tunnetaan, vuodet on laskettu suvun mukaan. Muuten ne ovat vain suuntaa antavia.",
+  "life.everything": "Koko Raamattu",
 };
 
 const de: LifeDict = {
@@ -369,6 +376,7 @@ const de: LifeDict = {
   "life.era.egypt": "Israel in Ägypten",
   "life.era.between": "Zwischen den Testamenten",
   "life.workedOut": "Die Bibel sagt nicht, wann sie alle lebten. Wo Vater, Mutter oder ein Kind bekannt ist, sind die Jahre aus der Familie errechnet. Sonst sind sie nur ungefähr.",
+  "life.everything": "Die ganze Bibel",
 };
 
 export const LIFE_DICTS = { nb, nn, sv, fr, es, fi, de };

@@ -107,6 +107,7 @@ export async function Lifetimes({ only }: { only?: Era }) {
       <script type="application/json" data-lives>{raw(JSON.stringify(data).replaceAll('<', '\\u003c'))}</script>
       <p class="lt-how">{t('life.how')}</p>
       <nav class="lt-eras" aria-label={t('life.title')}>
+        <a class="fl-chip" aria-current={only ? undefined : 'page'} href={lhref('/tidslinje/samtidige')}>{t('life.everything')}</a>
         {ERAS.map(({ id }) => <a class="fl-chip" aria-current={only?.id === id ? 'page' : undefined} href={only ? lhref(eraPath(id)) : `#tid-${id}`}>{t(`life.era.${id}`)}</a>)}
       </nav>
       <ul class="lt-legend">

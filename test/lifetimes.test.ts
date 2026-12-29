@@ -83,6 +83,11 @@ describe('the page', () => {
     expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
   });
 
+  test('from one time there is a way back to the whole Bible, first among the times', async () => {
+    const html = await (await app.request(`/nb${PATH}/david`)).text();
+    expect(/<nav class="lt-eras"[^>]*>\s*<a [^>]*href="([^"]+)"[^>]*>([^<]+)/.exec(html)!.slice(1)).toEqual([`/nb${PATH}`, 'Hele Bibelen']);
+  });
+
   test('a person who is on it leads there, and one who is not does not', async () => {
     const page = async (id: string) => (await app.request(`/nb/personer/${id}`)).text();
     expect(await page('sem')).toContain(`/nb${PATH}#sem`);
