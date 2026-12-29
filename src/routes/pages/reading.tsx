@@ -853,7 +853,7 @@ r.get('/vers/:ref', async (c) => {
         title={`${name} — FLOGVIT.bible`}
         description={excerpt(data.verse.text)}
         canonical={absoluteUrl(lhref(`/${slug}/${chapter}`))}
-        styles={[FELLES_CSS, 'reading.css', 'chapter.css', PEOPLE_CSS]}
+        styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS]}
         scripts={['ref-preview.js', 'verse-rows.js']}
         noindex
         book={book.id}
@@ -982,7 +982,7 @@ r.get('/:book/:chapter', async (c) => {
       // kapittellenkene folk deler, og det generiske kortet gjorde en delt
       // `/en/matt/5` umulig å skille fra en delt forside.
       shareCard={chapterShareCard(book.id, chapter, props.locale)}
-      styles={[FELLES_CSS, 'reading.css', 'chapter.css', PEOPLE_CSS, FIGURES_CSS]}
+      styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS, FIGURES_CSS]}
       scripts={['reading.js', 'studium.js', 'ref-preview.js', 'tagging.js', 'user-bibles.js']}
       book={book.id}
       band={
@@ -1132,7 +1132,7 @@ r.get('/:book/:chapter/kommentar', async (c) => {
       title={`${name} — FLOGVIT.bible`}
       description={`${name}. ${commentary.map((w) => w.work.title).join(', ')}.`}
       canonical={absoluteUrl(commentaryPath(slug, chapter))}
-      styles={[FELLES_CSS, 'reading.css', 'chapter.css']}
+      styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css']}
       scripts={['ref-preview.js']}
       book={book.id}
       band={<Band book={book.id} title={name} back={{ href: `/${slug}/${chapter}`, label: verseRefName(book.id, chapter) }} />}

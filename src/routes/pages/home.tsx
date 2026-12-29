@@ -167,7 +167,7 @@ r.get('/', async (c) => {
       {...layoutProps(c)}
       title={`FLOGVIT.bible — ${t('home.metaTitle')}`}
       description={t('home.metaDesc')}
-      styles={[FELLES_CSS, 'home.css', 'sky.css']}
+      styles={[FELLES_CSS, 'home.css', 'read-chapters.css', 'sky.css']}
       scripts={['home.js']}
       wide
     >
