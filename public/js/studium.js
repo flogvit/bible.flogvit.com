@@ -7,6 +7,7 @@
 import { readStrings, localeHref } from './locale.js';
 import { el, WIDE } from './dom.js';
 import { showPictures } from './chapter-pictures.js';
+import { markRead, whenReadChanges } from './read-chapters.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON, writeJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
@@ -90,7 +91,11 @@ if (grid) {
   const books = document.querySelectorAll('[data-picker-slug]');
   // In the sheet the chapters have their pictures; in the column of a wide screen they are numbers.
   const wide = matchMedia(WIDE);
+  const showRead = () => markRead(grid, Number(grid.dataset.bookId), t);
+  showRead();
+  whenReadChanges(showRead);
   const pictured = () => {
+    showRead();
     if (!wide.matches) showPictures(grid, Number(grid.dataset.bookId));
   };
   grid.closest('[popover]').addEventListener('beforetoggle', (e) => {

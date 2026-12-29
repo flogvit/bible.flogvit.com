@@ -114,7 +114,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     // Bibelkommentarene (#269).
     'rd.commentary', 'cm.intro', 'cm.bookIntro', 'cm.verses', 'own.translated', 'own.original', 'cm.license', 'cm.sourceOnly', 'cm.showOriginal',
   ],
-  'studium.js': ['is.untitled', 'rd.noEditions'],
+  'studium.js': ['is.untitled', 'map.chapterRead', 'rd.noEditions'],
   'tagging.js': [
     'is.removeTopic', 'is.newTopic', 'nav.topicsMine', 'is.addTopic', 'is.addTopicPlaceholder',
     'is.taggedCount',

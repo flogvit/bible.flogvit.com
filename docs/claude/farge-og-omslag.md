@@ -146,6 +146,9 @@ is the book and has the large cover; the chapter the cover is drawn from has the
   them in when they are to be seen; then `things.svg` is fetched once. Without JavaScript
   or a connection the numbers stand as before. In the column of a wide screen the chapters are numbers.
 - **On gold** (the Gospels and Acts) the cloth is darker under light things: `--tile`.
+- **A chapter that is read** (#487) has the light and the dark of its box change places, and a
+  tick (`public/js/read-chapters.js`, `.is-read` in `covers.css`), in the open book on the
+  front page and in the sheet. The drawing follows, because it takes its colours from the box.
 
 ## The figures of a chapter (#409)
 
