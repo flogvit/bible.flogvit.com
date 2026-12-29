@@ -9,6 +9,7 @@
 //
 // Derfor: stiene finnes bare i én representasjon (rå, med ø og å som seg selv),
 // og kodingen skjer på ETT sted — der URL-en skrives ut i seo.ts.
+import { ERAS } from './lifetimes.ts';
 import { booksData, getBookInfoBySlug } from './books-data.ts';
 import { toUrlSlug } from './url-utils.ts';
 import { getAllReadingTexts, getBibleEditions, getReadingTextContentLanguages } from './bible.ts';
@@ -34,6 +35,7 @@ export const STATIC_PATHS: readonly string[] = [
   // The timeline as a road to walk.
   '/tidslinje/vandring',
   '/tidslinje/samtidige',
+  ...ERAS.map(({ id }) => `/tidslinje/samtidige/${id}`),
   '/profetier',
   '/personer',
   '/temaer',

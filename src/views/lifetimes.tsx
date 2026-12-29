@@ -6,8 +6,8 @@ import { raw } from 'hono/html';
 import { nameInFigure } from '../lib/figure-names.ts';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { currentIntlTag, currentLocale, lhref, tCtx, type MessageKey, type Translator } from '../lib/i18n.ts';
-import { ABRAHAM, ADAM, CHAIN, ERAS, LIFETIMES, lifetimeOf, livesIn, MEETINGS, shared, type At, type Era, type Known, type Lifetime } from '../lib/lifetimes.ts';
-import { people } from '../lib/study-lists.ts';
+import { ABRAHAM, ADAM, CHAIN, ERAS, LIFETIMES, lifetimeOf, livesIn, MEETINGS, shared, type At, type Era, type EraId, type Known, type Lifetime } from '../lib/lifetimes.ts';
+import { people, restOfLives } from '../lib/study-lists.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { verseUrl } from './verse-display.tsx';
 
@@ -55,19 +55,44 @@ function WithVerses({ k, at }: { k: MessageKey; at: Record<string, At> }) {
 
 const LEGEND: Known[] = ['told', 'about', 'seen'];
 
-export async function Lifetimes() {
+/** The page of one time, with everyone. */
+export const eraPath = (era: EraId) => `/tidslinje/samtidige/${era}`;
+
+/** Where a person is found: among the best known, or on the page of their time. */
+export async function lifePath(id: string): Promise<string | null> {
+  if (lifetimeOf(id)) return `/tidslinje/samtidige#${id}`;
+  const { lives, undated } = await restOfLives();
+  const life = lives.find((l) => l.id === id);
+  if (life) return `${eraPath(ERAS.find((era) => livesIn(era, [life]).length > 0)!.id)}#${id}`;
+  const era = undated.find((p) => p.id === id)?.era;
+  return era ? eraPath(era) : null;
+}
+
+/** The whole Bible with those the Bible tells most about, or `only` one time with everyone. */
+export async function Lifetimes({ only }: { only?: Era }) {
   const t = tCtx();
   const locale = currentLocale();
-  const rows = (await people())(LIFETIMES.map(({ id }) => id));
+  const rest = await restOfLives();
+  const everyone = [...LIFETIMES, ...rest.lives];
+  // On the page of one time there is also everybody who lived at the same time as somebody there.
+  const here = only ? livesIn(only, everyone) : [];
+  const [first, last] = [Math.min(...here.map((l) => l.from)), Math.max(...here.map((l) => l.to))];
+  const lives = only ? everyone.filter((l) => l.from <= last && l.to >= first) : LIFETIMES;
+  const undated = only ? rest.undated.filter((p) => p.era === only.id).map(({ id }) => id) : [];
+  const rows = (await people())([...lives.map(({ id }) => id), ...undated]);
+  // Those we know best first, then the others.
+  const byYear = (list: Lifetime[]) => (only ? [...list].sort((a, b) => Number(a.known === 'time') - Number(b.known === 'time') || a.from - b.from) : list);
   const short = rows.map((row) => nameInFigure(row, locale));
+  const times = new Map<string, number>();
+  for (const name of short) times.set(name, (times.get(name) ?? 0) + 1);
   // Two with one name, like the two kings Joram, have what is said about them in brackets too.
-  const names = new Map(rows.map((row, i) => [row.id, short.indexOf(short[i]!) === short.lastIndexOf(short[i]!) ? short[i]! : row.name]));
+  const names = new Map(rows.map((row, i) => [row.id, times.get(short[i]!) === 1 ? short[i]! : row.name]));
   // A person the language has no page for is left out, as everywhere else.
   const known = (id: string) => names.has(id);
   const data = {
     adam: ADAM,
     abraham: ABRAHAM,
-    people: Object.fromEntries(LIFETIMES.filter(({ id }) => known(id)).map((life) => [life.id, {
+    people: Object.fromEntries(lives.filter(({ id }) => known(id)).map((life) => [life.id, {
       name: names.get(life.id), from: life.from, to: life.to, known: life.known, years: yearsOf(t, life), href: lhref(`/personer/${life.id}`),
     }])),
     met: MEETINGS.filter(({ a, b }) => known(a) && known(b)).map(({ a, b, at }) => [a, b, verseRefLabel(...at), urlOf(at)]),
@@ -79,27 +104,39 @@ export async function Lifetimes() {
       <script type="application/json" data-lives>{raw(JSON.stringify(data).replaceAll('<', '\\u003c'))}</script>
       <p class="lt-how">{t('life.how')}</p>
       <nav class="lt-eras" aria-label={t('life.title')}>
-        {ERAS.map(({ id }) => <a class="fl-chip" href={`#tid-${id}`}>{t(`life.era.${id}`)}</a>)}
+        {ERAS.map(({ id }) => <a class="fl-chip" aria-current={only?.id === id ? 'page' : undefined} href={only ? lhref(eraPath(id)) : `#tid-${id}`}>{t(`life.era.${id}`)}</a>)}
       </nav>
       <ul class="lt-legend">
-        {LEGEND.map((how) => <li class={`is-${how}`}><span class="lt-bar" aria-hidden="true"></span>{t(`life.${how}`)}</li>)}
+        {[...LEGEND, ...(only ? ['time' as const] : [])].map((how) => <li class={`is-${how}`}><span class="lt-bar" aria-hidden="true"></span>{t(`life.${how}`)}</li>)}
       </ul>
-      {ERAS.map((era) => (
+      {(only ? [only] : ERAS).map((era) => (
         <section class={`lt-era book-${era.book} book-mark`} id={`tid-${era.id}`} data-from={era.from} data-to={era.to} data-start={era.start}>
           <h2>{t(`life.era.${era.id}`)}</h2>
           <p class="lt-years">{era.id === 'adam' ? t('life.yearsAfter', { years: `0–${era.to - ADAM}` }) : yearsOf(t, era)}</p>
           <div class="lt-chart">
-            <ol>{livesIn(era).filter(({ id }) => known(id)).map((life) => <Life era={era} life={life} name={names.get(life.id)!} />)}</ol>
+            <ol>{byYear(livesIn(era, lives)).filter(({ id }) => known(id)).map((life) => <Life era={era} life={life} name={names.get(life.id)!} />)}</ol>
             <span class="lt-now" hidden></span>
           </div>
           <div class="lt-at" hidden>
             <p><b data-year></b> <span data-count></span></p>
             <input type="range" min={era.from} max={era.to} value={era.start} aria-label={`${t('life.year')}: ${t(`life.era.${era.id}`)}`} />
           </div>
+          {!only && (
+            <p class="lt-all"><a class="fl-link" href={lhref(eraPath(era.id))}>
+              {t('life.all', { n: livesIn(era, everyone).length + rest.undated.filter((p) => p.era === era.id).length })}
+            </a></p>
+          )}
+          {undated.length > 0 && (
+            <div class="lt-undated">
+              <h3>{t('life.undated')}</h3>
+              <ul>{undated.filter(known).map((id) => <li><a href={lhref(`/personer/${id}`)}>{names.get(id)}</a></li>)}</ul>
+            </div>
+          )}
           {era.id === 'jesus' && <p class="lt-note"><WithVerses k="life.risen" at={{ a: [66, 1, 18] }} /></p>}
         </section>
       ))}
-      <section class="lt-chain">
+      {only && <p class="lt-note">{t('life.workedOut')}</p>}
+      {!only && <section class="lt-chain">
         <h2>{t('life.chain')}</h2>
         <p>{t('life.chainText')}</p>
         <ol>
@@ -117,7 +154,7 @@ export async function Lifetimes() {
             );
           })}
         </ol>
-      </section>
+      </section>}
       <p class="lt-note"><WithVerses k="life.reckoned" at={{ a: [1, 5, 0], b: [1, 11, 10, 32], c: [44, 7, 4] }} /></p>
       <dialog class="lt-card" aria-labelledby="lt-card-name">
         <button type="button" class="lt-close" data-close>{t('common.close')}</button>
@@ -127,6 +164,7 @@ export async function Lifetimes() {
         <p><a data-read></a></p>
         <div data-met><h3>{t('life.met')}</h3><ul></ul></div>
         <div data-also><h3>{t('life.also')}</h3><ul></ul></div>
+        {!only && <p><a class="fl-link" data-everyone data-of={JSON.stringify(Object.fromEntries(ERAS.map(({ id, from }) => [lhref(eraPath(id)), from])))}>{t('life.everyone')}</a></p>}
       </dialog>
     </div>
   );

@@ -25,7 +25,7 @@ for (const era of root.querySelectorAll('.lt-era')) {
       const here = life.from <= year && year <= life.to;
       if (here) alive++;
       row.classList.toggle('is-alive', here);
-      row.querySelector('.lt-age').textContent = here && life.known !== 'seen' ? span(life.from, year) : '';
+      row.querySelector('.lt-age').textContent = here && (life.known === 'told' || life.known === 'about') ? span(life.from, year) : '';
     }
     line.style.setProperty('--at', (year - from) / (to - from));
     era.querySelector('[data-year]').textContent = sayYear(year);
@@ -50,8 +50,9 @@ const personAt = () => {
 /** How long the two lived at the same time, as surely as we know it. */
 function sharedText(a, b) {
   const n = sharedYears(a, b);
-  if (n < 1) return '';
   const known = [a.known, b.known];
+  if (known.includes('time')) return t('life.sameTime');
+  if (n < 1) return '';
   if (known.includes('seen')) return t('life.atLeast', { years: years(n) });
   return known.includes('about') ? t('life.roughly', { years: years(n) }) : years(n);
 }
@@ -76,6 +77,8 @@ function openCard(id) {
   const me = people[id];
   const meetings = new Map(met.flatMap(([a, b, label, href]) => (a === id ? [[b, [label, href]]] : b === id ? [[a, [label, href]]] : [])));
   const others = Object.keys(people).filter((other) => other !== id && sharedYears(me, people[other]) !== null);
+  // Those the Bible tells most about come first.
+  others.sort((a, b) => (people[a].known === 'time') - (people[b].known === 'time'));
   const fill = (part, ids) => {
     const box = card.querySelector(part);
     box.hidden = ids.length === 0;
@@ -85,12 +88,15 @@ function openCard(id) {
   fill('[data-also]', others.filter((other) => !meetings.has(other)));
   const name = card.querySelector('h2');
   name.textContent = me.name;
-  card.querySelector('[data-when]').textContent = t(me.known === 'seen' ? 'life.known' : 'life.lived', { years: me.years })
+  card.querySelector('[data-when]').textContent = t({ seen: 'life.known', time: 'life.around' }[me.known] ?? 'life.lived', { years: me.years })
     + (me.known === 'told' ? ` (${years(span(me.from, me.to))})` : '');
   // What is said of Jesus under the bars is said here too.
   const risen = id === 'jesus' ? root.querySelector('#tid-jesus .lt-note').cloneNode(true).childNodes : [];
   card.querySelector('[data-risen]').replaceChildren(...risen);
   Object.assign(card.querySelector('[data-read]'), { href: me.href, textContent: t('life.read', { name: me.name }) });
+  // From those we know best to everyone, on the page of the time this life began in.
+  const everyone = card.querySelector('[data-everyone]');
+  if (everyone) everyone.href = `${Object.entries(JSON.parse(everyone.dataset.of)).findLast(([, from]) => from <= me.from)[0]}#${id}`;
   history.replaceState(history.state, '', `#${id}`);
   if (!card.open) card.showModal();
   card.scrollTop = 0;

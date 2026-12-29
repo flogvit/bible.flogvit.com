@@ -36,6 +36,15 @@ export const LIFE_EN = {
   "life.era.jeremiah": "Judah until the fall of Jerusalem",
   "life.era.exile": "The exile and the return",
   "life.era.jesus": "Jesus and the apostles",
+  "life.time": "Lived roughly at this time",
+  "life.around": "Lived roughly {years}",
+  "life.sameTime": "roughly the same time",
+  "life.all": "See all {n} from this time",
+  "life.everyone": "See everyone, the less known too",
+  "life.undated": "Also from this time, without a year",
+  "life.era.egypt": "Israel in Egypt",
+  "life.era.between": "Between the testaments",
+  "life.workedOut": "The Bible does not say when they lived. Where a father, a mother or a child is known, the years are worked out from the family; otherwise they are only roughly right.",
 };
 
 type LifeDict = Record<keyof typeof LIFE_EN, string>;
@@ -75,6 +84,15 @@ const nb: LifeDict = {
   "life.era.jeremiah": "Juda til Jerusalem faller",
   "life.era.exile": "Eksilet og hjemkomsten",
   "life.era.jesus": "Jesus og apostlene",
+  "life.time": "Levde omtrent på denne tiden",
+  "life.around": "Levde omtrent {years}",
+  "life.sameTime": "omtrent samtidig",
+  "life.all": "Se alle {n} fra denne tiden",
+  "life.everyone": "Se alle, også de mindre kjente",
+  "life.undated": "Også fra denne tiden, uten årstall",
+  "life.era.egypt": "Israel i Egypt",
+  "life.era.between": "Mellom testamentene",
+  "life.workedOut": "Bibelen sier ikke når alle disse levde. Der vi kjenner far, mor eller barn, er årene regnet ut fra slekten. Ellers er de bare omtrentlige.",
 };
 
 const nn: LifeDict = {
@@ -112,6 +130,15 @@ const nn: LifeDict = {
   "life.era.jeremiah": "Juda til Jerusalem fell",
   "life.era.exile": "Eksilet og heimkomsten",
   "life.era.jesus": "Jesus og apostlane",
+  "life.time": "Levde om lag på denne tida",
+  "life.around": "Levde om lag {years}",
+  "life.sameTime": "om lag samtidig",
+  "life.all": "Sjå alle {n} frå denne tida",
+  "life.everyone": "Sjå alle, også dei mindre kjende",
+  "life.undated": "Også frå denne tida, utan årstal",
+  "life.era.egypt": "Israel i Egypt",
+  "life.era.between": "Mellom testamenta",
+  "life.workedOut": "Bibelen seier ikkje når alle desse levde. Der vi kjenner far, mor eller barn, er åra rekna ut frå slekta. Elles er dei berre omtrentlege.",
 };
 
 const sv: LifeDict = {
@@ -149,6 +176,15 @@ const sv: LifeDict = {
   "life.era.jeremiah": "Juda till Jerusalems fall",
   "life.era.exile": "Exilen och hemkomsten",
   "life.era.jesus": "Jesus och apostlarna",
+  "life.time": "Levde ungefär vid den här tiden",
+  "life.around": "Levde ungefär {years}",
+  "life.sameTime": "ungefär samtidigt",
+  "life.all": "Se alla {n} från den här tiden",
+  "life.everyone": "Se alla, även de mindre kända",
+  "life.undated": "Också från den här tiden, utan årtal",
+  "life.era.egypt": "Israel i Egypten",
+  "life.era.between": "Mellan testamentena",
+  "life.workedOut": "Bibeln säger inte när alla dessa levde. Där vi känner till far, mor eller barn är åren uträknade från släkten. Annars är de bara ungefärliga.",
 };
 
 const fr: LifeDict = {
@@ -186,6 +222,15 @@ const fr: LifeDict = {
   "life.era.jeremiah": "Juda jusqu’à la chute de Jérusalem",
   "life.era.exile": "L’exil et le retour",
   "life.era.jesus": "Jésus et les apôtres",
+  "life.time": "Vivait à peu près à cette époque",
+  "life.around": "Époque approximative : {years}",
+  "life.sameTime": "à peu près à la même époque",
+  "life.all": "Voir les {n} personnes de cette époque",
+  "life.everyone": "Voir tout le monde, même les moins connus",
+  "life.undated": "Aussi de cette époque, sans année",
+  "life.era.egypt": "Israël en Égypte",
+  "life.era.between": "Entre les deux Testaments",
+  "life.workedOut": "La Bible ne dit pas quand tous ont vécu. Quand on connaît le père, la mère ou un enfant, les années sont calculées d’après la famille ; sinon, elles sont approximatives.",
 };
 
 const es: LifeDict = {
@@ -223,6 +268,15 @@ const es: LifeDict = {
   "life.era.jeremiah": "Judá hasta la caída de Jerusalén",
   "life.era.exile": "El exilio y el regreso",
   "life.era.jesus": "Jesús y los apóstoles",
+  "life.time": "Vivió aproximadamente en esta época",
+  "life.around": "Época aproximada: {years}",
+  "life.sameTime": "más o menos a la vez",
+  "life.all": "Ver a las {n} personas de esta época",
+  "life.everyone": "Ver a todos, también a los menos conocidos",
+  "life.undated": "También de esta época, sin año",
+  "life.era.egypt": "Israel en Egipto",
+  "life.era.between": "Entre los dos Testamentos",
+  "life.workedOut": "La Biblia no dice cuándo vivieron todos ellos. Si se conoce al padre, a la madre o a un hijo, los años se calculan a partir de la familia; si no, son solo aproximados.",
 };
 
 const fi: LifeDict = {
@@ -260,6 +314,15 @@ const fi: LifeDict = {
   "life.era.jeremiah": "Juuda Jerusalemin tuhoon asti",
   "life.era.exile": "Pakkosiirtolaisuus ja paluu",
   "life.era.jesus": "Jeesus ja apostolit",
+  "life.time": "Eli suunnilleen tähän aikaan",
+  "life.around": "Eli suunnilleen: {years}",
+  "life.sameTime": "suunnilleen samaan aikaan",
+  "life.all": "Katso kaikki {n} tältä ajalta",
+  "life.everyone": "Katso kaikki, myös vähemmän tunnetut",
+  "life.undated": "Myös tältä ajalta, ilman vuosilukua",
+  "life.era.egypt": "Israel Egyptissä",
+  "life.era.between": "Testamenttien välissä",
+  "life.workedOut": "Raamattu ei kerro, milloin he kaikki elivät. Jos isä, äiti tai lapsi tunnetaan, vuodet on laskettu suvun mukaan. Muuten ne ovat vain suuntaa antavia.",
 };
 
 const de: LifeDict = {
@@ -297,6 +360,15 @@ const de: LifeDict = {
   "life.era.jeremiah": "Juda bis zum Fall Jerusalems",
   "life.era.exile": "Das Exil und die Rückkehr",
   "life.era.jesus": "Jesus und die Apostel",
+  "life.time": "Lebte ungefähr in dieser Zeit",
+  "life.around": "Lebte ungefähr: {years}",
+  "life.sameTime": "ungefähr zur selben Zeit",
+  "life.all": "Alle {n} aus dieser Zeit ansehen",
+  "life.everyone": "Alle ansehen, auch die weniger bekannten",
+  "life.undated": "Auch aus dieser Zeit, ohne Jahreszahl",
+  "life.era.egypt": "Israel in Ägypten",
+  "life.era.between": "Zwischen den Testamenten",
+  "life.workedOut": "Die Bibel sagt nicht, wann sie alle lebten. Wo Vater, Mutter oder ein Kind bekannt ist, sind die Jahre aus der Familie errechnet. Sonst sind sie nur ungefähr.",
 };
 
 export const LIFE_DICTS = { nb, nn, sv, fr, es, fi, de };

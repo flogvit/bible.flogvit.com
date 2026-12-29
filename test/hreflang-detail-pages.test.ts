@@ -132,6 +132,8 @@ const FAST_ADRESSE: Record<string, string> = {
   // (`verses.bible`), ikke språk-scopet.
   '/:book/:chapter': '/1mos/1',
   // The ways to every person and story (#343): keys and page numbers in the code.
+  // Who lived at the same time (#486): the times are in the code.
+  '/tidslinje/samtidige/:era': '/tidslinje/samtidige/judges',
   '/personer/side/:page': '/personer/side/2',
   '/personer/rolle/:role': '/personer/rolle/dommer',
   '/personer/rolle/:role/side/:page': '/personer/rolle/konge/side/2',

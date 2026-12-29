@@ -14,6 +14,7 @@ import { Icon } from '../../views/icons.tsx';
 import { Walk, WalkEnd } from '../../views/walk.tsx';
 import { find } from '../../lib/study-lists.ts';
 import { periodYears } from '../../lib/timeline.ts';
+import { ERAS } from '../../lib/lifetimes.ts';
 import { Lifetimes } from '../../views/lifetimes.tsx';
 import { walkWords } from '../../lib/walk-words.ts';
 import { walkShareCard } from '../../lib/share-card.ts';
@@ -713,6 +714,26 @@ r.get('/tidslinje/samtidige', async (c) => {
       scripts={['lifetimes.js']}
     >
       <Lifetimes />
+    </Layout>,
+  );
+});
+
+/** One of the times, with everyone we have a page for. */
+r.get('/tidslinje/samtidige/:era', async (c) => {
+  const t = tFor(c);
+  const era = ERAS.find(({ id }) => id === c.req.param('era'));
+  if (!era) return c.notFound();
+  const name = t(`life.era.${era.id}`);
+  return c.html(
+    <Layout {...layoutProps(c)}
+      {...banded({ book: era.book, title: name, sub: t('life.title'), back: { href: '/tidslinje/samtidige', label: t('life.title') } })}
+      wide
+      title={`${name} — ${t('life.title')} — FLOGVIT.bible`}
+      description={`${name}. ${t('life.meta')}`}
+      styles={[FELLES_CSS, 'lifetimes.css']}
+      scripts={['lifetimes.js']}
+    >
+      <Lifetimes only={era} />
     </Layout>,
   );
 });

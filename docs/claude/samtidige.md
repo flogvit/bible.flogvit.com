@@ -12,6 +12,18 @@ time as, and the verse where the Bible tells that they met.
 - **`src/views/lifetimes.tsx`**, **`public/js/lifetimes.js`**, **`public/css/lifetimes.css`**.
 - **`src/lib/dictionaries-lifetimes.ts`**: the texts in eight languages.
 
+## Everyone else
+
+`/tidslinje/samtidige/:era` has everyone we have a page for, about 1850: those above first,
+then the others. Nobody writes their years. **`src/lib/lifetimes-rest.ts`** works them out
+from the persons in the database, in this order: a sibling, parent or child with years by
+hand, the `lifespan` on the page, the family of those again. Who has none of it is named
+under «Also from this time, without a year», by `era`. Groups, angels and idols (`kind`)
+are not there. A new person in free-bible is on the page after the import.
+
+The years of such a life are never shown as an age or as so many years together, only as
+«roughly the same time».
+
 ## A new person or meeting
 
 One line: `id mark from to`. `=` the Bible gives the age, `~` roughly, `:` only the years

@@ -7,6 +7,8 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { getVerses, initBooks } from '../src/lib/bible.ts';
 import { ADAM, CHAIN, ERAS, LIFETIMES, lifetimeOf, livesIn, MEETINGS, shared } from '../src/lib/lifetimes.ts';
+import { restOf, yearsIn } from '../src/lib/lifetimes-rest.ts';
+import { personRows, restOfLives } from '../src/lib/study-lists.ts';
 // @ts-expect-error — shared client module without types
 import { span } from '../public/js/life-years.js';
 import { Chrome, type Page } from './chrome-cdp.ts';
@@ -77,7 +79,49 @@ describe('the page', () => {
   test('a person who is on it leads there, and one who is not does not', async () => {
     const page = async (id: string) => (await app.request(`/nb/personer/${id}`)).text();
     expect(await page('sem')).toContain(`/nb${PATH}#sem`);
-    expect(await page('kain')).not.toContain(PATH);
+    expect(await page('gabriel')).not.toContain(PATH);
+  });
+});
+
+describe('the rest of the people', () => {
+  test('the years on their own page are read', () => {
+    expect(yearsIn('ca. 1050–1010 f.Kr.')).toEqual([-1050, -1010]);
+    expect(yearsIn('ca. 1000 f.Kr.')).toEqual([-1020, -980]);
+    expect(yearsIn('ca. 500-tallet f.Kr.')).toEqual([-599, -500]);
+    expect(yearsIn('ca. 600–500-tallet f.Kr.')).toEqual([-699, -500]);
+    expect(yearsIn('6. århundre f.Kr.')).toEqual([-599, -500]);
+    expect(yearsIn('1. århundre e.Kr.')).toEqual([1, 100]);
+    expect(yearsIn('ca. 51 f.Kr. - 21 e.Kr.')).toEqual([-51, 21]);
+    expect(yearsIn('død 727 f.Kr.')).toEqual([-767, -727]);
+    expect(yearsIn('ca. 1530–1407 f.Kr. (døde 123 år gammel)')).toEqual([-1530, -1407]);
+    for (const nothing of ['?', 'Før syndfloden', 'levde 137 år', undefined]) expect(yearsIn(nothing)).toBeNull();
+  });
+
+  test('a child is a generation after the parent, also when the page says another year', () => {
+    const { lives, undated } = restOf([
+      { id: 'a', era: 'patriarchs', father: 'ismael', lifespan: 'ca. 1700 f.Kr.' },
+      { id: 'b', era: 'patriarchs', father: 'a' },
+      { id: 'c', era: 'return' },
+    ]);
+    expect(lives.map(({ id, from }) => [id, from])).toEqual([['a', life('ismael').from + 30], ['b', life('ismael').from + 60]]);
+    expect(undated).toEqual([{ id: 'c', era: 'exile' }]);
+  });
+
+  test('everyone we have a page for is on the page of a time, and nobody else', async () => {
+    const all = (await personRows()).filter((p) => !p.kind).map((p) => p.id);
+    const found = new Set<string>();
+    for (const era of ERAS) {
+      const html = await (await app.request(`/nb${PATH}/${era.id}`)).text();
+      for (const [, id] of html.matchAll(/<li[^>]*>\s*<a href="\/nb\/personer\/([^"]+)"/g)) found.add(id!);
+    }
+    expect(all.length).toBeGreaterThan(1800);
+    expect(all.filter((id) => !found.has(id))).toEqual([]);
+    expect([...found].filter((id) => !all.includes(id))).toEqual([]);
+  });
+
+  test('their years are whole, and in a time', async () => {
+    const { lives } = await restOfLives();
+    expect(lives.filter((l) => !Number.isInteger(l.from) || !Number.isInteger(l.to) || l.from > l.to || l.from === 0 || l.to === 0 || !ERAS.some((era) => livesIn(era, lives).includes(l)))).toEqual([]);
   });
 });
 
@@ -88,7 +132,7 @@ describe('in the browser', () => {
   beforeAll(async () => {
     server = startServer({ fetch: (req) => app.fetch(req) });
     chrome = await Chrome.launch();
-    page = await chrome.open(`http://localhost:${server.port}/nb${PATH}`);
+    page = await chrome.open(new URL(`/nb${PATH}`, server.url).href);
     await page.setViewport({ width: 390, height: 800 });
   });
   afterAll(async () => { await chrome?.close(); server?.stop(true); });

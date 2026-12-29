@@ -13,27 +13,31 @@ import { sharedYears } from '../../public/js/life-years.js';
 
 export const ADAM = -4174;
 export const ABRAHAM = -2166;
+export const FLOOD = ADAM + 1656;
 
 /**
  * How we know the years.
  * `told`: the Bible gives the length of the life, or the age when something with a known year happened.
  * `about`: the life is known roughly.
  * `seen`: the years we meet the person in the text, or a reign. The life was longer.
+ * `time`: only roughly which time, worked out in lifetimes-rest.ts.
  */
-export type Known = 'told' | 'about' | 'seen';
+export type Known = 'told' | 'about' | 'seen' | 'time';
 export interface Lifetime { id: string; from: number; to: number; known: Known }
 
 export interface Era { id: EraId; from: number; to: number; /** The year the slider starts at. */ start: number; /** The colour of a book from that time. */ book: number }
-export type EraId = 'adam' | 'abraham' | 'moses' | 'judges' | 'david' | 'elijah' | 'jeremiah' | 'exile' | 'jesus';
+export type EraId = 'adam' | 'abraham' | 'egypt' | 'moses' | 'judges' | 'david' | 'elijah' | 'jeremiah' | 'exile' | 'between' | 'jesus';
 export const ERAS: Era[] = [
   { id: 'adam', from: ADAM, to: ABRAHAM, start: ADAM + 900, book: 1 },
   { id: 'abraham', from: ABRAHAM, to: -1780, start: -2030, book: 13 },
+  { id: 'egypt', from: -1779, to: -1531, start: -1650, book: 5 },
   { id: 'moses', from: -1530, to: -1370, start: -1445, book: 2 },
   { id: 'judges', from: -1370, to: -1050, start: -1100, book: 7 },
   { id: 'david', from: -1050, to: -931, start: -1015, book: 10 },
   { id: 'elijah', from: -930, to: -723, start: -865, book: 12 },
   { id: 'jeremiah', from: -722, to: -587, start: -625, book: 24 },
   { id: 'exile', from: -586, to: -425, start: -540, book: 27 },
+  { id: 'between', from: -424, to: -41, start: -165, book: 39 },
   { id: 'jesus', from: -40, to: 100, start: 29, book: 43 },
 ];
 
@@ -48,6 +52,8 @@ const read = (lines: string, zero = 0): Lifetime[] => lines.trim().split('\n').m
 const GENESIS = read(`
   adam = 0 930
   eva : 0 130
+  kain : 1 130
+  abel : 1 130
   set = 130 1042
   enosj = 235 1140
   kenan = 325 1235
@@ -85,6 +91,11 @@ const AFTER = read(`
   esau : -2006 -1886
   rakel : -1929 -1906
   lea : -1922 -1909
+  bilha : -1920 -1909
+  silpa : -1920 -1909
+  ketura : -2028 -1991
+  efraim-josefs-sonn : -1880 -1805
+  manasse-josefs-sonn : -1880 -1805
   ruben : -1921 -1859
   simeon-leas-sonn : -1920 -1859
   levi-leas-sonn ~ -1919 -1782
@@ -306,7 +317,7 @@ const all = [...GENESIS, ...AFTER];
 /** Everyone, by the year they are first known. */
 export const LIFETIMES: Lifetime[] = all.map((life, i) => ({ life, i })).sort((a, b) => a.life.from - b.life.from || a.i - b.i).map(({ life }) => life);
 export const lifetimeOf = (id: string) => LIFETIMES.find((life) => life.id === id);
-export const livesIn = (era: Era) => LIFETIMES.filter(({ from, to }) => from <= era.to && (to > era.from || from === to && from === era.from));
+export const livesIn = (era: Era, lives: readonly Lifetime[] = LIFETIMES) => lives.filter(({ from, to }) => from <= era.to && (to > era.from || from === to && from === era.from));
 
 type Years = Pick<Lifetime, 'from' | 'to'>;
 /** Years the two shared, or null when one was gone before the other is known. */

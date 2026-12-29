@@ -6,6 +6,7 @@
 // Kept per content language, and read again when an import has changed the
 // content (`sync_version`), looked at no more often than every 30 seconds.
 
+import { restOf, type Rest, type Told } from './lifetimes-rest.ts';
 import { wordPattern } from './word-match.ts';
 import { defaultBibleForLanguage, getAllPersonsData, getAllReadingPlansList, getAllStories, getReadingPlanChapterSets, type PersonKind, type StoryData, type StoryReference } from './bible.ts';
 import { booksData } from './books-data.ts';
@@ -151,6 +152,18 @@ export const personRows = async () =>
       .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, lang) || (a.id < b.id ? -1 : 1)), await personLanguage());
 
 const byId = new WeakMap<PersonRow[], Map<string, PersonRow>>();
+
+/** When those lived who have no years written by hand. The same for every language, and read out of the Norwegian text, as the families are. */
+export const restOfLives = async (): Promise<Rest> =>
+  (await keptPerLanguage<Rest>('lifetimes-rest', async () => {
+    const rows = (await getSql()`
+      SELECT JSON_EXTRACT(content, '$.id') AS id, JSON_EXTRACT(content, '$.era') AS era, JSON_EXTRACT(content, '$.lifespan') AS lifespan,
+        JSON_EXTRACT(content, '$.kind') AS kind, JSON_EXTRACT(content, '$.family') AS family
+      FROM persons WHERE language = 'nb'`) as Record<'id' | 'era' | 'lifespan' | 'kind' | 'family', unknown>[];
+    // The driver gives a JSON value as it is written, or already read.
+    const read = (value: unknown) => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch { return value; } };
+    return [restOf(rows.filter((row) => !read(row.kind)).map((row) => ({ ...read(row.family), id: read(row.id), era: read(row.era), lifespan: read(row.lifespan) }) as Told))];
+  }, ''))[0]!;
 
 /** Look people up by id; an id nobody has is left out. */
 export async function people(): Promise<(ids: readonly string[]) => PersonRow[]> {
