@@ -219,7 +219,18 @@ const NAMES_SQL = {
   persons: "SELECT content->>'$.id' AS id, content->>'$.name' AS name, content->'$.aliases' AS aliases FROM persons WHERE language <> ? AND JSON_VALID(content)",
   stories: 'SELECT slug AS id, title AS name, NULL AS aliases FROM stories WHERE language <> ?',
   number_symbolism: "SELECT number AS id, content->>'$.meaning' AS name, NULL AS aliases FROM number_symbolism WHERE language <> ? AND JSON_VALID(content)",
+  // The site asks for these through its search index; the packs of the apps have them from here (#465).
+  themes: "SELECT name AS id, IF(JSON_VALID(content), content->>'$.title', name) AS name, NULL AS aliases FROM themes WHERE language <> ?",
+  prophecies: 'SELECT id, title AS name, NULL AS aliases FROM prophecies WHERE language <> ?',
+  gospel_parallels: 'SELECT id, title AS name, NULL AS aliases FROM gospel_parallels WHERE language <> ?',
+  timeline_events: 'SELECT id, title AS name, NULL AS aliases FROM timeline_events WHERE language <> ?',
+  days: "SELECT content->>'$.id' AS id, content->>'$.name' AS name, NULL AS aliases FROM days WHERE language <> ?",
+  reading_plans: 'SELECT id, name, NULL AS aliases FROM reading_plans WHERE language <> ?',
 };
+export const NAMED_TABLES = Object.keys(NAMES_SQL) as (keyof typeof NAMES_SQL)[];
+
+/** «Kongen» is an other name of David, and of everybody else who was king. */
+export const COMMON_ALIAS = /^(kongen|the king|dronningen|the queen|profeten|the prophet|presten|the priest)$/iu;
 
 /** What people, stories or numbers are called in the other languages we have them in (#463). */
 export async function namesElsewhere(table: keyof typeof NAMES_SQL, lang = currentContentLanguage()): Promise<(id: string | number) => string[]> {
@@ -229,7 +240,7 @@ export async function namesElsewhere(table: keyof typeof NAMES_SQL, lang = curre
     for (const { id, name, aliases } of rows) {
       const also = (typeof aliases === 'string' ? JSON.parse(aliases) : aliases) as string[] | null;
       const all = byId.get(String(id)) ?? new Set<string>();
-      for (const n of [name, ...(also ?? [])]) if (n) all.add(n.toLowerCase());
+      for (const n of [name, ...(also ?? [])]) if (n && !COMMON_ALIAS.test(n)) all.add(n.toLowerCase());
       byId.set(String(id), all);
     }
     return [new Map([...byId].map(([id, all]) => [id, [...all]]))];

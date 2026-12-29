@@ -19,6 +19,8 @@ import { OWN_EDITIONS } from '../src/lib/editions.ts';
 import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
+import type { SearchWords } from '../src/lib/search-words.ts';
+import { COMMON_ALIAS, NAMED_TABLES, namesElsewhere } from '../src/lib/study-lists.ts';
 import { PACK_FORMAT, STUDY_TABLES, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
 import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../src/lib/references.ts';
 import { churchYearForPacks, dayBook } from '../src/lib/church-year.ts';
@@ -169,6 +171,22 @@ async function personLinks(tables: Table[]): Promise<Table> {
   return table;
 }
 
+/** What a thing is called beside its title: `own` in the language of the pack, `elsewhere` in the others, because a name is found in every language (#463). */
+async function alsoCalled(tables: Table[], language: string): Promise<Table> {
+  const rows: Value[][] = [];
+  const people = tables.find((t) => t.name === 'persons')!.rows;
+  const aliases = new Map(people.map(([id, content]) => [id, ((JSON.parse(String(content)) as { aliases?: string[] }).aliases ?? []).filter((name) => !COMMON_ALIAS.test(name))]));
+  for (const kind of NAMED_TABLES) {
+    const namesOf = await namesElsewhere(kind, language);
+    for (const [id] of tables.find((t) => t.name === kind)!.rows) {
+      const elsewhere = namesOf(id as string | number).toSorted();
+      const own = (kind === 'persons' ? aliases.get(id) : undefined) ?? [];
+      if (own.length || elsewhere.length) rows.push([kind, String(id), JSON.stringify(own), JSON.stringify(elsewhere)]);
+    }
+  }
+  return { name: 'also_called', columns: ['kind', 'id', 'own', 'elsewhere'], rows, index: 'kind' };
+}
+
 /** The dates as the lectionary has them, the liturgical colour of each day, and which day of the year a reading is. */
 async function churchYear(tables: Table[], language: string) {
   const rowsOf = (name: string) => tables.find((t) => t.name === name)!.rows;
@@ -233,6 +251,7 @@ async function studyPack(out: string, language: string): Promise<Pack | null> {
   await churchYear(tables, language);
   tables.push(await editionFacts());
   tables.push(await personLinks(tables));
+  tables.push(await alsoCalled(tables, language));
   return { id: `study/${language}`, kind: 'study', language, parts: [await writePart(out, `study/${language}`, tables)] };
 }
 
@@ -324,10 +343,15 @@ async function wordPacks(out: string, wanted: (id: string) => boolean): Promise<
 async function searchPacks(out: string, wanted: (id: string) => boolean): Promise<Pack[]> {
   const rows = await query<{ key: string; value: string }>("SELECT `key`, value FROM db_meta WHERE `key` LIKE 'search\\_words/%' ORDER BY `key`");
   const packs: Pack[] = [];
-  for (const { key, value } of rows) {
-    const language = key.slice(key.indexOf('/') + 1);
+  const all = rows.map(({ key, value }) => ({ language: key.slice(key.indexOf('/') + 1), words: JSON.parse(value) as SearchWords }));
+  for (const { language, words } of all) {
     if (!wanted(`search/${language}`)) continue;
-    packs.push({ id: `search/${language}`, kind: 'search', language, parts: [await writePart(out, `search/${language}`, [{ name: 'words', columns: ['json'], rows: [[compact(value)]] }])] });
+    // `also`: what the passage is called in the other languages (#465).
+    const passages = words.passages.map((p) => {
+      const same = all.flatMap(({ words: { passages: other } }) => (other === words.passages ? [] : other.filter((o) => o.book === p.book && o.chapter === p.chapter && o.from === p.from && o.to === p.to)));
+      return { ...p, also: [...new Set(same.flatMap((o) => o.names))].filter((n) => !p.names.includes(n)).sort() };
+    });
+    packs.push({ id: `search/${language}`, kind: 'search', language, parts: [await writePart(out, `search/${language}`, [{ name: 'words', columns: ['json'], rows: [[JSON.stringify({ ...words, passages })]] }])] });
   }
   return packs;
 }

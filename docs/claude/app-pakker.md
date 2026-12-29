@@ -34,6 +34,10 @@ already is not written again, and old files are left: an app may be fetching one
   of the church year a reading is (`reading_days`, and the dates and colour in `days`),
   and what the page about each edition says (`editions`, all of them in every study
   pack, because a reader wants to know before fetching one).
+- **A study pack has the names of the other languages too** (`also_called`, from
+  `namesElsewhere()`), and a search pack those of the passages (`also`): «John the Baptist»
+  is found in a pack in bokmål (#465). They are asked only when nothing is called that in
+  the reader's own language. A new content language needs nothing.
 - **The search text is folded by `src/lib/search-fold.ts`.** The app has the same
   function in Swift, held equal by `test/search-fold.fixture.json`. Change both.
 
