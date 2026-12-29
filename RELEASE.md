@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-29 — A picture for the walk through time
+
+**Polish**
+- A link to the walk through time shows the road through the Red Sea when you share it, with the title in your language.
+
 ## 2026-12-29 — Walk through time
 
 **New features**

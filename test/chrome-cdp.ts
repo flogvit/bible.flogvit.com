@@ -749,9 +749,9 @@ export class Page {
    * viewportet, ikke dokumentets fulle høyde. Deklarerer vi 1200x630 og
    * leverer noe annet, beskriver taggene et bilde som ikke finnes.
    */
-  async screenshot(): Promise<Uint8Array> {
+  async screenshot(picture: { format: 'png' } | { format: 'jpeg'; quality: number } = { format: 'png' }): Promise<Uint8Array> {
     const { data } = await this.repeatable('screenshot()', (left) =>
-      this.chrome.call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }, this.sessionId, left()),
+      this.chrome.call('Page.captureScreenshot', { ...picture, captureBeyondViewport: false }, this.sessionId, left()),
     );
     return Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0));
   }
