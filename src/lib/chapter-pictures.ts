@@ -30,7 +30,7 @@ export function chapterPicture(book: number, chapter: number): ChapterPicture | 
   return { things, verse };
 }
 
-interface Drawing {
+export interface Drawing {
   box: [x: number, y: number, width: number, height: number];
   inside: string;
 }
@@ -38,7 +38,7 @@ interface Drawing {
 let drawings: Map<string, Drawing> | undefined;
 
 /** The things as they are drawn, read once. */
-function drawn(): Map<string, Drawing> {
+export function drawn(): Map<string, Drawing> {
   if (!drawings) {
     const file = readFileSync(new URL('../../public/img/things.svg', import.meta.url), 'utf8');
     drawings = new Map(

@@ -64,6 +64,7 @@ import {
   type CommentaryWorkMeta,
 } from '../src/lib/commentary.ts';
 import { searchWordsKey, type NamedPassage, type SearchWords } from '../src/lib/search-words.ts';
+import { TIMELINE_IMPORT_RULES, timelineEventId, type TimelineOwner } from '../src/lib/timeline.ts';
 
 // Kilde for bibelinnhold: FREE_BIBLE_DIR (se import-utils.ts). Standard er
 // ../free-bible relativt til cwd, som er en symlink til det ekte free-bible-repoet.
@@ -1048,6 +1049,10 @@ interface RawTimelineEvent {
   references?: RawTimelineRef[];
 }
 
+/** The ids of the language that is being read, and those one timeline used twice. */
+const timelineIds = new Set<string>();
+let usedTwice: string[] = [];
+
 /**
  * Én hendelse med referansene sine. Bibel- og verdenstidslinjen har perioder og
  * regioner; bok-tidslinjen har bok og seksjon — og der bærer referansene ikke
@@ -1060,9 +1065,13 @@ async function insertTimelineEvent(
   place: { periodId: string | null; region: string | null; bookId: number | null; sectionId: string | null },
   language: string,
 ): Promise<void> {
+  const owner: TimelineOwner = timelineType === 'books' ? place.bookId! : timelineType;
+  const id = timelineEventId(event.id, owner, timelineIds);
+  if (!id.endsWith(event.id)) usedTwice.push(id);
+  // INSERT, and not REPLACE: an id that is there already is an event about to be lost.
   await tx`
-    REPLACE INTO timeline_events (id, title, description, year, year_display, period_id, importance, sort_order, timeline_type, region, book_id, section_id, language)
-    VALUES (${event.id}, ${event.title}, ${event.description || null}, ${event.year || null}, ${event.year_display || null}, ${place.periodId}, ${event.importance || 'minor'}, ${event.sort_order}, ${timelineType}, ${place.region}, ${place.bookId}, ${place.sectionId}, ${language})
+    INSERT INTO timeline_events (id, title, description, year, year_display, period_id, importance, sort_order, timeline_type, region, book_id, section_id, language)
+    VALUES (${id}, ${event.title}, ${event.description || null}, ${event.year || null}, ${event.year_display || null}, ${place.periodId}, ${event.importance || 'minor'}, ${event.sort_order}, ${timelineType}, ${place.region}, ${place.bookId}, ${place.sectionId}, ${language})
   `;
   for (const ref of event.references ?? []) {
     const verseStart = ref.verseStart ?? ref.verse ?? 1;
@@ -1070,7 +1079,7 @@ async function insertTimelineEvent(
     const bookId = timelineType === 'books' ? place.bookId : ref.book;
     await tx`
       INSERT INTO timeline_references (event_id, book_id, chapter, verse_start, verse_end, language)
-      VALUES (${event.id}, ${bookId}, ${ref.chapter}, ${verseStart}, ${verseEnd}, ${language})
+      VALUES (${id}, ${bookId}, ${ref.chapter}, ${verseStart}, ${verseEnd}, ${language})
     `;
   }
 }
@@ -1167,9 +1176,11 @@ async function importBookTimelines(tx: SQL, lang: string): Promise<{ books: numb
 
 for (const lang of contentLanguages('timeline')) {
   const combinedContent = readAllTimelineFiles(timelineDir(lang));
-  const contentHash = computeHash(combinedContent);
+  const contentHash = computeHash(`rules:${TIMELINE_IMPORT_RULES}` + combinedContent);
 
   if (isFullImport || hasContentChangedCached('timeline', 'data', contentHash, lang)) {
+    timelineIds.clear();
+    usedTwice = [];
     await sql.begin(async (tx) => {
       // Tidslinjen importeres i sin helhet, men bare for DETTE språket — en
       // usscopet DELETE ville tømt de andre språkene.
@@ -1189,6 +1200,7 @@ for (const lang of contentLanguages('timeline')) {
       // Import book timelines
       const bookResult = await importBookTimelines(tx, lang);
       console.log(`${forLang(lang)} Bøker: ${bookResult.books} bøker, ${bookResult.sections} seksjoner, ${bookResult.events} hendelser`);
+      if (usedTwice.length) console.log(`${forLang(lang)} Same id twice in free-bible, both kept: ${usedTwice.join(', ')}`);
 
       const totalEvents = bible.events + world.events + bookResult.events;
       await setContentHash(tx, 'timeline', 'data', contentHash, lang);

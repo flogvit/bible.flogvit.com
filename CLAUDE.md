@@ -92,7 +92,8 @@ exit 1), Strong's (#202), lesesporing (#16), sync-singletons (#132: fravær er
 aldri en sletting), offline (#14, #136), «Ny versjon» (#161), verslister (#133),
 kommentarer (#269) og API-dokumentasjonen (#114: ny rute ⇒ dokumentert eller rød).
 
-Les `docs/claude/funksjoner.md` før du endrer noen av dem.
+Les `docs/claude/funksjoner.md` før du endrer noen av dem, og
+`docs/claude/vandring.md` før du endrer vandringen gjennom tiden (`/tidslinje/vandring`).
 
 Innholdspakkene til appene (`flogvit-com-bibel-app`, #406) bygges av
 `scripts/build-packs.ts`: ny innholdstabell ⇒ i en pakke eller i `NOT_IN_PACKS`.

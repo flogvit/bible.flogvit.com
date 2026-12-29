@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-29 — Walk through time
+
+**New features**
+- The timeline is also a road you can walk. Scroll down to go from the first light to the new city, past 161 stops with a drawing, a year and a verse. You find it at the top of the timeline.
+
+**Bug fixes**
+- 47 events were missing from the timeline, among them David and Goliath, the dedication of the temple and the fall of Jerusalem. They are there now.
+- A search shows an event once, and opens it at its own place on the timeline.
+
 ## 2026-12-29 — Less memory for the search
 
 **Behind the scenes**

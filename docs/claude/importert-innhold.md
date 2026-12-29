@@ -46,6 +46,13 @@ adresse vi ikke har.**
 - **Kapittelantall har ÉN sannhet: `books-data.ts`** (#46, bifunn). Hebraisk
   versifisering (Joel 4, Malaki 3); `syncBookChapters()` holder `books.chapters` i
   takt ved hver deploy.
+- **An event on one timeline never takes the place of one on another.** The Bible's,
+  the world's and the books' are written apart in free-bible and use the same ids.
+  `timelineEventId()` (`src/lib/timeline.ts`) says whose an id is, `9.david-goliath` and
+  `world.rome-founded`; the Bible's keep theirs, for they are addresses. The import
+  INSERTs, never REPLACEs, and reports an id that one timeline has used twice. Kept in
+  another way ⇒ raise `TIMELINE_IMPORT_RULES`, or nothing is read again. Guard:
+  `test/timeline.test.ts`.
 - **#92 En lesning som krysser et kapittelskille** oversettes ved endene og fylles
   mot `verse-counts.ts` (`src/lib/reading-ref.ts`); etiketten bygges av VERSENE
   (`formatVerseRefLabel()`), aldri av markupen med `@mapping`.

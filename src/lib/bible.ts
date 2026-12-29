@@ -2672,13 +2672,18 @@ export async function searchTimelineEvents(
   const match = everyWordIn(['title', 'description'], query);
   if (!match) return [];
 
-  return await inLanguage(lang, (language) => sql.unsafe(
+  const found = await inLanguage(lang, (language) => sql.unsafe(
     `SELECT id, title, description, year_display, timeline_type, period_id
      FROM timeline_events
      WHERE language = ? AND ${match.where}
      ORDER BY sort_order, seq
      LIMIT 20`, [language, ...match.params]
   ) as Promise<TimelineSearchResult[]>);
+  // The books tell of the same events on their own timelines: each title once, and the Bible's, which have an address, before the others.
+  const isBible = (e: TimelineSearchResult) => e.timeline_type === 'bible';
+  const first = new Map<string, TimelineSearchResult>();
+  for (const e of [...found.filter(isBible), ...found]) if (!first.has(e.title)) first.set(e.title, e);
+  return found.filter((e) => isBible(e) || first.get(e.title) === e);
 }
 
 export interface GospelParallelSearchResult {
