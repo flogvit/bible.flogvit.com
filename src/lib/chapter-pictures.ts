@@ -35,21 +35,24 @@ export interface Drawing {
   inside: string;
 }
 
-let drawings: Map<string, Drawing> | undefined;
+const files = new Map<string, Map<string, Drawing>>();
 
-/** The things as they are drawn, read once. */
-export function drawn(): Map<string, Drawing> {
+/** The symbols in a file in public/img as they are drawn, read once. */
+export function symbolsIn(name: 'things' | 'themes'): Map<string, Drawing> {
+  let drawings = files.get(name);
   if (!drawings) {
-    const file = readFileSync(new URL('../../public/img/things.svg', import.meta.url), 'utf8');
+    const file = readFileSync(new URL(`../../public/img/${name}.svg`, import.meta.url), 'utf8');
     drawings = new Map(
       [...file.matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)"[^>]*>(.*?)<\/symbol>/gs)].map(([, id, box, inside]) => [
         id!,
         { box: box!.split(' ').map(Number) as Drawing['box'], inside: inside! },
       ]),
     );
+    files.set(name, drawings);
   }
   return drawings;
 }
+export const drawn = () => symbolsIn('things');
 
 const round = (n: number) => Math.round(n * 100) / 100;
 

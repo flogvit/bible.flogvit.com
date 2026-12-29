@@ -22,6 +22,7 @@ import { InlineRefs } from './inline-refs.tsx';
 import { Markdown } from './markdown.tsx';
 import { FilmList, filmsRow } from './films.tsx';
 import { PersonFace } from './person.tsx';
+import { ThemePicture } from './theme.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
 import { WorkItem } from './verse-panel.tsx';
@@ -171,7 +172,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
             <ul class="rd-list">
               {data.themes.map((theme) => (
                 <li>
-                  <a href={lhref(`/temaer/${theme.name || String(theme.id)}`)}>{theme.title || theme.name}</a>
+                  <a class="rd-person" href={lhref(`/temaer/${theme.name || String(theme.id)}`)}><ThemePicture id={theme.name} cls="person-theme" later />{theme.title || theme.name}</a>
                 </li>
               ))}
             </ul>

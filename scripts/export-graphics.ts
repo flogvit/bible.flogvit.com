@@ -14,6 +14,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { getAllThemes, themeTitle } from '../src/lib/bible.ts';
 import { bookName, booksData } from '../src/lib/books-data.ts';
 import { chapterPicture, pictureSvg } from '../src/lib/chapter-pictures.ts';
 import { coverVerse } from '../src/lib/covers.ts';
@@ -22,6 +23,7 @@ import { LOCALES } from '../src/lib/i18n.ts';
 import { pictureVerse } from '../src/lib/person-pictures.ts';
 import pictures from '../src/lib/person-pictures.json' with { type: 'json' };
 import { people } from '../src/lib/study-lists.ts';
+import { themePicture } from '../src/lib/theme-pictures.ts';
 import { PATHS } from '../src/views/icons.tsx';
 import { TRIBES } from '../src/views/tribe-signs.ts';
 import { PersonArt } from '../src/views/person.tsx';
@@ -31,9 +33,9 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
 /** What the drawings are made of. A change in one of them is a change in the files. */
 const SOURCES = [
-  'public/img/covers.svg', 'public/img/people.svg', 'public/img/things.svg', 'public/img/sky.svg',
+  'public/img/covers.svg', 'public/img/people.svg', 'public/img/things.svg', 'public/img/sky.svg', 'public/img/themes.svg',
   'public/css/covers.css', 'public/css/people.css', 'public/css/sky.css', 'public/js/chapter-lines.js',
-  'src/lib/person-pictures.json', 'src/lib/cover-verses.json', 'src/views/tribe-signs.ts', 'src/views/person.tsx', 'scripts/export-graphics.ts',
+  'src/lib/person-pictures.json', 'src/lib/cover-verses.json', 'src/lib/theme-pictures.json', 'src/views/tribe-signs.ts', 'src/views/person.tsx', 'scripts/export-graphics.ts',
   'src/views/icons.tsx', 'src/views/chapter-figures.tsx', 'public/css/figures.css', 'scripts/export-figures.ts',
 ];
 /** The words in the figures, in every language. */
@@ -115,7 +117,7 @@ function attributes(style: string): string {
 
 interface Symbol { viewBox: string; aspect: string; inside: string }
 const SHEETS = new Map(
-  ['covers', 'people', 'things', 'sky'].map((sheet) => [
+  ['covers', 'people', 'things', 'sky', 'themes'].map((sheet) => [
     sheet,
     new Map(
       [...read(`public/img/${sheet}.svg`).matchAll(/<symbol ([^>]*)>(.*?)<\/symbol>/gs)].map(([, attrs, inside]) => [
@@ -168,8 +170,10 @@ function file(title: string, viewBox: string, inside: string, background?: strin
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><title>${escaped(title)}</title><desc>${CREDIT}</desc>${ground}${inside}</svg>\n`;
 }
 
-/** A third of the way to white, where skin and cloth would be the colour of the ground (people.css). */
+/** Halfway to white, where skin and cloth would be the colour of the ground (people.css). */
 const paler = (hex: string) => `#${[1, 3, 5].map((i, n) => Math.round((parseInt(hex.slice(i, i + 2), 16) + [0xff, 0xf8, 0xea][n]!) / 2).toString(16).padStart(2, '0')).join('')}`;
+/** What is behind a person or a theme (`.person-frame`). */
+const ground = (id: number) => (id >= 42 && id <= 44 ? paler(book(id)['--a']!) : book(id)['--a']);
 
 // ── The files ──
 
@@ -201,13 +205,20 @@ export async function drawings(): Promise<(Drawn & { svg: string })[]> {
     if (!person) continue;
     const from = pictureVerse(id);
     const gold = person.book >= 40 && person.book <= 44 ? PALE_GOLD : CLASSES.get('person')!;
-    const pale = person.book >= 42 && person.book <= 44;
     const page = String(PersonArt({ id }));
     const inside = withSymbols(page.replace(/^<svg([^>]*?)>(.*)<\/svg>$/s, (_, attrs: string, all: string) => `<g class="${attrs.match(/class="([^"]*)"/)![1]}">${all}</g>`));
     out.push({
       file: `people/${id}.svg`, kind: 'person', title: person.name, ...(from && { verse: verse(...from) }),
-      svg: file(person.name, '0 0 120 120', still(inside, { ...book(person.book), ...gold }), pale ? paler(book(person.book)['--a']!) : book(person.book)['--a']),
+      svg: file(person.name, '0 0 120 120', still(inside, { ...book(person.book), ...gold }), ground(person.book)),
     });
+  }
+
+  const names = new Map((await getAllThemes('en')).map((theme) => [theme.name, themeTitle(theme)]));
+  for (const [id, { viewBox, inside }] of SHEETS.get('themes')!) {
+    const theme = id.replace('theme-', '');
+    const [from, chapter, v] = themePicture(theme)!;
+    const title = names.get(theme) ?? theme;
+    out.push({ file: `themes/${theme}.svg`, kind: 'theme', title, verse: verse(from, chapter, v), svg: file(title, viewBox, still(inside, book(from)), ground(from)) });
   }
 
   // A thing has the colours of the first book it stands in.

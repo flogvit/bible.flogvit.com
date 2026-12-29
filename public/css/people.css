@@ -61,6 +61,7 @@
 .person-tile { width: 100%; aspect-ratio: 1; border-radius: 16px; }
 .person-wide { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; }
 .person-day { width: 76px; aspect-ratio: 4 / 3; border-radius: 11px; }
+.person-theme { width: 60px; aspect-ratio: 4 / 3; border-radius: 11px; }
 .person-group { width: 112px; aspect-ratio: 4 / 3; border-radius: 14px; }
 .person-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
 

@@ -14,7 +14,7 @@ import { startServer } from './test-server.ts';
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const read = (path: string) => readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8');
-const FILES = ['img/covers.svg', 'img/sky.svg', 'img/people.svg', 'img/things.svg'];
+const FILES = ['img/covers.svg', 'img/sky.svg', 'img/people.svg', 'img/things.svg', 'img/themes.svg'];
 
 let server: ReturnType<typeof Bun.serve>;
 let chrome: Chrome;
@@ -25,15 +25,15 @@ const drawings = (svg: string) => [...svg.matchAll(/<symbol\b[^>]*\bid="([\w-]+)
 /** Every drawing of a file on one page; `drawn` leaves out everything that can move it. */
 function sheet(file: string, drawn: boolean, live = 0): string {
   const svg = read(file);
-  // In the pictures of the people the same style also says where a thing is, so
-  // there only the movement is taken out of it.
-  const still = file === 'img/people.svg' ? svg.replace(/var\(--\w+,0\)/g, '0') : svg.replace(/ style="[^"]*calc[^"]*"/g, '');
+  // In the pictures of the people the same style also says where a thing is, and in
+  // those of the themes how strong a light is, so there only the movement is taken out of it.
+  const still = file === 'img/people.svg' || file === 'img/themes.svg' ? svg.replace(/var\(--\w+,0\)/g, '0') : svg.replace(/ style="[^"]*calc[^"]*"/g, '');
   const symbols = drawn ? still : svg;
   const boxes = drawings(svg).map(([, id, box]) => {
     const book = /^cover-(\d+)$/.exec(id!)?.[1];
     // A thing in the picture of a chapter has its own corner; the others begin at 0 0.
     const [x, y, w, h] = box!.split(' ');
-    return `<div class="${book ? `book-${book}` : file === 'img/people.svg' ? 'person book-1 skin-2 hair-2 robe-red cloth-blue' : file === 'img/things.svg' ? 'book-1' : 'sky'}" data-light="evening"><svg class="art" style="--live:${live}" viewBox="${box}"><use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/></svg></div>`;
+    return `<div class="${book ? `book-${book}` : file === 'img/people.svg' ? 'person book-1 skin-2 hair-2 robe-red cloth-blue' : file === 'img/things.svg' || file === 'img/themes.svg' ? 'book-1' : 'sky'}" data-light="evening"><svg class="art" style="--live:${live}" viewBox="${box}"><use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/></svg></div>`;
   });
   if (boxes.length < 10) throw new Error(`${file}: ${boxes.length} drawings`);
   return `<!doctype html><link rel="stylesheet" href="/css/covers.css"><link rel="stylesheet" href="/css/sky.css"><link rel="stylesheet" href="/css/people.css"><link rel="stylesheet" href="/css/live.css">

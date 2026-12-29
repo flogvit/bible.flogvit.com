@@ -9,6 +9,7 @@ import { SearchField } from '../../views/search-field.tsx';
 import { Layout } from '../../views/layout.tsx';
 import { Cover, CoverArt } from '../../views/cover.tsx';
 import { PEOPLE_CSS, PersonFace } from '../../views/person.tsx';
+import { ThemePicture } from '../../views/theme.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import {
   defaultBibleForLanguage, getBibleEditions, getVerse, normalizeBibleId, searchDays, searchGospelParallels, searchImportantWords,
@@ -249,7 +250,7 @@ function RecalledCard({ hit }: { hit: Recalled & { edition?: string } }) {
 function PersonCard({ person }: { person: NamedHit }) {
   return (
     <a class="sr-best sr-person" href={lhref(person.url)} data-best="person">
-      <PersonOf href={person.url} />
+      <PictureOf href={person.url} />
       <span class="sr-best-title">{person.title}</span> <span class="sr-line">{tCtx()('badge.person')}</span>
       <span class="sr-person-line">{person.line}</span>
     </a>
@@ -264,6 +265,7 @@ function Tiles({ theme, word }: { theme: NamedHit | null; word: OriginalWord | n
     <div class="sr-tiles">
       {theme && (
         <a class="sr-tile" href={lhref(theme.url)}>
+          <ThemePicture id={decodeURIComponent(theme.url.slice(THEME.length))} cls="person-theme" alone />
           <span class="sr-line">{t('s.theme')}</span> <span class="sr-tile-name">{theme.title}</span>
         </a>
       )}
@@ -300,16 +302,18 @@ function VerseRows({ verses, cut, word }: { verses: VerseHit[]; cut: (text: stri
   );
 }
 
-/** The picture of the person a row leads to. */
-const PersonOf = ({ href }: { href: string }) => (href.startsWith(PERSON) ? <PersonFace id={href.slice(PERSON.length)} /> : null);
+/** The picture of the person or the theme a row leads to. */
+const PictureOf = ({ href }: { href: string }) =>
+  href.startsWith(PERSON) ? <PersonFace id={href.slice(PERSON.length)} /> : href.startsWith(THEME) ? <ThemePicture id={decodeURIComponent(href.slice(THEME.length))} cls="person-theme" /> : null;
 const PERSON = '/personer/';
+const THEME = '/temaer/';
 
 function OtherRows({ rows }: { rows: Row[] }) {
   return (
     <>
       {rows.map((row) => (
         <a class="sr-row sr-other" href={lhref(row.href)} data-commentary-work={row.work}>
-          <PersonOf href={row.href} />
+          <PictureOf href={row.href} />
           <span class="sr-other-title">{row.title}</span>
           {row.line && <span class="sr-line">{row.line}</span>}
         </a>

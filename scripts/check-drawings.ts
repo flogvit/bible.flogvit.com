@@ -7,9 +7,10 @@
 
 import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { createApp } from '../src/app.ts';
-import { getVerse, getVerses, initBooks } from '../src/lib/bible.ts';
+import { getAllThemes, getVerse, getVerses, initBooks, type ThemeData } from '../src/lib/bible.ts';
 import { booksData } from '../src/lib/books-data.ts';
 import { coverVerse } from '../src/lib/covers.ts';
+import { themePicture } from '../src/lib/theme-pictures.ts';
 import { FLOOD, GENERATIONS, ISRAEL, JUDAH, LIVES } from '../src/views/chapter-figures.tsx';
 import { TRIBES } from '../src/views/tribe-signs.ts';
 import { chosen, words } from './chapter-pictures.ts';
@@ -46,6 +47,18 @@ test('the pictures of the chapters: the thing stands in the verse the picture le
     const [front, ...around] = thingsIn(it.spec);
     if (!verse || (!it.other && !say.get(front)!.test(verse))) wrong.push(`${book}:${chapter} «${front}» is not in verse ${it.verse}: ${verse}`);
     for (const thing of around) if (!verses.some((v) => say.get(thing)!.test(v.text))) wrong.push(`${book}:${chapter} «${thing}» is not in the chapter`);
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('every theme has a picture, drawn from one of its own verses', async () => {
+  const wrong: string[] = [];
+  for (const { name, content } of await getAllThemes('nb')) {
+    const picture = themePicture(name);
+    const [book, chapter, verse] = picture ?? [];
+    const verses = (JSON.parse(content) as ThemeData).sections.flatMap((s) => s.verses);
+    if (!picture) wrong.push(`${name} has no drawing`);
+    else if (!verses.some((v) => v.bookId === book && v.chapter === chapter && (v.verses ?? [v.verse]).includes(verse))) wrong.push(`${name}: ${picture} is not among its verses`);
   }
   expect(wrong).toEqual([]);
 });
