@@ -10,7 +10,11 @@ import { DETAIL_STYLES, TopicRow } from '../../views/detail.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, RunningVerses, Section } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
+import { Icon } from '../../views/icons.tsx';
+import { Walk, WalkEnd } from '../../views/walk.tsx';
 import { find } from '../../lib/study-lists.ts';
+import { periodYears } from '../../lib/timeline.ts';
+import { walkWords } from '../../lib/walk-words.ts';
 import { PAGE_BOOK, PERIOD_BOOK } from '../../lib/covers.ts';
 import { arcPath, BASE, bookLine } from '../../lib/prophecy-arcs.ts';
 import { verseRefBook, verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
@@ -39,7 +43,7 @@ import { OWN_EDITIONS } from '../../lib/editions.ts';
 import { OwnEdition } from '../../views/own-work.tsx';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { absoluteUrl } from '../../lib/site-url.ts';
-import { layoutProps, tFor, lhref, href, currentIntlTag, langName, scriptName, type Translator } from '../../lib/i18n.ts';
+import { layoutProps, tFor, lhref, href, currentIntlTag, langName, scriptName } from '../../lib/i18n.ts';
 import { tCtx, tEnum } from '../../lib/i18n.ts';
 import { pickLocalisedText, localesWithContent, localeToContentLanguage } from '../../lib/lang.ts';
 
@@ -562,16 +566,6 @@ function EventRows({ events, minorToo }: { events: TimelineEvent[]; minorToo?: b
   );
 }
 
-/** The years a period spans, as the data writes them: «2091–1805 f.Kr.». */
-function periodYears(t: Translator, events: TimelineEvent[]): string {
-  const years = events.map((e) => e.year).filter((y) => y !== null);
-  if (!years.length) return t('tl.fromTheBeginning');
-  const from = Math.min(...years);
-  const to = Math.max(...years);
-  const year = (y: number) => t(y < 0 ? 'tl.bc' : 'tl.ad', { year: Math.abs(y) });
-  return from < 0 === to < 0 ? `${Math.abs(from)}–${year(to)}` : `${year(from)} – ${year(to)}`;
-}
-
 /** The creation has no year; it is given the height of this many. */
 const WITHOUT_YEARS = 160;
 const yearsOf = (events: TimelineEvent[]) => {
@@ -616,7 +610,10 @@ function Layer({ id, name, events }: { id: string; name: string; events: Timelin
             </a>
           ))}
         </div>
-        <a class="fl-link" href={lhref(`/tidslinje/${id}`)}>{t('tl.allIn', { n: events.length })}</a>
+        <p class="tl-ways">
+          <a class="fl-link" href={lhref(`/tidslinje/${id}`)}>{t('tl.allIn', { n: events.length })}</a>
+          <a class="fl-link" href={lhref(`/tidslinje/vandring#${id}`)}>{t('walk.there')}</a>
+        </p>
       </div>
     </details>
   );
@@ -635,7 +632,12 @@ r.get('/tidslinje', async (c) => {
           {t('tl.count', { n: events.length })}
           <span class="only-wide">. {t('tl.taller')}</span>
         </>
-      } />
+      }>
+        <a class="tl-walk" href={lhref('/tidslinje/vandring')}>
+          <Icon name="play" size={18} />
+          {t('walk.title')}
+        </a>
+      </Band>
       {!query && (
         <div class="tl-layers">
           {periods.map((p) => {
@@ -671,6 +673,26 @@ r.get('/tidslinje', async (c) => {
   );
 });
 
+/** The timeline as a road to walk. It must stand before `/tidslinje/:period`. */
+r.get('/tidslinje/vandring', async (c) => {
+  const t = tFor(c);
+  const { stops, periods } = await walkWords(t);
+  const [first] = stops;
+  if (!first) return c.notFound();
+  return c.html(
+    <Layout {...layoutProps(c)}
+      book={PAGE_BOOK.timeline}
+      band={<Walk stops={stops} periods={periods} />}
+      title={`${t('walk.title')} — FLOGVIT.bible`}
+      description={t('walk.meta')}
+      styles={['walk.css']}
+      scripts={['walk.js']}
+    >
+      <WalkEnd first={first.id} />
+    </Layout>,
+  );
+});
+
 /** One period: the important events, and the rest when the reader asks for them. */
 r.get('/tidslinje/:period', async (c) => {
   const t = tFor(c);
@@ -697,6 +719,7 @@ r.get('/tidslinje/:period', async (c) => {
     >
       <div class="fl-page tl-period">
         <div class="fl-head">
+          <a class="fl-link" href={lhref(`/tidslinje/vandring#${period.id}`)}>{t('walk.there')}</a>
           <label class="tl-all">
             <input type="checkbox" class="tl-all-box" /> {t('fl.showAll', { n: own.length })}
           </label>

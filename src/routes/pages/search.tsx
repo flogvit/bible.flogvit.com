@@ -72,7 +72,8 @@ function addLike(kinds: Kind[], query: string): void {
   const score = (k: Known) => (names.get(k.url + k.title) ?? 0) + k.score;
   const like = Map.groupBy(thingsLike(query, currentContentLanguage()), (k) => KIND_OF[k.kind]);
   for (const kind of kinds) {
-    const there = new Set(kind.rows.map((row) => row.href + row.title));
+    // An event on a book's own timeline has no address, so under the same title it says nothing new.
+    const there = new Set(kind.rows.flatMap((row) => [row.href + row.title, `/tidslinje${row.title}`]));
     const near = kind.rows.length < ENOUGH ? 0 : NEAR.ending;
     const more = (like.get(kind.key) ?? []).filter((k) => k.score >= near && !there.has(k.url + k.title));
     kind.rows.push(...more.sort((a, b) => score(b) - score(a)).slice(0, MOST_LIKE).map((k) => ({ href: k.url, title: k.title, line: k.line || undefined })));
