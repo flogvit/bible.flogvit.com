@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from '
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
+import { clearPageCache } from '../src/lib/page-cache.ts';
 import { passages } from '../src/lib/passages.ts';
 import { storyRows } from '../src/lib/study-lists.ts';
 import { verseListLabel } from '../src/lib/verse-ref-label.ts';
@@ -37,6 +38,7 @@ beforeAll(async () => {
     },
   });
   process.env.MUSIC_INDEX_URL = `${music.url.origin}/index.json`;
+  clearPageCache(); // another file may have made the same pages, without songs
   await initBooks();
   server = startServer({ idleTimeout: 60, fetch: app.fetch });
   chrome = await Chrome.launch();
