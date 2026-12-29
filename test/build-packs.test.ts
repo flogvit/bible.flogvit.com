@@ -12,6 +12,7 @@ import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, studyLanguages, type PackIndex
 import { resetFilmIndex } from '../src/lib/films.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { PERSON_ID_ALIASES } from '../src/lib/person-id-aliases.ts';
+import { NAMED_TABLES } from '../src/lib/study-lists.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
 import { resetSongIndex } from '../src/lib/songs.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
@@ -76,7 +77,7 @@ describe('a commentary, as the site shows it', () => {
 
 describe('the files', () => {
   const out = mkdtempSync(join(tmpdir(), 'packs-'));
-  const only = ['bible/osnb', 'study/nb', 'references/nb', 'media/all'];
+  const only = ['bible/osnb', 'study/nb', 'search/nb', 'references/nb', 'media/all'];
   let index: PackIndex;
   // The suite is off the network (test/preload.ts), so the two public indexes are served here.
   const server = startServer({ fetch: (request) => Response.json(new URL(request.url).pathname.startsWith('/music') ? MUSIC : VIDEO) });
@@ -147,6 +148,21 @@ describe('the files', () => {
     expect(read.filter((r) => !ids.has(r.day))).toEqual([]);
     const references = await open('references/nb');
     expect(references.query('SELECT * FROM reference WHERE verse = 43003016').all().length).toBeGreaterThan(0);
+  });
+
+  test('what everything is called in the other languages is there', async () => {
+    const study = await open('study/nb');
+    const named = (kind: string, name: string) => (study.query('SELECT a.id FROM also_called a, json_each(a.elsewhere) n WHERE a.kind = ? AND n.value = ?').all(kind, name) as { id: string }[]).map((r) => r.id);
+    expect(named('persons', 'john the baptist')).toEqual(['johannes-doperen']);
+    expect(named('themes', 'forgiveness')).toEqual(['tilgivelse']);
+    expect(named('persons', 'the king')).toEqual([]);
+    const own = (id: string) => JSON.parse((study.query("SELECT own FROM also_called WHERE kind = 'persons' AND id = ?").get(id) as { own: string }).own) as string[];
+    expect(own('peter')).toContain('Kefas');
+    expect(own('david').map((n) => n.toLowerCase())).not.toContain('kongen');
+    const kinds = study.query('SELECT DISTINCT kind FROM also_called ORDER BY kind').values().flat();
+    expect(kinds).toEqual([...NAMED_TABLES].sort());
+    const words = JSON.parse(((await open('search/nb')).query('SELECT json FROM words').get() as { json: string }).json) as { passages: { book: number; chapter: number; also: string[] }[] };
+    expect(words.passages.find((p) => p.also.includes('The prodigal son'))).toMatchObject({ book: 42, chapter: 15 });
   });
 
   test('there is a page about every edition, also those not fetched', async () => {

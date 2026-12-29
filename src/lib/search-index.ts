@@ -7,6 +7,7 @@
 // without it the search finds what stands in the text as typed, as before. Only the
 // web server makes it (`useSearchIndex`); MCP, with a third of the memory, does not.
 
+import { COMMON_ALIAS } from './study-lists.ts';
 import { getBibleEditions, readableBibleCandidates, themeTitle } from './bible.ts';
 import { getBookInfoById } from './books-data.ts';
 import { whenContentIsNew } from './content-cache.ts';
@@ -176,9 +177,6 @@ const titled = (row: ContentRow) => {
   const thing = THING[row.kind](row);
   return { ...thing, title: thing.title ?? row.title };
 };
-
-/** «Kongen» is an other name of David, and of everybody else who was king. */
-const COMMON_ALIAS = /^(kongen|the king|dronningen|the queen|profeten|the prophet|presten|the priest)$/iu;
 
 /** What a row can be called: its title, and the other names of a person. */
 function namesOf(row: ContentRow): string[] {
