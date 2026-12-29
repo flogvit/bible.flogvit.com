@@ -8,7 +8,7 @@
 //
 // The family comes first because it follows the same years as the timeline.
 
-import { ABRAHAM, ADAM, FLOOD, LIFETIMES, type EraId, type Lifetime } from './lifetimes.ts';
+import { ADAM, FLOOD, LIFETIMES, type EraId, type Lifetime } from './lifetimes.ts';
 
 export interface Told {
   id: string;
@@ -78,8 +78,7 @@ export function restOf(people: readonly Told[]): Rest {
   const found = new Map<string, [number, number]>();
   const years = (id?: string | null): { born: number } | null => {
     const life = id ? byHand.get(id) : undefined;
-    // Of those we only meet for some years we know that they were grown up by then.
-    if (life) return { born: life.known === 'seen' && life.from >= ABRAHAM ? life.from - 30 : life.from };
+    if (life) return { born: life.from };
     const own = id ? found.get(id) : undefined;
     return own ? { born: own[0] } : null;
   };

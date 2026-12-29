@@ -49,10 +49,12 @@ const personAt = () => {
 
 /** How long the two lived at the same time, as surely as we know it. */
 function sharedText(a, b) {
-  const n = sharedYears(a, b);
+  // As surely as we know it: the years we meet them, not the life drawn around those.
+  const sure = ({ from, to, met }) => (met ? { from: met[0], to: met[1] } : { from, to });
+  const n = sharedYears(sure(a), sure(b));
   const known = [a.known, b.known];
   if (known.includes('time')) return t('life.sameTime');
-  if (n < 1) return '';
+  if (!n) return t('life.sameTime');
   if (known.includes('seen')) return t('life.atLeast', { years: years(n) });
   return known.includes('about') ? t('life.roughly', { years: years(n) }) : years(n);
 }

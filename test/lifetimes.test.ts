@@ -43,6 +43,13 @@ describe('the years', () => {
     expect(wrong).toEqual([]);
   });
 
+  test('nobody lives for three years because we meet them for three', () => {
+    // Those the Bible tells died young, or children of the time before Abraham aside.
+    const short = LIFETIMES.filter((l) => l.met && span(l.from, l.to) < 20);
+    expect(short.map(({ id }) => id)).toEqual([]);
+    expect(LIFETIMES.filter((l) => l.met && (l.met[0] < l.from || l.met[1] > l.to))).toEqual([]);
+  });
+
   test('there is no year 0', () => expect(span(-5, 30)).toBe(34));
 
   test('each in the chain lived at the same time as the next', () => {

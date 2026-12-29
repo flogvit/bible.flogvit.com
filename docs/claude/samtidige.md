@@ -27,7 +27,8 @@ The years of such a life are never shown as an age or as so many years together,
 ## A new person or meeting
 
 One line: `id mark from to`. `=` the Bible gives the age, `~` roughly, `:` only the years
-we meet them. A meeting is `id id book chapter verses`, in osnb's numbering, and the verse
+we meet them: the life around those is drawn as an outline, thirty years before and to the
+age of 65 unless `BORN`, `ENDS` or `ABOUT_BORN` says better. A meeting is `id id book chapter verses`, in osnb's numbering, and the verse
 itself must say that they met. Then `bun test test/lifetimes.test.ts`.
 
 ## Rules

@@ -33,11 +33,14 @@ const HALF = 45;
 const Life: FC<{ era: Era; life: Lifetime; name: string }> = ({ era, life, name }) => {
   const [from, to] = [placeIn(era, life.from), placeIn(era, life.to)];
   const late = from > HALF;
+  // The years we meet somebody, as a part of the bar.
+  const [a, b] = (life.met ?? [life.from, life.to]).map((year) => placeIn(era, year)) as [number, number];
+  const part = (year: number) => (to > from ? Math.round(((year - from) / (to - from)) * 1000) / 10 : 0);
   return (
     <li class={`lt-life is-${life.known}${late ? ' is-late' : ''}`} data-life={life.id} style={`--from:${from}%;--to:${Math.round((100 - to) * 10) / 10}%`}>
       <a href={lhref(`/personer/${life.id}`)}>
         <span class="lt-name">{name} <span class="lt-age"></span></span>
-        <span class="lt-bar"></span>
+        <span class="lt-bar">{life.met && <i style={`left:${part(a)}%;right:${Math.round((100 - part(b)) * 10) / 10}%`}></i>}</span>
       </a>
     </li>
   );
@@ -81,7 +84,7 @@ export async function Lifetimes({ only }: { only?: Era }) {
   const undated = only ? rest.undated.filter((p) => p.era === only.id).map(({ id }) => id) : [];
   const rows = (await people())([...lives.map(({ id }) => id), ...undated]);
   // Those we know best first, then the others.
-  const byYear = (list: Lifetime[]) => (only ? [...list].sort((a, b) => Number(a.known === 'time') - Number(b.known === 'time') || a.from - b.from) : list);
+  const byYear = (list: Lifetime[]) => (only ? [...list].sort((a, b) => Number(a.known === 'time') - Number(b.known === 'time') || (a.met?.[0] ?? a.from) - (b.met?.[0] ?? b.from)) : list);
   const short = rows.map((row) => nameInFigure(row, locale));
   const times = new Map<string, number>();
   for (const name of short) times.set(name, (times.get(name) ?? 0) + 1);
@@ -93,7 +96,7 @@ export async function Lifetimes({ only }: { only?: Era }) {
     adam: ADAM,
     abraham: ABRAHAM,
     people: Object.fromEntries(lives.filter(({ id }) => known(id)).map((life) => [life.id, {
-      name: names.get(life.id), from: life.from, to: life.to, known: life.known, years: yearsOf(t, life), href: lhref(`/personer/${life.id}`),
+      name: names.get(life.id), from: life.from, to: life.to, known: life.known, met: life.met, years: yearsOf(t, life.met ? { from: life.met[0], to: life.met[1] } : life), href: lhref(`/personer/${life.id}`),
     }])),
     met: MEETINGS.filter(({ a, b }) => known(a) && known(b)).map(({ a, b, at }) => [a, b, verseRefLabel(...at), urlOf(at)]),
   };
@@ -107,7 +110,7 @@ export async function Lifetimes({ only }: { only?: Era }) {
         {ERAS.map(({ id }) => <a class="fl-chip" aria-current={only?.id === id ? 'page' : undefined} href={only ? lhref(eraPath(id)) : `#tid-${id}`}>{t(`life.era.${id}`)}</a>)}
       </nav>
       <ul class="lt-legend">
-        {[...LEGEND, ...(only ? ['time' as const] : [])].map((how) => <li class={`is-${how}`}><span class="lt-bar" aria-hidden="true"></span>{t(`life.${how}`)}</li>)}
+        {[...LEGEND, ...(only ? ['time' as const] : [])].map((how) => <li class={`is-${how}`}><span class="lt-bar" aria-hidden="true">{how === 'seen' && <i style="left:35%;right:25%"></i>}</span>{t(`life.${how}`)}</li>)}
       </ul>
       {(only ? [only] : ERAS).map((era) => (
         <section class={`lt-era book-${era.book} book-mark`} id={`tid-${era.id}`} data-from={era.from} data-to={era.to} data-start={era.start}>

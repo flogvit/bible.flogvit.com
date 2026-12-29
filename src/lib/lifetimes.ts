@@ -19,11 +19,11 @@ export const FLOOD = ADAM + 1656;
  * How we know the years.
  * `told`: the Bible gives the length of the life, or the age when something with a known year happened.
  * `about`: the life is known roughly.
- * `seen`: the years we meet the person in the text, or a reign. The life was longer.
+ * `seen`: we only know the years we meet the person in the text, or a reign. The rest of the life is drawn around them, roughly.
  * `time`: only roughly which time, worked out in lifetimes-rest.ts.
  */
 export type Known = 'told' | 'about' | 'seen' | 'time';
-export interface Lifetime { id: string; from: number; to: number; known: Known }
+export interface Lifetime { id: string; from: number; to: number; known: Known; /** The years we meet somebody who is only `seen`; from and to are then roughly the whole life. */ met?: [from: number, to: number] }
 
 export interface Era { id: EraId; from: number; to: number; /** The year the slider starts at. */ start: number; /** The colour of a book from that time. */ book: number }
 export type EraId = 'adam' | 'abraham' | 'egypt' | 'moses' | 'judges' | 'david' | 'elijah' | 'jeremiah' | 'exile' | 'between' | 'jesus';
@@ -313,11 +313,42 @@ const AFTER = read(`
   filemon : 61 61
 `.replace(/\n\s*\n/g, '\n'));
 
-const all = [...GENESIS, ...AFTER];
+/** Those whose first year is the year they were born. */
+const BORN = new Set('eva kain abel jafet kam esau ruben simeon-leas-sonn juda benjamin efraim-josefs-sonn manasse-josefs-sonn mefibosjet amnon absalom adonja'.split(' '));
+/** Those whose last year is the end of their life. */
+const ENDS = new Set(`abel rakel miriam nadab-arons-sonn abihu korah-levitt elasar bileam akan otniel gideon abimelek jefta sisera goliat abner akimelek uria
+  amnon absalom akitofel adonja joab jeroboam-i abia asa basja omri akab jesabel elia elisja nabot joram-akabs-sonn atalja jehu jojada-presten-som-veiledet-kong-joasj-av-juda
+  joas-israel jeroboam-ii pekah sankerib gedalja nebukadnesar belsasar haman kyros dareios-i ahasverus artaxerxes
+  herodes-den-store augustus tiberius klaudius judas-iskariot stefanus jakob-sebedeus herodes-agrippa-i jakob-jesu-bror peter porcius-festus`.split(/\s+/));
+/** Born about, where thirty years before we meet them is wrong: the young, the old, and the rulers other books tell of. */
+const ABOUT_BORN = new Map(Object.entries({
+  rebekka: -2046, rakel: -1950, lea: -1950, dina: -1914, 'tamar-juda': -1913, miriam: -1536,
+  noomi: -1155, rut: -1125, boas: -1150, hanna: -1128, dalila: -1080, isai: -1090, mikal: -1040, abigajil: -1036, batseba: -1010, 'tamar-absaloms-soster-davids-datter': -1003,
+  jesabel: -893, atalja: -880, 'jojada-presten-som-veiledet-kong-joasj-av-juda': -940, gomer: -774, jeremia: -645, 'joakas-josias-sonn': -632,
+  nebukadnesar: -634, 'hananja-sjadrak': -620, misjael: -620, 'abed-nego-asarja': -620, kyros: -600, 'dareios-i': -550, ahasverus: -519, ester: -497, artaxerxes: -490,
+  'herodes-den-store': -73, augustus: -63, tiberius: -42, 'sakarja-far-til-johannes': -72, elisabet: -70, 'simeon-i-tempelet': -80, anna: -90, 'maria-jesu-mor': -22,
+  'herodes-antipas': -20, 'herodes-agrippa-i': -10, klaudius: -10, 'johannes-apostel': 8, 'johannes-markus': 22, 'jakob-jesu-bror': 1, timoteus: 30, 'herodes-agrippa-ii': 27,
+}));
+
+/** Lives were longer before the flood, after it, and until Joseph. */
+const lengthOf = (year: number) => (year < FLOOD - 200 ? 900 : year < ABRAHAM ? 450 : year < -1780 ? 120 : 65);
+/** No year 0. */
+const past0 = (from: number, years: number) => { const to = from + years; return from < 0 && to >= 0 ? to + 1 : from > 0 && to <= 0 ? to - 1 : to; };
+
+/** Nobody lived for three years because we meet them for three. */
+function wholeLife(life: Lifetime): Lifetime {
+  if (life.known !== 'seen') return life;
+  const { id, from, to } = life;
+  const born = BORN.has(id) ? from : ABOUT_BORN.get(id) ?? past0(from, -30);
+  return { ...life, from: born, to: ENDS.has(id) ? to : Math.max(to, past0(born, lengthOf(born))), met: [from, to] };
+}
+
+const all = [...GENESIS, ...AFTER].map(wholeLife);
 /** Everyone, by the year they are first known. */
-export const LIFETIMES: Lifetime[] = all.map((life, i) => ({ life, i })).sort((a, b) => a.life.from - b.life.from || a.i - b.i).map(({ life }) => life);
+export const LIFETIMES: Lifetime[] = all.map((life, i) => ({ life, i })).sort((a, b) => (a.life.met?.[0] ?? a.life.from) - (b.life.met?.[0] ?? b.life.from) || a.i - b.i).map(({ life }) => life);
 export const lifetimeOf = (id: string) => LIFETIMES.find((life) => life.id === id);
-export const livesIn = (era: Era, lives: readonly Lifetime[] = LIFETIMES) => lives.filter(({ from, to }) => from <= era.to && (to > era.from || from === to && from === era.from));
+/** Who is shown in a time: those we meet in it, not everyone who may have been a child then. */
+export const livesIn = (era: Era, lives: readonly Lifetime[] = LIFETIMES) => lives.filter(({ met, from: born, to: end }) => { const [from, to] = met ?? [born, end]; return from <= era.to && (to > era.from || from === to && from === era.from); });
 
 type Years = Pick<Lifetime, 'from' | 'to'>;
 /** Years the two shared, or null when one was gone before the other is known. */
