@@ -34,7 +34,7 @@
   /* The next chapter in the same book is reading on, not coming to a new place: the cover stands still, and the chapter's own picture moves. */
   :root.same-book .band-chapter:not(.band-open) .band-art { animation: none; }
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   :where(:root:not([data-motion='off'])) :where(a, summary):is(:hover, :focus-visible) .art { animation: live 4.5s linear; }
 }
 

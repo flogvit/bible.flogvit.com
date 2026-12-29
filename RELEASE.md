@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-29 — Scrolling without flashes
+
+**Bug fixes**
+- In Chrome on Android a verse no longer turns blue for a moment when you put a finger on it to scroll. A press still opens the verse.
+
 ## 2026-12-29 — The whole story, and 121 themes
 
 **New features**

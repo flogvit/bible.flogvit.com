@@ -111,7 +111,7 @@
 .fig-ancestors .person-round { width: 50px; height: 50px; box-shadow: 0 0 0 1.5px var(--l); }
 .fig-ancestors .fig-chief > a:first-child > .person-round { box-shadow: 0 0 0 3.5px var(--g); }
 .fig-ancestors a + a > .person-round { position: absolute; left: calc(50% + 7px); top: 24px; width: 30px; height: 30px; box-shadow: 0 0 0 2.5px var(--a); }
-@media (hover: hover) { .fig :is(.fig-king, .fig-ancestors a):hover { text-decoration: underline; text-underline-offset: 2px; } }
+@media (hover: hover) and (pointer: fine) { .fig :is(.fig-king, .fig-ancestors a):hover { text-decoration: underline; text-underline-offset: 2px; } }
 
 .fig-small-debt { padding: 16px 16px 18px; }
 .fig .fig-small-debt h4 { margin: 0; font-size: 1rem; }
@@ -162,7 +162,7 @@
 .fig-open { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: var(--t); }
 .fig-open::before { content: ''; position: absolute; inset: 4px; border-radius: 11px; background: var(--d); }
 .fig-open svg { position: relative; }
-@media (hover: hover) { .fig-art:hover .fig-open::before { background: var(--m); } }
+@media (hover: hover) and (pointer: fine) { .fig-art:hover .fig-open::before { background: var(--m); } }
 .atlas-page > .fig-art { margin-top: 14px; }
 .atlas-page > .figs-row { flex-wrap: wrap; margin-inline: 0; padding: 0; }
 
