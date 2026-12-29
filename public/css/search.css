@@ -25,6 +25,7 @@
   color: var(--ink);
   text-decoration: none;
 }
+.sr-scene { float: right; width: min(38%, 9.5rem); aspect-ratio: 4 / 3; margin: 0 0 8px 14px; border-radius: 12px; }
 .sr-best-title { margin: 0; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.2; }
 .sr-best-text { margin: 8px 0 0; font-family: var(--font-serif); font-size: 1.15625rem; line-height: 1.58; }
 .sr-best .fl-action { margin-top: 14px; text-decoration: none; }

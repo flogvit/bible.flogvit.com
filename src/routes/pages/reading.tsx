@@ -28,6 +28,7 @@ import { minutesLabel } from '../../views/minutes.ts';
 import { Icon } from '../../views/icons.tsx';
 import { chapterCast, people } from '../../lib/study-lists.ts';
 import { PEOPLE_CSS, PersonFace, WhoIsHere } from '../../views/person.tsx';
+import { SCENES_CSS } from '../../views/story.tsx';
 import { FigureButtons, FIGURES_CSS } from '../../views/figures.tsx';
 import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-panel.tsx';
 import { StudyPanel, chapterTheme, type StudyData } from '../../views/study-panel.tsx';
@@ -853,7 +854,7 @@ r.get('/vers/:ref', async (c) => {
         title={`${name} — FLOGVIT.bible`}
         description={excerpt(data.verse.text)}
         canonical={absoluteUrl(lhref(`/${slug}/${chapter}`))}
-        styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS]}
+        styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS, SCENES_CSS]}
         scripts={['ref-preview.js', 'verse-rows.js']}
         noindex
         book={book.id}
@@ -982,7 +983,7 @@ r.get('/:book/:chapter', async (c) => {
       // kapittellenkene folk deler, og det generiske kortet gjorde en delt
       // `/en/matt/5` umulig å skille fra en delt forside.
       shareCard={chapterShareCard(book.id, chapter, props.locale)}
-      styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS, FIGURES_CSS]}
+      styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS, SCENES_CSS, FIGURES_CSS]}
       scripts={['reading.js', 'studium.js', 'ref-preview.js', 'tagging.js', 'user-bibles.js']}
       book={book.id}
       band={

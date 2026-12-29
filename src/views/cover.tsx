@@ -51,8 +51,10 @@ export interface BandProps {
   open?: boolean;
   /** A chapter: there is a button at the top right. */
   chapter?: boolean;
-  /** What stands in the band in place of the cover: people. */
+  /** What stands in the band in place of the cover: people, or a picture as wide as the band (`band-wide`). */
   art?: Child;
+  /** The picture is of something at night, and the cloth is dark with it (scenes.css). */
+  night?: boolean;
   /** What stands in front of the cover, which then steps back: the picture of the chapter. */
   now?: Child;
   /** The size of the title, when something else than its length decides it. */
@@ -66,9 +68,9 @@ export interface BandProps {
 export const banded = (band: BandProps) => ({ book: band.book, band: <Band {...band} /> });
 
 /** The band at the top of a page: the title on the book's cloth, with its drawing. */
-export function Band({ book, title, heard, sub, back, open, chapter, art, now, len, named, children }: BandProps) {
+export function Band({ book, title, heard, sub, back, open, chapter, art, night, now, len, named, children }: BandProps) {
   return (
-    <header class={`band${chapter ? ' band-chapter' : ''}${open ? ' band-open' : ''}${now ? ' has-now' : ''}`} data-len={len ?? titleLength(title)}>
+    <header class={`band${chapter ? ' band-chapter' : ''}${open ? ' band-open' : ''}${now ? ' has-now' : ''}${night ? ' night' : ''}`} data-len={len ?? titleLength(title)}>
       <div class="band-in">
         {art ?? <CoverArt book={book} cls={now ? 'band-art is-back' : 'band-art'} />}
         {back && (

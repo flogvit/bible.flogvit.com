@@ -14,7 +14,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { getAllThemes, themeTitle } from '../src/lib/bible.ts';
+import { getAllStories, getAllThemes, themeTitle } from '../src/lib/bible.ts';
 import { bookName, booksData } from '../src/lib/books-data.ts';
 import { chapterPicture, pictureSvg } from '../src/lib/chapter-pictures.ts';
 import { coverVerse } from '../src/lib/covers.ts';
@@ -22,6 +22,7 @@ import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { pictureVerse } from '../src/lib/person-pictures.ts';
 import pictures from '../src/lib/person-pictures.json' with { type: 'json' };
+import { sceneSvg, storyPicture } from '../src/lib/story-pictures.ts';
 import { people } from '../src/lib/study-lists.ts';
 import { themePicture } from '../src/lib/theme-pictures.ts';
 import { PATHS } from '../src/views/icons.tsx';
@@ -37,6 +38,7 @@ const SOURCES = [
   'public/css/covers.css', 'public/css/people.css', 'public/css/sky.css', 'public/js/chapter-lines.js',
   'src/lib/person-pictures.json', 'src/lib/cover-verses.json', 'src/lib/theme-pictures.json', 'src/views/tribe-signs.ts', 'src/views/person.tsx', 'scripts/export-graphics.ts',
   'src/views/icons.tsx', 'src/views/chapter-figures.tsx', 'public/css/figures.css', 'scripts/export-figures.ts',
+  'public/img/scenes.svg', 'public/css/scenes.css', 'src/lib/story-pictures.json', 'src/lib/story-pictures.ts', 'src/lib/scene-parts.json', 'src/lib/scene-looks.ts', 'src/lib/scene-things.ts',
 ];
 /** The words in the figures, in every language. */
 const figureWords = () => JSON.stringify(LOCALES.map((l) => Object.entries(DICTIONARIES[l]).filter(([key]) => key.startsWith('fig.'))));
@@ -49,13 +51,15 @@ const declared = (body: string): Vars => Object.fromEntries([...body.matchAll(/(
 
 /** The colours a class gives, from the rules that are one class and nothing more. */
 const CLASSES = new Map<string, Vars>();
-for (const file of ['public/css/covers.css', 'public/css/people.css']) {
+for (const file of ['public/css/covers.css', 'public/css/people.css', 'public/css/scenes.css']) {
   for (const [, name, body] of read(file).matchAll(/^\.([\w-]+)\s*\{([^}]*)\}/gm)) {
     CLASSES.set(name!, { ...declared(body!), ...CLASSES.get(name!) });
   }
 }
 /** The books where gold has another colour in the hands of a person (people.css). */
 const PALE_GOLD = declared(read('public/css/people.css').match(/\.book-40 \.person[^{]*\{([^}]*)\}/)![1]!);
+/** A night in a gold book has colours of its own (scenes.css). */
+const GOLD_AT_NIGHT = declared(read('public/css/scenes.css').match(/^\.night:is\(\.book-40[^{]*\{([^}]*)\}/m)![1]!);
 const LIGHTS = Object.fromEntries(
   [...read('public/css/sky.css').matchAll(/\.sky\[data-light='([\w-]+)'\]\s*\{([^}]*)\}/g)].map(([, light, body]) => [light!, { ...declared(body!), background: body!.match(/background:\s*(#\w+)/)![1]! }]),
 );
@@ -219,6 +223,17 @@ export async function drawings(): Promise<(Drawn & { svg: string })[]> {
     const [from, chapter, v] = themePicture(theme)!;
     const title = names.get(theme) ?? theme;
     out.push({ file: `themes/${theme}.svg`, kind: 'theme', title, verse: verse(from, chapter, v), svg: file(title, viewBox, still(inside, book(from)), ground(from)) });
+  }
+
+  for (const story of await getAllStories('en')) {
+    const own = storyPicture(story.slug);
+    if (!own) continue;
+    const [from, chapter, v] = own.verse;
+    const vars = { ...book(from), ...CLASSES.get('scene'), ...(own.night && from >= 40 && from <= 44 ? GOLD_AT_NIGHT : {}) };
+    out.push({
+      file: `stories/${story.slug}.svg`, kind: 'story', title: story.title, ...(v && { verse: verse(from, chapter, v) }),
+      svg: file(story.title, '0 0 160 120', still(sceneSvg(own.parts), vars), vars['--a']),
+    });
   }
 
   // A thing has the colours of the first book it stands in.

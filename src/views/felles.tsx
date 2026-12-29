@@ -164,12 +164,14 @@ export function ChipRow({ label, chips }: { label: string; chips: { name: string
   );
 }
 
+interface Neighbour { path: string; name: string; cover?: Child }
 /** The way to the story before and the one after, in the order of the Bible. */
-export function PrevNext({ label, prev, next }: { label: string; prev?: { path: string; name: string }; next?: { path: string; name: string } }) {
+export function PrevNext({ label, prev, next }: { label: string; prev?: Neighbour; next?: Neighbour }) {
   const t = tCtx();
-  const to = (link: { path: string; name: string } | undefined, what: string) =>
+  const to = (link: Neighbour | undefined, what: string) =>
     link && (
       <a class="fl-row fl-link-row" href={lhref(link.path)}>
+        {link.cover}
         <span class="fl-link-text">
           <span class="fl-row-line">{what}</span>
           <span class="fl-row-name">{link.name}</span>

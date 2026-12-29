@@ -144,7 +144,7 @@ describe('running text', () => {
 describe('a story', () => {
   test('leads to the one before and the one after, and the ends have one way', async () => {
     const rows = await storyRows();
-    const links = (text: string) => [...(/<nav class="fl-list fl-prevnext".*?<\/nav>/s.exec(text)?.[0] ?? '').matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    const links = (text: string) => [...(/<nav class="fl-list fl-prevnext".*?<\/nav>/s.exec(text)?.[0] ?? '').matchAll(/<a [^>]*?href="([^"]+)"/g)].map((m) => m[1]);
     const at = (i: number) => html(`/en/historier/${rows[i]!.slug}`);
     const path = (i: number) => `/en/historier/${rows[i]!.slug}`;
     expect(links(await at(0))).toEqual([path(1)]);
