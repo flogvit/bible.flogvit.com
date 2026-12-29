@@ -25,7 +25,7 @@
 .tl-open { padding: 4px 20px 6px; background: var(--paper); color: var(--ink); }
 .tl-event { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 50px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .tl-event .fl-row-name { font-size: 1.09375rem; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .tl-layer > summary:hover .tl-name { text-decoration: underline; text-underline-offset: 3px; }
   .tl-event:hover .fl-row-name { color: var(--accent); }
 }

@@ -53,7 +53,7 @@
 .pa-cells { margin-top: 7px; }
 .pa-cell { display: grid; place-items: center; min-height: 28px; box-sizing: border-box; padding: 2px; border-radius: 6px; background: var(--a); color: var(--t); font-size: 0.8125rem; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .pa-cell.is-empty { border: 1px solid var(--line); background: none; }
-@media (hover: hover) { .pa-row:hover .fl-row-name { color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .pa-row:hover .fl-row-name { color: var(--accent); } }
 @media (min-width: 60em) {
   .pa-page { --cells: 34rem; }
   .pa-head { margin-left: auto; width: var(--cells); font-size: 0.9375rem; }

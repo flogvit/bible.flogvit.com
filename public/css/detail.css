@@ -18,7 +18,7 @@
 .dt-stop-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .dt-stop-ref { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--accent); }
 .dt-stop .fl-row-line { font-size: 0.9375rem; }
-@media (hover: hover) { a.dt-stop:hover .fl-row-name { color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { a.dt-stop:hover .fl-row-name { color: var(--accent); } }
 
 
 .dt-refs { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
@@ -29,11 +29,11 @@
 .dt-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: 6px; padding-bottom: 14px; }
 .dt-chapters a { display: grid; place-content: center; justify-items: center; min-height: 48px; padding: 4px 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font-size: 1rem; font-weight: 600; line-height: 1.15; text-decoration: none; }
 .dt-chapters span { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
-@media (hover: hover) { .dt-chapters a:hover { border-color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .dt-chapters a:hover { border-color: var(--accent); } }
 
 .dt-contents { margin-top: 12px; }
 .dt-contents a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 46px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 1.03125rem; font-weight: 600; color: var(--ink); text-decoration: none; }
-@media (hover: hover) { .dt-contents a:hover { color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .dt-contents a:hover { color: var(--accent); } }
 .dt-part { padding-top: 28px; scroll-margin-top: var(--header-h, 3.5rem); }
 .dt-part h2 { margin: 0; font-size: 1.4375rem; line-height: 1.2; overflow-wrap: anywhere; }
 .dt-part .dt-text { margin-top: 10px; line-height: 1.6; }
@@ -51,7 +51,7 @@
 .dt-topic { margin-top: 4px; }
 .dt-topic > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; font-size: 1rem; cursor: pointer; list-style: none; }
 .dt-topic > summary::-webkit-details-marker { display: none; }
-@media (hover: hover) { .dt-topic > summary:hover { color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .dt-topic > summary:hover { color: var(--accent); } }
 
 @media (min-width: 60em) {
   .dt-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); grid-template-rows: repeat(2, auto) 1fr; column-gap: 72px; }

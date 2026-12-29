@@ -220,6 +220,11 @@ select {
 :focus:not(:focus-visible) { outline: none; }
 
 html {
+  /* Chrome on Android colours what is pressed as soon as the finger touches it,
+     before it knows whether the reader presses or scrolls, and every verse can be
+     pressed: the text flashed all the way down (#459). For the same reason a
+     hover colour asks for a pointer that is `fine`: some phones say they hover. */
+  -webkit-tap-highlight-color: transparent;
   /* Prosent, aldri px: en fast rot overstyrer leserens egen nettleser- og
      telefonstørrelse. Leserens valg i innstillingene skalerer roten, og alt
      er i rem/em, så hele siden følger (#271). */
