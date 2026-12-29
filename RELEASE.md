@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-29 — Less memory for the search
+
+**Behind the scenes**
+- The names in other languages are kept once for all who read in the same language, which takes less memory.
+
 ## 2026-12-29 — One line at the top of a phone
 
 **Polish**

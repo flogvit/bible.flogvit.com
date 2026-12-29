@@ -77,11 +77,14 @@ const unpacked = (n: number): Place => [Math.floor(n / 1_000_000), Math.floor(n 
 const BOOK_SQL = 'SELECT v.book_id, chapter, verse, text FROM verses v FORCE INDEX (idx_verses_bible) WHERE v.bible = ? AND v.book_id BETWEEN ? AND ?';
 const BOOKS_AT_A_TIME = 6;
 
+/** A test has nobody else to leave the CPU to. */
+let hurry = false;
+
 /** Reads with a rest three times as long: at most a quarter of one CPU. */
 async function resting<T>(read: () => Promise<T>): Promise<T> {
   const began = performance.now();
   const value = await read();
-  await Bun.sleep(3 * (performance.now() - began));
+  if (!hurry) await Bun.sleep(3 * (performance.now() - began));
   return value;
 }
 
@@ -198,14 +201,19 @@ async function contentThings(language: string, words: SearchWords): Promise<Thin
 
 const placeOf = ({ book, chapter, from, to }: NonNullable<Thing['at']>) => [book, chapter, from, to].join('/');
 
-/** The things of a language, by what they are called in another (#463): shown and opened in the reader's own. */
-async function thingsAsCalledIn(other: string, words: SearchWords, own: Things[]): Promise<Things> {
-  const shown = new Map(own.flatMap(({ things }) => things.map((t) => [t.at ? placeOf(t.at) : `${t.kind} ${t.url}${sharesUrl(t.kind) ? t.id : ''}`, t] as const)));
-  const passages = words.passages.map((p) => ({ thing: shown.get(placeOf(p)), names: p.names }));
-  const content = (await contentRows(other)).map((row) => ({
-    thing: shown.get(`${row.kind} ${titled(row).url}${sharesUrl(row.kind) ? row.id : ''}`), names: namesOf(row),
-  }));
-  return makeThings([...passages, ...content].flatMap(({ thing, names }) => (thing ? [{ ...thing, names }] : [])), words);
+/** Things by what they are called in another language (#463): shown and opened in the reader's own. */
+const calledSo = (all: { thing: Thing | undefined; names: string[] }[], words: SearchWords): Things =>
+  makeThings(all.flatMap(({ thing, names }) => (thing ? [{ ...thing, names }] : [])), words);
+
+function passagesAsCalledIn(words: SearchWords, own: Things): Things {
+  const shown = new Map(own.things.map((t) => [placeOf(t.at!), t]));
+  return calledSo(words.passages.map((p) => ({ thing: shown.get(placeOf(p)), names: p.names })), words);
+}
+
+async function contentAsCalledIn(other: string, words: SearchWords, own: Things): Promise<Things> {
+  const key = (kind: ThingKind, url: string, id?: string | number) => `${kind} ${url}${sharesUrl(kind) ? id : ''}`;
+  const shown = new Map(own.things.map((t) => [key(t.kind, t.url, t.id), t]));
+  return calledSo((await contentRows(other)).map((row) => ({ thing: shown.get(key(row.kind, titled(row).url, row.id)), names: namesOf(row) })), words);
 }
 
 // ---------- keeping it ----------
@@ -234,8 +242,9 @@ registrerMinnekilde('search-index/made', () => {
 });
 
 /** Whether to make the index. The web server does. */
-export function useSearchIndex(on: boolean): void {
+export function useSearchIndex(on: boolean, inHurry = false): void {
   use = on;
+  hurry = inHurry;
   made.clear();
   making.clear();
   old.clear();
@@ -300,24 +309,29 @@ const contentLanguage = (language: string) => kept(`content-language/${language}
   return contentLanguageChain(language).find((l) => have.includes(l)) ?? null;
 });
 
+const passagesOf = (language: string) => kept(`passages/${language}`, async () => passageThings(await readSearchWords(language)));
+const contentOf = (content: string) => kept(`things/${content}`, async () => contentThings(content, await readSearchWords(content)));
+
 /** The things of a language: its own names of passages, and the content in the first language of the chain that has it. */
 function thingsOf(language: string): Things[] {
-  const passages = kept(`passages/${language}`, async () => passageThings(await readSearchWords(language)));
   const content = contentLanguage(language);
-  const things = content ? kept(`things/${content}`, async () => contentThings(content, await readSearchWords(content))) : undefined;
-  return [passages, things].filter((t) => t !== undefined);
+  return [passagesOf(language), content ? contentOf(content) : undefined].filter((t) => t !== undefined);
 }
 
 const contentLanguages = () => kept('content-languages', languagesOfContent);
 
-/** The things of a language by their names in the others we have them in. */
-function thingsElsewhere(language: string): { other: string; words: SearchWords; things: Things }[] {
-  const own = thingsOf(language);
-  if (own.length < 2) return [];
+/** The things of a language by their names in the others we have them in. The content is made once for all who read it in the same language. */
+function thingsElsewhere(language: string): { other: string; words: SearchWords; things: Things[] }[] {
+  const passages = passagesOf(language);
+  const content = contentLanguage(language);
+  const own = content ? contentOf(content) : undefined;
   return (contentLanguages() ?? []).filter((l) => l !== language).flatMap((other) => {
     const words = wordsOfLanguage(other);
-    const things = kept(`names/${language}/${other}`, async () => thingsAsCalledIn(other, await readSearchWords(other), own));
-    return words && things ? [{ other, words, things }] : [];
+    const things = [
+      passages && kept(`passages/${language}/${other}`, async () => passagesAsCalledIn(await readSearchWords(other), passages)),
+      own && other !== content ? kept(`names/${content}/${other}`, async () => contentAsCalledIn(other, await readSearchWords(other), own)) : undefined,
+    ].filter((t) => t !== undefined);
+    return words && things.length ? [{ other, words, things }] : [];
   });
 }
 
@@ -384,7 +398,8 @@ function namedElsewhere(query: string, language: string, own: Found[]): Found[] 
   if (own.some((f) => f.score >= IS_EXACT)) return [];
   const best = new Map<string, Found>();
   for (const { other, words, things } of thingsElsewhere(language)) {
-    for (const hit of calledIn(things, telling(understand(query, words, [things.list], other)))) {
+    const asked = telling(understand(query, words, things.map((t) => t.list), other));
+    for (const hit of things.flatMap((t) => calledIn(t, asked))) {
       const key = `${hit.kind} ${hit.url} ${hit.title}`;
       const score = hit.score * ELSEWHERE;
       if (score > (best.get(key)?.score ?? 0)) best.set(key, { ...hit, score });

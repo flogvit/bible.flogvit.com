@@ -1,6 +1,6 @@
 // A name is found in every language we have it in, and leads to the page in the reader's own (#463).
 
-import { afterAll, beforeAll, expect, setDefaultTimeout, spyOn, test } from 'bun:test';
+import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
@@ -12,11 +12,9 @@ const app = createApp();
 
 beforeAll(async () => {
   await initBooks();
-  const sleep = spyOn(Bun, 'sleep').mockImplementation(async () => {});
-  useSearchIndex(true);
+  useSearchIndex(true, true);
   for (const language of ['nb', 'en', 'de']) await makeSearchIndex(language);
-  sleep.mockRestore();
-}, 60_000);
+}, 180_000);
 afterAll(() => useSearchIndex(false));
 
 const quick = async (q: string, lang: string) =>

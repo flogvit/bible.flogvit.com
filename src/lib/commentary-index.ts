@@ -42,7 +42,7 @@ async function read(wanted: () => boolean): Promise<Map<string, WordList> | null
       const texts = (await getSql().unsafe(TEXTS_SQL, [JSON.stringify(batch)])) as unknown as { id: number; paragraphs: string }[];
       const byId = new Map(texts.map((row) => [row.id, row.paragraphs]));
       for (const id of batch) perSection.push(Uint32Array.from([...new Set(wordsOf(byId.get(id) ?? ''))], numberOf));
-      await Bun.sleep(3 * (performance.now() - began));
+      if (!hurry) await Bun.sleep(3 * (performance.now() - began));
       if (!wanted()) return null;
     }
     made.set(language, wordList(ids, perSection, numbers));
@@ -66,8 +66,12 @@ function letGo(): void {
 }
 whenContentIsNew(letGo);
 
+/** A test has nobody else to leave the CPU to. */
+let hurry = false;
+
 /** Whether to make the list. The web server does; MCP, with a third of the memory, does not. */
-export function useCommentaryIndex(on: boolean): void {
+export function useCommentaryIndex(on: boolean, inHurry = false): void {
+  hurry = inHurry;
   use = on;
   letGo();
 }
