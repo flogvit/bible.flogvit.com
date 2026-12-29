@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-29 — Nynorsk, step by step
+
+**New features**
+- People and themes are being translated to nynorsk, those the Bible tells most about first. The names and the quotations are as in our nynorsk Bible. What is not translated yet is there in Norwegian bokmål, as before.
+
 ## 2026-12-29 — A name in any language
 
 **New features**

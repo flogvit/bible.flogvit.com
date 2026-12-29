@@ -4,6 +4,7 @@
 // ensureSchema() i src/lib/schema.ts — ingen DDL her.
 
 import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import type { SQL } from 'bun';
 import { DEFAULT_CONTENT_LANGUAGE } from '../src/lib/lang.ts';
@@ -67,4 +68,29 @@ export async function incrementSyncVersion(sql: SQL): Promise<number> {
     REPLACE INTO db_meta (\`key\`, value) VALUES ('sync_version', ${String(newVersion)})
   `;
   return newVersion;
+}
+
+/**
+ * Nynorsk is made step by step (#467): what is not translated yet is there in bokmål.
+ * A list is read in one language, and would else have only what is translated.
+ */
+const FILLED_FROM: Record<string, string> = { nn: 'nb' };
+const neighbour = (dir: string) => {
+  const from = FILLED_FROM[path.basename(dir)];
+  return from && path.join(path.dirname(dir), from);
+};
+
+/** The files of a language directory, and those only the language it is filled from has. */
+export function filled(dir: string, ending: string): string[] {
+  const from = neighbour(dir);
+  const own = fs.readdirSync(dir).filter((f) => f.endsWith(ending));
+  const other = from && fs.existsSync(from) ? fs.readdirSync(from).filter((f) => f.endsWith(ending) && !own.includes(f)) : [];
+  if (other.length) console.log(`  [${path.basename(dir)}] ${other.length} of ${own.length + other.length} are not translated, and are there in ${path.basename(from!)}`);
+  return [...own, ...other];
+}
+
+/** Where such a file is. */
+export function fileIn(dir: string, file: string): string {
+  const own = path.join(dir, file);
+  return fs.existsSync(own) ? own : path.join(neighbour(dir) ?? dir, file);
 }

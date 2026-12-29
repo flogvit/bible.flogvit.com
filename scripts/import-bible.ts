@@ -22,6 +22,8 @@ import {
   updateContentHash,
   incrementSyncVersion,
   getSyncVersion,
+  filled,
+  fileIn,
 } from './import-utils.ts';
 import { DEFAULT_CONTENT_LANGUAGE, isLanguageCode } from '../src/lib/lang.ts';
 import { booksData } from '../src/lib/books-data.ts';
@@ -958,12 +960,12 @@ for (const lang of contentLanguages('themes')) {
   const themesPath = path.join(GENERATE_PATH, 'themes', lang);
   const before = stats.themes.updated;
   await sql.begin(async (tx) => {
-    const jsonFiles = fs.readdirSync(themesPath).filter((f) => f.endsWith('.json'));
-    const txtFiles = fs.readdirSync(themesPath).filter((f) => f.endsWith('.txt'));
+    const jsonFiles = filled(themesPath, '.json');
+    const txtFiles = filled(themesPath, '.txt');
 
     for (const file of jsonFiles) {
       const name = file.replace('.json', '');
-      const filePath = path.join(themesPath, file);
+      const filePath = fileIn(themesPath, file);
       const content = fs.readFileSync(filePath, 'utf-8');
       const contentHash = computeHash(content);
       const contentKey = name;
@@ -982,7 +984,7 @@ for (const lang of contentLanguages('themes')) {
 
     for (const file of txtFiles) {
       const name = file.replace('.txt', '');
-      const filePath = path.join(themesPath, file);
+      const filePath = fileIn(themesPath, file);
       const content = fs.readFileSync(filePath, 'utf-8');
       const contentHash = computeHash(content);
       const contentKey = name;
@@ -1285,11 +1287,11 @@ for (const lang of contentLanguages('persons')) {
   const personsPath = path.join(GENERATE_PATH, 'persons', lang);
   const before = stats.persons.updated;
   await sql.begin(async (tx) => {
-    const files = fs.readdirSync(personsPath).filter((f) => f.endsWith('.json'));
+    const files = filled(personsPath, '.json');
 
     for (const file of files) {
       const name = file.replace('.json', '');
-      const filePath = path.join(personsPath, file);
+      const filePath = fileIn(personsPath, file);
       const content = fs.readFileSync(filePath, 'utf-8');
       const contentHash = computeHash(content);
       const contentKey = name;
@@ -1408,10 +1410,10 @@ for (const lang of contentLanguages('reading_plans')) {
   const readingPlansPath = path.join(GENERATE_PATH, 'reading_plans', lang);
   const before = stats.readingPlans.updated;
   await sql.begin(async (tx) => {
-    const planFiles = fs.readdirSync(readingPlansPath).filter((f) => f.endsWith('.json') && f !== 'index.json');
+    const planFiles = filled(readingPlansPath, '.json').filter((f) => f !== 'index.json');
 
     for (const file of planFiles) {
-      const filePath = path.join(readingPlansPath, file);
+      const filePath = fileIn(readingPlansPath, file);
       const content = fs.readFileSync(filePath, 'utf-8');
       const contentHash = computeHash(content);
       const contentKey = file.replace('.json', '');
@@ -1622,16 +1624,14 @@ for (const lang of contentLanguages('stories')) {
   const before = stats.stories.updated;
   // Skjulte filer er pipeline-tilstand fra free-bible (.flagged_existing.json,
   // .scan_state.json …), ikke innhold — samme skille som bibles_raw/word4word.
-  const storyFiles = fs
-    .readdirSync(storiesDir)
-    .filter((f) => !f.startsWith('.') && f.endsWith('.json') && f !== 'stories.json');
+  const storyFiles = filled(storiesDir, '.json').filter((f) => !f.startsWith('.') && f !== 'stories.json');
 
   if (storyFiles.length > 0) {
     // Per-fil import (nye individuelle filer)
     await sql.begin(async (tx) => {
       for (const file of storyFiles) {
         const slug = file.replace('.json', '');
-        const filePath = path.join(storiesDir, file);
+        const filePath = fileIn(storiesDir, file);
         const content = fs.readFileSync(filePath, 'utf-8');
         const contentHash = computeHash(content);
         const contentKey = slug;
@@ -1702,10 +1702,10 @@ for (const lang of contentLanguages('number_symbolism')) {
   const numberSymbolismPath = path.join(GENERATE_PATH, 'number_symbolism', lang);
   const before = stats.numberSymbolism.updated;
   await sql.begin(async (tx) => {
-    const jsonFiles = fs.readdirSync(numberSymbolismPath).filter((f) => f.endsWith('.json'));
+    const jsonFiles = filled(numberSymbolismPath, '.json');
 
     for (const file of jsonFiles) {
-      const filePath = path.join(numberSymbolismPath, file);
+      const filePath = fileIn(numberSymbolismPath, file);
       const content = fs.readFileSync(filePath, 'utf-8');
       const contentHash = computeHash(content);
       const contentKey = `number-${file.replace('.json', '')}`;
@@ -1738,11 +1738,11 @@ for (const lang of contentLanguages('days')) {
   const daysPath = path.join(GENERATE_PATH, 'days', lang);
   const before = stats.days.updated;
   await sql.begin(async (tx) => {
-    const dayFiles = fs.readdirSync(daysPath).filter((f) => f.endsWith('.json'));
+    const dayFiles = filled(daysPath, '.json');
 
     for (const file of dayFiles) {
       const id = file.replace('.json', '');
-      const filePath = path.join(daysPath, file);
+      const filePath = fileIn(daysPath, file);
       const content = fs.readFileSync(filePath, 'utf-8');
       const contentHash = computeHash(content);
 
