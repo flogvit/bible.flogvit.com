@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-29 — One line at the top of a phone
+
+**Polish**
+- The top of the page is one line on a phone when you are logged in: the account is a round button with your first letter, and a small + for plus. With large text on a narrow phone the name is «F.bible».
+
 ## 2026-12-29 — Nynorsk, step by step
 
 **New features**

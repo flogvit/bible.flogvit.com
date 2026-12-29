@@ -220,7 +220,8 @@ export function FlogvitMenu({ t, locale }: { t: Translator; locale: Locale }) {
     <span class="wordmark">
       <details class="fvmenu">
         <summary class="fvmenu-summary" aria-label={t('chrome.menuAria')}>
-          FLOGVIT
+          {/* «F.bible» where the whole name would push the header to a second line (#470). */}
+          <span>F<span class="fvmenu-rest">LOGVIT</span></span>
           <svg class="fvmenu-caret" viewBox="0 0 8 6" width="8" height="6" aria-hidden="true">
             <path
               d="M1 1.5l3 3 3-3"
@@ -376,6 +377,8 @@ function AccountChip({ t }: { t: Translator }) {
     // account must carry (public/js/prefs.js, #182). The page is never cached
     // for a logged-in reader (page-cache.ts).
     <a class="account-chip account-chip-in" href={ACCOUNT_URL} title={user.email} data-csrf={user.csrf}>
+      {/* On a phone the first letter stands for the name, and «+» for plus (#470). */}
+      <span class="account-chip-letter" aria-hidden="true">{[...name][0]?.toUpperCase()}</span>
       <span class="account-chip-name">{name}</span>
       {user.plus && !user.onlyPass && <span class="account-chip-plus">plus</span>}
     </a>
