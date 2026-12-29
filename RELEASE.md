@@ -1,12 +1,24 @@
 # Release notes
 
+## 2026-12-29 — Less memory for the search
+
+**Behind the scenes**
+- The names in other languages are kept once for all who read in the same language, which takes less memory.
+
+## 2026-12-29 — One line at the top of a phone
+
+**Polish**
+- The top of the page is one line on a phone when you are logged in: the account is a round button with your first letter, and a small + for plus. With large text on a narrow phone the name is «F.bible».
+
 ## 2026-12-29 — Nynorsk, step by step
 
 **New features**
 - People and themes are being translated to nynorsk, those the Bible tells most about first. The names and the quotations are as in our nynorsk Bible. What is not translated yet is there in Norwegian bokmål, as before.
 
-**Behind the scenes**
-- The names in other languages are kept once for all who read in the same language, which takes less memory.
+## 2026-12-29 — The next chapter on a phone
+
+**Polish**
+- At the end of a chapter, the words about the next one have the whole width of the phone, and the drawing stands below them.
 
 ## 2026-12-29 — A name in any language
 
