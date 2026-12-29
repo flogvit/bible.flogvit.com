@@ -22,6 +22,7 @@ import { InlineRefs } from './inline-refs.tsx';
 import { Markdown } from './markdown.tsx';
 import { FilmList, filmsRow } from './films.tsx';
 import { PersonFace } from './person.tsx';
+import { StoryPicture } from './story.tsx';
 import { ThemePicture } from './theme.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
@@ -185,8 +186,10 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
             <ul class="rd-list">
               {data.stories.map((s) => (
                 <li>
-                  <a href={lhref(`/historier/${s.slug}`)}>{s.title}</a>
-                  {s.category && <span class="rd-list-note">{tEnum(t, 'story.cat.', s.category)}</span>}
+                  <a class="rd-person" href={lhref(`/historier/${s.slug}`)}>
+                    <StoryPicture slug={s.slug} cls="person-theme" later />
+                    <span>{s.title}{s.category && <small class="rd-list-note">{tEnum(t, 'story.cat.', s.category)}</small>}</span>
+                  </a>
                 </li>
               ))}
             </ul>

@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-30 — A picture for every story
+
+**New features**
+- Every Bible story has a picture of its own, a scene from one of its verses: David with his sling before Goliath, Ruth at the feet of Boaz on the threshing floor at night, Zacchaeus up in the tree. The picture fills the top of the story, and a link there takes you to the verse.
+
+**Polish**
+- The stories have their pictures in the lists, in the search and beside the chapter, and a phone shows two in a row.
+
 ## 2026-12-29 — See what you have read
 
 **New features**

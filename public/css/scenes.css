@@ -1,0 +1,45 @@
+/* The pictures of the stories (src/views/story.tsx, public/img/scenes.svg).
+
+   A picture is a scene: people, things and a place, each a part drawn once and placed by
+   src/lib/story-pictures.ts. The land has the colours of the book, everything else its own. */
+
+.scene { --go: #ecc15a; --go2: #c98f2c; --ro: #b4472f; --ro2: #8e3321; --cl: #7a3f74; --cl2: #5e2e5a; }
+/* The Gospels and Acts are gold, and gold in the dark is mud: a night there has colours of its own, and light text. */
+.night:is(.book-40, .book-41, .book-42, .book-43, .book-44), :is(.book-40, .book-41, .book-42, .book-43, .book-44) .band.night { --a: #35406c; --d: #1e264a; --m: #616d9e; --l: #eceefb; --g: #e6b557; --t: #fbf3df; --nt: .34; }
+/* What a thing from things.svg is made of. */
+.of-wood { --l: #c79a6b; --m: #98704a; --d: #6b4a2d; --g: #ecc15a; }
+.of-stone { --l: #ddd3c1; --m: #b9ac97; --d: #726b60; --g: #ecc15a; }
+.of-rock { --l: #a59d90; --m: #726b60; --d: #4c463f; --g: #ecc15a; }
+.of-iron { --l: #c3cacc; --m: #8a959a; --d: #525f63; --g: #ecc15a; }
+.of-gold { --l: #f0cb6c; --m: #c98f2c; --d: #8e6118; --g: #ecc15a; }
+.of-clay { --l: #d59a6f; --m: #a56b44; --d: #6f4429; --g: #ecc15a; }
+.of-white { --l: #fdf8ec; --m: #cfc3aa; --d: #86795f; --g: #ecc15a; }
+.of-red { --l: #c4543a; --m: #8e3321; --d: #5d1f14; --g: #ecc15a; }
+.of-purple { --l: #93508c; --m: #5e2e5a; --d: #3f1d3d; --g: #ecc15a; }
+.of-blue { --l: #6485b5; --m: #37517d; --d: #23375a; --g: #ecc15a; }
+.of-leaf { --l: #a3b567; --m: #647539; --d: #3f4c22; --g: #ecc15a; }
+.of-darkleaf { --l: #5d8a66; --m: #30553a; --d: #1f3a27; --g: #ecc15a; }
+.of-water { --l: #a5cfd8; --m: #4b8495; --d: #2f5f70; --g: #ecc15a; }
+.of-fire { --l: #f2a33c; --m: #dd672b; --d: #8e3321; --g: #ecc15a; }
+.of-sand { --l: #e6cca2; --m: #c09f6e; --d: #86603f; --g: #ecc15a; }
+.of-brown { --l: #a27a55; --m: #68472c; --d: #4b3225; --g: #ecc15a; }
+.of-grey { --l: #b3aca0; --m: #7b7366; --d: #4c463f; --g: #ecc15a; }
+.of-black { --l: #5a4d48; --m: #2c2422; --d: #1a1413; --g: #ecc15a; }
+.of-wool { --l: #f0e6d2; --m: #c9b793; --d: #68472c; --g: #ecc15a; }
+.of-skin { --l: #e2b286; --m: #bb8455; --d: #86583a; --g: #ecc15a; }
+.of-straw { --l: #ecc97a; --m: #ba8220; --d: #7d5614; --g: #ecc15a; }
+.of-bread { --l: #dda667; --m: #b67838; --d: #7d4f22; --g: #ecc15a; }
+.of-wicker { --l: #c79a6b; --m: #8a6340; --d: #5a3d24; --g: #ecc15a; }
+.of-rust { --l: #d98a55; --m: #a55a2b; --d: #6b3616; --g: #ecc15a; }
+.of-rose { --l: #e6b3a1; --m: #bd7b67; --d: #85503f; --g: #ecc15a; }
+.of-saffron { --l: #e6b659; --m: #ba8220; --d: #7d5614; --g: #ecc15a; }
+.of-lion { --l: #e6b659; --m: #86603f; --d: #68472c; --g: #ecc15a; }
+.of-blossom { --l: #fffaf0; --m: #86974f; --d: #4c5a2c; --g: #ecc15a; }
+
+/* People stand on their feet and lean a little, not all at the same time. A hand that holds
+   something is still, so the thing stays in it. */
+.sc-a, .sc-b, .sc-c { transform-box: view-box; transform-origin: 0 0; }
+.sc-a { transform: rotate(calc(var(--lean, 0) * 1.6deg)); }
+.sc-b { transform: rotate(calc(var(--lean, 0) * -1.3deg)); }
+.sc-c { transform: rotate(calc(var(--sway, 0) * 0.8deg)); }
+.sc-still { --sway: 0; }

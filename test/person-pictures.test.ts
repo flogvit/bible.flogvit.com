@@ -15,6 +15,7 @@ import { LINK_KINDS, personLinks, personLinksKey, syncPersonLinks, type LinkedPe
 import { dayBook } from '../src/lib/church-year.ts';
 import { chapterCast, familyOf, faceName, KNOWN_STORIES, storyRows } from '../src/lib/study-lists.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
+import { StoryPicture } from '../src/views/story.tsx';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer, withRootSize } from './test-server.ts';
 
@@ -132,20 +133,17 @@ describe('on the pages', () => {
     expect(page).toContain('<span class="sr-only">Far: </span>');
   });
 
-  test('a story shows who is in it with their names, and one without people the cover of its book', async () => {
-    const page = await html('/nb/historier/kategori/dommerne');
-    const rows = [...page.matchAll(/<a class="fl-row fl-link-row"[^>]*>.*?<\/a>/gs)].map((m) => m[0]);
-    expect(rows.length).toBeGreaterThan(30);
-    expect(rows.filter((row) => !/person-group|class="cover/.test(row))).toEqual([]);
-    expect(rows.filter((row) => row.includes('person-group') && !row.includes('fl-row-line'))).toEqual([]);
-    expect(rows.find((row) => row.includes('/debora-og-barak'))).toContain('Debora');
+  // The stories that have one of their own: test/story-pictures.test.ts.
+  test('a story that is newer than the pictures shows who is in it, and one without people the cover of its book', () => {
+    expect(String(StoryPicture({ slug: 'not-drawn-yet', ids: ['debora', 'barak'], book: 7 }))).toMatch(/(?:class="person [^>]*>.*){2}/s);
+    for (const ids of [[], ['nobody-we-know']]) expect(String(StoryPicture({ slug: 'not-drawn-yet', ids, book: 7 }))).toContain('#cover-7"');
   });
 
   test('the known stories are there, first on the page, in the languages that have the stories', async () => {
     const stories = new Set((await storyRows()).map((s) => s.slug));
     expect(KNOWN_STORIES.filter((slug) => !stories.has(slug))).toEqual([]);
     const page = await html('/nb/historier');
-    expect(page.indexOf('/historier/david-og-goliat')).toBeLessThan(page.indexOf('/historier/kategori/'));
+    for (const slug of KNOWN_STORIES) expect(page.indexOf(`/historier/${slug}"`), slug).toBeLessThan(page.indexOf('/historier/kategori/'));
   });
 
   test('every theme and every day of the year has its people', async () => {

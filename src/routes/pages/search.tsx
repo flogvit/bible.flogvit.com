@@ -9,6 +9,7 @@ import { SearchField } from '../../views/search-field.tsx';
 import { Layout } from '../../views/layout.tsx';
 import { Cover, CoverArt } from '../../views/cover.tsx';
 import { PEOPLE_CSS, PersonFace } from '../../views/person.tsx';
+import { SCENES_CSS, StoryPicture } from '../../views/story.tsx';
 import { ThemePicture } from '../../views/theme.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import {
@@ -29,6 +30,7 @@ import {
 import { likeParts, named, searchIndexStamp, thingsLike, versesLike, type LikeVerses, type ThingKind } from '../../lib/search-index.ts';
 import { NEAR } from '../../lib/search-words.ts';
 import { currentContentLanguage } from '../../lib/lang.ts';
+import { storyPicture } from '../../lib/story-pictures.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
 
@@ -214,8 +216,10 @@ function KnownCard({ known, text }: { known: Known[]; text?: string }) {
   const [hit, ...others] = known;
   if (!hit) return null;
   const isStory = hit.kind === 'story';
+  const story = isStory ? hit.url.slice(STORY.length) : hit.story;
   return (
     <section class="sr-best" data-best={hit.kind}>
+      {story && storyPicture(story) && <StoryPicture slug={story} cls="sr-scene" alone />}
       <h2 class="sr-best-title">{hit.title}</h2>
       <p class="sr-line">{isStory ? t('s.story') : hit.line}</p>
       {(isStory ? hit.line : text) && <p class="sr-best-text">{isStory ? hit.line : text}</p>}
@@ -302,11 +306,15 @@ function VerseRows({ verses, cut, word }: { verses: VerseHit[]; cut: (text: stri
   );
 }
 
-/** The picture of the person or the theme a row leads to. */
+/** The picture of the person, the theme or the story a row leads to. */
 const PictureOf = ({ href }: { href: string }) =>
-  href.startsWith(PERSON) ? <PersonFace id={href.slice(PERSON.length)} /> : href.startsWith(THEME) ? <ThemePicture id={decodeURIComponent(href.slice(THEME.length))} cls="person-theme" /> : null;
+  href.startsWith(PERSON) ? <PersonFace id={href.slice(PERSON.length)} />
+  : href.startsWith(THEME) ? <ThemePicture id={decodeURIComponent(href.slice(THEME.length))} cls="person-theme" />
+  : href.startsWith(STORY) ? <StoryPicture slug={href.slice(STORY.length)} cls="person-theme" />
+  : null;
 const PERSON = '/personer/';
 const THEME = '/temaer/';
+const STORY = '/historier/';
 
 function OtherRows({ rows }: { rows: Row[] }) {
   return (
@@ -473,7 +481,7 @@ r.get('/sok', async (c) => {
             </div>
           </div>
         }
-        styles={['felles.css', 'search.css', PEOPLE_CSS]}
+        styles={['felles.css', 'search.css', PEOPLE_CSS, SCENES_CSS]}
         scripts={['search.js']}
       >
         <div class="sr-page">

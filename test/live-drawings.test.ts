@@ -8,35 +8,43 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { PAGES } from './pages.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
+import { parts } from '../src/lib/scene-parts.json' with { type: 'json' };
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer } from './test-server.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const read = (path: string) => readFileSync(new URL(`../public/${path}`, import.meta.url), 'utf8');
-const FILES = ['img/covers.svg', 'img/sky.svg', 'img/people.svg', 'img/things.svg', 'img/themes.svg'];
+const FILES = ['img/covers.svg', 'img/sky.svg', 'img/people.svg', 'img/things.svg', 'img/themes.svg', 'img/scenes.svg'];
 
 let server: ReturnType<typeof Bun.serve>;
 let chrome: Chrome;
 let page: Page;
 
-const drawings = (svg: string) => [...svg.matchAll(/<symbol\b[^>]*\bid="([\w-]+)" viewBox="([\d. -]+)"/g)];
+/** A part of a scene has no box of its own: a place and a sky fill the picture, the others stand on the ground around 0 0. */
+const partBox = (id: string) => (id.startsWith('s-') || (id.startsWith('l-') && !('moves' in (parts as Record<string, object>)[id]!)) ? '0 0 160 120' : '-80 -100 160 120');
+const drawings = (svg: string): [string, string][] => [
+  ...[...svg.matchAll(/<symbol\b[^>]*\bid="([\w-]+)" viewBox="([\d. -]+)"/g)].map(([, id, box]) => [id!, box!] as [string, string]),
+  ...[...svg.matchAll(/^<g id="([\w-]+)"/gm)].map(([, id]) => [id!, partBox(id!)] as [string, string]),
+];
 
 /** Every drawing of a file on one page; `drawn` leaves out everything that can move it. */
 function sheet(file: string, drawn: boolean, live = 0): string {
   const svg = read(file);
   // In the pictures of the people the same style also says where a thing is, and in
   // those of the themes how strong a light is, so there only the movement is taken out of it.
-  const still = file === 'img/people.svg' || file === 'img/themes.svg' ? svg.replace(/var\(--\w+,0\)/g, '0') : svg.replace(/ style="[^"]*calc[^"]*"/g, '');
+  const still = ['img/people.svg', 'img/themes.svg', 'img/scenes.svg'].includes(file) ? svg.replace(/var\(--\w+,0\)/g, '0') : svg.replace(/ style="[^"]*calc[^"]*"/g, '');
   const symbols = drawn ? still : svg;
-  const boxes = drawings(svg).map(([, id, box]) => {
-    const book = /^cover-(\d+)$/.exec(id!)?.[1];
+  const worn: Record<string, string> = { 'img/people.svg': 'person book-1 skin-2 hair-2 robe-red cloth-blue', 'img/scenes.svg': 'scene book-1 skin-2 hair-2 robe-red cloth-blue', 'img/things.svg': 'book-1', 'img/themes.svg': 'book-1' };
+  const boxes = drawings(svg).map(([id, box]) => {
+    const book = /^cover-(\d+)$/.exec(id)?.[1];
     // A thing in the picture of a chapter has its own corner; the others begin at 0 0.
-    const [x, y, w, h] = box!.split(' ');
-    return `<div class="${book ? `book-${book}` : file === 'img/people.svg' ? 'person book-1 skin-2 hair-2 robe-red cloth-blue' : file === 'img/things.svg' || file === 'img/themes.svg' ? 'book-1' : 'sky'}" data-light="evening"><svg class="art" style="--live:${live}" viewBox="${box}"><use href="#${id}" x="${x}" y="${y}" width="${w}" height="${h}"/></svg></div>`;
+    const [x, y, w, h] = box.split(' ');
+    const place = file === 'img/scenes.svg' ? '' : ` x="${x}" y="${y}" width="${w}" height="${h}"`;
+    return `<div class="${book ? `book-${book}` : (worn[file] ?? 'sky')}" data-light="evening"><svg class="art" style="--live:${live}" viewBox="${box}"><use href="#${id}"${place}/></svg></div>`;
   });
   if (boxes.length < 10) throw new Error(`${file}: ${boxes.length} drawings`);
-  return `<!doctype html><link rel="stylesheet" href="/css/covers.css"><link rel="stylesheet" href="/css/sky.css"><link rel="stylesheet" href="/css/people.css"><link rel="stylesheet" href="/css/live.css">
+  return `<!doctype html><link rel="stylesheet" href="/css/covers.css"><link rel="stylesheet" href="/css/sky.css"><link rel="stylesheet" href="/css/people.css"><link rel="stylesheet" href="/css/scenes.css"><link rel="stylesheet" href="/css/live.css">
     <style>*{animation:none!important}body{margin:0;display:flex;flex-wrap:wrap}body>div{all:unset;width:120px;height:120px;overflow:hidden;background:var(--a,#888)}svg.art{display:block;position:static;width:120px;height:120px}</style>
     <body><svg width="0" height="0" style="position:absolute">${symbols.replace(/<\/?svg[^>]*>/g, '')}</svg>${boxes.join('')}`;
 }

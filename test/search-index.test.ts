@@ -12,6 +12,7 @@ import { LOCALES } from '../src/lib/i18n.ts';
 import { localeToContentLanguage } from '../src/lib/lang.ts';
 import { makeSearchIndex, named, remember, searchIndexStamp, thingsLike, useSearchIndex, versesLike } from '../src/lib/search-index.ts';
 import { lettersWrong, plainWords, readSearchWords, soundOf, understand } from '../src/lib/search-words.ts';
+import { sceneSvg, storyPicture } from '../src/lib/story-pictures.ts';
 import { wordList } from '../src/lib/word-list.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -60,6 +61,15 @@ describe('a name people use is the first hit', () => {
     const html = await page(q, '', lang);
     const card = html.slice(html.indexOf('data-best="passage"'));
     expect(card.slice(0, card.indexOf('</section>'))).toContain(`href="/${lang}${url}"`);
+  });
+
+  test('with the picture of the story, which stands in the page itself', async () => {
+    for (const [q, slug] of [['jona og hvalen', 'jona-i-fiskens-buk'], ['Israelittene går gjennom Rødehavet', 'israelittene-gar-gjennom-rodehavet']] as const) {
+      const html = await page(q);
+      expect(html, q).toContain(sceneSvg(storyPicture(slug)!.parts));
+    }
+    // One picture does not need the file with all the parts.
+    expect(await page('jona og hvalen')).not.toMatch(/ href="\/img\/scenes\.svg/);
   });
 
   test('every passage is found by every name it has, in every language', async () => {

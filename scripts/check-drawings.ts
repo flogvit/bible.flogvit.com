@@ -7,9 +7,10 @@
 
 import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { createApp } from '../src/app.ts';
-import { getAllThemes, getVerse, getVerses, initBooks, type ThemeData } from '../src/lib/bible.ts';
+import { getAllStories, getAllThemes, getVerse, getVerses, initBooks, type StoryData, type ThemeData } from '../src/lib/bible.ts';
 import { booksData } from '../src/lib/books-data.ts';
 import { coverVerse } from '../src/lib/covers.ts';
+import { scene, storyLines } from '../src/lib/story-pictures.ts';
 import { themePicture } from '../src/lib/theme-pictures.ts';
 import { FLOOD, GENERATIONS, ISRAEL, JUDAH, LIVES } from '../src/views/chapter-figures.tsx';
 import { TRIBES } from '../src/views/tribe-signs.ts';
@@ -60,6 +61,28 @@ test('every theme has a picture, drawn from one of its own verses', async () => 
     if (!picture) wrong.push(`${name} has no drawing`);
     else if (!verses.some((v) => v.bookId === book && v.chapter === chapter && (v.verses ?? [v.verse]).includes(verse))) wrong.push(`${name}: ${picture} is not among its verses`);
   }
+  expect(wrong).toEqual([]);
+});
+
+test('every story has a picture, drawn from one of its own verses', async () => {
+  const wrong: string[] = [];
+  const stories = await getAllStories('nb');
+  for (const { slug, content } of stories) {
+    if (!Object.hasOwn(storyLines, slug)) wrong.push(`${slug} has no picture`);
+    else {
+      try {
+        const [book, chapter, verse] = scene(storyLines[slug]!).verse;
+        const { references } = JSON.parse(content) as StoryData;
+        const at = chapter * 1000 + verse;
+        // Susanna is not in our Bible: no reference, and a picture without a verse.
+        if (chapter && !references.some((ref) => ref.bookId === book && ref.startChapter * 1000 + ref.startVerse <= at && at <= ref.endChapter * 1000 + ref.endVerse)) wrong.push(`${slug}: ${book} ${chapter},${verse} is not in it`);
+      } catch (error) {
+        wrong.push(`${slug}: ${(error as Error).message}`);
+      }
+    }
+  }
+  const slugs = new Set(stories.map((story) => story.slug));
+  for (const slug of Object.keys(storyLines)) if (!slugs.has(slug)) wrong.push(`${slug} has a picture, and is not a story any more: give the line its new name (STORY_SLUG_ALIASES)`);
   expect(wrong).toEqual([]);
 });
 

@@ -41,6 +41,7 @@
 
 .dt-story > h2 { margin: 10px 0 0; font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .dt-story { margin-bottom: 18px; }
+.dt-intro + .dt-story { margin-top: 14px; }
 .dt-story .fl-verses { font-size: 1.25rem; line-height: 1.64; }
 /* A verse a line, as on the page of the chapter. */
 .dt-story .fl-verse { display: block; margin-bottom: 10px; }
@@ -53,29 +54,32 @@
 .dt-topic > summary::-webkit-details-marker { display: none; }
 @media (hover: hover) and (pointer: fine) { .dt-topic > summary:hover { color: var(--accent); } }
 
-/* ── The page of a theme: its drawing is as wide as the band, and the words stand above it ──
-   The land in themes.svg goes on far to both sides, so the drawing has no edge; it
+/* ── The page of a theme or a story: its picture is as wide as the band, and the words stand above it ──
+   The land in themes.svg and scenes.svg goes on far to both sides, so the picture has no edge; it
    fades where the words are. The padding is what is above the motif and to the left of it. */
-.band:has(.band-theme) { --scene: min(45vw, 180px); }
-.band-open .band-art.band-theme { left: 0; right: 0; bottom: 0; box-sizing: border-box; width: 100%; height: calc(var(--scene) + 30px); padding: 30px 0 0 calc(50% - var(--scene) * 2 / 3); mask-image: linear-gradient(transparent, #000 30px); }
-.band-open:has(.band-theme) .band-in { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; min-height: 0; padding-bottom: calc(var(--scene) + 6px); }
-.band-open:has(.band-theme):not(.band-chapter) :is(h1, p) { max-width: none; }
-.band-open:has(.band-theme) h1 { order: 1; width: 100%; }
-/* The way to the verse: on a phone beside «‹ Themes», where the cloth is empty. */
+.band:has(.band-wide) { --scene: min(45vw, 180px); }
+.band-open .band-art.band-wide { left: 0; right: 0; bottom: 0; box-sizing: border-box; width: 100%; height: calc(var(--scene) + 30px); padding: 30px 0 0 calc(50% - var(--scene) * 2 / 3); mask-image: linear-gradient(transparent var(--clear, 0px), #000 calc(var(--clear, 0px) + 30px)); }
+/* The sky of a story is lighter than the cloth: it begins below the last of the words. */
+.band-art.scene { --clear: 21px; }
+.band-open:has(.band-wide) .band-in { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; min-height: 0; padding-bottom: calc(var(--scene) + 6px); }
+.band-open:has(.band-wide):not(.band-chapter) :is(h1, p) { max-width: none; }
+.band-open:has(.band-wide) h1 { order: 1; width: 100%; }
+.band-open:has(.band-wide) .band-in > p:not(.band-drawn) { order: 2; width: 100%; }
+/* The way to the verse: on a phone beside the way back, where the cloth is empty. */
 .band .band-drawn { margin: 0 0 4px auto; }
 .band .band-drawn a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 1rem; background: color-mix(in srgb, var(--d) 55%, transparent); font-size: 0.84375rem; font-weight: 600; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .band .band-drawn a:hover { text-decoration: underline; } }
 @media (min-width: 68.75em) {
-  .band-open:has(.band-theme) .band-in { display: block; min-height: 292px; padding-bottom: 24px; }
+  .band-open:has(.band-wide) .band-in { display: block; min-height: 292px; padding-bottom: 24px; }
   /* From the words to the edge of the window; on a very wide screen it fades there too. */
-  .band-open .band-art.band-theme { left: auto; right: -430px; width: 1080px; height: 100%; padding: 10px 0 0 240px; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.06) 50px, rgb(0 0 0 / 0.26) 110px, rgb(0 0 0 / 0.62) 175px, rgb(0 0 0 / 0.92) 235px, #000 270px, #000 calc(100% - 220px), transparent); }
-  .band-open:has(.band-theme):not(.band-chapter) :is(h1, p) { max-width: calc(100% - 500px); }
+  .band-open .band-art.band-wide { left: auto; right: -430px; width: 1080px; height: 100%; padding: 10px 0 0 240px; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.06) 50px, rgb(0 0 0 / 0.26) 110px, rgb(0 0 0 / 0.62) 175px, rgb(0 0 0 / 0.92) 235px, #000 270px, #000 calc(100% - 220px), transparent); }
+  .band-open:has(.band-wide):not(.band-chapter) :is(h1, p) { max-width: calc(100% - 500px); }
   .band .band-drawn { margin: 16px 0 0; }
   .band .band-drawn a { min-height: 36px; padding: 0 15px; border-radius: 1.2rem; font-size: 0.9375rem; }
 }
 /* On paper there is no drawing. */
 @media print {
-  .band-open:has(.band-theme) .band-in { display: block; min-height: 0; padding: 0; }
+  .band-open:has(.band-wide) .band-in { display: block; min-height: 0; padding: 0; }
   .band .band-drawn { display: none; }
 }
 

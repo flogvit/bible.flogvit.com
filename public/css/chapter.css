@@ -139,6 +139,8 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 .rd-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; border-bottom: 1px solid var(--line); }
 .rd-list a { padding: 11px 0; font-weight: 600; color: var(--ink); text-decoration: none; }
 .rd-list .rd-person { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 0; overflow-wrap: anywhere; }
+.rd-list li:has(> .rd-person) { align-items: center; }
+.rd-person .rd-list-note { display: block; font-weight: 400; }
 .rd-list a:hover { color: var(--accent); }
 .rd-list-note { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
 .rd-refs { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; }
