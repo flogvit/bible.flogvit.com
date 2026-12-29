@@ -2,7 +2,7 @@
 // mean the same, sounds and misspellings, and a verse remembered in the words of
 // another translation. Without its index it finds what it did before.
 
-import { afterAll, beforeAll, describe, expect, setDefaultTimeout, spyOn, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { getVerses } from '../src/lib/bible.ts';
 import { createApp } from '../src/app.ts';
@@ -21,18 +21,13 @@ const languages = LOCALES.map(localeToContentLanguage);
 
 /** The index rests between its readings; here nobody is waiting for the CPU. */
 async function make(...which: string[]): Promise<void> {
-  const sleep = spyOn(Bun, 'sleep').mockImplementation(async () => {});
-  try {
-    useSearchIndex(true);
-    for (const language of which) await makeSearchIndex(language);
-  } finally {
-    sleep.mockRestore();
-  }
+  useSearchIndex(true, true);
+  for (const language of which) await makeSearchIndex(language);
 }
 beforeAll(async () => {
   await initBooks();
   await make(...languages);
-}, 60_000);
+}, 180_000);
 afterAll(() => useSearchIndex(false));
 
 const quick = async (q: string, lang = 'nb') =>

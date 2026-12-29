@@ -1,7 +1,7 @@
 // The word list of the commentaries (#382) picks what the database looks at, so a
 // section it leaves out is a hit no one sees. It must give what reading all of
 // the text gives.
-import { afterEach, describe, expect, setDefaultTimeout, spyOn, test } from 'bun:test';
+import { afterEach, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { commentaryCandidates, makeCommentaryIndex, useCommentaryIndex } from '../src/lib/commentary-index.ts';
 import { searchCommentary } from '../src/lib/commentary-data.ts';
@@ -13,13 +13,8 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 /** The index rests between its readings; here nobody is waiting for the CPU. */
 async function make(): Promise<void> {
-  const sleep = spyOn(Bun, 'sleep').mockImplementation(async () => {});
-  try {
-    useCommentaryIndex(true);
-    await makeCommentaryIndex();
-  } finally {
-    sleep.mockRestore();
-  }
+  useCommentaryIndex(true, true);
+  await makeCommentaryIndex();
 }
 afterEach(() => useCommentaryIndex(false));
 
