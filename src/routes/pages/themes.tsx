@@ -13,6 +13,7 @@ import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { Footnotes } from '../../views/footnotes.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, Paragraphs, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { GroupPicture, PEOPLE_CSS } from '../../views/person.tsx';
+import { themeBand, ThemePicture } from '../../views/theme.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
@@ -34,7 +35,6 @@ import { getBookInfoById, bookAbbrById, bookNameById } from '../../lib/books-dat
 import { mostIn, PAGE_BOOK, readingMinutes } from '../../lib/covers.ts';
 import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
 import { faceName, find, namesElsewhere, KNOWN_STORIES, people, STORY_PARTS, storyCasts, storyRows, type StoryRow } from '../../lib/study-lists.ts';
-import themeCasts from '../../lib/theme-casts.json' with { type: 'json' };
 import { verseSpan } from '../../lib/verse-ref-label.ts';
 import { STORY_SLUG_ALIASES } from '../../lib/story-slug-aliases.ts';
 import { currentLocale, layoutProps, tFor, lhref, currentIntlTag, tEnum, type Translator } from '../../lib/i18n.ts';
@@ -75,9 +75,7 @@ const themeGroup = (content: string): string => {
 const themeBook = (content: string) =>
   mostIn(themeSections(content).flatMap((s) => s.verses.flatMap((ref) => (ref.verses ?? [ref.verse]).map(() => ref.bookId)))) ?? PAGE_BOOK.themes;
 
-const THEME_CASTS: Record<string, string[]> = themeCasts;
-
-/** Every theme with the people it is about, in the colour of its book. «Abraham - father of faith» says the rest on its own page. */
+/** Every theme with its own picture, in the colour of the verse it is drawn from. «Abraham - father of faith» says the rest on its own page. */
 r.get('/temaer', async (c) => {
   const t = tFor(c);
   const themes = (await getAllThemes()).map((theme) => ({ id: theme.name, name: themeTitle(theme).split(' - ')[0]!, book: themeBook(theme.content), group: themeGroup(theme.content) }));
@@ -92,7 +90,7 @@ r.get('/temaer', async (c) => {
           <div class="person-tiles person-groups" data-live-list>
             {rows.map((th) => (
               <a href={lhref(`/temaer/${encodeURIComponent(th.id)}`)}>
-                <GroupPicture ids={THEME_CASTS[th.id] ?? []} book={th.book} cls="person-wide" />
+                <ThemePicture id={th.id} book={th.book} />
                 <b>{th.name}</b>
               </a>
             ))}
@@ -128,7 +126,7 @@ r.get('/temaer/:tema', async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book: themeBook(theme.content), title, open: true, back: { href: '/temaer', label: t('nav.themes') } })}
+      {...banded({ title, open: true, back: { href: '/temaer', label: t('nav.themes') }, ...themeBand(theme.name, themeBook(theme.content)) })}
       wide title={`${title} — FLOGVIT.bible`} description={(json?.introduction && withoutRefCodes(json.introduction).slice(0, 155)) || `${t('themes.studyFallback')}: ${title}`} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         {json?.introduction && (

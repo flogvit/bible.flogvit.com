@@ -31,6 +31,13 @@ if (study) {
   study.addEventListener('toggle', (e) => {
     if (e.target === study && e.newState === 'closed') study.querySelectorAll('.fl-drill[open]').forEach((d) => (d.open = false));
   });
+  // The drawings of a list are in a large file, which is fetched when the list is opened.
+  study.addEventListener('toggle', ({ target }) => {
+    if (target.open) target.querySelectorAll('use[data-href]').forEach((use) => {
+      use.setAttribute('href', use.dataset.href);
+      delete use.dataset.href;
+    });
+  }, true);
   // From a narrow window to a wide one: the panel stands in the column, and is
   // no longer a sheet on top.
   window.matchMedia(WIDE).addEventListener('change', () => {

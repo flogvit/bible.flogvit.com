@@ -1,7 +1,8 @@
 # Colour and covers (#390–#394)
 
 Every book has a cover: a drawing taken from one of its verses, and a colour that
-says where in the Bible it stands. The covers are the only pictures on the site.
+says where in the Bible it stands. The other drawings, further down, have the same
+colours and the same clock.
 
 ## Where things live
 
@@ -79,12 +80,44 @@ thing in the hand. The faces have no features.
   worked out by `src/lib/person-links.ts` from the persons in the base and kept in
   `db_meta` (`person_links/*`). It is done at every import and every deploy, so nothing
   is to be run by hand.
-- **A story, a theme and a church day** has up to three people in one picture
-  (`GroupPicture`). The stories' come from the verses, the themes' and the days' are
-  chosen by hand in `src/lib/theme-casts.json` and `day-casts.json`. A church day has its
-  liturgical colour behind it (`dayBook()` in `church-year.ts`).
+- **A story and a church day** has up to three people in one picture (`GroupPicture`).
+  The stories' come from the verses, the days' are chosen by hand in
+  `src/lib/day-casts.json`. A church day has its liturgical colour behind it (`dayBook()`
+  in `church-year.ts`). `theme-casts.json` is the same for the themes: the app has those
+  pictures (`scripts/build-packs.ts`), and on the site they are what a theme has until it
+  is drawn.
 - **«Who is here»** on the chapter page is links without JavaScript; `reading.js` makes
   a press open the card.
+
+## The pictures of the themes
+
+Every theme has a drawing of its own, and it is made from one of the theme's own verses.
+The book of that verse gives the tile and the page of the theme their colour.
+
+- **`public/img/themes.svg`** has them, one symbol on each line, `#theme-<id>`, and
+  **`src/lib/theme-pictures.json`** the verse: `"omvendelse": [29, 2, 12, 13]` is Joel
+  2:12-13. `src/views/theme.tsx` draws both the tile (`ThemePicture`) and what the band
+  of a theme has (`themeBand`).
+- **A new theme** is shown with the people of `theme-casts.json`, or the cover of its
+  book, until it is drawn; nothing stops. `bun test ./scripts/check-drawings.ts` says which
+  have none, and whether a verse has left its theme. Then: draw the symbol, write its line
+  in the JSON, run the export.
+- **To draw one:** the box is `0 0 160 120`. What must be seen is inside 20 to 140 and 12
+  to 112, and has to be understood at 110 px, the width of a tile on a phone. The ground is
+  the cloth of the book, which is behind the drawing and not in it. Land, sea and sky in
+  `var(--m)` and `var(--d)` go on to `-2400` and `2600`, and a ray that leaves the box is
+  640 long: in the band of the theme the same drawing is as wide as the window. Above the
+  box there is nothing lighter than a ray, since the title stands there on a phone.
+  People and things have the colours they have in `people.css`, written in. Faces have no
+  features, God and Jesus are not drawn as persons, the Spirit is a dove, and nobody is
+  hurt or dies. Each has something that moves by the clock in `live.css`.
+- **The file is large** (0.7 MB, 128 kB on the way), so it is fetched only where there are
+  many: `/temaer`, the themes in the search, and the list in the study panel, there first
+  when the reader opens it (`later`, `studium.js`). Where there is one, the drawing stands
+  in the page (`alone`, and in the band).
+- **In the band** the drawing stands below the words on a phone and beside them on a wide
+  screen, and fades where the words are. The rules are in `detail.css`, and
+  `test/theme-pictures.test.ts` puts every title in every language in it.
 
 ## The pictures of the chapters
 
@@ -177,5 +210,5 @@ is red until then.
 `book-covers` (66 of each, contrast in both themes, the verse exists), `page-colour`
 (every page in `PAGES` has a colour or a reason, and one `<h1>`), `book-band` (the 66
 names in eight languages take two lines at most and stay off the drawing),
-`front-page`, `person-pictures`, `chapter-pictures`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
+`front-page`, `person-pictures`, `theme-pictures`, `chapter-pictures`, `og-chapter-card` and `live-drawings` (at rest as drawn, ends within five
 seconds on every page in `PAGES`, still when asked to be).

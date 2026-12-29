@@ -43,6 +43,12 @@
 :is(.sr-other, .sr-person) > .person-small { position: absolute; left: 0; top: 10px; }
 .sr-person:has(> .person-small) { padding-left: 82px; }
 .sr-person > .person-small { left: 16px; top: 16px; width: 54px; height: 54px; }
+/* A theme has its drawing. */
+:is(.sr-other, .sr-tile):has(> .person-theme) { position: relative; padding-left: 74px; }
+:is(.sr-other, .sr-tile) > .person-theme { position: absolute; left: 0; top: 7px; }
+.sr-other:has(> .person-theme) { display: grid; align-content: center; min-height: 59px; }
+.sr-tile:has(> .person-theme) { min-height: 76px; padding-left: 96px; }
+.sr-tile > .person-theme { left: 10px; top: 10px; width: 74px; }
 .sr-small-head { margin: 24px 0 2px; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); }
 
 .sr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 8px; max-width: 44rem; margin-top: 12px; }
