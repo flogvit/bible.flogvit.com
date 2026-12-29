@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-29 — The next chapter on a phone
+
+**Polish**
+- At the end of a chapter, the words about the next one have the whole width of the phone, and the drawing stands below them.
+
 ## 2026-12-29 — A name in any language
 
 **New features**
