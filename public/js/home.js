@@ -9,6 +9,7 @@ import { langParam, localeHref, readStrings } from './locale.js';
 import * as plan from './reading-plan.js';
 import { el, WIDE } from './dom.js';
 import { putInFront, showPictures } from './chapter-pictures.js';
+import { markRead, whenReadChanges } from './read-chapters.js';
 import { shareOrCopy } from './share.js';
 import { settingOn, readJSON, writeJSON } from './store.js';
 
@@ -128,9 +129,13 @@ const placeUnderRow = (book) => {
   book.style.setProperty('--after', last * 2 + 1);
 };
 
+const showRead = (book) => markRead(panelOf(book).querySelector('ol'), Number(book.dataset.bookId), t);
+whenReadChanges(() => books.filter((b) => b.open).forEach(showRead));
+
 for (const book of books) {
   book.addEventListener('toggle', () => {
     if (!book.open) return;
+    showRead(book);
     // `name` does this too, but not in every browser.
     shut(book);
     showPictures(panelOf(book).querySelector('ol'), Number(book.dataset.bookId));

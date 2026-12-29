@@ -151,7 +151,7 @@ const longDate = (date: string, weekday = true) =>
   new Intl.DateTimeFormat(currentIntlTag(), { weekday: weekday ? 'long' : undefined, day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
 /** The strings home.js builds DOM with. The server translates, the island fills in. */
-const HOME_ISLAND_KEYS = ['home.continue', 'home.continueWith', 'home.dayOf', 'fl.share', 'fl.copied', 'fl.copyFailed'] as const;
+const HOME_ISLAND_KEYS = ['home.continue', 'home.continueWith', 'home.dayOf', 'map.chapterRead', 'fl.share', 'fl.copied', 'fl.copyFailed'] as const;
 
 r.get('/', async (c) => {
   const t = tFor(c);

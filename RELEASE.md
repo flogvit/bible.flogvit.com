@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-29 — See what you have read
+
+**New features**
+- The chapters you have read are light and have a tick in the open book on the front page, and where you choose a chapter while you read.
+
+**bibel.flogvit.no**
+- A small «Ny!» beside the name leads to the same chapter here.
+
 ## 2026-12-29 — A picture for every theme
 
 **New features**

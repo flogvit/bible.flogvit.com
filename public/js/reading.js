@@ -209,6 +209,7 @@ if (rootPage) {
     all[progressKeyOf()] = entry;
     writeJSON(KEYS.progress, all);
     paintChapterRead(entry);
+    document.dispatchEvent(new CustomEvent('bibel:chapter-read'));
   }
 
   const trackingMode = () => (shownInSettings ? 'manual' : settings().readTracking || 'suggest');
