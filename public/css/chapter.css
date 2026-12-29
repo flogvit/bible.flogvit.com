@@ -81,7 +81,7 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 
 /* ── The end of the chapter ── */
 
-.rd-end { display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
+.rd-end { container-type: inline-size; display: flex; flex-direction: column; gap: 12px; margin-top: 26px; }
 .rd-end .read-suggestion { margin: 0; font-size: 1rem; }
 .rd-end .read-suggestion button { min-height: 44px; padding: 4px 18px; font: inherit; }
 .rd-mark-read { min-height: 50px; padding: 8px 20px; border: 1px solid var(--line); border-radius: 26px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; }
@@ -96,6 +96,11 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 .rd-next-head { font-size: 0.875rem; font-weight: 600; }
 .rd-next-name { margin-top: 2px; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
 .rd-next-theme { margin-top: 6px; font-family: var(--font-serif); font-size: 0.96875rem; line-height: 1.42; }
+/* On a phone the words have the whole width, and the drawing stands below them (#468). */
+@container (max-width: 30rem) {
+  .rd-next { padding-bottom: 160px; }
+  .rd-next > span { max-width: none; }
+}
 .rd-end-art { display: none; }
 
 /* ── Panels and sheets ── */
