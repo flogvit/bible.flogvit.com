@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-29 — The summary of the book
+
+**Polish**
+- The summary of the book has its own line in the panel, on every chapter. It lay below the summary of the first chapter.
+
 ## 2026-12-29 — Scrolling without flashes
 
 **Bug fixes**

@@ -145,7 +145,7 @@ export function CommentaryPanel({ commentary, chapter, path, t }: { commentary: 
   );
 }
 
-/** Bokas innledning per verk, i «Sammendrag» ved «Om <bok>» (#286). */
+/** Bokas innledning per verk, i «Sammendrag av boka» (#286, #461). */
 export function CommentaryBookIntros({ commentary, chapter, path, t }: { commentary: CommentaryForChapter[]; chapter: number; path: string; t: Translator }) {
   return (
     <>
@@ -163,7 +163,7 @@ export function CommentaryBookIntros({ commentary, chapter, path, t }: { comment
   );
 }
 
-/** Antall deler leseren kan åpne fra kommentarblokka (bokas innledning står i «Sammendrag»). */
+/** Antall deler leseren kan åpne fra kommentarblokka (bokas innledning står i «Sammendrag av boka»). */
 export const commentaryCount = (commentary: CommentaryForChapter[]) => commentary.reduce((n, c) => n + c.sections.length, 0);
 
 /**

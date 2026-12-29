@@ -152,8 +152,7 @@ if (rootPage) {
     if (s.showChapterInsights === false) hide('.insights-panel');
     if (s.showParallels === false) hide('[data-block-id="paralleller"]');
     if (s.showTimeline === false) hide('[data-block-id="tidslinje"]');
-    if (s.showBookSummary === false && s.showChapterSummary === false) hide('[data-block-id="sammendrag"]');
-    if (s.showChapterSummary === false) hide('[data-summary-kind="chapter"]');
+    if (s.showChapterSummary === false) hide('[data-block-id="sammendrag"]');
     if (s.showBookSummary === false) hide('[data-summary-kind="book"]');
     if (s.showChapterContext === false) hide('[data-block-id="kontekst"]');
     if (s.showImportantWords === false) hide('[data-block-id="viktige-ord"]');
@@ -161,6 +160,9 @@ if (rootPage) {
     // versets rad (verse-panel.js) og lesevisningen bærer data-commentary-work.
     hideCommentariesTurnedOff(s);
     hideMediaTurnedOff(s);
+    // The book's row also has the commentaries' introductions: it goes when nothing in it is shown.
+    const book = document.querySelector('[data-block-id="boka"]');
+    if (book && [...book.querySelectorAll('.rd-summary')].every((n) => n.style.display === 'none')) book.style.display = 'none';
   }
 
   // ── Leseposisjon ({bookSlug, bookName, chapter, verse}) ──────────
