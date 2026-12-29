@@ -33,6 +33,7 @@ export const STATIC_PATHS: readonly string[] = [
   '/tidslinje',
   // The timeline as a road to walk.
   '/tidslinje/vandring',
+  '/tidslinje/samtidige',
   '/profetier',
   '/personer',
   '/temaer',

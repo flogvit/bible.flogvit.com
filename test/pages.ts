@@ -54,6 +54,7 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/tidslinje/exile', name: 'timeline: one period' },
   { path: '/tidslinje?q=david', name: 'timeline: a search' },
   { path: '/tidslinje/vandring', name: 'timeline: the walk' },
+  { path: '/tidslinje/samtidige', name: 'timeline: who lived at the same time' },
   { path: '/tall?q=xqzz', name: 'numbers: nothing found' },
   { path: '/paralleller/genealogy', name: 'one parallel' },
   { path: '/dager', name: 'dager' },

@@ -11,6 +11,7 @@ import { CITY_KM, cityMap, JOURNEYS, journeyMap, journeyOf } from '../lib/chapte
 import { getBookInfoById } from '../lib/books-data.ts';
 import { nameInFigure } from '../lib/figure-names.ts';
 import type { FigureName } from '../lib/figures.ts';
+import { ADAM, lifetimeOf } from '../lib/lifetimes.ts';
 import { currentIntlTag, currentLocale, lhref, tCtx, type MessageKey } from '../lib/i18n.ts';
 import { people } from '../lib/study-lists.ts';
 import { verseRefBook, verseRefLabel, verseSpan } from '../lib/verse-ref-label.ts';
@@ -163,11 +164,11 @@ const Steps = ({ label, names }: { label: string; names: string[] }) => (
 
 // ── Genesis 5: who lived at the same time ──
 
-/** Years after Adam: born, dead. */
-export const LIVES: [id: string, born: number, died: number][] = [
-  ['adam', 0, 930], ['set', 130, 1042], ['enosj', 235, 1140], ['kenan', 325, 1235], ['mahalalel', 395, 1290],
-  ['jared', 460, 1422], ['enok', 622, 987], ['metusalem', 687, 1656], ['lamek-metusalems-sonn', 874, 1651], ['noah', 1056, 2006],
-];
+/** Years after Adam: born, dead. The ten of the chapter are the first of the whole Bible's. */
+export const LIVES: [id: string, born: number, died: number][] = ['adam', 'set', 'enosj', 'kenan', 'mahalalel', 'jared', 'enok', 'metusalem', 'lamek-metusalems-sonn', 'noah'].map((id) => {
+  const { from, to } = lifetimeOf(id)!;
+  return [id, from - ADAM, to - ADAM];
+});
 export const FLOOD = 1656;
 const yearAt = (year: number) => Math.round((14 + (year * 338) / 2010) * 10) / 10;
 
@@ -214,6 +215,7 @@ const Lives: FC<FigureProps> = async ({ large }) => {
       <Heading>{t('fig.levetidAlive', { year: now, n: alive.length, all: LIVES.length })}</Heading>
       <p data-alive>{alive.map(({ name, born }) => `${name} (${now - born})`).join(', ')}</p>
       <p class="fig-note">{t('fig.levetidAge')} <Text k="fig.levetidNote" with={{ a: <Verse at={[1, 5]} />, b: <Verse at={[1, 7, 6]} /> }} /></p>
+      <p><a href={lhref('/tidslinje/samtidige')}>{t('life.whole')}</a></p>
     </div>
   );
 };

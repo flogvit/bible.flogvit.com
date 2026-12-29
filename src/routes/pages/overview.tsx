@@ -14,6 +14,7 @@ import { Icon } from '../../views/icons.tsx';
 import { Walk, WalkEnd } from '../../views/walk.tsx';
 import { find } from '../../lib/study-lists.ts';
 import { periodYears } from '../../lib/timeline.ts';
+import { Lifetimes } from '../../views/lifetimes.tsx';
 import { walkWords } from '../../lib/walk-words.ts';
 import { walkShareCard } from '../../lib/share-card.ts';
 import { PAGE_BOOK, PERIOD_BOOK } from '../../lib/covers.ts';
@@ -638,6 +639,10 @@ r.get('/tidslinje', async (c) => {
           <Icon name="play" size={18} />
           {t('walk.title')}
         </a>
+        <a class="tl-walk" href={lhref('/tidslinje/samtidige')}>
+          <Icon name="bars" size={18} />
+          {t('life.title')}
+        </a>
       </Band>
       {!query && (
         <div class="tl-layers">
@@ -691,6 +696,23 @@ r.get('/tidslinje/vandring', async (c) => {
       scripts={['walk.js']}
     >
       <WalkEnd first={first.id} />
+    </Layout>,
+  );
+});
+
+/** Who lived at the same time, in the whole Bible. Before `/tidslinje/:period` too. */
+r.get('/tidslinje/samtidige', async (c) => {
+  const t = tFor(c);
+  return c.html(
+    <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.timeline, title: t('life.title'), sub: t('life.sub'), back: { href: '/tidslinje', label: t('nav.timeline') } })}
+      wide
+      title={`${t('life.title')} — FLOGVIT.bible`}
+      description={t('life.meta')}
+      styles={[FELLES_CSS, 'lifetimes.css']}
+      scripts={['lifetimes.js']}
+    >
+      <Lifetimes />
     </Layout>,
   );
 });

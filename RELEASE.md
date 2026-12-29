@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-29 — Who lived at the same time
+
+**New features**
+- See who lived at the same time in the whole Bible, from Adam to the last apostle. Drag through the years, or choose a name to see everyone that person shared years with, and where the Bible tells that they met. You find it at the top of the timeline, at Genesis 5 and on the pages of the people.
+
 ## 2026-12-29 — A picture for every theme
 
 **New features**

@@ -20,6 +20,7 @@ import { DrawnFrom, Face, PEOPLE_CSS, PersonArt, PersonPicture, PersonScene } fr
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
 import { ERAS, eventCast, familyOf, find, namesElsewhere, groupsOf, people, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
 import { currentIntlTag, layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
+import { lifetimeOf } from '../../lib/lifetimes.ts';
 import { tCtx } from '../../lib/i18n.ts';
 
 const r = new Hono<AppEnv>();
@@ -288,6 +289,7 @@ r.get('/personer/:personId', async (c) => {
           <p class="dt-text">
             <InlineRefs text={person.summary} />
           </p>
+          {lifetimeOf(person.id) && <p><a class="fl-link" href={lhref(`/tidslinje/samtidige#${person.id}`)}>{t('life.of')}</a></p>}
         </div>
 
         {/* On a phone the life in short comes before the whole story. */}
