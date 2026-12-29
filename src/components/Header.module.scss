@@ -61,6 +61,39 @@
   }
 }
 
+.newEdition {
+  position: relative;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--gold-bg);
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+
+  // The mark is small; the place to tap is not.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+  }
+
+  &:hover {
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+}
+
 .cmdkTrigger {
   flex: 1;
   max-width: 440px;

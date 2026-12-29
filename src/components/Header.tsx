@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Suspense, useState, useEffect, useRef } from 'react';
 import styles from './Header.module.scss';
 import { LoadingIndicator } from './LoadingIndicator';
@@ -6,6 +6,7 @@ import { SyncStatusIndicator } from './sync/SyncStatusIndicator';
 import { LayoutModeButtons } from '@/components/bible/LayoutModeButtons';
 import { useCommandPalette } from './CommandPaletteContext';
 import { useSettings } from './SettingsContext';
+import { newEditionUrl } from '@/lib/new-edition';
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,6 +16,7 @@ export function Header() {
   const { open: openPalette } = useCommandPalette();
   const { settings, toggleSetting } = useSettings();
   const isDark = !!settings.darkMode;
+  const { pathname } = useLocation();
 
   useEffect(() => {
     setIsMac(navigator.platform.toUpperCase().indexOf('MAC') >= 0);
@@ -69,6 +71,14 @@ export function Header() {
           <span className={styles.brandMark} aria-hidden="true">B</span>
           <span className={styles.brandText}>Bibelen</span>
         </Link>
+        <a
+          href={newEditionUrl(pathname)}
+          className={styles.newEdition}
+          aria-label="Ny! Den nye utgaven av Bibelen, på bible.flogvit.com"
+          title="Den nye utgaven, på bible.flogvit.com"
+        >
+          Ny!
+        </a>
 
         <SyncStatusIndicator />
         <Suspense fallback={null}>
