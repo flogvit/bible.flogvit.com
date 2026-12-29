@@ -550,6 +550,8 @@ export interface ThemeSection {
 
 export interface ThemeData {
   title: string;
+  /** Where it stands on /temaer: a key of THEME_GROUPS. */
+  group?: string;
   introduction?: string;
   sections: ThemeSection[];
 }
@@ -1591,6 +1593,8 @@ export interface PersonData {
   /** In a group: the ids of those we know by name. */
   members?: string[];
   keyEvents: PersonKeyEvent[];
+  /** The longer article, for those the Bible tells much about. Paragraphs are parted by a blank line. */
+  article?: { title: string; text: string; verses: VerseRef[] }[];
 }
 
 export interface Person {

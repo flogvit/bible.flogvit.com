@@ -212,7 +212,7 @@ describe('no search waits for the index', () => {
     useSearchIndex(false);
     await makeSearchIndex('nb');
     expect(named('fadervår', 'nb')).toEqual([]);
-    expect(await quick('fadervår')).toEqual([]);
+    expect((await quick('fadervår')).filter((h) => h.kind !== 'theme')).toEqual([]);
     expect(await page('zakeus')).not.toContain('data-best');
     expect((await quick('nikodemus'))[0]!.kind).toBe('person');
   });

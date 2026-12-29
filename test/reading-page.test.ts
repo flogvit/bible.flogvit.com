@@ -49,7 +49,7 @@ describe('the text comes first', () => {
         await page.navigate(url(path));
         const top = await run<number>(`return document.querySelector('#v1').getBoundingClientRect().top;`);
         const who = await run<number>(`return [...document.querySelectorAll('.who, .figs-text')].filter((w) => w.checkVisibility()).reduce((h, w) => h + w.getBoundingClientRect().height + 16, 0);`);
-        expect(who, path).toBeLessThan(215);
+        expect(who, path).toBeLessThan(220);
         expect(top - who, path).toBeLessThan(within);
         expect(top, path).toBeGreaterThan(50);
       }

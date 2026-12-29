@@ -1,5 +1,20 @@
 # Release notes
 
+## 2026-12-29 — The whole story, and 121 themes
+
+**New features**
+- Those the Bible tells most about have a longer article on their page, from beginning to end, with the passages it stands on.
+- 121 themes, against 37 before: from the Trinity, baptism and communion to worry, money and grief. Each has a full text for every part, and the Bible passages follow it.
+- The themes stand in nine parts: God, Jesus Christ, salvation, the Spirit and the church, life with God, everyday life, when life is hard, the last things, and people.
+
+**Polish**
+- Every article about a person is read in full against the Bible and written again where something was wrong or poorly said.
+- Jesus' page says who he is. «Prophet, priest and king» no longer stands above it as if they were jobs, and Joseph is his foster father.
+
+**Bug fixes**
+- «The Prophet», «Branch», «Shiloh» and «Immanuel» are names of Jesus, and lead to him. Nineteen others who had two pages have one, and six places are no longer listed as people.
+- Fathers, mothers, brothers and sisters are corrected for hundreds of people, and nearly 200 names are spelled as in the Bible text.
+
 ## 2026-12-28 — The language you have chosen
 
 **New features**

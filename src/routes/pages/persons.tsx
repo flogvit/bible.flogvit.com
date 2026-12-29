@@ -9,7 +9,7 @@ import { PERSON_ID_ALIASES, normalizedPersonId } from '../../lib/person-id-alias
 import { Layout } from '../../views/layout.tsx';
 import { banded, CoverArt } from '../../views/cover.tsx';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
-import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
+import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, SongsRow, TopicRow, Paragraphs } from '../../views/detail.tsx';
 import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager, SearchBible } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
@@ -243,6 +243,10 @@ r.get('/personer/:personId', async (c) => {
   const events = await Promise.all(person.keyEvents.map(async (event, i) => ({ event, other: one(others[i]), text: (await passages(event.verses, read))[0] })));
   const places = [...new Map((person.references ?? []).map((ref) => [`${ref.bookId}-${ref.chapterId}-${ref.verseId}`, { bookId: ref.bookId, chapter: ref.chapterId, verse: ref.verseId }])).values()];
   const songs = songsTagged(await songIndex(), 'persons', person.id);
+  const article = (person.article ?? []).map((part) => ({
+    ...part,
+    places: part.verses.map(({ bookId, chapter, verses = [] }) => ({ bookId, chapter, verse: verses[0]!, end: verses.at(-1)! })),
+  }));
 
   const book = personBook(person);
   const self: PersonRow = one(person.id)!;
@@ -285,62 +289,76 @@ r.get('/personer/:personId', async (c) => {
           </p>
         </div>
 
-        {members.length > 0 && (
-          <div class="pe-family">
-            <DetailSection title={t('persons.members')}>
-              <div class="kin kin-also">{members.map((p) => <Face person={p} />)}</div>
-            </DetailSection>
-          </div>
-        )}
-
-        {kin.size > 1 && (
-          <div class="pe-family">
-            <DetailSection title={t('persons.family')}>
-              {(father || mother) && (
-                <>
-                  <div class="kin">
-                    {father && <Face person={father} says={t('rel.father')} />}
-                    {mother && <Face person={mother} says={t('rel.mother')} />}
-                  </div>
-                  <span class="kin-line" aria-hidden="true"></span>
-                </>
+        {/* On a phone the life in short comes before the whole story. */}
+        <div class="pe-told">
+          {(members.length > 0 || kin.size > 1) && (
+            <div class="pe-family">
+              {members.length > 0 && (
+                <DetailSection title={t('persons.members')}>
+                  <div class="kin kin-also">{members.map((p) => <Face person={p} />)}</div>
+                </DetailSection>
               )}
-              <div class="kin"><Face person={self} big /></div>
-              {parents.length > 0 && (
-                <div class="kin-pairs">
-                  {parents.map(({ partner, children }) => (
-                    <div class="kin-pair">
-                      <Face person={partner} says={t('rel.spouse')} />
-                      <div class="kin">{children.map((p) => <Face person={p} says={t('rel.child')} />)}</div>
+              {kin.size > 1 && (<DetailSection title={t('persons.family')}>
+                {(father || mother) && (
+                  <>
+                    <div class="kin">
+                      {father && (person.id === 'jesus' ? <Face person={father} note={t('rel.fosterFather')} /> : <Face person={father} says={t('rel.father')} />)}
+                      {mother && <Face person={mother} says={t('rel.mother')} />}
                     </div>
-                  ))}
-                </div>
-              )}
-              <Kin title={t(parents.length > 0 ? 'rel.moreChildren' : 'rel.children')} rows={children} />
-              <Kin title={t(parents.length > 0 ? 'rel.alsoMarriedTo' : 'rel.marriedTo')} rows={married} />
-              <Kin title={t('rel.siblings')} rows={siblings} />
-            </DetailSection>
-          </div>
-        )}
+                    <span class="kin-line" aria-hidden="true"></span>
+                  </>
+                )}
+                <div class="kin"><Face person={self} big /></div>
+                {parents.length > 0 && (
+                  <div class="kin-pairs">
+                    {parents.map(({ partner, children }) => (
+                      <div class="kin-pair">
+                        <Face person={partner} says={t('rel.spouse')} />
+                        <div class="kin">{children.map((p) => <Face person={p} says={t('rel.child')} />)}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <Kin title={t(parents.length > 0 ? 'rel.moreChildren' : 'rel.children')} rows={children} />
+                <Kin title={t(parents.length > 0 ? 'rel.alsoMarriedTo' : 'rel.marriedTo')} rows={married} />
+                <Kin title={t('rel.siblings')} rows={siblings} />
+              </DetailSection>)}
+            </div>
+          )}
 
-        {(events.length > 0 || seeAlso.length > 0) && (
-          <div class="pe-life">
-            {events.length > 0 && (
-              <DetailSection title={t(eventsTitle(person))}>
-                <ol class="dt-path" data-live-list>
-                  {events.map(({ event, other, text }) => (
-                    <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} other={other} />
+          {(events.length > 0 || seeAlso.length > 0) && (
+            <div class="pe-life">
+              {events.length > 0 && (
+                <DetailSection title={t(eventsTitle(person))}>
+                  <ol class="dt-path" data-live-list>
+                    {events.map(({ event, other, text }) => (
+                      <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} other={other} />
+                    ))}
+                  </ol>
+                </DetailSection>
+              )}
+              {seeAlso.length > 0 && (
+                <DetailSection title={t('persons.seeAlso')}>
+                  <div class="kin kin-also">{seeAlso.map((p) => <Face person={p} />)}</div>
+                </DetailSection>
+              )}
+            </div>
+          )}
+
+          {article.length > 0 && (
+            <div class="pe-stories">
+                <DetailSection title={t('persons.story')}>
+                  {article.map((part) => (
+                    <section class="pe-story">
+                      <h3>{part.title}</h3>
+                      <Paragraphs text={part.text} />
+                      {part.places.length > 0 && <Places places={part.places} />}
+                    </section>
                   ))}
-                </ol>
-              </DetailSection>
-            )}
-            {seeAlso.length > 0 && (
-              <DetailSection title={t('persons.seeAlso')}>
-                <div class="kin kin-also">{seeAlso.map((p) => <Face person={p} />)}</div>
-              </DetailSection>
-            )}
-          </div>
-        )}
+                </DetailSection>
+            </div>
+          )}
+        </div>
 
         {/* The Bible speaks of God on every page: a number of verses would be wrong. */}
         {places.length > 0 && person.kind !== 'god' && (

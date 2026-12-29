@@ -595,6 +595,7 @@ export function registerTools(server: McpServer): void {
       if (x.members?.length) s.push(`## Members known by name (person ids)\n${x.members.join(', ')}`);
       if (x.relatedPersons?.length) s.push(`## Related (person ids)\n${x.relatedPersons.join(', ')}`);
       if (x.keyEvents?.length) s.push(`## Key events\n${x.keyEvents.map((e) => `- **${e.title}** (${verseRefs(e.verses)}): ${e.description}`).join('\n')}`);
+      if (x.article?.length) s.push(`## The whole story\n${x.article.map((part) => `### ${part.title} (${verseRefs(part.verses)})\n${part.text}`).join('\n\n')}`);
       return text(s.join('\n\n') + numberedAs(numbering.id));
     },
   );

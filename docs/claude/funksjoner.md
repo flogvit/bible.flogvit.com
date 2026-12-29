@@ -150,6 +150,12 @@ same sound, a letter wrong. Sound and spelling are only asked when the word is n
   angels and idols are found by `/personer/rolle/engel` and `/avgud`. None of them
   has a role, a period or a lifespan, and the heading of God's page is «What God has
   done», never «Life». Jesus is among the persons. Guard: `test/beings.test.ts`.
+- **Longer articles and themes (#457):** `article` on a person (free-bible) is the
+  whole story in parts, `[{title, text, verses}]`, for those the Bible tells most
+  about. On a phone it stands after the life, on a wide screen under the family. A
+  theme has `group`, which part of `/temaer` it stands in, and the text of a part is
+  its `description`, with an empty line between paragraphs. Guard:
+  `test/persons-pages.test.ts`.
 - **The church year (#346):** `/dager` is the only list; `/lesetekster` is a 301 to
   it. `src/lib/church-year.ts` joins `days` (every language) and `reading_texts`
   (Norwegian) by NAME, and the lectionary decides the date in every language. A

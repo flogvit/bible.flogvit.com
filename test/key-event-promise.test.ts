@@ -25,8 +25,8 @@ async function events(id: string) {
 }
 
 test('an event leads to the text exactly when it has one', async () => {
+  // None today (flogvit/free-bible#225); the rule stands for the next one.
   const withGap = persons.filter((p) => p.keyEvents.some((e) => e.verses.length === 0));
-  expect(withGap.length).toBeGreaterThan(0);
   const wrong: string[] = [];
   let links = 0;
   for (const p of [...withGap, ...persons.filter((x) => ['moses', 'jesus', 'paulus'].includes(x.id))]) {

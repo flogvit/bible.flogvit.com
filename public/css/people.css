@@ -68,6 +68,7 @@
 .face { display: flex; flex-direction: column; align-items: center; gap: 4px; box-sizing: border-box; width: min-content; min-width: 4.25rem; max-width: 8rem; color: var(--ink); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
 .face > span:last-child { max-width: 100%; }
 @media (hover: hover) { a.face:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; } }
+.face small { display: block; color: var(--ink-2); font-size: 0.75rem; font-weight: 400; }
 .face-big { max-width: 11rem; font-size: 1rem; }
 .face-big > .person-round { width: 84px; height: 84px; margin: 5px 5px 3px; overflow: hidden; box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--a); }
 
@@ -109,6 +110,9 @@
 .kin-more > .kin, .kin-also { justify-content: flex-start; }
 .kin-more > h3 { margin: 0; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 400; line-height: 1.3; letter-spacing: 0; color: var(--ink-2); }
 .kin-more > .kin { margin-top: 10px; }
+.pe-story { max-width: 44rem; padding-top: 22px; }
+.pe-story h3 { margin: 0; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+.pe-story .dt-text { margin-top: 10px; line-height: 1.6; }
 .pe-life .dt-path > li { border-bottom: 1px solid var(--line); }
 .pe-life .dt-path > li::before { display: none; }
 .dt-stop > .person-frame { margin-top: 3px; }
@@ -130,14 +134,15 @@
   .band-open .band-in > .person-from { position: relative; left: 0; bottom: auto; margin-top: 18px; }
   .band .person-from a { min-height: 36px; padding: 0 15px; border-radius: 1.2rem; font-size: 0.9375rem; }
 
-  .pe-page { display: grid; grid-template-columns: 17rem minmax(0, 1fr) 18.75rem; grid-template-rows: repeat(2, auto) 1fr; gap: 0 38px; }
+  .pe-page { display: grid; grid-template-columns: 17rem minmax(0, 1fr); grid-template-rows: repeat(2, auto) 1fr; gap: 0 38px; }
   .pe-about, .pe-places, .pe-foot { grid-column: 1; }
-  .pe-family { grid-column: 2; grid-row: 1 / span 3; }
-  .pe-life { grid-column: 3; grid-row: 1 / span 3; }
-  /* Nobody in the family is known: the life gets the room. */
-  .pe-page:not(:has(> .pe-family)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .pe-page:not(:has(> .pe-family)) > .pe-life { grid-column: 2; }
-  .pe-family > .dt-section:first-child, .pe-life > .dt-section:first-child { margin-top: 0; }
+  .pe-told { grid-column: 2; grid-row: 1 / span 3; display: grid; grid-template-columns: minmax(0, 1fr) 18.75rem; grid-template-rows: auto 1fr; gap: 0 38px; }
+  .pe-family, .pe-stories { grid-column: 1; }
+  .pe-life { grid-column: 2; grid-row: 1 / span 2; }
+  /* Nobody in the family is known, and there is no longer story: the life gets the room. */
+  .pe-page:not(:has(.pe-family, .pe-stories)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pe-page:not(:has(.pe-family, .pe-stories)) > .pe-told { display: block; }
+  .pe-told > :first-child > .dt-section:first-child, .pe-life > .dt-section:first-child { margin-top: 0; }
   .pe-foot { margin-top: 24px; }
   /* The partners side by side, each with their children below. */
   .kin-pairs { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 0; margin-top: 14px; }
@@ -179,7 +184,7 @@
 }
 
 /* Stories, themes and church days: up to three people in one picture. */
-.person-groups b { font-size: 0.96875rem; line-height: 1.2; hyphens: auto; }
+.person-groups b { font-size: 0.96875rem; line-height: 1.2; hyphens: auto; hyphenate-limit-chars: 9; }
 .person-groups { container-type: inline-size; }
 @container (max-width: 15rem) { .person-groups b { font-size: 0.7rem; letter-spacing: -0.01em; } }
 /* The picture gives way when the text is large, so the words stay whole. */

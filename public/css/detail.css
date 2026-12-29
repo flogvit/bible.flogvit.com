@@ -36,7 +36,7 @@
 @media (hover: hover) { .dt-contents a:hover { color: var(--accent); } }
 .dt-part { padding-top: 28px; scroll-margin-top: var(--header-h, 3.5rem); }
 .dt-part h2 { margin: 0; font-size: 1.4375rem; line-height: 1.2; overflow-wrap: anywhere; }
-.dt-part-line { margin: 4px 0 0; font-size: 0.96875rem; line-height: 1.45; color: var(--ink-2); }
+.dt-part .dt-text { margin-top: 10px; line-height: 1.6; }
 .dt-passage { margin-top: 14px; }
 
 .dt-story > h2 { margin: 10px 0 0; font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
