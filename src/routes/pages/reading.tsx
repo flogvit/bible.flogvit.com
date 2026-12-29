@@ -236,7 +236,7 @@ async function loadChapterData(
 
   const [study, bookSummary, commentary, allWorks, music, video, cast, who] = await Promise.all([
     loadStudy(bookId, primaryChapter, lang),
-    chapter === 1 ? getBookSummary(bookId, lang) : Promise.resolve(null),
+    getBookSummary(bookId, lang),
     getCommentaryForChapter(bookId, primaryChapter, lang),
     getWorksForChapter(bookId, primaryChapter),
     songIndex(),

@@ -138,13 +138,6 @@ describe('a chapter with a new pair of translations', () => {
     }
   });
 
-  test('the book summary follows the shown chapter, whoever filled the pack', async () => {
-    clearPageCache();
-    await page('/en/1mos/2');
-    expect(await page('/en/1mos/1')).toContain('data-summary-kind="book"');
-    expect(await page('/en/1mos/2?again=1')).not.toContain('data-summary-kind="book"');
-  });
-
   // Over 2 MB, it had grown past the limit for one page and was rendered for every reader.
   test('the longest page we serve, Psalm 119, is kept in the page cache', async () => {
     await page('/nb/sal/119');

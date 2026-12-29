@@ -104,9 +104,15 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
       <div class="fl-drills">
         {theme && <p class="rd-theme">{theme}</p>}
 
-        {(data.summary || data.bookSummary || hasIntro) && (
-          <DrillRow id="sammendrag" title={t('rd.summary')} line={data.summary ? taste(summaryParagraphs(data.summary)[1]) : undefined}>
-            {data.summary && <SummaryItem title={chapterName} content={data.summary} kind="chapter" />}
+        {data.summary && (
+          <DrillRow id="sammendrag" title={t('rd.summary')} line={taste(summaryParagraphs(data.summary)[1])}>
+            <SummaryItem title={chapterName} content={data.summary} kind="chapter" />
+          </DrillRow>
+        )}
+
+        {/* A row of its own (#461): inside the chapter's summary nobody found it. */}
+        {(data.bookSummary || hasIntro) && (
+          <DrillRow id="boka" title={t('set.showBookSummary')} line={taste(summaryParagraphs(data.bookSummary ?? '')[0])}>
             {data.bookSummary && <SummaryItem title={`${t('rd.aboutBook')} ${bookName(book)}`} content={data.bookSummary} kind="book" />}
             {/* The commentary's introduction to the book belongs here, not to a verse (#286). */}
             <CommentaryBookIntros commentary={data.commentary} chapter={chapter} path={commentaryPath(toUrlSlug(book.short_name), chapter)} t={t} />

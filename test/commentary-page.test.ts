@@ -84,8 +84,8 @@ describe('the commentary on the chapter page (#286)', () => {
     expect(book.match(/Første Mosebok til Femte Mosebok/g)?.length).toBe(1);
     // «Dette kapittelet inneholder tre ting» is the chapter's introduction.
     expect(partOf(text, 'cm-mhc-1-0-intro')).toContain('tre ting');
-    // The teaser for it stands in «Sammendrag», with the book summary.
-    const summary = page.slice(page.indexOf('data-block-id="sammendrag"'), page.indexOf('</details>', page.indexOf('data-block-id="sammendrag"')));
+    // The teaser for it stands with the summary of the book.
+    const summary = page.slice(page.indexOf('data-block-id="boka"'), page.indexOf('</details>', page.indexOf('data-block-id="boka"')));
     expect(summary).toMatch(/data-summary-kind="commentary-intro" data-commentary-work="mhc"/);
     expect(summary).toContain('href="/nb/1mos/1/kommentar#cm-mhc-book"');
     expect(block(page)).not.toContain('#cm-mhc-book');
