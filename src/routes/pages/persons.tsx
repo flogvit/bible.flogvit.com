@@ -18,7 +18,7 @@ import { PAGE_BOOK } from '../../lib/covers.ts';
 import { personBook, pictureVerse } from '../../lib/person-pictures.ts';
 import { DrawnFrom, Face, PEOPLE_CSS, PersonArt, PersonPicture, PersonScene } from '../../views/person.tsx';
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
-import { ERAS, eventCast, familyOf, find, groupsOf, people, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
+import { ERAS, eventCast, familyOf, find, namesElsewhere, groupsOf, people, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
 import { currentIntlTag, layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
 import { tCtx } from '../../lib/i18n.ts';
 
@@ -94,8 +94,9 @@ async function personList(c: Context<AppEnv>, role: RoleKey | null, page: number
 
   const ofRole = role ? all.filter((p) => p.roles.includes(role)) : all;
   // The search, the role and the period work together, and every number is of what the others leave (#394).
+  const alsoCalled = query ? await namesElsewhere('persons') : () => [];
   const matching = (rows: PersonRow[]) =>
-    query ? find(rows, query, (p) => p.name, (p) => `${p.search} ${eraLabel(t, p.era).toLowerCase()}`) : rows;
+    query ? find(rows, query, (p) => p.name, (p) => `${p.search} ${eraLabel(t, p.era).toLowerCase()}`, (p) => alsoCalled(p.id)) : rows;
   const inEra = matching(era ? all.filter((p) => p.era === era) : all);
   const ofRoleHits = matching(ofRole);
   const chosen = role ? inEra.filter((p) => p.roles.includes(role)) : inEra;
