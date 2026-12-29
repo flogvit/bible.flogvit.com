@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-29 — A picture for every theme
+
+**New features**
+- Every theme has its own drawing, made from one of its verses. Repentance is a road that bends and leads home, temptation is a fish and a hook. The drawing fills the top of the theme's page, and a link there takes you to the verse.
+- The Bible pass can be bought: everything you save here, on all your devices, for 20 kr a year plus VAT.
+
+**Polish**
+- The themes have their drawings in the search and beside the chapter, too.
+
 ## 2026-12-29 — A picture for the walk through time
 
 **Polish**
