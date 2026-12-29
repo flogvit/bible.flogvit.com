@@ -33,7 +33,7 @@ import {
 import { getBookInfoById, bookAbbrById, bookNameById } from '../../lib/books-data.ts';
 import { mostIn, PAGE_BOOK, readingMinutes } from '../../lib/covers.ts';
 import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
-import { faceName, find, KNOWN_STORIES, people, STORY_PARTS, storyCasts, storyRows, type StoryRow } from '../../lib/study-lists.ts';
+import { faceName, find, namesElsewhere, KNOWN_STORIES, people, STORY_PARTS, storyCasts, storyRows, type StoryRow } from '../../lib/study-lists.ts';
 import themeCasts from '../../lib/theme-casts.json' with { type: 'json' };
 import { verseSpan } from '../../lib/verse-ref-label.ts';
 import { STORY_SLUG_ALIASES } from '../../lib/story-slug-aliases.ts';
@@ -213,7 +213,8 @@ r.get('/historier', async (c) => {
   const query = c.req.query('q')?.trim() ?? '';
   const stories = await storyRows();
   const known = KNOWN_STORIES.flatMap((slug) => stories.find((s) => s.slug === slug) ?? []);
-  const hits = query ? find(stories, query, (s) => s.title, (s) => s.search) : [];
+  const alsoCalled = query ? await namesElsewhere('stories') : () => [];
+  const hits = query ? find(stories, query, (s) => s.title, (s) => s.search, (s) => alsoCalled(s.slug)) : [];
 
   return c.html(
     <Layout {...layoutProps(c)}
@@ -419,10 +420,11 @@ r.get('/tall', async (c) => {
       return { number: n.number, meaning: '', book: PAGE_BOOK.numbers, search: '' };
     }
   });
+  const alsoCalled = query ? await namesElsewhere('number_symbolism') : () => [];
   const digits = query.replace(/[\s.,]/g, '');
   const hits = /^\d+$/.test(digits)
     ? numbers.filter((n) => String(n.number).startsWith(digits)).sort((a, b) => a.number - b.number)
-    : find(numbers, query, (n) => n.meaning, (n) => n.search);
+    : find(numbers, query, (n) => n.meaning, (n) => n.search, (n) => alsoCalled(n.number));
 
   return c.html(
     <Layout {...layoutProps(c)}

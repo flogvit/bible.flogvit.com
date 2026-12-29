@@ -1,5 +1,15 @@
 # Release notes
 
+## 2026-12-29 — A name in any language
+
+**New features**
+- The search finds people, themes, stories, passages, numbers and days by their name in Norwegian and English, whichever language you read. «Solomon» leads to «Salomo» on a Norwegian page, and «tilgivelse» to «Forgiveness» on an English one. The lists of people, stories and numbers do the same.
+- Other names of a person are found too: Kefas is Peter, and Israel is Jakob.
+
+**Polish**
+- Of people with the same name, the one the Bible tells most about comes first.
+- A theme with the word you typed as its name comes before a person whose name only begins with it.
+
 ## 2026-12-29 — The summary of the book
 
 **Polish**

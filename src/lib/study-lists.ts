@@ -24,9 +24,9 @@ import { personLinksKey, type Family, type PersonLinks } from './person-links.ts
 export const ROLE_WORDS = {
   konge: ['konge', 'king'],
   profet: ['profet', 'prophet'],
-  prest: ['prest', 'priest', 'øversteprest', 'yppersteprest', 'high priest'],
-  dommer: ['dommer', 'judge'],
-  disippel: ['disippel', 'disciple'],
+  prest: ['prest', 'priest', 'øversteprest', 'yppersteprest', 'øvsteprest', 'high priest'],
+  dommer: ['dommer', 'dommar', 'judge'],
+  disippel: ['disippel', 'læresvein', 'disciple'],
   apostel: ['apostel', 'apostle'],
   patriark: ['patriark', 'patriarch'],
   matriark: ['matriark', 'matriarch'],
@@ -215,13 +215,36 @@ export const storyRows = () =>
 
 const place = ({ ref }: StoryRow) => (ref ? ref.bookId * 1e6 + ref.startChapter * 1e3 + ref.startVerse : Infinity);
 
+const NAMES_SQL = {
+  persons: "SELECT content->>'$.id' AS id, content->>'$.name' AS name, content->'$.aliases' AS aliases FROM persons WHERE language <> ? AND JSON_VALID(content)",
+  stories: 'SELECT slug AS id, title AS name, NULL AS aliases FROM stories WHERE language <> ?',
+  number_symbolism: "SELECT number AS id, content->>'$.meaning' AS name, NULL AS aliases FROM number_symbolism WHERE language <> ? AND JSON_VALID(content)",
+};
+
+/** What people, stories or numbers are called in the other languages we have them in (#463). */
+export async function namesElsewhere(table: keyof typeof NAMES_SQL, lang = currentContentLanguage()): Promise<(id: string | number) => string[]> {
+  const [names] = await keptPerLanguage(`names-elsewhere/${table}`, async () => {
+    const rows = (await getSql().unsafe(NAMES_SQL[table], [lang])) as unknown as { id: string | number; name: string | null; aliases: unknown }[];
+    const byId = new Map<string, Set<string>>();
+    for (const { id, name, aliases } of rows) {
+      const also = (typeof aliases === 'string' ? JSON.parse(aliases) : aliases) as string[] | null;
+      const all = byId.get(String(id)) ?? new Set<string>();
+      for (const n of [name, ...(also ?? [])]) if (n) all.add(n.toLowerCase());
+      byId.set(String(id), all);
+    }
+    return [new Map([...byId].map(([id, all]) => [id, [...all]]))];
+  }, lang);
+  return (id) => names?.get(String(id)) ?? [];
+}
+
 /**
  * The rows a search finds, best first: the name itself, a name that begins with
  * it, a name that has it, then the rows whose text has every word. A word is
  * found from its start (#360): «noa» is not in «Manoah». Rows that are equally
- * good keep the order they came in.
+ * good keep the order they came in. `alsoCalled` are its names in other languages:
+ * found like the name, after it (#463).
  */
-export function find<T>(rows: readonly T[], query: string, nameOf: (row: T) => string, textOf: (row: T) => string): T[] {
+export function find<T>(rows: readonly T[], query: string, nameOf: (row: T) => string, textOf: (row: T) => string, alsoCalled: (row: T) => string[] = () => []): T[] {
   const q = query.trim().toLowerCase();
   const words = q.split(/\s+/).filter(Boolean);
   if (!words.length) return [];
@@ -232,6 +255,9 @@ export function find<T>(rows: readonly T[], query: string, nameOf: (row: T) => s
     if (name === q) return 0;
     if (name.startsWith(q)) return 1;
     if (phrase.test(name)) return 2;
+    const also = alsoCalled(row);
+    if (also.includes(q)) return 1;
+    if (also.some((n) => phrase.test(n))) return 2;
     const text = `${name} ${textOf(row)}`;
     return each.every((w) => w.test(text)) ? 3 : -1;
   };

@@ -8,10 +8,10 @@ import {
   defaultBibleForLanguage, getVerse, getVerseCount, inLanguage, themeTitle, type SearchResult, type Theme,
 } from './bible.ts';
 import { remembered } from './content-cache.ts';
-import { currentContentLanguage } from './lang.ts';
+import { contentLanguageChain, currentContentLanguage } from './lang.ts';
 import { greekKey, hebrewKey, hebrewPattern, latinAsGreek, latinIsHebrew, plainGreek } from './original-letters.ts';
 import { parseReference } from './reference-parser.ts';
-import { named, remember, type Found as Known, type Place } from './search-index.ts';
+import { IS_EXACT, named, remember, type Found as Known, type Place } from './search-index.ts';
 import { verseRefName } from './verse-ref-label.ts';
 import { queryWords, wordForms, wordIn, wordPattern } from './word-match.ts';
 
@@ -116,11 +116,20 @@ const danish = new Intl.Collator('da', { sensitivity: 'base' });
 
 /** The person the query is the name of: the one called that, or the only one whose name begins with it. */
 export async function findPerson(query: string, lang = currentContentLanguage()): Promise<NamedHit | null> {
-  const people = await inLanguage(lang, async (language) =>
-    (await personNames(language)).filter((p) => danish.compare(p.name.slice(0, query.length), query) === 0));
-  const exact = people.filter((p) => same(p.name, query));
-  const first = people.filter((p) => same(p.name.split(/[\s,(]/)[0]!, query));
-  const hit = exact[0] ?? (first.length === 1 ? first[0] : undefined);
+  const own = await inLanguage(lang, personNames);
+  // Found by an English name too, and shown with the reader's own (#463).
+  const called = async (language: string) => {
+    const people = (await personNames(language)).filter((p) => danish.compare(p.name.slice(0, query.length), query) === 0);
+    const exact = people.filter((p) => same(p.name, query));
+    const first = people.filter((p) => same(p.name.split(/[\s,(]/)[0]!, query));
+    return exact[0] ?? (first.length === 1 ? first[0] : undefined);
+  };
+  let hit: PersonName | undefined;
+  for (const language of contentLanguageChain(lang)) {
+    const found = await called(language);
+    if (found) hit = own.find((p) => p.id === found.id) ?? found;
+    if (hit) break;
+  }
   return hit ? { title: hit.name, line: [hit.title, hit.summary].filter(Boolean).join('. '), url: `/personer/${hit.id}` } : null;
 }
 
@@ -145,8 +154,6 @@ export interface Called {
 }
 
 const MOST_KNOWN = 3;
-/** The words of the name itself, but for an ending. */
-const IS_EXACT = 0.9;
 
 /** What the query is a name of, in all the ways people say and spell it (#404). */
 export function calledThat(query: string, person: NamedHit | null, theme: NamedHit | null, lang = currentContentLanguage()): Called {
@@ -161,7 +168,10 @@ export function calledThat(query: string, person: NamedHit | null, theme: NamedH
     .slice(0, isCalled || !person ? MOST_KNOWN : 1)
     .map((k) => (k.at ? { ...k, line: verseRefName(k.at.book, k.at.chapter, k.at.from, k.at.to) } : k));
   const first = (kind: Known['kind']) => all.find((k) => k.kind === kind) ?? null;
-  return { known, person: person ?? first('person'), theme: theme ?? first('theme'), exact: isCalled && !person };
+  // «Barn» is the theme, not the beginning of Barnabas.
+  const like = first('person');
+  const isTheme = (theme ? 1 : (first('theme')?.score ?? 0)) >= IS_EXACT;
+  return { known, person: person ?? (isTheme && like && like.score < IS_EXACT ? null : like), theme: theme ?? first('theme'), exact: isCalled && !person };
 }
 
 export interface Recalled {

@@ -58,6 +58,12 @@ same sound, a letter wrong. Sound and spelling are only asked when the word is n
   answers until the new one is made. A failure is `[search-index] … not made` in the log.
 - **A sound key per language** (`SOUNDS`), not MySQL's SOUNDEX, which is English.
 - What people search for is not logged.
+- A name is found in every language we have the content in (#463), and the hit has the
+  title and the address of the reader's language. The names of another language are a
+  list of their own (`thingsElsewhere`), asked only when nothing is called that in the
+  reader's own: «gift» is not a present in Norwegian, and «barn» no barn. The lists
+  (`/personer`, `/historier`, `/tall`) use `namesElsewhere()`. A new content language
+  needs nothing. Guard: `test/search-every-language.test.ts`.
 - The guard is `test/search-index.test.ts`: every name of every passage in every
   language must be found.
 

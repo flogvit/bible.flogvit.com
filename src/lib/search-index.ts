@@ -33,6 +33,10 @@ export interface Thing {
   at?: Pick<NamedPassage, 'book' | 'chapter' | 'from' | 'to'>;
   /** The story about a passage. */
   story?: string;
+  /** Of one that has no page of its own. */
+  id?: string | number;
+  /** How many places tell about a person. */
+  mentions?: number;
 }
 
 interface Things {
@@ -114,6 +118,9 @@ function makeThings(all: Named[], words: SearchWords): Things {
   };
 }
 
+/** The prophecies are on one page, and so are the events outside the Bible. */
+const sharesUrl = (kind: ThingKind) => kind === 'prophecy' || kind === 'timeline';
+
 const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ');
 
 const passageThings = (words: SearchWords): Things =>
@@ -129,7 +136,7 @@ const passageThings = (words: SearchWords): Things =>
 
 const THINGS_SQL: [ThingKind, string][] = [
   ['story', 'SELECT slug AS id, title, keywords AS more, description AS line FROM stories WHERE language = ? ORDER BY title'],
-  ['person', `SELECT content->>'$.id' AS id, content->>'$.name' AS title, content->>'$.title' AS more, content->>'$.summary' AS line
+  ['person', `SELECT content->>'$.id' AS id, content->>'$.name' AS title, content->>'$.title' AS more, content->>'$.summary' AS line, content->'$.aliases' AS aliases, JSON_LENGTH(content->'$.references') AS mentions
      FROM persons WHERE language = ? AND JSON_VALID(content) ORDER BY persons.id`],
   ['theme', 'SELECT name AS id, content AS more FROM themes WHERE language = ? ORDER BY name'],
   ['parallel', `SELECT p.id, p.title, p.notes AS more, s.name AS line FROM gospel_parallels p
@@ -140,7 +147,7 @@ const THINGS_SQL: [ThingKind, string][] = [
   ['day', `SELECT content->>'$.id' AS id, content->>'$.name' AS title, content->>'$.description' AS line FROM days WHERE language = ? ORDER BY name`],
   ['plan', 'SELECT id, name AS title, category AS more, description AS line FROM reading_plans WHERE language = ? ORDER BY name'],
 ];
-interface ThingRow { id: string | number; title: string; more: string | null; line: string | null; period?: string | null }
+interface ThingRow { id: string | number; title: string; more: string | null; line: string | null; period?: string | null; aliases?: unknown; mentions?: number | null }
 
 /** The address and the line of each kind are those of the search page (routes/pages/search.tsx). */
 const THING: Record<Exclude<ThingKind, 'passage'>, (row: ThingRow) => { url: string; line: string; title?: string }> = {
@@ -154,16 +161,48 @@ const THING: Record<Exclude<ThingKind, 'passage'>, (row: ThingRow) => { url: str
   plan: (r) => ({ url: `/leseplan/${r.id}`, line: joined(r.more, r.line) }),
 };
 
-async function contentThings(language: string, words: SearchWords): Promise<Things> {
-  const all: Named[] = [];
+type ContentRow = ThingRow & { kind: Exclude<ThingKind, 'passage'> };
+
+async function contentRows(language: string): Promise<ContentRow[]> {
+  const all: ContentRow[] = [];
   for (const [kind, sql] of THINGS_SQL) {
     const rows = await resting(async () => (await getSql().unsafe(sql, [language])) as unknown as ThingRow[]);
-    for (const row of rows) {
-      const { url, line, title = row.title } = THING[kind as Exclude<ThingKind, 'passage'>](row);
-      if (title) all.push({ kind, title, url, line, names: [title.replace(/\s*\(.*/, '')], text: kind === 'theme' ? null : `${title} ${row.more ?? ''} ${row.line ?? ''}` });
-    }
+    all.push(...rows.map((row) => ({ ...row, kind: kind as ContentRow['kind'] })));
   }
-  return makeThings(all, words);
+  return all;
+}
+
+const titled = (row: ContentRow) => {
+  const thing = THING[row.kind](row);
+  return { ...thing, title: thing.title ?? row.title };
+};
+
+/** «Kongen» is an other name of David, and of everybody else who was king. */
+const COMMON_ALIAS = /^(kongen|the king|dronningen|the queen|profeten|the prophet|presten|the priest)$/iu;
+
+/** What a row can be called: its title, and the other names of a person. */
+function namesOf(row: ContentRow): string[] {
+  const aliases = typeof row.aliases === 'string' ? (JSON.parse(row.aliases) as unknown) : row.aliases;
+  return [titled(row).title, ...(Array.isArray(aliases) ? (aliases as string[]).filter((name) => !COMMON_ALIAS.test(name)) : [])].filter(Boolean).map((name) => name.replace(/\s*\(.*/, ''));
+}
+
+async function contentThings(language: string, words: SearchWords): Promise<Things> {
+  return makeThings((await contentRows(language)).flatMap((row) => {
+    const { url, line, title } = titled(row);
+    return title ? [{ kind: row.kind, title, url, line, ...(sharesUrl(row.kind) && { id: row.id }), ...(row.mentions && { mentions: Number(row.mentions) }), names: namesOf(row), text: row.kind === 'theme' ? null : `${title} ${row.more ?? ''} ${row.line ?? ''}` }] : [];
+  }), words);
+}
+
+const placeOf = ({ book, chapter, from, to }: NonNullable<Thing['at']>) => [book, chapter, from, to].join('/');
+
+/** The things of a language, by what they are called in another (#463): shown and opened in the reader's own. */
+async function thingsAsCalledIn(other: string, words: SearchWords, own: Things[]): Promise<Things> {
+  const shown = new Map(own.flatMap(({ things }) => things.map((t) => [t.at ? placeOf(t.at) : `${t.kind} ${t.url}${sharesUrl(t.kind) ? t.id : ''}`, t] as const)));
+  const passages = words.passages.map((p) => ({ thing: shown.get(placeOf(p)), names: p.names }));
+  const content = (await contentRows(other)).map((row) => ({
+    thing: shown.get(`${row.kind} ${titled(row).url}${sharesUrl(row.kind) ? row.id : ''}`), names: namesOf(row),
+  }));
+  return makeThings([...passages, ...content].flatMap(({ thing, names }) => (thing ? [{ ...thing, names }] : [])), words);
 }
 
 // ---------- keeping it ----------
@@ -249,15 +288,32 @@ const editionsOf = (language: string) => kept(`editions/${language}`, async () =
 
 const editionLanguages = () => kept('languages', async () => new Map((await getBibleEditions()).map((e) => [e.id, e.lang_iso639_1 ?? ''])));
 
+const contentLanguage = (language: string) => kept(`content-language/${language}`, async () => {
+  const rows = (await getSql()`SELECT DISTINCT language FROM stories`) as { language: string }[];
+  return contentLanguageChain(language).find((l) => rows.some((r) => r.language === l)) ?? null;
+});
+
 /** The things of a language: its own names of passages, and the content in the first language of the chain that has it. */
 function thingsOf(language: string): Things[] {
   const passages = kept(`passages/${language}`, async () => passageThings(await readSearchWords(language)));
-  const content = kept(`content-language/${language}`, async () => {
-    const rows = (await getSql()`SELECT DISTINCT language FROM stories`) as { language: string }[];
-    return contentLanguageChain(language).find((l) => rows.some((r) => r.language === l)) ?? null;
-  });
+  const content = contentLanguage(language);
   const things = content ? kept(`things/${content}`, async () => contentThings(content, await readSearchWords(content))) : undefined;
   return [passages, things].filter((t) => t !== undefined);
+}
+
+/** The languages the content is in. */
+const contentLanguages = () => kept('content-languages', async () =>
+  ((await getSql()`SELECT DISTINCT language FROM persons UNION SELECT DISTINCT language FROM stories`) as { language: string }[]).map((r) => r.language));
+
+/** The things of a language by their names in the others we have them in. */
+function thingsElsewhere(language: string): { other: string; words: SearchWords; things: Things }[] {
+  const own = thingsOf(language);
+  if (own.length < 2) return [];
+  return (contentLanguages() ?? []).filter((l) => l !== language).flatMap((other) => {
+    const words = wordsOfLanguage(other);
+    const things = kept(`names/${language}/${other}`, async () => thingsAsCalledIn(other, await readSearchWords(other), own));
+    return words && things ? [{ other, words, things }] : [];
+  });
 }
 
 /** Makes all that a search in the language uses, and waits for it. */
@@ -265,6 +321,7 @@ export async function makeSearchIndex(language: string): Promise<void> {
   const ask = () => {
     wordsOfLanguage(language);
     thingsOf(language);
+    thingsElsewhere(language);
     editionLanguages();
     for (const bible of editionsOf(language) ?? []) editionOf(bible);
     return making.size;
@@ -290,34 +347,57 @@ export interface Found extends Thing {
 /** Below this a name only has a word in common with the query. */
 const IS_NAMED = 0.75;
 
+/** Those of the things the query is the name of. */
+function calledIn({ things, names }: Things, asked: Term[]): Found[] {
+  return things.flatMap((thing, i) => {
+    let score = 0;
+    for (const name of names[i]!) {
+      let sum = 0;
+      const covered = new Set<string>();
+      for (const { ways } of asked) {
+        let best = 0;
+        for (const word of name) {
+          const near = ways.get(word) ?? 0;
+          if (near) covered.add(word);
+          if (near > best) best = near;
+        }
+        sum += best;
+      }
+      score = Math.max(score, (sum / asked.length) * (0.6 + 0.4 * (covered.size / name.length)));
+    }
+    return score >= IS_NAMED ? [{ ...thing, score }] : [];
+  });
+}
+
+/** The words of the name itself, but for an ending. */
+export const IS_EXACT = 0.9;
+/** A name in another language is as good as one, but after the reader's own. */
+const ELSEWHERE = 0.95;
+
+/** What the query is the name of in another language, when nothing is called that in the reader's: «gift» is not a present in Norwegian. */
+function namedElsewhere(query: string, language: string, own: Found[]): Found[] {
+  if (own.some((f) => f.score >= IS_EXACT)) return [];
+  const best = new Map<string, Found>();
+  for (const { other, words, things } of thingsElsewhere(language)) {
+    for (const hit of calledIn(things, telling(understand(query, words, [things.list], other)))) {
+      const key = `${hit.kind} ${hit.url} ${hit.title}`;
+      const score = hit.score * ELSEWHERE;
+      if (score > (best.get(key)?.score ?? 0)) best.set(key, { ...hit, score });
+    }
+  }
+  return [...best.values()];
+}
+
 /** What the query is the name of, best first: «den bortkomne sønnen», «zakkeus», «juleevangeliet». */
 export function named(query: string, language: string): Found[] {
   const terms = termsIn(query, language);
   if (!terms) return [];
-  const asked = telling(terms);
-  const found: Found[] = [];
-  for (const { things, names } of thingsOf(language)) {
-    things.forEach((thing, i) => {
-      let score = 0;
-      for (const name of names[i]!) {
-        let sum = 0;
-        const covered = new Set<string>();
-        for (const { ways } of asked) {
-          let best = 0;
-          for (const word of name) {
-            const near = ways.get(word) ?? 0;
-            if (near) covered.add(word);
-            if (near > best) best = near;
-          }
-          sum += best;
-        }
-        score = Math.max(score, (sum / asked.length) * (0.6 + 0.4 * (covered.size / name.length)));
-      }
-      if (score >= IS_NAMED) found.push({ ...thing, score });
-    });
-  }
-  // A passage has the names people use; then the shortest name, which has the least else in it.
-  return found.sort((a, b) => b.score - a.score || Number(b.kind === 'passage') - Number(a.kind === 'passage') || a.title.length - b.title.length);
+  const own = thingsOf(language).flatMap((things) => calledIn(things, telling(terms)));
+  const elsewhere = namedElsewhere(query, language, own);
+  const better = new Map(elsewhere.map((f) => [f.url + f.title, f.score]));
+  const found = [...own.filter((f) => f.score >= (better.get(f.url + f.title) ?? 0)), ...elsewhere.filter((e) => !own.some((f) => f.url === e.url && f.title === e.title && f.score >= e.score))];
+  // A passage has the names people use; of two people the one told most about; then the shortest name, which has the least else in it.
+  return found.sort((a, b) => b.score - a.score || Number(b.kind === 'passage') - Number(a.kind === 'passage') || (b.mentions && a.mentions ? b.mentions - a.mentions : 0) || a.title.length - b.title.length);
 }
 
 /** How near each text comes to the query: 0 where one of the words is missing. */
@@ -340,12 +420,12 @@ export function thingsLike(query: string, language: string): Found[] {
   const terms = termsIn(query, language);
   if (!terms) return [];
   const asked = telling(terms);
-  return thingsOf(language)
-    .flatMap(({ things, list }) => {
-      const near = scores(asked, list, things.length);
-      return things.flatMap((thing, i) => (near[i] ? [{ ...thing, score: near[i]! }] : []));
-    })
-    .sort((a, b) => b.score - a.score);
+  const own = thingsOf(language).flatMap(({ things, list }) => {
+    const near = scores(asked, list, things.length);
+    return things.flatMap((thing, i) => (near[i] ? [{ ...thing, score: near[i]! }] : []));
+  });
+  const there = new Set(own.map((f) => f.url + f.title));
+  return [...own, ...named(query, language).filter((f) => !there.has(f.url + f.title))].sort((a, b) => b.score - a.score);
 }
 
 export interface LikeVerses {
