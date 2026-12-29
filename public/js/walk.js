@@ -85,6 +85,11 @@ function start() {
     middle = W - wide / 2;
     foot = low ? H - bar - 16 : H - ground + 6;
     horizon = Math.round(foot * (W < 700 ? 0.47 : 0.5));
+    // Large words on a small screen leave a low sky: the mountains would stand in front of the
+    // year. It is above the title too.
+    walk.classList.remove('is-crowded');
+    const year = getComputedStyle(yearBox);
+    walk.classList.toggle('is-crowded', !low && parseFloat(year.paddingTop) + parseFloat(year.fontSize) * 0.75 > horizon);
     unit = Math.min(Math.max(wide * 0.44, 165), foot * 0.72);
     artWidth = Math.min(wide * 0.6, foot * 0.62, 400);
     aside = Math.min(wide * 0.185, 300);

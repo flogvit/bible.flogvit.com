@@ -149,9 +149,11 @@
 .is-walking [data-long='2'] .walk-verse { font-size: 1rem; line-height: 1.36; }
 /* As far down as the buttons, however long the verse is. */
 .is-walking .walk-ref { position: absolute; left: 20px; top: calc(var(--ground) - var(--bar) - 53px); }
-/* Very large text on a small screen: the longest words scroll, and the picture keeps its room. */
-.is-walking .walk-words.is-long { height: calc(var(--ground) - var(--bar) - 56px); padding-bottom: 6px; overflow-y: auto; scrollbar-width: thin; }
+/* Very large text on a small screen: the longest words scroll, and the picture keeps its room.
+   The last line fades where there is more. */
+.is-walking .walk-words.is-long { height: calc(var(--ground) - var(--bar) - 56px); padding-bottom: 2.2rem; overflow-y: auto; scrollbar-width: thin; mask-image: linear-gradient(to top, transparent, #000 2.4rem); }
 .is-walking .is-long .walk-ref { position: static; }
+.is-crowded.is-walking .walk-year { display: none; }
 /* The same time, elsewhere: in the sky, under the year. */
 .is-walking .walk-elsewhere {
   position: absolute;
@@ -172,6 +174,7 @@
   transform: translate(-50%, 6px);
   transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
 }
+.is-crowded.is-walking .walk-elsewhere { top: 60px; max-width: calc(100% - 24px); }
 .is-walking .is-here .walk-elsewhere { visibility: visible; opacity: 1; transform: translate(-50%, 0); transition: opacity 0.5s 0.5s, transform 0.5s 0.5s, visibility 0s; }
 
 .walk-ways { position: absolute; right: 12px; bottom: calc(var(--bar) + 8px); display: flex; gap: 4px; pointer-events: auto; }
@@ -183,7 +186,9 @@
 .is-playing .walk-way.is-play { background: #fffaf0; color: #1a1408; }
 
 .is-walking .walk-periods { position: absolute; top: 10px; left: 12px; z-index: 6; display: block; max-width: calc(100% - 24px); }
-.walk-periods > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 14px; border-radius: 20px; background: rgba(9, 11, 17, 0.62); color: #fffaf0; font-size: 0.9375rem; font-weight: 600; cursor: pointer; list-style: none; }
+/* The name of the time stays on one line, or it covers the year. The gate and the list have the whole of it, as large as the reader wants. */
+.is-walking .walk-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.walk-periods > summary { box-sizing: border-box; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 14px; border-radius: 20px; background: rgba(9, 11, 17, 0.62); color: #fffaf0; font-size: min(0.9375rem, 4.4vw); font-weight: 600; cursor: pointer; list-style: none; }
 .walk-periods > summary::-webkit-details-marker { display: none; }
 .walk-periods[open] > summary .icon { transform: rotate(180deg); }
 .walk-periods ol { box-sizing: border-box; width: min(23rem, calc(100vw - 24px)); max-height: calc(100svh - var(--header-h, 3.5rem) - 76px); margin: 6px 0 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; border-radius: 14px; background: #10131b; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45); list-style: none; }

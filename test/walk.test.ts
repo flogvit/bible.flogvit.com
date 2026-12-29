@@ -179,6 +179,28 @@ describe('the road', () => {
     }
   });
 
+  test('with large text on a small phone nothing stands on anything else', async () => {
+    for (const [width, height, root] of [[320, 568, '24px'], [390, 664, '24px'], [390, 664, '21px']] as const) {
+      await page.setViewport({ width, height });
+      for (const lang of ['nb', 'de']) {
+        await go(`/${lang}${PATH}?root=${root}`);
+        const wrong = await page.evaluate(() => {
+          const now = document.querySelector('[data-walk-now]')!;
+          const names = [...document.querySelectorAll('.walk-periods [data-name]')].map((n) => n.textContent!);
+          // The name of the time is one line, and what happened elsewhere is between it and the words.
+          const tall = names.filter((name) => ((now.textContent = name), now.closest('summary')!.getBoundingClientRect().height > 44));
+          const chooser = now.closest('summary')!.getBoundingClientRect().bottom;
+          const over = [...document.querySelectorAll('.walk-elsewhere')].filter((e) => {
+            const [note, words] = [e.getBoundingClientRect(), e.parentElement!.querySelector('.walk-words')!.getBoundingClientRect()];
+            return note.top < chooser || note.bottom > words.top + 10;
+          });
+          return [...tall, ...over.map((e) => e.textContent)];
+        });
+        expect(wrong, `${lang} ${width}×${height} ${root}`).toEqual([]);
+      }
+    }
+  });
+
   test('it comes to rest: nothing moves five seconds after the reader has stopped (WCAG 2.2.2)', async () => {
     await page.setViewport({ width: 390, height: 844 });
     await go(`/nb${PATH}#flood`);
