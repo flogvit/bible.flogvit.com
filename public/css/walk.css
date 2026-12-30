@@ -70,7 +70,7 @@
    gone, and the lowest part of it, --bar, has nothing in it to read or press. */
 .walk { --bar: calc(100lvh - 100svh); }
 .walk.is-walking { height: calc(var(--walk-length) + 100lvh - var(--header-h, 3.5rem)); }
-.is-walking .walk-stage { cursor: pointer; position: sticky; top: var(--header-h, 3.5rem); height: calc(100lvh - var(--header-h, 3.5rem)); overflow: hidden; isolation: isolate; contain: strict; }
+.is-walking .walk-stage { cursor: pointer; position: sticky; top: var(--header-h, 3.5rem); height: calc(100lvh - var(--header-h, 3.5rem)); overflow: hidden; overflow: clip; isolation: isolate; contain: strict; }
 .is-walking .walk-other { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .is-walking :is(.walk-sky, .walk-land, .walk-air) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
 .is-walking .walk-air { z-index: 3; }
@@ -239,3 +239,56 @@
 .is-low .walk-title[data-long] { font-size: 1.1875rem; }
 .is-low.is-walking .walk-verse { font-size: 1rem; line-height: 1.36; }
 .is-low .walk-ways { right: auto; left: 20px; bottom: calc(var(--bar) + 8px); }
+
+/* ── A stop that unfolds into its story ── */
+
+/* The story has the whole screen: the words of the stop go down and away, and come back after it. */
+.walk-tale, .walk-story, .walk-way.is-tell { display: none; }
+.is-walking .walk-tale { position: absolute; inset: 0; z-index: 2; display: block; overflow: hidden; overflow: clip; pointer-events: none; }
+.is-walking .walk-tale[hidden] { display: none; }
+/* The camera of the story moves these. */
+.is-walking :is(.walk-sky, .walk-land, .walk-air, .walk-tale) { transform-origin: 0 0; }
+.is-walking .is-here.is-away :is(.walk-words, .walk-elsewhere) { visibility: hidden; opacity: 0; transform: translateY(34px); transition: opacity 0.35s, transform 0.6s cubic-bezier(0.5, 0, 0.8, 0.5), visibility 0s 0.6s; }
+
+/* The flats. walk-tale.js puts them where they are. */
+.tale-far, .tale-near { position: absolute; inset: 0; }
+/* One point large and not none: Safari leaves the opacity of an element without a size out. */
+.tale-flat { position: absolute; top: 0; left: 0; display: none; width: 1px; height: 1px; transform-origin: 0 0; will-change: transform; }
+.tale-flat > svg { position: absolute; display: block; overflow: visible; }
+
+/* The way into it. A ring is drawn around the button while the story is about to come. */
+.is-walking .walk-way.is-tell { position: absolute; top: 14px; right: 12px; display: grid; }
+.is-walking [data-tale] .walk-title { padding-right: 52px; }
+.walk-way.is-tell::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(#ffe08a calc(var(--wait, 0) * 360deg), transparent 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Under it: how far it has come, and where this is in the Bible. The three buttons are the story's while it is told. */
+.is-walking .walk-story { position: absolute; inset: auto 0 0; z-index: 400; display: block; box-sizing: border-box; max-width: 46rem; height: calc(var(--bar) + 76px); margin: 0 auto; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 0.3s, visibility 0s 0.3s; }
+.is-walking.is-telling .is-here .walk-story { visibility: visible; opacity: 1; transition: opacity 0.6s 0.5s, visibility 0s; }
+.walk-beats { position: absolute; top: 4px; left: 20px; right: 20px; display: flex; gap: 3px; height: 4px; }
+.walk-beats > i { flex: var(--long, 1) 1 0; border-radius: 2px; background: linear-gradient(to right, #ffe08a calc(var(--told, 0) * 100%), rgba(255, 250, 240, 0.26) 0); }
+/* What the camera shows behind them can be as light as it likes. */
+.walk-story::before { content: ''; position: absolute; z-index: -1; left: 50%; bottom: 0; width: 100vw; height: calc(100% + 26px); transform: translateX(-50%); background: linear-gradient(to top, rgba(10, 12, 14, 0.88) 30%, rgba(10, 12, 14, 0.5) 74%, rgba(10, 12, 14, 0)); }
+.walk-story > [data-beat] { visibility: hidden; }
+.is-telling .walk-story > .is-said { visibility: visible; }
+.is-walking .walk-story .walk-ref { position: absolute; left: 20px; top: auto; bottom: calc(var(--bar) + 9px); pointer-events: auto; }
+.is-telling .walk-way.is-play .icon:first-child, .is-telling.is-held .walk-way.is-play .icon + .icon { display: none; }
+.is-telling .walk-way.is-play .icon + .icon, .is-telling.is-held .walk-way.is-play .icon:first-child { display: block; }
+.is-telling.is-walking .walk-air { clip-path: none; }
+.is-low.is-walking .walk-story .walk-ref { position: absolute; left: auto; right: 20px; }
+/* A phone on its side has little height: the line goes between the buttons and the reference, and the button beside the year. */
+.is-low.is-walking .walk-way.is-tell { top: -4px; right: 12px; }
+.is-low.is-walking .walk-story { max-width: none; height: calc(var(--bar) + 50px); }
+.is-low .walk-beats { top: auto; left: 184px; right: 132px; bottom: calc(var(--bar) + 29px); }
+@media (min-width: 48em) {
+  .is-walking .walk-way.is-tell { top: 20px; right: 24px; }
+  .walk-beats { left: 24px; right: 24px; }
+  .is-walking .walk-story .walk-ref { left: 24px; bottom: calc(var(--bar) + 13px); }
+}

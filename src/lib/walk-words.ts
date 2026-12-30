@@ -18,6 +18,14 @@ export interface StopWords extends Stop {
   lang?: string;
   /** «Roma grunnlegges · 753 f.Kr.»: about then, in another place. */
   elsewhere: string | null;
+  /** The story it unfolds into: a verse for each beat. */
+  beats: Beat[];
+}
+
+export interface Beat {
+  verse: Place;
+  text: string;
+  lang?: string;
 }
 
 export interface WalkPeriod {
@@ -48,7 +56,7 @@ async function reader(places: Place[], bible: string): Promise<Reader> {
 
 /** The stops we have words for, in order, and the periods they are in. */
 export async function walkWords(t: Translator): Promise<{ stops: StopWords[]; periods: WalkPeriod[] }> {
-  const places = STOPS.flatMap((stop) => stop.verse ?? []);
+  const places = STOPS.flatMap((stop) => [...(stop.verse ? [stop.verse] : []), ...stop.told]);
   const wanted = new Set(STOPS.map((stop) => stop.world));
   const [periods, { matched: events }, { matched: world }, own] = await Promise.all([
     getTimelinePeriods(),
@@ -71,7 +79,12 @@ export async function walkWords(t: Translator): Promise<{ stops: StopWords[]; pe
     const event = eventById.get(eventOf(id));
     const said = verse ? (own(verse) ?? other(verse)) : event?.description ? { text: event.description } : null;
     if (!period || !said) return [];
-    const words = { ...stop, ...said, elsewhere: elsewhere.get(stop.world ?? '') ?? null };
+    const beats = stop.told.flatMap((place) => {
+      const words = own(place) ?? other(place);
+      return words ? [{ verse: place, ...words }] : [];
+    });
+    // A story that lacks a verse is not told.
+    const words = { ...stop, ...said, beats: beats.length === stop.told.length ? beats : [], elsewhere: elsewhere.get(stop.world ?? '') ?? null };
     if (NO_YEAR.includes(id)) return [{ ...words, title: tEnum(t, 'walk.at.', id), when: t('walk.atLast'), year: null }];
     if (id === stop.period) {
       const its = eventsIn(id);

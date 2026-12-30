@@ -19,6 +19,7 @@ import { bookName, booksData } from '../src/lib/books-data.ts';
 import { chapterPicture, pictureSvg } from '../src/lib/chapter-pictures.ts';
 import { coverVerse } from '../src/lib/covers.ts';
 import { DICTIONARIES } from '../src/lib/dictionaries.ts';
+import { TALES } from '../src/lib/walk-tales.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { pictureVerse } from '../src/lib/person-pictures.ts';
 import pictures from '../src/lib/person-pictures.json' with { type: 'json' };
@@ -40,6 +41,7 @@ const SOURCES = [
   'src/views/icons.tsx', 'src/views/chapter-figures.tsx', 'public/css/figures.css', 'scripts/export-figures.ts',
   'public/img/scenes.svg', 'public/css/scenes.css', 'src/lib/story-pictures.json', 'src/lib/story-pictures.ts', 'src/lib/scene-parts.json', 'src/lib/scene-looks.ts', 'src/lib/scene-things.ts',
   'src/lib/walk-stops.ts', 'src/lib/walk.ts', 'src/views/walk-gates.ts', 'public/js/walk-world.js', 'public/js/walk-scenery.js', 'scripts/export-walk.ts',
+  'src/lib/walk-tales.ts', ...Object.keys(TALES).flatMap((id) => [`public/img/tales/${id}.svg`, `public/js/tales/${id}.js`]),
 ];
 /** The words in the figures, in every language. */
 const figureWords = () => JSON.stringify(LOCALES.map((l) => Object.entries(DICTIONARIES[l]).filter(([key]) => key.startsWith('fig.'))));

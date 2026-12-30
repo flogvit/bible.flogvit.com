@@ -20,16 +20,6 @@ const block = (page: string) => {
   return a < 0 ? '' : page.slice(a, page.indexOf('</details>', page.indexOf('cm-block', a)));
 };
 
-/** Den første boka med en norsk gjengivelse, og en bok uten. */
-async function books(): Promise<{ translated: number; untranslated: number }> {
-  const rows = (await getSql()`
-    SELECT DISTINCT book_id FROM commentary_sections WHERE language = 'nb' ORDER BY book_id
-  `) as { book_id: number }[];
-  const nb = new Set(rows.map((r) => Number(r.book_id)));
-  const untranslated = [...Array(66).keys()].map((i) => i + 1).find((b) => !nb.has(b))!;
-  return { translated: rows[0]!.book_id, untranslated };
-}
-
 /** Hele teksten, del for del, på kommentarens egen side (#286, #337). */
 const readerOf = (page: string) => {
   const a = page.indexOf('data-cm-parts');
@@ -118,11 +108,14 @@ describe('the commentary on the chapter page (#286)', () => {
     expect(page).toMatch(/data-block-id="kommentar" data-commentary-group/);
   });
 
-  test('a book with no Norwegian yet shows the source, and says so', async () => {
-    const { untranslated } = await books();
-    const [c] = await getCommentaryForChapter(untranslated, 1, 'nb');
+  // Every book is in Norwegian since 2026-12-30, so the reader without a rendering is a German one.
+  test('a reader with no rendering in their language gets the source, and is told', async () => {
+    const [c] = await getCommentaryForChapter(1, 1, 'de');
     expect(c?.language).toBe('en');
     expect(c?.sourceOnly).toBe(true);
+    expect(await html('/de/1mos/1/kommentar')).toContain('class="cm-source-only"');
+    expect((await getCommentaryForChapter(1, 1, 'nb'))[0]?.sourceOnly).toBe(false);
+    expect(await html('/nb/1mos/1/kommentar')).not.toContain('class="cm-source-only"');
   });
 
   test('in English the source is the text, with no toggle and nothing marked', async () => {

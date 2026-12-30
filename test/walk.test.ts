@@ -158,6 +158,18 @@ describe('the road', () => {
     expect(await seen()).toEqual([STOPS[STOPS.findIndex((s) => s.id === 'david-goliath') + 1]!.id]);
   });
 
+  test('the stage never scrolls inside itself: what is behind the reader is larger than it', async () => {
+    await page.setViewport({ width: 1200, height: 609 });
+    await go(`/nb${PATH}#david-anointed`);
+    await Bun.sleep(900);
+    await page.evaluate(() => document.querySelector<HTMLElement>('[data-walk-by="1"]')!.click());
+    for (let i = 0; i < 6; i++) {
+      await Bun.sleep(120);
+      // As a tool that shows a reader the title does. The page may move, the picture may not.
+      expect(await page.evaluate(() => (document.querySelector('.is-here .walk-title')!.scrollIntoView({ block: 'start' }), document.querySelector('.walk-stage')!.scrollTop))).toBe(0);
+    }
+  });
+
   test('the words of every stop stand clear of the buttons, on a small phone and with large text', async () => {
     for (const [width, height, root] of [[320, 568, ''], [390, 664, ''], [390, 844, '?root=24px'], [844, 390, ''], [1280, 720, '']] as const) {
       await page.setViewport({ width, height });

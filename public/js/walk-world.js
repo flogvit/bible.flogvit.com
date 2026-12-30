@@ -143,7 +143,12 @@ export function skyBetween(from, to, t) {
 /** One sky on its way to be another, `t` of the way, wherever the reader stands. */
 export function skyInto(a, b, t) {
   const n = (key) => between(a[key], b[key], t);
-  const lamp = (key) => (a[key] || b[key]) && { ...(b[key] ?? a[key]), seen: between(a[key]?.seen ?? 0, b[key]?.seen ?? 0, t) };
+  // A light that both have goes from where it was to where it will be.
+  const lamp = (key) => {
+    const [from, to] = [a[key] ?? b[key], b[key] ?? a[key]];
+    if (!from) return null;
+    return { x: between(from.x, to.x, t), y: between(from.y, to.y, t), size: between(from.size, to.size, t), seen: between(a[key]?.seen ?? 0, b[key]?.seen ?? 0, t) };
+  };
   return {
     sky: a.sky.map((c, i) => blend(c, b.sky[i], t)),
     light: n('light'), stars: n('stars'), clouds: n('clouds'), rays: n('rays'), dark: n('dark'),

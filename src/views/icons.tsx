@@ -35,6 +35,8 @@ export const PATHS = {
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5',
   play: 'M8 5.5v13L18.5 12z',
   pause: 'M9 5.5v13M15 5.5v13',
+  /** A book where the picture stands up from the page. */
+  unfold: 'M3.5 17c3.2 0 6.2.6 8.5 2.3 2.3-1.7 5.3-2.3 8.5-2.3M5.5 13.8l4.3-7.3 3 5 1.7-2.6 4 4.9M17 5.2h.01',
   search: 'M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0zM21 21l-4.3-4.3',
 } as const;
 
