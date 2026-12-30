@@ -203,7 +203,8 @@ page and takes `[data-figure]` out of it. No figure is in the chapter page itsel
 
 ## The drawings in free-bible
 
-Every drawing lies as a file of its own in `free-bible/graphics`, CC BY 4.0 (#442).
+Every drawing lies as a file of its own in `free-bible/graphics`, MIT, but CC BY 4.0 for the two maps with
+places from OpenBible.info (#442, #496).
 After a change in a drawing: `bun scripts/export-graphics.ts --out <free-bible>/graphics`,
 commit it there, and update the free-bible the deploy uses. `graphics-in-free-bible`
 is red until then.

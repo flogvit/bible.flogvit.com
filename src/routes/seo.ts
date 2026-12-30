@@ -139,9 +139,9 @@ seoRoutes.get('/robots.txt', (c) =>
  */
 const LLMS_TXT = `# FLOGVIT.bible
 
-> The Bible in eight languages: the open OSEN (English), OSNB (Norwegian Bokmål) and OSNN (Norwegian Nynorsk) translations, made directly from the Hebrew and Greek under CC BY 4.0, the Hebrew and Greek source texts, and study material for every chapter — people, themes, stories, prophecies, cross-references.
+> The Bible in eight languages: the open OSEN (English), OSNB (Norwegian Bokmål) and OSNN (Norwegian Nynorsk) translations, made directly from the Hebrew and Greek and free to use, the Hebrew and Greek source texts, and study material for every chapter — people, themes, stories, prophecies, cross-references.
 
-Quote Bible text with its source line: the translations are CC BY 4.0, and credit to the SBL Greek New Testament (https://sblgnt.com) and tanach.us must follow the text.
+Quoting Bible text: the Old Testament in our translations is MIT, and the New Testament is CC BY 4.0 like the SBL Greek New Testament it is made from, so credit to the SBLGNT (https://sblgnt.com) must follow text from the New Testament.
 
 ## For AI assistants
 

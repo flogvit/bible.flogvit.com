@@ -3,7 +3,7 @@
 // editions. A file of its own, like dictionaries-commentary.ts: a key that is
 // missing in a language does not compile.
 //
-// {licence} and {project} are links (src/views/own-work.tsx).
+// {licence}, {ccby} and {project} are links (src/views/own-work.tsx).
 
 export const OWN_EN = {
   "own.title": "Made by us",
@@ -13,7 +13,7 @@ export const OWN_EN = {
   "own.henry": "Matthew Henry’s commentary in Norwegian Bokmål. The original is from 1706–1721 and in English",
   "own.texts": "the texts around the Bible: summaries, background, words explained, cross references, people, stories, themes, prophecies, numbers and the timeline",
   "own.drawings": "every drawing: the covers of the books, the people, the pictures of the chapters and the figures",
-  "own.free": "You may use all of it, share it and change it, also commercially, under the licence {licence}. Everything lies ready to fetch in {project}.",
+  "own.free": "What we have made is free to use, share and change, also commercially, under the licence {licence}. What is made from something with a licence of its own follows that licence: our New Testaments and the Greek word for word are made from the SBLGNT, and two of the maps have places from OpenBible.info. Those are {ccby}. Everything lies ready to fetch in {project}.",
   "own.others": "Made by others",
   "own.othersBody": "The original texts, the older Bible translations, Matthew Henry’s own text, the places and the coasts on the maps, and the choice of readings for the church year are not ours. Each edition has a page that says where it is from.",
   "own.edition": "This is our own translation, made in {project}.",
@@ -31,7 +31,7 @@ const nb: OwnDict = {
   "own.henry": "Matthew Henrys kommentar på bokmål. Originalen er fra 1706–1721 og på engelsk",
   "own.texts": "tekstene rundt Bibelen: sammendrag, bakgrunn, ordforklaringer, kryssreferanser, personer, historier, temaer, profetier, tall og tidslinjen",
   "own.drawings": "alle tegningene: omslagene til bøkene, personene, bildene til kapitlene og figurene",
-  "own.free": "Du kan bruke alt sammen, dele det og endre det, også kommersielt, under lisensen {licence}. Alt ligger klart til å hentes i {project}.",
+  "own.free": "Det vi har laget, kan du bruke, dele og endre, også kommersielt, under lisensen {licence}. Det som er laget av noe med egen lisens, følger den: Det nye testamentet i oversettelsene våre og gresk ord for ord er laget av SBLGNT, og to av kartene har steder fra OpenBible.info. De er {ccby}. Alt ligger klart til å hentes i {project}.",
   "own.others": "Laget av andre",
   "own.othersBody": "Grunntekstene, de eldre bibeloversettelsene, Matthew Henrys egen tekst, stedene og kysten på kartene og valget av tekster til kirkeåret er ikke våre. Hver utgave har en side som sier hvor den kommer fra.",
   "own.edition": "Dette er vår egen oversettelse, laget i {project}.",
@@ -47,7 +47,7 @@ const nn: OwnDict = {
   "own.henry": "Matthew Henrys kommentar på bokmål. Originalen er frå 1706–1721 og på engelsk",
   "own.texts": "tekstane rundt Bibelen: samandrag, bakgrunn, ordforklaringar, kryssreferansar, personar, historier, tema, profetiar, tal og tidslinja",
   "own.drawings": "alle teikningane: omslaga til bøkene, personane, bileta til kapitla og figurane",
-  "own.free": "Du kan bruke alt saman, dele det og endre det, også kommersielt, under lisensen {licence}. Alt ligg klart til å hentast i {project}.",
+  "own.free": "Det vi har laga, kan du bruke, dele og endre, også kommersielt, under lisensen {licence}. Det som er laga av noko med eigen lisens, følgjer den: Det nye testamentet i omsetjingane våre og gresk ord for ord er laga av SBLGNT, og to av karta har stader frå OpenBible.info. Dei er {ccby}. Alt ligg klart til å hentast i {project}.",
   "own.others": "Laga av andre",
   "own.othersBody": "Grunntekstane, dei eldre bibelomsetjingane, Matthew Henrys eigen tekst, stadene og kysten på karta og valet av tekstar til kyrkjeåret er ikkje våre. Kvar utgåve har ei side som seier kvar ho kjem frå.",
   "own.edition": "Dette er vår eiga omsetjing, laga i {project}.",
@@ -63,7 +63,7 @@ const sv: OwnDict = {
   "own.henry": "Matthew Henrys kommentar på bokmål. Originalet är från 1706–1721 och på engelska",
   "own.texts": "texterna runt Bibeln: sammanfattningar, bakgrund, ordförklaringar, korshänvisningar, personer, berättelser, teman, profetior, tal och tidslinjen",
   "own.drawings": "alla teckningar: böckernas omslag, personerna, kapitlens bilder och figurerna",
-  "own.free": "Du får använda allt, dela det och ändra det, även kommersiellt, under licensen {licence}. Allt finns att hämta i {project}.",
+  "own.free": "Det vi har gjort får du använda, dela och ändra, även kommersiellt, under licensen {licence}. Det som är gjort av något med egen licens följer den: Nya testamentet i våra översättningar och grekiskan ord för ord bygger på SBLGNT, och två av kartorna har platser från OpenBible.info. De är {ccby}. Allt finns att hämta i {project}.",
   "own.others": "Gjort av andra",
   "own.othersBody": "Grundtexterna, de äldre bibelöversättningarna, Matthew Henrys egen text, platserna och kusten på kartorna och valet av texter till kyrkoåret är inte våra. Varje utgåva har en sida som säger var den kommer ifrån.",
   "own.edition": "Det här är vår egen översättning, gjord i {project}.",
@@ -79,7 +79,7 @@ const fr: OwnDict = {
   "own.henry": "le commentaire de Matthew Henry en norvégien bokmål. L’original date de 1706–1721 et est en anglais",
   "own.texts": "les textes autour de la Bible : résumés, contexte, mots expliqués, références croisées, personnages, récits, thèmes, prophéties, nombres et chronologie",
   "own.drawings": "tous les dessins : les couvertures des livres, les personnages, les images des chapitres et les figures",
-  "own.free": "Vous pouvez tout utiliser, partager et modifier, même à des fins commerciales, sous la licence {licence}. Tout est disponible dans {project}.",
+  "own.free": "Vous pouvez utiliser, partager et modifier ce que nous avons fait, même à des fins commerciales, sous la licence {licence}. Ce qui est tiré d’une source ayant sa propre licence suit celle-ci : nos Nouveaux Testaments et le grec mot à mot viennent du SBLGNT, et deux des cartes ont des lieux d’OpenBible.info. Ils sont sous {ccby}. Tout est disponible dans {project}.",
   "own.others": "Fait par d’autres",
   "own.othersBody": "Les textes originaux, les traductions plus anciennes de la Bible, le texte de Matthew Henry lui-même, les lieux et les côtes des cartes et le choix des lectures de l’année liturgique ne sont pas de nous. Chaque édition a une page qui dit d’où elle vient.",
   "own.edition": "C’est notre propre traduction, faite dans {project}.",
@@ -95,7 +95,7 @@ const es: OwnDict = {
   "own.henry": "el comentario de Matthew Henry en noruego bokmål. El original es de 1706–1721 y está en inglés",
   "own.texts": "los textos en torno a la Biblia: resúmenes, contexto, palabras explicadas, referencias cruzadas, personas, historias, temas, profecías, números y la cronología",
   "own.drawings": "todos los dibujos: las portadas de los libros, las personas, las imágenes de los capítulos y las figuras",
-  "own.free": "Puedes usarlo todo, compartirlo y modificarlo, también con fines comerciales, bajo la licencia {licence}. Todo está disponible en {project}.",
+  "own.free": "Puedes usar, compartir y modificar lo que hemos hecho, también con fines comerciales, bajo la licencia {licence}. Lo que se basa en algo con licencia propia sigue esa licencia: nuestros Nuevos Testamentos y el griego palabra por palabra proceden del SBLGNT, y dos de los mapas tienen lugares de OpenBible.info. Están bajo {ccby}. Todo está disponible en {project}.",
   "own.others": "Hecho por otros",
   "own.othersBody": "Los textos originales, las traducciones más antiguas de la Biblia, el texto del propio Matthew Henry, los lugares y las costas de los mapas y la selección de lecturas del año litúrgico no son nuestros. Cada edición tiene una página que dice de dónde viene.",
   "own.edition": "Esta es nuestra propia traducción, hecha en {project}.",
@@ -111,7 +111,7 @@ const fi: OwnDict = {
   "own.henry": "Matthew Henryn kommentaari norjan bokmåliksi. Alkuteos on vuosilta 1706–1721 ja englanninkielinen",
   "own.texts": "Raamattua ympäröivät tekstit: tiivistelmät, taustat, sanojen selitykset, ristiviitteet, henkilöt, kertomukset, teemat, profetiat, luvut ja aikajana",
   "own.drawings": "kaikki piirrokset: kirjojen kannet, henkilöt, lukujen kuvat ja kuviot",
-  "own.free": "Voit käyttää kaikkea, jakaa sitä ja muokata sitä, myös kaupallisesti, lisenssillä {licence}. Kaikki on haettavissa täältä: {project}.",
+  "own.free": "Voit käyttää, jakaa ja muokata tekemäämme, myös kaupallisesti, lisenssillä {licence}. Se, mikä perustuu omalla lisenssillä julkaistuun aineistoon, noudattaa sitä: käännöstemme Uusi testamentti ja kreikka sana sanalta perustuvat SBLGNT-tekstiin, ja kahdessa kartassa on paikkoja OpenBible.info-sivustolta. Niiden lisenssi on {ccby}. Kaikki on haettavissa täältä: {project}.",
   "own.others": "Muiden tekemää",
   "own.othersBody": "Alkutekstit, vanhemmat raamatunkäännökset, Matthew Henryn oma teksti, karttojen paikat ja rannikot sekä kirkkovuoden tekstien valinta eivät ole meidän. Jokaisella laitoksella on sivu, joka kertoo, mistä se on peräisin.",
   "own.edition": "Tämä on oma käännöksemme. Se on tehty täällä: {project}.",
@@ -127,7 +127,7 @@ const de: OwnDict = {
   "own.henry": "Matthew Henrys Kommentar auf norwegischem Bokmål. Das Original stammt von 1706–1721 und ist englisch",
   "own.texts": "die Texte rund um die Bibel: Zusammenfassungen, Hintergrund, Worterklärungen, Querverweise, Personen, Geschichten, Themen, Prophezeiungen, Zahlen und die Zeitleiste",
   "own.drawings": "alle Zeichnungen: die Einbände der Bücher, die Personen, die Bilder der Kapitel und die Schaubilder",
-  "own.free": "Du darfst alles nutzen, teilen und verändern, auch kommerziell, unter der Lizenz {licence}. Alles liegt zum Abholen bereit in {project}.",
+  "own.free": "Was wir gemacht haben, darfst du nutzen, teilen und verändern, auch kommerziell, unter der Lizenz {licence}. Was auf etwas mit eigener Lizenz beruht, folgt dieser: Unsere Neuen Testamente und das Griechische Wort für Wort beruhen auf dem SBLGNT, und zwei der Karten haben Orte von OpenBible.info. Dafür gilt {ccby}. Alles liegt zum Abholen bereit in {project}.",
   "own.others": "Von anderen gemacht",
   "own.othersBody": "Die Urtexte, die älteren Bibelübersetzungen, Matthew Henrys eigener Text, die Orte und Küsten auf den Karten und die Auswahl der Lesungen für das Kirchenjahr sind nicht von uns. Jede Ausgabe hat eine Seite, die sagt, woher sie kommt.",
   "own.edition": "Dies ist unsere eigene Übersetzung, gemacht in {project}.",

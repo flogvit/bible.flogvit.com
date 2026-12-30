@@ -96,7 +96,7 @@ async function drawnOut(): Promise<{ svg: string; title: string }> {
   return { title: document.querySelector('h1')!.textContent!.trim(), svg: `<rect width="${box[2]}" height="${box[3]}" fill="${background}"/>${inside}` };
 }
 
-export async function figures(file: (title: string, viewBox: string, inside: string) => string): Promise<(Drawn & { svg: string })[]> {
+export async function figures(file: (title: string, viewBox: string, inside: string, background: undefined, figure: string) => string): Promise<(Drawn & { svg: string })[]> {
   await initBooks();
   const server = startServer({ fetch: createApp().fetch });
   const chrome = await Chrome.launch();
@@ -110,7 +110,7 @@ export async function figures(file: (title: string, viewBox: string, inside: str
         await page.navigate(`${server.url.origin}/${language}/figur/${at}`);
         const { title, svg } = await page.evaluate(drawnOut);
         const height = svg.match(/height="([\d.]+)"/)![1]!;
-        out.push({ file: `figures/${name}/${language}.svg`, kind: 'figure', title, verse, svg: file(title, `0 0 366 ${height}`, svg) });
+        out.push({ file: `figures/${name}/${language}.svg`, kind: 'figure', title, verse, svg: file(title, `0 0 366 ${height}`, svg, undefined, name) });
       }
     }
     return out;

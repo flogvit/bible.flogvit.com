@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-30 — Search at the top of the timeline
+
+**Polish**
+- The timeline has its search above the periods, like the other lists.
+- What we have made is now free under the MIT licence: the Old Testament in our translations, Matthew Henry in Norwegian, the texts around the Bible and the drawings. The New Testament follows the licence of the Greek text it is made from. «Made by us» on the help page tells which is which.
+
 ## 2026-12-30 — Two stories stood twice
 
 **Bug fixes**

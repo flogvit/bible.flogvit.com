@@ -5,14 +5,16 @@ import type { Child } from 'hono/jsx';
 import { tCtx, type MessageKey } from '../lib/i18n.ts';
 
 const PROJECT = 'https://github.com/flogvit/free-bible';
-const LICENCE = 'https://creativecommons.org/licenses/by/4.0/';
+const LICENCE = 'https://github.com/flogvit/free-bible#licence';
+const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 
 const Project = () => <a href={PROJECT} rel="noopener">free-bible</a>;
-const Licence = () => <a href={LICENCE} rel="noopener license">CC BY 4.0</a>;
+const Licence = () => <a href={LICENCE} rel="noopener license">MIT</a>;
+const CcBy = () => <a href={CC_BY} rel="noopener license">CC BY 4.0</a>;
 
-/** A sentence with links where it says {licence} and {project}. */
+/** A sentence with links where it says {licence}, {ccby} and {project}. */
 function Sentence({ k }: { k: MessageKey }) {
-  const links: Record<string, Child> = { licence: <Licence />, project: <Project /> };
+  const links: Record<string, Child> = { licence: <Licence />, ccby: <CcBy />, project: <Project /> };
   return <>{tCtx()(k).split(/\{(\w+)\}/).map((part, i) => (i % 2 ? links[part] : part))}</>;
 }
 

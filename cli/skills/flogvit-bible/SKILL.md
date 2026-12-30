@@ -20,8 +20,9 @@ If the session already has the `flogvit-bible` MCP tools (`get_passage`,
 ## Rules that matter
 
 - **Quote Bible text from the command's output, never from memory.** Keep the
-  link and the `Source:` line that follow the text: the translations are
-  CC BY 4.0, and the attribution has to go wherever the quotation goes.
+  link that follows the text. Text from a New Testament of ours (OSEN, OSNB, OSNN)
+  is CC BY 4.0: credit the SBLGNT (https://sblgnt.com) where it is published. The
+  Old Testament is MIT. `list-editions` has the licence of every edition.
 - **Pass `--language` in the language of the conversation** (`en`, `nb`, `nn`,
   `sv`, `fr`, `es`, `fi`, `de`). It picks the edition when none is named —
   `nb` → OSNB, `nn` → OSNN, everything else → OSEN (English) — and the language

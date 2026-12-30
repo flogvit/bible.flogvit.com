@@ -7,7 +7,7 @@ import { expect, test, setDefaultTimeout } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { sourceMark, type Drawn } from '../scripts/export-graphics.ts';
+import { licenceOf, sourceMark, type Drawn } from '../scripts/export-graphics.ts';
 import { FREE_BIBLE_DIR } from '../scripts/kvn-staging.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -24,7 +24,7 @@ test('every drawing in the list is there, says where it is from, and needs nothi
   const wrong = index().files.filter(({ file }) => {
     if (!existsSync(join(dir, file))) return true;
     const svg = readFileSync(join(dir, file), 'utf8');
-    return !svg.includes('CC BY 4.0') || /var\(--|calc\(|<use|class="|undefined|NaN/.test(svg);
+    return !svg.includes(`free-bible, ${licenceOf(file.split('/')[1]!)}</desc>`) || /var\(--|calc\(|<use|class="|undefined|NaN/.test(svg);
   });
   expect(wrong.map(({ file }) => file)).toEqual([]);
 });

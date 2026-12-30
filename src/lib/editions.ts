@@ -151,7 +151,7 @@ export function editionsByKind(): string {
   const own = OWN_EDITIONS as readonly ImportedBible[];
   const harvested = IMPORTED_BIBLES.filter((id) => !own.includes(id) && !(SOURCE_TEXTS as readonly string[]).includes(id));
   return (
-    `${editionList(own)} are open CC BY 4.0 translations made by the free-bible project directly from the Hebrew and Greek; ` +
+    `${editionList(own)} are open translations made by the free-bible project directly from the Hebrew and Greek, free to use (Old Testament MIT, New Testament CC BY 4.0 like the Greek it is made from); ` +
     `${editionList(SOURCE_TEXTS)} are the source texts` +
     // Not «public domain»: since #224/#225 some are CC BY-SA and ask for a
     // credit (#246). The licence and credit of each are in list_editions.

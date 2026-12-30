@@ -88,8 +88,10 @@ builds its verseMap from (`src/lib/verse-mapper.ts`). Unlike the API, which
 only knows the 13 named numberings, the MCP takes any of the 1158 mapping
 files. That is why the caches in `verse-mapper.ts` have a cap (32).
 
-Quoted Bible text carries its source line. The translations are CC BY 4.0, and
-the attribution has to follow the text wherever the assistant puts it.
+The Old Testament in our translations is MIT, and the New Testament is CC BY 4.0
+like the SBLGNT it is made from, so text from it must credit the SBLGNT.
+`list_editions` gives the licence and the credit of every edition; the answers do
+not repeat it (#206).
 
 ## Releasing a new version
 
