@@ -48,20 +48,22 @@ function landscape(sky: string, land: string, [x, y, w, h]: number[], floor: num
     `<rect x="${x}" y="${floor}" width="${w}" height="${y! + h! - floor}" fill="${lands[land]!.near}"/>`;
 }
 
-/** The figures of a story, each put together from its limbs. */
+/** The figures drawn for a story, each put together from its limbs. Those that are made from the library's parts are there already. */
 function figuresOf(id: string, title: string, file: (title: string, viewBox: string, inside: string) => string): (Drawn & { svg: string })[] {
-  const { poses } = TALES[id] as unknown as { poses: Record<string, Record<string, string>> };
+  const { cast } = TALES[id]!;
   const drawings = readFileSync(new URL(`../public/img/tales/${id}.svg`, import.meta.url), 'utf8');
   return drawings.split(/(?=<g id=")/).slice(1).flatMap((flat) => {
     const name = /^<g id="([^"]+)"/.exec(flat)![1]!;
+    if (cast[name]?.is) return [];
     // A limb is an <svg> with nothing of its kind inside.
     const limbs = [...flat.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)].map(([, tag, inside]) => ({
-      part: /data-part="([^"]*)"/.exec(tag!)?.[1], box: /viewBox="([^"]+)"/.exec(tag!)![1]!.split(' ').map(Number) as [number, number, number, number], // They stand upright, as they do until something bends them.
+      poses: /data-pose="([^"]*)"/.exec(tag!)?.[1]?.split(' '), box: /viewBox="([^"]+)"/.exec(tag!)![1]!.split(' ').map(Number) as [number, number, number, number], // They stand upright, as they do until something bends them.
       inside: inside!.replace(/ style="[^"]*var\(--lean,0\)[^"]*"/g, ''),
     }));
-    const ways = poses[name] ? Object.entries(poses[name]).map(([pose, parts]) => [`${name}-${pose}`, parts.split(' ')] as const) : [[name, null] as const];
-    return ways.map(([way, parts]) => {
-      const seen = limbs.filter(({ part }) => !parts || parts.includes(part!));
+    const poses = [...new Set(limbs.flatMap((limb) => limb.poses ?? []))];
+    const ways = poses.length ? poses.map((pose) => [`${name}-${pose}`, pose] as const) : [[name, null] as const];
+    return ways.map(([way, pose]) => {
+      const seen = limbs.filter((limb) => !pose || !limb.poses || limb.poses.includes(pose));
       const [x, y] = [Math.min(...seen.map(({ box }) => box[0])), Math.min(...seen.map(({ box }) => box[1]))];
       const [right, below] = [Math.max(...seen.map(({ box }) => box[0] + box[2])), Math.max(...seen.map(({ box }) => box[1] + box[3]))];
       const inside = seen.map(({ box: [bx, by, w, h], inside }) => `<svg x="${bx}" y="${by}" width="${w}" height="${h}" viewBox="${bx} ${by} ${w} ${h}" overflow="visible">${inside}</svg>`).join('');

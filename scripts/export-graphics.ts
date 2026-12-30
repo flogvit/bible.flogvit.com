@@ -53,7 +53,7 @@ type Vars = Record<string, string>;
 const declared = (body: string): Vars => Object.fromEntries([...body.matchAll(/(--[\w-]+)\s*:\s*([^;}]+)/g)].map((m) => [m[1]!, m[2]!.trim()]));
 
 /** The colours a class gives, from the rules that are one class and nothing more. */
-const CLASSES = new Map<string, Vars>();
+export const CLASSES = new Map<string, Vars>();
 for (const file of ['public/css/covers.css', 'public/css/people.css', 'public/css/scenes.css']) {
   for (const [, name, body] of read(file).matchAll(/^\.([\w-]+)\s*\{([^}]*)\}/gm)) {
     CLASSES.set(name!, { ...declared(body!), ...CLASSES.get(name!) });
@@ -66,7 +66,7 @@ const GOLD_AT_NIGHT = declared(read('public/css/scenes.css').match(/^\.night:is\
 const LIGHTS = Object.fromEntries(
   [...read('public/css/sky.css').matchAll(/\.sky\[data-light='([\w-]+)'\]\s*\{([^}]*)\}/g)].map(([, light, body]) => [light!, { ...declared(body!), background: body!.match(/background:\s*(#\w+)/)![1]! }]),
 );
-const book = (id: number): Vars => CLASSES.get(`book-${id}`)!;
+export const book = (id: number): Vars => CLASSES.get(`book-${id}`)!;
 /** The colours of a cloth: a book's, or one of the two the walk has of its own (walk.css). */
 function classOf(name: string): Vars {
   const own = { come: '#come .walk-gate', 'is-between': '.walk-gate.is-between' }[name];
@@ -150,7 +150,7 @@ function symbol(sheet: string, id: string): Symbol {
 }
 
 /** Every `<use>` of a sheet with what it points at, also when that uses another. */
-function withSymbols(svg: string, from = 'people'): string {
+export function withSymbols(svg: string, from = 'people'): string {
   return svg.replace(/<use ([^>]*?)\/?>(?:<\/use>)?/g, (_, attrs: string) => {
     const [, file, id] = attrs.match(/href="([^"#]*)#([^"]+)"/)!;
     const sheet = file!.match(/(\w+)\.svg/)?.[1] ?? from;
@@ -161,7 +161,7 @@ function withSymbols(svg: string, from = 'people'): string {
 }
 
 /** Colours written in, tag by tag: a class gives its colours to everything inside it. */
-function still(svg: string, vars: Vars): string {
+export function still(svg: string, vars: Vars): string {
   const around: Vars[] = [vars];
   return svg.replace(/<!--.*?-->/gs, '').replace(/<(\/?)([\w:]+)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*(\/?)>/g, (_, closes: string, tag: string, attrs: string, empty: string) => {
     if (closes) {

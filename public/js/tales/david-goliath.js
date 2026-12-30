@@ -5,6 +5,8 @@
 // the ground (minus), `z` how far ahead; 200 is half the picture. `dx` is an `x` that
 // stays the same on a wide screen.
 
+import { puff, thump } from '../walk-kit.js';
+
 const ISRAEL = 'isr-1 isr-3 isr-2 isr-4 isr-5';
 const PHILISTINES = 'phi-1 phi-3 phi-2 phi-4 phi-5';
 const FLAGS = { left: 'ban-l2 ban-l1 ban-l3', right: 'ban-r2 ban-r1 ban-r3' };
@@ -31,22 +33,6 @@ export const cast = {
   voice: { over: 3 }, beam: { over: 3 },
 };
 
-export const poses = {
-  david: {
-    staff: 'legs-stand body head arm-staff arm-hang',
-    ready: 'legs-stand body head arm-staff arm-hang sling-held',
-    speaks: 'legs-stand body head arm-point arm-hang sling-held',
-    walks1: 'legs-run1 body head arm-staff arm-hang',
-    walks2: 'legs-run2 body head arm-staff arm-hang',
-    runs1: 'legs-run1 arm-up body head arm-back trail sling',
-    runs2: 'legs-run2 arm-up body head arm-back trail sling',
-    whirls: 'legs-stand arm-up body head arm-back trail sling',
-    thrown: 'legs-run2 body head arm-point arm-back',
-    stands: 'legs-stand body head arm-point arm-hang',
-    cheers: 'legs-stand arm-up body head arm-left-up',
-  },
-};
-
 /** Where he stands. */
 const HERE = 72;
 
@@ -66,16 +52,10 @@ export const first = {
   sky: { is: 'noon' },
 };
 
-/** Dust where something meets the ground: `n` is which of the four drawings. */
-const puff = (n, at, x, z, size, over = 1.1) => [
-  [`dust-${n}`, at, 0, { up: 1, x, z, size: size * 0.35, show: 0.95, y: 4 }],
-  [`dust-${n}`, at + 0.01, over, { size, y: -14 * size }, 'out'],
-  [`dust-${n}`, at + over * 0.25, over * 0.75, { show: 0 }],
-];
-
 /** The giant's steps: behind the hill first, and then down the road. */
 const STEPS = { far: 0.5, near: 3, each: 0.64 };
 const farSteps = [156, 112, 66, 18].map((x, i) => ['far-goliath', STEPS.far + i * STEPS.each, STEPS.each * 0.86, { x }]);
+const footfalls = [0, 1, 2, 3].flatMap((i) => [...thump(STEPS.far + (i + 0.86) * STEPS.each, 1 + i * 0.5), ...thump(STEPS.near + (i + 0.86) * STEPS.each, 3.2 + i * 0.8)]);
 const nearSteps = [[0.56, 30], [0.33, 46], [0.14, 60], [0, HERE]].map(([z, x], i) => ['goliath', STEPS.near + i * STEPS.each, STEPS.each * 0.86, { z, x }]);
 
 /** Five smooth stones: out of the water, into the light, and into the bag. */
@@ -115,7 +95,7 @@ export const beats = [
     ...farSteps,
     ['far-goliath', STEPS.near, 0, { up: 0 }],
     ['goliath', STEPS.near, 0, { up: 1 }],
-    ...nearSteps,
+    ...nearSteps, ...footfalls,
     ['world', 2.6, 3.4, { lean: 0 }],
     ['bearer', 3.9, 0.5, { up: 1 }, 'pop'],
     ['bearer', 4.1, 1.9, { z: -0.03, x: 146 }],
@@ -123,7 +103,7 @@ export const beats = [
     // The spear is planted.
     ['goliath/spear goliath/arm-r', 3, 0.3, { y: -15 }],
     ['goliath/spear goliath/arm-r', 6, 0.22, { y: 0 }, 'fall'],
-    ...puff(1, 6.2, 122, -0.04, 0.6),
+    ...puff(1, 6.2, 122, -0.04, 0.6), ...thump(6.2, 5),
   ] },
   // His voice goes over the valley, and Israel bends like grass. One does not.
   { verse: '9.17.10', lasts: 7, cues: [
@@ -146,10 +126,10 @@ export const beats = [
     ['world', 0, 0, { at: 'far-david', up: 60 }], ['world', 0, 1.3, { zoom: 1.9 }], ['world', 2, 2.2, { zoom: 1 }],
     [ISRAEL, 1.7, 0.8, { up: 0.82 }, 'smooth', 0.14], [FLAGS.left, 1.6, 0.9, { turn: -3 }],
     ['far-david', 1.7, 1.5, { dx: -70, y: 4, size: 0.56 }, 'even'], ['far-david', 3.2, 0, { up: 0 }],
-    ['david', 3.2, 0, { up: 1, pose: 'walks1' }], ['david', 3.2, 2.1, { x: -112, dx: 0, z: 0 }, 'even'], ['david', 5.3, 0, { pose: 'staff' }],
+    ['david', 3.2, 0, { up: 1, pose: 'walks' }], ['david', 3.2, 2.1, { x: -112, dx: 0, z: 0 }, 'even'], ['david', 5.3, 0, { pose: 'staff' }],
     ['goliath/head', 4.2, 0.7, { turn: -8 }],
     ['david/arm-staff', 5.6, 0.35, { y: -12 }, 'out'], ['david/arm-staff', 7.1, 0.16, { y: 0 }, 'fall'],
-    ...puff(1, 7.24, -112, -0.02, 0.32),
+    ...puff(1, 7.24, -112, -0.02, 0.32), ...thump(7.24, 1.4),
     ['goliath/head', 7.3, 0.5, { turn: 0 }],
   ] },
   // What he remembers: the night, the sheep, the lion and the bear, and a light.
@@ -192,7 +172,7 @@ export const beats = [
     ['air', 0, 0.6, { birds: 0 }], ['air', 0.2, 1, { dust: 1 }],
     ['sky', 0, 1.4, 'storm'],
     ['goliath', 0.25, 0.7, { up: 1 }, 'pop'], ['bearer', 0.6, 0.5, { up: 1 }, 'pop'],
-    ...puff(1, 0.8, HERE - 14, -0.02, 0.8), ...puff(2, 0.85, HERE + 14, -0.02, 0.8),
+    ...puff(1, 0.8, HERE - 14, -0.02, 0.8), ...puff(2, 0.85, HERE + 14, -0.02, 0.8), ...thump(0.85, 6),
     ['world', 0, 1, { lean: 0 }], ['world', 1.5, 6.5, { lean: 0.15 }],
     ['world', 0, 0, { at: 'goliath', up: 150 }], ['world', 3.6, 4.4, { zoom: 1.1 }],
     [ISRAEL, 0.8, 0.5, { up: 0.6 }, 'out', 0.1],
@@ -205,8 +185,8 @@ export const beats = [
   ] },
   // The stone. Nobody is seen hit: there is a light, and the paper falls.
   { verse: '9.17.49', lasts: 8.6, cues: [
-    ['david', 0.1, 0, { pose: 'runs1' }],
-    ['david', 0.1, 1.7, { x: THROW.x }, 'even'],
+    ['david', 0.1, 0, { pose: 'runs' }],
+    ['david', 0.1, 1.7, { x: THROW.x }, 'even'], ['david', 1.8, 0, { pose: 'whirls' }],
     ['goliath/spear', 0.5, 0.5, { y: -34 }, 'out'], ['goliath/arm-r', 0.5, 0.5, { turn: -16 }, 'out'],
     ['world', 0.2, 2, { lean: 0.2 }], ['world', 0, 0.8, { zoom: 1 }], ['world', 1, 0, { up: 230 }], ['world', 2.1, 1.3, { zoom: 1.34 }], ['world', 4.1, 0.9, { zoom: 1 }],
     ['david', THROW.from, 0, { pose: 'thrown' }],
@@ -219,7 +199,7 @@ export const beats = [
     ['sky', 3.35, 0.6, 'blinding'], ['sky', 4.6, 2.4, 'day'],
     ['goliath', 4, 0.7, { turn: 2.5 }], ['goliath/head', 3.8, 0.6, { turn: 7 }], ['goliath/spear goliath/arm-r', 4, 0.9, { turn: 9 }],
     ['goliath', 4.7, 0.75, { fall: 1 }, 'fall'], ['goliath', 5.5, 0, { up: 0 }],
-    ...puff(1, 5.26, HERE - 62, -0.03, 1.5, 1.9), ...puff(2, 5.28, HERE + 46, -0.03, 1.6, 2), ...puff(3, 5.3, HERE - 6, -0.04, 1.9, 2.2), ...puff(4, 5.4, HERE - 20, 0.05, 1.9, 1.9),
+    ...puff(1, 5.26, HERE - 62, -0.03, 1.5, 1.9), ...puff(2, 5.28, HERE + 46, -0.03, 1.6, 2), ...puff(3, 5.3, HERE - 6, -0.04, 1.9, 2.2), ...puff(4, 5.4, HERE - 20, 0.05, 1.9, 1.9), ...thump(5.38, 9),
     ['bearer', 4.5, 0.25, { face: -1 }], ['bearer', 4.8, 1.3, { x: 330, z: 0.3 }], ['bearer', 5.9, 0.4, { up: 0 }],
     [PHILISTINES, 5.5, 0.4, { up: 0.6 }, 'out', 0.1],
     ['helmet', 5.45, 0, { up: 1, x: 66, y: -40, turn: -200 }],
@@ -231,7 +211,7 @@ export const beats = [
     ['sky', 0, 1.2, 'noon'], ['air', 0.4, 1.4, { birds: 1, petals: 1 }],
     ['world', 0, 3, { lean: 0 }], ['world', 0, 0, { at: 'david', up: 0 }], ['world', 0.9, 1.4, { zoom: 1.25 }], ['world', 3, 3.6, { zoom: 1 }],
     [PHILISTINES, 0.3, 0.4, { up: 0 }, 'smooth', 0.28], [FLAGS.right, 0.5, 0.4, { up: 0 }, 'smooth', 0.3],
-    ['david', 0.2, 0, { pose: 'runs1' }], ['david', 0.2, 1.1, { x: 22 }, 'even'], ['david', 1.3, 0, { pose: 'cheers' }],
+    ['david', 0.2, 0, { pose: 'runs' }], ['david', 0.2, 1.1, { x: 22 }, 'even'], ['david', 1.3, 0, { pose: 'cheers' }],
     ['helmet', 0.6, 0.7, { x: -58, size: 1.35 }], ['helmet', 0.6, 0.35, { turn: -14 }], ['helmet', 0.95, 0.35, { turn: 0 }],
   ] },
 ];
@@ -242,15 +222,13 @@ const hop = (t) => (t <= 0 || t >= 1 ? 0 : 4 * t * (1 - t));
 /** `n` steps while `t` goes from 0 to 1. */
 const steps = (t, n) => (t <= 0 || t >= 1 ? 0 : Math.abs(Math.sin(t * Math.PI * n)));
 /** What the ground does after something heavy: `t` in seconds after it. */
-const thump = (t, high) => (t < 0 || t > 0.6 ? 0 : high * Math.exp(-t * 7) * (0.5 + 0.5 * Math.cos(t * 34)));
+const shake = (t, high) => (t < 0 || t > 0.6 ? 0 : high * Math.exp(-t * 7) * (0.5 + 0.5 * Math.cos(t * 34)));
 
 /** Before the story: two steps, far away. */
-export const before = (rested) => thump(rested - 1.1, 2.2) + thump(rested - 1.72, 3.6);
+export const before = (rested) => shake(rested - 1.1, 2.2) + shake(rested - 1.72, 3.6);
 
 /** What goes on all the time, and what is too quick for a list: breath, wind, steps, the sling. */
 export function moves({ time, beat, during, since, spread, of, world }) {
-  const shakes = (n, at, high) => { if (beat === n) world.shake += thump(since - at, high); };
-
   // The banners in the wind, and the armies that are never quite still.
   ['ban-l1', 'ban-l2', 'ban-l3', 'ban-r1', 'ban-r2', 'ban-r3'].forEach((name, i) => {
     const cloth = of(`${name}/cloth`);
@@ -277,13 +255,7 @@ export function moves({ time, beat, during, since, spread, of, world }) {
     leg.y -= 20 * hop(b);
     leg.turn += side * 6 * hop(b);
     of('goliath/cloak').turn -= side * 2.5 * hop(b);
-    shakes(GIANT, STEPS.far + (i + 0.86) * STEPS.each, 1 + i * 0.5);
-    shakes(GIANT, STEPS.near + (i + 0.86) * STEPS.each, 3.2 + i * 0.8);
   }
-  shakes(GIANT, 6.2, 5);
-  shakes(BOY, 7.24, 1.4);
-  shakes(MEETING, 0.85, 6);
-  shakes(STONE, 5.38, 9);
   const shouts = hop(during(SHOUT, 0.8, 1.2)) + hop(during(SHOUT, 3.7, 1.4));
   world.shake += 1.6 * shouts * (1 + swing(time, 46));
   of('goliath/head').turn += 1.4 * swing(time, 1.3) - 6 * shouts + 7 * laughs * swing(time, 17);
@@ -321,15 +293,6 @@ export function moves({ time, beat, during, since, spread, of, world }) {
   const [little, david] = [of('far-david'), of('david')];
   little.y -= 7 * hop(during(BOY, 1.2, 0.4)) + 6 * steps(during(BOY, 1.7, 1.5), 5);
   little.turn += 3 * swing(time, 7) * hop(during(BOY, 1.7, 1.5));
-  const walks = during(BOY, 3.2, 2.1);
-  david.y -= 8 * steps(walks, 6);
-  if (david.pose === 'walks1' && Math.floor(walks * 6) % 2) david.pose = 'walks2';
-  if (david.pose === 'runs1') {
-    const stride = time * 7;
-    if (Math.floor(stride) % 2) david.pose = 'runs2';
-    david.y -= 9 * Math.abs(Math.sin(stride * Math.PI));
-    if (beat === STONE && since > 1.8) david.pose = 'whirls';
-  }
   const round = during(STONE, 0.1, THROW.from - 0.1);
   of('david/sling').turn = -90 + 360 * 4.4 * round ** 1.5;
   of('david/trail').turn = of('david/sling').turn;

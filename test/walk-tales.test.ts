@@ -2,7 +2,10 @@
 // list of cues, public/js/tales/<stop>.js, and everything it names is somewhere else: the
 // drawings and their limbs in img/tales/<stop>.svg, the skies in walk-world.js, the verses
 // in the editions. public/js/walk-tale.js plays it.
+//
+// A new story is measured here without a line about it: the stories are the files in the folder.
 
+import { readdirSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
@@ -11,6 +14,7 @@ import { LOCALES } from '../src/lib/i18n.ts';
 import { assetUrl } from '../src/lib/static-cache.ts';
 import { STOPS } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
+import { byHand, mark } from '../scripts/tale-drawings.ts';
 // @ts-expect-error — shared client module without types
 import { lanesOf, valueAt } from '../public/js/walk-tale.js';
 // @ts-expect-error — shared client module without types
@@ -23,9 +27,9 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 type Cue = [names: string, at: number, over: number, to: string | Record<string, unknown>, how?: string, apart?: number];
 interface Tale {
   beats: { verse: string; lasts: number; cues: Cue[] }[];
-  cast: Record<string, { like?: string; pose?: string; on?: string }>;
-  poses: Record<string, Record<string, string>>;
+  cast: Record<string, { like?: string; limbs?: boolean; pose?: string; on?: string; lit?: true | string }>;
   first: Record<string, Record<string, unknown>>;
+  moves?: (is: Record<string, unknown>) => void;
 }
 interface Lane {
   name: string;
@@ -36,22 +40,32 @@ const tales = Object.entries(TALES as unknown as Record<string, Tale>);
 const PATH = '/tidslinje/vandring';
 const app = createApp();
 
-/** The flats of a story, each with its limbs. */
-async function flatsOf(id: string, tale: Tale): Promise<Map<string, string[]>> {
-  const file = await Bun.file(new URL(`../public/img/tales/${id}.svg`, import.meta.url)).text();
-  const flats = new Map(
-    file.split('<g id="').slice(1).map((flat) => [flat.slice(0, flat.indexOf('"')), [...flat.matchAll(/data-part="([^"]+)"/g)].map((m) => m[1]!)] as const),
-  );
-  for (const [name, { like }] of Object.entries(tale.cast)) if (like) flats.set(name, flats.has(like) ? ['all'] : []);
+const drawingsOf = (id: string) => Bun.file(new URL(`../public/img/tales/${id}.svg`, import.meta.url)).text();
+interface Flat { limbs: Set<string>; poses: Set<string> }
+/** The flats of a story, each with its limbs and the ways it is drawn. */
+async function flatsOf(id: string, tale: Tale): Promise<Map<string, Flat>> {
+  const all = (flat: string, attribute: string) => new Set([...flat.matchAll(new RegExp(`data-${attribute}="([^"]+)"`, 'g'))].flatMap((m) => m[1]!.split(' ')));
+  const flats = new Map((await drawingsOf(id)).split('<g id="').slice(1).map((flat) => [flat.slice(0, flat.indexOf('"')), { limbs: all(flat, 'part'), poses: all(flat, 'pose') }] as [string, Flat]));
+  for (const [name, { like, limbs }] of Object.entries(tale.cast)) {
+    const same = like && flats.get(like);
+    if (same) flats.set(name, limbs ? same : { limbs: new Set(['all']), poses: new Set() });
+  }
   return flats;
 }
 
 beforeAll(initBooks);
 
 describe('what a story names', () => {
-  test('there is a stop for it', () => {
+  test('every file in the folder is one, and there is a stop for it', () => {
     expect(tales.length).toBeGreaterThan(0);
+    expect(tales.map(([id]) => `${id}.js`)).toEqual(readdirSync(new URL('../public/js/tales/', import.meta.url)).filter((file) => file.endsWith('.js')).sort());
     expect(tales.map(([id]) => id).filter((id) => !STOPS.some((stop) => stop.id === id))).toEqual([]);
+  });
+
+  test('every stop has a line in the list of what is to be made', async () => {
+    const list = await Bun.file(new URL('../docs/claude/vandring-historier.md', import.meta.url)).text();
+    const lines = [...list.matchAll(/^- \*\*([\w-]+)\*\* · (stor|kort|øyeblikk) · \S/gm)].map((m) => m[1]!);
+    expect(lines.toSorted()).toEqual(STOPS.filter((stop) => !stop.gate).map((stop) => stop.id).toSorted());
   });
 
   test('its drawings, their limbs and its skies are there', async () => {
@@ -59,20 +73,67 @@ describe('what a story names', () => {
       const flats = await flatsOf(id, tale);
       const known = (name: string) => {
         const [flat, limb] = name.split('/') as [string, string?];
-        return ['world', 'air', 'sky'].includes(flat) || (limb ? flats.get(flat)?.includes(limb) : flats.get(flat)?.length);
+        return ['world', 'air', 'sky'].includes(flat) || (limb ? flats.get(flat)?.limbs.has(limb) : flats.has(flat));
       };
       const named = [
         ...tale.beats.flatMap((beat) => beat.cues.flatMap(([names]) => names.split(' '))),
-        ...Object.keys(tale.first),
-        ...Object.values(tale.cast).flatMap(({ like, on }) => [like ?? [], on?.split(' ')[0] ?? []].flat()),
-        ...Object.entries(tale.poses).flatMap(([who, poses]) => Object.values(poses).flatMap((limbs) => limbs.split(' ').map((limb) => `${who}/${limb}`))),
+        ...Object.keys(tale.first), ...Object.keys(tale.cast),
+        ...Object.entries(tale.cast).flatMap(([name, { like, on, lit }]) => [like ?? [], on?.split(' ')[0] ?? [], typeof lit === 'string' ? lit.split(' ').map((limb) => `${name}/${limb}`) : []].flat()),
       ];
       expect([...new Set(named)].filter((name) => !known(name)), id).toEqual([]);
       const cues = tale.beats.flatMap((beat) => beat.cues);
       const skies = cues.flatMap(([name, , , to]) => (name === 'sky' ? [String(to)] : []));
       expect(skies.filter((sky) => !SKIES[sky]), id).toEqual([]);
-      const poses = cues.flatMap(([who, , , to]) => (typeof to === 'object' && to.pose ? [`${who}.${String(to.pose)}`] : []));
-      expect(poses.filter((pose) => !tale.poses[pose.split('.')[0]!]?.[pose.split('.')[1]!]), id).toEqual([]);
+      // One who walks may have a drawing for each leg.
+      const poses = cues.flatMap(([names, , , to]) => (typeof to === 'object' && to.pose ? names.split(' ').map((who) => [who, String(to.pose)] as const) : []));
+      expect(poses.filter(([who, pose]) => ![pose, `${pose}1`].some((way) => flats.get(who)?.poses.has(way))).map((it) => it.join('.')), id).toEqual([]);
+      // Nobody is carried along who is never seen.
+      const seen = new Set((lanesOf(tale).lanes as Lane[]).filter(({ key, cues }) => key === 'up' && cues.some((cue) => Number(cue.to) > 0)).map(({ name }) => name));
+      expect([...flats.keys()].filter((name) => !seen.has(name) && !Object.values(tale.cast).some(({ like }) => like === name)), id).toEqual([]);
+    }
+  });
+
+  test('what goes on all the time names what is there, and gives numbers, from the beginning to the end', async () => {
+    for (const [id, tale] of tales) {
+      const flats = await flatsOf(id, tale);
+      const { starts, end } = lanesOf(tale) as { starts: number[]; end: number };
+      const wrong = new Set<string>();
+      for (const spread of [0.76, 1.75]) {
+        for (let time = 0; time < end; time += 0.1) {
+          const beat = starts.findLastIndex((from) => from <= time);
+          const asked = new Map<string, Record<string, number>>();
+          const of = (name: string) => {
+            const [flat, limb] = name.split('/') as [string, string?];
+            if (!(limb ? flats.get(flat)?.limbs.has(limb) : flats.has(flat))) wrong.add(`there is no ${name}`);
+            if (!asked.has(name)) asked.set(name, { x: 0, dx: 0, y: 0, z: 0, up: 1, fall: 0, turn: 0, size: 1, wide: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0 });
+            return asked.get(name)!;
+          };
+          const world = { lean: 0, shake: 0, night: 0, zoom: 1 };
+          tale.moves?.({ time, beat, since: time - starts[beat]!, spread, of, world, air: {}, during: (n: number, at: number, over: number) => Math.min(Math.max((time - starts[n]! - at) / over, 0), 1) });
+          asked.set('world', world);
+          for (const [name, { pose }] of asked) if (pose && !flats.get(name)?.poses.has(String(pose))) wrong.add(`${name} has no pose ${pose}`);
+          for (const [name, is] of asked) for (const [key, value] of Object.entries(is)) if (typeof value === 'number' && !Number.isFinite(value)) wrong.add(`${name}.${key} is ${value} at ${time.toFixed(1)}`);
+        }
+      }
+      expect([...wrong].slice(0, 9), id).toEqual([]);
+    }
+  });
+
+  test('its drawings are made from the cast as it is now, and are light to fetch', async () => {
+    for (const [id] of tales) {
+      const file = await drawingsOf(id);
+      // Red here: bun scripts/tale-drawings.ts <stop>
+      if (!(await byHand(id))) expect(/data-made="(\w+)"/.exec(file)?.[1], id).toBe(await mark(id));
+      expect(Bun.gzipSync(file).length / 1024, `${id}, in kB`).toBeLessThan(45);
+    }
+  });
+
+  test('it is short, and its light never flashes', () => {
+    for (const [id, tale] of tales) {
+      const { lanes, end } = lanesOf(tale) as { lanes: Lane[]; end: number };
+      expect(end, id).toBeLessThanOrEqual(75);
+      const light = (lanes.find(({ name }) => name === 'sky')?.cues ?? []).map(({ at }) => at);
+      expect(light.filter((at, i) => i && at - light[i - 1]! < 0.5), id).toEqual([]);
     }
   });
 
@@ -109,7 +170,7 @@ describe('what a story names', () => {
 
 describe('the clock', () => {
   const tale = {
-    cast: {}, poses: {}, first: { a: { x: 10 } },
+    cast: {}, first: { a: { x: 10 } },
     beats: [
       { verse: '1.1.1', lasts: 4, cues: [['a b', 1, 2, { x: 30 }, 'even', 0.5]] },
       { verse: '1.1.2', lasts: 3, cues: [['a', -2, 1, { x: 0 }, 'even'], ['sky', 1, 0, 'night']] },

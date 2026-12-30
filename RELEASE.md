@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-30 — Three more stories on the walk
+
+**New features**
+- Three more stops on the walk through time unfold into their stories: the frogs in Egypt, Rahab and the spies, and the walls of Jericho.
+
 ## 2026-12-30 — When you have lost a child
 
 **New features**

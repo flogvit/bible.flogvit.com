@@ -6,6 +6,8 @@
 // when, is a list in tales/<stop>.js; the drawings are img/tales/<stop>.svg.
 
 import { sizeAt, skyBetween, smooth } from './walk-world.js';
+// For the stories: what is imported here is on the page with its version (#375).
+import './walk-kit.js';
 
 /** From the foot of the road to the top of the sky is this much of what the flats are drawn in. */
 const HIGH = 500;
@@ -19,6 +21,8 @@ const FLOOR = 0.075;
 const WAIT = 2;
 /** A flat is painted this long before it is seen, so that nothing stops when it stands up. */
 const AHEAD = 1.6;
+/** A drawing that covers more than this on the screen is a wall or a house, and not someone. */
+const LARGE = 40000;
 
 const EASE = {
   smooth,
@@ -29,11 +33,17 @@ const EASE = {
   fall: (t) => t ** 2.8,
   /** At once, and then to rest. */
   out: (t) => 1 - (1 - t) ** 3,
+  /** As the ground after something heavy. */
+  ring: (t) => 1 - (1 - t) * Math.exp(-t * 3.4) * (0.5 + 0.5 * Math.cos(t * 20)),
 };
-/** What a flat is when nothing has been said about it: it lies folded where the road is. */
-const LIES = { x: 0, dx: 0, y: 0, z: 0, up: 0, fall: 0, turn: 0, size: 1, face: 1, show: 1 };
-/** `lean` is a step along the road. `zoom` comes closer to the one it looks `at`, so many points `up` from the ground. */
-const WORLD = { lean: 0, shake: 0, night: 0, zoom: 1, at: '', up: 60 };
+/**
+ * What a flat is when nothing has been said about it: it lies folded where the road is.
+ * `steps` is one who walks (1), `jumps` how high one goes up and down who is glad, and `sways`
+ * how many degrees the wind moves it.
+ */
+const LIES = { x: 0, dx: 0, y: 0, z: 0, up: 0, fall: 0, turn: 0, size: 1, wide: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0 };
+/** `lean` is a step along the road. `zoom` comes closer to the one it looks `at`, so many points `up` from the ground. `far` is what stands far off along the road. */
+const WORLD = { lean: 0, shake: 0, night: 0, zoom: 1, at: '', up: 60, far: 1 };
 /** What is far away in little light: every colour becomes one of these, by how light it is. */
 const NIGHT = ['#10183a', '#17224f', '#1f2d66', '#2f4183', '#5468b0'];
 
@@ -83,48 +93,79 @@ export function valueAt({ first, cues }, time) {
 
 const numbers = (text) => (text ?? '0 0').split(' ').map(Number);
 
-/** The drawings as elements that can be moved: a flat, and the limbs it has. */
+/**
+ * The drawings as elements that can be moved: a flat, and the limbs it has. A limb that is
+ * drawn in another way in another pose has a sheet for each, and they move as one. `like`
+ * is the drawing of another once more, and that is in one piece unless it has `limbs`.
+ */
 function flatsOf(drawings, tale, far, near) {
   const flats = new Map();
-  const add = (name, parts, { foot = [0, 0], on = null, wide = false } = {}) => {
+  const add = (name, drawn, { foot = [0, 0], on = tale.cast[name]?.on?.split(' '), wide = false, unit = 1, person = false } = {}) => {
     const cast = tale.cast[name] ?? {};
     const hill = on && flats.get(on[0]);
     const el = document.createElement('div');
     el.className = 'tale-flat';
-    const flat = { name, el, foot, wide, on: hill || null, at: on?.slice(1).map(Number), own: cast.own, behind: hill ? hill.behind : Boolean(cast.behind), over: cast.over ?? 0, fine: cast.sharp ?? 1, sharp: 1, now: { ...LIES }, parts: new Map(), shown: false, ready: false };
-    for (const svg of parts) {
+    el.dataset.name = name;
+    const flat = { name, el, foot, wide, unit, person, seed: flats.size, on: hill || null, at: on?.slice(1).map(Number), own: cast.own, behind: hill ? hill.behind : Boolean(cast.behind), over: cast.over ?? 0, fine: cast.sharp ?? 1, sharp: 1, now: { ...LIES }, parts: new Map(), poses: new Set(), posed: 0, shown: false, ready: false };
+    for (const svg of drawn) {
       svg.setAttribute('preserveAspectRatio', 'none');
-      const part = { sheets: [svg], box: numbers(svg.getAttribute('viewBox')), pivot: numbers(svg.dataset.at), now: {} };
+      const { part = 'all', pose, at } = svg.dataset;
+      if (!flat.parts.has(part)) flat.parts.set(part, { sheets: [], now: {} });
+      const sheet = { el: svg, poses: pose?.split(' '), box: numbers(svg.getAttribute('viewBox')).map((v) => v * unit), pivot: numbers(at).map((v) => v * unit), night: false };
+      sheet.poses?.forEach((name) => flat.poses.add(name));
       // What is far away has a twin in the colours of the night, which shows as the light goes.
-      if (flat.behind && !cast.lit) part.sheets.push(inTones(svg.cloneNode(true), NIGHT));
+      const both = flat.behind && cast.lit !== true && !cast.lit?.split(' ').includes(part) ? [sheet, { ...sheet, el: inTones(svg.cloneNode(true), NIGHT), night: true }] : [sheet];
+      flat.parts.get(part).sheets.push(...both);
       // Limbs move by themselves; what is one piece moves with its flat.
-      if (parts.length > 1) for (const sheet of part.sheets) sheet.style.willChange = 'transform';
-      flat.parts.set(svg.dataset.part, part);
-      el.append(...part.sheets);
+      if (drawn.length > 1) for (const it of both) it.el.style.willChange = 'transform';
+      el.append(...both.map((it) => it.el));
     }
+    flat.most = Math.max(...[...flat.parts.values()].flatMap(({ sheets }) => sheets.map(({ box }) => box[2] * box[3])));
+    flat.stands = tale.first?.[name]?.pose ?? [...flat.poses][0];
     (flat.behind ? far : near).append(el);
     flats.set(name, flat);
   };
-  for (const g of drawings.children) {
-    add(g.id, [...g.children].map((svg) => document.importNode(svg, true)), { foot: numbers(g.dataset.foot), on: g.dataset.on?.split(' '), wide: 'wide' in g.dataset });
-  }
-  // One who is seen far off first: the same drawing in one piece.
-  for (const [name, cast] of Object.entries(tale.cast)) {
-    if (!cast.like) continue;
-    const shown = cast.pose && tale.poses[cast.like][cast.pose].split(' ');
-    const from = [...flats.get(cast.like).parts].filter(([part]) => !shown || shown.includes(part)).map(([, part]) => part);
-    const sides = from.map(({ box: [x, y, w, h] }) => [x, y, x + w, y + h]);
-    const [x0, y0, x1, y1] = [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...sides.map((s) => s[i])));
-    const svg = from[0].sheets[0].cloneNode(false);
-    svg.removeAttribute('style');
-    svg.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
-    svg.dataset.part = 'all';
-    for (const { sheets } of from) for (const child of sheets[0].children) svg.append(child.cloneNode(true));
-    svg.removeAttribute('data-at');
-    if (cast.tones) inTones(svg, cast.tones);
-    add(name, [svg], { on: cast.on?.split(' ') });
-  }
+  const draw = (g, name, cast = {}) => {
+    const { foot, on, unit, wide, person } = g.dataset;
+    const own = { foot: numbers(foot), ...(on && { on: on.split(' ') }), wide: wide !== undefined, unit: Number(unit ?? 1), person: person !== undefined };
+    const drawn = [...g.children].map((svg) => document.importNode(svg, true));
+    add(name, cast.limbs ?? !cast.like ? drawn : [inOne(drawn, cast)], own);
+  };
+  for (const g of drawings.children) draw(g, g.id, tale.cast[g.id]);
+  for (const [name, cast] of Object.entries(tale.cast)) if (cast.like) draw([...drawings.children].find((g) => g.id === cast.like), name, cast);
   return flats;
+}
+
+/** All the limbs as one drawing, which is lighter to move: in one `pose`, and perhaps as a shadow in other `tones`. */
+function inOne(drawn, { pose, tones }) {
+  const limbs = drawn.filter(({ dataset }) => !dataset.pose || dataset.pose.split(' ').includes(pose ?? drawn.find((svg) => svg.dataset.pose)?.dataset.pose.split(' ')[0]));
+  const sides = limbs.map((svg) => numbers(svg.getAttribute('viewBox'))).map(([x, y, w, h]) => [x, y, x + w, y + h]);
+  const [x0, y0, x1, y1] = [0, 1, 2, 3].map((i) => (i < 2 ? Math.min : Math.max)(...sides.map((s) => s[i])));
+  const [svg, ...rest] = limbs;
+  for (const attribute of ['data-at', 'data-pose']) svg.removeAttribute(attribute);
+  svg.setAttribute('viewBox', `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+  svg.dataset.part = 'all';
+  svg.append(...rest.flatMap((limb) => [...limb.childNodes]));
+  return tones ? inTones(svg, tones) : svg;
+}
+
+/**
+ * Someone who stands is never quite still. One who `walks` or `runs` goes up and down, on one
+ * leg and then the other where there are two drawings of it (`walks1` and `walks2`).
+ */
+function alive({ now, parts, poses, person, seed, posed }, time) {
+  if (person && parts.has('head')) parts.get('head').now.turn += 1.8 * Math.sin(time * 1.15 + seed * 2.3);
+  const goes = ['walks', 'runs'].includes(now.pose);
+  const steps = now.steps || (goes ? 1 : 0);
+  if (steps) {
+    const step = Math.sin((goes ? time - posed : time + seed * 0.37) * Math.PI * (now.pose === 'runs' ? 3.5 : 2.4));
+    now.y -= 7 * steps * Math.abs(step);
+    now.turn += 1.4 * steps * step;
+    if (poses.has(`${now.pose}1`)) now.pose += step > 0 ? 1 : 2;
+  }
+  now.y -= now.jumps * Math.abs(Math.sin(time * 5.2 + seed * 0.9));
+  now.turn += now.sways * Math.sin(time * 1.4 + seed);
+  for (const part of parts.values()) part.now.turn += part.now.sways * Math.sin(time * 1.9 + seed * 1.3);
 }
 
 /** A shadow of someone: the same drawing in the tones of the night, by how light each colour is. */
@@ -223,6 +264,8 @@ export function teller(stage, stops, { say, wake }) {
     story = it;
     far.replaceChildren();
     near.replaceChildren();
+    // The drawings of a story far back are not kept: there may be many of them along the road.
+    for (const other of stories.values()) if (Math.abs(other.stop.i - it.stop.i) > 3 && other.tale) Object.assign(other, { coming: null, tale: null, drawings: null, flats: null });
     it.flats = flatsOf(it.drawings, it.tale, far, near);
     for (const { name, key, cues } of it.lanes) if (key === 'up' && it.flats.has(name)) it.flats.get(name).comes = cues.filter((cue) => cue.to > 0).map((cue) => cue.at);
     fit();
@@ -237,55 +280,73 @@ export function teller(stage, stops, { say, wake }) {
       size = { k, half, spread: Math.min(half / HALF, 1.75), closer: Math.min(1, 0.7 + (half - LEAST) / 400) };
     }
     if (!story?.flats) return;
-    // The hills are large, and need not be sharper than two points for each.
+    // Hills and houses are large, and need not be sharper than two points for each: a phone keeps a picture of every one.
     // The figures are painted larger than they stand where a point is large: the camera comes close to them.
     const points = devicePixelRatio || 1;
     for (const flat of story.flats.values()) {
-      flat.sharp = flat.own ? Math.min(1, 2 / points) : flat.fine * (points < 1.5 ? 1.35 : 1);
+      const large = flat.own || flat.most * size.k ** 2 > LARGE;
+      flat.sharp = flat.fine * (large ? Math.min(1, 2 / points) : 1) * (points < 1.5 && !flat.own ? 1.35 : 1);
       const k = size.k * flat.sharp;
-      for (const part of flat.parts.values()) {
-        let [x, y, w, h] = part.box;
-        if (flat.wide) {
-          // Not wider than it is seen: the hills are as wide as the widest screen.
-          const from = Math.max(x, -size.half - 90);
-          w = Math.min(x + w, size.half + 90) - from;
-          x = from;
-          for (const sheet of part.sheets) sheet.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
-        }
-        for (const sheet of part.sheets) {
-          Object.assign(sheet.style, {
+      for (const { sheets } of flat.parts.values()) {
+        for (const { el, box, pivot } of sheets) {
+          let [x, y, w, h] = box;
+          if (flat.wide) {
+            // Not wider than it is seen: the hills are as wide as the widest screen.
+            const from = Math.max(x, -size.half - 90);
+            w = Math.min(x + w, size.half + 90) - from;
+            x = from;
+            el.setAttribute('viewBox', [x, y, w, h].map((v) => v / flat.unit).join(' '));
+          }
+          Object.assign(el.style, {
             left: `${((x - flat.foot[0]) * k).toFixed(1)}px`, top: `${((y - flat.foot[1]) * k).toFixed(1)}px`,
             width: `${(w * k).toFixed(1)}px`, height: `${(h * k).toFixed(1)}px`,
-            transformOrigin: `${((part.pivot[0] - x) * k).toFixed(1)}px ${((part.pivot[1] - y) * k).toFixed(1)}px`,
+            transformOrigin: `${((pivot[0] - x) * k).toFixed(1)}px ${((pivot[1] - y) * k).toFixed(1)}px`,
           });
         }
       }
     }
   }
 
-  /** Everything the story says about this moment. */
+  /** Everything the story says about this moment. A mistake in one story is the end of that story, and not of the road. */
   function read() {
+    try {
+      return tell();
+    } catch (err) {
+      console.error(`tales/${story.stop.el.id}:`, err);
+      Object.assign(story, { failed: true });
+      story.button.hidden = true;
+      end();
+      return -1;
+    }
+  }
+  function tell() {
     const { lanes, tale, flats, starts } = story;
     for (const flat of flats.values()) {
-      Object.assign(flat.now, LIES, tale.first?.[flat.name]);
-      for (const part of flat.parts.values()) part.now = { x: 0, y: 0, turn: 0, size: 1, wide: 1, show: 1 };
+      Object.assign(flat.now, LIES, { pose: flat.stands }, tale.first?.[flat.name]);
+      for (const [name, part] of flat.parts) part.now = { x: 0, y: 0, turn: 0, size: 1, wide: 1, show: 1, sways: 0, ...tale.first?.[`${flat.name}/${name}`] };
     }
     Object.assign(live.world, WORLD, tale.first?.world);
     live.air = {};
     for (const lane of lanes) {
       const value = valueAt(lane, time);
       const [name, part] = lane.name.split('/');
+      if (lane.key === 'pose') {
+        // Nothing has been said about the pose yet: it is the first one.
+        if (!value) continue;
+        flats.get(name).posed = lane.cues.findLast((cue) => cue.at <= time)?.at ?? 0;
+      }
       if (name === 'world') live.world[lane.key] = value;
       else if (name === 'air') live.air[lane.key] = value;
       else if (name !== 'sky') (part ? flats.get(name).parts.get(part) : flats.get(name)).now[lane.key] = value;
     }
-    const sky = lanes.find((lane) => lane.name === 'sky');
+    const sky = lanes.find((lane) => lane.name === 'sky') ?? { first: tale.first.sky.is, cues: [] };
     let [from, to, t] = [sky.first, sky.first, 1];
     for (const cue of sky.cues) if (time >= cue.at) [from, to, t] = [to, cue.to, smooth(Math.min((time - cue.at) / (cue.over || 0.01), 1))];
     live.sky = skyBetween(from, to, t);
     // The sky's light falls on the paper too, where it is far away. The figures stand in the light of the stage.
     live.night = Math.min(0.9, (1 - Math.min(1, live.sky.light)) * 0.72 + live.world.night);
-    // What goes on all the time: steps, breath, wind.
+    for (const flat of flats.values()) alive(flat, time);
+    // What goes on all the time in this story only.
     let b = starts.length - 1;
     while (b > 0 && time < starts[b]) b -= 1;
     tale.moves?.({
@@ -361,23 +422,23 @@ export function teller(stage, stops, { say, wake }) {
       const scale = (flat.scale * now.size) / flat.sharp;
       const lies = (1 - up) * 90 - now.fall * 90;
       const paper = Math.abs(lies) > 0.2 ? ` perspective(${Math.round(1500 * k)}px) rotateX(${turned(lies)})` : '';
-      style(el, 'transform', `translate3d(${flat.x.toFixed(1)}px,${flat.y.toFixed(1)}px,0)${now.turn ? ` rotate(${turned(now.turn)})` : ''} scale(${(scale * now.face).toFixed(4)},${scale.toFixed(4)})${paper}`);
+      style(el, 'transform', `translate3d(${flat.x.toFixed(1)}px,${flat.y.toFixed(1)}px,0)${now.turn ? ` rotate(${turned(now.turn)})` : ''} scale(${(scale * now.wide * now.face).toFixed(4)},${scale.toFixed(4)})${paper}`);
       const show = now.show * (1 - past);
       style(el, 'opacity', show >= 0.995 ? '1' : show.toFixed(3));
       style(el, 'zIndex', String(Math.round(1000 - flat.z * 100) + (on ? 1 : 0) + flat.over));
-      if (now.pose !== flat.pose) {
-        flat.pose = now.pose;
-        const parts = story.tale.poses[flat.name][now.pose].split(' ');
-        for (const [name, part] of flat.parts) part.sheets[0].style.visibility = parts.includes(name) ? 'visible' : 'hidden';
-      }
       for (const { sheets, now: is } of flat.parts.values()) {
         const moved = is.x || is.y ? `translate(${(is.x * k * flat.sharp).toFixed(1)}px,${(is.y * k * flat.sharp).toFixed(1)}px) ` : '';
         const transform = moved || is.turn || is.size !== 1 || is.wide !== 1 ? `${moved}rotate(${turned(is.turn)}) scale(${(is.size * is.wide).toFixed(3)},${is.size.toFixed(3)})` : 'none';
-        sheets.forEach((sheet, i) => {
+        // What is not to be seen yet, like the cracks in a wall, is not there.
+        const there = is.show > 0.002 && is.size > 0.002;
+        for (const { el: sheet, poses, night } of sheets) {
+          const drawn = there && (!poses || poses.includes(now.pose));
+          style(sheet, 'display', drawn ? 'block' : 'none');
+          if (!drawn) continue;
           style(sheet, 'transform', transform);
-          const seen = Math.max(0, is.show) * (i ? live.night : 1);
+          const seen = Math.max(0, is.show) * (night ? live.night : 1);
           style(sheet, 'opacity', seen >= 0.995 ? '1' : seen.toFixed(3));
-        });
+        }
       }
       if (!flat.shown) {
         [flat.shown, flat.ready] = [true, false];
