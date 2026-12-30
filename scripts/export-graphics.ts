@@ -20,6 +20,7 @@ import { chapterPicture, pictureSvg } from '../src/lib/chapter-pictures.ts';
 import { coverVerse } from '../src/lib/covers.ts';
 import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
+import { howAreYouTexts } from '../src/lib/how-are-you.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { pictureVerse } from '../src/lib/person-pictures.ts';
 import pictures from '../src/lib/person-pictures.json' with { type: 'json' };
@@ -133,7 +134,7 @@ function attributes(style: string): string {
 
 interface Symbol { viewBox: string; aspect: string; inside: string }
 const SHEETS = new Map(
-  ['covers', 'people', 'things', 'sky', 'themes'].map((sheet) => [
+  ['covers', 'people', 'things', 'sky', 'themes', 'weather', 'answers'].map((sheet) => [
     sheet,
     new Map(
       [...read(`public/img/${sheet}.svg`).matchAll(/<symbol ([^>]*)>(.*?)<\/symbol>/gs)].map(([, attrs, inside]) => [
@@ -249,6 +250,21 @@ export async function drawings(): Promise<(Drawn & { svg: string })[]> {
       file: `stories/${story.slug}.svg`, kind: 'story', title: story.title, ...(v && { verse: verse(from, chapter, v) }),
       svg: file(story.title, '0 0 160 120', still(sceneSvg(own.parts), vars), vars['--a']),
     });
+  }
+
+  // «How are you?»: the house in its weathers, and the answers that have a picture of their own.
+  const asked = (await howAreYouTexts('nb'))!;
+  for (const [id, { viewBox, inside }] of SHEETS.get('weather')!) {
+    const sky = id.replace('weather-', '');
+    const vars = book(asked.skies[sky]?.book ?? (sky === 'light' ? 66 : 40));
+    out.push({ file: `weather/${sky}.svg`, kind: 'weather', title: sky, verse: verse(40, 7, 24), svg: file(sky, viewBox, still(inside, vars), vars['--a']) });
+  }
+  for (const [id, { viewBox, inside }] of SHEETS.get('answers')!) {
+    const answer = id.replace('answer-', '');
+    const { drawnFrom, night } = asked.answers[answer]!;
+    const [from, chapter, v] = drawnFrom!;
+    const vars = { ...book(from), ...CLASSES.get('scene'), ...(night && from >= 40 && from <= 44 ? GOLD_AT_NIGHT : {}) };
+    out.push({ file: `answers/${answer}.svg`, kind: 'answer', title: answer, verse: verse(from, chapter, v!), svg: file(answer, viewBox, still(inside, vars), vars['--a']) });
   }
 
   // A thing has the colours of the first book it stands in.

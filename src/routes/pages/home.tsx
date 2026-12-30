@@ -162,7 +162,7 @@ r.get('/', async (c) => {
   const church = nextChurchDay(coming, t);
   const inChurch = church?.date === today;
   const day = longDate(today, !inChurch);
-  const howAreYou = howAreYouTexts(currentLocale());
+  const howAreYou = await howAreYouTexts(currentLocale());
   const verseHref = verse && lhref(verseUrl(verse.shortName, verse.chapter, verse.verseStart, verse.verseEnd));
 
   return c.html(

@@ -15,7 +15,7 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { getStoryBySlug, getThemeByName, initBooks } from '../src/lib/bible.ts';
 import { symbolsIn } from '../src/lib/chapter-pictures.ts';
-import { HOW_ARE_YOU_LOCALES, HOW_ARE_YOU_PATH, howAreYouTexts } from '../src/lib/how-are-you.ts';
+import { HOW_ARE_YOU_LOCALES, HOW_ARE_YOU_PATH, howAreYouTexts, type Texts } from '../src/lib/how-are-you.ts';
 import { href, LOCALES } from '../src/lib/i18n.ts';
 import { storyPicture } from '../src/lib/story-pictures.ts';
 import { themePicture } from '../src/lib/theme-pictures.ts';
@@ -62,12 +62,14 @@ const press = async (selector: string) => {
 const shown = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-hy]')].filter((v) => !v.hidden).map((v) => v.dataset.hy));
 
 for (const locale of HOW_ARE_YOU_LOCALES) {
-  const texts = howAreYouTexts(locale)!;
   describe(`the content in ${locale}`, () => {
+    let texts: Texts;
+    beforeAll(async () => void (texts = (await howAreYouTexts(locale))!));
     test('every verse is in the Bible, and no psalm begins with its heading', async () => {
       const html = await (await app.request(href(locale, HOW_ARE_YOU_PATH))).text();
       expect(html.match(/<blockquote class="hy-verse"/g)?.length).toBe(Object.keys(texts.answers).length);
       expect(html.match(/<blockquote class="hy-verse"[^>]*><p>(En salme|En sang|Til korlederen|Av )/)).toBeNull();
+      for (const [, verse] of html.matchAll(/<blockquote class="hy-verse"[^>]*><p>(.*?)<\/p>/g)) expect({ verse, open: verse!.split('«').length, single: verse!.split('&#39;').length % 2 }).toEqual({ verse, open: verse!.split('»').length, single: 1 });
       const { weeks } = dataIn(html);
       expect(Object.keys(weeks)).toEqual(Object.keys(texts.skies));
       for (const [sky, days] of Object.entries(weeks)) {
@@ -165,7 +167,7 @@ describe('in a browser', () => {
     expect(await shown()).toEqual(['today']);
     expect(await page.evaluate(() => [document.querySelectorAll('[data-hy-today] .hy-psalm p').length > 0, document.querySelectorAll('[data-hy-today] .hy-prayer').length])).toEqual([true, 1]);
     await come();
-    expect(await card()).toEqual([null, howAreYouTexts('nb')!.words.weekOver]);
+    expect(await card()).toEqual([null, (await howAreYouTexts('nb'))!.words.weekOver]);
     expect(await page.evaluate(() => localStorage.getItem('bible-light'))).toBeNull();
   });
 

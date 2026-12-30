@@ -1,13 +1,15 @@
 // «How are you?»: what the reader can answer, and what each answer gives (#523).
 //
-// Everything that is written is in how-are-you/<language>.json, one file for each
-// language that has the page. The helplines are of one country, so a language gets the
-// page when somebody has written the prayers and found the numbers there, and not
-// before. The verses are only named in the file: the words come from the Bible.
+// Everything that is written is in free-bible (`generate/how_are_you/<language>.json`),
+// and the import keeps it in `db_meta`, one document per language. The helplines are of
+// one country, so a language gets the page when somebody has written the prayers and
+// found the numbers there: then it is added to HOW_ARE_YOU_LOCALES. The verses are only
+// named in the file: the words come from the Bible.
 
-import nb from './how-are-you/nb.json' with { type: 'json' };
 import { getStoryBySlug, getThemeByName, themeTitle } from './bible.ts';
 import { getBookInfoById } from './books-data.ts';
+import { getSql } from './db.ts';
+import { howAreYouKey } from './how-are-you-key.ts';
 import type { Locale } from './i18n.ts';
 import { chapterReader, passageSpan, type PassageVerse } from './passages.ts';
 import { songIndex, songPageUrl } from './songs.ts';
@@ -37,21 +39,39 @@ export interface AnswerText {
   more: More[];
 }
 type Urgent = [text: string, number: string, tel: string, after?: string];
+type Word =
+  | 'title' | 'lead' | 'description' | 'nearest' | 'private' | 'prayer' | 'more' | 'moreLost' | 'theme' | 'story'
+  | 'chapter' | 'song' | 'frontPage' | 'breathe' | 'stop' | 'in' | 'inWords' | 'out' | 'outWords' | 'stay'
+  | 'stayText' | 'stayYes' | 'stayOn' | 'seeFrontPage' | 'off' | 'today' | 'now' | 'weekOver';
 export interface Texts {
-  words: typeof nb.words;
-  talk: Omit<typeof nb.talk, 'lines' | 'unsafeLine' | 'urgent' | 'urgentUnsafe' | 'young'> & { lines: Helpline[]; unsafeLine: Helpline; urgent: Urgent; urgentUnsafe: Urgent; young: Urgent };
+  words: Record<Word, string>;
+  talk: Record<'row' | 'box' | 'first' | 'firstText' | 'unsafeText' | 'call', string> & { lines: Helpline[]; unsafeLine: Helpline; urgent: Urgent; urgentUnsafe: Urgent; young: Urgent };
   skies: Record<string, { name: string; about: string; book: number; week: Ref[] }>;
   answers: Record<string, AnswerText>;
 }
 
-const TEXTS: Partial<Record<Locale, Texts>> = { nb: nb as unknown as Texts };
 export const HOW_ARE_YOU_PATH = '/hvordan-har-du-det';
-export const HOW_ARE_YOU_LOCALES = Object.keys(TEXTS) as Locale[];
-export const howAreYouTexts = (locale: Locale): Texts | undefined => TEXTS[locale];
+export const HOW_ARE_YOU_LOCALES: readonly Locale[] = ['nb'];
+
+/** Null in a language without the page, and until the texts are imported. */
+export async function howAreYouTexts(locale: Locale): Promise<Texts | null> {
+  if (!HOW_ARE_YOU_LOCALES.includes(locale)) return null;
+  const [row] = (await getSql()`SELECT value FROM db_meta WHERE \`key\` = ${howAreYouKey(locale)}`) as { value: string }[];
+  return row ? (JSON.parse(row.value) as Texts) : null;
+}
 
 /** What stands over a psalm, «A psalm of David.», is not what the reader is to meet first. */
 const HEADING = /^(?:Til korlederen\. )?(?:En (?:salme|sang|miktam)[^.]*\. )?(?:Av [A-ZÆØÅ][a-zæøå]+\. )?/;
 export const withoutHeading = (text: string) => text.replace(HEADING, '');
+
+/** A verse taken out of a speech has a quotation mark without the other one. */
+export function withoutLooseMarks(text: string): string {
+  for (const [open, close] of [['«', '»'], ["'", "'"]] as const) {
+    const [opened, closed] = [text.split(open).length, text.split(close).length];
+    if (open === close ? opened % 2 === 0 && /^'|(^|[\s:])'(?=\p{L})|'$/u.test(text) : opened !== closed) text = opened >= closed ? text.replace(open, '') : text.replace(new RegExp(`${close}(?=[^${close}]*$)`), '');
+  }
+  return text;
+}
 
 export interface Row { kind: 'theme' | 'story' | 'chapter' | 'song'; id: string; name: string; path: string; book: number }
 export interface Quote { ref: string; path: string; verses: PassageVerse[] }

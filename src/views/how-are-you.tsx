@@ -8,7 +8,7 @@ import { raw } from 'hono/html';
 import type { Child } from 'hono/jsx';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { symbolsIn } from '../lib/chapter-pictures.ts';
-import { HOW_ARE_YOU_PATH, withoutHeading, type Answer, type Helpline, type Row, type Texts } from '../lib/how-are-you.ts';
+import { HOW_ARE_YOU_PATH, withoutHeading, withoutLooseMarks, type Answer, type Helpline, type Row, type Texts } from '../lib/how-are-you.ts';
 import { lhref } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
@@ -255,7 +255,7 @@ function AnswerView({ answer, texts, onDrawing }: { answer: Answer; texts: Texts
   const { book, ...band } = answerBand(answer, onDrawing);
   const sky = texts.skies[answer.sky]!;
   const alone = Object.values(texts.answers).filter((a) => a.sky === answer.sky).length === 1;
-  const verse = withoutHeading(answer.quote.verses.map((v) => v.text).join(' '));
+  const verse = withoutLooseMarks(withoutHeading(answer.quote.verses.map((v) => v.text).join(' ')));
   const talk = <Talk texts={texts} as={answer.talk} unsafe={answer.unsafe} />;
   return (
     <View id={answer.id} book={book} band={<HyBand title={answer.title} back={alone ? { to: '#start', label: words.title } : { to: `#${answer.sky}`, label: sky.name }} {...band} />}>

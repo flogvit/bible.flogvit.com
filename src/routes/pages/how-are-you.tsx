@@ -16,9 +16,10 @@ const r = new Hono<AppEnv>();
 
 r.get(HOW_ARE_YOU_PATH, async (c) => {
   const props = layoutProps(c);
-  const texts = howAreYouTexts(props.locale);
+  const texts = await howAreYouTexts(props.locale);
   // 302: which languages have it can change, as with the reading texts.
-  if (!texts) return c.redirect(href(HOW_ARE_YOU_LOCALES[0]!, HOW_ARE_YOU_PATH), 302);
+  if (!HOW_ARE_YOU_LOCALES.includes(props.locale)) return c.redirect(href(HOW_ARE_YOU_LOCALES[0]!, HOW_ARE_YOU_PATH), 302);
+  if (!texts) return c.notFound();
   const { answers, weeks } = await howAreYouContent(texts, props.locale);
   const data = {
     sky: Object.fromEntries(answers.map((a) => [a.id, a.sky])),
