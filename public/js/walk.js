@@ -401,7 +401,8 @@ function start() {
       return more ? blend(out, more > 0 ? [255, 250, 235] : [8, 8, 14], Math.abs(more) * (more > 0 ? Math.min(1, light) : 1)) : out;
     };
     const deep = much('drowned');
-    const parted = splits ? smooth((camera - splits.i + 0.95) / 0.75) : 0;
+    // The story there opens the sea itself, and closes it.
+    const parted = splits ? smooth((camera - splits.i + 0.95) / 0.75) * (1 - tales.open * (1 - tales.now.world.parted)) : 0;
     const water = landBetween(stops[at].land, stops[next].land, camera - at);
     const stair = much('stair');
     if (stair > 0.01) {
@@ -423,16 +424,21 @@ function start() {
     for (let n = farthest; n >= nearest; n--) {
       // Under the deep every ridge is water, and the land comes up out of it: the third day, and after the flood.
       let own = ridge(n);
-      if (own.split) {
+      // The sea of the story is wider than the road needs it to be.
+      const wider = splits && here === splits.i && !own.split && own.z > splits.i && own.z < splits.i + 2.6 ? tales.open : 0;
+      if (own.split || wider) {
         // The sea lies there until the reader comes to it, and then it opens.
         const floor = blend(SEA, SAND, smooth((parted - 0.3) / 0.35));
-        own = { ...own, kind: parted > 0.4 ? 'split' : 'sea', near: floor, far: floor, road: parted > 0.4 ? SAND : [214, 240, 234] };
+        const [near, far] = wider ? [blend(own.near, floor, wider), blend(own.far, floor, wider)] : [floor, floor];
+        own = { ...own, split: true, kind: parted > 0.4 ? 'split' : 'sea', near, far, road: parted > 0.4 ? SAND : [214, 240, 234] };
       }
-      // Where a story is told the ground is a floor of its own, and what grows there lies down.
-      const floor = tales.open && own.z > here - 0.7 && own.z < here + 2.2 ? 1 - tales.open : 1;
-      if (floor < 1) {
+      // Where a story is told the ground is a floor of its own, and what grows there lies down. Some have it all the way out, as one at sea.
+      const told = own.z > here - 0.7 ? tales.open * (own.z < here + 2.2 ? 1 : tales.now.world.bare) : 0;
+      const floor = 1 - told;
+      if (told) {
         const dim = (c) => blend(c, NIGHT, tales.now.night * 0.85);
-        own = { ...own, near: blend(dim(water.near), own.near, floor), far: blend(dim(water.far), own.far, floor), road: blend(dim(water.road), own.road, floor) };
+        const bed = own.split ? own : water;
+        own = { ...own, near: blend(dim(bed.near), own.near, floor), far: blend(dim(bed.far), own.far, floor), road: blend(dim(bed.road), own.road, floor), sinks: bed.kind === 'sea' ? told : 0 };
       }
       const r = deep > 0.02 && !own.split ? { ...own, kind: deep > 0.6 ? 'sea' : own.kind, high: own.high * (1 - deep), near: blend(own.near, water.near, deep), far: blend(own.far, water.far, deep), road: blend(own.road, water.road, deep) } : own;
       const ahead = r.z - camera;
@@ -469,9 +475,9 @@ function start() {
       ink.lineWidth = Math.max(0.6, 1.5 * size);
       ink.strokeStyle = css(lit(c, ahead, 0.34), 0.5);
       ink.stroke(top);
-      if (r.split && parted > 0.05) drawWalls(ink, r.z, lit, sky.light, parted);
+      if (r.split && parted > 0.05) drawWalls(ink, r.z, lit, sky.light, parted * (wider || 1));
 
-      if (forks) drawFork(ink, r, ahead, lit);
+      if (forks) drawFork(ink, r, ahead, lit, floor);
       drawRoad(ink, r, ahead, nextY, lit, c);
 
       const dark = css(lit(c, ahead, -0.34));
@@ -518,26 +524,28 @@ function start() {
   function drawRoad(ink, r, ahead, nextY, lit, c) {
     const steps = ahead < 1.6 ? 5 : 2;
     const half = 0.145;
-    const sea = r.kind === 'sea';
+    // The road goes under where a story is told at sea.
+    const sinks = r.kind === 'sea' ? 1 : r.sinks ?? 0;
     const edge = [];
     for (let i = 0; i <= steps; i++) {
       const z = r.z - (0.5 * i) / steps;
       const size = sizeAt(z - camera);
       edge.push([across(0, z, size), half * size * unit, down(size)]);
     }
-    if (sea) {
+    if (sinks) {
       // On the water the road is light.
       for (let i = 0; i < 9; i++) {
         const z = r.z - 0.5 * chance(r.z, i + 60);
         const size = sizeAt(z - camera);
         const long = (0.05 + 0.13 * chance(r.z, i + 70)) * size * unit * (1 + 0.25 * Math.sin(time * 1.3 + i * 2));
-        ink.fillStyle = css(lit(r.road, ahead * 0.5), 0.42);
+        ink.fillStyle = css(lit(r.road, ahead * 0.5), 0.42 * sinks);
         ink.beginPath();
         ink.ellipse(across((chance(r.z, i + 80) - 0.5) * 0.5, z, size), down(size), long, Math.max(0.6, 2.2 * size), 0, 0, 7);
         ink.fill();
       }
-      return;
+      if (sinks === 1) return;
     }
+    ink.globalAlpha = 1 - sinks;
     ink.beginPath();
     for (const [x, w, y] of edge) ink.lineTo(x - w, y);
     for (const [x, w, y] of edge.reverse()) ink.lineTo(x + w, y);
@@ -553,19 +561,20 @@ function start() {
       ink.ellipse(across((chance(r.z, i + 30) - 0.5) * half * 1.7, z, size), down(size), (3 + 5 * chance(r.z, i + 50)) * size, 1.7 * size, 0, 0, 7);
       ink.fill();
     }
+    ink.globalAlpha = 1;
   }
 
   /** The kingdom is divided: a second road goes off to the left, and does not come back. */
   const forks = stops.find((s) => s.also.has('fork'));
   const splits = stops.find((s) => s.also.has('split'));
-  function drawFork(ink, r, ahead, lit) {
+  function drawFork(ink, r, ahead, lit, floor) {
     if (r.z <= forks.i + 0.1 || r.z > forks.i + 7) return;
     const near = ridge(Math.round(r.z * 2) - 1);
     const at = (z, on) => {
       const far = Math.max(0, z - forks.i - 0.1);
       const x = -0.55 * far - 0.1 * far * far;
       const size = sizeAt(z - camera);
-      return [across(x, z, size), 0.145 * size * unit, down(size) - rise(on.kind, on.high, x, on.z) * size * unit];
+      return [across(x, z, size), 0.145 * size * unit, down(size) - rise(on.kind, on.high, x, on.z) * floor * size * unit];
     };
     const steps = 5;
     const left = [];
@@ -603,6 +612,8 @@ function start() {
   /** The sea stands like a wall to the right and to the left: sheets of water, one behind the other. */
   function drawWalls(ink, from, lit, light, up) {
     const sheets = 4;
+    // Beside those who are in the story they are high on a narrow screen too.
+    const tall = 1 + tales.open * Math.max(0, (foot * 0.62) / unit - 1);
     for (let k = 0; k < sheets; k++) {
       const z = from - (0.5 * k) / sheets;
       const ahead = z - camera;
@@ -612,7 +623,7 @@ function start() {
       const y = down(size) + 6 * size;
       for (const side of [-1, 1]) {
         const seed = side * 13 + k;
-        const high = (0.98 + 0.2 * chance(z, seed)) * s * up;
+        const high = (0.98 + 0.2 * chance(z, seed)) * s * up * tall;
         const edge = (t) => across(side * (0.66 + 0.035 * Math.sin(t * 8 + z * 11 + time * 0.8) - 0.09 * t * t), z, size);
         const out = side < 0 ? -20 : W + 20;
         const inner = edge(1);

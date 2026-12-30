@@ -59,9 +59,12 @@ I `cast` sier `is` hva hver figur er laget av. Se etter i denne rekkefølgen:
 
 1. **Biblioteket til historiebildene.** `bun scripts/story-picture-sheet.ts parts`
    viser alle, og `src/lib/story-pictures.json` har en linje for historien fra før: der er
-   personene og stedet alt valgt. Personer med navn har sine egne klær.
-2. **Det andre historier har**: `bun scripts/tale-pictures.ts drawings`. Lån med
-   `is: 'jericho/house'`. Hele byen med mur og hus ligger i `walk-kit.js`.
+   personene og stedet alt valgt. Personer med navn har sine egne klær. Skal en av dem se
+   annerledes ut, sier du det etter kolonet, farger først: `josef-gt.sit:wool/brown,beard` er
+   Josef i fengselet, og `josef-gt.stand:linen/saffron,royal` er han som farao setter over landet.
+2. **Det andre historier har**: tabellen øverst i `docs/claude/vandring-historier.md`, og
+   `bun scripts/tale-pictures.ts drawings` for å se alt. Lån med `is: 'jericho/house'`. Hele
+   byen med mur og hus ligger i `walk-kit.js`.
 3. **Tegn selv**, i `assets/tales/<stopp>.svg`, bare det historien handler om: muren,
    fisken, kjempen. Det er der den blir sin egen.
 
@@ -82,12 +85,18 @@ de egne tegningene er endret.
 - La ting begynne litt etter hverandre (det siste tallet i en linje). Ingenting reiser seg
   samtidig.
 - `moves()` er for det som går hele tiden og det som er for raskt for en liste.
+- **Det noen sier, er en boble med to–tre små tegninger i** (`resurrection/tell`,
+  `joseph-pharaoh-dreams/asks`). Husker noen noe, går kameraet inn i bobla, og så er vi der.
+- **Tid som går, må synes**: sola går én gang over himmelen for hvert år (`joseph-pharaoh-dreams`),
+  og dagen blir kveld mens de roper (`elijah-baal`).
+- Sier teksten sju, så tegn sju, og la dem kunne telles.
+- En ny fil i `public/js/tales/` synes først når serveren er startet på nytt.
 
 ## 6. Se på den. Dette er mesteparten av arbeidet
 
 ```bash
-bun scripts/tale-pictures.ts <stopp>                # hele historien, telefon og bred
-bun scripts/tale-pictures.ts <stopp> 4+0.8 4+1.6    # øyeblikk i stort: bilde 4 (det første er 0), 0,8 s inn
+bun scripts/tale-pictures.ts <stopp>                # hele historien: telefon, bred, og telefon på siden
+bun scripts/tale-pictures.ts <stopp> 4+0.8 4+1.6    # øyeblikk i stort, også på en liten telefon: bilde 4 (det første er 0), 0,8 s inn
 ```
 
 Åpne bildene og se på dem, telefonen først. Første utkast er aldri godt nok: gå minst tre
@@ -98,6 +107,10 @@ runder, og se i stort på alt som faller, åpner seg eller bytter sted.
 - Er det plass til å se, eller er det for mange?
 - Er lyset riktig: tente vinduer om natten, ingen blendende flater etter mørke?
 - Står noe i lufta, stikker noe gjennom noe annet, er noe altfor stort?
+- **Ligner noe på noe det ikke er?** Se bare på omrisset. Hårlokker ble til biller, et bart tre
+  bak et hode ble til gevir, rød vin i et sår ble til blod, og et tau som skulle hjelpe Josef opp,
+  ble en løkke rundt halsen hans.
+- Er bakken bred nok når telefonen ligger på siden? Der ser leseren mest til hver kant.
 - Er det noe som er morsomt, vakkert eller overraskende her? Hvis ikke, mangler det noe.
 
 Verktøyet sier også hvor mye bildeminne en telefon bruker på det tyngste. **Hold det under
@@ -109,9 +122,11 @@ Spill den så i nettleseren fra begynnelse til slutt, uten å stoppe den.
 ## 7. Dette vises aldri
 
 - Ansikter. Gud er lys, Jesus er lys og aldri en person, Den hellige ånd er en due.
-- Noen som blir skadet eller dør. Gå utenom: David feller Goliat med et lys, og vaktene er
-  borte før muren faller. Slakt, vold og overgrep er utelatt.
-- Noe som viser eller minner om at noen tar sitt eget liv, eller ønsker det.
+- Noen som blir skadet eller dør. Gå utenom: David feller Goliat med et lys, vaktene er
+  borte før muren faller, og røverne på veien til Jeriko er skygger på fjellveggen. Slakt,
+  vold og overgrep er utelatt.
+- Noe som viser eller minner om at noen tar sitt eget liv, eller ønsker det. Derfor aldri en løkke
+  på et tau der det er folk: Josef går opp av fangehullet på en stige.
 - Blink: himmelen skifter høyst to ganger i sekundet, og ingenting lyser opp hele skjermen
   brått.
 - Noe teksten ikke sier. Er det et valg teksten lar stå åpent, ta det forsiktigste, og si fra

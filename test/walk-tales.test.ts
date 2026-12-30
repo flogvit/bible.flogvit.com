@@ -266,7 +266,7 @@ describe('at the stop', () => {
     await go(`/nb${PATH}#${id}`);
     await Bun.sleep(500);
     expect(await now()).toMatchObject({ here: id, told: false, flats: 0, words: true });
-    expect(await until((is) => is.told && is.flats > 4)).toMatchObject({ here: id, told: true, words: false });
+    expect(await until((is) => is.told && is.flats > 4 && !is.words)).toMatchObject({ here: id, told: true, words: false });
     await page.evaluate(() => scrollBy(0, 40));
     expect(await until((is) => !is.told && is.flats === 0 && is.words)).toMatchObject({ here: id, told: false, flats: 0, words: true });
     // It has been put away, and does not come again by itself.

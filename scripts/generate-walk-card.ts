@@ -19,7 +19,7 @@ const CARD_CSS = `
   :root { --header-h: 0px !important; }
   .card-words { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; padding-top: 44px;
     background: linear-gradient(rgba(12, 14, 40, 0.62), rgba(12, 14, 40, 0) 48%); color: #fffaf0; text-align: center; }
-  .card-words h1 { margin: 0; font: 600 92px/1.05 var(--font-serif); letter-spacing: -0.024em; white-space: nowrap; }
+  .card-words h1 { margin: 0; color: inherit; font: 600 92px/1.05 var(--font-serif); letter-spacing: -0.024em; white-space: nowrap; }
   .card-words p { position: absolute; right: 40px; bottom: 32px; margin: 0; padding: 10px 20px; border-radius: 30px; background: rgba(9, 11, 17, 0.62);
     font: 700 30px/1 'Schibsted Grotesk', sans-serif; letter-spacing: -0.02em; }
   .card-words small { font: 500 30px/1 'IBM Plex Mono', monospace; letter-spacing: 0; }`;
@@ -51,6 +51,12 @@ try {
       location.hash = 'red-sea';
       return document.fonts.ready.then(() => undefined);
     }, CARD_CSS, makeT(locale)('walk.title'));
+    // A story begins here by itself. The card is the road, so it is put away.
+    await page.evaluate(async () => {
+      const walk = document.querySelector('.walk')!;
+      for (let i = 0; i < 60 && !walk.classList.contains('is-telling'); i++) await new Promise((r) => setTimeout(r, 100));
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
     // The road comes to rest, and what moves with it.
     await Bun.sleep(6000);
     const picture = await page.screenshot({ format: 'jpeg', quality: 88 });

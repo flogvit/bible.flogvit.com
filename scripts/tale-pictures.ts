@@ -1,7 +1,7 @@
 // A story on the walk as pictures, to look at while it is made (docs/claude/vandring.md):
 //
-//     bun scripts/tale-pictures.ts jericho                 every beat, on a phone and on a wide screen
-//     bun scripts/tale-pictures.ts jericho 2+3.4 4+1       these moments, large: the beat (the first is 0) and seconds into it
+//     bun scripts/tale-pictures.ts jericho                 every beat, on a phone, on a wide screen and on a phone on its side
+//     bun scripts/tale-pictures.ts jericho 2+3.4 4+1       these moments, large, and on a small phone too: the beat (the first is 0) and seconds into it
 //     bun scripts/tale-pictures.ts drawings                every drawing the stories have, with the name to borrow it by
 //     … --out <folder>                                     otherwise a folder of its own among the temporary files
 //
@@ -28,6 +28,9 @@ mkdirSync(out, { recursive: true });
 
 const PHONE = { width: 390, height: 844, mobile: true };
 const WIDE = { width: 1280, height: 760, mobile: false };
+/** Here the most is seen to each side: a ground that is too narrow ends in the middle of the picture. */
+const SIDE = { width: 844, height: 390, mobile: true };
+const SMALL = { width: 320, height: 568, mobile: true };
 /** A story that keeps more than this many MB is heavy for an older phone. Jericho keeps 115. */
 const HEAVY = 130;
 interface Shot { name: string; picture: string }
@@ -154,10 +157,13 @@ try {
   if (moments.length) {
     await sheet(`${id}-phone.png`, await shots(PHONE, () => moments), { width: 390, height: 844 }, Math.min(5, moments.length));
     await sheet(`${id}-wide.png`, await shots(WIDE, () => moments), { width: 1100, height: 653 }, Math.min(2, moments.length));
+    await sheet(`${id}-side.png`, await shots(SIDE, () => moments), { width: 844, height: 390 }, Math.min(2, moments.length));
+    await sheet(`${id}-small.png`, await shots(SMALL, () => moments), { width: 320, height: 568 }, Math.min(5, moments.length));
   } else {
     const parts = (which: number[]) => (lasts: number[]) => lasts.flatMap((long, beat) => which.map((part) => `${beat}+${(long * part).toFixed(1)}`));
     await sheet(`${id}-phone.png`, await shots(PHONE, parts([0.3, 0.62, 0.97])), { width: 250, height: 541 }, 9);
     await sheet(`${id}-wide.png`, await shots(WIDE, parts([0.35, 0.8])), { width: 560, height: 332 }, 4);
+    await sheet(`${id}-side.png`, await shots(SIDE, parts([0.35, 0.8])), { width: 560, height: 259 }, 4);
   }
 } finally {
   await chrome.close();

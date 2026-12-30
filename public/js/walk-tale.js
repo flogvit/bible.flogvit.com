@@ -42,8 +42,8 @@ const EASE = {
  * how many degrees the wind moves it.
  */
 const LIES = { x: 0, dx: 0, y: 0, z: 0, up: 0, fall: 0, turn: 0, size: 1, wide: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0 };
-/** `lean` is a step along the road. `zoom` comes closer to the one it looks `at`, so many points `up` from the ground. `far` is what stands far off along the road. */
-const WORLD = { lean: 0, shake: 0, night: 0, zoom: 1, at: '', up: 60, far: 1 };
+/** `lean` is a step along the road. `zoom` comes closer to the one it looks `at`, so many points `up` from the ground. `far` is what stands far off along the road, `bare` a ground with nothing on it all the way out, and `parted` how far the sea has opened, where it does. */
+const WORLD = { lean: 0, shake: 0, night: 0, zoom: 1, at: '', up: 60, far: 1, bare: 0, parted: 1 };
 /** What is far away in little light: every colour becomes one of these, by how light it is. */
 const NIGHT = ['#10183a', '#17224f', '#1f2d66', '#2f4183', '#5468b0'];
 
@@ -106,7 +106,7 @@ function flatsOf(drawings, tale, far, near) {
     const el = document.createElement('div');
     el.className = 'tale-flat';
     el.dataset.name = name;
-    const flat = { name, el, foot, wide, unit, person, seed: flats.size, on: hill || null, at: on?.slice(1).map(Number), own: cast.own, behind: hill ? hill.behind : Boolean(cast.behind), over: cast.over ?? 0, fine: cast.sharp ?? 1, sharp: 1, now: { ...LIES }, parts: new Map(), poses: new Set(), posed: 0, shown: false, ready: false };
+    const flat = { name, el, foot, wide, unit, person, seed: flats.size, on: hill || null, at: on?.slice(1).map(Number), own: cast.own, behind: hill ? hill.behind : Boolean(cast.behind), over: cast.over ?? 0, travels: cast.travels ?? 0, fine: cast.sharp ?? 1, sharp: 1, now: { ...LIES }, parts: new Map(), poses: new Set(), posed: 0, shown: false, ready: false };
     for (const svg of drawn) {
       svg.setAttribute('preserveAspectRatio', 'none');
       const { part = 'all', pose, at } = svg.dataset;
@@ -291,9 +291,10 @@ export function teller(stage, stops, { say, wake }) {
         for (const { el, box, pivot } of sheets) {
           let [x, y, w, h] = box;
           if (flat.wide) {
-            // Not wider than it is seen: the hills are as wide as the widest screen.
-            const from = Math.max(x, -size.half - 90);
-            w = Math.min(x + w, size.half + 90) - from;
+            // Not wider than it is seen: the hills are as wide as the widest screen. What stands farther ahead is seen farther out.
+            const reach = (size.half + 90 + flat.travels) / (flat.own ? 1 : sizeAt((story.tale.first?.[flat.name]?.z ?? 0) + FLOOR));
+            const from = Math.max(x, -reach);
+            w = Math.max(1, Math.min(x + w, reach) - from);
             x = from;
             el.setAttribute('viewBox', [x, y, w, h].map((v) => v / flat.unit).join(' '));
           }
@@ -337,7 +338,11 @@ export function teller(stage, stops, { say, wake }) {
       }
       if (name === 'world') live.world[lane.key] = value;
       else if (name === 'air') live.air[lane.key] = value;
-      else if (name !== 'sky') (part ? flats.get(name).parts.get(part) : flats.get(name)).now[lane.key] = value;
+      else if (name !== 'sky') {
+        const it = part ? flats.get(name)?.parts.get(part) : flats.get(name);
+        if (!it) throw new Error(`there is no ${lane.name}`);
+        it.now[lane.key] = value;
+      }
     }
     const sky = lanes.find((lane) => lane.name === 'sky') ?? { first: tale.first.sky.is, cues: [] };
     let [from, to, t] = [sky.first, sky.first, 1];

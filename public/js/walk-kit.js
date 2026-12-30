@@ -27,6 +27,15 @@ export const goes = (who, at, over, to, then = 'stands', how = 'walks') => [
   [who, at + over, 0, { pose: then }],
 ];
 
+/** Someone on board: where they stand in a ship that lies at sea, `x` and `y` in the ship's own drawing. They pitch with it. */
+export function aboard(of, ship, name, x, y) {
+  const [it, on] = [of(name), of(ship)];
+  const turn = (on.turn * Math.PI) / 180;
+  Object.assign(it, { x: on.x, dx: on.dx + (x * Math.cos(turn) - y * Math.sin(turn)) * on.size, z: on.z });
+  it.y += on.y + (x * Math.sin(turn) + y * Math.cos(turn)) * on.size;
+  it.turn += on.turn;
+}
+
 /** A voice or a horn goes out in rings, to the left of where it is. */
 export const sound = (at, where) => [
   ['voice', at, 0, { up: 1, ...where }],
