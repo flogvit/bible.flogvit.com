@@ -39,6 +39,7 @@ const SOURCES = [
   'src/lib/person-pictures.json', 'src/lib/cover-verses.json', 'src/lib/theme-pictures.json', 'src/views/tribe-signs.ts', 'src/views/person.tsx', 'scripts/export-graphics.ts',
   'src/views/icons.tsx', 'src/views/chapter-figures.tsx', 'public/css/figures.css', 'scripts/export-figures.ts',
   'public/img/scenes.svg', 'public/css/scenes.css', 'src/lib/story-pictures.json', 'src/lib/story-pictures.ts', 'src/lib/scene-parts.json', 'src/lib/scene-looks.ts', 'src/lib/scene-things.ts',
+  'src/lib/walk-stops.ts', 'src/lib/walk.ts', 'src/views/walk-gates.ts', 'public/js/walk-world.js', 'public/js/walk-scenery.js', 'scripts/export-walk.ts',
 ];
 /** The words in the figures, in every language. */
 const figureWords = () => JSON.stringify(LOCALES.map((l) => Object.entries(DICTIONARIES[l]).filter(([key]) => key.startsWith('fig.'))));
@@ -64,6 +65,15 @@ const LIGHTS = Object.fromEntries(
   [...read('public/css/sky.css').matchAll(/\.sky\[data-light='([\w-]+)'\]\s*\{([^}]*)\}/g)].map(([, light, body]) => [light!, { ...declared(body!), background: body!.match(/background:\s*(#\w+)/)![1]! }]),
 );
 const book = (id: number): Vars => CLASSES.get(`book-${id}`)!;
+/** The colours of a cloth: a book's, or one of the two the walk has of its own (walk.css). */
+function classOf(name: string): Vars {
+  const own = { come: '#come .walk-gate', 'is-between': '.walk-gate.is-between' }[name];
+  if (!own) return CLASSES.get(name)!;
+  const css = read('public/css/walk.css');
+  const at = css.indexOf(`${own} {`);
+  if (at < 0) throw new Error(`walk.css has no colours for ${own}`);
+  return declared(css.slice(at + own.length + 2, css.indexOf('}', at)));
+}
 
 // ── From the page's SVG to a file ──
 
@@ -160,7 +170,8 @@ function still(svg: string, vars: Vars): string {
     for (const name of attrs.match(/\bclass="([^"]*)"/)?.[1]!.split(' ') ?? []) Object.assign(here, name === 'person' ? { '--go': here['--go'], '--go2': here['--go2'] } : CLASSES.get(name));
     if (!empty) around.push(here);
     const said = withColours(attrs, here)
-      .replace(/\s+(?:class|aria-hidden|id|data-[\w-]+)="[^"]*"/g, '')
+      // A clip is pointed at by its name.
+      .replace(tag === 'clipPath' ? /\s+(?:class|aria-hidden)="[^"]*"/g : /\s+(?:class|aria-hidden|id|data-[\w-]+)="[^"]*"/g, '')
       .replace(/\s+style="([^"]*)"/, (__, style: string) => (attributes(style) ? ` ${attributes(style)}` : ''));
     return `<${tag}${said}${empty}>`;
   });
@@ -270,7 +281,8 @@ if (import.meta.main) {
     process.exit(1);
   }
   const { figures } = await import('./export-figures.ts');
-  const all = [...(await drawings()), ...(await figures(file))];
+  const { walk } = await import('./export-walk.ts');
+  const all = [...(await drawings()), ...(await walk({ file, still, withSymbols, classOf })), ...(await figures(file))];
   const index = join(dir, 'index.json');
   // Only what an earlier run wrote is taken away: README.md and anything else stands.
   const before: Drawn[] = existsSync(index) ? (JSON.parse(readFileSync(index, 'utf8')) as { files: Drawn[] }).files : [];
