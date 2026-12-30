@@ -1,0 +1,197 @@
+/* «How are you?» (src/views/how-are-you.tsx): the row of six skies on the front page, and
+   the page they lead to. The house is the same in all of them; the weather is not. */
+
+.hy-pic { display: block; overflow: hidden; border-radius: 12px; background: var(--a); }
+.hy-pic svg { display: block; width: 100%; height: 100%; }
+.hy-ask ul, .hy-views ul { margin: 0; padding: 0; list-style: none; }
+
+/* ── On the front page ── */
+
+.home-today { display: flex; flex-direction: column; }
+.home-wrap .hy-ask { order: -1; margin: 16px -6px 2px; }
+.home-wrap .hy-ask h2 { margin: 0 6px 10px; font-family: var(--font-serif); font-size: 1.4375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+.hy-skies { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.hy-skies a { display: block; color: var(--ink); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; }
+.hy-skies .hy-pic { aspect-ratio: 1; }
+.hy-skies a > span:last-child { display: block; margin-top: 6px; }
+/* A narrow phone, or large text: three and three, so that no word is divided. */
+@media (max-width: 22.4em) {
+  .hy-skies { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+  .hy-skies .hy-pic { aspect-ratio: 1.5; }
+}
+
+/* The light is on: today's words, and not a word about why. */
+.hy-light { display: flex; align-items: center; gap: 14px; padding: 0 14px 0 0; overflow: hidden; border-radius: 14px; background: #241f47; color: #f4eefc; text-decoration: none; }
+.hy-light .hy-pic { flex: 0 0 116px; align-self: stretch; min-height: 96px; border-radius: 0; }
+.hy-light > span:last-child { flex: 1; min-width: 0; padding: 12px 0; }
+.hy-light small { display: block; font-size: 0.84375rem; font-weight: 600; opacity: 0.85; }
+.hy-light b { display: block; margin-top: 1px; font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; line-height: 1.25; }
+.hy-light i { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 3px; font-family: var(--font-serif); font-size: 0.96875rem; font-style: normal; line-height: 1.35; opacity: 0.92; }
+.hy-now { display: inline-flex; align-items: center; min-height: 44px; margin: 0 6px; color: var(--accent); font-size: 0.9375rem; font-weight: 600; }
+
+/* ── The page ── */
+
+.hy-view[hidden] { display: none; }
+.hy-views ~ .site-main:empty { display: none; }
+.hy-view h2 { margin: 0; font-family: var(--font-ui); font-size: 1rem; font-weight: 700; line-height: 1.35; letter-spacing: 0; }
+.hy-view h1:focus { outline: none; }
+.hy-view > .site-main { padding-bottom: 40px; }
+
+/* The band over all six has the house alone. */
+.band .hy-house { right: 0; bottom: 0; width: 122px; height: 84px; }
+.band:has(.hy-house) p a { white-space: nowrap; }
+@media (max-width: 68.74em) { .band:has(.hy-house) :is(h1, p) { max-width: calc(100% - 116px); } }
+@media (min-width: 68.75em) { .band .hy-house { right: 84px; bottom: 0; width: 152px; height: 104px; } }
+
+.hy-ask { scroll-margin: 28px; }
+
+/* The six skies. On a wide screen every answer is in sight at once. */
+.hy-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; padding-top: 8px !important; }
+.hy-tile { display: block; color: var(--ink); text-decoration: none; }
+.hy-tile .hy-pic { aspect-ratio: 1.55; border-radius: 14px; }
+.hy-tile b { display: block; margin-top: 8px; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.hy-tile small { display: block; margin-top: 2px; font-size: 0.90625rem; line-height: 1.35; color: var(--ink-2); }
+.hy-under { display: none; }
+.hy-under a { display: flex; align-items: center; min-height: 40px; padding: 4px 0; box-sizing: border-box; border-top: 1px solid var(--line); color: var(--ink); font-size: 0.96875rem; line-height: 1.3; text-decoration: none; }
+@media (pointer: coarse) { .hy-under a { min-height: 44px; } }
+
+.hy-nearest { padding: 6px 0 4px; color: var(--ink-2); font-weight: 600 !important; }
+.hy-answers a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 6px 0; box-sizing: border-box; border-bottom: 1px solid var(--line); color: var(--ink); font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.25; text-decoration: none; }
+.hy-answers .icon { flex: none; color: var(--accent); }
+.hy-private { margin: 18px 0 0; max-width: 34rem; color: var(--ink-2); font-size: 0.90625rem; line-height: 1.5; }
+
+/* One answer: who had it the same way, a verse, and a prayer. */
+.hy-who { margin: 6px 0 0; max-width: 34rem; font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; }
+.hy-verse { margin: 20px 0 0; padding: 0; border: 0; }
+.hy-verse p { margin: 0; max-width: 34rem; font-family: var(--font-serif); font-size: 1.625rem; font-weight: 600; line-height: 1.34; letter-spacing: -0.012em; text-wrap: pretty; }
+.hy-verse[data-len='1'] p { font-size: 1.875rem; line-height: 1.25; }
+.hy-verse[data-len='3'] p { font-size: 1.3125rem; line-height: 1.42; letter-spacing: 0; }
+.hy-verse a, .hy-psalm > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 0.9375rem; font-weight: 600; }
+
+.hy-prayer { margin-top: 18px; padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.hy-prayer h2 { color: var(--accent); font-size: 0.9375rem; }
+.hy-words p { margin: 0.5em 0 0; font-family: var(--font-serif); font-size: 1.3125rem; line-height: 1.42; text-wrap: pretty; }
+
+.hy-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 6px 20px; border: 0; border-radius: 23px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.hy-button.is-quiet { border: 1px solid var(--line); background: none; color: var(--accent); }
+.hy-button.is-quiet .icon { display: none; }
+
+/* To breathe with: in for four seconds, out for six, four times. Then it rests by itself. */
+.hy-breathe { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.hy-breath { display: grid; justify-items: center; gap: 12px; margin-top: 10px; text-align: center; }
+.hy-breath[hidden] { display: none; }
+.hy-lamp { width: 168px; height: 168px; border-radius: 50%; background: radial-gradient(circle, #ffe08a 0 34%, #ffd978aa 35% 62%, #ffd97844 63%); transform: scale(0.56); }
+.hy-breath p { grid-area: 2 / 1; margin: 0; font-family: var(--font-serif); font-size: 1.4375rem; font-weight: 600; line-height: 1.3; opacity: 0; }
+.hy-breath small { display: block; margin-bottom: 1px; color: var(--ink-2); font-family: var(--font-ui); font-size: 0.875rem; font-weight: 500; }
+@keyframes hy-lamp { 0%, 100% { transform: scale(0.56); } 40% { transform: scale(1); } }
+@keyframes hy-in { 0%, 35% { opacity: 1; } 41%, 95% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes hy-out { 0%, 39% { opacity: 0; } 45%, 91% { opacity: 1; } 97%, 100% { opacity: 0; } }
+.hy-breath.is-on .hy-lamp { animation: hy-lamp 10s ease-in-out 4; }
+.hy-breath.is-on .hy-in { animation: hy-in 10s linear 4; }
+.hy-breath.is-on .hy-out { animation: hy-out 10s linear 4; }
+/* Without motion both lines stand there, and the reader keeps the time. */
+@media (prefers-reduced-motion: reduce) {
+  .hy-breath .hy-lamp { width: 96px; height: 96px; transform: none; }
+  .hy-breath p { grid-area: auto; opacity: 1; }
+}
+:root[data-motion='off'] .hy-breath .hy-lamp { width: 96px; height: 96px; transform: none; animation: none; }
+:root[data-motion='off'] .hy-breath p { grid-area: auto; opacity: 1; animation: none; }
+
+/* Somebody to talk to. */
+.hy-side > * { margin-top: 24px; }
+.hy-talk { padding: 16px 18px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.hy-talk > p { margin: 4px 0 0; font-size: 1rem; line-height: 1.5; }
+.hy-talk.is-first { margin: 6px 0 22px; border: 2px solid var(--accent); }
+.hy-talk.is-first h2 { font-family: var(--font-serif); font-size: 1.4375rem; font-weight: 600; letter-spacing: -0.01em; }
+.hy-call { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.hy-call > span { flex: 1 1 10rem; min-width: 0; }
+.hy-call b { display: block; font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.hy-call small { display: block; margin-top: 1px; color: var(--ink-2); font-size: 0.90625rem; line-height: 1.4; }
+.hy-call small a { display: inline-block; margin: -7px 0; padding: 10px 0; color: var(--accent); font-weight: 600; }
+.hy-tel { flex: none; display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; border-radius: 23px; background: var(--accent); color: var(--on-accent); font-size: 1.0625rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.hy-talk .hy-urgent { margin: 12px 0 0; font-size: 0.96875rem; line-height: 1.55; }
+.hy-urgent a { display: inline-block; margin: -9px -3px; padding: 9px 3px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+/* On the lighter days it is one line that opens. */
+.hy-talk-row { margin-top: 22px; padding: 0; border: 0; border-block: 1px solid var(--line); border-radius: 0; background: none; }
+.hy-talk-row > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; font-size: 1rem; font-weight: 600; color: var(--accent); cursor: pointer; list-style: none; }
+.hy-talk-row > summary::-webkit-details-marker { display: none; }
+.hy-talk-row[open] > summary .icon { transform: rotate(180deg); }
+.hy-talk-row[open] { padding-bottom: 14px; }
+
+/* The light in the window for a week. */
+.hy-stay { display: flex; overflow: hidden; border-radius: 16px; background: #241f47; color: #f4eefc; }
+.hy-stay .hy-pic { flex: 0 0 34%; max-width: 150px; border-radius: 0; }
+.hy-stay > div { flex: 1; min-width: 0; padding: 16px 18px 18px 16px; }
+.hy-stay h2 { color: inherit; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; }
+.hy-stay p { margin: 4px 0 12px; font-size: 0.9375rem; line-height: 1.45; opacity: 0.94; }
+.hy-stay .hy-button { background: #ffd978; color: #2a1d05; }
+.hy-stay a { color: #ffd978; font-weight: 600; }
+.hy-stay :focus-visible, .hy-light:focus-visible { outline-color: #ffd978; }
+/* With little room, or large text, the picture stands over the words. */
+@media (max-width: 22.4em) {
+  .hy-stay { display: block; }
+  .hy-stay .hy-pic { max-width: none; height: 8.5rem; }
+}
+
+/* The way on: three rows, not five kinds. */
+.hy-more li { border-bottom: 1px solid var(--line); }
+.hy-more a { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 0; box-sizing: border-box; color: var(--ink); text-decoration: none; }
+.hy-more b { display: block; font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+.hy-more small { display: block; margin-top: 1px; color: var(--ink-2); font-size: 0.875rem; }
+.hy-more a > span:last-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hy-more .hy-thumb { flex: none; width: 72px; height: 54px; overflow: hidden; border-radius: 9px; background: var(--a); }
+.hy-thumb svg { display: block; width: 100%; height: 100%; }
+.hy-more .cover-small { flex: none; margin: 0 19px; }
+.hy-note { flex: none; display: grid; place-items: center; width: 72px; height: 54px; border-radius: 9px; background: var(--paper-2); color: var(--accent); }
+
+/* Today's words. */
+.hy-psalm p { margin: 0 0 0.55em; max-width: 36rem; font-family: var(--font-serif); font-size: 1.3125rem; line-height: 1.55; }
+.hy-psalm sup { margin-right: 0.35em; color: var(--accent); font-family: var(--font-mono); font-size: 0.8125rem; line-height: 0; vertical-align: baseline; }
+.hy-off { padding-bottom: 6px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .hy-skies a:hover, .hy-tile:hover b, .hy-answers a:hover, .hy-under a:hover, .hy-more a:hover b { color: var(--accent); }
+  .hy-button:hover, .hy-tel:hover { filter: brightness(1.08); }
+}
+
+/* The pictures move once, by the clock in live.css. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-motion='off'])) :where(.hy-ask, .hy-tiles, .hy-stay) .hy-pic > .art { animation: live 4.5s linear; }
+  /* The sky that is pressed grows until it is the band. */
+  ::view-transition-group(hy-sky) { z-index: 1; animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+  ::view-transition-old(hy-sky), ::view-transition-new(hy-sky) { height: 100%; animation-duration: 0.46s; object-fit: cover; }
+}
+
+/* Three beside each other on a phone on its side and on a tablet, and the answers under them where the screen is tall enough. */
+@media (min-width: 37.5em) { .hy-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; } }
+@media (min-width: 45em) and (min-height: 45em) {
+  .hy-tiles { gap: 26px 22px; }
+  .hy-tile small { display: none; }
+  .hy-under { display: block; margin-top: 8px !important; }
+}
+@media (min-width: 60em) {
+  .hy-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 0 64px; align-items: start; }
+  .hy-main { max-width: 42rem; }
+  .hy-side > :first-child { margin-top: 6px; }
+  .hy-prayer { margin-top: 24px; padding: 24px 28px 28px; }
+  .hy-words p { font-size: 1.4375rem; }
+  .hy-who { font-size: 1.1875rem; }
+  .hy-verse p { font-size: 1.875rem; }
+  .hy-verse[data-len='1'] p { font-size: 2.375rem; }
+  .hy-verse[data-len='3'] p { font-size: 1.4375rem; }
+  .hy-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; max-width: 60rem; }
+  .hy-view > .site-main > .hy-talk-row { max-width: 40rem; }
+}
+@media (min-width: 68.75em) {
+  .home-wrap .hy-ask { order: 0; margin: 16px 0 0; }
+  .home-wrap .sky { order: -1; }
+  .home-wrap .hy-ask h2 { margin: 0 0 8px; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
+  .hy-ask .hy-skies { gap: 5px; }
+  .hy-ask .hy-skies a { font-size: 0.75rem; }
+  .hy-ask .hy-skies .hy-pic { border-radius: 9px; }
+  .hy-light .hy-pic { flex-basis: 92px; }
+
+  .hy-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0 22px; }
+  .hy-tile small { display: none; }
+  .hy-under { display: block; margin-top: 8px !important; }
+}
