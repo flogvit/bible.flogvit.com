@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-30 — Search while you type
+
+**Polish**
+- The search field on the front page and on the search page shows people, stories, themes and passages while you type, like the search at the top of every page. Enter still searches the whole Bible.
+- Every search field has an × that empties it, and Esc does the same.
+
 ## 2026-12-30 — Search at the top of the timeline
 
 **Polish**

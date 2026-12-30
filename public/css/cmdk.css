@@ -135,6 +135,40 @@
   margin-right: 2px;
 }
 
+/* The × in a search field (clear-field.js), on every page. */
+.field-clear {
+  flex: none;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.field-clear[hidden] { display: none; }
+.field-clear:hover { color: var(--ink); }
+
+/* What the query names, under the search field of a page. */
+.field-hits {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: min(60vh, 26rem);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+}
+.field-hits[hidden] { display: none; }
+@media (hover: hover) and (pointer: fine) { .field-hits .cmdk-row:hover { background: var(--paper-2); } }
+
 /* Arrow keys, Enter and Esc mean nothing without a keyboard. */
 @media (hover: none) and (pointer: coarse) {
   .cmdk-footer, .cmdk-kbd-esc, .cmdk-key { display: none; }
