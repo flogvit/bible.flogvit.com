@@ -21,7 +21,7 @@ import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 import type { SearchWords } from '../src/lib/search-words.ts';
 import { COMMON_ALIAS, NAMED_TABLES, namesElsewhere } from '../src/lib/study-lists.ts';
-import { PACK_FORMAT, STUDY_TABLES, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
+import { PACK_FORMAT, STUDY_TABLES, completeLanguages, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
 import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../src/lib/references.ts';
 import { churchYearForPacks, dayBook } from '../src/lib/church-year.ts';
 import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
@@ -405,9 +405,9 @@ export async function buildPacks(out: string, only?: string[]): Promise<PackInde
     if (Number(row!.n)) throw new Error(`${table} has rows now, and no pack holds them: put it in src/lib/packs.ts`);
   }
   const has = async (table: string) => new Set((await query<{ language: string }>(`SELECT DISTINCT language FROM ${table}`)).map((r) => r.language));
-  const complete = await has('stories');
-  const some = new Set<string>();
-  for (const table of Object.keys(STUDY_TABLES)) for (const language of await has(table)) some.add(language);
+  const tables = await Promise.all(Object.keys(STUDY_TABLES).map(has));
+  const complete = completeLanguages(tables);
+  const some = new Set(tables.flatMap((languages) => [...languages]));
 
   const packs = await editionPacks(out, wanted);
   for (const language of [...some].sort()) {
