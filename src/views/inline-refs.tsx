@@ -110,7 +110,7 @@ type ResourceType = 'tema' | 'person' | 'profeti' | 'parallell' | 'historie';
 function getResourceUrl(type: ResourceType, value: string): string {
   switch (type) {
     case 'tema':
-      return `/temaer#tema-${value.toLowerCase().replace(/\s+/g, '-')}`;
+      return `/temaer/${value}`;
     case 'person':
       return `/personer/${value}`;
     case 'profeti':

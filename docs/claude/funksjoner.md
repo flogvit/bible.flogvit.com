@@ -142,6 +142,11 @@ same sound, a letter wrong. Sound and spelling are only asked when the word is n
   3.1, `/api/docs`, vakta); hvert `prove.url` hentes av `test/api-docs.test.ts`.
   An id example must answer 200, never 404 (#373).
   Ny rute ⇒ dokumentert eller rød. Ingen `swagger-ui-dist`, ingen CDN.
+- **Topics (#503):** a page that answers what people search for («Losing a child») is a
+  theme like the others, so it has the sitemap, the search, the apps and the MCP server.
+  `alsoCalled` in its JSON is the words people use («miscarriage», «my baby died»); the
+  search matches them as it does a title, and they are not shown. A topic that is painful is
+  read by Vegard before it goes out, and is written by hand.
 - **The lists (#343):** persons, stories, numbers, timeline, themes and parallels
   open short, and every row still has a way in by links WITHOUT a query
   (`/personer/rolle/<role>`, `/personer/side/<n>`, `/historier/kategori/<part>`,

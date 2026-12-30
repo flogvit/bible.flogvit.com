@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-30 — When you have lost a child
+
+**New features**
+- A new theme for those who have lost a child, in pregnancy, at birth or later: passages, a few words to each, and a prayer to borrow. The search finds it from the words people use, such as «miscarriage» and «my baby died».
+
+**Bug fixes**
+- A link to a theme inside a text leads to the theme, and not to the list of them.
+
 ## 2026-12-30 — David and Goliath unfolds
 
 **New features**
