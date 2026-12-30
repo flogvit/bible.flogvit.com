@@ -182,6 +182,7 @@ export function teller(stage, stops, { say, wake }) {
       stop,
       button: stop.words.querySelector('[data-walk-tell]'),
       lines: [...stop.el.querySelectorAll('[data-beat]')],
+      from: 0,
       bars: [...stop.el.querySelectorAll('.walk-beats > i')],
     });
   }
@@ -197,7 +198,7 @@ export function teller(stage, stops, { say, wake }) {
   let running = false;
   let aloud = false; // the reader asked for it: say the verses to someone who does not see them
   let rested = 0;
-  let heard = -1; // it does not come by itself again until the reader has left the stop
+  let heard = -1; // put away here: it does not come by itself again until the reader has left the stop
   let stood = 0; // where the page was when it came
   let then = null; // what waits for the end of it
   let held = false; // for the pictures
@@ -442,15 +443,19 @@ export function teller(stage, stops, { say, wake }) {
   function fold() {
     if (!telling) return;
     [telling, running, goal, aloud, then] = [false, false, null, false, null];
-    heard = story.stop.i;
+    // The button goes on from the beat where it was put away.
+    [heard, story.from] = [story.stop.i, story.starts[beatAt(time)]];
     mark(story);
     show(-1);
     wake();
   }
-  /** It has been told. The walk that goes by itself goes on. */
+  /** It has been told, and does not come by itself again: the button begins it anew. The walk that goes by itself goes on. */
   function end() {
     const next = then;
-    fold();
+    if (telling) {
+      fold();
+      [story.told, story.from] = [true, 0];
+    }
     next?.();
   }
   /** One beat on, or back. After the last one is the road, and before the first one too. */
@@ -476,12 +481,10 @@ export function teller(stage, stops, { say, wake }) {
       wake();
       return;
     }
-    // It goes on from the beat where it was put away.
-    const from = story === it && heard === i && time < it.end - 0.1 ? it.starts[beatAt(time)] : 0;
     it.coming.then(() => {
       if (it.failed) return;
       aloud = true;
-      begin(it, from);
+      begin(it, it.from);
     });
   }
   const beatAt = (at) => Math.max(0, story.starts.findLastIndex((from) => from <= at + 0.05));
@@ -492,13 +495,16 @@ export function teller(stage, stops, { say, wake }) {
     const dt = Math.max(0, passed);
     const near2 = stories.get(here) ?? stories.get(here + 1) ?? stories.get(here - 1);
     if (near2) fetchStory(near2);
-    if (heard >= 0 && here !== heard) heard = -1;
+    if (heard >= 0 && here !== heard) {
+      stories.get(heard).from = 0;
+      heard = -1;
+    }
     const it = stories.get(here);
     if (!telling) {
       open = Math.max(0, open - dt / 0.95);
       // The words come back when there is ground for them to stand on.
       if (open < 0.42) story?.stop.el.classList.remove('is-away');
-      const waits = it && still && open === 0 && heard !== here && !it.failed;
+      const waits = it && still && open === 0 && heard !== here && !it.told && !it.failed;
       rested = waits ? rested + dt : 0;
       if (it) it.button.style.setProperty('--wait', (waits ? Math.min(rested / WAIT, 1) : 0).toFixed(3));
       if (waits && it.tale) {
@@ -545,10 +551,10 @@ export function teller(stage, stops, { say, wake }) {
       story?.stop.el.classList.remove('is-away');
       camera(1, 0, 0, 0);
     },
-    /** Is there a story here? Then `next` is what comes after it, and it is told aloud. */
+    /** Is there a story here that has not been told? Then `next` is what comes after it, and it is told aloud. */
     will(i, next) {
       const it = stories.get(i);
-      if (!it || it.failed) return false;
+      if (!it || it.failed || it.told) return false;
       [then, heard, aloud] = [next, -1, true];
       return true;
     },
