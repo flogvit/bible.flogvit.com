@@ -1,4 +1,4 @@
-// The names of the places in Nynorsk, Spanish, French and German, read out of our own
+// The names of the places in Nynorsk, Swedish, Spanish, French and German, read out of our own
 // editions: the word that comes back in the verses where the place is mentioned.
 // A name that is not certain is left out, and the map shows the English one
 // (Nynorsk: the Bokmål one). Run again when places.json is made again:
@@ -7,7 +7,7 @@
 import { getSql } from '../src/lib/db.ts';
 import type { PlaceLine } from '../src/lib/map.ts';
 
-const EDITIONS = { nn: 'osnn', es: 'oses', fr: 'segond_1910', de: 'luther_1912' } as const;
+const EDITIONS = { nn: 'osnn', sv: 'ossv', es: 'oses', fr: 'segond_1910', de: 'luther_1912' } as const;
 const places = (await Bun.file('src/lib/places.json').json()) as PlaceLine[];
 const sql = getSql();
 
@@ -17,7 +17,7 @@ const plain = (word: string) =>
     .replace(/(.)\1/g, '$1');
 
 /** The people of the place, not the place. */
-const PEOPLE = { nn: /(itt(en|ar|arane|ane)?|arane|isk.*)$/, de: /(iters?|iterin|itin|itern|ister|äers?)$/, es: /(itas?|eos?|enses?)$/, fr: /(ites?|iens?|éens?|ins)$/ };
+const PEOPLE = { sv: /(it(en|er|erna|ernas|iska?)?|éerna?|isk.*)$/, nn: /(itt(en|ar|arane|ane)?|arane|isk.*)$/, de: /(iters?|iterin|itin|itern|ister|äers?)$/, es: /(itas?|eos?|enses?)$/, fr: /(ites?|iens?|éens?|ins)$/ };
 
 /** Read by a person: a genitive or a word beside the name, and no name. */
 const NOT_A_NAME = new Set(['Machbenas', 'Magdalas', 'Parwaim-Gold', 'Felde Kirjathaim', 'Stadt Nahas', 'Haus Arbeel', 'Mehusal', 'Harabba', 'Happara']);
@@ -61,7 +61,7 @@ for (const [lang, bible] of Object.entries(EDITIONS)) {
     if (!best) { without.push(model); continue; }
     // «Edoms» is Edom, unless the name has that s in the other language too.
     const bare = best.w.slice(0, -1);
-    found[id] = best.w.endsWith('s') && (everywhere.has(bare) || lang === 'nn') && lang !== 'es' && lang !== 'fr' && alike(model, bare) > alike(model, best.w) ? bare : best.w;
+    found[id] = best.w.endsWith('s') && (everywhere.has(bare) || lang === 'nn' || (lang === 'sv' && !plain(model).endsWith('s'))) && lang !== 'es' && lang !== 'fr' && (alike(model, bare) > alike(model, best.w) || (lang === 'sv' && alike(model, bare) === alike(model, best.w))) ? bare : best.w;
   }
   // Two places in one verse are not one name: it is the one it is most like.
   // Not a name that comes back in ten verses («Babel», also the town in Genesis 11).

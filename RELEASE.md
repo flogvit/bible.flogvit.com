@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-30 — The Bible in Swedish
+
+**New features**
+- The whole Bible in Swedish: OSSV, a translation of our own from the Hebrew and the Greek, made to be read aloud. Whoever reads the site in Swedish gets it without choosing it, and it is among the translations for everyone else. Until now a Swedish reader got the English text.
+- The maps have Swedish place names.
+
 ## 2026-12-30 — When you have lost a child
 
 **New features**
