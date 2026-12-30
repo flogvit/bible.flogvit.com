@@ -68,7 +68,8 @@ describe('original words', () => {
   test('«agape» finds ἀγάπη, with the reader\'s text beside it', async () => {
     const page = await html('agape');
     expect(page).toContain('<span lang="el">ἀγάπη</span>');
-    expect(number(page, 'Vers')).toBe(54);
+    // As many as in the Greek text itself (free-bible#179).
+    expect(number(page, 'Vers')).toBe(56);
     expect(rows(page)[0]).toBe('Matteus 24,12');
     expect(page).toContain('kjærligheten bli kald');
   });
