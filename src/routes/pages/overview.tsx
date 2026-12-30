@@ -17,6 +17,7 @@ import { periodYears } from '../../lib/timeline.ts';
 import { ERAS } from '../../lib/lifetimes.ts';
 import { Lifetimes } from '../../views/lifetimes.tsx';
 import { walkWords } from '../../lib/walk-words.ts';
+import { metaText } from '../../lib/meta-text.ts';
 import { walkShareCard } from '../../lib/share-card.ts';
 import { PAGE_BOOK, PERIOD_BOOK } from '../../lib/covers.ts';
 import { arcPath, BASE, bookLine } from '../../lib/prophecy-arcs.ts';
@@ -492,7 +493,7 @@ r.get('/paralleller/:id', async (c) => {
         back: { href: '/paralleller', label: t('nav.parallels') },
       })}
       title={`${parallel.title} — ${t('pa.title')} — FLOGVIT.bible`}
-      description={parallel.notes?.slice(0, 155) || t('pa.meta')}
+      description={(parallel.notes && metaText(parallel.notes)) || t('pa.meta')}
       wide
       styles={[FELLES_CSS, 'parallels.css']}
       scripts={[FELLES_JS, 'parallels.js']}

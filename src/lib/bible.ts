@@ -532,6 +532,7 @@ export interface SearchResult {
 export interface Theme {
   id: number;
   name: string;
+  language: string;
   content: string;
 }
 
@@ -1739,11 +1740,11 @@ export async function getStoriesByChapter(
   bookId: number,
   chapter: number,
   lang = currentContentLanguage(),
-): Promise<{ slug: string; title: string; category: string; description: string; verses: number[] }[]> {
+): Promise<{ slug: string; title: string; category: string; description: string; verses: number[]; language: string; startsHere: boolean }[]> {
   const sql = getSql();
   const stories = await inLanguage(lang, (language) => sql`
-    SELECT slug, title, category, content, description FROM stories WHERE language = ${language}
-  ` as Promise<(Story & { description: string })[]>);
+    SELECT slug, title, category, content, description, language FROM stories WHERE language = ${language}
+  ` as Promise<(Story & { description: string; language: string })[]>);
 
   // Strengtest før parsing (#110), som i søsknene over.
   const mentions = bookMentionTest(bookId);
@@ -1764,7 +1765,7 @@ export async function getStoriesByChapter(
         for (let v = startV; v <= endV; v++) verses.push(v);
       }
     }
-    return { slug: s.slug, title: s.title, category: s.category, description: s.description || data.description, verses: [...new Set(verses)] };
+    return { slug: s.slug, title: s.title, category: s.category, description: s.description || data.description, verses: [...new Set(verses)], language: s.language, startsHere: data.references?.[0]?.bookId === bookId && data.references[0].startChapter === chapter };
   });
 }
 
@@ -2544,6 +2545,24 @@ export async function getAllStories(lang = currentContentLanguage()): Promise<St
   return await inLanguage(lang, (language) => sql`
     SELECT * FROM stories WHERE language = ${language} ORDER BY category, title
   ` as Promise<Story[]>);
+}
+
+/** Whether the stories are translated to exactly this language, not only to one it falls back to. */
+export async function hasStoriesIn(language: string): Promise<boolean> {
+  return (await getSql()`SELECT 1 FROM stories WHERE language = ${language} LIMIT 1`).length > 0;
+}
+
+/** The address of every theme, person and story, with the languages it is written in (#502). */
+export async function getStudyAddresses(): Promise<{ path: string; languages: string[] }[]> {
+  const sql = getSql();
+  const rows = [
+    ...((await sql`SELECT '/temaer' AS list, name AS id, language FROM themes`) as { list: string; id: string; language: string }[]),
+    ...((await sql`SELECT '/personer' AS list, name AS id, language FROM persons`) as { list: string; id: string; language: string }[]),
+    ...((await sql`SELECT '/historier' AS list, slug AS id, language FROM stories`) as { list: string; id: string; language: string }[]),
+  ];
+  const languages = new Map<string, string[]>();
+  for (const { list, id, language } of rows) languages.set(`${list}/${id}`, [...(languages.get(`${list}/${id}`) ?? []), language]);
+  return [...languages].map(([path, langs]) => ({ path, languages: langs }));
 }
 
 export async function getStoryBySlug(slug: string, lang = currentContentLanguage()): Promise<Story | undefined> {

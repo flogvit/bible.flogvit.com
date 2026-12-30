@@ -50,3 +50,17 @@ Runbooken for review er `REVIEW.md`.
   ~10 ms, ingen Chrome i prod); renderen nekter framfor å tegne et halvt kort.
   `COPY assets/og/generated` i Dockerfilen er en del av det. `/og/` er ikke
   forbudt i robots.txt.
+
+## In a search result (#502)
+
+`src/lib/meta-text.ts` makes the title and the description a page has in a search
+result and in a shared link. Use `metaText()` for every description made from a text
+of ours: it takes out codes and markdown and cuts between words, never with `slice()`.
+
+- A chapter's title is the name and the stories that begin there («Johannes 3: Jesus og
+  Nikodemus»), or the main theme where no story begins. Only when the texts are written
+  in the reader's own language; else the name alone.
+- A theme's title is the question («Sorg: hva sier Bibelen?»), by the same rule.
+- The themes, people and stories are in the sitemap under the languages they are written
+  in (`studyPaths()`), not under those that show them in English.
+- The guard is `test/search-presentation.test.ts`.

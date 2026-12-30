@@ -18,6 +18,7 @@ import { ChipRow, ExpandRow, FELLES_CSS, FELLES_JS, RunningVerses, Section, Vers
 import dayCasts from '../../lib/day-casts.json' with { type: 'json' };
 import { GroupPicture, PEOPLE_CSS } from '../../views/person.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
+import { metaText } from '../../lib/meta-text.ts';
 import { churchDayById, churchDayOn, churchDayPath, colourOf, comingChurchDays, dayBook, readingDayNames, todayIso, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
 import { verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { getBookInfoById } from '../../lib/books-data.ts';
@@ -310,7 +311,7 @@ r.get('/dager/:dayId', async (c) => {
       {...dayBand(t, entry.date, data.name, [tEnum(t, 'day.cat.', data.category), ...seriesNote(t, readings)])}
       wide
       title={`${data.name} — FLOGVIT.bible`}
-      description={data.description.slice(0, 155)}
+      description={metaText(data.description)}
       styles={[...DETAIL_STYLES, CSS, PEOPLE_CSS]}
       scripts={DETAIL_SCRIPTS}
     >

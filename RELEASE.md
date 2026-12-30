@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-30 — Easier to find in a web search
+
+**Polish**
+- A chapter says what it is about in the search result and in a shared link: «Luke 15: The Lost Sheep», and a short text without stray signs. A theme asks the question: «Grief: what does the Bible say?»
+
+**Behind the scenes**
+- The search engines are told about every theme, person and story, in the languages they are written in.
+
 ## 2026-12-30 — Search at the top of the timeline
 
 **Polish**

@@ -10,6 +10,8 @@ import { banded } from '../../views/cover.tsx';
 import { DotSymbols, NumberDots } from '../../views/number-dots.tsx';
 import { minutesLabel } from '../../views/minutes.ts';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
+import { metaText } from '../../lib/meta-text.ts';
+import { currentContentLanguage } from '../../lib/lang.ts';
 import { Footnotes } from '../../views/footnotes.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, Paragraphs, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { PEOPLE_CSS } from '../../views/person.tsx';
@@ -128,7 +130,7 @@ r.get('/temaer/:tema', async (c) => {
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({ title, open: true, back: { href: '/temaer', label: t('nav.themes') }, ...themeBand(theme.name, themeBook(theme.content)) })}
-      wide title={`${title} — FLOGVIT.bible`} description={(json?.introduction && withoutRefCodes(json.introduction).slice(0, 155)) || `${t('themes.studyFallback')}: ${title}`} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
+      wide title={`${theme.language === currentContentLanguage() ? t('themes.question', { theme: title }) : title} — FLOGVIT.bible`} description={(json?.introduction && metaText(json.introduction)) || `${t('themes.studyFallback')}: ${title}`} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         {json?.introduction && (
           <div class="dt-head">
@@ -316,7 +318,7 @@ r.get('/historier/:slug', async (c) => {
         back: { href: `/historier/kategori/${data.category}`, label: storyCat(t, data.category) },
         ...storyBand(story.slug, whole[0]?.ref.bookId ?? part?.cover ?? PAGE_BOOK.stories),
       })}
-      wide title={`${data.title} — FLOGVIT.bible`} description={data.description && withoutRefCodes(data.description).slice(0, 155)} styles={[...DETAIL_STYLES, PEOPLE_CSS, SCENES_CSS]} scripts={DETAIL_SCRIPTS}>
+      wide title={`${data.title} — FLOGVIT.bible`} description={data.description && metaText(data.description)} styles={[...DETAIL_STYLES, PEOPLE_CSS, SCENES_CSS]} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-main">
           {data.description && (
@@ -466,7 +468,7 @@ r.get('/tall/:number', async (c) => {
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({ book: numberBook(data), title: String(data.number), sub: withoutNumber(data.meaning, data.number), open: true, back: { href: '/tall', label: t('nav.numbers') } })}
-      wide title={`${t('numbers.crumb', { n: data.number })}: ${data.meaning} — FLOGVIT.bible`} description={data.description.slice(0, 155)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
+      wide title={`${t('numbers.crumb', { n: data.number })}: ${data.meaning} — FLOGVIT.bible`} description={metaText(data.description)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-main">
           <div class="dt-text">

@@ -15,6 +15,7 @@ import { SearchField } from '../../views/search-field.tsx';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import { getPersonData, type PersonData } from '../../lib/bible.ts';
 import { PAGE_BOOK } from '../../lib/covers.ts';
+import { metaText } from '../../lib/meta-text.ts';
 import { personBook, pictureVerse } from '../../lib/person-pictures.ts';
 import { DrawnFrom, Face, PEOPLE_CSS, PersonArt, PersonPicture, PersonScene } from '../../views/person.tsx';
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
@@ -277,7 +278,7 @@ r.get('/personer/:personId', async (c) => {
       })}
       wide
       title={`${person.name} — FLOGVIT.bible`}
-      description={withoutRefCodes(person.summary).slice(0, 155)}
+      description={metaText(person.summary)}
       styles={[...DETAIL_STYLES, PEOPLE_CSS]}
       scripts={DETAIL_SCRIPTS}
     >

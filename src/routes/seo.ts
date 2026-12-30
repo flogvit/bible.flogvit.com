@@ -14,7 +14,7 @@
 // — les kommentaren der før du endrer noe på kodingen.
 import { Hono } from 'hono';
 import { DEFAULT_LOCALE, LOCALES, href, type Locale } from '../lib/i18n.ts';
-import { editionPaths, localesForPath, languageScopedPaths, sitemapPaths } from '../lib/sitemap-paths.ts';
+import { editionPaths, localesForPath, languageScopedPaths, sitemapPaths, studyPaths } from '../lib/sitemap-paths.ts';
 import { absoluteUrl } from '../lib/site-url.ts';
 import { MCP_REGISTRY_NAME, MCP_URL } from '../lib/mcp-info.ts';
 
@@ -186,7 +186,7 @@ seoRoutes.get('/sitemap.xml', (c) =>
 for (const locale of LOCALES) {
   seoRoutes.get(`/sitemap-${locale}.xml`, async (c) => {
     const loc = (l: Locale, p: string) => xmlEsc(absoluteUrl(href(l, p)));
-    const scoped = await languageScopedPaths();
+    const scoped = new Map([...(await languageScopedPaths()), ...(await studyPaths())]);
     const urls = [...paths(), ...(await editionPaths()), ...scoped.keys()]
       .map((p) => {
         // Klyngen bygges av SAMME liste som `<loc>`. Bygde den av LOCALES,
