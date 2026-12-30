@@ -3,6 +3,7 @@
 
 import { drawn } from './chapter-pictures.ts';
 import { WALK } from './walk-stops.ts';
+import { TALES } from './walk-tales.ts';
 
 export interface Place {
   book: number;
@@ -26,6 +27,8 @@ export interface Stop {
   /** What happened elsewhere about then: an event on the world's timeline, with the id it has in the database. */
   world: string | null;
   left: boolean;
+  /** The verses its story is told with, one for each beat, where it unfolds into one. */
+  told: Place[];
 }
 
 function place(ref: string): Place | null {
@@ -50,6 +53,7 @@ function read(text: string): Stop[] {
       id: name === 'gate' ? period : name, period, gate, verse: place(ref), picture, sky, land, left,
       also: rest.filter((word) => !word.startsWith('@')),
       world: rest.find((word) => word.startsWith('@'))?.replace('@', 'world.') ?? null,
+      told: TALES[name]?.beats.map((beat) => place(beat.verse)!) ?? [],
     });
   }
   return stops;

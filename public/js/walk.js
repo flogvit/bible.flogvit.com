@@ -8,6 +8,7 @@
 
 import { PACE, bend, blend, chance, css, landBetween, lightOn, rise, sizeAt, skyBetween, skyInto, smooth, standing, underWords } from './walk-world.js';
 import { FAR_OFF, GROWS } from './walk-scenery.js';
+import { teller } from './walk-tale.js';
 
 /** As far ahead as anything is seen, in stops. */
 const SIGHT = 8;
@@ -15,6 +16,7 @@ const REST_AFTER = 4500;
 const WHITE = [255, 250, 240];
 const SAND = [206, 178, 120];
 const SEA = [31, 116, 132];
+const NIGHT = [52, 72, 148];
 
 const walk = document.querySelector('[data-walk]');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -45,9 +47,13 @@ function start() {
   const last = stops.length - 1;
 
   let W = 0, H = 0, middle = 0, horizon = 0, foot = 0, unit = 0, artWidth = 0, aside = 0, ground = 0, low = false;
+  /** The picture over the words, and the picture of a story, which has no words. */
+  let walked = [], told = [];
   let camera = 0, target = 0, time = 0, before = 0, moved = -1e9, frame = 0, here = -1, greeted = -1;
   let road = false;
   stops[0].el.classList.remove('is-here');
+  /** The stops that unfold into a story. */
+  const tales = teller(stage, stops, { wake: () => wake(), say: (words) => (said.textContent = words) });
 
   /** The road, or the list it is made from. */
   function choose() {
@@ -56,6 +62,7 @@ function start() {
     walk.classList.toggle('is-walking', road);
     cancelAnimationFrame(frame);
     frame = 0;
+    if (!road) tales.close();
     for (const s of stops) {
       s.shown = false;
       s.art.removeAttribute('style');
@@ -95,6 +102,11 @@ function start() {
     aside = Math.min(wide * 0.185, 300);
     stage.style.setProperty('--art', `${artWidth}px`);
     stage.style.setProperty('--gate', `${Math.min(wide * 1.16, foot * 1.18)}px`);
+    walked = [middle, foot, horizon, ground];
+    const floor = H - bar - (low ? 58 : 76);
+    told = [W / 2, floor, Math.round(floor * (W < 700 ? 0.37 : 0.46)), bar + 92];
+    tales.fit({ foot: floor, wide: W });
+    frameIt();
     for (const [canvas, most] of [[skyCanvas, 1.5], [landCanvas, 2], [airCanvas, 1.5]]) {
       const sharp = Math.max(0.6, Math.min(devicePixelRatio || 1, most, Math.sqrt(3.6e6 / (W * H))) * fine);
       canvas.width = Math.round(W * sharp);
@@ -103,12 +115,18 @@ function start() {
     }
   }
 
+  /** A story takes the whole screen as it unfolds, and gives it back. */
+  function frameIt() {
+    [middle, foot, horizon, ground] = walked.map((v, i) => v + (told[i] - v) * tales.open);
+  }
+
   // ── Where the reader stands ──
 
   const from = () => walk.getBoundingClientRect().top + scrollY - header();
   const placeOf = (stop) => from() + stop * PACE;
   function look() {
     if (!road) return;
+    tales.scrolled();
     target = standing(Math.min(Math.max((scrollY - from()) / PACE, 0), last));
     if (Math.abs(target - camera) > 6) camera = target + (target > camera ? -1.2 : 1.2);
     wake();
@@ -122,7 +140,8 @@ function start() {
     }
   }
   function step(t) {
-    const dt = Math.min((t - before) / 1000, 0.05);
+    const since = (t - before) / 1000;
+    const dt = Math.min(since, 0.05);
     slow = dt > 0.026 ? slow + 1 : Math.max(0, slow - 2);
     if (slow > 22 && fine > 0.5) {
       slow = 0;
@@ -141,9 +160,10 @@ function start() {
     // «Quiet! Be still!»: the storm lies down when the reader has come to it.
     if (calms >= 0 && Math.abs(camera - calms) < 0.02 && t - arrived > 900) calm = Math.min(1, calm + dt * 0.6);
     // The air, the water and the stars slow down before they rest.
-    time += dt * (1 - smooth((t - moved - REST_AFTER + 1400) / 1400));
+    const told = tales.step(Math.min(since, 0.12), here, camera === target);
+    time += dt * (tales.running ? 1 : 1 - smooth((t - moved - REST_AFTER + 1400) / 1400));
     draw();
-    frame = camera !== target || t - moved < REST_AFTER ? requestAnimationFrame(step) : 0;
+    frame = told || camera !== target || t - moved < REST_AFTER ? requestAnimationFrame(step) : 0;
   }
 
   // ── The land, made ready as it is reached ──
@@ -197,7 +217,9 @@ function start() {
     const at = Math.min(Math.floor(camera), last);
     const t = camera - at;
     const has = (i) => (stops[Math.min(i, last)].also.has(name) ? 1 : 0) * (name === 'rain' && i === calms ? 1 - calm : 1);
-    return has(at) * (1 - smooth(t * 1.25)) + has(at + 1) * smooth((t - 0.2) * 1.25);
+    const own = has(at) * (1 - smooth(t * 1.25)) + has(at + 1) * smooth((t - 0.2) * 1.25);
+    const { open } = tales;
+    return open ? own * (1 - open) + (tales.now.air[name] ?? 0) * open : own;
   }
 
   // ── Drawing ──
@@ -214,6 +236,11 @@ function start() {
   }
 
   function draw() {
+    const stood = camera;
+    frameIt();
+    // Few stop right at a stop: a story takes the reader the last bit, a little along the road, and
+    // back again when it folds. It brings its own weather.
+    camera += tales.open * (tales.stop - camera + tales.now.world.lean);
     const at = Math.min(Math.floor(camera), last);
     const next = Math.min(at + 1, last);
     const t = smooth((camera - at - 0.08) / 0.84);
@@ -222,10 +249,13 @@ function start() {
       const still = (i) => (i === calms ? 'thirdday' : stops[i].sky);
       sky = skyInto(sky, skyBetween(still(at), still(next), t), calm);
     }
+    if (tales.open) sky = skyInto(sky, tales.now.sky, tales.open);
     drawSky(sky);
+    tales.place({ camera, across, down });
     drawLand(sky, at, next);
     placeStops(much('drowned'), much('alone'));
     drawAir(sky);
+    camera = stood;
     const nearest = Math.round(camera);
     if (nearest !== here) arrive(nearest);
     drawYear(sky, at, next);
@@ -398,6 +428,12 @@ function start() {
         const floor = blend(SEA, SAND, smooth((parted - 0.3) / 0.35));
         own = { ...own, kind: parted > 0.4 ? 'split' : 'sea', near: floor, far: floor, road: parted > 0.4 ? SAND : [214, 240, 234] };
       }
+      // Where a story is told the ground is a floor of its own, and what grows there lies down.
+      const floor = tales.open && own.z > here - 0.7 && own.z < here + 2.2 ? 1 - tales.open : 1;
+      if (floor < 1) {
+        const dim = (c) => blend(c, NIGHT, tales.now.night * 0.85);
+        own = { ...own, near: blend(dim(water.near), own.near, floor), far: blend(dim(water.far), own.far, floor), road: blend(dim(water.road), own.road, floor) };
+      }
       const r = deep > 0.02 && !own.split ? { ...own, kind: deep > 0.6 ? 'sea' : own.kind, high: own.high * (1 - deep), near: blend(own.near, water.near, deep), far: blend(own.far, water.far, deep), road: blend(own.road, water.road, deep) } : own;
       const ahead = r.z - camera;
       const size = sizeAt(ahead);
@@ -415,7 +451,7 @@ function start() {
       const heightAt = (px) => {
         const x = (px - mx) / (size * unit);
         const live = r.kind === 'sea' ? 0.012 * Math.sin(x * 7 + r.z * 11 + time * 1.6) : 0;
-        return (rise(r.kind, r.high, x, r.z) + live) * size * unit;
+        return (rise(r.kind, r.high, x, r.z) * floor + live) * size * unit;
       };
       for (let px = -4; px <= W + wide; px += wide) top.lineTo(px, y - heightAt(px));
       const body = new Path2D(top);
@@ -442,7 +478,7 @@ function start() {
       const tones = { f: css(lit([88, 152, 92], ahead)), e: css(lit([140, 192, 122], ahead)), m: css(lit(c, ahead, -0.13)), d: dark, l: css(lit(c, ahead, 0.15)), g: css(sky.light < 0.75 ? [255, 209, 120] : lit([240, 190, 90], ahead)) };
       for (const it of r.things) {
         const px = across(it.x, r.z, size);
-        const tall = it.size * size * unit * (1 - smooth(deep * 1.6 + 0.6 * deep * chance(it.x, 9)));
+        const tall = it.size * size * unit * floor * (1 - smooth(deep * 1.6 + 0.6 * deep * chance(it.x, 9)));
         if (px < -tall || px > W + tall || tall < 2.5) continue;
         shapes(ink, it.grows.parts, tones, px, y - heightAt(px) + 1, tall);
       }
@@ -454,21 +490,22 @@ function start() {
       const ahead = s.i - camera;
       if (s.gate || s.bare || s.land === 'sea' || s.land === 'deep' || ahead < -0.4 || ahead > 5 || made(s.i) < 0.5) continue;
       const size = sizeAt(ahead);
-      ink.fillStyle = css([10, 8, 16], 0.2 * Math.min(1, sky.light + 0.3) * smooth((5 - ahead) / 2));
+      ink.fillStyle = css([10, 8, 16], 0.2 * Math.min(1, sky.light + 0.3) * smooth((5 - ahead) / 2) * (1 - tales.away));
       ink.beginPath();
       ink.ellipse(across(beside(s, ahead), s.i, size), down(size) + 1, artWidth * 0.4 * size, artWidth * 0.045 * size, 0, 0, 7);
       ink.fill();
     }
+    tales.shadows(ink, sky.light);
 
     // The ground nearest the reader is what the words stand on.
     const near = underWords(lit(under.near, 0));
     if (low) {
       const g = ink.createLinearGradient(W * 0.38, 0, W * 0.6, 0);
-      g.addColorStop(0, css(near, 0.95));
+      g.addColorStop(0, css(near, 0.95 * (1 - tales.open)));
       g.addColorStop(1, css(near, 0));
       ink.fillStyle = g;
       ink.fillRect(0, 0, W * 0.6, H);
-      return;
+      if (!tales.open) return;
     }
     const g = ink.createLinearGradient(0, H - ground - 34, 0, H);
     g.addColorStop(0, css(near, 0));
@@ -633,6 +670,8 @@ function start() {
   // ── The stops along the road ──
 
   function placeStops(deep, alone) {
+    // A story folds the drawings down to the ground, and raises them again.
+    const { away } = tales;
     for (const s of stops) {
       const ahead = s.i - camera;
       const seen = ahead > -0.98 && ahead < SIGHT - 0.6;
@@ -647,13 +686,13 @@ function start() {
       const x = across(beside(s, ahead), s.i, size);
       const gone = s.gate ? smooth((-ahead - 0.42) / 0.45) : smooth((-ahead - 0.1) / 0.42);
       const covered = Math.max(s.also.has('drowned') ? 0 : deep, alone) * smooth((ahead - 0.3) * 4);
-      const opacity = smooth((SIGHT - 0.6 - ahead) / 4.6) * (1 - gone) * made(s.i) * (1 - covered);
+      const opacity = smooth((SIGHT - 0.6 - ahead) / 4.6) * (1 - gone) * made(s.i) * (1 - covered) * (away > 0.97 ? 0 : 1);
       // A browser keeps the picture of a drawing it is told will move, and it grows blurred. A new one is
       // asked for each time the drawing is a quarter larger, and when the reader stands still.
       const grade = camera === target ? 'still' : Math.round(Math.log(size) * 4.5);
       s.art.style.willChange = grade === s.grade && grade !== 'still' ? 'transform' : 'auto';
       s.grade = grade;
-      s.art.style.transform = `translate(${x.toFixed(1)}px, ${down(size).toFixed(1)}px) scale(${size.toFixed(4)})`;
+      s.art.style.transform = `translate(${x.toFixed(1)}px, ${down(size).toFixed(1)}px) scale(${size.toFixed(4)})${away ? ` perspective(${Math.round(foot * 3)}px) rotateX(${(away * 90).toFixed(1)}deg)` : ''}`;
       s.art.style.opacity = opacity.toFixed(3);
       if (!s.shown) {
         s.shown = true;
@@ -726,7 +765,8 @@ function start() {
     }
     // The medallion of a gate stands where the year is.
     const gate = Math.min(...[a, b].map((s) => (s.gate ? Math.abs(camera - s.i) : 1)));
-    yearBox.style.opacity = smooth((gate - 0.5) / 0.35);
+    // In a story the sky is the story's.
+    yearBox.style.opacity = smooth((gate - 0.5) / 0.35) * Math.max(0, 1 - tales.open * 1.8);
     // Light letters on a dark sky and dark ones on a light.
     const c = blend(sky.sky[0], sky.sky[1], 0.5);
     const bright = (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) / 255;
@@ -877,7 +917,7 @@ function start() {
   /** The words are there already, but someone who does not see them does not know that they are new. */
   const said = walk.querySelector('[data-walk-says]');
   const tell = (there) => {
-    if (there) said.textContent = [...stops[here].words.children].map((el) => el.textContent.trim()).join('. ');
+    if (there) said.textContent = [...stops[here].words.children].map((el) => el.textContent.trim()).filter(Boolean).join('. ');
   };
 
   // The walk by itself: the reader starts it, and anything the reader does ends it.
@@ -885,6 +925,7 @@ function start() {
   let playing = false;
   let waiting = 0;
   const readingTime = (i) => 2600 + stops[i].words.textContent.trim().split(/\s+/).length * 230;
+  const later = (ms) => (waiting = setTimeout(onward, ms));
   function play(on) {
     clearTimeout(waiting);
     if (playing === on) return;
@@ -898,7 +939,8 @@ function start() {
     if (here >= last) return play(false);
     if (!(await goTo(here + 1, 3000)) || !playing) return;
     tell(true);
-    waiting = setTimeout(onward, readingTime(here));
+    // A stop with a story is left when the story has been told.
+    if (!tales.will(here, () => playing && later(1600))) later(readingTime(here));
   }
 
   const close = () => chooser.removeAttribute('open');
@@ -912,6 +954,12 @@ function start() {
   });
   /** A press on something farther along the road goes to it; anywhere else in the picture, to the next stop. */
   function pressed(x, y) {
+    if (tales.telling) {
+      // In a story a press goes one picture on, and to the left one back.
+      const box = stage.getBoundingClientRect();
+      tales.go(x - box.left < W * 0.3 ? -1 : 1);
+      return;
+    }
     const hit = stops.filter((s) => s.shown && s.i > here && !s.bare).find((s) => {
       const box = s.art.getBoundingClientRect();
       return x > box.left && x < box.right && y > box.top && y < box.bottom && s.art.style.opacity > 0.3;
@@ -926,13 +974,22 @@ function start() {
       if (!e.target.closest('a, .walk-periods, .walk-words') && stage.contains(e.target) && !String(getSelection())) pressed(e.clientX, e.clientY);
       return;
     }
+    const by = Number(button.dataset.walkBy);
+    if (button.matches('[data-walk-tell]')) {
+      tales.press(here);
+      player.focus({ preventScroll: true });
+      return;
+    }
+    if (tales.telling) {
+      if (button === player) tales.press(here);
+      if (!by || tales.go(by)) return;
+    }
     if (button === player) {
       const on = !playing;
       walking += 1;
       play(on);
       return;
     }
-    const by = Number(button.dataset.walkBy);
     if (!by) return;
     stopWalking();
     goTo(here + by).then(tell);
@@ -947,8 +1004,12 @@ function start() {
     const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (by) {
       e.preventDefault();
+      if (tales.go(by)) return;
       stopWalking();
       goTo(here + by).then(tell);
+    } else if (e.key === 'Escape' && tales.telling) {
+      stopWalking();
+      tales.fold();
     } else if (/^(Arrow|Page|Home|End| )/.test(e.key) && !e.target.closest('button')) stopWalking();
   });
   // A link to a stop, from here or from another page.
@@ -992,4 +1053,5 @@ function start() {
     camera = target = i;
     wake();
   };
+  walk.tellAt = (id, second, how) => tales.at(stops.findIndex((s) => s.el.id === id), second, how);
 }

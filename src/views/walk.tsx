@@ -10,8 +10,8 @@ import { PERIOD_BOOK } from '../lib/covers.ts';
 import { lhref, tCtx } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { PICTURE, standsAlone, stopPicture } from '../lib/walk.ts';
-import type { StopWords, WalkPeriod } from '../lib/walk-words.ts';
+import { PICTURE, standsAlone, stopPicture, type Place } from '../lib/walk.ts';
+import type { Beat, StopWords, WalkPeriod } from '../lib/walk-words.ts';
 import { Icon } from './icons.tsx';
 import { verseUrl } from './verse-display.tsx';
 import { gateSvg } from './walk-gates.ts';
@@ -35,6 +35,44 @@ const READY = `<script>(function (w, d) {
 /** The colours of a period's cover, or of the time that has no book. */
 const clothOf = (period: string) => (PERIOD_BOOK[period] ? `book-${PERIOD_BOOK[period]}` : 'is-between');
 
+/** How long a verse is: the longest are set a little smaller. */
+const long = (text: string) => (text.length > 150 ? '2' : text.length > 95 ? '1' : undefined);
+
+const Reference = ({ verse }: { verse: Place }) => (
+  <a class="walk-ref" href={lhref(verseUrl(getBookInfoById(verse.book)!.short_name, verse.chapter, verse.from, verse.to))}>
+    <span class="sr-only">{tCtx()('walk.read')} </span>
+    {verseRefLabel(verse.book, verse.chapter, verse.from, verse.to)}
+  </a>
+);
+
+function Verse({ verse, text, lang }: Beat) {
+  return (
+    <>
+      <p class="walk-verse" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>
+      <Reference verse={verse} />
+    </>
+  );
+}
+
+/**
+ * A story is told without words (public/js/walk-tale.js). Under the pictures is a line that
+ * says how far it has come, and where in the Bible this is; the verse itself is for one who
+ * does not see the pictures.
+ */
+function Story({ beats }: { beats: Beat[] }) {
+  return (
+    <div class="walk-story">
+      <span class="walk-beats" aria-hidden="true">{beats.map(() => <i></i>)}</span>
+      {beats.map(({ verse, text, lang }) => (
+        <div data-beat>
+          <p class="sr-only" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>
+          <Reference verse={verse} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
   const t = tCtx();
   const book = PERIOD_BOOK[stop.period];
@@ -48,6 +86,8 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
       data-also={stop.also.join(' ') || undefined}
       data-year={stop.year ?? undefined}
       data-says={stop.year === null ? stop.when : undefined}
+      data-tale={stop.beats.length ? assetUrl(`/js/tales/${stop.id}.js`) : undefined}
+      data-drawings={stop.beats.length ? assetUrl(`/img/tales/${stop.id}.svg`) : undefined}
     >
       {stop.gate ? (
         <svg class={`walk-art walk-gate ${clothOf(stop.period)}`} viewBox="0 0 200 170" aria-hidden="true">
@@ -58,21 +98,19 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
           {raw(stopPicture(stop))}
         </svg>
       )}
-      <div class="walk-words" data-long={stop.text.length > 150 ? '2' : stop.text.length > 95 ? '1' : undefined}>
+      <div class="walk-words" data-long={long(stop.text)}>
         <p class="walk-when">{stop.when}</p>
         <h2 class="walk-title" data-long={stop.title.length > 26 ? '1' : undefined}>{stop.title}</h2>
         {verse ? (
-          <>
-            <p class="walk-verse" lang={stop.lang} dir={stop.lang && langDir(stop.lang)}>{standsAlone(stop.text)}</p>
-            <a class="walk-ref" href={lhref(verseUrl(getBookInfoById(verse.book)!.short_name, verse.chapter, verse.from, verse.to))}>
-              <span class="sr-only">{t('walk.read')} </span>
-              {verseRefLabel(verse.book, verse.chapter, verse.from, verse.to)}
-            </a>
-          </>
+          <Verse verse={verse} text={stop.text} lang={stop.lang} />
         ) : (
           <p class="walk-verse is-told">{stop.text}</p>
         )}
+        {stop.beats.length > 0 && (
+          <button type="button" class="walk-way is-tell" data-walk-tell aria-label={t('walk.tell')}><Icon name="unfold" size={28} /></button>
+        )}
       </div>
+      {stop.beats.length > 0 && <Story beats={stop.beats} />}
       {stop.elsewhere && <p class="walk-elsewhere">{t('walk.elsewhere', { event: stop.elsewhere })}</p>}
     </li>
   );
@@ -126,12 +164,12 @@ export function Walk({ stops, periods }: { stops: StopWords[]; periods: WalkPeri
         <canvas class="walk-air" aria-hidden="true"></canvas>
         <div class="walk-ground">
           <div class="walk-ways">
-            <button type="button" class="walk-way" data-walk-by="-1" aria-label={t('walk.back')}><Icon name="up" size={22} /></button>
-            <button type="button" class="walk-way is-play" data-walk-play aria-pressed="false" aria-label={t('walk.play')}>
+            <button type="button" class="walk-way" data-walk-by="-1" data-tells={t('walk.tellBack')} aria-label={t('walk.back')}><Icon name="up" size={22} /></button>
+            <button type="button" class="walk-way is-play" data-walk-play data-tells={t('walk.tell')} aria-pressed="false" aria-label={t('walk.play')}>
               <Icon name="play" size={20} />
               <Icon name="pause" size={20} />
             </button>
-            <button type="button" class="walk-way" data-walk-by="1" aria-label={t('walk.on')}><Icon name="next" size={22} /></button>
+            <button type="button" class="walk-way" data-walk-by="1" data-tells={t('walk.tellOn')} aria-label={t('walk.on')}><Icon name="next" size={22} /></button>
           </div>
           <p class="sr-only" role="status" data-walk-says></p>
         </div>
