@@ -292,14 +292,16 @@ export function find<T>(rows: readonly T[], query: string, nameOf: (row: T) => s
     .map((r) => r.row);
 }
 
-/** The first verse of every book, in the edition of the language. */
-export const getBookStarts = (language?: string) =>
-  keptPerLanguage('book-starts', async (lang) => {
+/** The first verse of every book, in the edition the reader reads. The list is kept for each edition: a reader must never get another's (#182). */
+export async function getBookStarts(language?: string): Promise<Map<number, string>> {
+  const bible = await defaultBibleForLanguage(language);
+  const rows = await keptPerLanguage(`book-starts:${bible}`, async () => {
     const sql = getSql();
-    const bible = await defaultBibleForLanguage(lang);
     // The books by number, so that the unique key is used: without them it reads the whole edition.
     return (await sql`
       SELECT book_id, text FROM verses
       WHERE book_id IN ${sql(booksData.map((b) => b.id))} AND chapter = 1 AND verse = 1 AND bible = ${bible}
     `) as { book_id: number; text: string }[];
-  }, language).then((rows) => new Map(rows.map((r) => [r.book_id, r.text])));
+  }, language);
+  return new Map(rows.map((r) => [r.book_id, r.text]));
+}
