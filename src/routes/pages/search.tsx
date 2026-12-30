@@ -476,7 +476,7 @@ r.get('/sok', async (c) => {
         band={
           <div class="band sr-band">
             <div class="band-in">
-              <CoverArt book={PAGE_BOOK.search} cls="band-art" />
+              <div class="sr-art"><CoverArt book={PAGE_BOOK.search} cls="band-art" /></div>
               <SearchField query={query} bible={askedBible} />
             </div>
           </div>

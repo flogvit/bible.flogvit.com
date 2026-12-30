@@ -264,6 +264,7 @@
 }
 /* The frame around the field shows the focus (2.4.7). In forced colours the field's own outline does too. */
 .sr-input:focus-visible { outline: 2px solid transparent; }
+.sr-input { min-width: 0; }
 .sr-input::-webkit-search-cancel-button { display: none; }
 .sr-input::placeholder { color: var(--ink-2); opacity: 1; }
 .sr-submit {

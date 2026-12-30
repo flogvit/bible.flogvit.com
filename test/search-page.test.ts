@@ -202,4 +202,66 @@ describe('on the screen', () => {
     for (let i = 0; i < 80 && (await where()) === '/nb/om'; i++) await Bun.sleep(100);
     expect(await where()).toBe('/nb/joh/3#v16');
   });
+
+  // #504: only the header answered while the reader typed.
+  const write = (text: string, field = '.sr-form .sr-input') => page.evaluate((field, text) => {
+    const input = document.querySelector<HTMLInputElement>(field)!;
+    input.focus();
+    input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, field, text);
+  const until = async (ready: () => Promise<boolean>) => {
+    for (let i = 0; i < 80 && !(await ready()); i++) await Bun.sleep(100);
+    expect(await ready()).toBe(true);
+  };
+  const names = (what: string) => page.evaluate((what) => [...document.querySelectorAll('.field-hits:not([hidden]) .cmdk-label')].some((l) => l.textContent === what), what);
+  const at = () => page.evaluate(() => location.pathname + location.search);
+
+  test.each([['/nb', 390], ['/nb/sok?q=paulus', 390], ['/nb/sok?q=paulus', 1280], ['/nb/finnes-ikke', 390]] as const)(
+    'the search field on %s (%d px) answers while the reader types',
+    async (path, width) => {
+      await open(path, width, 900);
+      await write('peter');
+      await until(() => names('Peter'));
+      // Every row can be pressed: nothing covers it or cuts it off.
+      expect(await page.evaluate(() => {
+        const list = document.querySelector('.field-hits')!;
+        list.scrollIntoView({ block: 'center' });
+        return [...list.children].filter((row) => {
+          const r = row.getBoundingClientRect();
+          return r.bottom <= list.getBoundingClientRect().bottom && !row.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2));
+        }).length;
+      })).toBe(0);
+    },
+  );
+
+  test('Enter in the field searches, and an arrow and Enter opens what is chosen', async () => {
+    await open('/nb', 390, 844);
+    await write('peter');
+    await until(() => names('Peter'));
+    await page.key('ArrowDown');
+    await page.evaluate(() => document.querySelector('.sr-input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    await until(async () => (await at()) === '/nb/personer/peter');
+    await open('/nb', 390, 844);
+    await write('peter');
+    await page.evaluate(() => document.querySelector<HTMLFormElement>('.sr-form')!.requestSubmit());
+    await until(async () => (await at()) === '/nb/sok?q=peter');
+  });
+
+  test.each([['/nb', '.sr-form .sr-input'], ['/nb/personer', '.sr-form .sr-input'], ['/nb/om', '.cmdk-input']])('on %s the × and Esc empty the field', async (path, field) => {
+    await open(path, 390, 844);
+    if (field === '.cmdk-input') await page.evaluate(() => document.querySelector<HTMLElement>('#cmdk-trigger')!.click());
+    const now = () => page.evaluate((field) => {
+      const input = document.querySelector<HTMLInputElement>(field)!;
+      return { value: input.value, cross: input.parentElement!.querySelector('.field-clear')!.checkVisibility(), focus: document.activeElement === input };
+    }, field);
+    expect((await now()).cross).toBe(false);
+    for (const way of ['press', 'Escape']) {
+      await write('peter', field);
+      expect(await now()).toEqual({ value: 'peter', cross: true, focus: true });
+      if (way === 'press') await page.evaluate((field) => document.querySelector(field)!.parentElement!.querySelector<HTMLElement>('.field-clear')!.click(), field);
+      else await page.key('Escape');
+      expect(await now()).toEqual({ value: '', cross: false, focus: true });
+    }
+  });
 });
