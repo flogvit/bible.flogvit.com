@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-30 — Every word in Greek and Hebrew
+
+**Bug fixes**
+- «Word for word» has every word of every verse in Bokmål. In 271 verses of the New Testament it was empty, John 3:6 among them, and others had lost words. The search for a Greek or Hebrew word finds those verses too: «agape» stands in 56 verses, not 54.
+- The last eleven chapters have their key words.
+
 ## 2026-12-30 — Three more stories on the walk
 
 **New features**
