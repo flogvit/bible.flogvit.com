@@ -9,6 +9,7 @@ import { createApp } from '../src/app.ts';
 import { getTimelinePeriods, initBooks } from '../src/lib/bible.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { standsAlone, stopPicture, STOPS } from '../src/lib/walk.ts';
+import { TALES } from '../src/lib/walk-tales.ts';
 import { gateSvg } from '../src/views/walk-gates.ts';
 // @ts-expect-error — shared client module without types
 import { LANDS, lightOn, SKIES, standing, underWords } from '../public/js/walk-world.js';
@@ -215,11 +216,20 @@ describe('the road', () => {
 
   test('it comes to rest: nothing moves five seconds after the reader has stopped (WCAG 2.2.2)', async () => {
     await page.setViewport({ width: 390, height: 844 });
-    await go(`/nb${PATH}#flood`);
-    await Bun.sleep(5600);
-    const first = Buffer.from(await page.screenshot());
-    await Bun.sleep(600);
-    expect(Buffer.from(await page.screenshot()).equals(first)).toBe(true);
+    // Where a story is told it moves until it has been told or put away. The others rest by themselves.
+    const [plain, told] = [STOPS.find((stop) => !TALES[stop.id]), STOPS.find((stop) => TALES[stop.id])!];
+    for (const { id } of plain ? [plain, told] : [told]) {
+      await go(`/nb${PATH}#${id}`);
+      if (TALES[id]) {
+        const from = Date.now();
+        while (!(await page.evaluate(() => document.querySelector('.walk')!.classList.contains('is-telling'))) && Date.now() - from < 9000) await Bun.sleep(100);
+        await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+      }
+      await Bun.sleep(5600);
+      const first = Buffer.from(await page.screenshot());
+      await Bun.sleep(600);
+      expect(Buffer.from(await page.screenshot()).equals(first), id).toBe(true);
+    }
   });
 
   test('a reader who wants no movement has the same stops as a list', async () => {

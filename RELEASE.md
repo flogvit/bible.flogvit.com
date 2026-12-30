@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — Twelve more stories on the walk
+
+**New features**
+- Twelve more stops on the walk through time unfold into their stories: the flood, Joseph and Pharaoh's dreams, the burning bush, the Red Sea, Elijah on Carmel, Jonah, Daniel and the lions, the birth of Jesus, the storm on the lake, the good Samaritan, the lost son, and the resurrection.
+
 ## 2026-12-30 — Fourteen themes for hard times
 
 **New features**

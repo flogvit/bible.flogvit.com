@@ -40,9 +40,9 @@ and what its story is about, is in `vandring-historier.md`.
 - **`public/js/walk-tale.js`**: plays it. Everything follows from the story's own time, so
   it can stand still, go back and be photographed. A mistake in a story ends that story, and
   the road goes on.
-- **`public/js/walk-kit.js`**: cues that are written again and again: dust, a thump, going somewhere.
-- `bun scripts/tale-pictures.ts <stop>` shows it as pictures, and with `4+0.8` one moment
-  large. `document.querySelector('[data-walk]').tellAt('jericho', 41.5)` in the console is the
+- **`public/js/walk-kit.js`**: cues that are written again and again: dust, a thump, going somewhere, standing on board.
+- `bun scripts/tale-pictures.ts <stop>` shows it as pictures, on a phone, a wide screen and a phone on its side, and with
+  `4+0.8` one moment large. `document.querySelector('[data-walk]').tellAt('jericho', 41.5)` in the console is the
   story at that second, standing still. It also says how many MB of drawings a phone keeps when most
   of them stand: under 130.
 
@@ -77,20 +77,35 @@ other `tones`. `limbs: false` makes one piece of it, which is lighter: for those
 what the night falls on: it has a twin in the colours of the night. `lit` keeps its own (`true`, or the names of the limbs).
 `own` is drawn at its true distance, like a hill. `on: 'hill 20 -80'` stands on another. `over` is in front of
 those at the same distance, `shadow` how wide its shadow is, and `sharp` more than 1 for what the camera comes close to.
+A drawing with `data-wide` (ground, a hall, the sea) is kept no wider than it is seen: say with `travels` how far to each
+side it goes, where it does. In the night everyone who stands `behind` darkens with the rest, and a negative `world.night`
+gives them their colours back: that is how a light is seen in a dark room.
+
+**How much is seen, and in what order.** 200 is half the picture on paper. Of what is at size 1 a phone shows 152 to
+each side, a wide screen 350, and a phone on its side 765. What stands further off is smaller, and more of it is seen:
+it is .81 as large at `z` .2, .67 at .5, .5 at 1.1 and .32 at 2.4. So a ground at .6 goes 1600 to each side, one at
+1.3 2000 and one at 2.5 3500, or a phone on its side sees where it ends. What touches something else (a ring that is
+given, a cow that is eaten) has the same `x` as it and another `dx`: `x` is wider on a wide screen, and they would
+miss each other. All drawings lie in one order, 1000 less a hundred times `z`, plus `over`. A wall at .34 with someone
+at .4 in front of it needs `over: -20`, and who is seen through a hole in a wall stands behind it. Every name in
+`first` stands alone, and everyone in `cast` has an `up` somewhere.
 
 **The world is one of the cast.** `sky` names a sky in walk-world.js, and `air` is the weather: `rain`,
 `embers`, `manna`, `dust`, `petals`, `birds`, `doves`, `flames`, 0–1. `world.lean` is a step along the
 road, `world.zoom` comes closer to the flat `world.at`, `world.up` points above the ground, `world.night`
 darkens what is far away, `world.shake` is the ground, and `world.far: 0` hides what the road has far off
-(pyramids, a city), where the story has its own.
+(pyramids, a city), where the story has its own. `world.bare: 1` has no hills all the way out: open sea, or a plain.
+`world.parted` is how far the Red Sea has opened.
 
-**Rules for a story:** the reader's words stay as they are, before and after it. It is told
-without words, so what cannot be shown is left out. The verse under it leads to where it
-is in the Bible, and is read aloud to one who asked for the story and cannot see it. No faces
-but the eyes of a beast in the dark, and God is light. Nobody is seen hurt: the stone is gone in a
-light before it reaches Goliath, and those on the wall of Jericho are gone before it falls. Nothing
-flashes: the sky changes at most twice in a second. It lasts 75 seconds at most, and ends where the
-stop's own picture stands up again.
+**Rules for a story:** the reader's words stay as they are, before and after it. It is told without words, so what
+cannot be shown is left out. The verse under it leads to where it is in the Bible, and is read aloud to one who asked
+for the story and cannot see it. No faces but the eyes of a beast in the dark, and God is light. Jesus is a light
+among people: the child in the manger has it where the face would be (`jesus-birth/child`), and the grown man is an
+almond of light that breathes, as tall as the others (`storm-calmed/light`, with `rays-1` and `rays-2` for when he
+speaks or does something). Near him people get their colours back. When nobody knows him yet he is a weaker light, as
+he is to Mary in `resurrection`. Nobody is seen hurt: the stone is gone in a light before it reaches Goliath, and
+those on the wall of Jericho are gone before it falls. Nothing flashes: the sky changes at most twice in a second. It
+lasts 75 seconds at most, and ends where the stop's own picture stands up again.
 
 ## The share card
 

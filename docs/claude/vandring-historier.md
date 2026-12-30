@@ -14,23 +14,39 @@ avgjør. **Rekkefølgen, størrelsen og hva en historie handler om er Vegards å
 
 ## Rekkefølgen
 
-Først disse tolv. Hver av dem lager noe de neste kan låne:
+De tolv første ble valgt fordi hver av dem lager noe de neste kan låne, og de er laget. **De ni
+store som er igjen**, i den rekkefølgen som gir mest å låne til den neste:
 
-1. `red-sea`: vannet som reiser seg
-2. `jonah-nineveh`: skipet, stormen, fisken
-3. `daniel-lions`: løvene og palasset
-4. `jesus-birth`: hvordan Jesus er lys
-5. `storm-calmed`: båten med lyset i
-6. `prodigal-son`: gården og festen
-7. `burning-bush`: ild som ikke brenner opp
-8. `flood`: dyrene to og to
-9. `elijah-baal`: alter, ild og regn
-10. `good-samaritan`: veien, eselet, vertshuset
-11. `resurrection`: hagen og graven
-12. `joseph-pharaoh-dreams`: fengselet og kornet. Palasset står ferdig hos froskene
+1. `joseph-sold`: kappen, brønnen og kamelene. Stoppet rett før Josef hos farao, og fangehullet derfra kan bli brønnen
+2. `magi-visit`: kamelene igjen, stjernen fra Betlehem, og Herodes i palasset
+3. `fall`: hagen, trærne og løvet de står bak
+4. `fiery-furnace`: ilden fra busken i en ovn, og hallen fra Daniel
+5. `gideon`: fakler og horn i natten, og en leir
+6. `pentecost`: gata i Jerusalem fra oppstandelsen, og en flamme over hver
+7. `saul-conversion`: lyset på veien, tre mørke dager, og muren i Jeriko
+8. `esther`: palasset, brevet og septeret
+9. `paul-shipwreck`: skipet til Jona og bølgene fra sjøen
 
 Deretter resten, slik de står på veien. Øyeblikk som hører sammen, kan lages i én jobb, for
 eksempel skapelsesdagene.
+
+## Det som kan lånes
+
+Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale-pictures.ts drawings`.
+
+| Trenger du | så finnes det i |
+|---|---|
+| hav, skip og bølger | `jonah-nineveh` (`hull`, `sail`, `wave-1`, `deep`), `storm-calmed` (`boat`, `mast`, `billow`), `flood` (`water-1` til `water-3`, `swell`). Folk om bord følger skipet med `aboard()` i `walk-kit.js` |
+| en gate, en by, hus med vinduer som tennes | `resurrection` (`street`, `town`, `hills`), `jesus-birth` (`town`, `street`, `inn-1`, `stable`), `jericho` og `walk-kit.js` (mur og hus), `good-samaritan/inn`, `prodigal-son/farm`, `jonah-nineveh/nineveh` |
+| et palass | Egypt: `plague-2-frogs` (`palace`, `throne`, `bed`). Babylon og Persia: `daniel-lions` (`hall`, `chamber`) |
+| et fangehull, en hule, en grav | `joseph-pharaoh-dreams` (`pit`, `roof`, `ladder`), `daniel-lions` (`den`, `stone`), `resurrection` (`cave`, `rock`, `bench`) |
+| fjell, ørken, vei | `burning-bush` (`horeb`, `desert`), `elijah-baal` (`carmel`, `coast`, `sea`), `good-samaritan` (`descent`, `bend`), `red-sea` (`dunes`, `ridge`) |
+| en hage, en elv, en åker | `resurrection` (`garden`, `olive-1`, `cypress-1`, `bed-1`), `joseph-pharaoh-dreams` (`nile`, `field`, `reeds-1`, `wheat`) |
+| ild og lys | `burning-bush` (`bush`, `blaze`, `holy`), `elijah-baal` (`altar`, `fire`, `steam`), `red-sea/pillar`, `jesus-birth` (`glow`, `star`), `resurrection` (`lamp` og `dark`, som følger den) |
+| dyr | `daniel-lions` (løver), `flood` (elefant, sjiraff, sebra, ape, due, ravn), `joseph-pharaoh-dreams` (kyr), `prodigal-son` (griser), `jesus-birth` (okse, esel, sau), `red-sea` (hval, krabbe) |
+| vogner | fra siden: `elijah-baal/car`. Mot leseren: `red-sea/chariot-1` |
+| det noen sier eller tenker | `prodigal-son` (`say`, `thought`), `resurrection/tell`, `david-goliath/voice` |
+| Jesus | `jesus-birth/child`, `storm-calmed/light`. Hvordan han er lys, står i `vandring.md` |
 
 ## Skapelsen
 
@@ -160,7 +176,7 @@ eksempel skapelsesdagene.
 ## Jesus
 
 - **annunciation** · kort · Et vanlig rom, et lys som ikke er vanlig, og en jente som svarer ja.
-- **jesus-birth** · stor · Keiserens bud, veien, og hus etter hus uten plass. Stallen. Så et lys i krybben, og alle bøyer seg inn i det. *Pass på:* Her bestemmes hvordan Jesus er lys. Alle stoppene etter følger det.
+- **jesus-birth** · stor · Keiserens bud, veien, og hus etter hus uten plass. Stallen. Så et lys i krybben, og alle bøyer seg inn i det. *Pass på:* Barnet har lyset der ansiktet ville vært. Slik er han lys i alle stoppene etter.
 - **shepherds-visit** · kort · Nattevakt. Ett lys, og så er hele himmelen full. De løper til de finner stallen, og forteller det til alle de møter.
 - **magi-visit** · stor · En stjerne ingen har sett før. Kamelene, ørkenen, Herodes i palasset. Stjernen stanser over et lite hus. De drar hjem en annen vei. *Pass på:* Barnemordet er ikke med.
 - **jesus-baptism** · kort · Elva, køen, og et lys som går ned i vannet. Himmelen åpner seg, og duen kommer.
