@@ -31,6 +31,8 @@ export const STORY_SLUG_ALIASES: Record<string, string> = {
   'hannah-ber-om-en-sonn': 'hanna-ber-om-en-sonn',
   'inntogget-i-jerusalem': 'inntoget-i-jerusalem',
   'jesus-renser-tempelet': 'tempelrenselsen',
+  // Two copies of a story under the name of another, taken out (free-bible#249).
+  'josefs-far-jakob-kommer-til-egypt': 'peters-tale-i-salomos-soylegang',
   'lignelsen-om-sennepsfroet': 'sennepsfroet',
   'marias-lovprisning': 'marias-lovsang',
   'moses-sang': 'moses-sang-ved-havet',
@@ -38,5 +40,6 @@ export const STORY_SLUG_ALIASES: Record<string, string> = {
   'pasken-og-uttogget': 'pasken-og-uttoget',
   'paulus-avskjedsord-til-timoteus': 'paulus-andre-brev-til-timoteus',
   'sauls-moete-med-spaakvinna-i-en-dor': 'saul-og-spaakvinnen-i-en-dor',
+  'sefanja-profetens-dom-over-jerusalem': 'obadjas-profeti-om-edoms-fall',
   'tabernaklet-bygges': 'tabernaklet-reises',
 };
