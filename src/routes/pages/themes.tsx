@@ -36,6 +36,7 @@ import {
 } from '../../lib/bible.ts';
 import { getBookInfoById, bookNameById } from '../../lib/books-data.ts';
 import { mostIn, PAGE_BOOK, readingMinutes } from '../../lib/covers.ts';
+import { themeBook } from '../../lib/theme-pictures.ts';
 import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
 import { find, namesElsewhere, KNOWN_STORIES, STORY_PARTS, storyCasts, storyRows, type StoryRow } from '../../lib/study-lists.ts';
 import { verseRefBook, verseSpan } from '../../lib/verse-ref-label.ts';
@@ -52,15 +53,6 @@ const storyCat = (t: Translator, key: string) => tEnum(t, 'story.cat.', key);
 
 // ---------- /temaer ----------
 
-/** The sections of a theme; one in the old text format has a line per part, and no verses. */
-const themeSections = (content: string) => {
-  try {
-    return (JSON.parse(content) as ThemeData).sections;
-  } catch {
-    return [];
-  }
-};
-
 /** The parts of /temaer, in order. The labels are in the dictionary (`themes.group.*`). */
 const THEME_GROUPS = ['gud', 'jesus', 'frelse', 'menigheten', 'liv-med-gud', 'hverdag', 'vanskelig', 'siste-tid', 'personer'];
 
@@ -73,10 +65,6 @@ const themeGroup = (content: string): string => {
     return '';
   }
 };
-
-/** The book most of a theme's verses are in. */
-const themeBook = (content: string) =>
-  mostIn(themeSections(content).flatMap((s) => s.verses.flatMap((ref) => (ref.verses ?? [ref.verse]).map(() => ref.bookId)))) ?? PAGE_BOOK.themes;
 
 /** Every theme with its own picture, in the colour of the verse it is drawn from. «Abraham - father of faith» says the rest on its own page. */
 r.get('/temaer', async (c) => {

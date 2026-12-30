@@ -35,7 +35,7 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 
 /** What the drawings are made of. A change in one of them is a change in the files. */
 const SOURCES = [
-  'public/img/covers.svg', 'public/img/people.svg', 'public/img/things.svg', 'public/img/sky.svg', 'public/img/themes.svg',
+  'public/img/covers.svg', 'public/img/people.svg', 'public/img/things.svg', 'public/img/sky.svg', 'public/img/themes.svg', 'public/img/weather.svg', 'public/img/answers.svg',
   'public/css/covers.css', 'public/css/people.css', 'public/css/sky.css', 'public/js/chapter-lines.js',
   'src/lib/person-pictures.json', 'src/lib/cover-verses.json', 'src/lib/theme-pictures.json', 'src/views/tribe-signs.ts', 'src/views/person.tsx', 'scripts/export-graphics.ts',
   'src/views/icons.tsx', 'src/views/chapter-figures.tsx', 'public/css/figures.css', 'scripts/export-figures.ts',

@@ -13,6 +13,7 @@ import { ERAS } from './lifetimes.ts';
 import { booksData, getBookInfoBySlug } from './books-data.ts';
 import { toUrlSlug } from './url-utils.ts';
 import { getAllReadingTexts, getBibleEditions, getReadingTextContentLanguages, getStudyAddresses } from './bible.ts';
+import { HOW_ARE_YOU_LOCALES, HOW_ARE_YOU_PATH } from './how-are-you.ts';
 import { LOCALES, type Locale } from './i18n.ts';
 import { localesWithContent, localeToContentLanguage } from './lang.ts';
 import { ROLE_KEYS, STORY_PARTS } from './study-lists.ts';
@@ -87,8 +88,9 @@ export async function editionPaths(): Promise<string[]> {
 
 /**
  * The addresses that are not in all eight languages, with the languages they are
- * in (#77): the coming dates of the lectionary, which only Norwegian has. Both
- * are read from the database, so a language that is imported is there at once.
+ * in (#77): the coming dates of the lectionary, which only Norwegian has, and
+ * «How are you?». The dates are read from the database, so a language that is
+ * imported is there at once.
  * The themes, people and stories are in `studyPaths()`.
  * Every address that is not in the map is in all eight.
  */
@@ -100,7 +102,10 @@ export async function languageScopedPaths(): Promise<Map<string, readonly Locale
       if (date >= today) languages.set(date, (languages.get(date) ?? new Set()).add(language));
     }
   }
-  return new Map([...languages].map(([date, langs]) => [`/lesetekster/${date}`, localesWithContent([...langs])]));
+  return new Map<string, readonly Locale[]>([
+    ...[...languages].map(([date, langs]) => [`/lesetekster/${date}`, localesWithContent([...langs])] as const),
+    [HOW_ARE_YOU_PATH, HOW_ARE_YOU_LOCALES],
+  ]);
 }
 
 /**

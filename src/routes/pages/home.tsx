@@ -24,7 +24,9 @@ import { readingPlace, readingTypeKey } from '../../lib/reading-text-enrich.ts';
 import { bookName, bookSpine, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
 import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
-import { currentIntlTag, islandStrings, layoutProps, lhref, tCtx, tFor, type MessageKey, type Translator } from '../../lib/i18n.ts';
+import { howAreYouTexts } from '../../lib/how-are-you.ts';
+import { AskRow, HOW_ARE_YOU_CSS } from '../../views/how-are-you.tsx';
+import { currentIntlTag, currentLocale, islandStrings, layoutProps, lhref, tCtx, tFor, type MessageKey, type Translator } from '../../lib/i18n.ts';
 
 const r = new Hono<AppEnv>();
 
@@ -160,6 +162,7 @@ r.get('/', async (c) => {
   const church = nextChurchDay(coming, t);
   const inChurch = church?.date === today;
   const day = longDate(today, !inChurch);
+  const howAreYou = howAreYouTexts(currentLocale());
   const verseHref = verse && lhref(verseUrl(verse.shortName, verse.chapter, verse.verseStart, verse.verseEnd));
 
   return c.html(
@@ -167,8 +170,8 @@ r.get('/', async (c) => {
       {...layoutProps(c)}
       title={`FLOGVIT.bible — ${t('home.metaTitle')}`}
       description={t('home.metaDesc')}
-      styles={[FELLES_CSS, 'home.css', 'read-chapters.css', 'sky.css']}
-      scripts={['home.js']}
+      styles={[FELLES_CSS, 'home.css', 'read-chapters.css', 'sky.css', ...(howAreYou ? [HOW_ARE_YOU_CSS] : [])]}
+      scripts={['home.js', ...(howAreYou ? ['how-are-you-row.js'] : [])]}
       wide
     >
       <div class="home-wrap" id="home" data-strings={islandStrings(t, HOME_ISLAND_KEYS)}>
@@ -207,6 +210,7 @@ r.get('/', async (c) => {
                 </p>
               </Sky>
             )}
+            {howAreYou && <AskRow texts={howAreYou} />}
             {church && (
               <section data-setting-show="showChurchYear">
                 {church.days.map((d, i) => (
