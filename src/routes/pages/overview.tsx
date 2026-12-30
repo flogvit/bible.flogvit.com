@@ -639,6 +639,10 @@ r.get('/tidslinje', async (c) => {
           {t('walk.title')}
         </a>
       </Band>
+      {/* No typing ahead: the answer takes the place of the layers. */}
+      <div class="tl-find">
+        <SearchField action="/tidslinje" query={query} placeholder={t('tl.searchAmong', { n: events.length })} />
+      </div>
       {!query && (
         <div class="tl-layers">
           {periods.map((p) => {
@@ -661,8 +665,6 @@ r.get('/tidslinje', async (c) => {
       scripts={[FELLES_JS]}
     >
       <div class="fl-page">
-        {/* No typing ahead: the answer takes the place of the layers, which stand above. */}
-        <SearchField action="/tidslinje" query={query} placeholder={t('tl.searchAmong', { n: events.length })} />
         {query && (
           <ListResult>
             <Hits query={query} n={hits.length} none={t('tl.noMatch')} />
