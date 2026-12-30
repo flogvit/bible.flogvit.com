@@ -12,9 +12,9 @@
 import { ERAS } from './lifetimes.ts';
 import { booksData, getBookInfoBySlug } from './books-data.ts';
 import { toUrlSlug } from './url-utils.ts';
-import { getAllReadingTexts, getBibleEditions, getReadingTextContentLanguages } from './bible.ts';
+import { getAllReadingTexts, getBibleEditions, getReadingTextContentLanguages, getStudyAddresses } from './bible.ts';
 import { LOCALES, type Locale } from './i18n.ts';
-import { localesWithContent } from './lang.ts';
+import { localesWithContent, localeToContentLanguage } from './lang.ts';
 import { ROLE_KEYS, STORY_PARTS } from './study-lists.ts';
 
 /**
@@ -89,6 +89,7 @@ export async function editionPaths(): Promise<string[]> {
  * The addresses that are not in all eight languages, with the languages they are
  * in (#77): the coming dates of the lectionary, which only Norwegian has. Both
  * are read from the database, so a language that is imported is there at once.
+ * The themes, people and stories are in `studyPaths()`.
  * Every address that is not in the map is in all eight.
  */
 export async function languageScopedPaths(): Promise<Map<string, readonly Locale[]>> {
@@ -100,6 +101,15 @@ export async function languageScopedPaths(): Promise<Map<string, readonly Locale
     }
   }
   return new Map([...languages].map(([date, langs]) => [`/lesetekster/${date}`, localesWithContent([...langs])]));
+}
+
+/**
+ * Every theme, person and story, under the languages it is written in (#502). The page
+ * answers in the other languages too, with the English text: that is a help for the
+ * reader who comes there, and a copy for a search engine.
+ */
+export async function studyPaths(): Promise<Map<string, readonly Locale[]>> {
+  return new Map((await getStudyAddresses()).map(({ path, languages }) => [path, LOCALES.filter((l) => languages.includes(localeToContentLanguage(l)))]));
 }
 
 /** Locale-ene en sti skal annonseres under. Uten språkakse: alle åtte. */

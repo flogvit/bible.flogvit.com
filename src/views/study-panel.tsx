@@ -50,7 +50,7 @@ export interface StudyData {
 }
 
 /** The paragraphs of a summary without their «**Main theme:**» labels and headings. */
-function summaryParagraphs(summary: string): string[] {
+export function summaryParagraphs(summary: string): string[] {
   return summary
     .split('\n')
     .filter((line) => line.trim() && !/^#|^[-*] /.test(line))

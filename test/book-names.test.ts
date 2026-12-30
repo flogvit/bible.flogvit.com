@@ -136,7 +136,8 @@ describe('boknavn per språk (#69)', () => {
         const html = await res.text();
         const name = ownName(lang, MATT)!;
 
-        expect(html).toContain(`<title>${name} 5 — FLOGVIT.bible</title>`);
+        // What the chapter is about can follow the name (#502).
+        expect(/<title>([^<]*?)(?::| —)/.exec(html)?.[1]).toBe(`${name} 5`);
         // Overskriften bruker samme navn — den sto engelsk i saken.
         expect(html).toMatch(new RegExp(`<h1[^>]*>${name} 5</h1>`));
       });

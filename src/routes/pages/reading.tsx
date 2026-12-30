@@ -31,7 +31,7 @@ import { PEOPLE_CSS, PersonFace, WhoIsHere } from '../../views/person.tsx';
 import { SCENES_CSS } from '../../views/story.tsx';
 import { FigureButtons, FIGURES_CSS } from '../../views/figures.tsx';
 import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-panel.tsx';
-import { StudyPanel, chapterTheme, type StudyData } from '../../views/study-panel.tsx';
+import { StudyPanel, chapterTheme, summaryParagraphs, type StudyData } from '../../views/study-panel.tsx';
 import {
   BottomBar,
   ChoiceForm,
@@ -58,6 +58,7 @@ import {
   getBibleEditions,
   getBookSummary,
   getChapterSummary,
+  hasStoriesIn,
   getChapterContext,
   getChapterInsight,
   getImportantWords,
@@ -94,6 +95,7 @@ import { currentLocale, layoutProps, tCtx, tFor, type Translator, lhref } from '
 import { localeToContentLanguage } from '../../lib/lang.ts';
 import { relFor } from '../../lib/crawl.ts';
 import { remembered } from '../../lib/content-cache.ts';
+import { chapterHeadline, metaText } from '../../lib/meta-text.ts';
 import { chapterShareCard } from '../../lib/share-card.ts';
 import { absoluteUrl } from '../../lib/site-url.ts';
 
@@ -114,18 +116,6 @@ function undertekstShortLabel(id: string | undefined): string {
   return id;
 }
 
-/** Ren tekst-utdrag til meta description (fjerner klammer-refs og maler). */
-function excerpt(text: string, max = 160): string {
-  const plain = text
-    .replace(/\{\{[^}]+\}\}/g, '')
-    .replace(/\[[a-zæøå]+:([^\]|]+)(?:\|([^\]]+))?\]/gi, (_m, v: string, label?: string) => label || v)
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (plain.length <= max) return plain;
-  const cut = plain.slice(0, max);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 80))}…`;
-}
-
 // ── Datamodell for SSR-kapittelet ────────────────────────────────────
 
 interface DisplayVerse {
@@ -140,6 +130,9 @@ interface DisplayVerse {
 interface ChapterData extends StudyData {
   verses: DisplayVerse[];
   insight: unknown | null;
+  /** The stories that begin in the chapter, when they are written in the reader's language. */
+  headlines: string[];
+  ownLanguage: boolean;
 }
 
 function versesInProphecy(p: Prophecy, bookId: number, chapter: number, verse: number): boolean {
@@ -187,12 +180,13 @@ const loadStudy = (bookId: number, chapter: number, lang: string) =>
       getGospelParallelsForChapter(bookId, chapter, lang),
     ]);
     // Same calls as /api/search/chapter-resources.
-    const [persons, themes, stories, numbers, readingTexts] = await Promise.all([
+    const [persons, themes, stories, numbers, readingTexts, ownLanguage] = await Promise.all([
       getPersonsByChapter(bookId, chapter, lang),
       getThemesByChapter(bookId, chapter, lang),
       getStoriesByChapter(bookId, chapter, lang),
       getNumberSymbolismByChapter(bookId, chapter, lang),
       getReadingTextsByChapter(bookId, chapter, lang),
+      hasStoriesIn(lang),
     ]);
     return {
       summary,
@@ -211,6 +205,9 @@ const loadStudy = (bookId: number, chapter: number, lang: string) =>
       })),
       themes: themes.map((t) => ({ id: t.id, name: t.name, title: t.title, verses: t.verses })),
       stories: stories.map((s) => ({ slug: s.slug, title: s.title, category: s.category })),
+      // For the title of the page: only in the reader's own language, not a neighbour's (#502).
+      headlines: stories.filter((s) => s.language === lang && s.startsHere).sort((a, b) => a.verses[0]! - b.verses[0]!).map((s) => s.title),
+      ownLanguage,
       numbers: numbers.map((n) => ({ number: n.number, meaning: n.meaning })),
       readingTexts: readingTexts.map((rt) => ({ id: rt.id, name: rt.name, date: rt.date })),
     };
@@ -852,7 +849,7 @@ r.get('/vers/:ref', async (c) => {
       <Layout
         {...layoutProps(c)}
         title={`${name} — FLOGVIT.bible`}
-        description={excerpt(data.verse.text)}
+        description={metaText(data.verse.text)}
         canonical={absoluteUrl(lhref(`/${slug}/${chapter}`))}
         styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS, SCENES_CSS]}
         scripts={['ref-preview.js', 'verse-rows.js']}
@@ -949,9 +946,10 @@ r.get('/:book/:chapter', async (c) => {
 
   const chapterName = verseRefName(book.id, chapter);
   const path = `/${canonicalSlug}/${chapter}`;
-  const title = `${bookName(book)} ${chapter} — FLOGVIT.bible`;
-  const description = data.summary
-    ? excerpt(data.summary)
+  const theme = data.ownLanguage ? chapterTheme(data.summary) : null;
+  const title = `${chapterHeadline(`${bookName(book)} ${chapter}`, data.headlines, theme)} — FLOGVIT.bible`;
+  const description = data.summary && data.ownLanguage
+    ? metaText(summaryParagraphs(data.summary).join(' '))
     : t('rd.chapterMeta', { book: bookName(book), chapter });
   const nextTheme = chapterTheme(nextSummary);
 
