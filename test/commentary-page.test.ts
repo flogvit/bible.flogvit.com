@@ -130,6 +130,26 @@ describe('the commentary on the chapter page (#286)', () => {
     expect(block(page)).toContain('Complete Commentary on the Whole Bible');
   });
 
+  test('a book in modern English: that is the text, with the author’s own words behind a closed toggle (#530)', async () => {
+    const [row] = (await getSql()`SELECT book_id FROM commentary_sections WHERE language = 'en-old' ORDER BY book_id LIMIT 1`) as { book_id: number }[];
+    if (!row) return console.log('no modern English is imported here: the import plan is tested in commentary.test.ts');
+    const book = Number(row.book_id);
+    for (const lang of ['en', 'sv', 'nb']) {
+      const [c] = await getCommentaryForChapter(book, 1, lang);
+      const [old] = (await getSql()`SELECT paragraphs FROM commentary_sections WHERE language = 'en-old' AND book_id = ${book} AND source_chapter = 1 AND section_no = 1`) as { paragraphs: string }[];
+      const part = c!.sections.find((s) => s.sourceChapter === 1 && s.sectionNo === 1)!;
+      expect(c!.language).toBe(lang === 'nb' ? 'nb' : 'en');
+      expect(part.models?.length).toBeGreaterThan(0);
+      expect(JSON.parse(old!.paragraphs)).toEqual(expect.arrayContaining(part.sourceParagraphs!));
+      expect(part.sourceParagraphs).not.toEqual(part.paragraphs);
+    }
+    const slug = book === 57 ? 'philemon' : 'matt';
+    const reader = readerOf(await html(`/en/${slug}/1/kommentar`));
+    expect(outsideOriginal(reader)).not.toContain('data-verbatim');
+    expect(reader).toContain('<summary>Show the original (English)</summary>');
+    expect(reader).toContain('Put into modern English by us');
+  });
+
   test('nynorsk reads the bokmål rendering before the source', async () => {
     const [c] = await getCommentaryForChapter(1, 1, 'nn');
     expect(c?.language).toBe('nb');

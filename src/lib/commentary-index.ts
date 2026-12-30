@@ -17,6 +17,7 @@ import { wordList, wordsOf, type WordList } from './word-list.ts';
 
 const SECTIONS_SQL = `
   SELECT id, language FROM commentary_sections
+  WHERE language NOT LIKE '%-old'
   ORDER BY book_id, osnb_chapter_from, osnb_verse_from, section_no, id`;
 const TEXTS_SQL = `
   SELECT s.id, s.paragraphs

@@ -187,7 +187,8 @@ export function CommentaryParts({ commentary, chapter, chapterHref, t }: { comme
   return (
     <div data-cm-parts>
       {all.map(({ c, part }, i) => {
-        const translated = c.language !== c.work.sourceLanguage;
+        // The author's own words have no model behind them; a rendering has, also one in his own language (#530).
+        const translated = c.language !== c.work.sourceLanguage || part.models !== null;
         const source = translated ? part.sourceParagraphs : null;
         const first = part.from.chapter === chapter && part.from.verse > 0 ? part.from.verse : null;
         const label = partLabel(part, chapter, t);
@@ -220,7 +221,7 @@ export function CommentaryParts({ commentary, chapter, chapterHref, t }: { comme
               </details>
             )}
             <footer class="cm-read-foot">
-              {translated && <OwnTranslation models={part.models ?? []} />}
+              {translated && <OwnTranslation models={part.models ?? []} modernised={c.language === c.work.sourceLanguage} />}
               <p class="cm-work-meta">
                 {translated && `${t('own.original')}: `}
                 {[c.work.author, c.work.written].filter(Boolean).join(', ')}

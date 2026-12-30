@@ -40,8 +40,9 @@ export function OwnWork() {
 export const OwnEdition = () => <p data-own-edition><Sentence k="own.edition" /></p>;
 
 /** Under a commentary we have translated: who did it, with what, and that it is free. */
-export const OwnTranslation = ({ models }: { models: readonly string[] }) => (
+/** `modernised`: the work is in its own language, in today's words (#530). */
+export const OwnTranslation = ({ models, modernised }: { models: readonly string[]; modernised?: boolean }) => (
   <p class="cm-models">
-    {tCtx()('own.translated', { models: models.join(', ') })} · <Licence /> · <Project />
+    {tCtx()(modernised ? 'own.modernised' : 'own.translated', { models: models.join(', ') })} · <Licence /> · <Project />
   </p>
 );

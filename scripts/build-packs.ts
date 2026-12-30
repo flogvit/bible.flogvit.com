@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { languageEdition, type BibleEditionLicense, type BibleEditionMeta } from '../src/lib/bible.ts';
-import { commentaryPoints, shapeCommentary } from '../src/lib/commentary.ts';
+import { commentaryPoints, ownWordsLanguage, shapeCommentary } from '../src/lib/commentary.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
 import { OWN_EDITIONS } from '../src/lib/editions.ts';
 import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
@@ -297,7 +297,10 @@ async function commentaryPacks(out: string, wanted: (id: string) => boolean): Pr
   const works = await query<Record<string, string>>('SELECT id, title, author, written, source_language, license, url FROM commentary_works ORDER BY id');
   for (const w of works) {
     const books = await query<{ language: string; book_id: number }>('SELECT DISTINCT language, book_id FROM commentary_sections WHERE work = ? ORDER BY language, book_id', [w.id!]);
+    const ownWords = ownWordsLanguage(w.source_language!);
+    const inOwnWords = new Set(books.filter((b) => b.language === ownWords).map((b) => b.book_id));
     for (const [language, own] of Map.groupBy(books, (b) => b.language)) {
+      if (language === ownWords) continue; // the apps have one text a language: today's words (#530)
       const id = `commentary/${w.id}/${language}`;
       if (!wanted(id)) continue;
       const parts: PackPart[] = [];
@@ -305,7 +308,7 @@ async function commentaryPacks(out: string, wanted: (id: string) => boolean): Pr
         const sections = (l: string) => query<CommentaryColumns>(
           `SELECT ${COMMENTARY_COLUMNS.join(', ')} FROM commentary_sections WHERE work = ? AND book_id = ? AND language = ? ORDER BY source_chapter, section_no`, [w.id!, book_id, l]);
         const rows = await sections(language);
-        const source = language === w.source_language ? rows : await sections(w.source_language!);
+        const source = inOwnWords.has(book_id) ? await sections(ownWords) : language === w.source_language ? rows : await sections(w.source_language!);
         parts.push(await writePart(out, id, [
           { name: 'section', columns: COMMENTARY_COLUMNS.map((c) => (/^(paragraphs|models)$/.test(c) ? c : `${c} INTEGER`)), rows: commentaryRows(rows, source), index: 'osnb_chapter_from, osnb_chapter_to' },
         ], book_id));
