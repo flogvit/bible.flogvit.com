@@ -152,6 +152,9 @@ span.sr-bar::after { content: ''; width: 100%; height: 3px; background: var(--li
 @media (hover: hover) and (pointer: fine) { .sr-most-book:hover .fl-row-name { color: var(--accent); } }
 
 /* The band holds the one search field of the page. */
+/* What the query names opens below the band, so only the drawing is cut off at its edge. */
+.sr-band { z-index: 3; overflow: clip visible; } /* Over the cards of the hits, which are placed too. */
+.sr-art { position: absolute; inset: 0; clip-path: inset(0 -20px 0 0); }
 .sr-band .band-in { min-height: 0; padding: 14px; }
 .sr-band .sr-form { position: relative; max-width: none; margin: 0; }
 .sr-band .band-art { opacity: 0.55; }

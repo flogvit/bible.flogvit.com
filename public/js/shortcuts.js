@@ -61,6 +61,7 @@ function buildOverlay() {
             <div class="kbd-shortcut"><dt><kbd>N</kbd></dt><dd>${esc(t('kbd.normalView'))}</dd></div>
             <div class="kbd-shortcut"><dt><kbd>R</kbd></dt><dd>${esc(t('kbd.readingMode'))}</dd></div>
             <div class="kbd-shortcut"><dt><kbd>P</kbd></dt><dd>${esc(t('kbd.panelMode'))}</dd></div>
+            <div class="kbd-shortcut"><dt><kbd>Esc</kbd></dt><dd>${esc(t('s.clear'))}</dd></div>
             <div class="kbd-shortcut"><dt><kbd>Esc</kbd></dt><dd>${esc(t('kbd.closeDialogs'))}</dd></div>
           </dl>
         </section>

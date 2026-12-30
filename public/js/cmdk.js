@@ -4,6 +4,7 @@
 
 import { langParam, localeHref, readStrings } from './locale.js';
 import { el, esc } from './dom.js';
+import { clearable } from './clear-field.js';
 
 const t = readStrings(document.body);
 
@@ -49,13 +50,8 @@ const KINDS = { person: 's.person', story: 's.story', theme: 's.theme', greek: '
 
 let backdrop = null;
 let input = null;
-let list = null;
-let results = [];
-let selectedIdx = 0;
-let hits = []; // what the query names: a passage, a person, a topic
-let pending = null; // the answer the last query waits for
-let hitTimer = null;
-let hitFetchId = 0;
+let palette = null; // the quick search in the backdrop
+let showClear = null;
 
 function build() {
   backdrop = document.createElement('div');
@@ -73,30 +69,36 @@ function build() {
         <input type="text" class="cmdk-input" placeholder="${esc(t('cmdk.placeholder'))}" aria-label="${esc(t('cmdk.aria'))}" autocomplete="off" />
         <kbd class="cmdk-kbd-esc">Esc</kbd>
       </div>
-      <ul class="cmdk-results" role="listbox"></ul>
+      <ul class="cmdk-results" role="listbox" aria-label="${esc(t('cmdk.aria'))}"></ul>
       <div class="cmdk-footer">
         <span><kbd>↑</kbd><kbd>↓</kbd> ${esc(t('cmdk.select'))}</span>
         <span><kbd>↵</kbd> ${esc(t('cmdk.open'))}</span>
-        <span><kbd>Esc</kbd> ${esc(t('cmdk.close'))}</span>
+        <span><kbd>Esc</kbd> <span data-esc></span></span>
       </div>
     </div>`;
   document.body.appendChild(backdrop);
   input = backdrop.querySelector('.cmdk-input');
-  list = backdrop.querySelector('.cmdk-results');
+  showClear = clearable(input, t('s.clear'));
+  palette = quickSearch(input, backdrop.querySelector('.cmdk-results'), { onLeave: close });
 
   backdrop.addEventListener('mousedown', (e) => {
     if (!e.target.closest('.cmdk-palette')) close();
   });
-  input.addEventListener('input', onQuery);
-  input.addEventListener('keydown', onKeyDown);
+  input.addEventListener('input', sayEsc);
+}
+
+/** Esc empties the field first, and then closes. */
+function sayEsc() {
+  backdrop.querySelector('[data-esc]').textContent = t(input.value ? 'cmdk.clear' : 'cmdk.close');
 }
 
 function open() {
   if (!backdrop) build();
   backdrop.style.display = 'flex';
   input.value = '';
-  hits = [];
-  render();
+  showClear();
+  sayEsc();
+  palette.reset();
   setTimeout(() => input.focus(), 10);
 }
 
@@ -108,116 +110,161 @@ function isOpen() {
   return backdrop && backdrop.style.display !== 'none';
 }
 
-function computeResults() {
-  const q = input.value.trim();
-  const pages = PAGES.filter((p) => !q || p.label.toLowerCase().includes(q.toLowerCase())).slice(0, 20);
-  if (!q) {
-    results = pages;
-  } else {
+/**
+ * What a query names, while it is typed: the passage, the person, the page. Used by
+ * the quick search and by the search field on a page. With `form` nothing is chosen
+ * until the reader does it, so Enter searches as the form does, and the list is
+ * there only while there is a query.
+ */
+function quickSearch(input, list, { form, onLeave }) {
+  const first = form ? -1 : 0;
+  let results = [];
+  let selected = first;
+  let hits = []; // a passage, a person, a topic
+  let pending = null; // the answer the last query waits for
+  let timer = null;
+  let asked = 0;
+
+  function computeResults() {
+    const q = input.value.trim();
+    const pages = PAGES.filter((p) => !q || p.label.toLowerCase().includes(q.toLowerCase())).slice(0, 20);
+    selected = first;
+    if (!q) return form ? [] : pages;
     // Enter opens the first row: what the query names, then the page it begins the name of, then the search.
     const begins = (p) => p.label.toLowerCase().startsWith(q.toLowerCase());
-    results = [
+    return [
       ...hits.map((h) => ({ label: h.title, line: h.line, to: h.url, hint: KINDS[h.kind] && t(KINDS[h.kind], { n: h.verses }) })),
       ...(q.length > 2 ? pages.filter(begins) : []),
       { label: t('cmdk.searchInText', { q }), to: `/sok?q=${encodeURIComponent(q)}`, search: true },
       ...pages.filter((p) => q.length <= 2 || !begins(p)),
     ];
   }
-  selectedIdx = 0;
-}
 
-function render() {
-  computeResults();
-  if (results.length === 0) {
-    list.textContent = '';
-    const empty = document.createElement('li');
-    empty.className = 'cmdk-empty';
-    empty.textContent = t('cmdk.empty');
-    list.appendChild(empty);
-    return;
-  }
-  list.innerHTML = results
-    .map(
-      (r, i) => `
-    <li role="option" aria-selected="${i === selectedIdx}" class="cmdk-row${i === selectedIdx ? ' selected' : ''}${r.search ? ' cmdk-search' : ''}" data-idx="${i}">
-      <span class="cmdk-text"><span class="cmdk-label"></span>${r.line ? '<span class="cmdk-line"></span>' : ''}</span>
-      ${r.hint ? '<span class="cmdk-hint"></span>' : ''}
-    </li>`,
-    )
-    .join('');
-  // Tekst settes via textContent (aldri innerHTML med brukertekst).
-  list.querySelectorAll('.cmdk-row').forEach((row, i) => {
-    row.querySelector('.cmdk-label').textContent = results[i].label;
-    const hint = row.querySelector('.cmdk-hint');
-    if (hint) hint.textContent = results[i].hint;
-    // The key that opens the page: a phone has none (cmdk.css).
-    if (hint && results[i].key) hint.append(el('span', 'cmdk-key', ` · ${results[i].key}`));
-    const line = row.querySelector('.cmdk-line');
-    if (line) line.textContent = results[i].line;
-    row.addEventListener('mouseenter', () => setSelected(i));
-    row.addEventListener('click', () => select(results[i]));
-  });
-}
-
-function setSelected(i) {
-  selectedIdx = i;
-  list.querySelectorAll('.cmdk-row').forEach((row, j) => {
-    row.classList.toggle('selected', j === i);
-    row.setAttribute('aria-selected', String(j === i));
-  });
-}
-
-function select(r) {
-  if (r && r.to) location.href = localeHref(r.to);
-  close();
-}
-
-function onQuery() {
-  const q = input.value.trim();
-  clearTimeout(hitTimer);
-  const id = ++hitFetchId;
-  hits = [];
-  render();
-  let done;
-  pending = q ? new Promise((resolve) => (done = resolve)) : null;
-  if (!q) return;
-  hitTimer = setTimeout(async () => {
-    try {
-      const res = await fetch(`/api/search/top?q=${encodeURIComponent(q)}&${langParam()}`);
-      const data = await res.json();
-      if (id !== hitFetchId) return;
-      hits = data.hits ?? [];
-      render();
-    } catch {
-      // Offline: the pages and the search are still there.
-    } finally {
-      if (id === hitFetchId) pending = null;
-      done();
+  function render() {
+    results = computeResults();
+    if (form) show(results.length > 0);
+    if (results.length === 0) {
+      list.replaceChildren(...(form ? [] : [el('li', 'cmdk-empty', t('cmdk.empty'))]));
+      return;
     }
-  }, 150);
-}
-
-/** Enter right after typing: a verse typed in full opens the verse, not the search, so wait for the answer. */
-async function enter() {
-  const q = input.value.trim();
-  if (q && selectedIdx === 0 && pending) await pending;
-  select(results[selectedIdx]);
-}
-
-function onKeyDown(e) {
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    setSelected(Math.min(selectedIdx + 1, results.length - 1));
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    setSelected(Math.max(selectedIdx - 1, 0));
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    enter();
-  } else if (e.key === 'Escape') {
-    e.preventDefault();
-    close();
+    // Text goes in as textContent, never as HTML: some of it is the reader's.
+    list.replaceChildren(...results.map((r, i) => {
+      const row = el('li', `cmdk-row${r.search ? ' cmdk-search' : ''}`);
+      row.id = `${list.id || 'cmdk'}-${i}`;
+      row.setAttribute('role', 'option');
+      const text = el('span', 'cmdk-text');
+      text.append(el('span', 'cmdk-label', r.label));
+      if (r.line) text.append(el('span', 'cmdk-line', r.line));
+      row.append(text);
+      if (r.hint) {
+        const hint = el('span', 'cmdk-hint', r.hint);
+        // The key that opens the page: a phone has none (cmdk.css).
+        if (r.key) hint.append(el('span', 'cmdk-key', ` · ${r.key}`));
+        row.append(hint);
+      }
+      // A pointer that rests where the list opens has chosen nothing.
+      if (!form) row.addEventListener('mouseenter', () => setSelected(i));
+      row.addEventListener('click', () => select(r));
+      return row;
+    }));
+    setSelected(selected);
   }
+
+  function setSelected(i) {
+    selected = i;
+    [...list.children].forEach((row, j) => {
+      row.classList.toggle('selected', j === i);
+      row.setAttribute('aria-selected', String(j === i));
+    });
+    if (i < 0) input.removeAttribute('aria-activedescendant');
+    else {
+      input.setAttribute('aria-activedescendant', list.children[i].id);
+      list.children[i].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function show(open) {
+    list.hidden = !open;
+    input.setAttribute('aria-expanded', String(open));
+  }
+
+  function select(r) {
+    if (form && r?.search) form.requestSubmit(); // The form knows which edition is searched.
+    else if (r?.to) location.href = localeHref(r.to);
+    onLeave();
+  }
+
+  function onQuery() {
+    const q = input.value.trim();
+    clearTimeout(timer);
+    const id = ++asked;
+    if (!q) hits = [];
+    render();
+    pending = null;
+    if (!q) return;
+    let done;
+    pending = new Promise((resolve) => (done = resolve));
+    timer = setTimeout(async () => {
+      let found = [];
+      try {
+        const res = await fetch(`/api/search/top?q=${encodeURIComponent(q)}&${langParam()}`);
+        found = (await res.json()).hits ?? [];
+      } catch {
+        // Offline: the pages and the search are still there.
+      }
+      if (id === asked) {
+        pending = null;
+        hits = found;
+        // The reader may have gone on, or stands on a row already.
+        if (!form || (!list.hidden && selected < 0)) render();
+      }
+      done();
+    }, 150);
+  }
+
+  /** Enter right after typing: a verse typed in full opens the verse, not the search, so wait for the answer. */
+  async function enter() {
+    if (input.value.trim() && selected === 0 && pending) await pending;
+    select(results[selected]);
+  }
+
+  input.addEventListener('input', onQuery);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (list.hidden || !results.length) return;
+      e.preventDefault();
+      setSelected(e.key === 'ArrowDown' ? Math.min(selected + 1, results.length - 1) : Math.max(selected - 1, first));
+    } else if (e.key === 'Enter') {
+      if (form && (list.hidden || selected < 0)) return;
+      e.preventDefault();
+      enter();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      onLeave();
+    }
+  });
+  return { reset() { hits = []; asked++; clearTimeout(timer); render(); }, hide: () => show(false) };
+}
+
+// The × in the search fields of the page.
+for (const field of document.querySelectorAll('.sr-input, .rd-search input')) clearable(field, t('s.clear'));
+
+// The field that searches the whole Bible answers while the reader types (#504).
+// Over a list it is the list that answers (felles.js).
+for (const form of document.querySelectorAll('form.sr-form:not([data-list-search])')) {
+  const field = form.querySelector('.sr-input');
+  const list = el('ul', 'cmdk-results field-hits');
+  list.id = 'field-hits';
+  list.hidden = true;
+  list.setAttribute('role', 'listbox');
+  list.setAttribute('aria-label', t('cmdk.aria'));
+  form.append(list);
+  for (const [name, value] of Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-controls': list.id, 'aria-expanded': 'false' })) field.setAttribute(name, value);
+  const { hide } = quickSearch(field, list, { form, onLeave: () => hide() });
+  // The field keeps the focus while a row is pressed.
+  list.addEventListener('mousedown', (e) => e.preventDefault());
+  form.addEventListener('focusout', (e) => { if (!form.contains(e.relatedTarget)) hide(); });
+  form.addEventListener('submit', hide);
 }
 
 // Triggere: header-knappen (ellers GET /sok-fallback) + ⌘/Ctrl+K.
