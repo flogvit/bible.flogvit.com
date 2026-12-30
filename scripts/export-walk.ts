@@ -56,7 +56,8 @@ function figuresOf(id: string, title: string, file: (title: string, viewBox: str
     const name = /^<g id="([^"]+)"/.exec(flat)![1]!;
     // A limb is an <svg> with nothing of its kind inside.
     const limbs = [...flat.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)].map(([, tag, inside]) => ({
-      part: /data-part="([^"]*)"/.exec(tag!)?.[1], box: /viewBox="([^"]+)"/.exec(tag!)![1]!.split(' ').map(Number) as [number, number, number, number], inside: inside!,
+      part: /data-part="([^"]*)"/.exec(tag!)?.[1], box: /viewBox="([^"]+)"/.exec(tag!)![1]!.split(' ').map(Number) as [number, number, number, number], // They stand upright, as they do until something bends them.
+      inside: inside!.replace(/ style="[^"]*var\(--lean,0\)[^"]*"/g, ''),
     }));
     const ways = poses[name] ? Object.entries(poses[name]).map(([pose, parts]) => [`${name}-${pose}`, parts.split(' ')] as const) : [[name, null] as const];
     return ways.map(([way, parts]) => {
