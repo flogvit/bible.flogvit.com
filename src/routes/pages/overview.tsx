@@ -629,36 +629,24 @@ r.get('/tidslinje', async (c) => {
   const { periods, events } = await getBibleTimeline();
   const hits = query ? find(events, query, (e) => e.title, (e) => (e.description ?? '').toLowerCase()) : [];
   const band = (
-    <>
-      <Band book={PAGE_BOOK.timeline} title={t('nav.timeline')} sub={
-        <>
-          {t('tl.count', { n: events.length })}
-          <span class="only-wide">. {t('tl.taller')}</span>
-        </>
-      }>
-        <a class="tl-walk" href={lhref('/tidslinje/vandring')}>
-          <Icon name="play" size={18} />
-          {t('walk.title')}
-        </a>
-        <a class="tl-walk" href={lhref('/tidslinje/samtidige')}>
-          <Icon name="bars" size={18} />
-          {t('life.title')}
-        </a>
-      </Band>
-      {/* No typing ahead: the answer takes the place of the layers. */}
-      <div class="tl-find">
-        <SearchField action="/tidslinje" query={query} placeholder={t('tl.searchAmong', { n: events.length })} />
-      </div>
-      {!query && (
-        <div class="tl-layers">
-          {periods.map((p) => {
-            const own = events.filter((e) => e.period_id === p.id);
-            return own.length > 0 && <Layer id={p.id} name={p.name} events={own} />;
-          })}
-        </div>
-      )}
-    </>
+    <Band book={PAGE_BOOK.timeline} title={t('nav.timeline')} sub={
+      <>
+        {t('tl.count', { n: events.length })}
+        <span class="only-wide">. {t('tl.taller')}</span>
+      </>
+    }>
+      <a class="tl-walk" href={lhref('/tidslinje/vandring')}>
+        <Icon name="play" size={18} />
+        {t('walk.title')}
+      </a>
+      <a class="tl-walk" href={lhref('/tidslinje/samtidige')}>
+        <Icon name="bars" size={18} />
+        {t('life.title')}
+      </a>
+    </Band>
   );
+  // No typing ahead: the answer takes the place of the layers.
+  const search = <SearchField action="/tidslinje" query={query} placeholder={t('tl.searchAmong', { n: events.length })} />;
 
   return c.html(
     <Layout {...layoutProps(c)} wide
@@ -670,14 +658,25 @@ r.get('/tidslinje', async (c) => {
       styles={[FELLES_CSS, 'timeline.css']}
       scripts={[FELLES_JS]}
     >
-      <div class="fl-page">
-        {query && (
+      {query ? (
+        <div class="fl-page">
+          {search}
           <ListResult>
             <Hits query={query} n={hits.length} none={t('tl.noMatch')} />
             <EventRows events={hits} minorToo />
           </ListResult>
-        )}
-      </div>
+        </div>
+      ) : (
+        <>
+          <div class="tl-find">{search}</div>
+          <div class="tl-layers">
+            {periods.map((p) => {
+              const own = events.filter((e) => e.period_id === p.id);
+              return own.length > 0 && <Layer id={p.id} name={p.name} events={own} />;
+            })}
+          </div>
+        </>
+      )}
     </Layout>,
   );
 });

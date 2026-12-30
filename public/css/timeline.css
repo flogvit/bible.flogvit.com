@@ -23,6 +23,8 @@
 .tl-line { display: block; font-size: 0.875rem; font-weight: 500; line-height: 1.35; }
 .tl-seen { display: none; }
 .band .tl-walk { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin: 12px 12px 4px 0; padding: 0 20px 0 14px; border-radius: 23px; background: var(--t); color: var(--d); font-weight: 600; text-decoration: none; }
+/* The periods go from edge to edge. */
+.band ~ .site-main:has(.tl-layers) { max-width: none; padding: 0; }
 .tl-find { box-sizing: border-box; max-width: var(--maxw-wide); margin: 0 auto; padding: 14px 20px; }
 .tl-ways { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0; }
 .tl-open { padding: 4px 20px 6px; background: var(--paper); color: var(--ink); }
