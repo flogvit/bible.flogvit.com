@@ -96,6 +96,16 @@ export interface PackIndex {
   packs: Pack[];
 }
 
+/**
+ * The languages that need no other beside them: they have every table English,
+ * the last of every chain, has. A language is translated table by table, so
+ * having the stories says nothing about the timeline (#526).
+ */
+export function completeLanguages(tables: Set<string>[]): Set<string> {
+  const needed = tables.filter((languages) => languages.has('en'));
+  return new Set([...(needed[0] ?? [])].filter((language) => needed.every((languages) => languages.has(language))));
+}
+
 /** The study languages for a reader: down the chain until one that has everything. */
 export function studyLanguages(chain: string[], complete: Set<string>, some: Set<string>): string[] {
   const out: string[] = [];

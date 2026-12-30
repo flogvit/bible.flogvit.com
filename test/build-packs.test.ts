@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildPacks, commentaryRows } from '../scripts/build-packs.ts';
 import { CONTENT_TABLES } from '../src/lib/content-sources.ts';
-import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, studyLanguages, type PackIndex } from '../src/lib/packs.ts';
+import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, completeLanguages, studyLanguages, type PackIndex } from '../src/lib/packs.ts';
 import { resetFilmIndex } from '../src/lib/films.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { PERSON_ID_ALIASES } from '../src/lib/person-id-aliases.ts';
@@ -48,6 +48,12 @@ describe('which table goes where', () => {
     expect(studyLanguages(['nn', 'nb', 'en'], complete, some)).toEqual(['nb']);
     expect(studyLanguages(['es', 'en'], complete, some)).toEqual(['es', 'en']);
     expect(studyLanguages(['de', 'en'], complete, some)).toEqual(['en']);
+  });
+
+  test('a language that is translated halfway keeps English beside it', () => {
+    const stories = new Set(['nb', 'en', 'es']), timeline = new Set(['nb', 'en']), readingTexts = new Set(['nb']);
+    expect(completeLanguages([stories, timeline, readingTexts])).toEqual(new Set(['nb', 'en']));
+    expect(completeLanguages([stories, readingTexts])).toEqual(new Set(['nb', 'en', 'es']));
   });
 });
 
