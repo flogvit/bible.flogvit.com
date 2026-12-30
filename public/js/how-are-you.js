@@ -51,6 +51,9 @@ function lightsOut(on) {
   }
 }
 
+/** The part a link within the page leads to. */
+const known = (hash) => (views.has(hash.slice(1)) ? hash.slice(1) : null);
+
 function show(id) {
   const at = id === 'today' && !fillToday() ? 'start' : id;
   const view = views.get(at);
@@ -79,21 +82,6 @@ function go(id, picture) {
     })
     .finished.finally(() => name(band, ''));
 }
-
-// #heavy leads to «Heavy», and leaves the address at once: it is never sent, and does not stay in the history.
-const known = (hash) => (views.has(hash.slice(1)) ? hash.slice(1) : null);
-const asked = known(location.hash);
-const first = asked ?? history.state?.hy ?? 'start';
-history.replaceState({ hy: first }, '', location.pathname + location.search);
-if (first !== 'start') show(first);
-addEventListener('popstate', (e) => {
-  if (e.state?.hy) go(e.state.hy);
-  else if (known(location.hash)) {
-    const id = known(location.hash);
-    history.replaceState({ hy: id }, '', location.pathname + location.search);
-    go(id);
-  }
-});
 
 root.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
@@ -149,5 +137,21 @@ root.addEventListener('click', (e) => {
   if (button.matches('[data-hy-off]')) {
     lightOff();
     location.href = localeHref('/');
+  }
+});
+
+// ---- the first part ----
+
+// #heavy leads to «Heavy», and leaves the address at once: it is never sent, and does not stay in the history.
+const asked = known(location.hash);
+const first = asked ?? history.state?.hy ?? 'start';
+history.replaceState({ hy: first }, '', location.pathname + location.search);
+if (first !== 'start') show(first);
+addEventListener('popstate', (e) => {
+  if (e.state?.hy) go(e.state.hy);
+  else if (known(location.hash)) {
+    const id = known(location.hash);
+    history.replaceState({ hy: id }, '', location.pathname + location.search);
+    go(id);
   }
 });

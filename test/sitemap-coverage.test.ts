@@ -86,6 +86,8 @@ const NOT_IN_SITEMAP: Record<string, string> = {
 
   '/lesetekster': '301 to /dager (#346); the coming dates are in the sitemap, see sitemap-locales.test.ts',
 
+  '/hvordan-har-du-det': 'in the sitemaps of the languages it is written in (#523), see sitemap-locales.test.ts',
+
   // Teknisk flate for service workeren, ikke en side noen leser.
   '/offline': 'nedlastingsflate for offline-bruk, bak innlogging',
   '/offline-fallback': 'service worker-fallback, ikke en leserside',
