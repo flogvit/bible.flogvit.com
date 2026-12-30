@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-30 — David and Goliath unfolds
+
+**New features**
+- On the walk through time, David and Goliath unfolds. Stand still there for two seconds, and the story is told in pictures over the whole screen. Scroll on, and it folds back into the road.
+
 ## 2026-12-30 — Easier to find in a web search
 
 **Polish**

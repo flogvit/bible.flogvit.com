@@ -1,14 +1,17 @@
 // What is seen on the walk through time (#442, docs/claude/vandring.md), for
 // free-bible/graphics: the picture of each stop in its own sky and land, the gates
-// the periods begin with, and what stands beside the road and far off. The road
+// the periods begin with, what stands beside the road and far off, and the figures of
+// the stories that stops unfold into, one file for each way a figure stands. The road
 // itself is drawn while the reader walks (public/js/walk.js) and is no picture.
 
+import { readFileSync } from 'node:fs';
 // @ts-expect-error: shared client module without types
 import { ART, LANDS, SKIES } from '../public/js/walk-world.js';
 import { bookName, booksData } from '../src/lib/books-data.ts';
 import { PERIOD_BOOK } from '../src/lib/covers.ts';
 import { makeT } from '../src/lib/i18n.ts';
 import { PICTURE, stopPicture } from '../src/lib/walk.ts';
+import { TALES } from '../src/lib/walk-tales.ts';
 import { walkWords } from '../src/lib/walk-words.ts';
 import { gateSvg } from '../src/views/walk-gates.ts';
 import type { Drawn } from './export-graphics.ts';
@@ -45,6 +48,27 @@ function landscape(sky: string, land: string, [x, y, w, h]: number[], floor: num
     `<rect x="${x}" y="${floor}" width="${w}" height="${y! + h! - floor}" fill="${lands[land]!.near}"/>`;
 }
 
+/** The figures of a story, each put together from its limbs. */
+function figuresOf(id: string, title: string, file: (title: string, viewBox: string, inside: string) => string): (Drawn & { svg: string })[] {
+  const { poses } = TALES[id] as unknown as { poses: Record<string, Record<string, string>> };
+  const drawings = readFileSync(new URL(`../public/img/tales/${id}.svg`, import.meta.url), 'utf8');
+  return drawings.split(/(?=<g id=")/).slice(1).flatMap((flat) => {
+    const name = /^<g id="([^"]+)"/.exec(flat)![1]!;
+    // A limb is an <svg> with nothing of its kind inside.
+    const limbs = [...flat.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)].map(([, tag, inside]) => ({
+      part: /data-part="([^"]*)"/.exec(tag!)?.[1], box: /viewBox="([^"]+)"/.exec(tag!)![1]!.split(' ').map(Number) as [number, number, number, number], inside: inside!,
+    }));
+    const ways = poses[name] ? Object.entries(poses[name]).map(([pose, parts]) => [`${name}-${pose}`, parts.split(' ')] as const) : [[name, null] as const];
+    return ways.map(([way, parts]) => {
+      const seen = limbs.filter(({ part }) => !parts || parts.includes(part!));
+      const [x, y] = [Math.min(...seen.map(({ box }) => box[0])), Math.min(...seen.map(({ box }) => box[1]))];
+      const [right, below] = [Math.max(...seen.map(({ box }) => box[0] + box[2])), Math.max(...seen.map(({ box }) => box[1] + box[3]))];
+      const inside = seen.map(({ box: [bx, by, w, h], inside }) => `<svg x="${bx}" y="${by}" width="${w}" height="${h}" viewBox="${bx} ${by} ${w} ${h}" overflow="visible">${inside}</svg>`).join('');
+      return { file: `walk/tales/${id}/${way}.svg`, kind: 'story figure', title: `${title}: ${way}`, svg: file(`${title}: ${way}`, `${x} ${y} ${right - x} ${below - y}`, inside) };
+    });
+  });
+}
+
 export async function walk(tools: {
   file: (title: string, viewBox: string, inside: string, background?: string) => string;
   still: (svg: string, vars: Vars) => string;
@@ -68,6 +92,7 @@ export async function walk(tools: {
       out.push({ file: `walk/gates/${stop.id}.svg`, kind: 'gate', ...about, svg: file(title, box.join(' '), landscape(stop.sky, stop.land, box, 150) + still(withSymbols(inside), colours)) });
       continue;
     }
+    if (TALES[stop.id]) out.push(...figuresOf(stop.id, title, file));
     const box = [-30, -26, PICTURE.width + 60, PICTURE.height + 36];
     out.push({ file: `walk/${stop.id}.svg`, kind: 'stop', ...about, svg: file(title, box.join(' '), landscape(stop.sky, stop.land, box, 70) + still(withSymbols(stopPicture(stop)), artOf(stop.land))) });
   }
