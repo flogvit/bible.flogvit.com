@@ -6,6 +6,14 @@
 - The timeline has its search above the periods, like the other lists.
 - What we have made is now free under the MIT licence: the Old Testament in our translations, Matthew Henry in Norwegian, the texts around the Bible and the drawings. The New Testament follows the licence of the Greek text it is made from. «Made by us» on the help page tells which is which.
 
+## 2026-12-30 — Who lived at the same time
+
+**New features**
+- See who lived at the same time in the whole Bible, from Adam to the last apostle. Everyone we have a page for is there, about 1,850 people. Drag through the years, or choose a name to see everyone that person shared years with, and where the Bible tells that they met. You find it at the top of the timeline, at Genesis 5 and on the pages of the people.
+
+**Bug fixes**
+- The years on the pages of 72 people, most of them from Genesis, are the same as on the timeline.
+
 ## 2026-12-30 — Two stories stood twice
 
 **Bug fixes**

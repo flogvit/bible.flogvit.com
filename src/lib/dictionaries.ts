@@ -10,6 +10,7 @@ import { MCP_DICTS, MCP_EN } from './dictionaries-mcp.ts';
 import { COMMENTARY_DICTS, COMMENTARY_EN } from './dictionaries-commentary.ts';
 import { OWN_DICTS, OWN_EN } from './dictionaries-own.ts';
 import { WALK_DICTS, WALK_EN } from './dictionaries-walk.ts';
+import { LIFE_DICTS, LIFE_EN } from './dictionaries-lifetimes.ts';
 
 const en = {
   "chrome.menuAria": "FLOGVIT — all products",
@@ -1241,6 +1242,7 @@ const en = {
   ...COMMENTARY_EN,
   ...OWN_EN,
   ...WALK_EN,
+  ...LIFE_EN,
 };
 
 type Dict = Record<keyof typeof en, string>;
@@ -2473,6 +2475,7 @@ const nb: Dict = {
   ...COMMENTARY_DICTS.nb,
   ...OWN_DICTS.nb,
   ...WALK_DICTS.nb,
+  ...LIFE_DICTS.nb,
 };
 
 const nn: Dict = {
@@ -3703,6 +3706,7 @@ const nn: Dict = {
   ...COMMENTARY_DICTS.nn,
   ...OWN_DICTS.nn,
   ...WALK_DICTS.nn,
+  ...LIFE_DICTS.nn,
 };
 
 const sv: Dict = {
@@ -4933,6 +4937,7 @@ const sv: Dict = {
   ...COMMENTARY_DICTS.sv,
   ...OWN_DICTS.sv,
   ...WALK_DICTS.sv,
+  ...LIFE_DICTS.sv,
 };
 
 const fr: Dict = {
@@ -6163,6 +6168,7 @@ const fr: Dict = {
   ...COMMENTARY_DICTS.fr,
   ...OWN_DICTS.fr,
   ...WALK_DICTS.fr,
+  ...LIFE_DICTS.fr,
 };
 
 const es: Dict = {
@@ -7393,6 +7399,7 @@ const es: Dict = {
   ...COMMENTARY_DICTS.es,
   ...OWN_DICTS.es,
   ...WALK_DICTS.es,
+  ...LIFE_DICTS.es,
 };
 
 const fi: Dict = {
@@ -8625,6 +8632,7 @@ const fi: Dict = {
   ...COMMENTARY_DICTS.fi,
   ...OWN_DICTS.fi,
   ...WALK_DICTS.fi,
+  ...LIFE_DICTS.fi,
 };
 
 const de: Dict = {
@@ -9855,6 +9863,7 @@ const de: Dict = {
   ...COMMENTARY_DICTS.de,
   ...OWN_DICTS.de,
   ...WALK_DICTS.de,
+  ...LIFE_DICTS.de,
 };
 
 export const DICTIONARIES = { en, nb, nn, sv, fr, es, fi, de };
