@@ -139,6 +139,13 @@ describe('on a phone', () => {
     }
   });
 
+  test('only a long word in the name of a theme is divided', async () => {
+    for (const path of ['/nb/temaer', '/en/temaer']) {
+      await open(path);
+      expect((await page.evaluate(brokenWords, '.person-groups b')).filter((word) => word.length < 12), path).toEqual([]);
+    }
+  });
+
   test('settings show the text size that applies', async () => {
     await open('/nb/innstillinger');
     expect(await page.measure(() => (document.querySelector('[data-setting="fontSize"]:checked') as HTMLInputElement).value)).toBe('medium');

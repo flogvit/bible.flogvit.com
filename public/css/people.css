@@ -187,7 +187,7 @@
 }
 
 /* Stories, themes and church days: a picture, and the name below it. */
-.person-groups b { font-size: 0.96875rem; line-height: 1.2; hyphens: auto; hyphenate-limit-chars: 9; }
+.person-groups b { font-size: 0.96875rem; line-height: 1.2; hyphens: auto; hyphenate-limit-chars: 13; }
 .person-groups { container-type: inline-size; }
 @container (max-width: 15rem) { .person-groups:not(.story-tiles) b { font-size: 0.7rem; letter-spacing: -0.01em; } }
 /* The titles of the stories are long: two beside each other on a phone. */
