@@ -167,11 +167,13 @@ function still(svg: string, vars: Vars): string {
 }
 
 const escaped = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const CREDIT = 'free-bible, https://github.com/flogvit/free-bible, CC BY 4.0';
-function file(title: string, viewBox: string, inside: string, background?: string): string {
+/** Our own drawings are MIT; a map with places from OpenBible.info follows their licence (#496). */
+export const licenceOf = (kind: string): string => (WITH_PLACES.has(kind) ? 'CC BY 4.0, places from OpenBible.info' : 'MIT');
+const WITH_PLACES = new Set(['journeys', 'city']);
+function file(title: string, viewBox: string, inside: string, background?: string, figure = ''): string {
   const [x, y, width, height] = viewBox.split(' ');
   const ground = background ? `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${background}"/>` : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><title>${escaped(title)}</title><desc>${CREDIT}</desc>${ground}${inside}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><title>${escaped(title)}</title><desc>free-bible, https://github.com/flogvit/free-bible, ${licenceOf(figure)}</desc>${ground}${inside}</svg>\n`;
 }
 
 /** Halfway to white, where skin and cloth would be the colour of the ground (people.css). */
@@ -279,7 +281,7 @@ if (import.meta.main) {
     writeFileSync(join(dir, name), svg);
   }
   const files = all.map(({ svg: _, ...d }) => d);
-  writeFileSync(index, `${JSON.stringify({ licence: 'CC BY 4.0', by: 'free-bible', source: sourceMark(), files }, null, 1)}\n`);
+  writeFileSync(index, `${JSON.stringify({ licence: 'MIT, and CC BY 4.0 for figures/journeys and figures/city', by: 'free-bible', source: sourceMark(), files }, null, 1)}\n`);
   const kinds = Object.entries(Object.groupBy(files, (d) => d.kind)).map(([kind, list]) => `${list!.length} ${kind}`);
   console.log(`${files.length} drawings in ${readdirSync(dir).length} places: ${kinds.join(', ')}`);
   process.exit(0);

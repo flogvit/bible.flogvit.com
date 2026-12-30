@@ -99,7 +99,7 @@ stored there.
   `https://mcp.bible.flogvit.com/mcp` on every run and turns each tool into a
   command (`get_passage` → `passage`), its required parameters into arguments
   and the rest into options. A new tool in `../mcp/` is a new command without
-  touching this file. The answers — links, the CC BY source line — are the
+  touching this file. The answers, links included, are the
   server's, so they cannot differ from what an assistant gets over MCP.
 - **`check` is the one command with its own code:** it reads the file and sends
   it in parts of whole lines that fit one request, each with the number of its

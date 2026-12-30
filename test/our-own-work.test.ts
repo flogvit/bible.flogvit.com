@@ -18,7 +18,8 @@ const page = async (path: string) => {
   expect({ path, status: res.status }).toEqual({ path, status: 200 });
   return res.text();
 };
-const LICENCE = 'https://creativecommons.org/licenses/by/4.0/';
+const LICENCE = 'https://github.com/flogvit/free-bible#licence';
+const CC_BY = 'https://creativecommons.org/licenses/by/4.0/';
 const PROJECT = 'https://github.com/flogvit/free-bible';
 
 describe('made by us', () => {
@@ -28,8 +29,10 @@ describe('made by us', () => {
     const own = html.slice(html.indexOf('id="laget-av-oss"'));
     for (const key of ['own.bibles', 'own.henry', 'own.texts', 'own.drawings', 'own.others', 'own.othersBody'] as const) expect(own).toContain(t(key));
     expect(own).toContain(LICENCE);
+    // What is made from the SBLGNT or OpenBible.info keeps their licence (#496).
+    expect(own).toContain(CC_BY);
     expect(own).toContain(PROJECT);
-    expect(own).not.toMatch(/\{(licence|project)\}/);
+    expect(own).not.toMatch(/\{(licence|ccby|project)\}/);
   });
 
   test('a commentary we have translated says so, and the original keeps its own licence', async () => {

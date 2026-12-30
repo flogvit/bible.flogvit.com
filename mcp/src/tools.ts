@@ -493,7 +493,7 @@ export function registerTools(server: McpServer): void {
         const note = c.sourceOnly
           ? ` Not yet translated into ${lang}; the original (${c.work.sourceLanguage}) is shown.`
           : c.language !== c.work.sourceLanguage
-            ? ` That is the original. The translation from ${c.work.sourceLanguage} is made by the free-bible project (https://github.com/flogvit/free-bible) and is CC BY 4.0; the page has the original a click away.`
+            ? ` That is the original. The translation from ${c.work.sourceLanguage} is made by the free-bible project (https://github.com/flogvit/free-bible) and is under the MIT licence; the page has the original a click away.`
             : '';
         const head = [
           `## Commentary: ${c.work.title}${c.work.author ? ` (${c.work.author}${c.work.written ? `, ${c.work.written}` : ''})` : ''}`,

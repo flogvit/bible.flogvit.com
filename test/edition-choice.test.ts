@@ -92,6 +92,16 @@ describe('the chapter page', () => {
   });
 });
 
+test('the opening words of the books on the front page are in each reader\'s own edition', async () => {
+  const first = async (edition: string) => words((await getVerses(40, 1, edition))[0]!.text);
+  const [osen, osnb] = [await first('osen'), await first('osnb')];
+  // The one who chose English comes first: what is kept from that must not reach the next.
+  expect(plain(await (await get('/nb', chose('osen'))).text())).toContain(osen);
+  const next = plain(await (await get('/nb')).text());
+  expect(next).toContain(osnb);
+  expect(next).not.toContain(osen);
+});
+
 describe('a logged-in reader without Plus', () => {
   // The combination that failed for admin@flogvit.com (2026-10-28): logged in,
   // no Plus, so no settings synced by bibel. The account in konto keeps the

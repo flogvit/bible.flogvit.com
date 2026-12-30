@@ -93,6 +93,14 @@ describe('a crawler still reaches every row', () => {
   });
 });
 
+test('the timeline has its search over the periods, and over what it finds (#497)', async () => {
+  for (const [path, list] of [['/nb/tidslinje', 'class="tl-layers"'], ['/nb/tidslinje?q=david', 'data-list-result']] as const) {
+    const page = await html(path);
+    expect(page.indexOf('data-list-search')).toBeGreaterThan(page.indexOf('class="tl-walk"'));
+    expect(page.indexOf(list)).toBeGreaterThan(page.indexOf('data-list-search'));
+  }
+});
+
 test('no list is more than three screens when it opens on a phone', async () => {
   for (const path of ['/nb/personer', '/nb/historier', '/nb/tidslinje', '/nb/tall', '/de/personer', '/fi/historier']) {
     await open(path);

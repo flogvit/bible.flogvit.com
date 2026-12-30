@@ -196,7 +196,7 @@ function languageName(code) {
 }
 
 /** The licence of what is made in free-bible; a name, the same in every language. */
-const OUR_LICENCE = 'CC BY 4.0';
+const OUR_LICENCE = 'MIT';
 
 // Samme form som lesesiden (#286): bare leserens språk, originalen bak én
 // lukket bryter, bokas innledning først og aldri under en versrekke. Et
