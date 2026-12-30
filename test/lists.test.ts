@@ -136,7 +136,7 @@ describe('a choice says how many it leaves', () => {
   test('stories: a book', async () => {
     await open('/nb/historier/kategori/landnaam');
     const { says, shown, all } = await page.evaluate(() => {
-      const rows = () => [...document.querySelectorAll<HTMLElement>('.fl-link-row')].filter((r) => r.offsetParent).length;
+      const rows = () => [...document.querySelectorAll<HTMLElement>('.story-tiles > a')].filter((r) => r.offsetParent).length;
       const all = rows();
       const judges = document.querySelector<HTMLButtonElement>('[data-group-chips] button[value="7"]')!;
       judges.click();
@@ -201,10 +201,12 @@ describe('the search in a list', () => {
   });
 
   test('without JavaScript the same address answers', async () => {
-    for (const [path, first] of [['/nb/personer?q=nikodemus', 'nikodemus'], ['/nb/historier?q=nikodemus', 'nikodemus'], ['/nb/tidslinje?q=ildovnen', 'ildovnen']] as const) {
+    const row = /class="fl-row-name">([^<]*)</;
+    const tile = /story-tiles.*?<b>([^<]*)</s;
+    for (const [path, first, name] of [['/nb/personer?q=nikodemus', 'nikodemus', row], ['/nb/historier?q=nikodemus', 'nikodemus', tile], ['/nb/tidslinje?q=ildovnen', 'ildovnen', row]] as const) {
       const text = await html(encodeURI(path));
       expect(text).toContain('noindex');
-      expect(/class="fl-row-name">([^<]*)</.exec(text)?.[1]?.toLowerCase()).toContain(first);
+      expect(name.exec(text)?.[1]?.toLowerCase()).toContain(first);
     }
     expect(await html('/nb/personer?q=xqzz')).toContain('Ingen personer matcher');
   });
@@ -292,8 +294,8 @@ test('the known stories fill the first screen of 1440 × 900, and all the parts 
   await page.setViewport({ width: 1440, height: 900 });
   await page.navigate(`${server.url.origin}/nb/historier`);
   const at = await page.measure(() => ({
-    known: Math.max(...[...document.querySelectorAll('.person-large > a, .story-list > a')].map((a) => a.getBoundingClientRect().bottom)) / innerHeight,
-    parts: document.querySelectorAll('.tile-art').length,
+    known: Math.max(...[...document.querySelectorAll('.story-tiles > a')].map((a) => a.getBoundingClientRect().bottom)) / innerHeight,
+    parts: document.querySelectorAll('.tile-scene').length,
   }));
   expect(at.known).toBeLessThan(1.15);
   expect(at.parts).toBe(16);

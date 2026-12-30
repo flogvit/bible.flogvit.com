@@ -1,0 +1,12 @@
+/* ── The chapters that are read (public/js/read-chapters.js): the light and the dark change places, and a tick ── */
+.home-chapters ol, .rd-grid { --light: var(--l); --ink-on-light: var(--d); }
+:is(.home-book, .rd-grid):is(.book-40, .book-41, .book-42, .book-43, .book-44) :is(ol, a) { --ink-on-light: var(--t); }
+:is(.home-chapters a, .with-pictures > .rd-cell).is-read { --button: var(--light); --tile: var(--light); --l: var(--d); position: relative; background: var(--light); color: var(--ink-on-light); }
+/* The number changes with its box, not a moment after it (links fade, styles.css). */
+.is-read { transition: none; }
+.rd-cell.is-read { position: relative; }
+.rd-grid:not(.with-pictures) > .rd-cell.is-read:not([aria-current]) { background: color-mix(in srgb, var(--a) 24%, var(--paper-2)); }
+.is-read::after { content: ''; position: absolute; top: 5px; right: 5px; width: 0.6875rem; height: 0.6875rem; background: currentColor; -webkit-mask: var(--tick) center / contain no-repeat; mask: var(--tick) center / contain no-repeat; --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.8 6.6 4.8 9.6 10.2 2.8'/%3E%3C/svg%3E"); }
+/* Beside the bare number there is less room. */
+.rd-grid:not(.with-pictures) > .is-read::after { top: 3px; right: 3px; width: 0.5rem; height: 0.5rem; }
+@media (forced-colors: active) { .is-read::after { forced-color-adjust: none; background: LinkText; } }

@@ -80,9 +80,9 @@ thing in the hand. The faces have no features.
   worked out by `src/lib/person-links.ts` from the persons in the base and kept in
   `db_meta` (`person_links/*`). It is done at every import and every deploy, so nothing
   is to be run by hand.
-- **A story and a church day** has up to three people in one picture (`GroupPicture`).
-  The stories' come from the verses, the days' are chosen by hand in
-  `src/lib/day-casts.json`. A church day has its liturgical colour behind it (`dayBook()`
+- **A church day** has up to three people in one picture (`GroupPicture`), chosen by hand in
+  `src/lib/day-casts.json`. A story has a picture of its own (`historiebilder.md`), and the
+  people in its verses until it is drawn. A church day has its liturgical colour behind it (`dayBook()`
   in `church-year.ts`). `theme-casts.json` is the same for the themes: the app has those
   pictures (`scripts/build-packs.ts`), and on the site they are what a theme has until it
   is drawn.
@@ -146,6 +146,9 @@ is the book and has the large cover; the chapter the cover is drawn from has the
   them in when they are to be seen; then `things.svg` is fetched once. Without JavaScript
   or a connection the numbers stand as before. In the column of a wide screen the chapters are numbers.
 - **On gold** (the Gospels and Acts) the cloth is darker under light things: `--tile`.
+- **A chapter that is read** (#487) has the light and the dark of its box change places, and a
+  tick (`public/js/read-chapters.js`, `read-chapters.css`), in the open book on the
+  front page and in the sheet. The drawing follows, because it takes its colours from the box.
 
 ## The figures of a chapter (#409)
 

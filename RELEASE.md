@@ -1,9 +1,33 @@
 # Release notes
 
-## 2026-12-29 — Who lived at the same time
+## 2026-12-30 — Who lived at the same time
 
 **New features**
 - See who lived at the same time in the whole Bible, from Adam to the last apostle. Everyone we have a page for is there, about 1,850 people. Drag through the years, or choose a name to see everyone that person shared years with, and where the Bible tells that they met. You find it at the top of the timeline, at Genesis 5 and on the pages of the people.
+
+**Bug fixes**
+- The years on the pages of 72 people, most of them from Genesis, are the same as on the timeline.
+
+## 2026-12-30 — Two stories stood twice
+
+**Bug fixes**
+- Obadiah's prophecy and Peter's speech in Solomon's portico each stood twice among the Bible stories, once under the name of another story. Links to the wrong name lead to the right one.
+
+## 2026-12-30 — A picture for every story
+
+**New features**
+- Every Bible story has a picture of its own, a scene from one of its verses: David with his sling before Goliath, Ruth at the feet of Boaz on the threshing floor at night, Zacchaeus up in the tree. The picture fills the top of the story, and a link there takes you to the verse.
+
+**Polish**
+- The stories have their pictures in the lists, in the search and beside the chapter, and a phone shows two in a row.
+
+## 2026-12-29 — See what you have read
+
+**New features**
+- The chapters you have read are light and have a tick in the open book on the front page, and where you choose a chapter while you read.
+
+**bibel.flogvit.no**
+- A small «Ny!» beside the name leads to the same chapter here.
 
 ## 2026-12-29 — A picture for every theme
 

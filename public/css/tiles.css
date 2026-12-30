@@ -9,8 +9,12 @@
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.4rem, 100%), 1fr)); gap: 8px; margin-top: 14px; }
 
-.tile-art { min-height: 126px; padding: 11px 12px; box-sizing: border-box; }
-.tile-art > svg { position: absolute; right: -10px; bottom: -14px; width: 94px; height: 94px; overflow: visible; }
+/* The parts of the stories: the name on the cloth, and under it the picture of one of them.
+   It is lower than the picture is, and what goes is the sky, not the feet. */
+.tile-scene { display: flex; flex-direction: column; box-sizing: border-box; padding: 10px 12px 0; }
+.tile-scene > .person-frame { width: auto; margin: auto -12px 0; border-radius: 0; aspect-ratio: 5 / 3; }
+.tile-scene > .person-frame > svg { position: absolute; bottom: -4%; height: auto; aspect-ratio: 4 / 3; }
+.tile-scene > .tile-line { padding-bottom: 9px; }
 
 .dot-symbols { position: absolute; width: 0; height: 0; }
 .dots { display: block; flex: none; width: 64px; height: 64px; overflow: visible; fill: var(--l); }
@@ -32,10 +36,10 @@
 }
 @media (min-width: 60em) {
   .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .tile-art { min-height: 148px; padding: 14px 18px; }
-  .tile-art > svg { right: -4px; bottom: -16px; width: 120px; height: 120px; }
-  .tile-art .tile-name { font-size: 1.4375rem; }
-  .tile-art .tile-line { font-size: 0.9375rem; margin-top: 2px; }
+  .tile-scene { padding: 13px 16px 0; }
+  .tile-scene > .person-frame { margin-inline: -16px; aspect-ratio: 3 / 2; }
+  .tile-scene .tile-name { font-size: 1.4375rem; }
+  .tile-scene .tile-line { font-size: 0.9375rem; margin-top: 2px; }
   .tiles-numbers { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .tiles-small { grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 8px; }
 }

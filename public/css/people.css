@@ -53,8 +53,10 @@
 
 .person-frame { position: relative; display: block; flex: none; overflow: hidden; background: var(--a); }
 .person-frame > svg { display: block; width: 100%; height: 100%; }
+/* A scene has many parts, and Safari paints it again at every step of a scroll: in a layer of its own it is painted once. */
+:is(.person-wide, .scene-frame) { will-change: transform; }
 /* On the gold books skin and cloth are nearly the same colour: a paler ground. */
-.person-frame:is(.book-42, .book-43, .book-44) { background: color-mix(in srgb, var(--a) 50%, #fff8ea); }
+.person-frame:not(.scene-frame):is(.book-42, .book-43, .book-44) { background: color-mix(in srgb, var(--a) 50%, #fff8ea); }
 .person-square { width: 58px; height: 58px; border-radius: 15px; }
 .person-round { width: 60px; height: 60px; border-radius: 50%; }
 .person-small { width: 40px; height: 40px; border-radius: 50%; }
@@ -184,21 +186,15 @@
   :where(:root:not([data-motion='off'])) :where(.band .person, .person-frame.is-near .art, .face-big .art, .who-card:not([hidden]) .art) { animation: live 4.5s linear; }
 }
 
-/* Stories, themes and church days: up to three people in one picture. */
+/* Stories, themes and church days: a picture, and the name below it. */
 .person-groups b { font-size: 0.96875rem; line-height: 1.2; hyphens: auto; hyphenate-limit-chars: 9; }
 .person-groups { container-type: inline-size; }
-@container (max-width: 15rem) { .person-groups b { font-size: 0.7rem; letter-spacing: -0.01em; } }
-/* The picture gives way when the text is large, so the words stay whole. */
-.story-list { --picture: clamp(72px, calc(184px - 4.5rem), 112px); }
-.story-list .person-group { width: var(--picture); }
-.story-list + .fl-count { margin: 28px 0 0; }
-.person-large { grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
-.person-large .person-wide { border-radius: 18px; }
-.person-large b { font-size: 1.1875rem; }
-.person-large small { font-size: 0.875rem; }
-.story-list .fl-row { gap: 14px; }
-.story-cover { flex: none; display: grid; place-items: center; width: var(--picture); }
+@container (max-width: 15rem) { .person-groups:not(.story-tiles) b { font-size: 0.7rem; letter-spacing: -0.01em; } }
+/* The titles of the stories are long: two beside each other on a phone. */
+.story-tiles { grid-template-columns: repeat(auto-fill, minmax(min(8rem, 100%), 1fr)); gap: 16px 12px; margin-top: 16px; }
+.story-tiles + .fl-count { margin: 28px 0 0; }
+@media (min-width: 30em) { .story-tiles { grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr)); } }
 @media (min-width: 60em) {
   .person-groups { grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); gap: 24px 16px; }
-  .person-large { max-width: 44rem; }
+  .story-tiles { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
 }

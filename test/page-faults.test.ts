@@ -133,7 +133,7 @@ describe('on a phone', () => {
     );
     expect(out).toEqual([]);
     expect(await page.evaluate(brokenWords, '.fl-link-row .fl-row-name')).toEqual([]);
-    for (const [path, names] of [['/nb/historier', '.story-list .fl-row-name'], ['/nb/temaer', '.person-groups b'], ['/en/temaer', '.person-groups b']] as const) {
+    for (const [path, names] of [['/nb/historier', '.story-tiles b'], ['/nb/temaer', '.person-groups b'], ['/en/temaer', '.person-groups b']] as const) {
       await open(`${path}?root=24px`, { width: 320, height: 693 });
       expect(await page.evaluate(brokenWords, names), path).toEqual([]);
     }
@@ -170,7 +170,7 @@ describe('choice of group', () => {
       await open(path);
       const { all, groups } = await page.evaluate(() => {
         const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-group-chips] button')];
-        const rows = [...document.querySelectorAll<HTMLElement>('[data-group] :is(.fl-row, .pa-row)')];
+        const rows = [...document.querySelectorAll<HTMLElement>('[data-group] :is(.fl-row, .pa-row, .story-tiles > a)')];
         const shown = (chip: HTMLButtonElement) => {
           chip.click();
           return rows.filter((r) => r.offsetParent).length;

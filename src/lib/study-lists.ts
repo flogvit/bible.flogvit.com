@@ -48,30 +48,30 @@ export const ERAS = [
   'intertestamental', 'jesus', 'early-church',
 ];
 
-/** The stories most readers know, shown first on `/historier`; the first two are large. */
+/** The stories most readers know, shown first on `/historier`. Twelve fill the rows on a phone and on a wide screen. */
 export const KNOWN_STORIES = [
-  'david-og-goliat', 'noahs-pakt-med-gud', 'isaks-binding', 'rut-og-boas', 'daniel-i-lovehulen', 'ester-blir-dronning', 'bileam-og-balak',
-  'jona-i-fiskens-buk', 'sakkeus', 'paulus-og-silas-i-fengsel', 'debora-og-barak', 'samuel-kalles-av-gud', 'elia-kaller-ild-fra-himmelen',
+  'noahs-pakt-med-gud', 'isaks-binding', 'israelittene-gar-gjennom-rodehavet', 'rut-og-boas', 'samuel-kalles-av-gud', 'david-og-goliat',
+  'ester-blir-dronning', 'daniel-i-lovehulen', 'jona-i-fiskens-buk', 'jesu-fodsel', 'den-fortapte-sonn', 'sakkeus',
 ];
 
-/** The parts the stories are in, in the order of the Bible, the books each is about, and the book whose cover it has. */
-export const STORY_PARTS: { key: string; books: [number, number]; chapters?: [number, number]; cover: number }[] = [
-  { key: 'skapelsen', books: [1, 1], chapters: [1, 10], cover: 1 },
-  { key: 'patriarkene', books: [1, 1], chapters: [4, 50], cover: 13 },
-  { key: 'moses', books: [2, 5], cover: 2 },
-  { key: 'oerkenvandringen', books: [2, 5], cover: 4 },
-  { key: 'landnaam', books: [6, 7], cover: 6 },
-  { key: 'dommerne', books: [7, 9], cover: 7 },
-  { key: 'kongetiden', books: [9, 14], cover: 10 },
-  { key: 'visdomslitteratur', books: [18, 22], cover: 20 },
-  { key: 'profetene', books: [23, 39], cover: 24 },
-  { key: 'eksil', books: [15, 27], cover: 27 },
-  { key: 'jesus-liv', books: [40, 43], cover: 40 },
-  { key: 'jesu-mirakler', books: [40, 43], cover: 41 },
-  { key: 'jesu-lignelser', books: [40, 42], cover: 42 },
-  { key: 'jesu-lidelse', books: [40, 43], cover: 43 },
-  { key: 'urkirken', books: [44, 66], cover: 44 },
-  { key: 'paulus', books: [44, 57], cover: 55 },
+/** The parts the stories are in, in the order of the Bible, the books each is about, the book whose cover it has, and the story whose picture stands for it. */
+export const STORY_PARTS: { key: string; books: [number, number]; chapters?: [number, number]; cover: number; picture: string }[] = [
+  { key: 'skapelsen', books: [1, 1], chapters: [1, 10], cover: 1, picture: 'adam-og-eva-i-eden' },
+  { key: 'patriarkene', books: [1, 1], chapters: [4, 50], cover: 13, picture: 'jakobs-drom-i-betel' },
+  { key: 'moses', books: [2, 5], cover: 2, picture: 'den-brennende-busken' },
+  { key: 'oerkenvandringen', books: [2, 5], cover: 4, picture: 'speiderne-i-kanaan' },
+  { key: 'landnaam', books: [6, 7], cover: 6, picture: 'jerikos-mur' },
+  { key: 'dommerne', books: [7, 9], cover: 7, picture: 'gideons-seier' },
+  { key: 'kongetiden', books: [9, 14], cover: 10, picture: 'dronningen-av-saba-besoker-salomo' },
+  { key: 'visdomslitteratur', books: [18, 22], cover: 20, picture: 'salme-23' },
+  { key: 'profetene', books: [23, 39], cover: 24, picture: 'elia-ved-bekken-kerit' },
+  { key: 'eksil', books: [15, 27], cover: 27, picture: 'sjadrak-mesjak-abed-nego' },
+  { key: 'jesus-liv', books: [40, 43], cover: 40, picture: 'vismennene-fra-osten' },
+  { key: 'jesu-mirakler', books: [40, 43], cover: 41, picture: 'jesus-stiller-stormen' },
+  { key: 'jesu-lignelser', books: [40, 42], cover: 42, picture: 'den-bortkomne-sauen' },
+  { key: 'jesu-lidelse', books: [40, 43], cover: 43, picture: 'det-siste-maltidet' },
+  { key: 'urkirken', books: [44, 66], cover: 44, picture: 'pinsedagen' },
+  { key: 'paulus', books: [44, 57], cover: 55, picture: 'saulus-forkynter-i-damaskus-og-flykter' },
 ];
 
 export interface PersonRow {

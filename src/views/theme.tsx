@@ -48,7 +48,7 @@ export function themeBand(id: string, book: number): Pick<BandProps, 'book' | 'a
   return {
     book: from,
     art: (
-      <svg class="art band-art band-theme" viewBox="0 0 160 120" preserveAspectRatio="xMinYMax" aria-hidden="true">
+      <svg class="art band-art band-wide" viewBox="0 0 160 120" preserveAspectRatio="xMinYMax" aria-hidden="true">
         {raw(themeDrawing(id))}
       </svg>
     ),
