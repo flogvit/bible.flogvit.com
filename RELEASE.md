@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-30 — Fourteen themes for hard times
+
+**New features**
+- Fourteen new themes, each with passages, a few words to each and a prayer to borrow: when everything is dark, anxiety, sleepless nights, having nothing left to give, fear of dying, not having a child, a God who does not answer, losing a husband or wife, divorce, a serious diagnosis, bullying, addiction in the family, debt, and suicide in the family. Where it matters, they say where to call.
+- The search finds them from the words people use, such as «panic attack», «can't sleep» and «can't pay my bills».
+
 ## 2026-12-30 — Every word in Greek and Hebrew
 
 **Bug fixes**
