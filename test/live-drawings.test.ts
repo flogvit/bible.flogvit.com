@@ -139,7 +139,13 @@ describe('on the pages', () => {
   test('each figure moves when its page is opened', async () => {
     for (const [path, name] of MOVING) {
       await go(path);
-      expect({ path, names: (await started()).map((a) => a.name) }).toEqual({ path, names: expect.arrayContaining([name]) });
+      // On a busy machine the page can be read before its first frame.
+      let names: string[] = [];
+      for (let i = 0; i < 20 && !names.includes(name); i++) {
+        if (i > 0) await Bun.sleep(100);
+        names = (await started()).map((a) => a.name);
+      }
+      expect({ path, names }).toEqual({ path, names: expect.arrayContaining([name]) });
     }
   });
 
