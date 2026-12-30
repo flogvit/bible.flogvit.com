@@ -142,7 +142,7 @@ const THINGS_SQL: [ThingKind, string][] = [
   ['story', 'SELECT slug AS id, title, keywords AS more, description AS line FROM stories WHERE language = ? ORDER BY title'],
   ['person', `SELECT content->>'$.id' AS id, content->>'$.name' AS title, content->>'$.title' AS more, content->>'$.summary' AS line, content->'$.aliases' AS aliases, JSON_LENGTH(content->'$.references') AS mentions
      FROM persons WHERE language = ? AND JSON_VALID(content) ORDER BY persons.id`],
-  ['theme', 'SELECT name AS id, content AS more FROM themes WHERE language = ? ORDER BY name'],
+  ['theme', `SELECT name AS id, content AS more, IF(JSON_VALID(content), content->'$.alsoCalled', NULL) AS aliases FROM themes WHERE language = ? ORDER BY name`],
   ['parallel', `SELECT p.id, p.title, p.notes AS more, s.name AS line FROM gospel_parallels p
      LEFT JOIN gospel_parallel_sections s ON p.section_id = s.id AND s.language = p.language WHERE p.language = ? ORDER BY p.sort_order`],
   ['prophecy', 'SELECT id, title, explanation AS line FROM prophecies WHERE language = ? ORDER BY title'],
@@ -186,8 +186,8 @@ const titled = (row: ContentRow) => {
   return { ...thing, title: thing.title ?? row.title };
 };
 
-/** What a row can be called: its title, and the other names of a person. */
-function namesOf(row: ContentRow): string[] {
+/** What a row can be called: its title, the other names of a person, and what people say when they look for a theme. */
+export function namesOf(row: ContentRow): string[] {
   const aliases = typeof row.aliases === 'string' ? (JSON.parse(row.aliases) as unknown) : row.aliases;
   return [titled(row).title, ...(Array.isArray(aliases) ? (aliases as string[]).filter((name) => !COMMON_ALIAS.test(name)) : [])].filter(Boolean).map((name) => name.replace(/\s*\(.*/, ''));
 }

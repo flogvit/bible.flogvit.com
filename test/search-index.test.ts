@@ -10,7 +10,7 @@ import { initBooks } from '../src/lib/bible.ts';
 import { clearContentCache } from '../src/lib/content-cache.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { localeToContentLanguage } from '../src/lib/lang.ts';
-import { makeSearchIndex, named, remember, searchIndexStamp, thingsLike, useSearchIndex, versesLike } from '../src/lib/search-index.ts';
+import { makeSearchIndex, named, namesOf, remember, searchIndexStamp, thingsLike, useSearchIndex, versesLike } from '../src/lib/search-index.ts';
 import { lettersWrong, plainWords, readSearchWords, soundOf, understand } from '../src/lib/search-words.ts';
 import { sceneSvg, storyPicture } from '../src/lib/story-pictures.ts';
 import { wordList } from '../src/lib/word-list.ts';
@@ -221,4 +221,10 @@ describe('no search waits for the index', () => {
     expect(await page('zakeus')).not.toContain('data-best');
     expect((await quick('nikodemus'))[0]!.kind).toBe('person');
   });
+});
+
+test('a theme is also called what people say when they look for it (#503)', () => {
+  const row = { kind: 'theme' as const, id: 'loss', title: '', more: JSON.stringify({ title: 'Loss' }), line: null };
+  expect(namesOf({ ...row, aliases: '["my baby died"]' })).toEqual(['Loss', 'my baby died']);
+  expect(namesOf({ ...row, aliases: null })).toEqual(['Loss']);
 });

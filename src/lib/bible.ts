@@ -553,6 +553,8 @@ export interface ThemeData {
   title: string;
   /** Where it stands on /temaer: a key of THEME_GROUPS. */
   group?: string;
+  /** What people say when they look for it: «mistet barnet mitt» (#503). */
+  alsoCalled?: string[];
   introduction?: string;
   sections: ThemeSection[];
 }
