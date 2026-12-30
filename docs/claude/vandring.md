@@ -27,36 +27,70 @@ pictures over the whole screen, without words: hills, people and animals of pape
 stand up, move and fold down again. When the reader scrolls on, it folds back into the
 road. It comes by itself once: when it has been told, the button tells it again. The reader
 rarely stops right at a stop, so the story takes the last bit itself and gives it back
-afterwards; the page is not scrolled. So far one stop has one: `david-goliath`.
+afterwards; the page is not scrolled.
 
-- **`public/js/tales/<stop>.js`**: what happens, and when. A story is beats, and a beat
-  has the verse it shows, how long it lasts and its cues: `[who, at, over, to, how, apart]`.
-  `['lion', 2.1, 0.55, { up: 1 }, 'pop']` is: 2.1 seconds into the beat the lion stands
-  up, in 0.55 seconds, a little too far and back. `moves()` is for what goes on all the
-  time (breath, wind) and what is too quick for a list (steps, a sling).
-- **`public/img/tales/<stop>.svg`**: the drawings. Each `<g id>` is a flat, each `<svg
-  data-part>` in it a limb that turns about `data-at`. 200 is half the width of the
-  picture, and what stands on a hill says where with `data-on`.
+**A new one is made with skill `vandringshistorie`**, one stop at a time. Which stop is next,
+and what its story is about, is in `vandring-historier.md`.
+
+- **`public/js/tales/<stop>.js`**: what happens, and when. The files in the folder are the
+  stories; there is no list. `src/lib/walk-tales.ts` reads which verses they are told with.
+- **`assets/tales/<stop>.svg`**: what is drawn for this story alone.
+- **`public/img/tales/<stop>.svg`**: all its drawings, made by `bun scripts/tale-drawings.ts
+  <stop>`. Never changed by hand, except David and Goliath's, which are all drawn for it.
 - **`public/js/walk-tale.js`**: plays it. Everything follows from the story's own time, so
-  it can stand still, go back and be photographed. `cast` says how each one is drawn:
-  `behind` (in the far layer, with a twin in the colours of the night), `lit` (keeps its
-  colours in the dark), `shadow`, `like` (the same drawing once more).
-- **`src/lib/walk-tales.ts`**: which stops have one. The verses are read by the server.
-- **The world is one of the cast.** `sky` names a sky in walk-world.js, `air` the weather.
-  `world.lean` is a step along the road, `world.zoom` comes closer to the flat `world.at`,
-  and `world.night` darkens what is far away.
-- `document.querySelector('[data-walk]').tellAt('david-goliath', 41.5)` in the console is the
-  story at that second, standing still. The answer says when each beat begins.
+  it can stand still, go back and be photographed. A mistake in a story ends that story, and
+  the road goes on.
+- **`public/js/walk-kit.js`**: cues that are written again and again: dust, a thump, going somewhere.
+- `bun scripts/tale-pictures.ts <stop>` shows it as pictures, and with `4+0.8` one moment
+  large. `document.querySelector('[data-walk]').tellAt('jericho', 41.5)` in the console is the
+  story at that second, standing still. It also says how many MB of drawings a phone keeps when most
+  of them stand: under 130.
 
-The figures go to `free-bible/graphics/walk/tales/<stop>/` with `scripts/export-graphics.ts`, so a new story
-needs a new export. `bun test test/walk-tales.test.ts` says which drawing, limb, sky or verse is missing.
+The figures drawn for it go to `free-bible/graphics/walk/tales/<stop>/` with `scripts/export-graphics.ts`, so a new story
+needs a new export. `bun test test/walk-tales.test.ts` says what is missing, in every story there is.
+
+### The words of a story
+
+A story is `beats`: `verse`, `lasts` in seconds, and `cues`. A cue is `[who, at, over, to, how, apart]`:
+`['lion', 2.1, 0.55, { up: 1 }, 'pop']` is: 2.1 seconds into the beat the lion stands up, in 0.55
+seconds, a little too far and back. `who` can be several names, and `apart` is the seconds
+between them. `how` is `smooth`, `even`, `pop`, `fall`, `out` or `ring`.
+
+| what | is |
+|---|---|
+| `x`, `dx` | to the side of the road; 200 is half the picture. `x` is wider on a wide screen, `dx` is not |
+| `y` | up from the ground (minus) |
+| `z` | how far ahead: 0 is where the reader stands, 1 is the next stop. It gives the size too. Below 0 is behind the reader, and fades: what stands closer than the rest is at 0 with `y` a little down |
+| `up`, `fall` | 1 stands and 0 lies folded; `fall: 1` has fallen towards the reader |
+| `turn`, `size`, `wide`, `face`, `show` | degrees, times as large, times as wide, `-1` looks the other way, 0–1 |
+| `pose` | one of the ways it is drawn. `walks` and `runs` go up and down, on one leg and then the other if there are drawings of both (`walks1`, `walks2`) |
+| `steps`, `jumps`, `sways` | 1 walks, so many points up and down, so many degrees in the wind |
+
+A limb is `josva/head`, and has `x`, `y`, `turn`, `size`, `wide`, `show` and `sways`. `first` is what
+each is before anything has been said. `moves()` is for what goes on all the time (breath, wind) and
+what is too quick for a list (steps, a sling).
+
+**`cast`** says who is in it. `is` is what they are made of: a word from the pictures of the
+stories (`'josva.staff+staff'`, `historiebilder.md`), several poses (`{ stands: …, walks: … }`), or a
+drawing from another story (`'jericho/house'`). `like` is the same drawing once more, in one `pose` or in
+other `tones`. `limbs: false` makes one piece of it, which is lighter: for those who only pass by. `behind` is
+what the night falls on: it has a twin in the colours of the night. `lit` keeps its own (`true`, or the names of the limbs).
+`own` is drawn at its true distance, like a hill. `on: 'hill 20 -80'` stands on another. `over` is in front of
+those at the same distance, `shadow` how wide its shadow is, and `sharp` more than 1 for what the camera comes close to.
+
+**The world is one of the cast.** `sky` names a sky in walk-world.js, and `air` is the weather: `rain`,
+`embers`, `manna`, `dust`, `petals`, `birds`, `doves`, `flames`, 0–1. `world.lean` is a step along the
+road, `world.zoom` comes closer to the flat `world.at`, `world.up` points above the ground, `world.night`
+darkens what is far away, `world.shake` is the ground, and `world.far: 0` hides what the road has far off
+(pyramids, a city), where the story has its own.
 
 **Rules for a story:** the reader's words stay as they are, before and after it. It is told
 without words, so what cannot be shown is left out. The verse under it leads to where it
-is in the Bible, and is read aloud to one who asked for the story and cannot see it. The
-boy, the giant and the animals have no faces but the eyes of a beast in the dark. Nobody is
-seen hit: the stone is gone in a light before it reaches anyone, and the giant falls as paper.
-The story ends where the stop's own picture stands up again.
+is in the Bible, and is read aloud to one who asked for the story and cannot see it. No faces
+but the eyes of a beast in the dark, and God is light. Nobody is seen hurt: the stone is gone in a
+light before it reaches Goliath, and those on the wall of Jericho are gone before it falls. Nothing
+flashes: the sky changes at most twice in a second. It lasts 75 seconds at most, and ends where the
+stop's own picture stands up again.
 
 ## The share card
 

@@ -443,7 +443,7 @@ function start() {
       const base = lit(c, ahead, r.tint);
 
       // What stands far off is behind this ridge.
-      for (const f of farOff) if (f.z >= r.z && f.z < r.z + 0.5) drawFar(ink, f, lit, sky, made(f.stop.i) * (1 - deep));
+      for (const f of farOff) if (f.z >= r.z && f.z < r.z + 0.5) drawFar(ink, f, lit, sky, made(f.stop.i) * (1 - deep) * (1 - tales.open * (1 - tales.now.world.far)));
 
       const top = new Path2D();
       const wide = Math.max(7, Math.min(16, W / 90));

@@ -94,6 +94,7 @@ kommentarer (#269) og API-dokumentasjonen (#114: ny rute ⇒ dokumentert eller r
 
 Les `docs/claude/funksjoner.md` før du endrer noen av dem, og
 `docs/claude/vandring.md` før du endrer vandringen gjennom tiden (`/tidslinje/vandring`),
+skill `vandringshistorie` og `docs/claude/vandring-historier.md` når et stopp der skal få en historie,
 og `docs/claude/samtidige.md` før du endrer `/tidslinje/samtidige`.
 
 Innholdspakkene til appene (`flogvit-com-bibel-app`, #406) bygges av
