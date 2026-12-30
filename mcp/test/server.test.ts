@@ -149,6 +149,7 @@ test('the language picks the edition when none is named', async () => {
   // German has an edition of its own now (#170), and Spanish gets our own oses before rv_1909.
   expect((await call('get_passage', { reference: 'John 3:16', language: 'de' })).text).toContain('**luther_1912**');
   expect((await call('get_passage', { reference: 'John 3:16', language: 'es' })).text).toContain('**oses**');
+  expect((await call('get_passage', { reference: 'John 3:16', language: 'sv' })).text).toContain('**ossv**');
 });
 
 test(`a passage stops at ${MAX_VERSES} verses and says so`, async () => {

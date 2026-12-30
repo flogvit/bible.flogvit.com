@@ -25,7 +25,7 @@ describe('readableBibleCandidates', () => {
   // the heads; what follows them is checked by the rule, not by name, so the
   // next import does not have to rewrite this test.
   const SOURCE = ['sblgnt', 'tanach'];
-  const OWN = ['osnb', 'osnn', 'osen', 'oses'];
+  const OWN = ['osnb', 'osnn', 'osen', 'oses', 'ossv'];
   const startsWith = async (lang: string, head: string[]) => {
     const candidates = await readableBibleCandidates(lang);
     const ids = candidates.map((e) => e.id);
@@ -63,8 +63,14 @@ describe('readableBibleCandidates', () => {
     expect(ids).toContain('osnb');
   });
 
-  test('sv → osen (basespråket) før osnb, ingen svensk utgave', async () => {
-    const ids = await startsWith('sv', ['osen']);
+  test('sv → ossv, our own Swedish text (#516), then the base language', async () => {
+    const ids = await startsWith('sv', ['ossv']);
+    expect(ids).toContain('osen');
+  });
+
+  // Every language of the site has an edition now, so the floor is held by one that has none.
+  test('a language without an edition → osen (basespråket) før osnb', async () => {
+    const ids = await startsWith('da', ['osen']);
     expect(ids).toContain('osnb');
   });
 
@@ -113,14 +119,12 @@ describe('kapittel-fallback i ruta', () => {
     expect(html).not.toContain('data-untranslated');
   });
 
-  // Fallback-mekanismen selv holdes i live av et språk vi IKKE har utgave for:
-  // svensk faller til basespråket (osen), ikke til gulvet, og skal vise hintet.
-  test('/sv/1mos/1: faller til osen med untranslated-hint', async () => {
+  test('/sv/1mos/1: our own Swedish text as the standard, no hint (#516)', async () => {
     const res = await app.request('/sv/1mos/1');
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('In the beginning God created');
-    expect(html).toContain('data-untranslated');
+    expect(html).toContain(await firstVerse('ossv'));
+    expect(html).not.toContain('data-untranslated');
   });
 
   test('/nb/1mos/1: ingen hint', async () => {
