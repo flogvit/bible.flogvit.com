@@ -235,5 +235,17 @@ describe('at the stop', () => {
       await Bun.sleep(900);
     }
     expect(await until((is) => !is.told && is.words)).toMatchObject({ here: id, told: false, words: true });
+    // It has been told: it does not come by itself, not here and not when the reader comes back.
+    await Bun.sleep(2600);
+    expect(await now()).toMatchObject({ here: id, told: false });
+    await press('[data-walk-by="1"]');
+    await until((is) => is.here !== id);
+    await press('[data-walk-by="-1"]');
+    await until((is) => is.here === id && is.words);
+    await Bun.sleep(3200);
+    expect(await now()).toMatchObject({ here: id, told: false });
+    // The button tells it again, from the beginning.
+    await press(`#${id} [data-walk-tell]`);
+    expect((await until((is) => is.told && is.beat !== null)).beat).toBe(first.beat);
   }, 60_000);
 });

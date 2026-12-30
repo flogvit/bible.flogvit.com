@@ -25,8 +25,9 @@ to the city with twelve gates: 161 stops, each with a drawing, a year and a vers
 Two seconds after the reader has stopped, the ground opens and the story is told in
 pictures over the whole screen, without words: hills, people and animals of paper that
 stand up, move and fold down again. When the reader scrolls on, it folds back into the
-road. The reader rarely stops right at a stop, so the story takes the last bit itself and
-gives it back afterwards; the page is not scrolled. So far one stop has one: `david-goliath`.
+road. It comes by itself once: when it has been told, the button tells it again. The reader
+rarely stops right at a stop, so the story takes the last bit itself and gives it back
+afterwards; the page is not scrolled. So far one stop has one: `david-goliath`.
 
 - **`public/js/tales/<stop>.js`**: what happens, and when. A story is beats, and a beat
   has the verse it shows, how long it lasts and its cues: `[who, at, over, to, how, apart]`.
