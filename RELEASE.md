@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-30 — Two stories stood twice
+
+**Bug fixes**
+- Obadiah's prophecy and Peter's speech in Solomon's portico each stood twice among the Bible stories, once under the name of another story. Links to the wrong name lead to the right one.
+
 ## 2026-12-30 — A picture for every story
 
 **New features**
