@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — Seven new stories on the walk
+
+**New features**
+- Seven more stops on the walk through time unfold into their stories: the fall, Joseph sold by his brothers, Gideon, the fiery furnace, the wise men, Pentecost and Saul on the road to Damascus.
+
 ## 2026-12-31 — Sharing a manuscript works again
 
 **Bug fixes**
