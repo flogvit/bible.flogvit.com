@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-31 — The people of the Bible in Spanish
+
+**New features**
+- Every person in the Bible now reads in Spanish: 1,897 of them, with the longer articles.
+
+**Behind the scenes**
+- The lists of kings, prophets, priests and the others are the same in every language, whatever the word for the role is there.
+
 ## 2026-12-31 — The Bible in French and German
 
 **New features**
