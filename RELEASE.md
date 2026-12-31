@@ -1,5 +1,15 @@
 # Release notes
 
+## 2026-12-31 — Two prophecies that were missing
+
+**Bug fixes**
+- Two prophecies from Malachi, about Elijah and about the day of judgment, were missing from the list. They are there now.
+- The third and fourth Sunday of Easter are described by the texts that are read on them.
+- Isaiah, Jeremiah, Ezekiel and Amos have their events in proper Bokmål.
+
+**Behind the scenes**
+- The app packs say which picture each event in a life has.
+
 ## 2026-12-31 — The Bible in Finnish
 
 **New features**
@@ -15,14 +25,6 @@
 **Polish**
 - Jesus is drawn as a person in every picture, with a soft light round him, and no longer as a light.
 - «I have lost someone» shows Jesus weeping with Mary, as the words there say.
-
-**Bug fixes**
-- Two prophecies from Malachi, about Elijah and about the day of judgment, were missing from the list. They are there now.
-- The third and fourth Sunday of Easter are described by the texts that are read on them.
-- Isaiah, Jeremiah, Ezekiel and Amos have their events in proper Bokmål.
-
-**Behind the scenes**
-- The app packs say which picture each event in a life has.
 
 ## 2026-12-31 — The people of the Bible in Spanish
 
