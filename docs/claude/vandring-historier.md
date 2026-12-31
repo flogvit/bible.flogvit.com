@@ -128,6 +128,25 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | en som svømmer | `peter-restored/swim` foran ham |
 | et minne i ei boble | `peter-restored/memory` (`fire`, `peter`, `maid`, `rooster`) |
 | veier ut fra ett sted | `great-commission/ways` (`w1` til `w7`), og `near`, som er et lys til ved siden av hvert på `nicodemus/earth` |
+| et langt bord ute, sett fra enden | `early-church-life` (`table` med `t1` til `t7`, som vokser mot leseren, `lamps`, `place`, `board`) |
+| himmelen som åpner seg | `stephen-martyred` (`open` med `rays` og `light`, `bank-l`, `bank-r`) |
+| klær i en haug | `stephen-martyred/heap` (`c1` til `c6`) |
+| en vogn, en oase, vann midt i ørkenen | `ethiopian-eunuch` (`wagon` med `back` og `hood`, `panel` med hjulene, `oasis`, `pool`). Det han leser: `reads` med `lamb`, `cross` og `dawn` |
+| et hus med flatt tak, sett utenfra, en duk full av dyr | `peter-vision` (`house`, `sheet`) |
+| lenker, en jernport, noen som banker | `peter-prison-escape` (`links-1`, `irongate` med `left` og `right`, `knock-1`), `philippi-prison/irons` |
+| et kart med en rute | `paul-journey-1` (`chart`, `route` med `r1` til `r7`, `towns`, `lights`) |
+| land under føttene der stoppet er sjø | `paul-journey-1/soil`, `john-patmos/crag` (en øy av stein) |
+| land på den andre siden av havet | `macedonian-call/beyond`, `john-patmos/coast` med sju byer (`c1` til `c7`) |
+| et fengsel innenfra, stokken, noter | `philippi-prison` (`jail`, `grille-1`, `stocks`, `note-1`, `note-2`) |
+| støtter av guder, et alter med en plate, et tempel på en høyde | `paul-athens` (`idol-1` til `idol-3`, `altar`, `heights`) |
+| et brev | rullet med segl: `romans-written/roll-1`. Brettet ut: `corinthians-written/sheet`. I en veske: `romans-written/satchel` |
+| en kropp i deler, et øye, et øre, et speil | `corinthians-written` (`body`, `eye`, `ear`, `mirror` med `dim` og `clear`, `three`) |
+| Roma, om dagen og om natten | `romans-written/rome` (`l1` til `l4` er lysene) |
+| en stue med dør ut mot gata | `paul-rome` (`rental`, `leaf-l`, `leaf-r`, og `outside` med `street` og `night`) |
+| ei høne, kyllinger | `jerusalem-destroyed` (`hen` med `head`, `wing-l` og `wing-r`, `chick-1`) |
+| lysestaker, stjerner i en hånd | `john-patmos` (`stand-1`, `stars` med `s1` til `s7`) |
+| den hellige byen, en perle | `revelation-written` (`city` med `gates` og steinene `g1` til `g12`, `pearl-1`) |
+| ei elv som kommer mot leseren, frukt, et blad, en kopp vann | `river-of-life` (`river`, `fruits` med `f1` til `f12` som passer i `fall/life`, `leaf-1`, `cup-1`) |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -293,21 +312,21 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 ## De første kristne
 
 - **pentecost** · stor · Et stengt rom. Vinden, og en liten flamme over hver av dem. Dørene opp, og hver på torget hører sitt eget språk. *Pass på:* Språkene er farger, ikke bokstaver.
-- **early-church-life** · øyeblikk · Et bord som blir lengre og lengre.
-- **stephen-martyred** · øyeblikk · Han ser opp, og himmelen er åpen. Kapper ved føttene til en ung mann. *Pass på:* Steiningen vises ikke.
-- **ethiopian-eunuch** · kort · En vogn i ørkenen, en bokrull, og en mann som løper ved siden av. Vann ved veien, og han reiser videre glad.
+- **early-church-life** · kort · Et bord som vokser mot leseren for hver som kommer med det de har. Lys i vindu etter vindu. Til slutt er det en tom plass ytterst, og den er til leseren.
+- **stephen-martyred** · kort · Himmelen åpner seg over rådet, og han ser Jesus stå der. Kappene kastes i en haug ved føttene til en ung mann. *Pass på:* Steinene vises ikke. Det som vises, er kappene, og Saulus som passer på dem. Stefanus kneler i lyset og ber for dem, og så sovner han.
+- **ethiopian-eunuch** · stor · En vogn på en øde vei, og et lam som er stumt, i det han leser. Filip løper ved siden av og kommer opp. Lammet blir til et kors og til en morgen. Så er det vann, og Filip er borte i et vindkast.
 - **saul-conversion** · stor · Brevene, veien, lyset. Han ledes ved hånden inn i byen, og i tre dager er bildet mørkt. Ananias. Ut over muren i en kurv. *Pass på:* Muren og vinduet kan lånes fra Jeriko.
-- **peter-vision** · kort · Sulten på et tak. Duken med alle dyrene kommer ned tre ganger, og så banker det på.
-- **peter-prison-escape** · kort · Lenker, vakter, porter som går opp av seg selv. Rode blir så glad at hun glemmer å lukke opp.
-- **paul-journey-1** · kort · Et skip, en øy, og en vei fra by til by.
-- **macedonian-call** · øyeblikk · En mann på den andre siden av havet, i en drøm.
-- **philippi-prison** · kort · Sang ved midnatt. Jordskjelvet, lenkene og dørene. Et måltid hjemme hos fangevokteren. *Pass på:* Fangevokterens sverd (16,27) er ikke med.
-- **paul-athens** · kort · En by full av statuer, og ett alter uten navn. Noen ler, og noen vil høre mer.
-- **corinthians-written** · øyeblikk · Et brev som blir til en kropp med mange lemmer.
-- **romans-written** · øyeblikk · Et brev i en veske, over havet.
+- **peter-vision** · stor · Lukten av mat, og en duk som kommer ned fra himmelen tre ganger. Tre banker på døra mens han undrer seg. Duken ender som et bord der alle sitter sammen.
+- **peter-prison-escape** · stor · De som ber i et hus, og han som sover mellom to soldater. Lenkene faller, porten går opp av seg selv, og Rode blir så glad at hun glemmer å åpne.
+- **paul-journey-1** · stor · En strek på et kart, og et lys i hver by de har vært i. Trollmannen som blir blind, okser med kranser, og steinene som ligger igjen da de fant ham. *Pass på:* Ingen ser steinene treffe. De står rundt ham, og han reiser seg og går inn igjen i byen.
+- **macedonian-call** · kort · Vinden stenger to veier. Om natten står en mann på den andre siden av havet og ber. Det er en kvinne som er der når de kommer.
+- **philippi-prison** · stor · To i stokken som synger midt på natten, og sangen går gjennom veggene. Dørene går opp, og ingen går. Fangevokteren vasker sårene, og alle spiser hjemme hos ham. *Pass på:* Sverdet (16,27) er ikke med, og heller ikke noe som peker mot det. Det som vises, er at Paulus roper, og at alle er der.
+- **paul-athens** · kort · Støtter av guder på rad og rekke, og et alter det ikke står noe på. Folk som famler i mørket, og et lys like bak hver av dem. Noen ler, noen går, og to blir med.
+- **corinthians-written** · øyeblikk · En kropp i mange biter som ikke vil høre sammen, til det er et hjerte midt i den. Når én fot har vondt, blir alle svake. Så et speil som blir klart, og tre som blir stående.
+- **romans-written** · øyeblikk · Et brev i en veske. Føbe bærer det over land og hav, og da det blir lest, blir det lys i hus etter hus i Roma.
 - **paul-shipwreck** · stor · Fjorten døgn uten sol og stjerner. Lasten over bord, engelen, brødet han bryter. Skipet går i stykker, og alle 276 kommer i land på planker. *Pass på:* Alle kommer i land. Det er hele poenget.
-- **paul-rome** · øyeblikk · Et leid hus med åpen dør.
-- **jerusalem-destroyed** · øyeblikk · Jesus ser ut over byen og gråter. *Pass på:* Byen står. Det som kommer, vises ikke.
-- **john-patmos** · øyeblikk · En øy, en søndag, og en stemme bak ham som en basun.
-- **revelation-written** · kort · Byen kommer ned fra himmelen med tolv porter som aldri stenges.
-- **river-of-life** · øyeblikk · Elva, trærne og bladene som gir legedom.
+- **paul-rome** · øyeblikk · En lenke og en åpen dør. Han kan ikke gå ut, men alle kan komme inn. Vaktene skifter, og en av dem blir sittende og høre.
+- **jerusalem-destroyed** · øyeblikk · Han ser ut over byen og gråter. En høne roper, og kyllingene løper sin vei. *Pass på:* Det som kommer, vises bare som det han ser gjennom tårene: en ring av bål, og hus som synker. Ingen mennesker er i det. Byen står når historien er slutt, og han går ned i den.
+- **john-patmos** · øyeblikk · Sju lys på den andre siden av havet, og han er alene med et brød. Stemmen bak ham, og en som står mellom sju lysestaker. Han faller, og en hånd blir lagt på ham. *Pass på:* Sverdet (1,16) er ikke med.
+- **revelation-written** · stor · De som har grått på denne veien, kommer én etter én, og hver tåre blir tatt bort fra dem og satt som en perle i muren. Tolv steiner, porter som aldri stenges, og et lam som er lyset. *Pass på:* 21,8 er ikke med.
+- **river-of-life** · øyeblikk · Elva renner fra lyset, forbi alle som er såret, helt fram til leseren. Tolv slags frukt, blader som faller på dem som har vondt, og to som legger fra seg sverdene. Et barn rekker fram en kopp vann.
