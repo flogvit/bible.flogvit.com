@@ -112,6 +112,28 @@ export function isReadOnly(first: string): boolean {
   return /^\s*(SELECT|SHOW|EXPLAIN|DESCRIBE|WITH)\b/i.test(first);
 }
 
+/** Two that write at once can lock each other out: MySQL undoes all of one of them, and says «try restarting transaction» (#600). */
+export function isDeadlock(err: unknown): boolean {
+  return (err as { errno?: unknown } | null)?.errno === 1213;
+}
+
+const DEADLOCK_TRIES = 5;
+
+/**
+ * Runs `run` again after a deadlock, or another error `again` names. Only for what stands alone or can be
+ * repeated: a statement inside a transaction must not be, since the rest of the transaction is undone too.
+ */
+export async function retryDeadlock<T>(run: () => T | Promise<T>, again: (err: unknown) => boolean = isDeadlock): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await run();
+    } catch (err) {
+      if (i === DEADLOCK_TRIES || !again(err)) throw err;
+      await sleep(Math.random() * 50 * 2 ** i);
+    }
+  }
+}
+
 // The searches ask on a connection of their own (#382). Bun hands the questions out
 // to the connections in turn, busy or not, so a third of what a page asks at once
 // stood behind a search's slow question while other connections were free. It is one
@@ -175,6 +197,7 @@ function newSql(max: number): SQL {
  * lesning går rett til poolen og returnerer poolens eget spørreobjekt, så
  * `.simple()` i `schema.ts` virker som før. `sql.begin(…)` og alt annet treffer
  * poolen direkte, uendret — transaksjoner er skrivinger, som ikke skal gjentas.
+ * En skriving som står alene, gjentas bare etter en deadlock: da er den angret (#600).
  *
  * Eksportert for vaktene i `test/db-retry-budget.test.ts` og
  * `test/db-retry-unsafe.test.ts`: regelen skal kunne måles mot en «pool» som
@@ -189,8 +212,9 @@ export function withRetry(base: SQL): SQL {
     apply(target, thisArg, args: unknown[]) {
       const strings = args[0] as TemplateStringsArray | undefined;
       const run = () => Reflect.apply(target as unknown as (...a: unknown[]) => unknown, thisArg, args);
-      if (!strings || !isReadOnly(strings[0] ?? '')) return run();
-      return retryRead(run);
+      const first = strings?.[0] ?? '';
+      if (isReadOnly(first)) return retryRead(run);
+      return /^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(first) ? retryDeadlock(run) : run();
     },
     get(target, prop, receiver) {
       return prop === 'unsafe' ? unsafe : Reflect.get(target, prop, receiver);
