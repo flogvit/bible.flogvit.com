@@ -138,7 +138,7 @@ function Operation({ op }: { op: ApiOperation }) {
         <div class="doc-body">
           <h4>Request body</h4>
           <Prose text={op.body.description} />
-          <pre>
+          <pre tabindex={0}>
             <code>{bodyExample}</code>
           </pre>
         </div>

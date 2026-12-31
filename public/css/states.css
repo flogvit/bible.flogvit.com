@@ -1,0 +1,86 @@
+/* What a control does under the mouse and with the focus, and the frame of a field (#549).
+   ONE place for all pages, loaded last. Checked in light and dark by test/hover-focus.test.ts:
+   a new kind of button or link that does nothing under the mouse makes it red. */
+
+/* ── Under the mouse ── */
+@media (hover: hover) and (pointer: fine) {
+  /* Words: a line under them, and a thicker one when they had a line. */
+  :is(main, footer, .doc-page) a:not([class]):hover,
+  :is(.fl-link, .inline-ref, .ins-footer-link, .fig-where, .stat-word, .band-back, .walk-up, .song-link, .footnotes-toggle, .hy-tel, .set-reset, .rd-contribute, .rd-all-books, .fvmenu-product, .fv-brand, .fv-product, .fvmenu-summary, .contrib-ref-remove, .fl-passage-ref, .fl-verse-num, .fl-more, .film-play, .fl-item-ref, .walk-ref, .sr-browse, .text-context-link, .plus-cta-link, .plus-cta-close):hover,
+  :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar) > summary:hover,
+  .home-verse-ref button:hover,
+  .fl-page-list a:hover {
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  /* Rows: the paper takes the colour of the page, and the small text gets a little stronger on it. */
+  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .fl-chip, .fl-action, .cmdk-trigger, .rd-mark-read):hover { --ink-2: color-mix(in srgb, var(--quiet) 76%, var(--ink)); }
+  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch):hover,
+  a.rd-step:hover,
+  .rd-page .rd-cell:not([aria-current], .is-near):hover,
+  .rd-page .verse-number:hover,
+  .fl-list > .fl-link-row:hover,
+  .home-order button:not([aria-pressed='true']):hover { background-color: var(--hover); }
+  /* A row without a margin of its own gets one. */
+  :is(.fl-drill-head, .fl-group-head):hover, .fl-list > .fl-link-row:hover { box-shadow: -8px 0 0 var(--hover), 8px 0 0 var(--hover); }
+  .film-watch:hover, .fl-group-head:hover .fl-count { color: var(--accent); }
+
+  /* Buttons with a frame. */
+  :is(.fl-chip, .fl-action, .set-button, .user-btn-ghost, .card-ghost, .rd-mark-read, .rs-no, .contrib-add-ref, .cmdk-trigger, .account-chip):not(.is-main):not([aria-current], [aria-pressed='true']):hover,
+  .home-free button:hover,
+  .fig-steps button:not([aria-pressed='true']):hover,
+  .set-chip:hover > input + span,
+  .rm-chapters a:hover { border-color: var(--accent); background-color: var(--hover); }
+  .rd-mark-read:hover, .rs-no:hover, .contrib-add-ref:hover { box-shadow: 0 0 0 1px var(--accent); }
+
+  /* Buttons that are filled, and the choice that is made. */
+  :is(.fl-action.is-main, .sr-submit, .rs-yes, .user-btn, .text-form button, .mv-buy):hover,
+  :is(.fl-chip, .sr-chip, .stat-word-tab):is([aria-current], [aria-pressed='true']):hover,
+  .fig-steps button[aria-pressed='true']:hover { background-color: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
+  .card-main:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--mark, var(--accent)); }
+
+  /* One of a few, and on or off. */
+  .set-segment :is(button, label):hover, .set-segment label:hover > span { color: var(--ink); border-color: var(--ink-2); }
+  .set-switch:hover { color: var(--accent); }
+  .set-switch:hover > input, .lt-at input:hover { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .set-theme .fvmenu-segBtn:hover .set-window { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea):hover { border-color: var(--accent); }
+  .fl-select:hover { text-decoration: underline 2px; text-underline-offset: 3px; }
+  .sr-form:hover, .set-search:hover { border-color: var(--accent); }
+
+  /* Pictures and what lies on a cloth: the words keep the colour of the cloth. */
+  .face:hover > .person-round, .fig-king:hover > .person-round { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+  .fig-ancestors a:hover > .person-round { box-shadow: 0 0 0 3px currentColor; }
+  .face:hover > span:last-child { text-decoration: underline 2px; text-underline-offset: 3px; }
+  .rd-next:hover .rd-next-name, .tile:hover :is(.tile-name, .tile-digits), .band-from a:hover, .tl-walk:hover { text-decoration: underline 2px; text-underline-offset: 4px; }
+  .rd-page .rd-cell.is-near:hover, .rm-book:hover, .rd-page .rd-cell[aria-current='page']:hover, .band-now:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+  .home-evening a:hover .cover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
+  .lt-life > a:hover .lt-name { color: var(--accent); text-decoration: underline 2px; text-underline-offset: 3px; }
+  .fig-hours button:hover { text-decoration: underline 2px; text-underline-offset: 3px; }
+}
+
+/* ── With the focus (2.4.7, 1.4.11) ──
+   On a picture no single colour is always seen: a light ring, and a dark one round it. */
+:is(.fig-open, .fig-king, .fig-ancestors a, .fig-hours button, .fig-hours a, .tl-walk, .band .person-from a, .band .band-now):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px #1b1b18;
+}
+.rd-page .rd-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.home-verse-ref > :focus-visible { outline-color: currentColor; }
+.figs-row > :focus-visible { outline-offset: -3px; }
+:is(.tagging-input, .user-input):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Inside what cuts off its edge. */
+.set-group > summary:focus-visible, .fl-link-row:focus-visible { outline-offset: -2px; }
+.sr-submit:focus-visible { outline-color: var(--on-accent); outline-offset: -5px; }
+.plus-cta :focus-visible { outline-color: var(--paper); }
+
+/* ── Fields (1.4.11): the frame is what says that there is a field ── */
+:is(main, dialog, .doc-page) :is(input, select, textarea):not(:focus, :hover),
+.sr-form:not(:focus-within, :hover),
+.set-search:not(:focus-within, :hover),
+.cmdk-trigger:not(:hover) { border-color: var(--field-line); }
+.band .sr-form:not(:focus-within) { border-color: var(--t); }

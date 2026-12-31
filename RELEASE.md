@@ -1,5 +1,20 @@
 # Release notes
 
+## 2026-12-31 — Under the mouse
+
+**Polish**
+- Everything you can press now shows it when the mouse is over it: rows, buttons, chips, faces and covers, in light and dark.
+- The ring that shows where you are with the keyboard is seen on every button, on drawings and covers too.
+- Search fields and forms have a frame that is easier to see.
+
+**Bug fixes**
+- The words on a cover turned dark under the mouse, and could hardly be read. They keep their colour.
+- Words that lay over waves, the sun or a pattern can be read, and so can the names on the maps.
+- On the walk through time, «Timeline» at the top could not be pressed with a mouse.
+
+**Behind the scenes**
+- A test looks at every kind of control on every page, with the mouse over it and with the focus, in light and dark.
+
 ## 2026-12-31 — Two prophecies that were missing
 
 **Bug fixes**
