@@ -2895,6 +2895,16 @@ export async function searchImportantWords(
   `, [language, ...match.params]) as Promise<ImportantWordSearchResult[]>);
 }
 
+/** Words with this in the word itself, each once with its shortest explanation: that says least about one chapter (#582). */
+export async function getImportantWordsNamed(query: string, lang = currentContentLanguage()): Promise<{ word: string; explanation: string }[]> {
+  const match = query.length < 2 ? null : everyWordIn(['word'], query);
+  if (!match) return [];
+  return await inLanguage(lang, (language) => getSql().unsafe(
+    `SELECT word, SUBSTRING_INDEX(GROUP_CONCAT(explanation ORDER BY CHAR_LENGTH(explanation), id SEPARATOR '\\n'), '\\n', 1) AS explanation FROM important_words WHERE language = ? AND ${match.where} GROUP BY word ORDER BY CHAR_LENGTH(word), word LIMIT 20`,
+    [language, ...match.params],
+  ) as Promise<{ word: string; explanation: string }[]>);
+}
+
 export interface NumberSymbolismSearchResult {
   number: number;
   meaning: string;

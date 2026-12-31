@@ -680,6 +680,21 @@ export const API_OPERATIONS: ApiOperation[] = [
     prove: { url: '/api/reading-plans/romerbrevet', forventet: [200] },
   },
   {
+    route: '/api/content',
+    method: 'get',
+    tag: 'Search',
+    summary: 'What can be put into a text, by its name',
+    description:
+      'Stories (`historie`), topics (`tema`), persons (`person`), prophecies (`profeti`), gospel parallels (`parallell`), ' +
+      'numbers (`tall`), days of the church year (`dag`) and explained words (`ord`), at most five of each, with the names ' +
+      'closest to the query first. In a manuscript or a day of a reading plan a hit is written `[<kind>:<id>|<title>]`; ' +
+      'a word has no page, and its explanation is put in as text.',
+    params: [qp('q', 'The name, or the beginning of it. At least two characters, or a number.', { required: true, example: 'noah' })],
+    lang: true,
+    responses: { 200: '`{ hits: [{ kind, id, title, line }] }`.', 500: SERVER_ERROR },
+    prove: { url: '/api/content?q=noah', forventet: [200] },
+  },
+  {
     route: '/api/time-to-read',
     method: 'get',
     tag: 'Reading',
@@ -867,12 +882,12 @@ export const API_OPERATIONS: ApiOperation[] = [
     route: '/api/shares',
     method: 'post',
     tag: 'Sharing',
-    summary: 'Share a manuscript',
+    summary: 'Share a manuscript or a reading plan',
     description:
-      'Idempotent: an existing link comes back unchanged. `regenerate: true` issues a new token and revokes the old one — there is only ever one live link per manuscript.',
+      'Idempotent: an existing link comes back unchanged. `regenerate: true` issues a new token and revokes the old one — there is only ever one live link per item. A plan that is a copy of a shared plan cannot be shared.',
     auth: 'plus',
-    body: { required: true, description: 'The sync item id of the manuscript.', example: { itemId: 'dev-1750000000000' } },
-    responses: { 200: '`{ share }`.', 400: '`itemId` missing.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 404: 'Unknown manuscript, or not yours.' },
+    body: { required: true, description: 'The sync item id of the manuscript, or of the plan (`readingPlans`).', example: { itemId: 'dev-1750000000000' } },
+    responses: { 200: '`{ share }`.', 400: '`itemId` missing.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 404: 'Unknown, or not yours.' },
     prove: { url: '/api/shares', body: { itemId: 'vakt' }, forventet: [401] },
   },
   {
@@ -881,7 +896,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Sharing',
     summary: 'Revoke a share link',
     auth: 'plus',
-    params: [pp('itemId', 'The sync item id of the manuscript.', 'dev-1750000000000')],
+    params: [pp('itemId', 'The sync item id of the manuscript or the plan.', 'dev-1750000000000')],
     responses: { 200: '`{ revoked }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.' },
     prove: { url: '/api/shares/vakt', forventet: [401] },
   },

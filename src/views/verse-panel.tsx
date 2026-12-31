@@ -294,6 +294,11 @@ function OwnRows({ t }: { t: Translator }) {
           {t('u.noLists')} <a href={lhref('/lister')}>{t('nav.verseLists')}</a>
         </p>
       </DrillRow>
+      <DrillRow id="plans" title={t('op.mine')} attrs={{ hidden: true, 'data-own': 'plans' }}>
+        <div class="fl-list" data-plans-list></div>
+        <p role="status" data-plans-said></p>
+        <a href={lhref('/leseplan/ny')} rel="nofollow" class="fl-link">{t('op.new')}</a>
+      </DrillRow>
       <DrillRow id="topics" title={t('nav.topicsMine')} attrs={{ hidden: true, 'data-own': 'topics' }}>
         <ItemTagging itemType="verse" itemId="" />
       </DrillRow>
