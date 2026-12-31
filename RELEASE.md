@@ -4,6 +4,8 @@
 
 **New features**
 - Make your own reading plan. Choose books and how many days or chapters a day, and the chapters are divided for you, or fill the days yourself with chapters, passages and a text of your own. It is followed like the other plans, and you can change it while you read without losing what is read. Keeping a plan is part of the Bible pass.
+- How much time do you have? Choose 5, 10, 20 or 30 minutes on the front page and get something that fits: today in your plan, on from where you stopped, or a story, a psalm or a short book. For everyone, also without an account.
+- Welcome back. After three weeks away, the front page says where you were, what it was about, and gives you the way on, or something short. A plan goes on from the first day you have not read, and no day counts as missed.
 
 ## 2026-12-31 — The seven days of creation on the walk
 
