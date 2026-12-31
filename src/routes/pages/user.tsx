@@ -19,7 +19,7 @@ import { CATALOG_PATHS } from '../../lib/publications.ts';
 import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
 import { summarizeProgress, fullHeat, nextUnread, planCoverage, type PlanCoverage } from '../../lib/reading-map.ts';
 import {
-  getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
+  defaultBibleForLanguage, getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
 } from '../../lib/bible.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
 import { editionGroups, OWN_NAMES } from '../../lib/edition-groups.ts';
@@ -29,6 +29,7 @@ import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefBook, verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { FELLES_CSS, LinkRow, Section } from '../../views/felles.tsx';
 import { Icon } from '../../views/icons.tsx';
+import { ManuscriptEditor } from '../../views/manuscript-editor.tsx';
 import { Mine } from '../../views/mine.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 
@@ -298,52 +299,9 @@ r.get('/manuskripter', async (c) => {
   );
 });
 
-// Writing and reading (#351): one at a time on a phone, side by side on a wide screen.
-function DevotionalEditor(props: { slug?: string; user: SessionUser | null; locale: Locale; path: string }) {
-  const t = makeT(props.locale);
-  // `noindex`: editoren er en TOM skriveflate bak innlogging — aldri svaret på
-  // et søk — og `/manuskripter/ny?vers=…` er dessuten én adresse per vers
-  // (#60). Ingen av dem har noe i en indeks å gjøre.
-  return (
-    <Layout locale={props.locale} path={props.path} book={PAGE_BOOK.manuscripts} noindex title={`${t('u.editManuscript')} — FLOGVIT.bible`} description={t('u.manuscriptMeta')}
-      styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
-      <Mine user={props.user} wide>
-        <h1 class="sr-only">{props.slug ? t('u.editManuscript') : t('u.newManuscript')}</h1>
-        <div class="ms" data-user-page="devotional-editor" data-slug={props.slug || ''} {...refData()} data-show="write">
-          <div class="ms-bar">
-            <a class="fl-link" href={lhref('/manuskripter')}>
-              <Icon name="back" size={16} /> {t('nav.manuscripts')}
-            </a>
-            <div class="ms-tabs" role="group" aria-label={t('fl.show')}>
-              <button type="button" data-ms-show="write" aria-pressed="true">{t('ms.write')}</button>
-              <button type="button" data-ms-show="read" aria-pressed="false">{t('ms.read')}</button>
-            </div>
-          </div>
-          <input type="text" data-editor-title placeholder={t('u.titleLabel')} class="ms-title" aria-label={t('u.titleLabel')} />
-          <div class="ms-split">
-            <textarea data-editor-content class="ms-text" placeholder={t('u.writeHerePh')} aria-label={t('u.contentLabel')}></textarea>
-            <div class="ms-preview devotional-article" data-editor-preview></div>
-          </div>
-          <div class="ms-foot" data-ms-foot>
-            <button type="button" class="fl-action is-main" data-ms-insert>{t('ms.insert')}</button>
-            <span class="mv-under" data-ms-saved role="status"></span>
-            <button type="button" class="fl-action" data-editor-save>{t('ms.done')}</button>
-          </div>
-          <form class="ms-verse" data-ms-verse hidden>
-            <div class="ms-verse-field">
-              <input type="text" class="mv-field" data-ms-ref autocomplete="off" aria-label={t('ms.insert')}
-                placeholder={t('ms.refPh', { ref: verseRefLabel(43, 3, 16) })} />
-              <button type="button" class="fl-sheet-close" data-ms-close aria-label={t('common.close')}>✕</button>
-            </div>
-            <div data-ms-found aria-live="polite"></div>
-          </form>
-        </div>
-      </Mine>
-    </Layout>
-  );
-}
-r.get('/manuskripter/ny', (c) => c.html(<DevotionalEditor {...layoutProps(c)} user={c.var.user} />));
-r.get('/manuskripter/:slug/rediger', (c) => c.html(<DevotionalEditor {...layoutProps(c)} user={c.var.user} slug={c.req.param('slug')} />));
+r.get('/manuskripter/ny', async (c) => c.html(<ManuscriptEditor {...layoutProps(c)} user={c.var.user} bible={await defaultBibleForLanguage()} />));
+r.get('/manuskripter/:slug/rediger', async (c) =>
+  c.html(<ManuscriptEditor {...layoutProps(c)} user={c.var.user} bible={await defaultBibleForLanguage()} slug={c.req.param('slug')} />));
 r.get('/manuskripter/:slug', (c) => {
   const t = tFor(c);
   return c.html(

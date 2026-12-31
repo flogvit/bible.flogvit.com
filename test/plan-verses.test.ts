@@ -8,8 +8,9 @@ import { initBooks } from '../src/lib/bible.ts';
 import type { ContentHit } from '../src/lib/content-search.ts';
 import { closeSql } from '../src/lib/db.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
+import { contentPath } from '../src/views/inline-refs.tsx';
 // @ts-expect-error — shared client module without types
-import { CONTENT_KINDS, contentRef, contentTag } from '../public/js/content-refs.js';
+import { contentRef, contentTag } from '../public/js/content-refs.js';
 // @ts-expect-error — shared client module without types
 import { pickVerse, setChapter, versesOf } from '../public/js/own-plans.js';
 import { Chrome, type Page } from './chrome-cdp.ts';
@@ -47,7 +48,7 @@ describe('what can be put in', () => {
   test('every hit leads to a page that is there', async () => {
     const hits = (await Promise.all(['noah', 'påske', 'nåde', 'messias', '12'].map(find))).flat().filter((h) => h.kind !== 'ord');
     expect(new Set(hits.map((h) => h.kind)).size).toBeGreaterThanOrEqual(6);
-    for (const { kind, id } of hits) expect([kind, id, (await app.request(`/nb${CONTENT_KINDS[kind].path(id)}`.split('#')[0]!)).status]).toEqual([kind, id, 200]);
+    for (const { kind, id } of hits) expect([kind, id, (await app.request(`/nb${contentPath(kind, id)}`.split('#')[0]!)).status]).toEqual([kind, id, 200]);
   });
   test('what is written is read back', () => {
     const tag = contentTag({ kind: 'historie', id: 'noahs-flom', title: 'Noah [og] | arken' });

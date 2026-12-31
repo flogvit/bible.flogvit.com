@@ -7,6 +7,7 @@
 import { readPrefs, setPref as writePref } from './prefs.js';
 import { moveSavedChoiceToCookie } from './edition-pref.js';
 import { followTextSize } from './text-size.js';
+import { readWriting } from './writing-now.js';
 import './live.js';
 
 // Leserens tekststørrelse på HVER side (#271); førmalingen gjør layoutens <head>.
@@ -110,3 +111,6 @@ if (siteHeader && 'ResizeObserver' in window) {
     document.documentElement.style.setProperty('--header-h', `${siteHeader.offsetHeight}px`);
   }).observe(siteHeader);
 }
+
+// A manuscript one went away from in the middle of (#581): the way back to it. The editor has none.
+if (readWriting() && !document.querySelector('[data-manuscript-editor]')) import('./writing-bar.js');

@@ -1,5 +1,19 @@
 # Release notes
 
+## 2026-12-31 — A better place to write your manuscripts
+
+**New features**
+- Put anything in the Bible into a manuscript while you write: verses, persons, stories, topics, words, maps, places, the timeline, the church year, reading plans and more. Search for it, or look through one kind at a time, and press the verses you want.
+- Look something up on another page without losing your place: a line under the header takes you back, and puts the person, story or verses you found in where you were writing.
+- Headings, bold, italic, lists, numbers, quotes, links and pictures from the web have buttons and keys. A new page can begin with the headings of a sermon, a devotional or a Bible study.
+
+**Polish**
+- What the text becomes stands beside it on a wide screen and follows where you write.
+- Manuscripts have a place of their own in the menu on wide screens.
+
+**Bug fixes**
+- «#Title» without a space is now a heading, and headings are larger than the text.
+
 ## 2026-12-31 — The kings on the walk
 
 **New features**

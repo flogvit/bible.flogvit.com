@@ -19,26 +19,22 @@
 // @ts-expect-error — shared client module without types
 import { CONTENT_KINDS } from '../../public/js/content-refs.js';
 import { parseStandardRef, refSegmentToUrl } from '../lib/standard-ref-parser.ts';
-import { findBook, getBookInfoBySlug } from '../lib/books-data.ts';
+import { findBook, getBookInfoById, getBookInfoBySlug } from '../lib/books-data.ts';
+import { toUrlSlug } from '../lib/url-utils.ts';
 import { lhref } from '../lib/i18n.ts';
 
-type SegmentType =
-  | 'text'
-  | 'vers'
-  | 'ref'
-  | 'manuskript'
-  | 'tema'
-  | 'person'
-  | 'profeti'
-  | 'parallell'
-  | 'historie'
-  | 'tall'
-  | 'dag';
+type SegmentType = string;
 
 interface Segment {
   type: SegmentType;
   value: string;
 }
+
+const KINDS = ['vers', 'ref', 'andakt', ...Object.keys(CONTENT_KINDS)].join('|');
+
+const slugOf = (id: number) => { const book = getBookInfoById(id); return book && toUrlSlug(book.short_name); };
+/** The address of what a reference leads to. Null: there is no such thing. */
+export const contentPath = (kind: string, id: string): string | null => CONTENT_KINDS[kind].path(id, slugOf);
 
 /**
  * The text without the bracket codes, for a place that cannot hold a link: a
@@ -46,7 +42,7 @@ interface Segment {
  * a sentence is dropped; one in the middle of it is read as its label.
  */
 export function withoutRefCodes(text: string): string {
-  const code = String.raw`\[(?:vers|ref|manuskript|andakt|tema|person|profeti|parallell|historie|tall|dag):([^\]]+)\]`;
+  const code = String.raw`\[(?:${KINDS}):([^\]]+)\]`;
   return text
     .replace(new RegExp(String.raw`\s*\(${code}\)`, 'g'), '')
     .replace(new RegExp(String.raw`(?<=[.!?»”"])\s*${code}(?=\s|$)`, 'g'), '')
@@ -57,7 +53,7 @@ export function withoutRefCodes(text: string): string {
 // ── Klammer-parsing (identisk logikk med gamle parseSegments) ──
 
 function parseSegments(content: string): Segment[] {
-  const pattern = /\[(vers|ref|manuskript|andakt|tema|person|profeti|parallell|historie|tall|dag):([^\]]+)\]/g;
+  const pattern = new RegExp(String.raw`\[(${KINDS}):([^\]]+)\]`, 'g');
   const segments: Segment[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -204,7 +200,7 @@ function VerseRefLink({ refStr, isLegacy, customLabel }: { refStr: string; isLeg
         href={lhref(`/${parsed.slug}/${parsed.chapter}#v${parsed.verse}`)}
         class="inline-ref"
         data-ref={`${parsed.shortName} ${parsed.chapter},${parsed.verse}`}
-        title={`Vis ${displayLabel}`}
+       
       >
         {displayLabel}
       </a>
@@ -217,7 +213,7 @@ function VerseRefLink({ refStr, isLegacy, customLabel }: { refStr: string; isLeg
   const first = segments[0];
   const url = first ? refSegmentToUrl(first) : '#';
   return (
-    <a href={lhref(url)} class="inline-ref" data-ref={ref} data-bible={bibleOverride} title={`Vis ${displayLabel}`}>
+    <a href={lhref(url)} class="inline-ref" data-ref={ref} data-bible={bibleOverride}>
       {displayLabel}
     </a>
   );
@@ -251,19 +247,13 @@ export function InlineRefs({ text }: InlineRefsProps) {
             </a>
           );
         }
-        if (
-          seg.type === 'tema' ||
-          seg.type === 'person' ||
-          seg.type === 'profeti' ||
-          seg.type === 'parallell' ||
-          seg.type === 'historie' ||
-          seg.type === 'tall' ||
-          seg.type === 'dag'
-        ) {
+        if (seg.type !== 'text') {
           const { val, label } = splitLabel(seg.value);
           const displayLabel = label || val;
+          const path = contentPath(seg.type, val);
+          if (!path) return <>{displayLabel}</>;
           return (
-            <a href={lhref(CONTENT_KINDS[seg.type].path(val))} class="inline-ref-resource" title={`Vis ${displayLabel}`}>
+            <a href={lhref(path)} class="inline-ref-resource">
               {displayLabel}
             </a>
           );

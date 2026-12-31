@@ -1,16 +1,55 @@
-// What can be put into a text (#582): everything that has a name and a page, and the words that
+// What can be put into a text (#581, #582): everything that has a name and a page, and the words that
 // are explained. A search among names, so what is named like the query comes first, and what only
-// mentions it is left out.
+// mentions it is left out. The kinds are those in public/js/content-refs.js.
 
 import {
-  getImportantWordsNamed, searchDays, searchGospelParallels, searchNumberSymbolism, searchPersons, searchProphecies, searchStories, searchThemes,
+  getAllDays, getGospelParallels, getAllNumberSymbolism, getAllPersonsData, getAllReadingPlansList, getAllStories, getAllThemes, getBibleTimeline,
+  getImportantWordsNamed, getProphecies, themeTitle, type DayData, type NumberSymbolismData,
 } from './bible.ts';
+import { booksData, bookName } from './books-data.ts';
+import { atlas, hasMap } from './chapter-map.ts';
+import { remembered } from './content-cache.ts';
+import { currentLocale, tCtx } from './i18n.ts';
+import { currentContentLanguage } from './lang.ts';
 import { searchFold } from './search-fold.ts';
+import { parseStandardRef } from './standard-ref-parser.ts';
+import { verseRefName } from './verse-ref-label.ts';
+import { walkWords } from './walk-words.ts';
 
 export interface ContentHit { kind: string; id: string; title: string; line: string }
 
+/** Of each kind, when all are asked for; and of one, when it alone is. */
 const PER_KIND = 5;
+const OF_ONE = 100;
+const MOST = 1000;
 const LINE = 140;
+
+const short = (line: string) => (line.length <= LINE ? line : `${line.slice(0, LINE).trimEnd()}…`);
+
+/** Every name there is in this language, in the order each kind is shown on its own page. */
+const names = (): Promise<ContentHit[]> => remembered(`content-names/${currentLocale()}/${currentContentLanguage()}`, async () => {
+  const [persons, stories, themes, days, prophecies, parallels, numbers, plans, { periods, events }, { stops }] = await Promise.all([
+    getAllPersonsData(), getAllStories(), getAllThemes(), getAllDays(), getProphecies(), getGospelParallels(), getAllNumberSymbolism(), getAllReadingPlansList(),
+    getBibleTimeline(), walkWords(tCtx()),
+  ]);
+  return [
+    persons.map((p) => ({ kind: 'person', id: p.id, title: p.name, line: p.title })).sort((a, b) => a.title.localeCompare(b.title, currentLocale())),
+    stories.map((s) => ({ kind: 'historie', id: s.slug, title: s.title, line: s.description ?? '' })),
+    themes.map((s) => ({ kind: 'tema', id: s.name, title: themeTitle(s).split(' - ')[0]!, line: '' })),
+    atlas(currentLocale()).places.map(([id, name]) => ({ kind: 'kart', id: `all/${id}`, title: name, line: '' })),
+    periods.flatMap((period) => [
+      { kind: 'tid', id: period.id, title: period.name, line: period.description ?? '' },
+      ...events.filter((e) => e.period_id === period.id).map((e) => ({ kind: 'tid', id: `${period.id}/${e.id}`, title: e.title, line: e.year_display ?? '' })),
+    ]),
+    stops.map((stop) => ({ kind: 'vandring', id: stop.id, title: stop.title, line: stop.when })),
+    days.map((d) => ({ kind: 'dag', id: d.id, title: d.name, line: (JSON.parse(d.content) as DayData).description ?? '' })),
+    prophecies.map((p) => ({ kind: 'profeti', id: String(p.id), title: p.title, line: p.explanation ?? '' })),
+    parallels.map((p) => ({ kind: 'parallell', id: String(p.id), title: p.title, line: p.section?.name ?? '' })),
+    numbers.map((n) => ({ kind: 'tall', id: String(n.number), title: String(n.number), line: (JSON.parse(n.content) as NumberSymbolismData).meaning })),
+    plans.map((p) => ({ kind: 'plan', id: p.id, title: p.name, line: p.description ?? '' })),
+    booksData.map((b) => ({ kind: 'bok', id: String(b.id), title: bookName(b), line: '' })),
+  ].flat().map((hit) => ({ ...hit, line: short(hit.line) }));
+});
 
 /** 0: the name is the query, 1: it begins with it, 2: a word in it does, 3: it is somewhere in it. */
 function nearness(title: string, query: string): number {
@@ -21,28 +60,29 @@ function nearness(title: string, query: string): number {
   return name.includes(query) ? 3 : 4;
 }
 
-export async function searchContent(written: string): Promise<ContentHit[]> {
+/** «Acts 13»: the map of that chapter. */
+function chapterMapHit(written: string): ContentHit[] {
+  const { bookId, chapter } = parseStandardRef(written)[0] ?? {};
+  return bookId && chapter && hasMap(bookId, chapter) ? [{ kind: 'kart', id: `${bookId}.${chapter}`, title: `${tCtx()('fig.map')}: ${verseRefName(bookId, chapter)}`, line: '' }] : [];
+}
+
+/** `kind`: only that one. Without a query it is all there is of it. */
+export async function searchContent(written: string, kind?: string): Promise<ContentHit[]> {
   const query = searchFold(written.trim());
-  const [stories, themes, persons, words, prophecies, parallels, numbers, days] = await Promise.all([
-    searchStories(written), searchThemes(written), searchPersons(written), getImportantWordsNamed(written),
-    searchProphecies(written), searchGospelParallels(written), searchNumberSymbolism(written), searchDays(written),
-  ]);
-  const hits = [
-    stories.map((s) => ({ kind: 'historie', id: s.slug, title: s.title, line: s.description ?? '' })),
-    themes.map((s) => ({ kind: 'tema', id: s.name, title: (JSON.parse(s.content) as { title?: string }).title ?? s.name, line: '' })),
-    persons.map((p) => ({ kind: 'person', id: p.id, title: p.name, line: p.title })),
-    words.map((w) => ({ kind: 'ord', id: w.word, title: w.word, line: w.explanation })),
-    prophecies.map((p) => ({ kind: 'profeti', id: String(p.id), title: p.title, line: p.explanation ?? '' })),
-    parallels.map((p) => ({ kind: 'parallell', id: String(p.id), title: p.title, line: p.section_name ?? '' })),
-    numbers.map((n) => ({ kind: 'tall', id: String(n.number), title: String(n.number), line: n.meaning })),
-    days.map((d) => ({ kind: 'dag', id: d.id, title: d.name, line: d.description ?? '' })),
-  ].flatMap((kind) =>
-    kind
-      .map((hit) => ({ hit, near: nearness(hit.title, query) }))
-      .filter(({ near }) => near < 4)
-      .sort((a, b) => a.near - b.near)
-      .slice(0, PER_KIND));
-  return hits
-    .sort((a, b) => a.near - b.near)
-    .map(({ hit }) => ({ ...hit, line: hit.kind === 'ord' || hit.line.length <= LINE ? hit.line : `${hit.line.slice(0, LINE).trimEnd()}…` }));
+  const isAsked = (one: string) => !kind || one === kind;
+  if (!query) return kind ? (await names()).filter((hit) => hit.kind === kind).slice(0, MOST) : [];
+  const [named, words] = await Promise.all([names(), isAsked('ord') ? getImportantWordsNamed(written) : []]);
+  const near = [...named, ...words.map((w) => ({ kind: 'ord', id: w.word, title: w.word, line: w.explanation }))]
+    // Of a number the number itself, not every name with the digit in it.
+    .filter((hit) => isAsked(hit.kind) && (hit.kind !== 'tall' || hit.id === query))
+    .map((hit) => ({ hit, near: nearness(hit.title, query) }))
+    .filter(({ near }) => near < 4)
+    .sort((a, b) => a.near - b.near);
+  const seen = new Map<string, number>();
+  const hits = near.filter(({ hit }) => {
+    const n = (seen.get(hit.kind) ?? 0) + 1;
+    seen.set(hit.kind, n);
+    return n <= (kind ? OF_ONE : PER_KIND);
+  });
+  return [...(isAsked('kart') ? chapterMapHit(written) : []), ...hits.map(({ hit }) => hit)];
 }
