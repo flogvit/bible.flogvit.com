@@ -4,6 +4,7 @@
 
 **New features**
 - The walk through time tells the whole of Genesis. Cain and Abel, the ark being built, the rainbow, Babel, and the stories of Abraham, Isaac, Jacob and Joseph unfold at their stops, without words.
+- The walk goes on through the way out of Egypt and the time of the judges. From Israel in slavery to the Passover night, Sinai, the spies and the death of Moses, and on over the Jordan to Deborah, Ruth, Samuel and Samson, nineteen more stops unfold into their stories.
 
 ## 2026-12-31 — Your own reading plans, and what fits in the time you have
 
