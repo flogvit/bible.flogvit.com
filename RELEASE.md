@@ -13,6 +13,7 @@
 
 **Bug fixes**
 - «#Title» without a space is now a heading, and headings are larger than the text.
+
 ## 2026-12-31 — The kings on the walk
 
 **New features**
