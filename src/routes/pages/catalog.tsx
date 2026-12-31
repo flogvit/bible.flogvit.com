@@ -93,13 +93,13 @@ async function renderCatalog(c: Context<AppEnv>, page: number, shelf: Published)
           <div class="user-list">
             {items.map((p) => (
               <a class="user-card" href={lhref(`${CATALOG_PATHS[shelf]}/${p.slug}`)}>
-                <span class="user-card-title">{p.title}</span>
+                <span class="user-card-title" data-proper-names>{p.title}</span>
                 <span class="user-card-meta">
                   {p.authorName ? t('pub.by', { name: p.authorName }) : t('pub.byAnonymous')}
                   {p.decidedAt != null ? ` · ${fmtDate(p.decidedAt)}` : ''}
                   {shelf === 'readingPlans' && ` · ${t('u.planDays', { n: planIn(p)!.readings.length })}`}
                 </span>
-                {shelf === 'readingPlans' && planIn(p)!.description && <span class="user-card-about">{planIn(p)!.description}</span>}
+                {shelf === 'readingPlans' && planIn(p)!.description && <span class="user-card-about" data-proper-names>{planIn(p)!.description}</span>}
               </a>
             ))}
           </div>
