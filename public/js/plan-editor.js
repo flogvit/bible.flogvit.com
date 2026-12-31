@@ -34,7 +34,8 @@ else {
 }
 
 function start() {
-  const { refBooks, placeLabel, readRef, refLabel, refTag } = refText(root);
+  const texts = refText(root);
+  const { refBooks, placeLabel, readRef, refLabel, refTag } = texts;
   const name = $('name');
   const about = $('about');
   const list = $('days');
@@ -260,7 +261,7 @@ function start() {
     });
 
     insertContent($$('[data-insert]'), {
-      t, readRef, refTag,
+      t, texts,
       onInsert(put) {
         // Where the writing was, on lines of its own.
         const [before, after] = [text.value.slice(0, text.selectionStart).trimEnd(), text.value.slice(text.selectionEnd).trimStart()];

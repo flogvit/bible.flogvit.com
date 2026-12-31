@@ -3,6 +3,7 @@
 // (src/lib/ref-data.ts). The server's own is views/markdown.tsx.
 
 import { CONTENT_KINDS, contentRef } from './content-refs.js';
+import { linePieces, textParts } from './manuscript-text.js';
 import { langParam, localeHref, readStrings } from './locale.js';
 import { el } from './dom.js';
 import { verseHash } from './verse-hash.js';
@@ -54,6 +55,10 @@ export function refText(root) {
     const label = refLabel(book, chapter, start, end);
     return label.replace('–', '-') === ref ? `[ref:${ref}]` : `[ref:${ref}|${label}]`;
   }
+  function chapterTag(book, chapter) {
+    const [ref, label] = [`${book.written} ${chapter}`, `${book.name} ${chapter}`];
+    return label === ref ? `[ref:${ref}]` : `[ref:${ref}|${label}]`;
+  }
   /** What stands inside the brackets → the place, or null when it is not one passage of verses. */
   function readRef(inside) {
     const m = /^(.+?)\s+(\d+)[,:](\d+)(?:[-–](\d+))?$/.exec(inside.split('|')[0].split('@')[0].trim());
@@ -62,11 +67,18 @@ export function refText(root) {
     const start = Number(m[3]);
     return { book, chapter: Number(m[2]), start, end: Math.max(start, Number(m[4]) || 0) };
   }
+  /** A whole chapter: `John 3`. */
+  function readChapter(inside) {
+    const m = /^(.+?)\s+(\d+)$/.exec(inside.split('|')[0].trim());
+    const book = m && refBooks.find((b) => [b.written, b.abbr, b.name, b.slug].some((n) => plain(n) === plain(m[1])));
+    return book ? { book, chapter: Number(m[2]) } : null;
+  }
   function refLink(inside) {
     const [ref, label] = inside.split('|');
     const r = readRef(inside);
+    const whole = r ? null : readChapter(inside);
     const a = el('a', 'inline-ref', label || ref.split('@')[0]);
-    a.href = localeHref(r ? `/${r.book.slug}/${r.chapter}${verseHash(r.start, r.end)}` : `/sok?q=${encodeURIComponent(ref.split('@')[0])}`);
+    a.href = localeHref(r ? `/${r.book.slug}/${r.chapter}${verseHash(r.start, r.end)}` : whole ? `/${whole.book.slug}/${whole.chapter}` : `/sok?q=${encodeURIComponent(ref.split('@')[0])}`);
     a.dataset.ref = ref.split('@')[0];
     return a;
   }
@@ -77,57 +89,68 @@ export function refText(root) {
   }
   /** Without a network the reference stands alone. */
   function fillQuotes(node) {
-    for (const quote of node.querySelectorAll('[data-quote]')) {
+    for (const quote of node.dataset?.quote ? [node] : node.querySelectorAll('[data-quote]')) {
       textOf(readRef(quote.dataset.quote)).then((text) => (quote.querySelector('p').textContent = text)).catch(() => {});
     }
   }
 
-  // Liten, avhengighetsfri markdown → DOM. Håndterer overskrifter, fet/kursiv,
-  // lister, [ref:...] → lenke, og avsnitt. (Ingen innerHTML med brukertekst.)
+  /**
+   * The text as it becomes (manuscript-text.js): the same as views/markdown.tsx on the server. Never innerHTML.
+   * Each part has `data-line`, the line of the text it begins on.
+   */
   function renderMarkdown(text) {
     const frag = document.createDocumentFragment();
-    const lines = String(text || '').split('\n');
-    let list = null;
-    const flushList = () => {
-      if (list) frag.appendChild(list);
-      list = null;
-    };
-    for (const raw of lines) {
-      const line = raw.trimEnd();
-      const h = line.match(/^(#{1,4})\s+(.*)$/);
-      if (h) {
-        flushList();
-        const tag = 'h' + Math.min(6, h[1].length + 1);
-        frag.appendChild(inlineInto(el(tag), h[2]));
-        continue;
-      }
-      const li = line.match(/^[-*]\s+(.*)$/);
-      if (li) {
-        if (!list) list = el('ul');
-        list.appendChild(inlineInto(el('li'), li[1]));
-        continue;
-      }
-      flushList();
-      if (line.trim() === '') continue;
-      // A reference alone on its line is the verse itself.
-      const alone = /^\[ref:([^\]]+)\]$/.exec(line.trim());
-      if (alone && readRef(alone[1])?.start) {
-        const quote = el('blockquote', 'ms-quote');
-        quote.dataset.quote = alone[1];
-        quote.append(el('p', 'mv-text'), refLink(alone[1]));
-        frag.appendChild(quote);
-        continue;
-      }
-      const content = contentRef(line);
-      frag.appendChild(content ? contentCard(content) : inlineInto(el('p'), line));
+    for (const part of textParts(text)) {
+      const node = partNode(part);
+      node.dataset.line = part.line;
+      frag.append(node);
     }
-    flushList();
     return frag;
   }
+  function partNode(part) {
+    switch (part.kind) {
+      case 'heading': return inlineInto(el(`h${Math.min(6, part.level + 1)}`), part.text);
+      case 'list': {
+        const list = el(part.start === null ? 'ul' : 'ol');
+        if (part.start > 1) list.start = part.start;
+        list.append(...part.items.map((item) => inlineInto(el('li'), item)));
+        return list;
+      }
+      case 'quote': {
+        const quote = el('blockquote', 'ms-said');
+        quote.append(...part.lines.map((line) => inlineInto(el('p'), line)));
+        return quote;
+      }
+      case 'picture': return picture(part);
+      case 'content': return contentCard(part.content);
+      case 'passage': {
+        // Without a verse it is a whole chapter, and stays a reference.
+        if (!readRef(part.inside)?.start) return inlineInto(el('p'), `[ref:${part.inside}]`);
+        const quote = el('blockquote', 'ms-quote');
+        quote.dataset.quote = part.inside;
+        quote.append(el('p', 'mv-text'), refLink(part.inside));
+        return quote;
+      }
+      default: return inlineInto(el('p'), part.text);
+    }
+  }
 
+  function picture({ url, text }) {
+    const figure = el('figure', 'ms-picture');
+    const img = el('img');
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.alt = text;
+    img.src = url;
+    figure.append(img, ...(text ? [el('figcaption', null, text)] : []));
+    return figure;
+  }
+
+  const slugOf = (id) => refBooks.find((b) => b.id === id)?.slug;
   const contentLink = ({ kind, id, name }) => {
     const a = el('a', null, name);
-    a.href = localeHref(CONTENT_KINDS[kind].path(id));
+    const path = CONTENT_KINDS[kind].path(id, slugOf);
+    if (path) a.href = localeHref(path);
     return a;
   };
   /** Alone on its line it is a card that says what it is, as in views/markdown.tsx. */
@@ -138,22 +161,28 @@ export function refText(root) {
     return a;
   }
 
-  // Inline-parsing: **fet**, *kursiv*, [ref:...]. Setter tekst trygt (textContent).
+  /** The words of a line, with what is bold, italic, a reference or a link. */
   function inlineInto(node, text) {
-    const re = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[ref:([^\]]+)\]|(\[\w+:[^\]]+\])/g;
-    let last = 0;
-    let m;
-    while ((m = re.exec(text))) {
-      if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
-      if (m[1]) node.appendChild(el('strong', null, m[1]));
-      else if (m[2]) node.appendChild(el('em', null, m[2]));
-      else if (m[3]) node.appendChild(refLink(m[3]));
-      else node.append(contentRef(m[4]) ? contentLink(contentRef(m[4])) : m[4]);
-      last = re.lastIndex;
+    for (const { kind, text: words, url } of linePieces(text)) {
+      if (kind === 'plain') node.append(...refsIn(words));
+      else if (kind === 'both') node.append(withIn(el('strong'), withIn(el('em'), ...refsIn(words))));
+      else if (kind === 'link') {
+        const a = el('a', null, words);
+        a.href = url;
+        a.rel = 'noopener noreferrer';
+        node.append(a);
+      } else node.append(withIn(el(kind === 'bold' ? 'strong' : 'em'), ...refsIn(words)));
     }
-    if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
     return node;
   }
+  const withIn = (node, ...inside) => { node.append(...inside); return node; };
+  /** Text with references in brackets → text and links. */
+  const refsIn = (text) => text.split(/(\[\w+:[^\]]+\])/).filter(Boolean).map((piece) => {
+    const passage = /^\[ref:([^\]]+)\]$/.exec(piece);
+    if (passage) return refLink(passage[1]);
+    const content = contentRef(piece);
+    return content ? contentLink(content) : piece;
+  });
 
-  return { refBooks, placeLabel, placeHref, readRef, refLabel, refTag, textOf, fillQuotes, renderMarkdown };
+  return { refBooks, placeLabel, placeHref, readRef, readChapter, refLabel, refTag, chapterTag, partNode, textOf, fillQuotes, renderMarkdown };
 }

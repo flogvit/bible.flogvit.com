@@ -6,13 +6,14 @@ import { Hono } from 'hono';
 import type { AppEnv, SessionUser } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
-import { bookName, booksData } from '../../lib/books-data.ts';
+import { bookName } from '../../lib/books-data.ts';
 import { layoutProps, lhref, makeT, tFor, type Locale } from '../../lib/i18n.ts';
 import { refData } from '../../lib/ref-data.ts';
 import { verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { FELLES_CSS } from '../../views/felles.tsx';
 import { Icon } from '../../views/icons.tsx';
 import { Mine } from '../../views/mine.tsx';
+import { bibleParts, PlacePicker } from '../../views/place-picker.tsx';
 import { PlanStart, PlanToday } from '../../views/plan.tsx';
 
 const r = new Hono<AppEnv>();
@@ -26,10 +27,7 @@ const Back = ({ label }: { label: string }) => (
 function PlanEditor(props: { id?: string; user: SessionUser | null; locale: Locale; path: string }) {
   const t = makeT(props.locale);
   const title = props.id ? t('op.edit') : t('op.new');
-  const parts = [
-    { name: t('st.ot'), books: booksData.filter((b) => b.testament === 'OT') },
-    { name: t('st.nt'), books: booksData.filter((b) => b.testament === 'NT') },
-  ];
+  const parts = bibleParts();
   return (
     <Layout locale={props.locale} path={props.path} book={PAGE_BOOK.plans} noindex
       title={`${title} — FLOGVIT.bible`} description={t('op.lead')}
@@ -96,26 +94,7 @@ function PlanEditor(props: { id?: string; user: SessionUser | null; locale: Loca
         <template data-pe-day>
           <div class="pe-day">
             <div class="mv-items" data-places></div>
-            <div data-pick>
-              <select class="mv-field" data-pick-book aria-label={t('op.pickBook')}>
-                <option value="">{t('op.pickBook')}</option>
-                {parts.map((part) => (
-                  <optgroup label={part.name}>
-                    {part.books.map((b) => <option value={b.id}>{bookName(b)}</option>)}
-                  </optgroup>
-                ))}
-              </select>
-              <div class="pe-cells" role="group" aria-label={t('op.pickChapters')} data-pick-chapters hidden></div>
-              <div data-pick-verses hidden>
-                <div class="pe-pick-head">
-                  <h3 data-pick-name></h3>
-                  <button type="button" class="fl-chip" data-pick-whole>{t('op.wholeChapter')}</button>
-                </div>
-                <p class="mv-under">{t('op.pickHint')}</p>
-                <p class="mv-under" data-pick-answer role="status"></p>
-                <ol class="pe-verses" data-pick-list></ol>
-              </div>
-            </div>
+            <PlacePicker />
             <form class="pe-place">
               <input type="text" class="mv-field" autocomplete="off" aria-label={t('op.place')}
                 placeholder={t('op.placePh', { ref: `${verseRefLabel(43, 3)}, ${verseRefLabel(45, 8, 1, 11)}` })} />

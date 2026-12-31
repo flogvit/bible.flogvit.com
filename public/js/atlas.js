@@ -450,7 +450,7 @@ export function start(dialog) {
       field.focus({ preventScroll: true });
       size();
       home(true);
-      if (place) visit(byId.get(place), true);
+      if (byId.has(place)) visit(byId.get(place), true);
       draw();
     },
   };

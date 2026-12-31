@@ -154,6 +154,13 @@ document.addEventListener('click', (e) => {
   openAtlas(link, art.querySelector('.map'), chip?.dataset.atlasPlace);
 });
 
+// `/kart#<place>`: the large map, at that place (#581).
+{
+  const art = document.querySelector('.atlas-page .fig-art');
+  const place = location.hash.slice(1);
+  if (art && place) openAtlas(art.querySelector('[data-open-atlas]'), art.querySelector('.map'), place);
+}
+
 for (const root of document.querySelectorAll('[data-figures]')) {
   const buttons = [...root.querySelectorAll('.figs-row > a')];
   const opened = new Map();
