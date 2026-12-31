@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-31 — A new Norwegian translation, and the chapter read aloud
+
+**New features**
+- The Kingdom Holding translation of 2026 is among the editions: all 66 books in modern Norwegian, close to the Hebrew, Aramaic and Greek, with the translator's comments (in English) on the verses. It is made by Kingdom Holding AS.
+- Each of its chapters has a link that plays that chapter on Spotify.
+
 ## 2026-12-31 — Five more stories on the walk
 
 **New features**

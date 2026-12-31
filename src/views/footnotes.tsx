@@ -30,7 +30,7 @@ export function Footnotes({ footnotes, defaultOpen = false }: FootnotesProps) {
         {footnotes.map((fn) => (
           <div class="footnote">
             {fn.source && <span class="footnote-source">{tEnum(t, 'fn.', fn.source.toLowerCase())}</span>}
-            <p>{fn.text}</p>
+            <p lang={fn.lang}>{fn.text}</p>
           </div>
         ))}
       </div>

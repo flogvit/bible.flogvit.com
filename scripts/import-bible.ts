@@ -552,7 +552,10 @@ for (const bible of BIBLES) {
   const licensePath = path.join(GENERATE_PATH, 'bibles_raw', bible, 'license.json');
   const metaContent = fs.readFileSync(metaPath, 'utf-8');
   const licenseContent = fs.existsSync(licensePath) ? fs.readFileSync(licensePath, 'utf-8') : null;
-  const contentHash = computeHash(metaContent + (licenseContent ?? ''));
+  // Links to an audiobook, one per chapter (#587); few editions have one.
+  const audioPath = path.join(GENERATE_PATH, 'bibles_raw', bible, 'audio.json');
+  const audioContent = fs.existsSync(audioPath) ? JSON.stringify(JSON.parse(fs.readFileSync(audioPath, 'utf-8'))) : null;
+  const contentHash = computeHash(metaContent + (licenseContent ?? '') + (audioContent ?? ''));
 
   if (unchanged(stats.bibleEditions, 'bible_edition', bible, contentHash)) continue;
 
@@ -567,7 +570,7 @@ for (const bible of BIBLES) {
           lang_iso639_1, lang_iso639_3, script, direction,
           philosophy, tradition, body, year_published,
           testament, books, chapters, verses,
-          license_name, license_spdx, meta, license
+          license_name, license_spdx, meta, license, audio
         ) VALUES (
           ${bible},
           ${meta.name?.native ?? meta.name?.en ?? bible},
@@ -588,7 +591,8 @@ for (const bible of BIBLES) {
           ${license?.license ?? null},
           ${license?.spdx ?? null},
           ${metaContent},
-          ${licenseContent}
+          ${licenseContent},
+          ${audioContent}
         )
       `;
       await setContentHash(tx, 'bible_edition', bible, contentHash);

@@ -403,6 +403,7 @@ export const TABLES: string[] = [
     license_spdx VARCHAR(100),
     meta MEDIUMTEXT NOT NULL,
     license MEDIUMTEXT,
+    audio MEDIUMTEXT,
     INDEX idx_bible_editions_lang (lang_iso639_1)
   ) ENGINE=InnoDB ${CS}`,
 
@@ -1067,6 +1068,10 @@ async function runMigrations(sql: SQL): Promise<void> {
   // Strong's numbers per word (#202); same reason as above, the CREATE misses old bases.
   if (!(await columnExists(sql, 'verses', 'strongs'))) {
     await sql.unsafe('ALTER TABLE verses ADD COLUMN strongs MEDIUMTEXT NULL').simple();
+  }
+  // Where an edition is read aloud, chapter by chapter (#587).
+  if (!(await columnExists(sql, 'bible_editions', 'audio'))) {
+    await sql.unsafe('ALTER TABLE bible_editions ADD COLUMN audio MEDIUMTEXT NULL').simple();
   }
   // The search looks up a Greek or Hebrew word (#382); without this it reads every row, texts and all.
   if ((await indexColumns(sql, 'word4word', 'idx_word4word_word')).length === 0) {
