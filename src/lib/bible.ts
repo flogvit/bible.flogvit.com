@@ -72,6 +72,8 @@ export interface VerseVersion {
 export interface VerseFootnote {
   text: string;
   source?: string;
+  /** The language of the note, where it is not the edition's own (#587). */
+  lang?: string;
 }
 
 export interface Verse {
@@ -2271,6 +2273,21 @@ export interface LicenceCredit {
   license?: string;
   license_url?: string;
   relation: 'translated_from' | 'text';
+}
+
+/** Where an edition is read aloud (free-bible's audio.json, #587): the whole audiobook, and a link per chapter by `<book>-<chapter>`. */
+interface EditionAudio {
+  provider: 'spotify';
+  url: string;
+  chapters: Record<string, string>;
+}
+
+/** The link that plays this chapter, or the whole audiobook where the chapter has none; null for an edition nobody reads aloud. */
+export async function getChapterAudio(edition: string, bookId: number, chapter: number): Promise<string | null> {
+  const [row] = (await getSql()`SELECT audio FROM bible_editions WHERE id = ${edition}`) as { audio: string | null }[];
+  if (!row?.audio) return null;
+  const audio = JSON.parse(row.audio) as EditionAudio;
+  return audio.chapters[`${bookId}-${chapter}`] ?? audio.url;
 }
 
 const EDITION_COLUMNS = `id, name_native, name_en, abbreviation, lang_iso639_1, lang_iso639_3,

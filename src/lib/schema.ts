@@ -403,6 +403,7 @@ export const TABLES: string[] = [
     license_spdx VARCHAR(100),
     meta MEDIUMTEXT NOT NULL,
     license MEDIUMTEXT,
+    audio MEDIUMTEXT,
     INDEX idx_bible_editions_lang (lang_iso639_1)
   ) ENGINE=InnoDB ${CS}`,
 
@@ -1072,6 +1073,10 @@ async function runMigrations(sql: SQL): Promise<void> {
   // Reading plans are in the open catalogue too (#571); what was there before is manuscripts.
   if (!(await columnExists(sql, 'devotional_publications', 'data_type'))) {
     await sql.unsafe("ALTER TABLE devotional_publications ADD COLUMN data_type VARCHAR(50) NOT NULL DEFAULT 'devotionals'").simple();
+  }
+  // Where an edition is read aloud, chapter by chapter (#587).
+  if (!(await columnExists(sql, 'bible_editions', 'audio'))) {
+    await sql.unsafe('ALTER TABLE bible_editions ADD COLUMN audio MEDIUMTEXT NULL').simple();
   }
   // The search looks up a Greek or Hebrew word (#382); without this it reads every row, texts and all.
   if ((await indexColumns(sql, 'word4word', 'idx_word4word_word')).length === 0) {

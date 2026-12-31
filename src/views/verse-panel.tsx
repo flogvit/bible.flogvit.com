@@ -145,7 +145,7 @@ export function VerseRows({ data, bookId, hebrew, lang, t }: { data: VerseDetail
           {footnotes.map((fn) => (
             <div class="fl-item">
               {fn.source && <h4 class="fl-item-ref">{tEnum(t, 'fn.', fn.source.toLowerCase())}</h4>}
-              <p class="fl-item-verse">{fn.text}</p>
+              <p class="fl-item-verse" lang={fn.lang}>{fn.text}</p>
             </div>
           ))}
         </DrillRow>
