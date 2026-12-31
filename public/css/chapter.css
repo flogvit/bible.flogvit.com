@@ -311,6 +311,10 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
 
 /* ── Reading mode: the text and nothing else, on the book's cloth ── */
 
+.rd-listen { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 44px; margin: 8px 0 0; padding: 8px 16px 8px 12px; border: 1px solid var(--line); border-radius: 22px; color: var(--ink); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.rd-listen > svg { flex: none; }
+@media (hover: hover) and (pointer: fine) { .rd-listen:hover { background: var(--hover); } }
+
 .rd-reading .site-header, .rd-reading .rd-bar, .rd-reading .rd-tools, .rd-reading .who, .rd-reading .site-footer, .rd-reading .band-art, .rd-reading .band-now, .rd-reading .band p, .rd-reading .rd-next > svg { display: none; }
 :root.rd-reading.in-book { --paper: var(--a); --surface: var(--d); --ink: var(--t); --ink-2: var(--t); --accent: var(--t); --line: color-mix(in srgb, var(--t) 34%, var(--a)); --paper-2: color-mix(in srgb, var(--t) 12%, var(--a)); --gold-bg: color-mix(in srgb, var(--t) 18%, var(--a)); }
 .rd-reading body { background: var(--a); }

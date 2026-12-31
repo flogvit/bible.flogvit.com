@@ -122,3 +122,11 @@ is read in one language, so the import fills what `nn` does not have with the fi
 (`filled()` and `fileIn()` in `scripts/import-utils.ts`), and says how many. It is for
 people, themes, stories, numbers, days and plans. What is kept per chapter needs nothing: the
 page falls back by itself. Guard: `test/import-filled.test.ts`.
+
+## Lydbok per kapittel (#587)
+
+`bibles_raw/<utgave>/audio.json` i free-bible sier hvor en utgave leses høyt: `url` er
+hele lydboka, `chapters` har én lenke per kapittel (`"43-3"`). Importen legger den i
+`bible_editions.audio`, og kapittelsiden viser lenka bare når den utgaven vises
+(`getChapterAudio()`). En ny utgave med lydbok trenger bare fila. `bibel2026` er
+CC BY-NC-ND: teksten endres aldri hos oss, og den kan ikke brukes i noe som koster penger.

@@ -76,6 +76,7 @@ import {
   offlineEditions,
   defaultBibleForLanguage,
   editionLang,
+  getChapterAudio,
   chaptersInEdition,
   editionsWithChapter,
   langDir,
@@ -932,7 +933,7 @@ r.get('/:book/:chapter', async (c) => {
   // The sheet offers only editions that have this chapter (#221, #238): Tyndale
   // on Isaiah, or JPS on John 3, led to a 404. `next` is a chapter of this book
   // or the first of another, so it is among the links already.
-  const [inOrder, queryTo, nextSummary] = await Promise.all([
+  const [inOrder, queryTo, nextSummary, audio] = await Promise.all([
     offlineEditions(contentLang),
     choice.queryForLinks([
       ...booksData.map((b) => ({ book: b, chapter: 1 })),
@@ -940,6 +941,8 @@ r.get('/:book/:chapter', async (c) => {
       ...(prev ? [prev] : []),
     ]),
     next ? getChapterSummary(next.book.id, next.chapter, contentLang) : null,
+    // Of the edition shown, and of no other (#587).
+    userBible ? null : getChapterAudio(bible, book.id, chapter),
   ]);
   const editions = inOrder.flatMap((e) => (withChapter.has(e.id) ? (editionById.get(e.id) ?? []) : []));
   const locale = c.get('locale');
@@ -1029,6 +1032,13 @@ r.get('/:book/:chapter', async (c) => {
             <p class="chapter-untranslated" data-untranslated>
               {t('rd.untranslated')}
             </p>
+          )}
+
+          {audio && (
+            <a class="rd-listen" href={audio} target="_blank" rel="noopener" data-chapter-audio>
+              <Icon name="play" size={18} />
+              {t('rd.listenSpotify')}
+            </a>
           )}
 
           {/* Vises kun mens et utvalg står inne i versene (reading.js). */}

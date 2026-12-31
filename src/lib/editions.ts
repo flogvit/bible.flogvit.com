@@ -43,6 +43,8 @@ export const IMPORTED_BIBLES = [
   // #202: the source texts as editions of their own (the owner's choice 18.11),
   // and the first edition with Strong's numbers beside the words.
   'hebrew', 'wlc', 'tr', 'asvs',
+  // #587: given to us by its publisher, Kingdom Holding AS (bibelen.ai).
+  'bibel2026',
 ] as const;
 
 // De som alt er nummerert som osnb, og lagres som de er. Alle andre flyttes til
@@ -50,7 +52,9 @@ export const IMPORTED_BIBLES = [
 // Dette er også våre EGNE utgaver, og de går foran de høstede i språkets
 // rekkefølge (readableBibleCandidates): en engelsk leser skal få OSEN, ikke den
 // første engelske i alfabetet.
-export const OSNB_NUMBERED = ['osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfi', 'osfr', 'osde', 'sblgnt', 'tanach'] as const;
+//
+// bibel2026 has the same numbers from its publisher, and its licence (ND) allows no other.
+export const OSNB_NUMBERED = ['osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfi', 'osfr', 'osde', 'sblgnt', 'tanach', 'bibel2026'] as const;
 
 /** Våre egne oversettelser, som står først for sitt språk. */
 export const OWN_EDITIONS = ['osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfi', 'osfr', 'osde'] as const;
@@ -108,6 +112,7 @@ export const EDITION_LABELS: Record<ImportedBible, string> = {
   elberfelder_1905: 'Elberfelder 1905, German',
   elberfelder_1871: 'Elberfelder 1871, German',
   dnb30: 'Bibelselskapet 1930, Norwegian Bokmål',
+  bibel2026: 'Kingdom Holding 2026, modern Norwegian Bokmål',
   erv: 'English Revised Version',
   finn: 'Finnish 1776',
   geneva: 'Geneva Bible, English',
