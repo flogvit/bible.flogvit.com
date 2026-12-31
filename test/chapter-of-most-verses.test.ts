@@ -1,7 +1,10 @@
 /** What stands beside the text belongs to the chapter most of the verses are in (#561). */
-import { describe, expect, test } from 'bun:test';
+import { describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { mainOsnbChapter, mapChapter } from '../src/lib/verse-mapper.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const app = createApp();
 const summary = async (query: string) => ((await (await app.request(`/api/chapter?${query}`)).json()) as { summary: string }).summary;
