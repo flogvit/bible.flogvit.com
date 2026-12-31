@@ -25,7 +25,7 @@
 // Alt ANNET som feiler er fortsatt en ekte feil. Ser du «CDP-tidsavbrudd» nå,
 // er det ikke sandkassen: den navngir seg selv.
 
-const CANDIDATES = [
+const candidates = () => [
   process.env.CHROME_BIN,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -34,12 +34,12 @@ const CANDIDATES = [
   '/usr/bin/chromium-browser',
 ].filter(Boolean) as string[];
 
-async function findChrome(): Promise<string> {
-  for (const p of CANDIDATES) {
+export async function findChrome(): Promise<string> {
+  for (const p of candidates()) {
     if (await Bun.file(p).exists()) return p;
   }
   throw new Error(
-    `Fant ingen Chrome for layout-vakten. Prøvde:\n  ${CANDIDATES.join('\n  ')}\n` +
+    `Fant ingen Chrome for layout-vakten. Prøvde:\n  ${candidates().join('\n  ')}\n` +
       'Sett CHROME_BIN til en Chrome/Chromium-binær.',
   );
 }
@@ -128,6 +128,29 @@ const CLOSE_TAB_MS = 5_000;
 /** After the caller's own function timed out: does the tab still answer at all (#371)? */
 const STILL_ANSWERS_MS = 5_000;
 
+/** How long a Chrome may say nothing at all before it is stopped and started once more. Two starts (15 + 30 s) end before a hook's 60 s cap. */
+const SILENT_MS = 15_000;
+
+/** Chrome has not said one word since it was started. */
+export class SilentChrome extends Error {}
+
+/**
+ * A Chrome that says nothing at all is started once more, and that is said aloud (#607).
+ * One that says something is not: that is an answer, and the next one would say the same.
+ */
+export async function startAgainIfSilent<T>(
+  start: (silentMs: number) => Promise<T>,
+  warn: (msg: string) => void = (msg) => console.warn(msg),
+): Promise<T> {
+  try {
+    return await start(SILENT_MS);
+  } catch (err) {
+    if (!(err instanceof SilentChrome)) throw err;
+    warn(`⚠︎ ${err.message} Stopping it and starting once more (#607).`);
+    return start(Infinity);
+  }
+}
+
 /** A CDP call that got no answer in time, apart from every error that IS an answer. */
 class CdpTimeout extends Error {}
 
@@ -212,10 +235,10 @@ export class Chrome {
   }
 
   static launch(): Promise<Chrome> {
-    return launchWithSandboxFallback((noSandbox) => Chrome.attemptLaunch(noSandbox));
+    return launchWithSandboxFallback((noSandbox) => startAgainIfSilent((silentMs) => Chrome.attemptLaunch(noSandbox, silentMs)));
   }
 
-  private static async attemptLaunch(noSandbox: boolean): Promise<LaunchAttempt<Chrome>> {
+  private static async attemptLaunch(noSandbox: boolean, silentMs: number): Promise<LaunchAttempt<Chrome>> {
     const bin = await findChrome();
     const userDataDir = `${process.env.TMPDIR ?? '/tmp'}/bibel-layout-${process.pid}-${Bun.nanoseconds()}`;
     const proc = Bun.spawn(
@@ -244,7 +267,12 @@ export class Chrome {
     );
 
     const stderr = new StderrWatcher(proc);
-    const wsUrl = await stderr.devToolsUrl();
+    const wsUrl = await stderr.devToolsUrl(silentMs).catch(async (err) => {
+      proc.kill('SIGKILL');
+      await proc.exited;
+      await Bun.$`rm -rf ${userDataDir}`.quiet().nothrow();
+      throw err;
+    });
     const ws = new WebSocket(wsUrl);
     await new Promise<void>((res, rej) => {
       ws.onopen = () => res();
@@ -803,12 +831,14 @@ class StderrWatcher {
     for (const w of this.waiters.splice(0)) w();
   }
 
-  async devToolsUrl(): Promise<string> {
-    const deadline = Date.now() + 30_000;
+  async devToolsUrl(silentMs: number): Promise<string> {
+    const started = Date.now();
+    const deadline = started + 30_000;
     for (;;) {
       const m = this.tail.match(/ws:\/\/\S+/);
       if (m) return m[0];
       if (Date.now() >= deadline) break;
+      if (!this.tail && Date.now() - started >= silentMs) throw new SilentChrome(`Chrome said nothing for ${silentMs / 1000} s after it was started.`);
       await Promise.race([new Promise<void>((res) => this.waiters.push(res)), Bun.sleep(100)]);
     }
     throw new Error(`Chrome annonserte aldri en DevTools-adresse. stderr:\n${this.tail}`);
