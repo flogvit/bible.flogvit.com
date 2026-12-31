@@ -9,9 +9,10 @@ import { recordRead, mergeProgress, heatLevel } from './reading-progress.js';
 import { readStrings, localeHref, langParam } from './locale.js';
 import { el } from './dom.js';
 import { parseVerseListRef, verseListRef, withRef } from './verse-list.js';
-import { verseHash } from './verse-hash.js';
 import { collectMine, countMine, mineHtml, refsOf } from './mine.js';
 import * as plan from './reading-plan.js';
+import { REF_TAG, readTexts, refText, verseTexts } from './ref-text.js';
+import { publishBlock, shareBlock } from './share-blocks.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON, writeJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
@@ -44,72 +45,8 @@ function showList(root, hasItems) {
   }
 }
 
-/** The text of verses, as a Map of `book-chapter-verse`. Asked once per verse on this page. */
-const verseTexts = new Map();
-async function readTexts(refs) {
-  const missing = refs.filter((r) => r.verses.some((v) => !verseTexts.has(`${r.bookId}-${r.chapter}-${v}`)));
-  if (missing.length > 0) {
-    const res = await fetch(`/api/verses?${langParam()}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ refs: missing }),
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    for (const r of missing) for (const v of r.verses) verseTexts.set(`${r.bookId}-${r.chapter}-${v}`, '');
-    for (const { verse } of await res.json()) verseTexts.set(`${verse.book_id}-${verse.chapter}-${verse.verse}`, verse.text);
-  }
-  return verseTexts;
-}
-
 const root = document.querySelector('[data-user-page]');
-
-// ---- references in a manuscript: `[ref:Joh 3,16]`, or `[ref:Joh 3,16|John 3:16]` ----
-// The reference is written the way the server's parser reads it (Norwegian); the
-// label is what the reader sees when that is something else.
-const REF_TAG = /\[ref:([^\]]+)\]/g;
-const refBooks = pageData('books').map(([slug, id, name, abbr, written]) => ({ slug, id, name, abbr, written }));
-const [mark, dash] = pageData('marks');
-function pageData(name) {
-  try {
-    return JSON.parse(root?.dataset[name] ?? '[]');
-  } catch {
-    return [];
-  }
-}
-const plain = (s) => String(s).toLowerCase().replace(/[\s.]/g, '');
-const refLabel = (book, chapter, start, end) => `${book.abbr} ${chapter}${mark}${start}${end > start ? dash + end : ''}`;
-function refTag(book, chapter, start, end) {
-  const ref = `${book.written} ${chapter},${start}${end > start ? `-${end}` : ''}`;
-  const label = refLabel(book, chapter, start, end);
-  return label.replace('–', '-') === ref ? `[ref:${ref}]` : `[ref:${ref}|${label}]`;
-}
-/** What stands inside the brackets → the place, or null when it is not one passage of verses. */
-function readRef(inside) {
-  const m = /^(.+?)\s+(\d+)[,:](\d+)(?:[-–](\d+))?$/.exec(inside.split('|')[0].split('@')[0].trim());
-  const book = m && refBooks.find((b) => [b.written, b.abbr, b.name, b.slug].some((n) => plain(n) === plain(m[1])));
-  if (!book) return null;
-  const start = Number(m[3]);
-  return { book, chapter: Number(m[2]), start, end: Math.max(start, Number(m[4]) || 0) };
-}
-function refLink(inside) {
-  const [ref, label] = inside.split('|');
-  const r = readRef(inside);
-  const a = el('a', 'inline-ref', label || ref.split('@')[0]);
-  a.href = localeHref(r ? `/${r.book.slug}/${r.chapter}${verseHash(r.start, r.end)}` : `/sok?q=${encodeURIComponent(ref.split('@')[0])}`);
-  a.dataset.ref = ref.split('@')[0];
-  return a;
-}
-async function textOf({ book, chapter, start, end }) {
-  const verses = Array.from({ length: Math.min(end - start + 1, 200) }, (_, i) => start + i);
-  const texts = await readTexts([{ bookId: book.id, chapter, verses }]);
-  return verses.map((v) => texts.get(`${book.id}-${chapter}-${v}`)).filter(Boolean).join(' ');
-}
-/** Without a network the reference stands alone. */
-function fillQuotes(node) {
-  for (const quote of node.querySelectorAll('[data-quote]')) {
-    textOf(readRef(quote.dataset.quote)).then((text) => (quote.querySelector('p').textContent = text)).catch(() => {});
-  }
-}
+const { refBooks, readRef, refLabel, refTag, textOf, fillQuotes, renderMarkdown } = refText(root);
 
 if (root) {
   const page = root.dataset.userPage;
@@ -504,217 +441,10 @@ if (root) {
       const editLink = el('a', 'fl-action', t('common.edit'));
       editLink.href = localeHref(`/manuskripter/${slug}/rediger`);
       article.appendChild(editLink);
-      root.appendChild(shareBlock(dev));
-      root.appendChild(publishBlock(dev));
+      root.appendChild(shareBlock(dev.id, t('u.shareHint')));
+      root.appendChild(publishBlock(dev.id, t('pub.publishHint'), '/manuskripter/katalog'));
     }
   }
-}
-
-// ---- deling: skjult lenke (#15, del 1) ----------------------------------
-//
-// Lenken ER tilgangen, så UI-et må gjøre to ting tydelig: hvem som kan lese
-// (alle med lenken, uten konto), og at «trekk tilbake» virker med en gang.
-//
-// Tokenet lages på SERVEREN (crypto) og lagres i devotional_shares — ikke i
-// localStorage. En delt lenke må virke for en mottaker uten konto, altså kan
-// den ikke bo hos avsenderen.
-function shareBlock(dev) {
-  const wrap = el('section', 'share-block');
-  wrap.appendChild(el('h2', 'share-title', t('u.share')));
-  wrap.appendChild(el('p', 'user-note', t('u.shareHint')));
-
-  const status = el('p', 'share-status');
-  const linkRow = el('div', 'share-row');
-  const linkInput = document.createElement('input');
-  linkInput.type = 'text';
-  linkInput.readOnly = true;
-  linkInput.className = 'user-input share-link';
-  linkInput.setAttribute('aria-label', t('u.shareCopy'));
-
-  const createBtn = el('button', 'user-btn', t('u.shareCreate'));
-  createBtn.type = 'button';
-  const copyBtn = el('button', 'user-btn', t('u.shareCopy'));
-  copyBtn.type = 'button';
-  const newBtn = el('button', 'user-btn-ghost', t('u.shareNew'));
-  newBtn.type = 'button';
-  const revokeBtn = el('button', 'user-btn-ghost', t('u.shareRevoke'));
-  revokeBtn.type = 'button';
-
-  const shown = (token) => {
-    const has = !!token;
-    linkInput.value = has ? `${location.origin}${localeHref(`/delt/${token}`)}` : '';
-    markSaved([linkInput]);
-    linkRow.hidden = !has;
-    createBtn.hidden = has;
-    copyBtn.hidden = !has;
-    newBtn.hidden = !has;
-    revokeBtn.hidden = !has;
-  };
-
-  const api = async (method, path, body) => {
-    const res = await fetch(`/api/shares${path}`, {
-      method,
-      headers: body ? { 'content-type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    return res.json();
-  };
-
-  createBtn.addEventListener('click', async () => {
-    if (!window.fvPlus?.gate(t('u.share'))) return;
-    try {
-      const { share } = await api('POST', '', { itemId: dev.id });
-      status.textContent = '';
-      shown(share?.token);
-    } catch {
-      status.textContent = t('u.shareError');
-    }
-  });
-
-  newBtn.addEventListener('click', async () => {
-    try {
-      const { share } = await api('POST', '', { itemId: dev.id, regenerate: true });
-      status.textContent = '';
-      shown(share?.token);
-    } catch {
-      status.textContent = t('u.shareError');
-    }
-  });
-
-  revokeBtn.addEventListener('click', async () => {
-    try {
-      await api('DELETE', `/${encodeURIComponent(dev.id)}`);
-      shown(null);
-      status.textContent = t('u.shareRevoked');
-    } catch {
-      status.textContent = t('u.shareError');
-    }
-  });
-
-  copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(linkInput.value);
-      status.textContent = t('u.shareCopied');
-    } catch {
-      // Utklippstavlen kan være avslått. Da er markering nest beste vei —
-      // lenken står synlig i feltet uansett.
-      linkInput.select();
-    }
-  });
-
-  linkRow.appendChild(linkInput);
-  linkRow.appendChild(copyBtn);
-  wrap.appendChild(createBtn);
-  wrap.appendChild(linkRow);
-  wrap.appendChild(newBtn);
-  wrap.appendChild(revokeBtn);
-  wrap.appendChild(status);
-  shown(null);
-
-  // Finnes lenken alt, skal den vises framfor «Lag lenke» — ellers ville et
-  // nytt klikk sett ut som en ny lenke hver gang.
-  api('GET', '')
-    .then(({ shares }) => shown((shares || []).find((x) => x.itemId === dev.id)?.token))
-    .catch(() => {});
-
-  return wrap;
-}
-
-// ---- åpen katalog (#15, del 2) ------------------------------------------
-//
-// Motstykket til delingsblokka over: her er alt listbart og offentlig, og
-// derfor reviewet. To ting UI-et må si tydelig, fordi de overrasker ellers:
-//
-//   1. Teksten som publiseres er et ØYEBLIKKSBILDE. Redigerer du manuskriptet
-//      etterpå, endres ikke katalogkopien — du må publisere på nytt, og da går
-//      den til ny vurdering. (Uten det kunne en godkjent tekst byttes ut.)
-//   2. «Trekk tilbake» virker med en gang, som for delingslenken.
-function publishBlock(dev) {
-  const wrap = el('section', 'share-block');
-  wrap.appendChild(el('h2', 'share-title', t('pub.publish')));
-  wrap.appendChild(el('p', 'user-note', t('pub.publishHint')));
-
-  const status = el('p', 'share-status');
-  const publishBtn = el('button', 'user-btn', t('pub.publish'));
-  publishBtn.type = 'button';
-  const republishBtn = el('button', 'user-btn-ghost', t('pub.republish'));
-  republishBtn.type = 'button';
-  const withdrawBtn = el('button', 'user-btn-ghost', t('pub.withdraw'));
-  withdrawBtn.type = 'button';
-  const link = el('a', 'user-btn-ghost', t('pub.viewInCatalog'));
-
-  const STATUS_LABEL = {
-    pending: 'pub.statusPending',
-    approved: 'pub.statusApproved',
-    rejected: 'pub.statusRejected',
-  };
-
-  const shown = (pub) => {
-    const has = !!pub;
-    publishBtn.hidden = has;
-    republishBtn.hidden = !has;
-    withdrawBtn.hidden = !has;
-    // Lenken gir bare mening når oppføringen faktisk er ute.
-    link.hidden = !pub || pub.status !== 'approved';
-    if (pub) {
-      link.href = localeHref(`/manuskripter/katalog/${pub.slug}`);
-      const label = t(STATUS_LABEL[pub.status] || 'pub.statusPending');
-      // Begrunnelsen fra reviewen er det eneste svaret forfatteren får på
-      // «hvorfor kom den ikke ut», så den skal stå her når den finnes.
-      status.textContent = pub.reviewNote ? `${label} — ${pub.reviewNote}` : label;
-    } else {
-      status.textContent = '';
-    }
-  };
-
-  const api = async (method, path) => {
-    const res = await fetch(`/api/publications${path}`, {
-      method,
-      headers: method === 'POST' ? { 'content-type': 'application/json' } : undefined,
-      body: method === 'POST' ? JSON.stringify({ itemId: dev.id }) : undefined,
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    return res.json();
-  };
-
-  const submit = async () => {
-    if (!window.fvPlus?.gate(t('pub.publish'))) return;
-    try {
-      const { publication } = await api('POST', '');
-      shown(publication);
-    } catch {
-      status.textContent = t('pub.error');
-    }
-  };
-
-  publishBtn.addEventListener('click', submit);
-  republishBtn.addEventListener('click', submit);
-
-  withdrawBtn.addEventListener('click', async () => {
-    try {
-      await api('DELETE', `/${encodeURIComponent(dev.id)}`);
-      shown(null);
-      status.textContent = t('pub.withdrawn');
-    } catch {
-      status.textContent = t('pub.error');
-    }
-  });
-
-  wrap.appendChild(publishBtn);
-  wrap.appendChild(republishBtn);
-  wrap.appendChild(withdrawBtn);
-  wrap.appendChild(link);
-  wrap.appendChild(status);
-  shown(null);
-
-  // Finnes oppføringen alt, skal statusen vises framfor «Publiser» — ellers
-  // ser hvert besøk ut som en ny publisering.
-  api('GET', '')
-    .then(({ publications }) => shown((publications || []).find((x) => x.itemId === dev.id)))
-    .catch(() => {});
-
-  return wrap;
 }
 
 function slugify(s) {
@@ -726,64 +456,6 @@ function slugify(s) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 40);
-}
-
-// Liten, avhengighetsfri markdown → DOM. Håndterer overskrifter, fet/kursiv,
-// lister, [ref:...] → lenke, og avsnitt. (Ingen innerHTML med brukertekst.)
-function renderMarkdown(text) {
-  const frag = document.createDocumentFragment();
-  const lines = String(text || '').split('\n');
-  let list = null;
-  const flushList = () => {
-    if (list) frag.appendChild(list);
-    list = null;
-  };
-  for (const raw of lines) {
-    const line = raw.trimEnd();
-    const h = line.match(/^(#{1,4})\s+(.*)$/);
-    if (h) {
-      flushList();
-      const tag = 'h' + Math.min(6, h[1].length + 1);
-      frag.appendChild(inlineInto(el(tag), h[2]));
-      continue;
-    }
-    const li = line.match(/^[-*]\s+(.*)$/);
-    if (li) {
-      if (!list) list = el('ul');
-      list.appendChild(inlineInto(el('li'), li[1]));
-      continue;
-    }
-    flushList();
-    if (line.trim() === '') continue;
-    // A reference alone on its line is the verse itself.
-    const alone = /^\[ref:([^\]]+)\]$/.exec(line.trim());
-    if (alone && readRef(alone[1])?.start) {
-      const quote = el('blockquote', 'ms-quote');
-      quote.dataset.quote = alone[1];
-      quote.append(el('p', 'mv-text'), refLink(alone[1]));
-      frag.appendChild(quote);
-      continue;
-    }
-    frag.appendChild(inlineInto(el('p'), line));
-  }
-  flushList();
-  return frag;
-}
-
-// Inline-parsing: **fet**, *kursiv*, [ref:...]. Setter tekst trygt (textContent).
-function inlineInto(node, text) {
-  const re = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[ref:([^\]]+)\]/g;
-  let last = 0;
-  let m;
-  while ((m = re.exec(text))) {
-    if (m.index > last) node.appendChild(document.createTextNode(text.slice(last, m.index)));
-    if (m[1]) node.appendChild(el('strong', null, m[1]));
-    else if (m[2]) node.appendChild(el('em', null, m[2]));
-    else if (m[3]) node.appendChild(refLink(m[3]));
-    last = re.lastIndex;
-  }
-  if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
-  return node;
 }
 
 // ── Lesekart: bulk-markering av hele bøker (#16) ────────────────────
