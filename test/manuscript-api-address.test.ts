@@ -1,11 +1,14 @@
 // What the manuscript page asks for is an address the server has (#551). The page's own tests answer whatever is
 // asked, and the API's tests write the address themselves: a slash too many was seen by neither.
 
-import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, setDefaultTimeout, test } from 'bun:test';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import publications from '../src/routes/api/publications.ts';
 import shares from '../src/routes/api/shares.ts';
 import { Hono } from 'hono';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const server = new Hono().route('/api/shares', shares).route('/api/publications', publications);
 const addresses = server.routes.filter((r) => r.method !== 'ALL').map((r) => `${r.method} ${r.path}`);
