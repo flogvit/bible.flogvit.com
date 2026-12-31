@@ -14,7 +14,7 @@ import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { Cover, titleLength, type BandProps, type DrawnBand } from './cover.tsx';
 import { Icon } from './icons.tsx';
-import { storyBand, StoryPicture } from './story.tsx';
+import { sceneBand, storyBand, StoryPicture } from './story.tsx';
 import { themeBand, ThemePicture } from './theme.tsx';
 import { verseUrl } from './verse-display.tsx';
 
@@ -118,6 +118,7 @@ function OnDrawing({ from: [book, chapter, start, end], label }: { from: [number
 function answerBand(answer: Answer, onDrawing: string): DrawnBand {
   const [kind, id] = answer.picture.split(':') as [string, string];
   if (kind === 'story') return storyBand(id, answer.verse[0]);
+  if (kind === 'moment') return sceneBand('moments', id, answer.verse[0]);
   if (kind === 'theme') return themeBand(id, answer.verse[0]);
   if (kind === 'weather') {
     return id === 'light'

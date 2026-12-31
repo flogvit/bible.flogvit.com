@@ -23,7 +23,7 @@ export interface Helpline { name: string; about: string; number: string; tel: st
 export interface AnswerText {
   sky: string;
   title: string;
-  /** `story:<slug>`, `theme:<id>`, `weather:<name>`, or `answer:<name>` for one that is drawn for this page. */
+  /** `story:<slug>`, `moment:<id>`, `theme:<id>`, `weather:<name>`, or `answer:<name>` for one that is drawn for this page. */
   picture: string;
   /** For `answer:`: the verse it is drawn from, and whether it is night there. */
   drawnFrom?: Ref;
