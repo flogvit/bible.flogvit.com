@@ -41,6 +41,9 @@ already is not written again, and old files are left: an app may be fetching one
 - **A study pack has the page «How are you?»** (`how_are_you`: `kind`, `key` and `value`),
   only in the languages that have it (#532): one row for `words`, one for `talk`, then one for
   each `sky` and each `answer`, in the order of `generate/how_are_you/<language>.json`. A helpline that changes its number reaches the apps this way, without a new app.
+- **A study pack has the picture of each event in a life** (`life_pictures`: `person`, `event`
+  and `picture`, #547), from `lifePictures()`: the place in `keyEvents` from 0, and
+  `<kind>/<id>` as in `sceneLines`. An event without a row has none on the site either.
 - **The search text is folded by `src/lib/search-fold.ts`.** The app has the same
   function in Swift, held equal by `test/search-fold.fixture.json`. Change both.
 

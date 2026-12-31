@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { languageEdition, type BibleEditionLicense, type BibleEditionMeta } from '../src/lib/bible.ts';
+import { languageEdition, type BibleEditionLicense, type BibleEditionMeta, type VerseRef } from '../src/lib/bible.ts';
 import { commentaryPoints, ownWordsLanguage, shapeCommentary } from '../src/lib/commentary.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
 import { OWN_EDITIONS } from '../src/lib/editions.ts';
@@ -26,6 +26,7 @@ import { PACK_FORMAT, STUDY_TABLES, completeLanguages, studyLanguages, verseKey,
 import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../src/lib/references.ts';
 import { churchYearForPacks, dayBook } from '../src/lib/church-year.ts';
 import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
+import { lifePictures } from '../src/lib/life-pictures.ts';
 import { LINK_KINDS, personLinksKey } from '../src/lib/person-links.ts';
 import { canonicalSlug, resetSongIndex, songIndex, type SongTagKind } from '../src/lib/songs.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
@@ -176,6 +177,18 @@ async function personLinks(tables: Table[]): Promise<Table> {
   return table;
 }
 
+/** The picture of each event in a life (#547), by its place in `keyEvents`. No row where the site has none either. */
+async function lifePictureTable(tables: Table[]): Promise<Table> {
+  const rows: Value[][] = [];
+  for (const [id, content] of tables.find((t) => t.name === 'persons')!.rows) {
+    const { keyEvents = [] } = JSON.parse(String(content)) as { keyEvents?: { verses: VerseRef[] }[] };
+    (await lifePictures(String(id), keyEvents)).forEach((picture, event) => {
+      if (picture) rows.push([id!, event, `${picture.kind}/${picture.id}`]);
+    });
+  }
+  return { name: 'life_pictures', columns: ['person', 'event INTEGER', 'picture'], rows, index: 'person' };
+}
+
 /** What a thing is called beside its title: `own` in the language of the pack, `elsewhere` in the others, because a name is found in every language (#463). */
 async function alsoCalled(tables: Table[], language: string): Promise<Table> {
   const rows: Value[][] = [];
@@ -267,6 +280,7 @@ async function studyPack(out: string, language: string): Promise<Pack | null> {
   await churchYear(tables, language);
   tables.push(await editionFacts());
   tables.push(await personLinks(tables));
+  tables.push(await lifePictureTable(tables));
   tables.push(await alsoCalled(tables, language));
   tables.push(...(await howAreYou(language)));
   return { id: `study/${language}`, kind: 'study', language, parts: [await writePart(out, `study/${language}`, tables)] };
