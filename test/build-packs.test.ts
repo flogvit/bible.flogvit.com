@@ -10,6 +10,7 @@ import { buildPacks, commentaryRows } from '../scripts/build-packs.ts';
 import { CONTENT_TABLES } from '../src/lib/content-sources.ts';
 import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, completeLanguages, studyLanguages, type PackIndex } from '../src/lib/packs.ts';
 import { resetFilmIndex } from '../src/lib/films.ts';
+import { howAreYouTexts } from '../src/lib/how-are-you.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { PERSON_ID_ALIASES } from '../src/lib/person-id-aliases.ts';
 import { NAMED_TABLES } from '../src/lib/study-lists.ts';
@@ -83,7 +84,7 @@ describe('a commentary, as the site shows it', () => {
 
 describe('the files', () => {
   const out = mkdtempSync(join(tmpdir(), 'packs-'));
-  const only = ['bible/osnb', 'study/nb', 'search/nb', 'references/nb', 'media/all'];
+  const only = ['bible/osnb', 'study/nb', 'study/nn', 'search/nb', 'references/nb', 'media/all'];
   let index: PackIndex;
   // The suite is off the network (test/preload.ts), so the two public indexes are served here.
   const server = startServer({ fetch: (request) => Response.json(new URL(request.url).pathname.startsWith('/music') ? MUSIC : VIDEO) });
@@ -179,6 +180,19 @@ describe('the files', () => {
     expect([osnb.method, osnb.from, osnb.nt, osnb.license.credits.length, osnb.license.statement]).toEqual([['ai_assisted'], ['hbo', 'grc'], ['sblgnt'], 2, undefined]);
     expect(Object.keys(osnb.notes[0]).sort()).toEqual([...LOCALES].sort());
     expect(editions.get('kjv').license.statement).toContain('Public Domain');
+  });
+
+  test('«How are you?» is there word for word, and only in the languages that have it (#532)', async () => {
+    const rows = (await open('study/nb')).query('SELECT kind, key, value FROM how_are_you ORDER BY rowid').values() as string[][];
+    const { words, talk, skies, answers } = (await howAreYouTexts('nb'))!;
+    // As lists, because the order is part of it.
+    expect(rows.map(([kind, key, value]) => [kind, key, JSON.parse(value!)])).toEqual([
+      ['words', '', words], ['talk', '', talk],
+      ...Object.entries(skies).map(([id, sky]) => ['sky', id, sky]),
+      ...Object.entries(answers).map(([id, answer]) => ['answer', id, answer]),
+    ]);
+    const other = await open('study/nn');
+    expect(other.query("SELECT name FROM sqlite_master WHERE name = 'how_are_you'").all()).toEqual([]);
   });
 
   test('songs and films: where they belong, and only what a row needs', async () => {

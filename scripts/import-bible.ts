@@ -65,6 +65,7 @@ import {
   modernDirectory,
   commentaryImports,
 } from '../src/lib/commentary.ts';
+import { howAreYouKey } from '../src/lib/how-are-you-key.ts';
 import { searchWordsKey, type NamedPassage, type SearchWords } from '../src/lib/search-words.ts';
 import { TIMELINE_IMPORT_RULES, timelineEventId, type TimelineOwner } from '../src/lib/timeline.ts';
 
@@ -155,6 +156,7 @@ const STAT_ROWS = [
   ['numberSymbolism', 'Tallsymbolikk', 'tall'],
   ['days', 'Dager', 'dager'],
   ['searchWords', 'Søkeord', 'søkeord'],
+  ['howAreYou', 'Hvordan har du det', 'språk'],
   ['verseWorks', 'Verk', 'verk'],
   ['commentary', 'Kommentarer', 'kommentar-kapitler'],
 ] as const;
@@ -1293,6 +1295,23 @@ if (fs.existsSync(searchWordsPath)) {
     });
   }
   console.log(`  Importerte ${stats.searchWords.updated} språk (${stats.searchWords.unchanged} uendret)`);
+}
+
+// «How are you?» (#523). The verses are only named in it; the words come from the Bible.
+console.log('Importerer «Hvordan har du det?»...');
+const howAreYouPath = path.join(GENERATE_PATH, 'how_are_you');
+if (fs.existsSync(howAreYouPath)) {
+  for (const lang of fs.readdirSync(howAreYouPath).map((f) => f.replace('.json', '')).filter(isLanguageCode).sort()) {
+    const content = JSON.stringify(JSON.parse(fs.readFileSync(path.join(howAreYouPath, `${lang}.json`), 'utf-8')));
+    const contentHash = computeHash(content);
+    if (unchanged(stats.howAreYou, 'how_are_you', lang, contentHash, lang)) continue;
+    await sql.begin(async (tx) => {
+      await tx`REPLACE INTO db_meta (\`key\`, value) VALUES (${howAreYouKey(lang)}, ${content})`;
+      await setContentHash(tx, 'how_are_you', lang, contentHash, lang);
+      stats.howAreYou.updated++;
+    });
+  }
+  console.log(`  Importerte ${stats.howAreYou.updated} språk (${stats.howAreYou.unchanged} uendret)`);
 }
 
 // Importer personer

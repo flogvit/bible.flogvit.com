@@ -20,6 +20,7 @@ import { filmIndex, resetFilmIndex } from '../src/lib/films.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 import type { SearchWords } from '../src/lib/search-words.ts';
+import { howAreYouKey } from '../src/lib/how-are-you-key.ts';
 import { COMMON_ALIAS, NAMED_TABLES, namesElsewhere } from '../src/lib/study-lists.ts';
 import { PACK_FORMAT, STUDY_TABLES, completeLanguages, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
 import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../src/lib/references.ts';
@@ -231,6 +232,17 @@ export async function editionFacts(): Promise<Table> {
   return { name: 'editions', columns: ['id TEXT PRIMARY KEY', 'content'], rows };
 }
 
+/** The page «How are you?», in the languages that have it (#532). A row for
+ *  each sky and answer: their order is the page's, and a JSON object loses it in the apps. */
+async function howAreYou(language: string): Promise<Table[]> {
+  const [row] = await query<{ value: string }>('SELECT value FROM db_meta WHERE `key` = ?', [howAreYouKey(language)]);
+  if (!row) return [];
+  const { words, talk, skies, answers, ...rest } = JSON.parse(row.value) as Record<'words' | 'talk' | 'skies' | 'answers', Record<string, unknown>>;
+  if (Object.keys(rest).length) throw new Error(`${howAreYouKey(language)} has something the apps do not get: ${Object.keys(rest)}`);
+  const each = (kind: string, all: Record<string, unknown>) => Object.entries(all).map(([key, value]) => [kind, key, JSON.stringify(value)]);
+  return [{ name: 'how_are_you', columns: ['kind', 'key', 'value'], rows: [['words', '', JSON.stringify(words)], ['talk', '', JSON.stringify(talk)], ...each('sky', skies), ...each('answer', answers)] }];
+}
+
 async function studyPack(out: string, language: string): Promise<Pack | null> {
   const tables: Table[] = [];
   for (const [name, { columns, order, index }] of Object.entries(STUDY_TABLES)) {
@@ -252,6 +264,7 @@ async function studyPack(out: string, language: string): Promise<Pack | null> {
   tables.push(await editionFacts());
   tables.push(await personLinks(tables));
   tables.push(await alsoCalled(tables, language));
+  tables.push(...(await howAreYou(language)));
   return { id: `study/${language}`, kind: 'study', language, parts: [await writePart(out, `study/${language}`, tables)] };
 }
 

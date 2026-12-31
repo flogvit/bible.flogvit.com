@@ -1,5 +1,12 @@
 # Release notes
 
+## 2026-12-31 — How are you?
+
+**New features**
+- The front page in Bokmål asks how you are. Six kinds of weather lead to thirty-four answers, from «I am thankful» to «everything is dark». Each has someone in the Bible who has had it the same way, a verse, a prayer to borrow, and a way on to read more. Where to call is on every page, and first of all where it matters most.
+- A light can stay on for a week: a psalm or a few verses on the front page each day you come.
+- What you choose stays with you. It is not sent to us, and it is not in the address.
+
 ## 2026-12-30 — Twelve more stories on the walk
 
 **New features**

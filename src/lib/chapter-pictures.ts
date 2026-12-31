@@ -38,7 +38,7 @@ export interface Drawing {
 const files = new Map<string, Map<string, Drawing>>();
 
 /** The symbols in a file in public/img as they are drawn, read once. */
-export function symbolsIn(name: 'things' | 'themes'): Map<string, Drawing> {
+export function symbolsIn(name: 'things' | 'themes' | 'answers'): Map<string, Drawing> {
   let drawings = files.get(name);
   if (!drawings) {
     const file = readFileSync(new URL(`../../public/img/${name}.svg`, import.meta.url), 'utf8');
