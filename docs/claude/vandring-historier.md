@@ -12,12 +12,18 @@ En stor historie er 6–9 bilder og 45–70 sekunder, en kort er 3–5 bilder og
 et øyeblikk er ett eller to bilder som blir levende i 8–15 sekunder. Det er et tak. Teksten
 avgjør. **Rekkefølgen, størrelsen og hva en historie handler om er Vegards å endre.**
 
+**En historie vannes ikke ut.** Vegard har sagt det (31. desember 2026): det vonde skal være med
+når teksten har det. Det vises i skygge, i mørke eller som et bilde på det som skjer, og aldri
+med sår og blod: Kain løfter hakka, og så er alt svart. Mengden ved døra i Sodoma er en svart
+mur med fakler. Unntaket er det som viser hvordan noen kan ta sitt eget liv, eller at noen
+ønsker det. Det er ikke med i noe bilde.
+
 ## Rekkefølgen
 
 **Alle de store er laget.** Igjen er de korte og øyeblikkene, og de lages slik de står på veien,
 altså slik de står her. Det som hører sammen, lages i én jobb:
 Abraham (samme telt og samme eik), Jakob (stigen og brytningen), Elia, paulusreisene. De seks mellom testamentene
-venter, og `crucifixion` snakker du med Vegard om før du begynner.
+lages uten vers.
 
 ## Det som kan lånes
 
@@ -40,8 +46,16 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | svært mange på én gang | `pentecost/many` (tre tusen), `gideon` (`camp` med telt og bål, `flank-1` og `rear`, som er fakler i natten, `flee-1`) |
 | vind | `pentecost` (`gust-1`, `gust-2`) |
 | vogner | fra siden: `elijah-baal/car`. Mot leseren: `red-sea/chariot-1` |
-| det noen sier eller tenker | `prodigal-son` (`say`, `thought`), `resurrection/tell`, `david-goliath/voice`, `pentecost` (`say-1` til `say-6`: seks språk er seks farger, med samme bilde i), `gideon` (`mighty`, `least`, `cake`), `magi-visit` (`asks`, `dream`), `paul-shipwreck` (`warn`, `mild`, `vision`) |
+| det noen sier eller tenker | `prodigal-son` (`say`, `thought`), `resurrection/tell`, `david-goliath/voice`, `pentecost` (`say-1` til `say-6`: seks språk er seks farger, med samme bilde i), `gideon` (`mighty`, `least`, `cake`), `magi-visit` (`asks`, `dream`), `paul-shipwreck` (`warn`, `mild`, `vision`), `babel` (`say-1` til `say-5`), `isaac-sacrifice/asks`. En tom boble: `joseph-revealed/thought` |
 | brev, tavler og segl | `esther` (`decree`, `ring`, `moons`), `saul-conversion` (`order`, `letter-1`), `magi-visit/chart`, `paul-shipwreck/tally`, der hver strek er ett menneske |
+| et alter, røyk, ved | `cain-abel` (`altar-1` med steiner, frukt og ild, og `plume`), `isaac-sacrifice/pyre`, `abraham-call` (`stone-1` til `stone-3`) |
+| et telt | utenfra: `joseph-sold/tent`. Innenfra: `isaac-blessing` (`inside`, og `open`, som er døra med lys i). En teltduk å stå bak: `isaac-birth/flap` |
+| noe som bygges | `noah-called` (`draft`, som er arken tegnet i lys, `hull`, `stage`), `babel` (`tower` i fem deler, `brick-1`, `veil`) |
+| et stort tre, en brønn, en elv å gå over | `abraham-call/oak-1`, `rebekah-found` (`well-1`, `trough-1`, `field-1`), `jacob-wrestling/ford` |
+| svært mange stjerner | `abraham-covenant` (`many-1` til `many-6`) |
+| en trapp, en stein | `jacob-ladder` (`stairs` i atten trinn, `pillar` med olje, `pillow`) |
+| en hær langt borte, en mengde i mørket | `jacob-wrestling/host-1`, `sodom-gomorrah/mob-1` (svart, med fakler) |
+| en by som brenner | `sodom-gomorrah` (`city-1` med lys som slukner ett for ett, `column-1`, som er røyken, `brand-1`) |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -54,7 +68,7 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 - **day-6** · kort · Dyrene kommer fram, slag for slag. Så to mennesker, og alt er veldig godt. *Pass på:* De to står bak løv.
 - **day-7** · øyeblikk · Alt er ferdig og stille, og lyset hviler over det.
 - **fall** · stor · De to trærne, slangen, frukten som går fra hånd til hånd. De gjemmer seg, og lyset leter: «Hvor er du?» Klærne han lager til dem, og porten som lukkes. *Pass på:* De står bak løv til de får klær.
-- **cain-abel** · kort · To brødre, to altere, to røyksøyler. Marka, og en stav som ligger igjen. Kain går bort med et merke som verner ham. *Pass på:* Drapet vises ikke, og ikke noe blod.
+- **cain-abel** · kort · To brødre, to altere, to røyksøyler. Marka, og en stav som ligger igjen. Kain går bort med et merke som verner ham. *Pass på:* Det som lurer ved døra (4,7), er et dyr som vokser ut av hans egen skygge. Hakka løftes, og så er alt svart. Ikke noe blod.
 - **noah-called** · kort · Noah bygger midt på tørt land, planke for planke, mens livet går sin gang rundt ham.
 - **flood** · stor · Dyrene går inn to og to, døra lukkes, regnet kommer, og arken er alene på havet. Ravnen, duen, duen med et blad. Inne i arken: lampen, dyrene, ventetiden. *Pass på:* Ingen som drukner. Regnbuen hører til neste stopp.
 - **rainbow-covenant** · øyeblikk · Dyrene sprer seg ut over den nye jorda, og buen spennes over dem.
@@ -63,10 +77,10 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 ## Fedrene
 
 - **abraham-call** · kort · Et lys, og en gammel mann som pakker alt han har. Veien, og alteret under eika.
-- **abraham-covenant** · kort · Teltet om natten. Han føres ut, og himmelen er full av stjerner han skal telle. Ildfakkelen som går forbi i mørket. *Pass på:* De delte dyrene er ikke med.
-- **sodom-gomorrah** · kort · To gjester tar dem i hånden og drar dem ut. Ild over byen langt bak dem, og en søyle av salt på veien. *Pass på:* Volden ved døra (19,4–11) er ikke med. Ingen i ilden.
+- **abraham-covenant** · kort · Teltet om natten. Han føres ut, og himmelen er full av stjerner han skal telle. Ildfakkelen som går forbi i mørket. *Pass på:* De delte dyrene er mørke hauger på hver side.
+- **sodom-gomorrah** · kort · To gjester tar dem i hånden og drar dem ut. Ild over byen langt bak dem, og en søyle av salt på veien. *Pass på:* Mengden ved døra (19,4–11) er en svart mur med fakler, og Lot står alene foran den. Ingen i ilden.
 - **isaac-birth** · kort · Tre gjester under eika, og en gammel kvinne som ler bak teltduken. Året etter ler alle.
-- **isaac-sacrifice** · kort · Tre dagers vei. Gutten bærer veden og spør hvor lammet er. Stemmen, og væren i krattet. *Pass på:* Kniven vises aldri, og ikke gutten bundet. Stemmen kommer før det.
+- **isaac-sacrifice** · kort · Tre dagers vei. Gutten bærer veden og spør hvor lammet er. Stemmen, og væren i krattet. *Pass på:* Kniven løftes, som i teksten, og stemmen stanser ham. Gutten er ikke bundet i bildet.
 - **rebekah-found** · kort · Ti kameler ved en brønn, og en jente som henter vann til alle ti. Hun rir av sted, og ser ham komme over marka i kveldslyset.
 - **isaac-blessing** · kort · En gammel mann som ikke ser, lukten av mat, og feil sønn med skinn på hendene. Så kommer den andre inn av døra.
 - **jacob-ladder** · kort · På flukt, med en stein til pute. Stigen, englene som går opp og ned, lyset øverst. Om morgenen reiser han steinen.
