@@ -4,6 +4,7 @@
 
 **New features**
 - Our own Bible in Finnish: the whole Bible, translated from the Hebrew, Aramaic and Greek into the language people speak today, and checked chapter by chapter against the source text. It is what a reader in Finnish meets first; the older editions are still there to choose.
+- Choosing an edition now begins with our own Bibles, in all eight languages. Every other edition stands under its language, just below.
 
 ## 2026-12-31 — The people of the Bible in Spanish
 

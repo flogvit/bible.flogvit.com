@@ -145,7 +145,8 @@ if (search) {
     const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let hits = 0;
     sheet.querySelectorAll('[data-edition]').forEach((row) => {
-      row.hidden = !words.every((w) => row.dataset.search.includes(w));
+      // Ours stand both first and in their language; a search shows them once.
+      row.hidden = !words.every((w) => row.dataset.search.includes(w)) || (words.length > 0 && 'again' in row.dataset);
       if (!row.hidden) hits++;
     });
     // Languages open one at a time (`name`), except while searching.
