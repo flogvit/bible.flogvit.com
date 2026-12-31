@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — More of the life of Jesus on the walk
+
+**New features**
+- Ten more stops on the walk through time unfold into their stories: the shepherd in the gap of the wall, the stone at Bethany, a small man in a tree, the children who would not be quiet, the room upstairs, the basin nobody would touch, a road walked slowly out and run all the way back, a fire on the beach, the roads down from a mountain, and eleven men who looked up a little too long.
+
 ## 2026-12-31 — Jesus on the walk, from the angel to the mountain
 
 **New features**

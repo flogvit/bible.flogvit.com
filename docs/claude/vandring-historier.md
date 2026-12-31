@@ -113,6 +113,21 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | en hånd som tar tak i en annen | `walking-water/grip`, foran `day-1/dark` |
 | et hus som bygges på en stein, og en mørk port | `peter-confession` (`stone` med `c1` til `c3`, `gates`) |
 | et lys som blir sterkere | `transfiguration/radiance` (`r1` til `r3`, `beams`), og ei sky som dekker alt (`bright`) |
+| en kve med åpning, og en ulv med øyne i mørket | `good-shepherd` (`kve` med `back`, `left` og `right`, `wolf-1` med `eye`), og gress med blomster (`meadow`) |
+| en som er svøpt i tøy, og strimlene som faller av | `lazarus-raised` (`wrapped`, `strip-1`) |
+| et tre å klatre i | `zacchaeus/tree` (`trunk`, `limb`, `crown`), med løv foran (`leaves`) og blad som faller (`leaf-1`) |
+| ei kiste med gull, et rikt hus | `zacchaeus` (`chest-1` med `lid` og `gold`, `house` med `rich`) |
+| kapper på veien | `triumphal-entry/carpet` (`c1` til `c8`) |
+| et bord med penger, og penger som triller, et bur med duer | `triumphal-entry` (`stall-1`, `spill-1`, `cage-1` med `bars` og `birds`) |
+| **rommet ovenpå, og bordet** | `last-supper` (`loft` med `window` og `door`, `table` med `dishes`) |
+| et brød som brytes, og et beger som lyser | `last-supper` (`loaf` med `left` og `right`, `bits` med `b1` til `b12`, `cup` med `glow`) |
+| føtter i et fat, et håndkle, spor over gulvet | `foot-washing` (`feet-1` med `dirt`, `basin` med `clear` og `murky`, `towel`, `track`) |
+| et hjerte som brenner | `emmaus-road/burns-1` |
+| det profetene sa, i fire bilder | `emmaus-road` (`told-1` til `told-4`) |
+| et bål av glør med fisk på, et garn fullt av fisk | `peter-restored` (`coals` med `embers` og `food`, `haul`) |
+| en som svømmer | `peter-restored/swim` foran ham |
+| et minne i ei boble | `peter-restored/memory` (`fire`, `peter`, `maid`, `rooster`) |
+| veier ut fra ett sted | `great-commission/ways` (`w1` til `w7`), og `near`, som er et lys til ved siden av hvert på `nicodemus/earth` |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -259,21 +274,21 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 - **peter-confession** · øyeblikk · Tre svar andre har gitt: døperen, vognen av ild, mandelgreinen. Så blir det stille, og Peter sier sitt. På steinen blir det et hus, og porten til dødsriket åpner seg og må lukkes igjen.
 - **transfiguration** · øyeblikk · De sovner mens han ber. Lyset blir sterkere og sterkere, og to til står i det. Peter vil bygge tre hytter. En sky gjør alt hvitt. Så er det en hånd på skulderen, og han er alene, som han alltid var.
 - **good-samaritan** · stor · Veien ned. Én ligger igjen. Prest og levitt går i en bue. Så olje, forbinding, esel, vertshus og to denarer. *Pass på:* Overfallet er skygger som løper bort.
-- **good-shepherd** · kort · Døra i kveen, ulven i mørket, den leide som løper, og gjeteren som blir.
+- **good-shepherd** · kort · En åpning i en mur, og ingen dør i den. Sauene følger stemmen og ikke den fremmede. Om natten legger han seg i åpningen. Den leide løper, og ulvene kommer. Staven ligger igjen på bakken, og sauene er der alle sammen. Så er han der i soloppgangen, og andre sauer kommer til.
 - **prodigal-son** · stor · Halvparten av alt i en sekk. Festen, regningen, grisene. Han øver på hva han skal si hele veien hjem, og faren løper. Den eldste står utenfor.
-- **lazarus-raised** · kort · To søstre på veien, og alle gråter. Steinen rulles bort, og han kommer ut. *Pass på:* Vi ser ham først når han går.
-- **zacchaeus** · kort · For kort til å se noe. Treet, løvet, og han som stanser rett under og ser opp. Middag. Halvparten av alt går ut igjen av døra.
-- **triumphal-entry** · kort · Et esel med føll, kapper på veien, greiner fra trærne, og barna som ikke vil være stille.
-- **last-supper** · kort · Rommet ovenpå, brødet, begeret. Én reiser seg og går ut, og det er natt.
-- **foot-washing** · kort · Skitne føtter, et håndkle, et fat. Peter trekker føttene til seg.
+- **lazarus-raised** · kort · Martha møter ham på veien, og så Maria, og han gråter med dem. Steinen rulles bort, og kald luft siger ut, så de rygger. Han roper, og Lasarus kommer ut med tøyet rundt seg. De løser det av ham. *Pass på:* Vi ser ham først når han går.
+- **zacchaeus** · kort · Han hopper bak ryggene deres og ser ingenting. Han løper foran og klatrer opp i et tre, og blir den som blir sett. Middag hos ham. Kista åpnes, og halvparten går ut igjen til dem som mumlet.
+- **triumphal-entry** · kort · Et esel med føll, kapper på veien og greiner fra trærne. I tempelet velter han bordene, pengene triller, og duene slipper ut. De blinde og de lamme kommer inn der bordene sto. Barna roper fortsatt når noen ber dem slutte.
+- **last-supper** · kort · De følger en mann med en vannkrukke til et rom ovenpå. Et brød blir til tolv biter. Én får sin, reiser seg og går ut i natten, og plassen hans er tom. Så går begeret rundt.
+- **foot-washing** · kort · Skitne spor over gulvet, og et fat ingen vil røre. Han tar det. Vannet blir brunt og føttene rene. Peter trekker føttene til seg, og så vil han ha hender og hode vasket også. Han vasker Judas som de andre. Til slutt tar de fatet selv.
 - **gethsemane** · kort · Oliventrærne, tre som sover, og han på kne. Faklene kommer mellom stammene.
 - **crucifixion** · kort · Slik den står i evangeliene, og Jesus henger på korset. Midt på dagen blir det mørkt. De som står der. Forhenget revner fra øverst til nederst. *Pass på:* Ingen sår å se. Vegard justerer den etterpå.
 - **jesus-burial** · øyeblikk · En hage, en stein som rulles, og kvinner som ser hvor.
 - **resurrection** · stor · Før det lysner, med velluktende salver. Hvem skal rulle steinen bort? Tomt, og kledet lagt sammen. Maria i hagen, og navnet hennes.
-- **emmaus-road** · kort · To på vei bort, og en tredje går sammen med dem. Kveld, et bord, et brød som brytes. De løper hele veien tilbake.
-- **peter-restored** · kort · En hel natt uten fisk, så 153. Et bål på stranda. Tre spørsmål, og sauer.
-- **great-commission** · øyeblikk · Elleve på et fjell, og veier ut til alle kanter.
-- **ascension** · øyeblikk · Skyen, og alle som står og ser opp litt for lenge.
+- **emmaus-road** · kort · To går bort fra byen, og en tredje med hette går sammen med dem. Det profetene sa, reiser seg langs veien, og et hjerte begynner å brenne i dem. Et brød brytes, og de kjenner ham, og han er borte. De løper hele veien tilbake.
+- **peter-restored** · kort · En hel natt uten fisk, og så et garn som ikke revner. Peter hopper i sjøen med kappen på. På stranda brenner et bål som ligner det han sto ved da han nektet. Tre spørsmål, og for hvert svar blir minnet mindre og sauene flere. Så får han staven.
+- **great-commission** · øyeblikk · Elleve kneler på et fjell, og to av dem nøler. Sju veier går ut. Hver tar sin, med hver sin lampe, og ved siden av hver av dem går det en av lys. Til slutt er det to lys på hvert sted på jorda, gjennom kveld og natt og morgen.
+- **ascension** · øyeblikk · Han løftes mens de ser på, og ei sky tar ham. De står og ser opp litt for lenge. Sola flytter seg, og en sau ser opp den også. To i hvitt må si fra. Så går de hjem med glede, og en av dem må dras med.
 
 ## De første kristne
 
