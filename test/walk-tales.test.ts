@@ -119,6 +119,36 @@ describe('what a story names', () => {
     }
   });
 
+  // «crawls» is drawn as crawls1 and crawls2, and the engine takes one of them only for one who
+  // has steps. Without them the snake crawled away as a head alone.
+  test('everyone who is seen is in a way that is drawn, all the time', async () => {
+    for (const [id, tale] of tales) {
+      const flats = [...await flatsOf(id, tale)].filter(([, { poses }]) => poses.size);
+      const { lanes, starts, end } = lanesOf(tale) as { lanes: Lane[]; starts: number[]; end: number };
+      const lane = new Map(lanes.map((it) => [`${it.name}.${it.key}`, it]));
+      const wrong = new Set<string>();
+      for (let time = 0; time < end; time += 0.1) {
+        const beat = starts.findLastIndex((from) => from <= time);
+        const asked = new Map<string, Record<string, unknown>>();
+        const of = (name: string) => {
+          if (!asked.has(name)) {
+            const said = (key: string) => (lane.has(`${name}.${key}`) ? valueAt(lane.get(`${name}.${key}`), time) : tale.first[name]?.[key]);
+            asked.set(name, { x: 0, dx: 0, y: 0, z: 0, up: said('up') ?? 0, fall: 0, turn: 0, size: 1, wide: 1, face: 1, show: said('show') ?? 1, steps: said('steps') ?? 0, jumps: 0, sways: 0, pose: said('pose') || tale.first[name]?.pose });
+          }
+          return asked.get(name)!;
+        };
+        for (const [name] of flats) of(name);
+        tale.moves?.({ time, beat, since: time - starts[beat]!, spread: 0.76, of, world: { lean: 0, shake: 0, night: 0, zoom: 1 }, air: {}, during: (n: number, at: number, over: number) => Math.min(Math.max((time - starts[n]! - at) / over, 0), 1) });
+        for (const [name, { poses }] of flats) {
+          const { up, show, steps, pose = [...poses][0] } = of(name);
+          const goes = Number(steps) > 0 || pose === 'walks' || pose === 'runs';
+          if (Number(up) > 0 && Number(show) > 0 && !poses.has(String(pose)) && !(goes && poses.has(`${pose}1`))) wrong.add(`${name} ${pose} is not drawn, in beat ${beat}`);
+        }
+      }
+      expect([...wrong], id).toEqual([]);
+    }
+  });
+
   test('its drawings are made from the cast as it is now, and are light to fetch', async () => {
     for (const [id] of tales) {
       const file = await drawingsOf(id);

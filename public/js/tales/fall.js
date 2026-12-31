@@ -89,7 +89,7 @@ export const beats = [
     ['voice voice-2', 0, 0, { up: 0 }], ['world', 0, 0.8, { night: 0.2, at: 'eve', up: 110, zoom: 1.1 }], ['snake', 0, 0.4, { up: 1 }], ['snake/tongue', 0, 0, { size: 0.05 }], ['light', 0.1, 1, { dx: 52, y: -214, z: 0.6, size: 0.7 }],
     ['adam', 0.7, 0, { pose: 'points' }], ['adam', 0.7, 0.14, { y: -10 }, 'out'], ['adam', 0.84, 0.14, { y: 0 }, 'fall'], ['eve', 1.7, 0, { pose: 'points' }], ['eve', 1.7, 0.14, { y: -10 }, 'out'], ['eve', 1.84, 0.14, { y: 0 }, 'fall'],
     // And it has nobody to point to.
-    ['snake/head', 2.5, 0.25, { turn: -34 }], ['snake/head', 3, 0.25, { turn: 26 }], ['snake/head', 3.4, 0.2, { turn: 0 }], ['snake', 3.7, 0.3, { y: 150, show: 0 }, 'fall'], ['crawl', 3.95, 0, { up: 1, dx: 26 }], ...puff(4, 3.95, 20, 0.12, 0.8), ['crawl', 4.2, 0, { pose: 'crawls' }], ['crawl', 4.2, 1.6, { dx: -470 }, 'even'], ...puff(2, 4.6, -90, 0.12, 0.45), ...puff(3, 5, -180, 0.12, 0.4),
+    ['snake/head', 2.5, 0.25, { turn: -34 }], ['snake/head', 3, 0.25, { turn: 26 }], ['snake/head', 3.4, 0.2, { turn: 0 }], ['snake', 3.7, 0.3, { y: 150, show: 0 }, 'fall'], ['crawl', 3.95, 0, { up: 1, dx: 26 }], ...puff(4, 3.95, 20, 0.12, 0.8), ['crawl', 4.2, 0, { pose: 'crawls', steps: 0.3 }], ['crawl', 4.2, 1.6, { dx: -470 }, 'even'], ...puff(2, 4.6, -90, 0.12, 0.45), ...puff(3, 5, -180, 0.12, 0.4),
     ['adam eve', 3.9, 0, { pose: 'covers' }],
   ] },
   // He made clothes for them.

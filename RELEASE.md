@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — The snake has its body
+
+**Bug fixes**
+- In the story of the fall on the walk, the snake crawled away as a head without a body.
+
 ## 2026-12-31 — The right summary in every numbering
 
 **Bug fixes**
