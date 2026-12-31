@@ -25,6 +25,7 @@
 //              som ikke bryr seg om hvem sida er skrevet for, og en referanse
 //              er full av `/api/search/chapter-resources` og `x-contrib-token`.
 
+import { tmpdir } from 'node:os';
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
@@ -46,6 +47,8 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const app = createApp();
 
+// The pictures need somewhere to be kept: without it every one of their addresses answers 404.
+process.env.PICTURES_DIR ??= tmpdir();
 beforeAll(async () => {
   // Uten bokcachen svarer hver rute 500, og «eksempelet virker ikke» ville vært
   // umulig å skille fra «appen er ødelagt» (samme grunn som i #61s vakt).
