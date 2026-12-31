@@ -9,8 +9,8 @@ import { verseUrl } from './verse-display.tsx';
 // @ts-expect-error — shared client module without types
 import { placeRuns } from '../../public/js/own-plans.js';
 
-/** What is read each day, with the text of the day when there is one. As user.js makes the reader's own. */
-export function PlanDays({ readings }: { readings: PlanDay[] }) {
+/** What is read each day, with the text of the day when there is one, unfolded with `open`. As user.js makes the reader's own. */
+export function PlanDays({ readings, open }: { readings: PlanDay[]; open?: boolean }) {
   const t = tCtx();
   const [, dash] = verseRefMarks();
   return (
@@ -29,7 +29,7 @@ export function PlanDays({ readings }: { readings: PlanDay[] }) {
             })}
           </span>
           {d.text && (
-            <details class="pl-more">
+            <details class="pl-more" open={open}>
               <summary class="fl-link">{t('op.text')}</summary>
               <div class="pl-text devotional-article"><Markdown quotes text={d.text} /></div>
             </details>

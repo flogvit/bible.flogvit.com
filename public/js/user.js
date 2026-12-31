@@ -356,7 +356,9 @@ if (root) {
     paint();
     document.addEventListener('bibel:sync-rebuilt', paint);
     // A copy is somebody else's work: what is passed on is the link it came by.
-    if (mine && ownPlan(mine) && !ownPlan(mine).from) root.append(shareBlock(mine, t('op.shareHint')));
+    if (mine && ownPlan(mine) && !ownPlan(mine).from) {
+      root.append(shareBlock(mine, t('op.shareHint')), publishBlock(mine, t('op.publishHint'), '/manuskripter/katalog/leseplaner'));
+    }
   }
 
   // ---- writing a manuscript ----

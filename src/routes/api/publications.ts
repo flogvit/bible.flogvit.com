@@ -24,10 +24,13 @@ import {
   listReportedPublications,
   openCatalog,
   openPublication,
+  planIn,
   reportPublication,
   submitPublication,
   withdrawPublication,
+  type PendingPublication,
 } from '../../lib/publications.ts';
+import { planAsText } from '../../lib/shared-plan.ts';
 import { NO_CACHE } from './util.ts';
 import { registrerMinnekilde } from '../../lib/minne-regnskap.ts';
 import { rateLimiter } from '../../lib/rate-limit.ts';
@@ -90,10 +93,16 @@ r.get('/catalog/:slug', async (c) => {
 // Begge køene er PAGINERT, og svaret bærer `total` (#81). Uten det kunne
 // CLI-en bare skrive antallet den fikk — «Til vurdering (50)» — og en
 // innsending bak sideskillet var usynlig for den eneste som kan slippe den ut.
+/** A plan is kept as JSON; the one who reviews it gets words. */
+const inWords = (p: PendingPublication): PendingPublication => {
+  const plan = planIn(p);
+  return plan ? { ...p, content: planAsText(plan) } : p;
+};
 r.get('/pending', requireReviewToken, async (c) => {
   const page = Number(c.req.query('side') ?? '1');
   const [pending, reported] = await Promise.all([listPendingPublications(page), listReportedPublications(page)]);
-  return c.json({ pending, reported }, 200, NO_CACHE);
+  const queue = (q: typeof pending) => ({ ...q, items: q.items.map(inWords) });
+  return c.json({ pending: queue(pending), reported: queue(reported) }, 200, NO_CACHE);
 });
 
 /**
@@ -103,7 +112,7 @@ r.get('/pending', requireReviewToken, async (c) => {
 r.get('/review/:slug', requireReviewToken, async (c) => {
   const publication = await getPublicationForReview(c.req.param('slug') ?? '');
   if (!publication) return c.json({ error: 'not_found' }, 404, NO_CACHE);
-  return c.json({ publication }, 200, NO_CACHE);
+  return c.json({ publication: inWords(publication) }, 200, NO_CACHE);
 });
 
 r.post('/decide', requireReviewer, async (c) => {

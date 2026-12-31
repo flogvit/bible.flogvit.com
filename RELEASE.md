@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — Reading plans from other readers
+
+**New features**
+- An open catalogue of reading plans that readers have made. Find one, start it for free and without an account, and get a copy that is yours. Made a plan yourself? Publish it from the plan's own page. Every plan is read through before it appears.
+
 ## 2026-12-31 — A new Norwegian translation, and the chapter read aloud
 
 **New features**

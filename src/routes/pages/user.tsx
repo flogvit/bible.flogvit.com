@@ -15,6 +15,7 @@ import { PlanDays, PlanStart, PlanToday } from '../../views/plan.tsx';
 import { planRows, type PlanRow } from '../../lib/study-lists.ts';
 import { banded, CoverArt, Covers } from '../../views/cover.tsx';
 import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
+import { CATALOG_PATHS } from '../../lib/publications.ts';
 import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
 import { summarizeProgress, fullHeat, nextUnread, planCoverage, type PlanCoverage } from '../../lib/reading-map.ts';
 import {
@@ -220,7 +221,10 @@ r.get('/leseplan', async (c) => {
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
       <div class="mv-page fl-page" data-user-page="readingplan" {...refData()}>
         <PlanToday />
-        <p><a href={lhref('/leseplan/ny')} class="fl-action">{t('op.new')}</a></p>
+        <p class="pl-do">
+          <a href={lhref('/leseplan/ny')} class="fl-action">{t('op.new')}</a>
+          <a href={lhref(CATALOG_PATHS.readingPlans)} class="fl-action">{t('op.catalog')}</a>
+        </p>
         <section class="fl-section" data-own-plans hidden>
           <h2 class="fl-section-title">{t('op.mine')}</h2>
           <div class="fl-list" data-list></div>

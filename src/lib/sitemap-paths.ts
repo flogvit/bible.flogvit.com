@@ -63,6 +63,7 @@ export const STATIC_PATHS: readonly string[] = [
   // oppføringene gjør ikke — de kommer og går med review og tilbaketrekking,
   // og en sitemap full av adresser som forsvinner er verre enn ingen.
   '/manuskripter/katalog',
+  '/manuskripter/katalog/leseplaner', // Reading plans (#571).
   '/tilgjengelighet',
   // Hvordan man kobler en KI-assistent til MCP-serveren (#157). Lenket fra
   // bunnteksten og fra /om, på alle åtte språk.

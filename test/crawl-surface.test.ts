@@ -80,6 +80,7 @@ describe('crawl-flata (#60)', () => {
         '/en/sal/94',
         '/en/bidra',
         '/en/manuskripter/katalog',
+        '/en/manuskripter/katalog/leseplaner',
         // Slugen på et publisert manuskript kan begynne på «ny». Et forbud
         // skrevet som `Disallow: /*manuskripter/ny` er prefiksmatch og ville
         // stengt hele katalogen ut av indeksen i stillhet.
