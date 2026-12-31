@@ -4,6 +4,7 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from './app.ts';
+import { tidyPicturesHourly } from './lib/pictures.ts';
 import { initBooks } from './lib/bible.ts';
 import { ChapterPages, fillChapterPages } from './lib/chapter-pages.ts';
 import { useCommentaryIndex } from './lib/commentary-index.ts';
@@ -51,6 +52,7 @@ useCommentaryIndex(true);
 useSearchIndex(true);
 
 const app = createApp();
+tidyPicturesHourly();
 
 // Every ordinary chapter page on disk, made in the background (#332). Only in
 // production: `bun run dev` restarts at every change, and would start over each time.

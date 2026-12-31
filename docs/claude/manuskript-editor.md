@@ -39,3 +39,19 @@ and the editor puts it in where the caret was.
 `test/writing.test.ts` for the text, `test/manuscript-editor.test.ts` in Chrome for the rest, with the
 width in all eight languages. Change the text with `change()`: it goes through `insertText`, and
 can be undone.
+
+## The reader's own pictures
+
+`src/lib/pictures.ts`, `/api/pictures`, and `/bilde/<id>.jpg`, which is what stands in the text: so the
+site and the apps show it as any other picture, and the one who is given the manuscript sees it too.
+
+- The room is the one the account has in all the products, and konto keeps the count
+  (`account-storage.ts`; konto's README → «Lagringsregnskapet»). **Reserve before the file is written,
+  release after it is gone.** The pass for the Bible alone gives no room; FLOGVIT.plus does.
+- The browser makes the picture anew before it is sent (`own-pictures.js`): no wider than 2560, and
+  without what the camera wrote about the place. A new client has to do the same.
+- A picture that is taken away, and those of a deleted account, are cleared by `tidyPictures()` every hour.
+- Without `S3_BUCKET` and `STORAGE_SECRET` there is no upload, and pictures are only linked to. On one's
+  own machine `PICTURES_DIR=<folder>` is the bucket.
+
+`test/pictures.test.ts` has stand-ins for konto and the bucket.

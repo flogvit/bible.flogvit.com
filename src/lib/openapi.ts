@@ -905,6 +905,38 @@ export const API_OPERATIONS: ApiOperation[] = [
     prove: { url: '/api/shares/vakt', forventet: [401] },
   },
   {
+    route: '/api/pictures',
+    method: 'get',
+    tag: 'Sharing',
+    summary: 'Your own pictures, and the room you have',
+    auth: 'plus',
+    responses: { 200: '`{ pictures: [{ id, path, bytes, createdAt }], room: { usedBytes, quotaBytes }, mostBytes }`. The room is the one the account has in all the FLOGVIT products.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 503: 'The account does not answer.' },
+    prove: { url: '/api/pictures', forventet: [401] },
+  },
+  {
+    route: '/api/pictures',
+    method: 'post',
+    tag: 'Sharing',
+    summary: 'Keep a picture for your manuscripts',
+    description:
+      'The body is the picture itself: JPEG, PNG or WebP, at most 8 MB. What the camera wrote about the place and the time goes along with it, so take that out first. ' +
+      'In a manuscript it is written `![what it shows](https://bible.flogvit.com<path>)`. Whoever has the address can see it.',
+    auth: 'plus',
+    responses: { 201: '`{ picture: { id, path, bytes, createdAt } }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 413: 'Too large, or there is no room for it (`full`).', 415: 'Not a picture of these kinds.', 429: 'More than 60 in a minute.', 503: 'The account does not answer.' },
+    prove: { url: '/api/pictures', body: {}, forventet: [401] },
+  },
+  {
+    route: '/api/pictures/:id',
+    method: 'delete',
+    tag: 'Sharing',
+    summary: 'Take away one of your pictures',
+    description: 'It is no longer shown in any manuscript, and its room is given back.',
+    auth: 'plus',
+    params: [pp('id', 'The id of the picture.', 'AAAAAAAAAAAAAAAAAAAAAA')],
+    responses: { 200: '`{ removed }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.' },
+    prove: { url: '/api/pictures/vakt', forventet: [401] },
+  },
+  {
     route: '/api/publications',
     method: 'get',
     tag: 'Sharing',

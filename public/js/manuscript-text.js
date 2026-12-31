@@ -8,7 +8,8 @@ const HEADING = /^(#{1,6})\s*([^#\s].*)$/;
 const BULLET = /^[-*]\s+(.*)$/;
 const NUMBERED = /^(\d{1,9})[.)] (.+)$/;
 // A picture is fetched by everyone who reads the text, so only by a safe way.
-const PICTURE = /^!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)$/;
+// (`localhost` is the site on one's own machine, with one's own pictures.)
+const PICTURE = /^!\[([^\]]*)\]\(((?:https:\/\/|http:\/\/(?:localhost|127\.0\.0\.1)[:/])[^)\s]+)\)$/;
 const PASSAGE = /^\[ref:([^\]]+)\]$/;
 
 /**

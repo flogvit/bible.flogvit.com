@@ -8,6 +8,7 @@ import { insertContent } from './insert-content.js';
 import { localeHref, readStrings } from './locale.js';
 import { textParts } from './manuscript-text.js';
 import { REF_TAG, refText } from './ref-text.js';
+import { pictureShelf, sendPicture } from './own-pictures.js';
 import { markSaved } from './saved-fields.js';
 import { readJSON, writeJSON } from './store.js';
 import { parseVerseListRef, verseListRef } from './verse-list.js';
@@ -239,8 +240,17 @@ function askAddress(command) {
   form.querySelector('[data-text-label]').textContent = t(isPicture ? 'ms.pictureText' : 'ms.linkText');
   if (/^https?:/.test(words)) address.value = words;
   else text.value = words;
-  const sheet = openSheet(t(isPicture ? 'ms.picture' : 'ms.link'), [form]);
-  address.focus();
+  const shelf = isPicture && root.parentNode.querySelector('[data-ms-pictures]') && template('[data-ms-pictures]');
+  const sheet = openSheet(t(isPicture ? 'pic.title' : 'ms.link'), shelf ? [shelf, form] : [form]);
+  if (shelf) {
+    pictureShelf(shelf, {
+      t,
+      onPut(pictures) {
+        sheet.close();
+        putIn(pictures.map((p) => pictureTag(p, text.value)).join('\n\n'), at, true);
+      },
+    });
+  } else address.focus();
   form.noValidate = true;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -254,6 +264,24 @@ function askAddress(command) {
     putIn(isPicture ? `![${says}](${url})` : `[${says || new URL(url).hostname}](${url})`, at, isPicture);
   });
 }
+const pictureTag = ({ path }, says = '') => `![${says.replace(/[[\]\n]/g, ' ').trim()}](${new URL(path, location.href).href})`;
+
+// A picture that is pasted or dropped where one writes.
+async function take(event, files) {
+  const pictures = [...(files ?? [])].filter((f) => f.type.startsWith('image/'));
+  if (pictures.length === 0 || !root.parentNode.querySelector('[data-ms-pictures]')) return;
+  event.preventDefault();
+  if (!window.fvPlus?.gate(t('nav.manuscripts'))) return;
+  saved.textContent = t('pic.sending');
+  try {
+    for (const file of pictures) putIn(pictureTag(await sendPicture(file)), marked(), true);
+  } catch (e) {
+    saved.textContent = t(e.message);
+  }
+}
+field.addEventListener('paste', (e) => e.clipboardData?.types.includes('text/plain') || take(e, e.clipboardData?.files));
+field.addEventListener('drop', (e) => take(e, e.dataTransfer?.files));
+
 /** «example.com/x» is written without what stands before it. Only by a safe way: a picture is fetched by everyone who reads. */
 function safe(written) {
   try {

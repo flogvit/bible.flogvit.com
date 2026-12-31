@@ -630,6 +630,19 @@ export const TABLES: string[] = [
     UNIQUE KEY uq_devotional_shares_item (user_id, item_id)
   ) ENGINE=InnoDB ${CS}`,
 
+  // The readers' own pictures (#581); the files are in a bucket (pictures.ts). `removed_at` is set when one is
+  // taken away, and until its file is written. BRUKERTABELL, som devotional_shares.
+  `CREATE TABLE IF NOT EXISTS user_pictures (
+    id CHAR(22) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    user_id INT NOT NULL,
+    type VARCHAR(20) NOT NULL,
+    bytes INT NOT NULL,
+    created_at BIGINT NOT NULL,
+    removed_at BIGINT NULL,
+    INDEX idx_user_pictures_user (user_id, created_at),
+    INDEX idx_user_pictures_removed (removed_at)
+  ) ENGINE=InnoDB ${CS}`,
+
   // Åpen katalog for manuskripter (#15, del 2). BRUKERTABELL — aldri inn i
   // import/deploy-data-listene.
   //
