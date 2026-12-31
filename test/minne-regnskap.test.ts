@@ -86,6 +86,8 @@ const UTELATT: Record<string, string> = {
   'person-links/PEOPLES': 'a fixed list of the names that are also a people',
   'person-links/NEVER': 'a fixed list of two names, never written to',
   'person-links/THERE': 'a fixed list of two people in three chapters, never written to',
+  'time-to-read/begins': 'where each of the 1189 chapters begins in the words of the verses, made at import',
+  'time-to-read/TOLD': 'a fixed list of eight kinds of stories, never written to',
   'person-links/TIMELESS': 'a fixed list of angels, never written to',
   'search-index/making': 'the readings that are under way: one at a time, and each leaves it when done',
   'search-index/old': 'names of what is in `made`, never more than that has',
