@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the rock that opens, and the water that runs out of it alone. bun scripts/tale-drawings.ts water-from-rock puts it with the rest. -->
+<g id="rock-1">
+  <g data-part="water" data-at="0 -172"><path d="M-26 -172C-18 -178 18 -178 26 -172C34 -120 40 -60 62 0C80 40 -80 40 -62 0C-40 -60 -34 -120 -26 -172Z" fill="#8fd6de"/><path d="M-10 -174C-4 -110 -8 -50 -20 14H18C10 -50 8 -110 12 -174Z" fill="#d9f4f6"/><path d="M-34 -80C-38 -50 -44 -20 -52 6M34 -90C38 -56 44 -24 54 4" fill="none" stroke="#6fbcc8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="left" data-at="-100 0"><path d="M-6 0L-20 -70L-4 -118L-18 -168L-8 -236C-40 -262 -92 -252 -116 -214C-150 -190 -168 -120 -176 -60L-190 0Z" fill="#a8784f"/><path d="M-6 0L-20 -70L-4 -118L-18 -168L-8 -236C-26 -250 -44 -254 -60 -252C-44 -200 -70 -150 -46 -90C-40 -50 -56 -20 -50 0Z" fill="#b98a5e"/><path d="M-150 -70L-120 -96L-126 -140M-100 -30L-84 -60" fill="none" stroke="#8a5f3c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="right" data-at="100 0"><path d="M-6 0L-20 -70L-4 -118L-18 -168L-8 -236C20 -258 66 -254 96 -222C140 -206 166 -130 178 -64L196 0Z" fill="#8f6340"/><path d="M60 0C72 -60 50 -120 84 -170C92 -196 96 -212 96 -222C140 -206 166 -130 178 -64L196 0Z" fill="#74502f"/><path d="M20 -190L44 -160L36 -120M100 -60L122 -30" fill="none" stroke="#6b4829" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="stream">
+  <g data-part="all" data-at="0 0"><path d="M-40 0C-20 26 -120 50 -90 84C-60 116 -200 140 -170 200H160C190 150 60 120 84 84C100 54 24 26 40 0Z" fill="#6fbcc8"/><path d="M-14 4C-8 30 -70 54 -46 86C-24 116 -110 146 -90 200H40C66 150 4 118 22 86C36 56 -4 30 12 4Z" fill="#a9e0e6"/><path d="M-20 60h30M-60 110h40M-10 150h44" fill="none" stroke="#e6f8fa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+</svg>

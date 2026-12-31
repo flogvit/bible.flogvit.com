@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the cup, the sack it is found in, and the coat he had alone. bun scripts/tale-drawings.ts joseph-revealed puts it with the rest. -->
+<g id="sack-1">
+  <g data-part="back" data-at="0 -84"><ellipse cx="0" cy="-84" rx="34" ry="9" fill="#4e3a28"/></g>
+  <g data-part="cup" data-at="0 -70"><g transform="translate(0 -70)"><path d="M-16 -34H16C16 -14 6 -8 4 -6V8H12V14H-12V8H-4V-6C-6 -8 -16 -14 -16 -34Z" fill="#dfe4ea"/><path d="M4 -34H16C16 -14 6 -8 4 -6V8H12V14H2Z" fill="#b3bcc6"/><ellipse cx="0" cy="-34" rx="16" ry="4.4" fill="#8f99a5"/><path d="M-26 -44L-22 -37L-15 -35L-22 -32L-25 -25L-28 -32L-35 -35L-28 -38Z" fill="#ffffff"/></g></g>
+  <g data-part="front" data-at="0 0"><path d="M-34 -84C-54 -60 -56 -14 -40 0H40C56 -14 54 -60 34 -84C18 -76 -18 -76 -34 -84Z" fill="#a88452"/><path d="M10 -78C20 -79 28 -81 34 -84C54 -60 56 -14 40 0H14C30 -20 28 -56 10 -78Z" fill="#84643a"/><path d="M-30 -40C-14 -34 6 -34 24 -40M-34 -20C-14 -14 10 -14 30 -20" fill="none" stroke="#8a6a3f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="stripes">
+  <g data-part="all" data-at="0 0"><path d="M-56 -8L-114.0 -300H-74.0L-40 -8Z" fill="#c9402f" opacity=".5"/><path d="M-40 -8L-82.0 -300H-42.0L-24 -8Z" fill="#f0b33f" opacity=".5"/><path d="M-24 -8L-48.0 -300H-8.0L-8 -8Z" fill="#4d7fa6" opacity=".5"/><path d="M-8 -8L-16.0 -300H24.0L8 -8Z" fill="#fff4e2" opacity=".5"/><path d="M8 -8L16.0 -300H56.0L24 -8Z" fill="#7a9a5a" opacity=".5"/><path d="M24 -8L50.0 -300H90.0L40 -8Z" fill="#8a62ad" opacity=".5"/><path d="M40 -8L84.0 -300H124.0L56 -8Z" fill="#c9402f" opacity=".5"/></g>
+</g>
+<g id="thought">
+  <g data-part="all" data-at="0 0"><path d="M-46 -152H46A20 20 0 0 1 66 -132V-68A20 20 0 0 1 46 -48H48L44 -22L22 -48H-46A20 20 0 0 1 -66 -68V-132A20 20 0 0 1 -46 -152Z" fill="#fff6dc"/><path d="M46 -152A20 20 0 0 1 66 -132V-68A20 20 0 0 1 46 -48H26A24 24 0 0 0 50 -72V-128A24 24 0 0 0 26 -152Z" fill="#efdfb8"/></g>
+</g>
+<g id="nemes">
+  <g data-part="all" data-at="0 0"><path d="M-28 -4C-32 -40 -16 -54 0 -54C16 -54 32 -40 28 -4L36 36H16L18 -8C8 -16 -8 -16 -18 -8L-16 36H-36Z" fill="#f0c24a"/><path d="M-28 6H-18M-30 18H-17M-32 30H-16M28 6H18M30 18H17M32 30H16M-20 -40C-8 -46 8 -46 20 -40" fill="none" stroke="#3f6fa0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+</svg>
