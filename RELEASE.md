@@ -6,6 +6,11 @@
 - The Kingdom Holding translation of 2026 is among the editions: all 66 books in modern Norwegian, close to the Hebrew, Aramaic and Greek, with the translator's comments (in English) on the verses. It is made by Kingdom Holding AS.
 - Each of its chapters has a link that plays that chapter on Spotify.
 
+## 2026-12-31 — Five more stories on the walk
+
+**New features**
+- Five more stops on the walk through time unfold into their stories: Cain and Abel, Abraham and Isaac on Moriah, the Passover night, Deborah, and Samson. With them, every stop from the creation to the calling of Samuel has its story.
+
 ## 2026-12-31 — Share your reading plan, and choose the verses yourself
 
 **New features**
