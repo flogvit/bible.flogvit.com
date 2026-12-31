@@ -33,6 +33,7 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/figur/reisene/apg/13', name: 'figure: the journeys of Paul' },
   { path: '/figur/byen/åp/21', name: 'figure: the new Jerusalem' },
   { path: '/joh/3/kommentar', name: 'kommentaren til et kapittel' },
+  { path: '/rom/AAAAAAAAAAAAAAAA', name: 'a room that has ended (the living one: meeting.test.ts)', status: 404 },
   { path: '/profetier', name: 'profetier' },
   { path: '/paralleller', name: 'evangelieparalleller' },
   { path: '/statistikk', name: 'statistikk' },

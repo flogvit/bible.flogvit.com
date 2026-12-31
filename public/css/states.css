@@ -7,7 +7,7 @@
   /* Words: a line under them, and a thicker one when they had a line. */
   :is(main, footer, .doc-page) a:not([class]):hover,
   :is(.fl-link, .inline-ref, .ins-footer-link, .fig-where, .stat-word, .band-back, .walk-up, .song-link, .footnotes-toggle, .hy-tel, .set-reset, .rd-contribute, .rd-all-books, .fvmenu-product, .fv-brand, .fv-product, .fvmenu-summary, .contrib-ref-remove, .fl-passage-ref, .fl-verse-num, .fl-more, .film-play, .fl-item-ref, .walk-ref, .sr-browse, .text-context-link, .plus-cta-link, .plus-cta-close):hover,
-  :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar) > summary:hover,
+  :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar, .rm-choose) > summary:hover,
   .home-verse-ref button:hover,
   .rd-choose-one:hover,
   .fl-page-list a:hover {
@@ -19,8 +19,8 @@
   .home-heart:hover svg { stroke-width: 3.2; }
 
   /* Rows: the paper takes the colour of the page, and the small text gets a little stronger on it. */
-  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .fl-chip, .fl-action, .cmdk-trigger, .rd-mark-read):hover { --ink-2: color-mix(in srgb, var(--quiet) 76%, var(--ink)); }
-  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch):hover,
+  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .rm-list button, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .fl-chip, .fl-action, .cmdk-trigger, .rd-mark-read):hover { --ink-2: color-mix(in srgb, var(--quiet) 76%, var(--ink)); }
+  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .rm-list button, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch):hover,
   a.rd-step:hover,
   .rd-page .rd-cell:not([aria-current], .is-near):hover,
   .rd-page .verse-number:hover,
@@ -42,7 +42,7 @@
   :is(.fl-action.is-main, .sr-submit, .rs-yes, .user-btn, .text-form button, .mv-buy):hover,
   :is(.fl-chip, .sr-chip, .stat-word-tab):is([aria-current], [aria-pressed='true']):hover,
   .fig-steps button[aria-pressed='true']:hover { background-color: color-mix(in srgb, var(--accent) 70%, var(--ink)); }
-  .card-main:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--mark, var(--accent)); }
+  .rm-now:hover, .card-main:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--mark, var(--accent)); }
 
   /* One of a few, and on or off. */
   .set-segment :is(button, label):hover, .set-segment label:hover > span { color: var(--ink); border-color: var(--ink-2); }

@@ -112,6 +112,8 @@ ASCII-ren (#84); en skadet adresse 301-er bare ved eksakt treff (#118, #152).
 Delekortet står i sidemalen (#65), bildet i objektlagring (#66, #87), og
 kapittelkortet settes sammen per forespørsel (#68).
 
+`/rom/<id>` er storskjermen på tilhørernes egne telefoner (#578): les `docs/claude/rom.md`.
+
 Les `docs/claude/adresser-og-deling.md` før du endrer `/delt`, katalogen,
 `site-url.ts`, `og:`-taggene eller kortene.
 

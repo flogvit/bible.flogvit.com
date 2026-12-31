@@ -515,6 +515,8 @@ function serveEntry(c: Context, entry: CacheEntry, xCache: 'hit' | 'stale'): Res
  */
 const NEVER_CACHED = [
   /^\/(?:[a-z]{2}\/)?delt\//,
+  // A room that has ended is gone at once (#578).
+  /^\/(?:[a-z]{2}\/)?rom\//,
   // Katalogen (#15, del 2): trekkes en oppføring — av forfatteren eller etter
   // en rapport — skal den være borte med en gang, også fra LISTA. En tittel er
   // tekst den som rapporterte kan ha reagert på, så «teksten er borte, men

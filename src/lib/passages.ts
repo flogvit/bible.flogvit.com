@@ -18,9 +18,9 @@ export interface Passage {
 
 const numbersOf = (ref: VerseRef) => ref.verses ?? (ref.verse ? [ref.verse] : []);
 
-/** Every verse of a chapter in the edition of the language, once per page. */
-export async function chapterReader(): Promise<(bookId: number, chapter: number) => Promise<PassageVerse[]>> {
-  const bible = await defaultBibleForLanguage();
+/** Every verse of a chapter, once per page: in the edition of the reader and the language, or in the one that is named. */
+export async function chapterReader(named?: string): Promise<(bookId: number, chapter: number) => Promise<PassageVerse[]>> {
+  const bible = named ?? (await defaultBibleForLanguage());
   const read = new Map<string, Promise<PassageVerse[]>>();
   return (bookId, chapter) => {
     const key = `${bookId}-${chapter}`;

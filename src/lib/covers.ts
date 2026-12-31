@@ -32,6 +32,7 @@ export const PAGE_BOOK = {
   assistants: 57, // the open door
   accessibility: 64, // two who are helped on their way
   contribute: 60, // living stones
+  room: 44, // tongues of fire: «each one heard them in his own language», Acts 2:6
   notFound: 42, // the sheep that went astray
 } as const;
 

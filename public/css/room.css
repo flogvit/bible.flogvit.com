@@ -1,0 +1,44 @@
+/* /rom/<id>: the large screen on the reader's own phone (#578). Markup: src/routes/pages/room.tsx and
+   src/views/room.tsx. The text is the largest on the page; all else steps back. */
+
+.rm-page { max-width: 44rem; margin: 0 auto; padding-bottom: 5.5rem; }
+.rm-page [hidden] { display: none; }
+
+.rm-choose { margin-top: 8px; }
+.rm-choose summary { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; width: fit-content; min-height: 44px; font-size: 0.9375rem; color: var(--ink-2); cursor: pointer; list-style: none; }
+.rm-choose summary::-webkit-details-marker { display: none; }
+.rm-choose summary > span + span::before { content: '/'; margin-inline-end: 10px; }
+.rm-choose form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 10px 14px; padding: 4px 0 6px; }
+.rm-choose label { font-size: 0.9375rem; color: var(--ink-2); }
+.rm-choose select { display: block; width: 100%; min-height: 44px; margin-top: 3px; padding: 0 30px 0 10px; font: inherit; font-size: 1rem; color: var(--ink); text-overflow: ellipsis; }
+
+.rm-state { margin: 10px 0 0; scroll-margin-top: 6rem; font-weight: 600; color: var(--accent); }
+.is-back .rm-state { color: var(--ink-2); }
+
+.rm-item h2 { margin: 4px 0 10px; font-family: var(--font-serif); font-size: 1.625rem; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; text-wrap: balance; }
+.rm-item h2:focus { outline: none; }
+.rm-item h3 { margin: 18px 0 2px; font-size: 1rem; }
+.rm-item .fl-verses { font-size: 1.3125rem; line-height: 1.55; }
+.rm-from, .rm-when { margin: 8px 0 0; font-size: 0.9375rem; color: var(--ink-2); }
+.rm-ways { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+
+.rm-art { margin-bottom: 12px; }
+.rm-art .person-frame { display: block; width: 100%; border-radius: 18px; overflow: hidden; }
+.rm-art:is(.is-cover, .is-stop) { position: relative; display: flex; justify-content: center; border-radius: 18px; overflow: hidden; background: var(--a); color: var(--t); }
+.rm-art:is(.is-cover, .is-stop) > .art { width: min(16rem, 78%); height: auto; aspect-ratio: 1; }
+.rm-art.is-stop > .art { aspect-ratio: 100 / 84; padding: 14px 0; }
+.rm-art .is-back { opacity: 0.28; }
+.rm-art .is-front { position: absolute; inset: 0; margin: auto; width: min(11rem, 56%); }
+
+.rm-list { margin-top: 34px; }
+.rm-list h2 { margin: 0 0 4px; font-size: 1.125rem; }
+.rm-list ol { margin: 0; padding: 0; list-style: none; }
+.rm-list button { display: block; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 1.0625rem; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.rm-list button[aria-current] { font-weight: 700; color: var(--accent); }
+
+/* Always within reach of the thumb. */
+.rm-now { position: fixed; z-index: 30; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 42rem; min-height: 54px; margin: 0 auto; padding: 8px 18px; border: 0; border-radius: 27px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.0625rem; cursor: pointer; box-shadow: 0 4px 18px rgb(0 0 0 / 28%); overflow-wrap: anywhere; }
+
+@media (min-width: 48em) {
+  .rm-item .fl-verses { font-size: 1.5rem; }
+}

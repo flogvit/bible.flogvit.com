@@ -671,6 +671,23 @@ export const TABLES: string[] = [
     user_id INT PRIMARY KEY,
     author_key CHAR(16) NOT NULL
   ) ENGINE=InnoDB ${CS}`,
+
+  // Rooms that follow the large screen on their phones (#578): what was shown, and nothing about
+  // who opened the room or who read it. Never in the import or in deploy-data. A room that is over
+  // is deleted (lib/rooms.ts).
+  `CREATE TABLE IF NOT EXISTS rooms (
+    id CHAR(16) COLLATE utf8mb4_bin PRIMARY KEY,
+    key_hash CHAR(64) NOT NULL,
+    created_at BIGINT NOT NULL,
+    ends_at BIGINT NOT NULL,
+    INDEX idx_rooms_ends (ends_at)
+  ) ENGINE=InnoDB ${CS}`,
+  `CREATE TABLE IF NOT EXISTS room_shown (
+    room_id CHAR(16) COLLATE utf8mb4_bin NOT NULL,
+    n INT NOT NULL,
+    ref VARCHAR(160) NOT NULL,
+    PRIMARY KEY (room_id, n)
+  ) ENGINE=InnoDB ${CS}`,
 ];
 
 // --- Migreringer ---------------------------------------------------------

@@ -10,6 +10,7 @@ import { MCP_DICTS, MCP_EN } from './dictionaries-mcp.ts';
 import { COMMENTARY_DICTS, COMMENTARY_EN } from './dictionaries-commentary.ts';
 import { OWN_DICTS, OWN_EN } from './dictionaries-own.ts';
 import { PLANS_DICTS, PLANS_EN } from './dictionaries-plans.ts';
+import { ROOM_DICTS, ROOM_EN } from './dictionaries-room.ts';
 import { WRITING_DICTS, WRITING_EN } from './dictionaries-writing.ts';
 import { WALK_DICTS, WALK_EN } from './dictionaries-walk.ts';
 import { LIFE_DICTS, LIFE_EN } from './dictionaries-lifetimes.ts';
@@ -1251,6 +1252,7 @@ const en = {
   ...OWN_EN,
   ...PLANS_EN,
   ...WRITING_EN,
+  ...ROOM_EN,
   ...WALK_EN,
   ...LIFE_EN,
 };
@@ -2492,6 +2494,7 @@ const nb: Dict = {
   ...OWN_DICTS.nb,
   ...PLANS_DICTS.nb,
   ...WRITING_DICTS.nb,
+  ...ROOM_DICTS.nb,
   ...WALK_DICTS.nb,
   ...LIFE_DICTS.nb,
 };
@@ -3731,6 +3734,7 @@ const nn: Dict = {
   ...OWN_DICTS.nn,
   ...PLANS_DICTS.nn,
   ...WRITING_DICTS.nn,
+  ...ROOM_DICTS.nn,
   ...WALK_DICTS.nn,
   ...LIFE_DICTS.nn,
 };
@@ -4970,6 +4974,7 @@ const sv: Dict = {
   ...OWN_DICTS.sv,
   ...PLANS_DICTS.sv,
   ...WRITING_DICTS.sv,
+  ...ROOM_DICTS.sv,
   ...WALK_DICTS.sv,
   ...LIFE_DICTS.sv,
 };
@@ -6209,6 +6214,7 @@ const fr: Dict = {
   ...OWN_DICTS.fr,
   ...PLANS_DICTS.fr,
   ...WRITING_DICTS.fr,
+  ...ROOM_DICTS.fr,
   ...WALK_DICTS.fr,
   ...LIFE_DICTS.fr,
 };
@@ -7448,6 +7454,7 @@ const es: Dict = {
   ...OWN_DICTS.es,
   ...PLANS_DICTS.es,
   ...WRITING_DICTS.es,
+  ...ROOM_DICTS.es,
   ...WALK_DICTS.es,
   ...LIFE_DICTS.es,
 };
@@ -8689,6 +8696,7 @@ const fi: Dict = {
   ...OWN_DICTS.fi,
   ...PLANS_DICTS.fi,
   ...WRITING_DICTS.fi,
+  ...ROOM_DICTS.fi,
   ...WALK_DICTS.fi,
   ...LIFE_DICTS.fi,
 };
@@ -9928,6 +9936,7 @@ const de: Dict = {
   ...OWN_DICTS.de,
   ...PLANS_DICTS.de,
   ...WRITING_DICTS.de,
+  ...ROOM_DICTS.de,
   ...WALK_DICTS.de,
   ...LIFE_DICTS.de,
 };

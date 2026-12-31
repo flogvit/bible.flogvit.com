@@ -81,6 +81,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'is.removeTopic', 'is.newTopic', 'is.addTopic', 'is.addTopicPlaceholder', 'is.taggedCount',
     'nav.readingPlan', 'op.asNewDay', 'op.onDay', 'op.isIn',
   ],
+  'room.js': ['room.nothing', 'room.isNow', 'room.isBefore', 'room.ended', 'fl.copied', 'fl.copyFailed'],
   'felles.js': SHEET_KEYS,
   'user.js': [
     // My verses, the reading map, the plans and the manuscripts (#351).
