@@ -117,6 +117,7 @@ function start() {
   ].map((l) => ({ ...l, refs: l.refs.filter((r) => refBooks.some((b) => b.id === r.bookId)) })).filter((l) => l.refs.length > 0);
   $('from').hidden = lists.length === 0;
   $('from').append(...lists.map((l, i) => new Option(`${l.name} (${l.refs.length})`, String(i))));
+  markSaved([$('from')]);
   $('from').addEventListener('change', () => {
     const refs = lists[Number($('from').value)]?.refs ?? [];
     $('from').value = '';

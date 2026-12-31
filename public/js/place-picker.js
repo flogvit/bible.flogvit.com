@@ -4,6 +4,7 @@
 import { el } from './dom.js';
 import { pickVerse, setChapter, versesOf } from './own-plans.js';
 import { readTexts } from './ref-text.js';
+import { markSaved } from './saved-fields.js';
 
 const LONGEST = 176; // Psalm 119. A verse that is not there has no text.
 
@@ -75,6 +76,7 @@ export function placePicker(box, { day, books, start, t, onChange }) {
   }
 
   function showBook() {
+    markSaved([book]); // Where the reader looks; what is chosen is kept in the day.
     chapter = 0;
     const count = books.find((b) => b.id === bookId())?.chapters ?? 0;
     cells.hidden = count === 0;

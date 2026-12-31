@@ -68,7 +68,7 @@ afterAll(async () => {
   server?.stop(true);
   mock.stop(true);
   await closeSql();
-}, 30_000);
+});
 
 test('a subscriber makes the link; without a subscription, or for a plan of another, there is none', async () => {
   expect((await share({ itemId: PLAN.id })).status).toBe(200);
