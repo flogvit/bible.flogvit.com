@@ -122,6 +122,12 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | **rommet ovenpå, og bordet** | `last-supper` (`loft` med `window` og `door`, `table` med `dishes`) |
 | et brød som brytes, og et beger som lyser | `last-supper` (`loaf` med `left` og `right`, `bits` med `b1` til `b12`, `cup` med `glow`) |
 | føtter i et fat, et håndkle, spor over gulvet | `foot-washing` (`feet-1` med `dirt`, `basin` med `clear` og `murky`, `towel`, `track`) |
+| begeret han ber om å slippe | `gethsemane/cup` (`shade`, `dark`) |
+| mange med fakler og spyd i mørket | `gethsemane/crowd` (`back`, `fires`), og et linklede på bakken (`mantle`) |
+| **Jesus på korset, og de to andre** | `crucifixion` (`hung` med `head` og `light`, `other-1`, `other-2`), på høyden `golgotha`. Bare i det som handler om korsfestelsen |
+| en kjortel som veves ovenfra og ned, terninger | `crucifixion` (`tunic` med `w1` til `w5`, `lot-1`, `lot-2`) |
+| et tøy som revner ovenfra, en sprekk i fjellet | `crucifixion` (`rent` med `r1` til `r6`, foran `temple-dedication/veil-l`, og `split`) |
+| en som bæres i lin, et segl på en stein | `jesus-burial` (`linen`, `shroud`, `seal`) |
 | et hjerte som brenner | `emmaus-road/burns-1` |
 | det profetene sa, i fire bilder | `emmaus-road` (`told-1` til `told-4`) |
 | et bål av glør med fisk på, et garn fullt av fisk | `peter-restored` (`coals` med `embers` og `food`, `haul`) |
@@ -281,9 +287,9 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 - **triumphal-entry** · kort · Et esel med føll, kapper på veien og greiner fra trærne. I tempelet velter han bordene, pengene triller, og duene slipper ut. De blinde og de lamme kommer inn der bordene sto. Barna roper fortsatt når noen ber dem slutte.
 - **last-supper** · kort · De følger en mann med en vannkrukke til et rom ovenpå. Et brød blir til tolv biter. Én får sin, reiser seg og går ut i natten, og plassen hans er tom. Så går begeret rundt.
 - **foot-washing** · kort · Skitne spor over gulvet, og et fat ingen vil røre. Han tar det. Vannet blir brunt og føttene rene. Peter trekker føttene til seg, og så vil han ha hender og hode vasket også. Han vasker Judas som de andre. Til slutt tar de fatet selv.
-- **gethsemane** · kort · Oliventrærne, tre som sover, og han på kne. Faklene kommer mellom stammene.
-- **crucifixion** · kort · Slik den står i evangeliene, og Jesus henger på korset. Midt på dagen blir det mørkt. De som står der. Forhenget revner fra øverst til nederst. *Pass på:* Ingen sår å se. Vegard justerer den etterpå.
-- **jesus-burial** · øyeblikk · En hage, en stein som rulles, og kvinner som ser hvor.
+- **gethsemane** · kort · Et beger henger over ham mens han ber, og det blir ikke tatt bort. Tre ganger kommer han tilbake, og de sover. Så tar han begeret i hendene. Fakler mellom stammene, et kyss, og alle løper. Et linklede og en fakkel ligger igjen i hagen.
+- **crucifixion** · kort · Slik den står i evangeliene, og Jesus henger på korset. Han segner under korset, og Simon må bære det. Tre hammerslag, og korset reises. Kjortelen er vevd i ett ovenfra og ned, og de river den ikke. Røveren vender hodet mot ham. Moren og Johannes. Midt på dagen blir det mørkt, og lyset rundt ham slukner. Han bøyer hodet. Forhenget revner, ovenfra og ned. *Pass på:* Ingen sår å se, og ingen nagler eller spyd. Vegard justerer den etterpå.
+- **jesus-burial** · øyeblikk · Et hvitt lerret løftes opp til ham, og de bærer ham gjennom hagen. Steinen rulles for. To kvinner sitter rett overfor og ser hvor det er, til det er natt. Neste dag kommer vaktene med seglet.
 - **resurrection** · stor · Før det lysner, med velluktende salver. Hvem skal rulle steinen bort? Tomt, og kledet lagt sammen. Maria i hagen, og navnet hennes.
 - **emmaus-road** · kort · To går bort fra byen, og en tredje med hette går sammen med dem. Det profetene sa, reiser seg langs veien, og et hjerte begynner å brenne i dem. Et brød brytes, og de kjenner ham, og han er borte. De løper hele veien tilbake.
 - **peter-restored** · kort · En hel natt uten fisk, og så et garn som ikke revner. Peter hopper i sjøen med kappen på. På stranda brenner et bål som ligner det han sto ved da han nektet. Tre spørsmål, og for hvert svar blir minnet mindre og sauene flere. Så får han staven.
