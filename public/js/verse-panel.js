@@ -17,6 +17,8 @@ import { intlLocale, localeHref, readStrings } from './locale.js';
 import { readJSON, writeJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
 import { initTagging } from './tagging.js';
+import { isFavorite, pressFavorite } from './favorites.js';
+import { verseHash } from './verse-hash.js';
 import { withRef } from './verse-list.js';
 
 const t = readStrings(document.body);
@@ -82,18 +84,12 @@ function keyOf(verse) {
 
 const sameVerse = (a, b) => a.bookId === b.bookId && a.chapter === b.chapter && a.verse === b.verse;
 
-/** «joh-3-16»: how lists and manuscripts name the verse. */
-const savedRef = (verse) => {
-  const { chapter, verse: n } = keyOf(verse);
-  return `${document.body.dataset.bookSlug}-${chapter}-${n}`;
-};
-
-/** The address of the verse in this chapter, with the edition when it is one others can open. */
-function addressOf(verse) {
+/** The address of the verses in this chapter, with the edition when it is one others can open. */
+function addressOf({ start, end }) {
   const url = new URL(location.pathname, location.origin);
   const bible = new URLSearchParams(location.search).get('bible');
   if (bible && !bible.startsWith('user:')) url.searchParams.set('bible', bible);
-  url.hash = verse.id;
+  url.hash = verseHash(start, end);
   return url.href;
 }
 
@@ -142,6 +138,34 @@ export function initVersePanel(tracking) {
   const label = (button, text) => (button.querySelector('[data-action-label]').textContent = text ?? labels.get(button));
   const wide = window.matchMedia(WIDE);
   let current = null;
+  /** The last verse that is taken with. The same as `current` when it is one verse. */
+  let last = null;
+  const more = panel.querySelector('[data-verse-more]');
+  const fewer = panel.querySelector('[data-verse-fewer]');
+
+  /** The verse beside this one, in the same chapter. An edition can number a verse into the next one. */
+  function beside(verse, step) {
+    const all = [...verses.querySelectorAll('.verse')];
+    const other = all[all.indexOf(verse) + step];
+    if (!other) return null;
+    const [a, b] = [keyOf(verse), keyOf(other)];
+    return a.bookId === b.bookId && a.chapter === b.chapter && (b.verse - a.verse) * step > 0 ? other : null;
+  }
+  function chosen() {
+    const out = [current];
+    while (out.at(-1) !== last) out.push(beside(out.at(-1), 1));
+    return out;
+  }
+  const placeNow = () => {
+    const { bookId, chapter, verse } = keyOf(current);
+    return { bookId, chapter, start: verse, end: keyOf(last).verse };
+  };
+  const named = (name) => (last === current ? name : `${name}${panel.dataset.dash}${keyOf(last).verse}`);
+  /** «joh-3-16», «joh-3-16-17»: how lists and manuscripts name what is chosen. */
+  const savedRef = () => {
+    const { chapter, start, end } = placeNow();
+    return `${document.body.dataset.bookSlug}-${chapter}-${start}${end > start ? `-${end}` : ''}`;
+  };
 
   if (!document.body.dataset.userBible) applySavedVersions();
 
@@ -156,7 +180,7 @@ export function initVersePanel(tracking) {
   wide.addEventListener('change', place);
 
   function mark(verse, on) {
-    verse.classList.toggle('is-open', on);
+    for (const it of chosen()) it.classList.toggle('is-open', on);
     verse.querySelector('[data-verse-open]').setAttribute('aria-expanded', String(on));
   }
 
@@ -164,8 +188,8 @@ export function initVersePanel(tracking) {
     if (!current) return;
     const verse = current;
     const hadFocus = panel.contains(document.activeElement);
-    current = null;
     mark(verse, false);
+    current = last = null;
     if (panel.hidePopover && panel.matches(':popover-open')) panel.hidePopover();
     panel.hidden = true;
     if (hadFocus) verse.querySelector('[data-verse-open]').focus({ preventScroll: true });
@@ -181,18 +205,42 @@ export function initVersePanel(tracking) {
     if (covered > 0) window.scrollBy({ top: Math.max(0, Math.min(covered, top - header - 8)) });
   }
   // The sheet grows when its rows arrive and when one is opened.
-  new ResizeObserver(() => current && uncover(current)).observe(panel);
+  new ResizeObserver(() => current && uncover(last)).observe(panel);
+
+  // ---- several verses together (#564) ----
+
+  /** The name of what is chosen, and the buttons that take the next verse with or leave the last one out. */
+  function paintChosen() {
+    panel.querySelector('[data-verse-title]').textContent = named(current.querySelector('[data-verse-open]').getAttribute('aria-label'));
+    panel.classList.toggle('is-passage', last !== current);
+    const next = beside(last, 1);
+    more.hidden = !next;
+    fewer.hidden = last === current;
+    if (next) more.querySelector('span').textContent = t('rd.withVerse', { n: keyOf(next).verse });
+    fewer.querySelector('span').textContent = t('rd.withoutVerse', { n: keyOf(last).verse });
+    paintOwn();
+  }
+  function choose(verse) {
+    mark(current, false);
+    last = verse;
+    mark(current, true);
+    paintChosen();
+    // The button that was pressed can be gone: at the end of the chapter, and back at one verse.
+    if (document.activeElement?.hidden) (more.hidden ? fewer : more).focus({ preventScroll: true });
+    uncover(last);
+  }
+  more.addEventListener('click', () => choose(beside(last, 1)));
+  fewer.addEventListener('click', () => choose(beside(last, -1)));
 
   function open(verse, byKeyboard) {
     if (current) mark(current, false);
-    current = verse;
+    current = last = verse;
     mark(verse, true);
     const title = panel.querySelector('[data-verse-title]');
-    title.textContent = verse.querySelector('[data-verse-open]').getAttribute('aria-label');
     status.textContent = '';
     panel.querySelectorAll('[data-fetched]').forEach((n) => n.remove());
     panel.querySelectorAll('details[open]').forEach((d) => (d.open = false));
-    paintOwn();
+    paintChosen();
     panel.hidden = false;
     place();
     drills.scrollTop = 0;
@@ -278,10 +326,10 @@ export function initVersePanel(tracking) {
       status.textContent = t('fl.copyFailed');
     }
   }
-  const quoted = () => `${textOf(current)} (${current.dataset.ref})`;
+  const quoted = () => `${chosen().map(textOf).join(' ')} (${named(current.dataset.ref)})`;
   actions.copy.addEventListener('click', () => copy(actions.copy, quoted()));
   actions.share.addEventListener('click', () =>
-    shareOrCopy({ title: current.dataset.ref, text: quoted(), url: addressOf(current) }, (url) => copy(actions.share, url)));
+    shareOrCopy({ title: named(current.dataset.ref), text: quoted(), url: addressOf(placeNow()) }, (url) => copy(actions.share, url)));
 
   // ---- the reader's own: plus ----
 
@@ -292,11 +340,8 @@ export function initVersePanel(tracking) {
 
   actions.favorite.addEventListener('click', () => {
     if (!window.fvPlus?.gate(t('nav.favorites'))) return;
-    const key = keyOf(current);
-    const all = readJSON(KEYS.favorites, []);
-    const on = all.some((f) => sameVerse(f, key));
-    writeJSON(KEYS.favorites, on ? all.filter((f) => !sameVerse(f, key)) : [...all, { ...key, addedAt: Date.now() }]);
-    actions.favorite.setAttribute('aria-pressed', String(!on));
+    writeJSON(KEYS.favorites, pressFavorite(readJSON(KEYS.favorites, []), placeNow()));
+    paintFavorite();
   });
   actions.note.addEventListener('click', () => {
     if (!window.fvPlus?.gate(t('nav.notes'))) return;
@@ -307,9 +352,10 @@ export function initVersePanel(tracking) {
     if (window.fvPlus?.gate(t('nav.verseLists'))) openRow(own('lists'));
   });
 
+  const paintFavorite = () => actions.favorite.setAttribute('aria-pressed', String(isFavorite(readJSON(KEYS.favorites, []), placeNow())));
   function paintOwn() {
     Object.values(actions).forEach((b) => label(b));
-    actions.favorite.setAttribute('aria-pressed', String(readJSON(KEYS.favorites, []).some((f) => sameVerse(f, keyOf(current)))));
+    paintFavorite();
     paintNotes();
     paintLists();
     paintTopics();
@@ -356,7 +402,7 @@ export function initVersePanel(tracking) {
   // Lists ('bible-verse-lists': [{id, name, refs: ['joh-3-16'], …}]) (#133): the
   // verse is in a list or not, and the same verse twice is one verse.
   function paintLists() {
-    const ref = savedRef(current);
+    const ref = savedRef();
     const lists = readJSON(KEYS.verseLists, []);
     own('lists').hidden = !lists.some((l) => (l.refs || []).includes(ref));
     panel.querySelector('[data-verse-lists-empty]').hidden = lists.length > 0;
@@ -395,7 +441,7 @@ export function initVersePanel(tracking) {
 
   // Manuscripts ('bible-devotionals', verses: ['joh-3-16'])
   function paintManuscripts() {
-    const ref = savedRef(current);
+    const ref = savedRef();
     const found = readJSON(KEYS.devotionals, []).filter((d) => (d.verses || []).includes(ref));
     own('manuscripts').hidden = !hasPlus() && found.length === 0;
     panel.querySelector('[data-manuscript-new]').href = localeHref(`/manuskripter/ny?vers=${ref}`);

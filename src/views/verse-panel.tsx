@@ -12,7 +12,7 @@ import type { Prophecy, Reference, Verse, Word4Word } from '../lib/bible.ts';
 import { lhref, tEnum, type Translator } from '../lib/i18n.ts';
 import type { Film } from '../lib/films.ts';
 import type { Song } from '../lib/songs.ts';
-import { verseRefLabel } from '../lib/verse-ref-label.ts';
+import { verseRefLabel, verseRefMarks } from '../lib/verse-ref-label.ts';
 import { workHref, type WorkRef } from '../lib/works.ts';
 import { DrillLabel, DrillRow } from './felles.tsx';
 import { Icon, type IconName } from './icons.tsx';
@@ -243,7 +243,7 @@ function Action({ icon, label, name, pressed }: { icon: IconName; label: string;
  */
 export function VersePanel({ t }: { t: Translator }) {
   return (
-    <section class="rd-panel rd-verse" data-verse-panel hidden popover="manual" aria-labelledby="rd-verse-title">
+    <section class="rd-panel rd-verse" data-verse-panel data-dash={verseRefMarks()[1]} hidden popover="manual" aria-labelledby="rd-verse-title">
       <div class="rd-panel-head">
         <h2 id="rd-verse-title" class="rd-panel-title" data-verse-title tabindex={-1}></h2>
         <button type="button" class="rd-close" data-verse-close aria-label={t('common.close')}>
@@ -251,6 +251,14 @@ export function VersePanel({ t }: { t: Translator }) {
         </button>
       </div>
       <div class="fl-drills" data-verse-drills>
+        <div class="rd-choose">
+          <button type="button" class="rd-choose-one" data-verse-more hidden>
+            <Icon name="plus" size={18} /><span></span>
+          </button>
+          <button type="button" class="rd-choose-one" data-verse-fewer hidden>
+            <Icon name="minus" size={18} /><span></span>
+          </button>
+        </div>
         <div class="rd-actions">
           <div class="rd-actions-free">
             <Action icon="copy" label={t('fl.copy')} name="copy" />

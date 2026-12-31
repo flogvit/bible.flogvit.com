@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-31 — A heart on the verse of the day, and on several verses together
+
+**New features**
+- The verse of the day has a heart on the front page. It is kept among your favourites, all of it when it is more than one verse. Favourites are part of plus, as before.
+- Press a verse and take the next ones with it. Copy, share, favourite and list are then for the whole passage, and My verses shows it as one place.
+
 ## 2026-12-31 — The snake has its body
 
 **Bug fixes**

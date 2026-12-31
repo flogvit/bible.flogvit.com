@@ -156,6 +156,11 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 
 /* ── One verse ── */
 
+/* The next verse can be taken with (#564). What stands about one verse only, waits meanwhile. */
+.rd-choose { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.rd-choose-one { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 -6px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--accent); font: inherit; font-size: 0.9375rem; font-weight: 600; text-align: start; cursor: pointer; }
+.rd-choose-one[hidden] { display: none; }
+.rd-verse.is-passage :is([data-fetched], [data-own='note'], [data-own='topics'], [data-verse-action='note'], .rd-read-toggle) { display: none; }
 .rd-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .rd-actions-free { display: grid; flex: 2 1 auto; grid-template-columns: repeat(2, auto); padding-bottom: 1px; }
 .rd-actions-plus { display: grid; flex: 3 1 auto; grid-template-columns: repeat(3, auto); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; }

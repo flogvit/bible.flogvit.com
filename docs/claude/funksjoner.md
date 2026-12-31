@@ -208,3 +208,14 @@ from `/api/mappings/kvn/:id` (offline: the service worker's copy). Read a chapte
   third. Something wrong is corrected in free-bible.
 - `public/js/verse-part.js` is `divideVerse` for the browser, made from KVN. When
   `test/own-chapter.test.ts` says it is old: `bun scripts/build-verse-part.ts`.
+
+## Favoritter og flere vers sammen (#564)
+
+`public/js/favorites.js` eier hva en favoritt er, for alle hjertene (verspanelet, Mine vers og
+dagens vers på forsiden). Et avsnitt er samme oppføring som et vers, med `verseEnd` ved siden av
+`verse`. **Synk-id-en er fortsatt `<bok>-<kapittel>-<første vers>`**, så appene og gamle sider tar
+vare på feltet de ikke kjenner; bytt den aldri. Derfor finnes det én favoritt for hvert første vers.
+Et vers inne i et avsnitt har fullt hjerte, og et trykk der tar bort hele avsnittet.
+
+I verspanelet tar leseren neste vers med. Kopier, del, favoritt, liste og manuskript gjelder da
+alle; det som handler om ett vers (notat, emner, rader fra serveren), er skjult så lenge.

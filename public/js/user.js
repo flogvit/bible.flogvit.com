@@ -4,6 +4,7 @@
 // TODO(#12): synk mot /api/sync (push ved endring, pull ved last).
 // TODO(#14): offline-nedlasting + service worker.
 
+import { withFavorite, withoutFavorite } from './favorites.js';
 import { recordRead, mergeProgress, heatLevel } from './reading-progress.js';
 import { readStrings, localeHref, langParam } from './locale.js';
 import { el } from './dom.js';
@@ -178,8 +179,8 @@ if (root) {
       mvFavorite(button) {
         const p = placeOf(button);
         const on = button.getAttribute('aria-pressed') !== 'true';
-        const others = readJSON(KEYS.favorites, []).filter((f) => !(f.bookId === p.bookId && f.chapter === p.chapter && f.verse === p.start));
-        writeJSON(KEYS.favorites, on ? [...others, { bookId: p.bookId, chapter: p.chapter, verse: p.start, addedAt: Date.now() }] : others);
+        const all = readJSON(KEYS.favorites, []);
+        writeJSON(KEYS.favorites, on ? withFavorite(all, p) : withoutFavorite(all, p));
         button.setAttribute('aria-pressed', String(on));
       },
       mvUnlist(button) {
