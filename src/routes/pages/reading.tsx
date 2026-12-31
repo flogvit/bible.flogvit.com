@@ -944,6 +944,8 @@ r.get('/:book/:chapter', async (c) => {
     // Of the edition shown, and of no other (#587).
     userBible ? null : getChapterAudio(bible, book.id, chapter),
   ]);
+  // The Spotify app on a computer opens only addresses of its own kind (#595).
+  const audioApp = audio?.replace(/^https:\/\/open\.spotify\.com\/(episode|show)\/(\w+).*$/, 'spotify:$1:$2');
   const editions = inOrder.flatMap((e) => (withChapter.has(e.id) ? (editionById.get(e.id) ?? []) : []));
   const locale = c.get('locale');
 
@@ -1038,6 +1040,11 @@ r.get('/:book/:chapter', async (c) => {
             <a class="rd-listen" href={audio} target="_blank" rel="noopener" data-chapter-audio>
               <Icon name="play" size={18} />
               {t('rd.listenSpotify')}
+            </a>
+          )}
+          {audioApp?.startsWith('spotify:') && (
+            <a class="rd-listen-app" href={audioApp}>
+              {t('rd.openSpotifyApp')}
             </a>
           )}
 
