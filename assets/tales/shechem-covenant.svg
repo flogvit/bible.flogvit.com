@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the gods they still had in their pockets, and the stone that heard it alone. bun scripts/tale-drawings.ts shechem-covenant puts it with the rest. -->
+<g id="god-1">
+  <g data-part="all" data-at="0 0"><path d="M-13 0L-10 -30C-14 -38 -10 -48 0 -48C10 -48 14 -38 10 -30L13 0Z" fill="#c98a4a"/><path d="M2 0L4 -46C12 -44 13 -36 10 -30L13 0Z" fill="#9c642e"/><path d="M-9 -26C-4 -20 4 -20 9 -26" fill="none" stroke="#9c642e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="god-2">
+  <g data-part="all" data-at="0 0"><path d="M-18 0L-14 -14H-6L-8 -26L-20 -32C-16 -38 -10 -36 -6 -32H8L18 -22L16 0H9L8 -12H-2L-4 0Z" fill="#d9b04a"/><path d="M8 -32L18 -22L16 0H9L8 -12L10 -22Z" fill="#a87f28"/></g>
+</g>
+<g id="hole">
+  <g data-part="back" data-at="0 0"><ellipse cx="0" cy="0" rx="74" ry="15" fill="#2c1f16"/></g>
+  <g data-part="front" data-at="0 0"><path d="M-80 0C-70 22 70 22 80 0C64 10 40 14 0 14C-40 14 -64 10 -80 0Z" fill="#7d5f43"/></g>
+</g>
+<g id="mound">
+  <g data-part="all" data-at="0 0"><path d="M-80 6C-60 -18 -30 -26 0 -26C30 -26 60 -18 80 6Z" fill="#8a6a4b"/><path d="M10 -26C40 -24 62 -16 80 6H30C36 -6 28 -18 10 -26Z" fill="#74573c"/><path d="M-44 -10l-5 -13l6 9l3 -14l4 15l6 -8l-4 12Z" fill="#6f9a48"/><path d="M6 -20l-5 -13l6 9l3 -14l4 15l6 -8l-4 12Z" fill="#6f9a48"/><path d="M44 -8l-5 -13l6 9l3 -14l4 15l6 -8l-4 12Z" fill="#6f9a48"/></g>
+</g>
+</svg>

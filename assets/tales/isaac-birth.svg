@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for laughter that will not be kept in, and what the guests are given alone. bun scripts/tale-drawings.ts isaac-birth puts it with the rest. -->
+<g id="laugh-1">
+  <g data-part="rays" data-at="0 0"><path d="M-24 -14L-32 -18M24 -14L32 -18M0 -28V-37M-17 -23L-22 -31M17 -23L22 -31" fill="none" stroke="#f0b62f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="ball" data-at="0 0"><circle cx="0" cy="0" r="16" fill="#f7c948"/><path d="M0 -16A16 16 0 0 1 0 16C10 8 10 -8 0 -16Z" fill="#e0a52a"/><ellipse cx="-6" cy="-6" rx="4.4" ry="3" fill="#fff3cf"/></g>
+</g>
+<g id="flap">
+  <g data-part="all" data-at="-8 -196"><path d="M-8 -196C16 -180 30 -120 26 0H-44C-34 -70 -36 -140 -8 -196Z" fill="#8a5f3a"/><path d="M-8 -196C16 -180 30 -120 26 0H0C6 -70 6 -140 -8 -196Z" fill="#6b4526"/><path d="M-30 -40C-20 -36 0 -36 24 -42M-26 -90C-16 -86 4 -86 26 -92" fill="none" stroke="#d9a441" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="cloth-1">
+  <g data-part="all" data-at="0 0"><path d="M-86 0C-60 -16 60 -16 86 0C60 12 -60 12 -86 0Z" fill="#b9563c"/><path d="M-66 0C-44 -9 44 -9 66 0C44 7 -44 7 -66 0Z" fill="#d9785a"/><ellipse cx="-34" cy="-7" rx="20" ry="7" fill="#e8cfa4"/><ellipse cx="-34" cy="-11" rx="14" ry="6" fill="#d9a95a"/><ellipse cx="6" cy="-8" rx="17" ry="6" fill="#cfc3ad"/><ellipse cx="6" cy="-12" rx="11" ry="5" fill="#8a5a3a"/><path d="M34 -4L38 -30H56L60 -4Z" fill="#7a9a5a"/><ellipse cx="47" cy="-30" rx="9" ry="3" fill="#f6efe0"/></g>
+</g>
+</svg>
