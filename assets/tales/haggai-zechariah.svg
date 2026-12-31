@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the panelled house, the purse with a hole, and the lampstand that fills itself alone. bun scripts/tale-drawings.ts haggai-zechariah puts it with the rest. -->
+<g id="panelled">
+  <g data-part="house" data-at="0 0"><rect x="-120" y="-176" width="240" height="182" fill="#c98d55"/><rect x="-114" y="-170" width="34" height="170" fill="#b5763f"/><path d="M-97 -160V-10" fill="none" stroke="#8f5829" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-76" y="-170" width="34" height="170" fill="#a86a36"/><path d="M-59 -160V-10" fill="none" stroke="#8f5829" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-38" y="-170" width="34" height="170" fill="#b5763f"/><path d="M-21 -160V-10" fill="none" stroke="#8f5829" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="0" y="-170" width="34" height="170" fill="#a86a36"/><path d="M17 -160V-10" fill="none" stroke="#8f5829" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="38" y="-170" width="34" height="170" fill="#b5763f"/><path d="M55 -160V-10" fill="none" stroke="#8f5829" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="76" y="-170" width="34" height="170" fill="#a86a36"/><path d="M93 -160V-10" fill="none" stroke="#8f5829" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="-132" y="-194" width="264" height="20" rx="3" fill="#e0b27a"/><rect x="-120" y="0" width="240" height="8" fill="#8f5829"/><rect x="-120" y="-176" width="10" height="180" fill="#e0b27a"/><rect x="110" y="-176" width="10" height="180" fill="#c98d55"/><rect x="-26" y="-150" width="52" height="44" rx="4" fill="#ffe2a0"/><path d="M0 -150V-106M-26 -128H26" fill="none" stroke="#8f5829" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="purse">
+  <g data-part="bag" data-at="0 -70"><path d="M-26 -8C-38 -40 -20 -58 -10 -62L-16 -78H16L10 -62C24 -56 38 -38 26 -8C16 4 -16 4 -26 -8Z" fill="#a8764a"/><path d="M8 -60C24 -56 38 -38 26 -8C20 0 10 2 2 2C18 -20 18 -44 2 -62Z" fill="#855a35"/><path d="M-14 -64H14" fill="none" stroke="#e0b45c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-2" cy="-2" rx="9" ry="5" fill="#3b281b"/></g>
+  <g data-part="c1" data-at="0 -2"><circle cx="0" cy="-2" r="7" fill="#f0c65a"/><circle cx="-1.5" cy="-3.5" r="3.4" fill="#fbe39a"/></g>
+  <g data-part="c2" data-at="0 -2"><circle cx="0" cy="-2" r="7" fill="#f0c65a"/><circle cx="-1.5" cy="-3.5" r="3.4" fill="#fbe39a"/></g>
+  <g data-part="c3" data-at="0 -2"><circle cx="0" cy="-2" r="7" fill="#f0c65a"/><circle cx="-1.5" cy="-3.5" r="3.4" fill="#fbe39a"/></g>
+  <g data-part="c4" data-at="0 -2"><circle cx="0" cy="-2" r="7" fill="#f0c65a"/><circle cx="-1.5" cy="-3.5" r="3.4" fill="#fbe39a"/></g>
+</g>
+<g id="candle">
+  <g data-part="stem" data-at="0 0"><rect x="-6" y="-196" width="12" height="192" fill="#e8b84a"/><rect x="1" y="-196" width="5" height="192" fill="#bf8a2a"/><path d="M-28 -170C-28 -108 28 -108 28 -170" fill="none" stroke="#e8b84a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-56 -170C-56 -108 56 -108 56 -170" fill="none" stroke="#e8b84a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-84 -170C-84 -108 84 -108 84 -170" fill="none" stroke="#e8b84a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 6C-34 -14 34 -14 44 6Z" fill="#e8b84a"/><path d="M4 -9C20 -8 38 -4 44 6H10Z" fill="#bf8a2a"/><path d="M-95 -184H-73L-77 -168H-91Z" fill="#f7dc8a"/><path d="M-67 -184H-45L-49 -168H-63Z" fill="#f7dc8a"/><path d="M-39 -184H-17L-21 -168H-35Z" fill="#f7dc8a"/><path d="M-11 -184H11L7 -168H-7Z" fill="#f7dc8a"/><path d="M17 -184H39L35 -168H21Z" fill="#f7dc8a"/><path d="M45 -184H67L63 -168H49Z" fill="#f7dc8a"/><path d="M73 -184H95L91 -168H77Z" fill="#f7dc8a"/></g>
+  <g data-part="bowl" data-at="0 -250"><path d="M-34 -262H34C30 -238 -30 -238 -34 -262Z" fill="#e8b84a"/><path d="M6 -262H34C30 -244 14 -242 4 -243Z" fill="#bf8a2a"/><ellipse cx="0" cy="-262" rx="34" ry="7" fill="#f7dc8a"/><path d="M-24 -242C-42 -220 -84 -216 -84 -192" fill="none" stroke="#bf8a2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-16 -242C-28 -220 -56 -216 -56 -192" fill="none" stroke="#bf8a2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 -242C-14 -220 -28 -216 -28 -192" fill="none" stroke="#bf8a2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -242C0 -220 0 -216 0 -192" fill="none" stroke="#bf8a2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 -242C14 -220 28 -216 28 -192" fill="none" stroke="#bf8a2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 -242C28 -220 56 -216 56 -192" fill="none" stroke="#bf8a2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 -242C42 -220 84 -216 84 -192" fill="none" stroke="#bf8a2a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="light-1">
+  <g data-part="glow" data-at="0 -14"><circle cx="0" cy="-14" r="34" fill="#ffe08a" opacity=".18"/><circle cx="0" cy="-14" r="22" fill="#ffe08a" opacity=".3"/></g>
+  <g data-part="flame" data-at="0 0"><path d="M-7 0C-8 -10 -4 -13 -4 -21C-1 -17 -1 -13 0 -26C1 -18 3 -18 4 -22C4 -13 8 -10 7 0Z" fill="#ff9a3a"/><path d="M-4 0C-4 -6 -2 -8 -2 -12C-1 -10 -1 -8 0 -15C1 -10 2 -10 2 -13C2 -8 4 -6 4 0Z" fill="#fff0a8"/></g>
+</g>
+<g id="light-2">
+  <g data-part="glow" data-at="0 -14"><circle cx="0" cy="-14" r="34" fill="#ffe08a" opacity=".18"/><circle cx="0" cy="-14" r="22" fill="#ffe08a" opacity=".3"/></g>
+  <g data-part="flame" data-at="0 0"><path d="M-7 0C-8 -10 -4 -13 -4 -21C-1 -17 -1 -13 0 -26C1 -18 3 -18 4 -22C4 -13 8 -10 7 0Z" fill="#ff9a3a"/><path d="M-4 0C-4 -6 -2 -8 -2 -12C-1 -10 -1 -8 0 -15C1 -10 2 -10 2 -13C2 -8 4 -6 4 0Z" fill="#fff0a8"/></g>
+</g>
+<g id="light-3">
+  <g data-part="glow" data-at="0 -14"><circle cx="0" cy="-14" r="34" fill="#ffe08a" opacity=".18"/><circle cx="0" cy="-14" r="22" fill="#ffe08a" opacity=".3"/></g>
+  <g data-part="flame" data-at="0 0"><path d="M-7 0C-8 -10 -4 -13 -4 -21C-1 -17 -1 -13 0 -26C1 -18 3 -18 4 -22C4 -13 8 -10 7 0Z" fill="#ff9a3a"/><path d="M-4 0C-4 -6 -2 -8 -2 -12C-1 -10 -1 -8 0 -15C1 -10 2 -10 2 -13C2 -8 4 -6 4 0Z" fill="#fff0a8"/></g>
+</g>
+<g id="light-4">
+  <g data-part="glow" data-at="0 -14"><circle cx="0" cy="-14" r="34" fill="#ffe08a" opacity=".18"/><circle cx="0" cy="-14" r="22" fill="#ffe08a" opacity=".3"/></g>
+  <g data-part="flame" data-at="0 0"><path d="M-7 0C-8 -10 -4 -13 -4 -21C-1 -17 -1 -13 0 -26C1 -18 3 -18 4 -22C4 -13 8 -10 7 0Z" fill="#ff9a3a"/><path d="M-4 0C-4 -6 -2 -8 -2 -12C-1 -10 -1 -8 0 -15C1 -10 2 -10 2 -13C2 -8 4 -6 4 0Z" fill="#fff0a8"/></g>
+</g>
+<g id="light-5">
+  <g data-part="glow" data-at="0 -14"><circle cx="0" cy="-14" r="34" fill="#ffe08a" opacity=".18"/><circle cx="0" cy="-14" r="22" fill="#ffe08a" opacity=".3"/></g>
+  <g data-part="flame" data-at="0 0"><path d="M-7 0C-8 -10 -4 -13 -4 -21C-1 -17 -1 -13 0 -26C1 -18 3 -18 4 -22C4 -13 8 -10 7 0Z" fill="#ff9a3a"/><path d="M-4 0C-4 -6 -2 -8 -2 -12C-1 -10 -1 -8 0 -15C1 -10 2 -10 2 -13C2 -8 4 -6 4 0Z" fill="#fff0a8"/></g>
+</g>
+<g id="light-6">
+  <g data-part="glow" data-at="0 -14"><circle cx="0" cy="-14" r="34" fill="#ffe08a" opacity=".18"/><circle cx="0" cy="-14" r="22" fill="#ffe08a" opacity=".3"/></g>
+  <g data-part="flame" data-at="0 0"><path d="M-7 0C-8 -10 -4 -13 -4 -21C-1 -17 -1 -13 0 -26C1 -18 3 -18 4 -22C4 -13 8 -10 7 0Z" fill="#ff9a3a"/><path d="M-4 0C-4 -6 -2 -8 -2 -12C-1 -10 -1 -8 0 -15C1 -10 2 -10 2 -13C2 -8 4 -6 4 0Z" fill="#fff0a8"/></g>
+</g>
+<g id="light-7">
+  <g data-part="glow" data-at="0 -14"><circle cx="0" cy="-14" r="34" fill="#ffe08a" opacity=".18"/><circle cx="0" cy="-14" r="22" fill="#ffe08a" opacity=".3"/></g>
+  <g data-part="flame" data-at="0 0"><path d="M-7 0C-8 -10 -4 -13 -4 -21C-1 -17 -1 -13 0 -26C1 -18 3 -18 4 -22C4 -13 8 -10 7 0Z" fill="#ff9a3a"/><path d="M-4 0C-4 -6 -2 -8 -2 -12C-1 -10 -1 -8 0 -15C1 -10 2 -10 2 -13C2 -8 4 -6 4 0Z" fill="#fff0a8"/></g>
+</g>
+<g id="oil-1">
+  <g data-part="pipe" data-at="-80 -20"><path d="M-128 -40C-96 -46 -60 -20 -34 0" fill="none" stroke="#bf8a2a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M-128 -40C-96 -46 -60 -20 -34 0" fill="none" stroke="#e8b84a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="flow" data-at="-80 -20"><path d="M-128 -40C-96 -46 -60 -20 -34 0" fill="none" stroke="#fff0a8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="10 12"/></g>
+</g>
+<g id="mount">
+  <g data-part="all" data-at="0 0"><path d="M-300 6L-190 -150L-150 -130L-60 -300L-10 -262L40 -330L120 -170L160 -190L310 6Z" fill="#7d7488"/><path d="M40 -330L120 -170L160 -190L310 6H110L70 -120Z" fill="#5f576c"/><path d="M-60 -300L-10 -262L40 -330L62 -286L20 -240L-14 -226L-76 -270Z" fill="#e9e4ee"/></g>
+</g>
+</svg>

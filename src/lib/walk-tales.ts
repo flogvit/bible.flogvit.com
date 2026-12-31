@@ -8,8 +8,8 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 export interface Tale {
-  /** Each beat has a verse, written like the stops' own. */
-  beats: { verse: string; lasts: number }[];
+  /** Each beat has a verse, written like the stops' own. Between the testaments there is none to have. */
+  beats: { verse?: string; lasts: number }[];
   /** Who is in it. `is` says what they are made from; without it the drawing is the story's own. */
   cast: Record<string, { is?: string | Record<string, string>; like?: string; pose?: string; on?: string }>;
 }

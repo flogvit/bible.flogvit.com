@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — From Babylon to Rome on the walk
+
+**New features**
+- Seventeen more stops on the walk through time unfold into their stories: the fall of Jerusalem and the years in Babylon, the way home and the wall that was built in fifty-two days, and the time between the testaments, from Alexander to the roads of Rome. With them, every stop before the New Testament has its story.
+
 ## 2026-12-31 — A better place to write your manuscripts
 
 **New features**
