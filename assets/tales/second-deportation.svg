@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the vessels Solomon made alone. bun scripts/tale-drawings.ts second-deportation puts it with the rest. -->
+<g id="shelf">
+  <g data-part="board" data-at="0 0"><rect x="-160" y="0" width="320" height="14" rx="3" fill="#8a5f3a"/><rect x="-160" y="8" width="320" height="6" fill="#6b4626"/><path d="M-130 14V34M130 14V34" fill="none" stroke="#6b4626" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="v1" data-at="-119 0"><path d="M-150 0C-162 -40 -138 -58 -126 -62V-78H-112V-62C-100 -58 -76 -40 -88 0Z" fill="#e6b84c"/><path d="M-116 -78H-112V-62C-100 -58 -76 -40 -88 0H-106C-94 -36 -108 -56 -116 -60Z" fill="#b5842c"/></g>
+  <g data-part="v2" data-at="-46 0"><path d="M-46 0V-92M-46 -24C-74 -30 -76 -60 -76 -92M-46 -24C-18 -30 -16 -60 -16 -92M-46 -40C-60 -46 -62 -70 -62 -92M-46 -40C-32 -46 -30 -70 -30 -92" fill="none" stroke="#e6b84c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-76" cy="-96" r="4" fill="#f7dc8a"/><circle cx="-62" cy="-96" r="4" fill="#f7dc8a"/><circle cx="-46" cy="-96" r="4" fill="#f7dc8a"/><circle cx="-30" cy="-96" r="4" fill="#f7dc8a"/><circle cx="-16" cy="-96" r="4" fill="#f7dc8a"/><path d="M-62 0L-56 -10H-36L-30 0Z" fill="#b5842c"/></g>
+  <g data-part="v3" data-at="32 0"><path d="M6 -56H58C56 -24 44 -14 38 -12V-4H46V0H18V-4H26V-12C20 -14 8 -24 6 -56Z" fill="#e6b84c"/><path d="M40 -56H58C56 -24 44 -14 38 -12V-4H46V0H32V-14C40 -22 42 -40 40 -56Z" fill="#b5842c"/><rect x="4" y="-60" width="56" height="7" rx="3" fill="#f7dc8a"/></g>
+  <g data-part="v4" data-at="104 0"><ellipse cx="104" cy="-14" rx="44" ry="12" fill="#b5842c"/><path d="M60 -26C62 -2 146 -2 148 -26Z" fill="#e6b84c"/><ellipse cx="104" cy="-26" rx="44" ry="9" fill="#f7dc8a"/><ellipse cx="104" cy="-25" rx="34" ry="6" fill="#a87a28"/></g>
+</g>
+<g id="bits">
+  <g data-part="p1" data-at="-90 -6"><path d="M-14 0L-8 -18L10 -14L14 -2Z" fill="#e6b84c" transform="translate(-90 0)"/></g>
+  <g data-part="p2" data-at="-56 -6"><path d="M-10 0L-12 -12L6 -20L12 0Z" fill="#b5842c" transform="translate(-56 0)"/></g>
+  <g data-part="p3" data-at="-20 -6"><path d="M-16 0L-4 -16L14 -8L10 0Z" fill="#f7dc8a" transform="translate(-20 0)"/></g>
+  <g data-part="p4" data-at="18 -6"><path d="M-10 0L-6 -20L12 -10L14 0Z" fill="#e6b84c" transform="translate(18 0)"/></g>
+  <g data-part="p5" data-at="54 -6"><path d="M-14 0L-10 -14L8 -18L16 -2Z" fill="#b5842c" transform="translate(54 0)"/></g>
+  <g data-part="p6" data-at="92 -6"><path d="M-12 0L-2 -18L14 -12L10 0Z" fill="#f7dc8a" transform="translate(92 0)"/></g>
+</g>
+<g id="sprig">
+  <g data-part="all" data-at="0 0"><path d="M-26 0C-20 -12 20 -12 26 0Z" fill="#8a6a4b"/><path d="M0 -6V-34" fill="none" stroke="#6f9a48" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -24C-18 -26 -22 -40 -20 -46C-8 -44 0 -36 0 -24Z" fill="#7fae52"/><path d="M0 -30C14 -32 20 -44 18 -52C6 -50 0 -42 0 -30Z" fill="#93c062"/></g>
+</g>
+</svg>

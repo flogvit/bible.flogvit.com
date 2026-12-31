@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — The kings on the walk
+
+**New features**
+- Twenty-four more stops on the walk through time unfold into their stories: the kings, from Saul looking for his donkeys to the queen of Sheba, and the divided kingdom, from the torn cloak to the first ones taken to Babylon. Elijah has four of them.
+
 ## 2026-12-31 — Reading plans from other readers
 
 **New features**

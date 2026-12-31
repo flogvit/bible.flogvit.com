@@ -64,7 +64,17 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | en grav, en steinhaug | `ruth/graves`, `jordan-crossing/stones`, `shechem-covenant/mound` |
 | en by med port | `samson` (`gaza`, `gates`), `ruth/gate` |
 | gjørme, og vogner som står fast | `deborah` (`mud`, `iron-1`) |
-| en lampe på fot | `samuel-called/lamp-1` |
+| en lampe på fot | `samuel-called/lamp-1`. Et lys som går fra hånd til hånd: `davidic-covenant/lamp-f` |
+| en trone, en kongssal | `solomon-wisdom` (`hall`, og `steps`, som er trinnene med løvene), `davidic-covenant/cedar` (sedertre, med en bue å se ut av), `queen-sheba/board` (et dekket bord) |
+| tempelet | innenfra: `temple-dedication` (`holy` med kjerubene, `veil-l` og `veil-r`, som er forhenget i to, `mist`, som er skyen). Huset som reiser seg: `house`. Hallen: `isaiah-called/nave`. Rommet som faller fra hverandre og blir satt i stand: `josiah-reform/ruin` |
+| fjell som er hult | `david-spares-saul-1/hollow` (hulen innenfra), `jerusalem-capital/zion` (høyden skåret opp, med sjakten), `elijah-horeb/gash` (en kløft som åpner seg) |
+| et hus i snitt | `elijah-drought/loft` (to rom og en trapp), `naaman-healed/cottage` (en stue med dør), `israel-falls/left` (et rom ingen bor i, med en dør som slår) |
+| folk på vei bort | `israel-falls/exiles` (rekker som går, i to lag) |
+| en by som er beleiret | `israel-falls` (`samaria`, `siege`), `hezekiah-deliverance` (`camp`, `fires`, `ramparts`, som er brystvernet sett innenfra), `nathan-confronts/rabbah` (en mur med skyttere) |
+| noe som går i stykker | `kingdom-divided/mantle` (en kappe i tolv), `second-deportation/bits`, `josiah-reform/rag` (klær som blir revet) |
+| en bokrull | `hezekiah-deliverance/scroll` (bredt ut på gulvet), `josiah-reform` (`book`, og `unrolled`, som blir så bred at alle ser den) |
+| det sterkeste lyset, og det svakeste | `elijah-horeb` (`wildfire`, og `hush`, som er lyden av nesten ingenting), `isaiah-called` (`hem`, `seraph-1`, `smoke-1`, `coal`) |
+| Guds hånd eller ord | alltid lys: `jeremiah-called/touch`, `hezekiah-deliverance/passes` (en engel som går gjennom natten) |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -132,36 +142,36 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 
 ## Det samlede kongeriket
 
-- **saul-king** · kort · Han leter etter noen esler og finner et kongerike. Når de skal krone ham, har han gjemt seg i bagasjen.
-- **david-anointed** · kort · Sju brødre går forbi, én etter én. «Er det alle?» Den minste er ute hos sauene. *Pass på:* David er tegnet til David og Goliat.
+- **saul-king** · kort · Han leter etter noen esler, som går rett bak ham. Loddet går over tolv faner og stanser på ham, og så er han borte. De finner ham i bagasjen.
+- **david-anointed** · kort · Sju brødre går forbi, én etter én, og hornet vil ikke renne. Gud ser på hjertet. Den minste er ute hos sauene.
 - **david-goliath** · stor · En gutt, en kjempe og fem glatte steiner.
 - **david-jonathan** · øyeblikk · Kappen, buen og beltet går fra den ene til den andre.
-- **david-spares-saul-1** · kort · En mørk hule, og kongen som går inn alene. En flik av kappen, holdt opp i dagslyset etterpå.
-- **jerusalem-capital** · øyeblikk · Byen på høyden, og veien inn gjennom vannsjakten.
-- **ark-jerusalem** · kort · Harper, trommer og en konge som danser. Én ser på fra vinduet. *Pass på:* Ussa er ikke med.
-- **davidic-covenant** · øyeblikk · Kongen bor i sedertre, arken i et telt. Om natten kommer et ord om et lys som går videre fra slekt til slekt.
-- **nathan-confronts** · kort · Natans fortelling, fortalt inne i historien: den fattige mannen og det ene lammet. Kongen reiser seg i sinne, og så peker fingeren på ham. *Pass på:* Batseba og Uria vises ikke, og ikke at lammet blir tatt av dage.
-- **solomon-wisdom** · kort · En drøm om natten, og hva han ber om. To kvinner, ett barn, og hun som gir slipp. *Pass på:* Sverdet kommer aldri nær barnet.
-- **temple-dedication** · kort · Huset bygges uten at en hammer høres. Arken bæres inn, og skyen fyller det.
-- **queen-sheba** · kort · Kameler med gull og krydder, og en dronning med spørsmål. Knute etter knute løses.
+- **david-spares-saul-1** · kort · En mørk hule, og kongen som går inn alene. Kniven løftes, og tar en flik av kappen. Så står de med dalen mellom seg, og fliken er i dagslyset. *Pass på:* 24 i vår nummerering, altså ett vers mer enn i mange utgaver.
+- **jerusalem-capital** · øyeblikk · Høyden skåret opp, så vannsjakten synes. Lysene går opp gjennom fjellet mens vaktene ser den andre veien.
+- **ark-jerusalem** · kort · Oksene snubler, Ussa tar i arken og dør der. Tre måneder i et hus der alt blomstrer. Så danser kongen, og Mikal ser det fra vinduet. *Pass på:* Ussa faller, og alle stanser. Ingen forklaring.
+- **davidic-covenant** · øyeblikk · Kongen bor i sedertre, arken i et telt. Han vil bygge et hus, og får et: et lys som går fra konge til konge til det blir en stjerne.
+- **nathan-confronts** · stor · Et vindu med lys i. Uria bærer brevet om sin egen død, og faller under muren. Natan forteller om det ene lammet, kongen reiser seg i sinne, og så peker fingeren på ham. Lampen til barnet slukner. *Pass på:* Batseba er bare en skygge bak et klede. Lammet blir tatt, og vi ser et tomt sted der det lå. Historien er lang (71 sekunder) fordi den har med hva han gjorde.
+- **solomon-wisdom** · kort · En drøm om natten, og hva han ber om. To kvinner og to barn, og det ene dør. Sverdet over barnet, og hun som gir slipp. *Pass på:* Sverdet løftes og blir i lufta. Det døde barnet er grått, og blir båret bort.
+- **temple-dedication** · kort · Huset bygges uten at en hammer høres. Arken bæres inn, og skyen fyller det. Så ber han for dem som skal be mot dette huset, også den fremmede.
+- **queen-sheba** · kort · Kameler med gull og krydder, og en dronning med spørsmål. Hver knute hun legger fram, blir en fugl. Hun hadde bare hørt halvparten.
 
 ## Det delte kongeriket
 
-- **kingdom-divided** · øyeblikk · En kappe revet i tolv, og en vei som deler seg.
-- **elijah-drought** · kort · Ravnene med brød, bekken som tørker, og enken med krukken som aldri blir tom.
+- **kingdom-divided** · øyeblikk · En kappe revet i tolv. Ti faner går, to blir igjen, og veien sprekker mellom dem.
+- **elijah-drought** · kort · Ravnene med brød, bekken som tørker, og enken med krukken som aldri blir tom. Så dør gutten hennes, og Elia bærer ham opp trappa. *Pass på:* Gutten ligger stille under et teppe. Det siste bildet er at han løper ned.
 - **elijah-baal** · stor · To altere. De roper hele dagen, og det er stille. Så tre ganger vann over veden, og ild fra himmelen. En sky så liten som en hånd, og regnet. *Pass på:* Det som skjer i 18,40, er ikke med.
-- **elijah-horeb** · kort · En engel med brød og vann. Vinden, jordskjelvet, ilden, og så noe nesten uten lyd. *Pass på:* Han sover under busken og får mat. At han ønsker å dø (19,4), er ikke med.
-- **elijah-taken** · kort · Kappen deler elva, vognen av ild, og kappen som daler ned til den som er igjen.
-- **naaman-healed** · kort · En liten jente vet råd. Hester og vogner foran et lite hus, og en general som må bade sju ganger.
+- **elijah-horeb** · kort · En engel med brød og vann. Vinden, jordskjelvet, ilden, og så noe nesten uten lyd. Sju tusen som ikke har bøyd kne, og kappen over Elisja. *Pass på:* Han sover under busken og får mat. At han ønsker å dø (19,4), er ikke med.
+- **elijah-taken** · kort · Kappen deler elva, vognen av ild, og kappen som daler ned til den som er igjen. Elva deler seg en gang til.
+- **naaman-healed** · kort · En liten jente vet råd. Hester og vogner foran et lite hus, og en general som blir sint og som må bade sju ganger.
 - **jonah-nineveh** · stor · Feil vei, med båt. Stormen, og fisken. Inne i fisken: mørke, en bønn, et lys. Så byen, som hører etter, og en sur profet under en plante. *Pass på:* Han blir løftet over ripa og er i fisken med en gang.
-- **amos-prophet** · øyeblikk · En gjeter på torget, og retten som fosser fram som vann.
-- **isaiah-called** · kort · Helligdommen fylles av lys og røyk og vinger. Kullet fra alteret. «Her er jeg.»
-- **ahaz-judah** · øyeblikk · En konge som skjelver som trærne i vinden, og et tegn: et barn.
-- **israel-falls** · øyeblikk · Lange rekker går bort. Tomme hus, og en dør som slår i vinden.
-- **hezekiah-deliverance** · kort · Hæren rundt byen, og brevet kongen brer ut foran Gud. Én natt. Om morgenen er leiren tom. *Pass på:* Leiren er tom. Ingen døde.
-- **jeremiah-called** · øyeblikk · En gutt som sier han er for ung, og en mandelgren som blomstrer.
-- **josiah-reform** · kort · De setter huset i stand og finner en bokrull. Kongen hører den for første gang, og så alle.
-- **second-deportation** · øyeblikk · Karene bæres ut av tempelet, og folket går etter.
+- **amos-prophet** · øyeblikk · De på benkene av elfenbein, og han som ligger under dem. En gjeter peker, og retten fosser fram som vann.
+- **isaiah-called** · kort · Fliken av en kledning fyller hele helligdommen. Seks vinger, røyk, og kullet fra alteret. «Her er jeg.» *Pass på:* Gud er lys, og ingen sitter på tronen. Serafene er vinger og lys.
+- **ahaz-judah** · øyeblikk · Et kongehus som skjelver som trær i vinden, og et tegn: et barn. Så sender han gullet til Assyria likevel (2 Kong 16,8). *Pass på:* 16,3 er ikke med.
+- **israel-falls** · øyeblikk · Tre år med leirbål rundt byen. Lange rekker går bort. Et tomt hus, en dør som slår i vinden, og en dukke på gulvet.
+- **hezekiah-deliverance** · kort · Tre menn roper opp mot muren, og kongen brer brevet ut foran Gud. Én natt: et lys går gjennom leiren, og bålene slukner. Om morgenen ligger de der, og ingen roper lenger. *Pass på:* De døde ligger som de sov. Ingen sår.
+- **jeremiah-called** · øyeblikk · En gutt som sier han er for ung. En hånd av lys på munnen hans, en gren av mandeltre, og en gryte som koker over fra nord.
+- **josiah-reform** · kort · De setter huset i stand og finner en bokrull i haugen. Kongen hører den og river i stykker klærne sine. Så hører alle den. Støttene faller, og de holder påske. *Pass på:* 23,20 er ikke med.
+- **second-deportation** · øyeblikk · Karene slås i stykker på hylla der de sto. Kongen, moren hans og ti tusen går. De fattigste er igjen, og én av dem planter noe.
 
 ## Eksilet
 
