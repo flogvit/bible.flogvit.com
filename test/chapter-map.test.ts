@@ -56,7 +56,7 @@ describe('the names', () => {
   });
   test('are in the language of the page, and marked where only the English one is known', () => {
     const names = (english: string) => LOCALES.map((l) => placeName(line(english), l, '').name);
-    expect(Object.fromEntries(LOCALES.map((l, i) => [l, names('Egypt')[i]!]))).toEqual({ en: 'Egypt', nb: 'Egypt', nn: 'Egypt', sv: 'Egypten', fr: 'Egypte', es: 'Egipto', fi: 'Egypti', de: 'Ägypten' });
+    expect(Object.fromEntries(LOCALES.map((l, i) => [l, names('Egypt')[i]!]))).toEqual({ en: 'Egypt', nb: 'Egypt', nn: 'Egypt', sv: 'Egypten', fr: 'Égypte', es: 'Egipto', fi: 'Egypti', de: 'Ägypten' });
     expect(placeName(line('Nineveh'), 'de', '')).toEqual({ name: 'Ninive', english: false });
     expect(placeName(line('Nineveh'), 'fi', '')).toEqual({ name: 'Nineveh', english: true });
     expect(placeName(line('Nineveh'), 'en', '')).toEqual({ name: 'Nineveh', english: false });
