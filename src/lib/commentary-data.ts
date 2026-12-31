@@ -7,7 +7,7 @@ import { commentaryCandidates } from './commentary-index.ts';
 import { getSql } from './db.ts';
 import { contentLanguageChain, currentContentLanguage, localeToContentLanguage } from './lang.ts';
 import { isLocale, isMessageKey, makeT } from './i18n.ts';
-import { commentaryPlain, shapeCommentary, type CommentaryPart, type RawCommentarySection } from './commentary.ts';
+import { commentaryPlain, ownWordsLanguage, shapeCommentary, type CommentaryPart, type RawCommentarySection } from './commentary.ts';
 
 // Spørringene står som faste tekster med `?`-parametre: ingen verdi settes
 // sammen inn i SQL-en.
@@ -151,10 +151,10 @@ export async function getCommentaryForChapter(
       }
     }
     if (rows.length === 0) continue;
-    const source =
-      language === w.source_language
-        ? null
-        : new Map((await rowsFor(w.id, w.source_language)).map((r) => [`${r.source_chapter}:${r.section_no}`, parseJsonList(r.paragraphs)]));
+    // The author's own words: apart when the work is in today's words in its own language too (#530).
+    const own = await rowsFor(w.id, ownWordsLanguage(w.source_language));
+    const original = own.length > 0 ? own : language === w.source_language ? null : await rowsFor(w.id, w.source_language);
+    const source = original && new Map(original.map((r) => [`${r.source_chapter}:${r.section_no}`, parseJsonList(r.paragraphs)]));
     const shaped = shapeCommentary(
       rows.map((r) => ({ ...rawSection(r), sourceParagraphs: source ? (source.get(`${r.source_chapter}:${r.section_no}`) ?? null) : null })),
     );

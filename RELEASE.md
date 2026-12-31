@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — Matthew Henry in modern English
+
+**New features**
+- Matthew Henry's commentary on the whole New Testament now reads in the English of today. Nothing is shortened: every paragraph and every reference is there, and only the language is new. His own words from three hundred years ago are one tap away under each part. The Old Testament still stands as he wrote it.
+
 ## 2026-12-31 — How are you?
 
 **New features**

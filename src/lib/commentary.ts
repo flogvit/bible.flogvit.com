@@ -80,6 +80,27 @@ export const shapeCommentary: (sections: RawCommentarySection[]) => { bookIntro:
  */
 export const COMMENTARY_IMPORT_RULES = 1;
 
+/**
+ * A work put into today's words in its own language (#530): `en-modern` on disk beside `en`. In the database the
+ * modern text IS the language, so every reader, search and pack of `en` gets it, and the author's own words stand
+ * under `en-old`, for the toggle behind each part. A book without a modern text has its own words under `en` alone.
+ */
+export const modernDirectory = (sourceLanguage: string) => `${sourceLanguage}-modern`;
+export const ownWordsLanguage = (sourceLanguage: string) => `${sourceLanguage}-old`;
+
+/** What the import puts under each language, from which directory, and which books it takes there. */
+export function commentaryImports(languages: string[], sourceLanguage: string, modernBooks: string[]): { lang: string; dir: string; takes: (book: string) => boolean }[] {
+  const modern = new Set(modernBooks);
+  return languages.flatMap((lang) => {
+    if (lang !== sourceLanguage || modern.size === 0) return [{ lang, dir: lang, takes: () => true }];
+    return [
+      { lang, dir: lang, takes: (b: string) => !modern.has(b) },
+      { lang, dir: modernDirectory(lang), takes: (b: string) => modern.has(b) },
+      { lang: ownWordsLanguage(lang), dir: lang, takes: (b: string) => modern.has(b) },
+    ];
+  });
+}
+
 /** Én seksjon i en kapittelfil: verkets kommentar til versene `from`–`to`. */
 export interface CommentarySection {
   /** Første vers; 0 er kapittelets innledning. */

@@ -5,6 +5,7 @@
 import { describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import {
+  commentaryImports,
   anchorChapterSections,
   anchorSection,
   isHeadingOnly,
@@ -107,6 +108,19 @@ describe('the paragraph renderer lets through the source markup and nothing else
   test('a heading-only paragraph is told apart from body text', () => {
     expect(isHeadingOnly('<h>Skapelsen. (4004 f.Kr.)</h>')).toBe(true);
     expect(isHeadingOnly('<h>Skapelsen</h> og mer')).toBe(false);
+  });
+});
+
+describe('a work in today’s words in its own language (#530)', () => {
+  const from = (languages: string[], modern: string[], book: string) =>
+    commentaryImports(languages, 'en', modern).filter((i) => i.takes(book)).map((i) => `${i.dir}→${i.lang}`);
+
+  test('the modern text is the language, and the author’s own words stand beside it', () => {
+    expect(from(['en', 'nb'], ['57'], '57')).toEqual(['en-modern→en', 'en→en-old', 'nb→nb']);
+  });
+  test('a book that is not done has the author’s own words', () => {
+    expect(from(['en', 'nb'], ['57'], '1')).toEqual(['en→en', 'nb→nb']);
+    expect(from(['en', 'nb'], [], '57')).toEqual(['en→en', 'nb→nb']);
   });
 });
 

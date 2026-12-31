@@ -19,6 +19,25 @@ katalogen finnes: index.json er free-bibles «ferdig og kontrollert». Leseren
 ser da kildeteksten (engelsk) merket «Ikke oversatt til ditt språk ennå».
 Kildespråket (`meta.json` → `language`) importeres alltid helt.
 
+## Kilden på moderne engelsk (#530)
+
+free-bible kan ha en ny språkdrakt av kilden på kildens eget språk:
+`generate/commentary/<verk>/<språk>-modern/` (Matthew Henry: `en-modern`, hele
+NT fra 2026-12-31, GT mangler). Det er en utgave av samme tekst, ikke et eget
+språk, og importen gjør den om til to språk i basen, bok for bok:
+
+- Boka står i `en-modern/index.json`: den moderne teksten importeres som `en`,
+  kilden som `en-old` (`commentaryImports` i `src/lib/commentary.ts`).
+- Boka står der ikke: kilden importeres som `en`, som før.
+
+Engelske lesere får altså den moderne teksten, med forfatterens egne ord bak
+«Vis originalen». Alle andre språk har forfatterens egne ord som original, ikke
+den moderne (`ownWordsLanguage`). `en-old` er ikke et innholdsspråk: den vises
+aldri i lister, søk eller sitemap og får ingen pakke i appene.
+
+En ny bok krever ingen kodeendring: den kommer med i `en-modern/index.json` og
+går ut som data.
+
 ## Et nytt verk eller en ny tabell
 
 - Et nytt verk er en ny katalog `generate/commentary/<verk>/` med `meta.json`

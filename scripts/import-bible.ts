@@ -62,6 +62,8 @@ import {
   parseCommentaryChapter,
   type CommentaryLanguageIndex,
   type CommentaryWorkMeta,
+  modernDirectory,
+  commentaryImports,
 } from '../src/lib/commentary.ts';
 import { howAreYouKey } from '../src/lib/how-are-you-key.ts';
 import { searchWordsKey, type NamedPassage, type SearchWords } from '../src/lib/search-words.ts';
@@ -1836,24 +1838,27 @@ console.log('Importerer kommentarer...');
       VALUES (${work}, ${meta.title}, ${meta.author ?? null}, ${meta.written ?? null}, ${meta.language}, ${meta.license}, ${meta.url ?? null})
     `;
 
+    const readIndex = (dir: string): CommentaryLanguageIndex | null => {
+      const indexPath = path.join(workDir, dir, 'index.json');
+      return fs.existsSync(indexPath) ? (JSON.parse(fs.readFileSync(indexPath, 'utf-8')) as CommentaryLanguageIndex) : null;
+    };
+    const modern = modernDirectory(meta.language);
+    const modernBooks = readIndex(modern)?.books ?? {};
     const langs = fs
       .readdirSync(workDir, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && isLanguageCode(e.name))
+      .filter((e) => e.isDirectory() && isLanguageCode(e.name) && e.name !== modern)
       .map((e) => e.name)
       .sort();
-    for (const lang of langs) {
-      const langDir = path.join(workDir, lang);
-      const isSource = lang === meta.language;
-      const indexPath = path.join(langDir, 'index.json');
-      const index: CommentaryLanguageIndex | null = fs.existsSync(indexPath)
-        ? (JSON.parse(fs.readFileSync(indexPath, 'utf-8')) as CommentaryLanguageIndex)
-        : null;
+    for (const { lang, dir, takes } of commentaryImports(langs, meta.language, Object.keys(modernBooks))) {
+      const langDir = path.join(workDir, dir);
+      const isSource = dir === meta.language;
+      const index = readIndex(dir);
       // Bøkene som skal inn: alle i kildespråket, de ferdige i en gjengivelse.
       const books = fs
         .readdirSync(langDir, { withFileTypes: true })
         .filter((e) => e.isDirectory() && /^\d+$/.test(e.name))
         .map((e) => e.name)
-        .filter((b) => isSource || Boolean(index?.books?.[b]))
+        .filter((b) => (isSource || Boolean(index?.books?.[b])) && takes(b))
         .sort((a, b) => +a - +b);
       const before = stats.commentary.updated;
       const keysOnDisk = new Set<string>();
