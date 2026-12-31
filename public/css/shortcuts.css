@@ -42,7 +42,7 @@
   padding: 4px 8px;
   border-radius: var(--radius-sm);
 }
-.kbd-close:hover { color: var(--ink); background: var(--paper-2); }
+.kbd-close:hover { color: var(--ink); background: var(--hover); }
 
 .kbd-content { padding: 8px 20px 20px; overflow-y: auto; }
 

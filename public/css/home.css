@@ -94,6 +94,8 @@
 .home-verse-text[data-len='3'] { font-size: 0.9375rem; line-height: 1.38; letter-spacing: 0; }
 .home-verse-ref { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0; font-size: 0.875rem; font-weight: 600; }
 .home-verse-ref a, .home-verse-ref button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.sky .home-verse-ref > * { padding: 0 12px; border-radius: 22px; background: var(--h0); }
+.sky .home-verse-ref { gap: 0 6px; margin-left: -12px; }
 .home-verse-ref button { text-decoration: underline; text-underline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .home-verse-ref a:hover { text-decoration: underline; } }
 

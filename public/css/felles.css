@@ -69,7 +69,6 @@
 .fl-row.fl-link-row { display: flex; align-items: center; gap: 14px; text-decoration: none; }
 .fl-list > .fl-link-row { border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 9px 0; }
 @media (hover: hover) and (pointer: fine) {
-  .fl-list > .fl-link-row:hover { background: none; }
   .fl-list > .fl-link-row:hover .fl-row-name { color: var(--accent); }
 }
 .fl-link-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -119,7 +118,7 @@
   list-style: none;
 }
 .fl-row::-webkit-details-marker { display: none; }
-@media (hover: hover) and (pointer: fine) { .fl-row:hover { background: var(--paper-2); } }
+@media (hover: hover) and (pointer: fine) { .fl-row:hover { background: var(--hover); } }
 .fl-row-name { display: block; font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 600; line-height: 1.25; }
 .fl-row-line { display: block; margin-top: 3px; font-size: 0.90625rem; line-height: 1.4; color: var(--ink-2); }
 .fl-arrow { color: var(--accent); }

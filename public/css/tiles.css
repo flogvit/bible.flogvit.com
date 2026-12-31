@@ -22,7 +22,7 @@
 .dots .is-gold { fill: var(--g); }
 .tile-number { display: flex; flex-direction: column; min-height: 135px; padding: 9px 12px 10px; box-sizing: border-box; }
 .tile-number-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
-.tile-digits { font-family: var(--font-serif); font-size: 2.25rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; }
+.tile-digits { font-family: var(--font-serif); font-size: 2.25rem; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .tile-number .tile-line { margin-top: auto; padding-top: 4px; }
 .tiles-small { grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: 6px; }
 .tiles-small .tile-number { min-height: 82px; align-items: center; justify-content: center; padding: 8px 4px; }

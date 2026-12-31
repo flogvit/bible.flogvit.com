@@ -100,6 +100,8 @@
 .band-open:has(.band-person) h1 { font-size: min(2.375rem, 11vw); }
 .band-open[data-len='2']:has(.band-person) h1 { font-size: min(1.8125rem, 8.5vw); }
 .band-open[data-len='3']:has(.band-person) h1 { font-size: min(1.4375rem, 6.8vw); }
+/* The cloth of John is lighter gold than the others: the words on it are a little darker. */
+.band-open.book-43 .band-in > p:not(.person-from) { color: #2a1605; }
 .band-open .band-in > .person-from { position: absolute; left: 14px; bottom: 10px; max-width: none; margin: 0; }
 .band .person-from a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 1rem; background: rgb(0 0 0 / 0.42); color: #fff; font-size: 0.84375rem; font-weight: 600; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .person-from a:hover { text-decoration: underline; } }

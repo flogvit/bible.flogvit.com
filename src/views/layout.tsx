@@ -700,6 +700,7 @@ export function Layout(props: LayoutProps) {
           {(props.styles ?? []).map((s) => (
             <link rel="stylesheet" href={assetUrl(`/css/${s}`)} />
           ))}
+          <link rel="stylesheet" href={assetUrl('/css/states.css')} />
           <VersionHead />
         </head>
         {/* Strenger øyer som finnes på HVER side trenger (plus-CTA-en). Uten

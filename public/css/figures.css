@@ -33,9 +33,10 @@
 /* How large the letters are, is set in the drawing: they are units of its viewBox. */
 .map text { font-family: var(--font-ui); fill: var(--t); }
 .map-place { font-weight: 700; paint-order: stroke; stroke: var(--a); stroke-width: 3px; stroke-linejoin: round; }
-.map-region { font-weight: 600; letter-spacing: .14em; opacity: .82; }
-.map .map-water { font-family: var(--font-serif); font-style: italic; opacity: .8; }
-.map-known { font-weight: 500; opacity: .78; }
+.map :is(.map-region, .map-water, .map-known), .map-scale text { paint-order: stroke; stroke: var(--a); stroke-width: 3px; stroke-linejoin: round; }
+.map-region { font-weight: 600; letter-spacing: .14em; }
+.map .map-water { font-family: var(--font-serif); font-style: italic; }
+.map-known { font-weight: 500; }
 .map-knowndot { fill: var(--t); opacity: .6; }
 .map-dot { fill: var(--g); stroke: var(--a); stroke-width: 1.6; }
 .map-unsure { fill: var(--a); stroke: var(--g); stroke-width: 2.4; }
@@ -43,7 +44,6 @@
 .map-back { stroke: var(--l); }
 .map-walker { fill: var(--t); stroke: var(--g); stroke-width: 2; offset-distance: calc(var(--turn, 0) * 100%); opacity: calc(var(--out, 0) * 3); }
 .map-scale path { fill: none; stroke: var(--t); stroke-width: 1.6; opacity: .75; }
-.map-scale text { opacity: .85; }
 .fig:has([data-place-card]) .map [data-place] { cursor: pointer; }
 .map .is-chosen { stroke: var(--t); stroke-width: 3; r: 6px; }
 .map text.is-chosen { stroke: var(--a); }
@@ -75,7 +75,8 @@
 [data-at='2'] .fig-men-2 circle { transform: scale(2); }
 
 .fig-now { fill: var(--l); opacity: 0; transition: opacity .25s; }
-.fig-life text { opacity: .8; transition: opacity .25s; }
+.fig-life:not(.is-alive) text:not(.fig-beside) { paint-order: stroke; stroke: var(--d); stroke-width: 3px; }
+.fig-life text { opacity: .9; transition: opacity .25s; }
 .is-alive .fig-now, .fig-life.is-alive text { opacity: 1; }
 .fig-art .is-alive text:not(.fig-beside) { fill: var(--d); stroke: var(--l); stroke-width: 4px; paint-order: stroke; }
 [data-alive] { min-height: 4.7rem; }
@@ -110,7 +111,7 @@
 .fig-ancestors a > span:last-child { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
 .fig-ancestors .person-round { width: 50px; height: 50px; box-shadow: 0 0 0 1.5px var(--l); }
 .fig-ancestors .fig-chief > a:first-child > .person-round { box-shadow: 0 0 0 3.5px var(--g); }
-.fig-ancestors a + a > .person-round { position: absolute; left: calc(50% + 7px); top: 24px; width: 30px; height: 30px; box-shadow: 0 0 0 2.5px var(--a); }
+.fig-ancestors a + a > .person-round { position: absolute; left: calc(50% + 7px); top: 17px; width: 30px; height: 30px; box-shadow: 0 0 0 2.5px var(--a); }
 @media (hover: hover) and (pointer: fine) { .fig :is(.fig-king, .fig-ancestors a):hover { text-decoration: underline; text-underline-offset: 2px; } }
 
 .fig-small-debt { padding: 16px 16px 18px; }

@@ -297,6 +297,8 @@
 
 .ins-footer-link {
   color: var(--gold-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .ins-list-item {

@@ -21,6 +21,9 @@
 .rd-mode .icon + .icon, .rd-mode[aria-pressed='true'] .icon:first-child { display: none; }
 .rd-mode[aria-pressed='true'] .icon + .icon { display: block; }
 .band-open.band-chapter[data-len] .band-from { margin: auto 0 -14px; padding-top: 8px; font-size: 0.875rem; }
+/* The words stand on the cloth, not on the waves of the drawing. */
+.band .band-from { width: fit-content; margin-left: -10px; padding-inline: 10px; border-radius: 14px; background: var(--a); }
+.in-book.book-17 .band-open.band-chapter .band-in > p { width: fit-content; margin-left: -10px; padding-inline: 10px; border-radius: 14px; background: var(--a); }
 .band-from a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .rd-top-controls { display: none; }
@@ -56,7 +59,7 @@
   color: var(--accent);
   text-decoration: none;
 }
-@media (hover: hover) and (pointer: fine) { .rd-page .verse:hover { background: var(--paper-2); } }
+@media (hover: hover) and (pointer: fine) { .rd-page .verse:hover { background: var(--hover); } }
 .rd-page .verse.is-open, .rd-page .verse.is-jump-target { background: var(--gold-bg); }
 .rd-page .verse.is-jump-target { padding-left: 6px; border-left: 4px solid var(--accent); }
 .rd-page .original-verse, .rd-page .secondary-verse { padding-left: 1.8em; }
@@ -95,6 +98,7 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 .rd-next > span { position: relative; display: block; max-width: calc(100% - 126px); }
 .rd-next-head { font-size: 0.875rem; font-weight: 600; }
 .rd-next-name { margin-top: 2px; font-family: var(--font-serif); font-size: 1.5625rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; }
+.rd-next.book-34 > .rd-next-theme { max-width: calc(100% - 270px); }
 .rd-next-theme { margin-top: 6px; font-family: var(--font-serif); font-size: 0.96875rem; line-height: 1.42; }
 /* On a phone the words have the whole width, and the drawing stands below them (#468). */
 @container (max-width: 30rem) {
@@ -349,7 +353,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-steps { display: flex; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
   .rd-steps .rd-step { border-radius: 0; }
   .rd-steps .rd-step + .rd-step { border-left: 1px solid var(--line); }
-  @media (hover: hover) and (pointer: fine) { .rd-top-controls button:hover, a.rd-step:hover, .rd-left .rd-grid:not(.rd-grid-books) > .rd-cell:not([aria-current='page']):hover { background: var(--paper-2); } }
+  @media (hover: hover) and (pointer: fine) { .rd-top-controls button:hover, a.rd-step:hover, .rd-left .rd-grid:not(.rd-grid-books) > .rd-cell:not([aria-current='page']):hover { background: var(--hover); } }
 
   .rd-main .insights-panel { border: 0; }
   @supports selector(details::details-content) {

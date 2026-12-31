@@ -102,7 +102,7 @@
 .sr-bar > span { width: 100%; min-height: 4px; border-radius: 1.5px 1.5px 0 0; background: var(--mark); }
 span.sr-bar::after { content: ''; width: 100%; height: 3px; background: var(--line); }
 .sr-bar.is-out { opacity: 0.25; }
-@media (hover: hover) and (pointer: fine) { .sr-bar:hover { background: var(--paper-2); opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { .sr-bar:hover { background: var(--hover); opacity: 1; } }
 .sr-parts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
 .sr-parts a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 0.875rem; color: var(--ink-2); text-decoration: none; }
 .sr-parts .sr-n { font: inherit; }
@@ -131,7 +131,7 @@ span.sr-bar::after { content: ''; width: 100%; height: 3px; background: var(--li
   color: var(--ink);
   text-decoration: none;
 }
-@media (hover: hover) and (pointer: fine) { .sr-row:hover { background: var(--paper-2); } }
+@media (hover: hover) and (pointer: fine) { .sr-row:hover { background: var(--hover); } }
 .sr-ref { display: block; font-size: 0.90625rem; font-weight: 700; color: var(--accent); }
 .sr-text { display: block; margin-top: 2px; font-family: var(--font-serif); font-size: 1.03125rem; line-height: 1.52; }
 .sr-original { display: block; margin-top: 6px; font-size: 1.125rem; line-height: 1.6; color: var(--ink-2); }
@@ -175,7 +175,7 @@ span.sr-bar::after { content: ''; width: 100%; height: 3px; background: var(--li
   .sr-kinds { grid-area: kinds; align-self: start; flex-direction: column; gap: 0; margin: 0 -13px; padding: 0; overflow: visible; }
   .sr-chip { justify-content: space-between; min-height: 42px; padding: 0 13px; border: 0; border-radius: 12px; background: none; font-weight: 500; white-space: normal; }
   .sr-chip[aria-current] { font-weight: 700; }
-  .sr-chip:not([aria-current]):hover { background: var(--paper-2); }
+  .sr-chip:not([aria-current]):hover { background: var(--hover); }
   .sr-title { grid-area: title; margin: 0; font-size: 1.625rem; }
   .sr-top { grid-area: top; }
   .sr-top:not(:empty) { margin-bottom: 18px; }

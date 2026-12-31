@@ -144,7 +144,11 @@ p a:not([class]),
   --paper-2: color-mix(in oklab, var(--accent) 5%, var(--paper));
   --muted: var(--ink-2);
   --border: var(--line);
+  --quiet: var(--ink-2);
   --border-strong: color-mix(in oklab, var(--ink) 22%, var(--paper));
+  --hover: color-mix(in oklab, var(--accent) var(--hover-share), var(--paper));
+  --hover-share: 15%;
+  --field-line: color-mix(in srgb, var(--ink-2) 84%, var(--paper));
   --gold: var(--accent);
   --gold-text: var(--accent);
   --gold-soft: color-mix(in oklab, var(--accent) 24%, var(--paper));
@@ -172,6 +176,7 @@ p a:not([class]),
     --bad: #e0604f;
     --accent: #d9a06b;  /* lær, mørk */
     --on-accent: #161614;
+    --hover-share: 24%;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.45);
     --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
@@ -187,7 +192,7 @@ p a:not([class]),
 
 :root[data-fv-theme='light'] {
   --paper: #faf9f6; --surface: #ffffff; --ink: #1b1b18; --ink-2: #67665f;
-  --line: #dcdacf; --bad: #c03b2e; --accent: #7a4a21; --on-accent: #faf9f6;
+  --line: #dcdacf; --bad: #c03b2e; --accent: #7a4a21; --on-accent: #faf9f6; --hover-share: 15%;
   --shadow-sm: 0 1px 2px rgba(45, 35, 20, 0.06), 0 1px 1px rgba(45, 35, 20, 0.04);
   --shadow-md: 0 6px 20px rgba(45, 35, 20, 0.08), 0 2px 6px rgba(45, 35, 20, 0.05);
   --shadow-lg: 0 12px 32px rgba(45, 35, 20, 0.12), 0 4px 10px rgba(45, 35, 20, 0.06);
@@ -195,7 +200,7 @@ p a:not([class]),
 
 :root[data-fv-theme='dark'] {
   --paper: #161614; --surface: #1e1e1b; --ink: #edece6; --ink-2: #99978d;
-  --line: #2e2d29; --bad: #e0604f; --accent: #d9a06b; --on-accent: #161614;
+  --line: #2e2d29; --bad: #e0604f; --accent: #d9a06b; --on-accent: #161614; --hover-share: 24%;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
@@ -262,7 +267,9 @@ h2 { font-size: 1.5rem; }
 h3 { font-size: 1.1875rem; }
 
 a { color: var(--accent); text-decoration: none; transition: color 0.15s ease-out; }
-a:hover { color: var(--ink); }
+/* As weak as `a` itself: a link with a colour of its own, on a cover or a button, keeps it (#549). */
+a:where(:hover) { color: var(--ink); }
+:where(button, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 
 button { font-family: var(--font-ui); }
@@ -576,7 +583,7 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
 }
 .nav-dd-trigger::-webkit-details-marker { display: none; }
 .nav-dd-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.nav-dd-arrow { font-size: 0.8em; opacity: 0.7; transition: transform 0.12s ease; }
+.nav-dd-arrow { font-size: 0.8em; transition: transform 0.12s ease; }
 .nav-dd[open] .nav-dd-arrow { transform: rotate(180deg); }
 .nav-dd-menu {
   position: absolute;

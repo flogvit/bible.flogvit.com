@@ -126,3 +126,15 @@ eller en grunn til å stå på papiret i `test/page-colour.test.ts`.
 
 Les `docs/claude/farge-og-omslag.md` før du endrer `covers.css`, `cover.tsx`, en
 tegning, båndet eller kirkeårets hjul.
+
+### ALT SOM KAN TRYKKES, SVARER UNDER MUSA (#549)
+
+`public/css/states.css` lastes sist og eier det for alle sider: hva som skjer under
+musa (`--hover`), fokusringen og rammen rundt felt (`--field-line`). Ny knapp eller
+rad: legg klassen i gruppen den hører til der, ikke en egen `:hover` i sidens CSS.
+Sett aldri `color` på `a:hover`; tekst på et omslag skal beholde fargen sin.
+Ord oppå en tegning får stoffets farge bak seg (`var(--a)`).
+
+`test/hover-focus.test.ts` ser på pikslene, i lys og mørk: hver slags kontroll på hver
+side i `PAGES`, fokuset, feltene, og ordene på alle 66 omslag og på himmelen. Feilen
+sier side, kontroll og hva som mangler.
