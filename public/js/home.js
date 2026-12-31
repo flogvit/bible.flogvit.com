@@ -10,6 +10,7 @@ import * as plan from './reading-plan.js';
 import { el, WIDE } from './dom.js';
 import { putInFront, showPictures } from './chapter-pictures.js';
 import { markRead, whenReadChanges } from './read-chapters.js';
+import { HEART, isFavorite, pressFavorite } from './favorites.js';
 import { shareOrCopy } from './share.js';
 import { settingOn, readJSON, writeJSON } from './store.js';
 
@@ -101,6 +102,25 @@ if (verse) {
       }
     }));
   verse.append(button);
+
+  // The heart is for the whole of it, also when it is a passage (#564).
+  const [bookId, chapter, start, end] = verse.dataset.verses.split('-').map(Number);
+  const place = { bookId, chapter, start, end };
+  const heart = el('button', 'home-heart');
+  heart.type = 'button';
+  heart.innerHTML = HEART;
+  heart.setAttribute('aria-label', t('rd.isFavorite'));
+  const kept = () => readJSON('bible-favorites', []);
+  const paint = () => heart.setAttribute('aria-pressed', String(isFavorite(kept(), place)));
+  heart.addEventListener('click', () => {
+    if (!window.fvPlus?.gate(t('nav.favorites'))) return;
+    writeJSON('bible-favorites', pressFavorite(kept(), place));
+    paint();
+  });
+  document.addEventListener('bibel:sync-rebuilt', paint);
+  addEventListener('pageshow', (e) => e.persisted && paint());
+  paint();
+  verse.append(heart);
 }
 
 // ---- the books ----

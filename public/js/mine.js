@@ -4,6 +4,7 @@
 // user.js (from the browser's own copy), so the list is made in one place. Pure:
 // no DOM, no storage, no network. The stored data keeps the shape it has.
 
+import { HEART, placeOfFavorite } from './favorites.js';
 import { esc } from './dom.js';
 import { parseVerseListRef } from './verse-list.js';
 import { verseHash } from './verse-hash.js';
@@ -39,7 +40,8 @@ export function collectMine({ favorites, notes, topics, verseLists }, books) {
   const touch = (place, when) => (place.at = Math.max(place.at, Number(when) || 0));
 
   for (const f of favorites ?? []) {
-    const place = at(f.bookId, f.chapter, f.verse);
+    const { bookId, chapter, start, end } = placeOfFavorite(f);
+    const place = at(bookId, chapter, start, end);
     place.favorite = true;
     touch(place, f.addedAt);
   }
@@ -214,6 +216,3 @@ ${text ? `<p class="mv-text">${esc(text)}</p>` : ''}${p.notes
   const empty = { favorites: 'u.favEmpty', notes: 'u.noNotes' }[show] ?? 'my.empty';
   return { count: shown.length ? places(shown.length) : '', html: shown.length ? cards(shown) : nothing(t(empty)) };
 }
-
-const HEART =
-  '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 7.500 2.700c0 5.600-7.500 10.200-7.500 10.200z"/></svg>';

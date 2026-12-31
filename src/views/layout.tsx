@@ -69,7 +69,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'is.delete', 'nav.favorites', 'nav.notes', 'is.readTracking', 'nav.verseLists', 'about.lbl.versions',
     // Fallbacker når en data-label mangler. De MÅ ligge her, ellers viser øya
     // nøkkelen — som er meningen, men bare hvis nøkkelen faktisk er en glipp.
-    'rd.markRead', 'rd.read', 'rd.lastRead',
+    'rd.markRead', 'rd.read', 'rd.lastRead', 'rd.withVerse', 'rd.withoutVerse',
     'is.untitled', 'fl.copied', 'fl.copyFailed', 'common.loading', 'rd.detailsFailed',
     // tagging.js: «Mine emner» for the verse.
     'is.removeTopic', 'is.newTopic', 'is.addTopic', 'is.addTopicPlaceholder', 'is.taggedCount',

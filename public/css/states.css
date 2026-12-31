@@ -9,11 +9,14 @@
   :is(.fl-link, .inline-ref, .ins-footer-link, .fig-where, .stat-word, .band-back, .walk-up, .song-link, .footnotes-toggle, .hy-tel, .set-reset, .rd-contribute, .rd-all-books, .fvmenu-product, .fv-brand, .fv-product, .fvmenu-summary, .contrib-ref-remove, .fl-passage-ref, .fl-verse-num, .fl-more, .film-play, .fl-item-ref, .walk-ref, .sr-browse, .text-context-link, .plus-cta-link, .plus-cta-close):hover,
   :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar) > summary:hover,
   .home-verse-ref button:hover,
+  .rd-choose-one:hover,
   .fl-page-list a:hover {
     text-decoration-line: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
   }
+
+  .home-heart:hover svg { stroke-width: 3.2; }
 
   /* Rows: the paper takes the colour of the page, and the small text gets a little stronger on it. */
   :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .fl-chip, .fl-action, .cmdk-trigger, .rd-mark-read):hover { --ink-2: color-mix(in srgb, var(--quiet) 76%, var(--ink)); }
@@ -74,7 +77,7 @@
 .figs-row > :focus-visible { outline-offset: -3px; }
 :is(.tagging-input, .user-input):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Inside what cuts off its edge. */
-.set-group > summary:focus-visible, .fl-link-row:focus-visible { outline-offset: -2px; }
+.set-group > summary:focus-visible, .fl-link-row:focus-visible, .rd-choose-one:focus-visible { outline-offset: -2px; }
 .sr-submit:focus-visible { outline-color: var(--on-accent); outline-offset: -5px; }
 .plus-cta :focus-visible { outline-color: var(--paper); }
 
