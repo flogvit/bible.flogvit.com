@@ -75,6 +75,7 @@ export const prepare = (page: Page) =>
         const boxes = [...range.getClientRects()].filter((r) => r.width > 2 && r.height > 4).map((r) => [r.x, r.y, r.width, r.height]);
         if (!boxes.length) continue;
         const s = getComputedStyle(e);
+        if (s.clipPath === 'inset(50%)') continue; // for a screen reader only
         let share = 1, size = parseFloat(s.fontSize);
         for (let a: Element | null = e; a; a = a.parentElement) share *= Number(getComputedStyle(a).opacity);
         const svg = e instanceof SVGGraphicsElement;

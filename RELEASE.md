@@ -8,6 +8,7 @@
 - Search fields and forms have a frame that is easier to see.
 
 **Bug fixes**
+- The card of a theme in the search answers under the mouse too.
 - The words on a cover turned dark under the mouse, and could hardly be read. They keep their colour.
 - Words that lay over waves, the sun or a pattern can be read, and so can the names on the maps.
 - On the walk through time, «Timeline» at the top could not be pressed with a mouse.
