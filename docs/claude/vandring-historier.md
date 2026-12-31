@@ -46,7 +46,7 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | dyr | `daniel-lions` (løver), `flood` (elefant, sjiraff, sebra, ape, due, ravn), `joseph-pharaoh-dreams` (kyr), `prodigal-son` (griser), `jesus-birth` (okse, esel, sau), `red-sea` (hval, krabbe) |
 | vogner | fra siden: `elijah-baal/car`. Mot leseren: `red-sea/chariot-1` |
 | det noen sier eller tenker | `prodigal-son` (`say`, `thought`), `resurrection/tell`, `david-goliath/voice` |
-| Jesus | `jesus-birth/child`, `storm-calmed/light`. Hvordan han er lys, står i `vandring.md` |
+| Jesus | `jesus-birth/child`, og `jesus` med en stilling, som i `storm-calmed`. Hvordan han tegnes, står i `vandring.md` |
 
 ## Skapelsen
 

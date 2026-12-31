@@ -121,7 +121,7 @@ Spill den så i nettleseren fra begynnelse til slutt, uten å stoppe den.
 
 ## 7. Dette vises aldri
 
-- Ansikter. Gud er lys, Jesus er lys og aldri en person, Den hellige ånd er en due.
+- Ansikter. Gud er lys, Jesus er et menneske blant de andre, med et mykt lys rundt hodet (#536), Den hellige ånd er en due.
 - Noen som blir skadet eller dør. Gå utenom: David feller Goliat med et lys, vaktene er
   borte før muren faller, og røverne på veien til Jeriko er skygger på fjellveggen. Slakt,
   vold og overgrep er utelatt.
