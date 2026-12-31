@@ -5,6 +5,14 @@
 **New features**
 - Five more stops on the walk through time unfold into their stories: Cain and Abel, Abraham and Isaac on Moriah, the Passover night, Deborah, and Samson. With them, every stop from the creation to the calling of Samuel has its story.
 
+## 2026-12-31 — Share your reading plan, and choose the verses yourself
+
+**New features**
+- Share a reading plan of your own with a link. The one who opens it reads the plan and can start it, for free and without an account, and gets a copy that is theirs. You can stop the link whenever you like.
+- Choose the verses for a day in your plan, not just the chapter: press the book, the chapter and the verses, with the text in front of you.
+- Put stories, themes, persons, words, prophecies and more into a day of your plan or a manuscript. Search by name, and it becomes a card or a link to read on from.
+- Drag the days of a plan up and down to change the order, and add the verses you are reading to a plan from the Bible page.
+
 ## 2026-12-31 — Twenty-nine new stories on the walk
 
 **New features**

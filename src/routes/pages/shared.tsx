@@ -1,4 +1,4 @@
-// Delt manuskript — /delt/<token> (#15, del 1).
+// Delt manuskript eller leseplan — /delt/<token> (#15, del 1, #570).
 //
 // Leseren trenger IKKE konto: lenken er tilgangen. Siden er derfor SSR uten
 // sesjon, og manuskriptet hentes med tokenet alene (lib/shares.ts).
@@ -22,23 +22,27 @@ import { PAGE_BOOK } from '../../lib/covers.ts';
 import { banded } from '../../views/cover.tsx';
 import { Markdown } from '../../views/markdown.tsx';
 import { layoutProps, tFor, lhref } from '../../lib/i18n.ts';
+import { SharedPlanPage } from '../../views/shared-plan.tsx';
 import { resolveShare, sharedContent } from '../../lib/shares.ts';
 
 const r = new Hono<AppEnv>();
 
 r.get('/delt/:token', async (c) => {
   const t = tFor(c);
-  const dev = await resolveShare(c.req.param('token'));
+  const token = c.req.param('token');
+  const shared = await resolveShare(token);
   // Ukjent, tilbaketrukket og slettet gir samme svar: 404. Et eget «trukket
   // tilbake» ville bekreftet at tokenet en gang var gyldig.
-  if (!dev) return c.notFound();
+  if (!shared) return c.notFound();
 
-  const title = dev.title?.trim() || t('is.untitled');
   // `no-store`: uten en Cache-Control kan leseren (og enhver mellomtjener)
   // heuristisk beholde en kopi, og da ville en tilbaketrukket lenke fortsatt
   // vist teksten hos mottakeren. Det er samme grunn som at siden står utenfor
   // mikrocachen — tilbaketrekking skal virke overalt, med en gang.
   c.header('cache-control', 'private, no-store');
+  if ('plan' in shared) return c.html(<SharedPlanPage {...layoutProps(c)} plan={shared.plan} from={token} />);
+
+  const title = shared.manuscript.title?.trim() || t('is.untitled');
   return c.html(
     <Layout {...layoutProps(c)}
       title={`${title} — FLOGVIT.bible`}
@@ -50,7 +54,7 @@ r.get('/delt/:token', async (c) => {
       <div class="user-main">
         <div class="reading-container">
           <article class="devotional-article">
-            <Markdown quotes text={sharedContent(dev)} />
+            <Markdown quotes text={sharedContent(shared.manuscript)} />
           </article>
           <p class="user-note">
             <a href={lhref('/')}>{t('sh.exploreBible')}</a>

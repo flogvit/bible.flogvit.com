@@ -116,7 +116,7 @@ describe('on the pages', () => {
       document.querySelector('[data-pe-add]').click();
       const place = () => document.querySelector('.pe-place input');
       place().value = 'Sal 23; Joh 11,1-44; Rom 8-9'; place().form.requestSubmit();
-      await until(() => document.querySelectorAll('[data-places] button').length === 3);
+      await until(() => document.querySelectorAll('[data-places] .pe-chip').length === 3);
       const text = document.querySelector('[data-text]'); text.value = '**Han** gråt med dem.\\n\\n[ref:Joh 11,35]'; text.dispatchEvent(new Event('input', { bubbles: true }));
       await until(() => document.querySelector('[data-pe-saved]').textContent);`);
     const [plan] = await plans();

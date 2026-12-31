@@ -304,14 +304,18 @@ if (root) {
         today.querySelector('[data-plan-what]').textContent = links.map((a) => a.textContent).join(' · ');
         today.querySelector('[data-plan-meter]').style.width = `${plan.completionPercentage({ readings }, progress)}%`;
         const text = today.querySelector('[data-plan-text]');
-        text.replaceChildren(...[...(next.row.querySelector('.pl-text')?.childNodes ?? [])].map((node) => node.cloneNode(true)));
+        // A day that is only some verses is read here (#582).
+        const places = ownPlan(id)?.readings.find((d) => d.day === next.day)?.chapters ?? [];
+        const short = places.every((p) => p.start) && places.reduce((n, p) => n + p.end - p.start + 1, 0) <= 20;
+        const verses = !short ? [] : renderMarkdown(places.map((p) => refTag(refBooks.find((b) => b.id === p.bookId), p.chapter, p.start, p.end)).join('\n')).childNodes;
+        text.replaceChildren(...verses, ...[...(next.row.querySelector('.pl-text')?.childNodes ?? [])].map((node) => node.cloneNode(true)));
         text.hidden = !text.hasChildNodes();
         fillQuotes(text);
         const read = today.querySelector('[data-plan-read]');
         read.hidden = links.length === 0;
         read.href = links[0]?.getAttribute('href') ?? '';
         today.querySelector('[data-plan-done]').onclick = () => {
-          if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+          if (!ownPlan(id)?.from && !window.fvPlus?.gate(t('nav.readingPlan'))) return;
           plan.markDay(id, next.day);
           paint();
         };
@@ -345,12 +349,14 @@ if (root) {
       location.href = localeHref('/leseplan');
     });
     root.querySelector('[data-plan-start] button')?.addEventListener('click', () => {
-      if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+      if (!ownPlan(here)?.from && !window.fvPlus?.gate(t('nav.readingPlan'))) return;
       plan.startPlan(here);
       paint();
     });
     paint();
     document.addEventListener('bibel:sync-rebuilt', paint);
+    // A copy is somebody else's work: what is passed on is the link it came by.
+    if (mine && ownPlan(mine) && !ownPlan(mine).from) root.append(shareBlock(mine, t('op.shareHint')));
   }
 
   // ---- writing a manuscript ----

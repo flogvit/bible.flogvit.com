@@ -7,7 +7,10 @@
 import { passages } from '../lib/passages.ts';
 import type { VerseRef } from '../lib/bible.ts';
 import { parseStandardRef, refSegmentsToVerseRefs } from '../lib/standard-ref-parser.ts';
+import { lhref, tCtx, type MessageKey } from '../lib/i18n.ts';
 import { InlineRefs } from './inline-refs.tsx';
+// @ts-expect-error — shared client module without types
+import { CONTENT_KINDS, contentRef } from '../../public/js/content-refs.js';
 
 const INLINE_RE = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
 
@@ -51,7 +54,18 @@ async function Quote({ line }: { line: string }) {
   );
 }
 
-/** `quotes`: a manuscript, where a reference alone on its line is shown as the verse. */
+/** A story, a person and so on alone on its line: a card that says what it is (#582). As ref-text.js makes it. */
+function ContentCard({ kind, id, name }: { kind: string; id: string; name: string }) {
+  const { path, label } = CONTENT_KINDS[kind] as { path: (id: string) => string; label: MessageKey };
+  return (
+    <a class="ms-card" href={lhref(path(id))}>
+      <span class="ms-card-kind">{tCtx()(label)}</span>
+      {name}
+    </a>
+  );
+}
+
+/** `quotes`: a manuscript, where a reference alone on its line is shown as the verse, or as a card. */
 export function Markdown({ text, quotes }: { text: string; quotes?: boolean }) {
   const lines = String(text || '').split('\n');
   const blocks: unknown[] = [];
@@ -94,6 +108,8 @@ export function Markdown({ text, quotes }: { text: string; quotes?: boolean }) {
     blocks.push(
       quotes && /^\[ref:[^\]]+\]$/.test(line.trim()) ? (
         <Quote line={line.trim()} />
+      ) : quotes && contentRef(line) ? (
+        <ContentCard {...contentRef(line)} />
       ) : (
         <p>
           <Inline text={line} />

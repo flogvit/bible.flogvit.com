@@ -1,6 +1,44 @@
 // What a page with a reading plan has, our own plans and the reader's. user.js fills it in and shows it.
 
-import { tCtx } from '../lib/i18n.ts';
+import { lhref, tCtx } from '../lib/i18n.ts';
+import { getBookInfoById } from '../lib/books-data.ts';
+import type { PlanDay, PlanPlace } from '../lib/shared-plan.ts';
+import { verseRefMarks, verseRefName } from '../lib/verse-ref-label.ts';
+import { Markdown } from './markdown.tsx';
+import { verseUrl } from './verse-display.tsx';
+// @ts-expect-error — shared client module without types
+import { placeRuns } from '../../public/js/own-plans.js';
+
+/** What is read each day, with the text of the day when there is one. As user.js makes the reader's own. */
+export function PlanDays({ readings }: { readings: PlanDay[] }) {
+  const t = tCtx();
+  const [, dash] = verseRefMarks();
+  return (
+    <ol class="pl-days">
+      {readings.map((d) => (
+        <li data-day={d.day}>
+          <span class="pl-nr">{t('is.offlineDay', { n: d.day })}</span>
+          <span class="pl-chapters">
+            {(placeRuns(d.chapters) as (PlanPlace & { to: number })[]).map(({ bookId, chapter, start, end, to }) => {
+              const book = getBookInfoById(bookId);
+              return book && (
+                <a href={lhref(verseUrl(book.short_name, chapter, start, end))}>
+                  {`${verseRefName(bookId, chapter, start, end)}${to > chapter ? `${dash}${to}` : ''}`}
+                </a>
+              );
+            })}
+          </span>
+          {d.text && (
+            <details class="pl-more">
+              <summary class="fl-link">{t('op.text')}</summary>
+              <div class="pl-text devotional-article"><Markdown quotes text={d.text} /></div>
+            </details>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 /** Today's reading in the plan the reader follows. */
 export function PlanToday() {
