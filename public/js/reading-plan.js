@@ -62,6 +62,16 @@ export function markDay(planId, day) {
   writeJSON(PROGRESS_KEY, all);
 }
 
+/** The reader comes back: the day they stopped at is today's, and no day is missed (#572). `nr`: its place. */
+export function resumeAt(planId, nr) {
+  const all = allProgress();
+  if (!all[planId]) return;
+  const start = new Date(`${today()}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - (nr - 1));
+  all[planId].startDate = start.toISOString().slice(0, 10);
+  writeJSON(PROGRESS_KEY, all);
+}
+
 /** Hvilken dag i planen kalenderen står på. Dag 1 er startdatoen. */
 export function currentDay(startDate, now = new Date()) {
   const start = new Date(`${startDate}T00:00:00`);

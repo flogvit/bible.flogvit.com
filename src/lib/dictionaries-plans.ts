@@ -1,5 +1,6 @@
 // Reading plans of the reader's own (#569): /leseplan/ny, /leseplan/egen/<id> and the list on
-// /leseplan. A file of its own, like dictionaries-own.ts: a key that is missing in a language
+// /leseplan. And on the front page: how much time the reader has (#573), and welcome back (#572).
+// A file of its own, like dictionaries-own.ts: a key that is missing in a language
 // does not compile.
 
 export const PLANS_EN = {
@@ -34,6 +35,16 @@ export const PLANS_EN = {
   "op.delete": "Delete the plan",
   "op.deleteSure": "Yes, delete it",
   "op.notFound": "The plan is not here. It may be deleted, or belong to another account.",
+  "time.title": "How much time do you have?",
+  "time.plan": "Today in “{name}”",
+  "time.on": "On from where you stopped",
+  "time.whole": "Fits in {time}",
+  "time.other": "Something else",
+  "back.title": "Welcome back",
+  "back.last": "Last time you were in {place}.",
+  "back.on": "Go on from there",
+  "back.plan": "Go on with “{name}”, day {day}",
+  "back.short": "Or something short",
 };
 
 type PlansDict = Record<keyof typeof PLANS_EN, string>;
@@ -70,6 +81,16 @@ const nb: PlansDict = {
   "op.delete": "Slett planen",
   "op.deleteSure": "Ja, slett den",
   "op.notFound": "Planen er ikke her. Den kan være slettet, eller høre til en annen konto.",
+  "time.title": "Hvor mye tid har du?",
+  "time.plan": "Dagens lesning i «{name}»",
+  "time.on": "Videre fra der du slapp",
+  "time.whole": "Passer på {time}",
+  "time.other": "Noe annet",
+  "back.title": "Velkommen tilbake",
+  "back.last": "Sist var du i {place}.",
+  "back.on": "Fortsett derfra",
+  "back.plan": "Fortsett «{name}», dag {day}",
+  "back.short": "Eller noe kort",
 };
 
 const nn: PlansDict = {
@@ -104,6 +125,16 @@ const nn: PlansDict = {
   "op.delete": "Slett planen",
   "op.deleteSure": "Ja, slett han",
   "op.notFound": "Planen er ikkje her. Han kan vere sletta, eller høyre til ein annan konto.",
+  "time.title": "Kor mykje tid har du?",
+  "time.plan": "Lesinga i dag i «{name}»",
+  "time.on": "Vidare frå der du slapp",
+  "time.whole": "Passar på {time}",
+  "time.other": "Noko anna",
+  "back.title": "Velkomen tilbake",
+  "back.last": "Sist var du i {place}.",
+  "back.on": "Hald fram derifrå",
+  "back.plan": "Hald fram med «{name}», dag {day}",
+  "back.short": "Eller noko kort",
 };
 
 const sv: PlansDict = {
@@ -138,6 +169,16 @@ const sv: PlansDict = {
   "op.delete": "Ta bort planen",
   "op.deleteSure": "Ja, ta bort den",
   "op.notFound": "Planen finns inte här. Den kan vara borttagen eller höra till ett annat konto.",
+  "time.title": "Hur mycket tid har du?",
+  "time.plan": "Dagens läsning i ”{name}”",
+  "time.on": "Vidare från där du slutade",
+  "time.whole": "Passar på {time}",
+  "time.other": "Något annat",
+  "back.title": "Välkommen tillbaka",
+  "back.last": "Senast var du i {place}.",
+  "back.on": "Fortsätt därifrån",
+  "back.plan": "Fortsätt med ”{name}”, dag {day}",
+  "back.short": "Eller något kort",
 };
 
 const fr: PlansDict = {
@@ -172,6 +213,16 @@ const fr: PlansDict = {
   "op.delete": "Supprimer le plan",
   "op.deleteSure": "Oui, supprimer",
   "op.notFound": "Le plan n’est pas ici. Il a peut-être été supprimé, ou appartient à un autre compte.",
+  "time.title": "Combien de temps avez-vous ?",
+  "time.plan": "La lecture du jour dans « {name} »",
+  "time.on": "La suite de votre lecture",
+  "time.whole": "Tient en {time}",
+  "time.other": "Autre chose",
+  "back.title": "Heureux de vous revoir",
+  "back.last": "La dernière fois, vous lisiez {place}.",
+  "back.on": "Reprendre là",
+  "back.plan": "Continuer « {name} », jour {day}",
+  "back.short": "Ou quelque chose de court",
 };
 
 const es: PlansDict = {
@@ -206,6 +257,16 @@ const es: PlansDict = {
   "op.delete": "Eliminar el plan",
   "op.deleteSure": "Sí, eliminar",
   "op.notFound": "El plan no está aquí. Puede estar eliminado o ser de otra cuenta.",
+  "time.title": "¿Cuánto tiempo tienes?",
+  "time.plan": "La lectura de hoy en «{name}»",
+  "time.on": "Sigue donde lo dejaste",
+  "time.whole": "Cabe en {time}",
+  "time.other": "Otra cosa",
+  "back.title": "Qué bueno verte de nuevo",
+  "back.last": "La última vez estabas en {place}.",
+  "back.on": "Seguir desde ahí",
+  "back.plan": "Seguir con «{name}», día {day}",
+  "back.short": "O algo corto",
 };
 
 const fi: PlansDict = {
@@ -240,6 +301,16 @@ const fi: PlansDict = {
   "op.delete": "Poista suunnitelma",
   "op.deleteSure": "Kyllä, poista",
   "op.notFound": "Suunnitelma ei ole täällä. Se on ehkä poistettu tai kuuluu toiselle tilille.",
+  "time.title": "Paljonko sinulla on aikaa?",
+  "time.plan": "Tämän päivän luku: ”{name}”",
+  "time.on": "Jatka siitä, mihin jäit",
+  "time.whole": "Mahtuu aikaan: {time}",
+  "time.other": "Jotain muuta",
+  "back.title": "Tervetuloa takaisin",
+  "back.last": "Viimeksi luit kohtaa {place}.",
+  "back.on": "Jatka siitä",
+  "back.plan": "Jatka: ”{name}”, päivä {day}",
+  "back.short": "Tai jotain lyhyttä",
 };
 
 const de: PlansDict = {
@@ -274,6 +345,16 @@ const de: PlansDict = {
   "op.delete": "Plan löschen",
   "op.deleteSure": "Ja, löschen",
   "op.notFound": "Der Plan ist nicht hier. Vielleicht wurde er gelöscht oder gehört zu einem anderen Konto.",
+  "time.title": "Wie viel Zeit hast du?",
+  "time.plan": "Heute in „{name}“",
+  "time.on": "Weiter, wo du aufgehört hast",
+  "time.whole": "Passt in {time}",
+  "time.other": "Etwas anderes",
+  "back.title": "Willkommen zurück",
+  "back.last": "Zuletzt warst du bei {place}.",
+  "back.on": "Dort weiterlesen",
+  "back.plan": "Weiter mit „{name}“, Tag {day}",
+  "back.short": "Oder etwas Kurzes",
 };
 
 export const PLANS_DICTS = { nb, nn, sv, fr, es, fi, de };

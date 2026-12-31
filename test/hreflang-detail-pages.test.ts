@@ -150,6 +150,8 @@ const IKKE_MÅLT: Record<string, string> = {
   '/manuskripter/katalog/:slug': 'brukerinnsendt tekst — én rad, ingen språkakse',
   '/manuskripter/:slug': 'brukerens eget manuskript, rendres av øya — tomt skall for andre',
   '/manuskripter/:slug/rediger': 'skriveflate bak innlogging — noindex (#60)',
+  '/leseplan/egen/:id': 'a reading plan of the reader’s own (#569), filled in by the island — noindex, an empty shell for others',
+  '/leseplan/egen/:id/rediger': 'where it is changed — noindex',
   '/lister/:id': 'brukerens egen verslist (#133), rendres av øya — noindex, tomt skall for andre',
   // Sidetallet finnes bare når katalogen er stor nok (#75), og innholdet er det
   // samme på alle åtte språk.

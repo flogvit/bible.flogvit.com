@@ -8,6 +8,7 @@
 import { langParam, localeHref, readStrings } from './locale.js';
 import * as plan from './reading-plan.js';
 import { ownPlan } from './own-plans.js';
+import { verseHash } from './verse-hash.js';
 import { el, WIDE } from './dom.js';
 import { putInFront, showPictures } from './chapter-pictures.js';
 import { markRead, whenReadChanges } from './read-chapters.js';
@@ -28,10 +29,11 @@ for (const node of document.querySelectorAll('[data-setting-show]')) {
 // ---- where the reader stopped ----
 
 const position = settings.showContinueReading === false ? null : readJSON('bible-reading-position');
+// An address in the browser is encoded, and four books have ø or å in theirs.
+const stoppedIn = position?.bookSlug && position.chapter && books.find((b) => decodeURIComponent(b.querySelector('.home-chapters a').pathname).endsWith(`/${position.bookSlug}/1`));
 const free = document.getElementById('home-free');
 if (position?.bookSlug && position.chapter) {
-  // An address in the browser is encoded, and four books have ø or å in theirs.
-  const book = books.find((b) => decodeURIComponent(b.querySelector('.home-chapters a').pathname).endsWith(`/${position.bookSlug}/1`));
+  const book = stoppedIn;
   const name = book?.dataset.name ?? position.bookName ?? '';
   const place = `${name} ${position.chapter}`.trim();
   const href = localeHref(`/${position.bookSlug}/${position.chapter}#v${position.verse || 1}`);
@@ -63,28 +65,156 @@ if (position?.bookSlug && position.chapter) {
 // ---- the reading plan ----
 
 const planId = plan.activePlanId();
-if (planId) {
-  const progress = plan.planProgress(planId);
-  const own = ownPlan(planId);
-  const read = own ? Promise.resolve(own) : fetch(`/api/reading-plans/${encodeURIComponent(planId)}?${langParam()}`).then((res) => (res.ok ? res.json() : null));
-  const [mark, dash] = JSON.parse(document.getElementById('home').dataset.marks);
-  read
-    .then((data) => {
-      if (!data?.name) return;
-      const parts = [data.name];
-      if (progress?.startDate) {
-        parts.push(t('home.dayOf', { day: Math.min(plan.currentDay(progress.startDate), data.days), total: data.days }));
-        const chapters = plan.todaysReading(data, progress)?.chapters ?? [];
-        const names = chapters.map((ch) => {
-          const name = books.find((b) => b.dataset.bookId === String(ch.bookId))?.dataset.name;
-          const verses = ch.start ? `${mark}${ch.start}${ch.end > ch.start ? dash + ch.end : ''}` : '';
-          return name && `${name} ${ch.chapter}${verses}`;
-        });
-        parts.push(names.filter(Boolean).join(', '));
-      }
-      const row = document.getElementById('home-plan');
-      row.textContent = parts.filter(Boolean).join(' · ');
-      row.hidden = false;
+const progress = planId && plan.planProgress(planId);
+const own = planId && ownPlan(planId);
+/** The plan the reader follows, ours or their own (own-plans.js), or null. */
+const followed = own
+  ? Promise.resolve(own)
+  : planId
+    ? fetch(`/api/reading-plans/${encodeURIComponent(planId)}?${langParam()}`).then((res) => (res.ok ? res.json() : null)).catch(() => null)
+    : Promise.resolve(null);
+const [mark, dash] = JSON.parse(document.getElementById('home').dataset.marks);
+const bookOf = (id) => books.find((b) => b.dataset.bookId === String(id));
+const placeName = ({ bookId, chapter, start, end }) =>
+  `${bookOf(bookId)?.dataset.name} ${chapter}${start ? `${mark}${start}${end > start ? dash + end : ''}` : ''}`;
+const placeHref = ({ bookId, chapter, start, end }) =>
+  bookOf(bookId).querySelector('.home-chapters a').getAttribute('href').replace(/1$/, `${chapter}${start ? verseHash(start, end) : ''}`);
+const planPage = () => localeHref(`/leseplan/${own ? 'egen/' : ''}${encodeURIComponent(planId)}`);
+const nameOf = (data) => data.name || t('is.untitled');
+
+followed.then((data) => {
+  if (!data) return;
+  const parts = [nameOf(data)];
+  if (progress?.startDate) {
+    parts.push(t('home.dayOf', { day: Math.min(plan.currentDay(progress.startDate), data.days), total: data.days }));
+    parts.push((plan.todaysReading(data, progress)?.chapters ?? []).map(placeName).join(', '));
+  }
+  const row = document.getElementById('home-plan');
+  row.textContent = parts.filter(Boolean).join(' · ');
+  row.hidden = !document.getElementById('home-back').hidden;
+});
+
+// ---- what fits in the time the reader has (#573) ----
+
+const read = readJSON('bible-reading-progress') || {};
+/** Where to go on: in the chapter they stopped in, or after it when it is read. */
+function goOnFrom() {
+  if (!stoppedIn) return null;
+  const { bookId } = stoppedIn.dataset;
+  const chapter = Number(position.chapter);
+  const done = read[`${bookId}-${chapter}`];
+  const finished = done?.count > 0 && !done.verses && (done.lastAt ?? 0) >= (position.updatedAt ?? 0) - 3600_000;
+  return finished ? `${bookId}-${chapter + 1}` : `${bookId}-${chapter}-${position.verse || 1}`;
+}
+const minutesText = (n) => (n === 1 ? t('cover.oneMinute') : t('cover.minutes', { n }));
+const whatFits = async (query) => {
+  const res = await fetch(`/api/time-to-read?${new URLSearchParams(query)}&${langParam()}`);
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+};
+const dayNumber = Math.floor(Date.now() / 86400_000);
+
+const time = document.getElementById('home-time');
+if (time) {
+  time.hidden = false;
+  const place = time.querySelector('[data-time-answer]');
+  let other = 0;
+  let asked = 0;
+  const ask = async (minutes) => {
+    const mine = ++asked;
+    const data = other ? null : await followed;
+    const today = data && progress && plan.todaysReading(data, progress);
+    const from = other ? null : goOnFrom();
+    const answer = await whatFits({
+      minutes,
+      nr: dayNumber + other,
+      ...(from && { from }),
+      ...(today?.chapters?.length && { plan: today.chapters.map((p) => [p.bookId, p.chapter, ...(p.start ? [p.start, p.end] : [])].join('-')).join(',') }),
+    });
+    if (mine !== asked) return;
+    const planned = answer.kind === 'plan';
+    const link = el('a', 'home-time-link');
+    // The text of a day is on the page of the plan.
+    link.href = planned ? (today.text ? planPage() : placeHref(today.chapters[0])) : localeHref(answer.path);
+    link.append(el('strong', '', planned ? today.chapters.map(placeName).join(', ') : answer.label), el('span', '', minutesText(answer.minutes)));
+    const why = planned ? t('time.plan', { name: nameOf(data) }) : answer.kind === 'on' ? t('time.on') : t('time.whole', { time: minutesText(minutes) });
+    const again = el('button', 'home-time-other', t('time.other'));
+    again.type = 'button';
+    again.addEventListener('click', () => {
+      other++;
+      ask(minutes).then(() => place.querySelector('button')?.focus()).catch(() => {});
+    });
+    place.replaceChildren(el('p', '', why), link, again);
+  };
+  for (const button of time.querySelectorAll('[data-minutes]')) {
+    button.addEventListener('click', () => {
+      for (const b of time.querySelectorAll('[data-minutes]')) b.setAttribute('aria-pressed', String(b === button));
+      other = 0;
+      ask(Number(button.dataset.minutes)).catch(() => {});
+    });
+  }
+}
+
+// ---- welcome back, after weeks away (#572) ----
+
+const AWAY_MS = 21 * 86400_000;
+const CLOSED = 'bible-welcome-closed';
+const latest = (at, chapters) => Math.max(at?.updatedAt ?? 0, ...Object.values(chapters ?? {}).map((r) => r?.lastAt ?? 0));
+const lastRead = latest(position, read);
+if (stoppedIn && settings.readTracking !== 'manual' && lastRead && Date.now() - lastRead > AWAY_MS && readJSON(CLOSED, 0) !== lastRead) {
+  const back = document.getElementById('home-back');
+  const where = { bookId: Number(stoppedIn.dataset.bookId), chapter: Number(position.chapter) };
+  const title = el('h2', '', t('back.title'));
+  title.id = 'home-back-title';
+  const close = el('button', 'home-back-close', '✕');
+  close.type = 'button';
+  close.setAttribute('aria-label', t('common.close'));
+  const ways = el('p', 'home-back-ways');
+  const on = el('a', 'fl-action is-main', t('back.on'));
+  on.href = document.getElementById('home-continue').href;
+  ways.append(on);
+  const what = el('p', 'home-back-what');
+  back.append(title, close, el('p', '', t('back.last', { place: placeName(where) })), what, ways);
+  back.hidden = false;
+  document.getElementById('home-continue').hidden = true;
+  document.getElementById('home-plan').hidden = true;
+  const hide = () => {
+    back.hidden = true;
+    document.getElementById('home-continue').hidden = false;
+    document.getElementById('home-plan').hidden = !document.getElementById('home-plan').textContent;
+  };
+  close.addEventListener('click', () => {
+    writeJSON(CLOSED, lastRead);
+    hide();
+  });
+  // They may have read on another device: the sync knows.
+  document.addEventListener('bibel:sync-rebuilt', () => {
+    if (latest(readJSON('bible-reading-position'), readJSON('bible-reading-progress')) > lastRead) hide();
+  });
+
+  fetch(`/api/chapter-context?${langParam()}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chapters: [where] }),
+  })
+    .then((res) => res.json())
+    // «**Main theme:** God …»: the sentence itself.
+    .then(([about]) => (what.textContent = /^\*\*[^*]+\*\*:?\s*(.+)$/m.exec(about?.summary ?? '')?.[1] ?? ''))
+    .catch(() => {});
+
+  followed.then((data) => {
+    const next = data && progress && plan.todaysReading(data, { ...progress, pacing: 'openended' });
+    if (!next) return;
+    const link = el('a', 'fl-action', t('back.plan', { name: nameOf(data), day: next.nr }));
+    link.href = next.text || !next.chapters?.length ? planPage() : placeHref(next.chapters[0]);
+    link.addEventListener('click', () => plan.resumeAt(planId, next.nr));
+    on.after(link);
+  });
+  whatFits({ minutes: 5, nr: dayNumber })
+    .then((short) => {
+      const link = el('a', 'home-back-short', `${t('back.short')}: ${short.label} · ${minutesText(short.minutes)}`);
+      link.href = localeHref(short.path);
+      ways.after(link);
     })
     .catch(() => {});
 }
