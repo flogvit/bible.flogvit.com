@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — Five more stories on the walk
+
+**New features**
+- Five more stops on the walk through time unfold into their stories: Cain and Abel, Abraham and Isaac on Moriah, the Passover night, Deborah, and Samson. With them, every stop from the creation to the calling of Samuel has its story.
+
 ## 2026-12-31 — Twenty-nine new stories on the walk
 
 **New features**
