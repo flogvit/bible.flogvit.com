@@ -82,7 +82,7 @@ import {
 } from '../../lib/bible.ts';
 import { currentChosenEdition } from '../../lib/edition-choice.ts';
 import type { BibleCandidate, BibleEdition, Verse, Reference, Prophecy, VerseRef } from '../../lib/bible.ts';
-import { mapChapter, resolveMappingId, selectableMappings, versesOfExtraChapter } from '../../lib/verse-mapper.ts';
+import { mainOsnbChapter, mapChapter, resolveMappingId, selectableMappings, versesOfExtraChapter } from '../../lib/verse-mapper.ts';
 // @ts-expect-error — shared client module without types (#91)
 import { verseHash } from '../../../public/js/verse-hash.js';
 import { getWorksForChapter } from '../../lib/works.ts';
@@ -230,7 +230,7 @@ async function loadChapterData(
   if (!base) return null;
 
   // Kapittelmetadata bruker osnb-kapittelet (primærinnholdet).
-  const primaryChapter = base[0]?.osnbChapter ?? chapter;
+  const primaryChapter = mainOsnbChapter(base, chapter);
 
   const [study, bookSummary, commentary, allWorks, music, video, cast, who] = await Promise.all([
     loadStudy(bookId, primaryChapter, lang),

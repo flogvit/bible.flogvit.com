@@ -16,14 +16,14 @@ import {
 } from '../../lib/bible.ts';
 import { currentContentLanguage } from '../../lib/lang.ts';
 import { getCommentaryForChapter } from '../../lib/commentary-data.ts';
-import { mapChapter, resolveMappingId } from '../../lib/verse-mapper.ts';
+import { mainOsnbChapter, mapChapter, resolveMappingId } from '../../lib/verse-mapper.ts';
 import { NO_CACHE, internFeil } from './util.ts';
 
 const r = new Hono();
 
 /**
  * Kapittelmetadata. Boksammendraget følger det FORESPURTE kapittelet (1), resten
- * `metaChapter` — med mapping er det osnb-kapittelet primærinnholdet står i.
+ * `metaChapter` — med mapping er det osnb-kapittelet det meste av teksten står i.
  */
 async function chapterMeta(bookId: number, chapter: number, metaChapter: number) {
   return {
@@ -111,7 +111,7 @@ r.get('/', async (c) => {
       }
 
       // Kapittelmetadata bruker osnb-kapittelet (primærinnholdet).
-      const meta = await chapterMeta(bookId, chapter, mapped[0]?.osnbChapter ?? chapter);
+      const meta = await chapterMeta(bookId, chapter, mainOsnbChapter(mapped, chapter));
 
       return c.json(
         {

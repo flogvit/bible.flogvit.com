@@ -32,6 +32,20 @@ export interface MappedVerse {
   verse: Verse;
 }
 
+/**
+ * The osnb chapter that what stands beside the text is taken from: the one most of the
+ * verses are in. Not the first verse's: Daniel 4 in the King James numbering begins with
+ * three verses of our chapter 3 (#561).
+ */
+export function mainOsnbChapter(verses: { osnbChapter: number }[], fallback: number): number {
+  const count = new Map<number, number>();
+  for (const v of verses) count.set(v.osnbChapter, (count.get(v.osnbChapter) ?? 0) + 1);
+  let main = fallback;
+  let most = 0;
+  for (const [chapter, n] of count) if (n > most) [main, most] = [chapter, n];
+  return main;
+}
+
 interface MappingInfo {
   id: string;
   name: string;

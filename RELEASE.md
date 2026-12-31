@@ -1,5 +1,11 @@
 # Release notes
 
+## 2026-12-31 — The right summary in every numbering
+
+**Bug fixes**
+- With the verse numbering of another Bible, some chapters showed the summary, background and key words of the chapter before. Daniel 4 in the King James numbering showed the golden statue of Daniel 3. Now they follow the chapter you read.
+- Joel 4 has a summary and background.
+
 ## 2026-12-31 — Nine new stories on the walk
 
 **New features**
