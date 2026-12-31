@@ -196,6 +196,8 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 .note-delete { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
 .note-textarea { box-sizing: border-box; width: 100%; margin: 12px 0 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; font-size: 1rem; }
 .fl-action:disabled { opacity: 0.55; cursor: default; }
+.vd-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.vd-plan p { flex: 1 0 100%; margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .vd-list-option { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); cursor: pointer; }
 
 /* ── The bar at the bottom ── */

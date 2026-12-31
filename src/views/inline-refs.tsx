@@ -16,6 +16,8 @@
 // Ikke portert server-side: markdown-prop (ReactMarkdown) — tekstsegmenter
 // rendres som ren tekst.
 
+// @ts-expect-error — shared client module without types
+import { CONTENT_KINDS } from '../../public/js/content-refs.js';
 import { parseStandardRef, refSegmentToUrl } from '../lib/standard-ref-parser.ts';
 import { findBook, getBookInfoBySlug } from '../lib/books-data.ts';
 import { lhref } from '../lib/i18n.ts';
@@ -29,7 +31,9 @@ type SegmentType =
   | 'person'
   | 'profeti'
   | 'parallell'
-  | 'historie';
+  | 'historie'
+  | 'tall'
+  | 'dag';
 
 interface Segment {
   type: SegmentType;
@@ -42,7 +46,7 @@ interface Segment {
  * a sentence is dropped; one in the middle of it is read as its label.
  */
 export function withoutRefCodes(text: string): string {
-  const code = String.raw`\[(?:vers|ref|manuskript|andakt|tema|person|profeti|parallell|historie):([^\]]+)\]`;
+  const code = String.raw`\[(?:vers|ref|manuskript|andakt|tema|person|profeti|parallell|historie|tall|dag):([^\]]+)\]`;
   return text
     .replace(new RegExp(String.raw`\s*\(${code}\)`, 'g'), '')
     .replace(new RegExp(String.raw`(?<=[.!?»”"])\s*${code}(?=\s|$)`, 'g'), '')
@@ -53,7 +57,7 @@ export function withoutRefCodes(text: string): string {
 // ── Klammer-parsing (identisk logikk med gamle parseSegments) ──
 
 function parseSegments(content: string): Segment[] {
-  const pattern = /\[(vers|ref|manuskript|andakt|tema|person|profeti|parallell|historie):([^\]]+)\]/g;
+  const pattern = /\[(vers|ref|manuskript|andakt|tema|person|profeti|parallell|historie|tall|dag):([^\]]+)\]/g;
   const segments: Segment[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -102,24 +106,6 @@ function parseLegacyRef(ref: string): { slug: string; shortName: string; chapter
     }
   }
   return null;
-}
-
-type ResourceType = 'tema' | 'person' | 'profeti' | 'parallell' | 'historie';
-
-// Samme URL-bygging som gamle getResourceUrl
-function getResourceUrl(type: ResourceType, value: string): string {
-  switch (type) {
-    case 'tema':
-      return `/temaer/${value}`;
-    case 'person':
-      return `/personer/${value}`;
-    case 'profeti':
-      return `/profetier#profeti-${value}`;
-    case 'parallell':
-      return `/paralleller/${value}`;
-    case 'historie':
-      return `/historier/${value}`;
-  }
 }
 
 function splitLabel(value: string): { val: string; label?: string } {
@@ -270,12 +256,14 @@ export function InlineRefs({ text }: InlineRefsProps) {
           seg.type === 'person' ||
           seg.type === 'profeti' ||
           seg.type === 'parallell' ||
-          seg.type === 'historie'
+          seg.type === 'historie' ||
+          seg.type === 'tall' ||
+          seg.type === 'dag'
         ) {
           const { val, label } = splitLabel(seg.value);
           const displayLabel = label || val;
           return (
-            <a href={lhref(getResourceUrl(seg.type, val))} class="inline-ref-resource" title={`Vis ${displayLabel}`}>
+            <a href={lhref(CONTENT_KINDS[seg.type].path(val))} class="inline-ref-resource" title={`Vis ${displayLabel}`}>
               {displayLabel}
             </a>
           );

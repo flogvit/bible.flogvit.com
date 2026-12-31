@@ -232,6 +232,24 @@ followed in `user.js`; the pages are in `src/routes/pages/own-plans.tsx`, regist
   the number the reader sees is the place in the list (`nr` from `todaysReading`).
 - **What is read is never part of the plan**: it is in `readingPlanProgress`, as for ours.
 - A place is a chapter, or a passage with `start` and `end`.
+- **Choosing verses and putting something in (#582):** `place-picker.js` goes from book to chapter to
+  the verses with their text, and `insert-content.js` finds stories, themes, persons, words and the
+  other content by name through `GET /api/content?q=` (`content-search.ts`). What is put in stands in
+  the text as `[<kind>:<id>|<name>]`. `CONTENT_KINDS` in `content-refs.js` is the one list of the
+  kinds, read by the browser and by the server. A new kind goes there, in `content-search.ts` and in
+  `CONTENT_KEYS` in `layout.tsx`.
+- The fields where the reader only looks for a place are marked with `markSaved()`; otherwise «a new
+  version» warns about changes nobody has made.
+
+### Sharing a plan with a link (#570)
+
+`/delt/<token>` and the table `devotional_shares` serve both manuscripts and plans (`shares.ts`).
+- **The page shows the plan as it is now, and the one who starts it gets a copy** (`copyPlan`, with
+  `from`). Stopping the link stops new readers; the copies stay, and the page says so.
+- `sharedPlan()` lets out the name, the description and the days, and only places that exist. Nobody
+  sees how far another has read, and a copy cannot be shared on (`mayShare`).
+- Following a copy is free. Sharing, and keeping plans of one's own, is part of the pass
+  (`onlyCopies` in `plus.js`).
 
 ## The time a reader has, and welcome back (#573, #572)
 

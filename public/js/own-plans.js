@@ -1,7 +1,7 @@
 // The reader's own reading plans (#569): kept in the browser and synced like the
 // manuscripts. A plan has the shape the server gives ours, so reading-plan.js follows both:
 //
-//   { id, name, description, days, readings: [{ day, chapters: [{ bookId, chapter, start?, end? }], text? }] }
+//   { id, name, description, days, readings: [{ day, chapters: [{ bookId, chapter, start?, end? }], text? }], from? }
 //
 // `day` is the name of a day and never changes; the number the reader sees is its place
 // in the list. So a day that is read stays read when others are moved, added or taken out.
@@ -28,6 +28,9 @@ export function savePlan(plan) {
   writeJSON(KEY, [...ownPlans().filter((p) => p.id !== plan.id), kept]);
   return kept;
 }
+
+/** A copy of a plan somebody has shared. `from`: the link it came by, so the page of the link knows that it is taken. */
+export const copyPlan = ({ name, description, readings }, from) => savePlan({ ...newPlan(), name, description, readings, from });
 
 /** What is read of it stays: a record is never taken out by the sync, and says nothing without the plan. */
 export function deletePlan(id) {
@@ -69,4 +72,36 @@ export function placeRuns(places) {
     else runs.push({ ...p, to: p.chapter });
   }
   return runs;
+}
+
+/** The verses of a chapter that a day has, or none when it has the whole chapter or nothing of it. */
+export function versesOf(places, bookId, chapter) {
+  const verses = (places ?? [])
+    .filter((p) => p.bookId === bookId && p.chapter === chapter && p.start)
+    .flatMap((p) => Array.from({ length: (p.end ?? p.start) - p.start + 1 }, (_, i) => p.start + i));
+  return [...new Set(verses)].sort((a, b) => a - b);
+}
+
+/** A verse is pressed: one that is chosen goes out, another comes in with those between it and the nearest. */
+export function pickVerse(chosen, verse) {
+  if (chosen.includes(verse)) return chosen.filter((v) => v !== verse);
+  const near = chosen.reduce((best, v) => (Math.abs(v - verse) < Math.abs(best - verse) ? v : best), chosen[0] ?? verse);
+  const [from, to] = [Math.min(near, verse), Math.max(near, verse)];
+  const between = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  return [...new Set([...chosen, ...between])].sort((a, b) => a - b);
+}
+
+/** The places of a day with these verses of the chapter, or all of it when none are named. It keeps its turn. */
+export function setChapter(places, bookId, chapter, verses) {
+  const runs = [];
+  for (const v of verses) {
+    if (runs.at(-1)?.end === v - 1) runs.at(-1).end = v;
+    else runs.push({ bookId, chapter, start: v, end: v });
+  }
+  const it = (p) => p.bookId === bookId && p.chapter === chapter;
+  const all = places ?? [];
+  const at = all.findIndex(it);
+  const before = at < 0 ? all : all.slice(0, at);
+  const after = at < 0 ? [] : all.slice(at).filter((p) => !it(p));
+  return [...before, ...(runs.length ? runs : [{ bookId, chapter }]), ...after];
 }

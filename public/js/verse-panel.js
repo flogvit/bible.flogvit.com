@@ -18,6 +18,7 @@ import { readJSON, writeJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
 import { initTagging } from './tagging.js';
 import { isFavorite, pressFavorite } from './favorites.js';
+import { addDays, ownPlan, ownPlans, savePlan } from './own-plans.js';
 import { verseHash } from './verse-hash.js';
 import { withRef } from './verse-list.js';
 
@@ -358,6 +359,7 @@ export function initVersePanel(tracking) {
     paintFavorite();
     paintNotes();
     paintLists();
+    paintPlans();
     paintTopics();
     paintManuscripts();
     paintRead();
@@ -429,6 +431,38 @@ export function initVersePanel(tracking) {
           return option;
         }),
     );
+  }
+
+  // Reading plans of the reader's own (#582): what is chosen is read on a day after the others, or on the last.
+  const said = panel.querySelector('[data-plans-said]');
+  function paintPlans() {
+    own('plans').hidden = !hasPlus();
+    said.textContent = '';
+    const put = (id, change) => {
+      if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+      const plan = ownPlan(id);
+      if (!plan) return;
+      const { readings } = savePlan({ ...plan, readings: change(plan.readings) });
+      listPlans();
+      said.textContent = t('op.isIn', { n: readings.length, name: plan.name || t('is.untitled') });
+    };
+    const button = (text, act) => {
+      const b = el('button', 'fl-action', text);
+      b.type = 'button';
+      b.addEventListener('click', act);
+      return b;
+    };
+    const listPlans = () => panel.querySelector('[data-plans-list]').replaceChildren(...ownPlans().sort((a, b) => b.updatedAt - a.updatedAt).map((p) => {
+      const row = el('div', 'vd-plan');
+      const n = p.readings.length;
+      const { start, end } = placeNow();
+      const here = { ...keyOf(current), start, end };
+      delete here.verse;
+      row.append(el('p', null, p.name || t('is.untitled')), button(t('op.asNewDay'), () => put(p.id, (days) => addDays(days, [[here]]))));
+      if (n > 0) row.append(button(t('op.onDay', { n }), () => put(p.id, (days) => days.map((d, i) => (i === days.length - 1 ? { ...d, chapters: [...(d.chapters ?? []), here] } : d)))));
+      return row;
+    }));
+    listPlans();
   }
 
   function paintTopics() {

@@ -2,11 +2,15 @@
 // /leseplan/egen/<id>/rediger. Every change is kept at once, as in a manuscript.
 
 import { el } from './dom.js';
+import { dragRows } from './drag-rows.js';
+import { insertContent } from './insert-content.js';
 import { langParam, localeHref, readStrings } from './locale.js';
 import { addDays, chaptersOf, divide, MOST_DAYS, newPlan, ownPlan, placeRuns, savePlan } from './own-plans.js';
+import { placePicker } from './place-picker.js';
 import { refText } from './ref-text.js';
 import { markSaved } from './saved-fields.js';
 import { readJSON } from './store.js';
+import { parseVerseListRef } from './verse-list.js';
 
 const t = readStrings(document.body);
 const root = document.querySelector('[data-plan-editor]');
@@ -30,7 +34,7 @@ else {
 }
 
 function start() {
-  const { refBooks, placeLabel } = refText(root);
+  const { refBooks, placeLabel, readRef, refLabel, refTag } = refText(root);
   const name = $('name');
   const about = $('about');
   const list = $('days');
@@ -102,8 +106,57 @@ function start() {
   });
   paintQuick();
 
+  // ---- a list, one day a line ----
+  const lines = $('list');
+  const lists = [
+    { name: t('nav.favorites'), refs: readJSON('bible-favorites', []).map((f) => ({ ...f, start: f.verse, end: f.toVerse })) },
+    ...readJSON('bible-verse-lists', []).map((l) => ({
+      name: l.name,
+      refs: (l.refs ?? []).map(parseVerseListRef).filter(Boolean).map((r) => ({ ...r, bookId: refBooks.find((b) => b.slug === r.slug)?.id })),
+    })),
+  ].map((l) => ({ ...l, refs: l.refs.filter((r) => refBooks.some((b) => b.id === r.bookId)) })).filter((l) => l.refs.length > 0);
+  $('from').hidden = lists.length === 0;
+  $('from').append(...lists.map((l, i) => new Option(`${l.name} (${l.refs.length})`, String(i))));
+  markSaved([$('from')]);
+  $('from').addEventListener('change', () => {
+    const refs = lists[Number($('from').value)]?.refs ?? [];
+    $('from').value = '';
+    const written = refs.map((r) => refLabel(refBooks.find((b) => b.id === r.bookId), r.chapter, r.start, r.end));
+    lines.value = [lines.value.trimEnd(), ...written].filter(Boolean).join('\n');
+    lines.focus();
+  });
+  $('list-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+    const answer = $('list-answer');
+    const asked = lines.value.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, MOST_DAYS - plan.readings.length);
+    if (asked.length === 0) return;
+    const days = [];
+    try {
+      for (const line of asked) {
+        const { places, unknown } = await placesIn(line);
+        if (unknown) return (answer.textContent = t('op.notPlace', { q: unknown }));
+        days.push(places);
+      }
+    } catch {
+      return (answer.textContent = t('op.noNet'));
+    }
+    plan.readings = addDays(plan.readings, days);
+    lines.value = answer.textContent = '';
+    $('by-list').open = false;
+    paint();
+    saveNow();
+    $('days-title').focus();
+  });
+
   // ---- the days, one open at a time ----
   let open = null;
+  dragRows(list, '.pe-handle', (from, to) => {
+    const others = plan.readings.filter((_, i) => i !== from);
+    plan.readings = [...others.slice(0, to), plan.readings[from], ...others.slice(to)];
+    paint();
+    saveNow();
+  });
   const what = (day) => placeRuns(day.chapters).map(placeLabel).join(' · ');
 
   function paint(focus) {
@@ -121,7 +174,7 @@ function start() {
     button.setAttribute('aria-label', [t('op.changeDay', { n: i + 1 }), what(day)].filter(Boolean).join(': '));
     const line = el('span', 'pe-what');
     const describe = () => {
-      const text = (day.text ?? '').replace(/[#*]|\[ref:[^\]]*\]/g, '').trim();
+      const text = (day.text ?? '').replace(/\[ref:[^\]]*\]/g, '').replace(/\[\w+:[^\]|]*\|?([^\]]*)\]/g, '$1').replace(/[#*]/g, '').trim();
       line.textContent = [what(day), text.length > 80 ? `${text.slice(0, 80)}…` : text].filter(Boolean).join(' · ') || t('op.emptyDay');
     };
     describe();
@@ -131,7 +184,9 @@ function start() {
       paint();
       list.querySelector(`[data-day="${day.day}"] .pe-head`).focus();
     });
-    li.append(button);
+    const handle = el('span', 'pe-handle', '⠿');
+    handle.setAttribute('aria-hidden', 'true');
+    li.append(button, handle);
     if (open === day.day) li.append(fields(day, i, describe));
     return li;
   }
@@ -144,18 +199,37 @@ function start() {
       saveNow();
     };
 
-    $$('[data-places]').replaceChildren(...placeRuns(day.chapters).map((run) => {
+    const before = plan.readings[i - 1]?.chapters?.at(-1);
+    const picker = placePicker($$('[data-pick]'), {
+      day, books, start: (day.chapters?.at(-1) ?? before)?.bookId, t,
+      onChange() {
+        paintPlaces();
+        describe();
+        saveSoon();
+      },
+    });
+    const paintPlaces = () => $$('[data-places]').replaceChildren(...placeRuns(day.chapters).map((run) => {
       const label = placeLabel(run);
-      const chip = el('button', 'fl-chip', `${label} ✕`);
-      chip.type = 'button';
-      chip.setAttribute('aria-label', t('op.removePlace', { place: label }));
-      chip.addEventListener('click', () => {
+      const chip = el('span', 'fl-chip pe-chip');
+      const change = el('button', null, label);
+      const remove = el('button', 'pe-x', '✕');
+      change.type = remove.type = 'button';
+      change.setAttribute('aria-label', t('op.changePlace', { place: label }));
+      change.addEventListener('click', () => picker.open(run));
+      remove.setAttribute('aria-label', t('op.removePlace', { place: label }));
+      remove.addEventListener('click', () => {
         const gone = placesOf(run).map((p) => JSON.stringify(p));
         day.chapters = day.chapters.filter((p) => !gone.includes(JSON.stringify(p)));
-        changed('.pe-place input');
+        paintPlaces();
+        picker.paint();
+        describe();
+        saveNow();
+        ($$('.pe-x') ?? $$('[data-pick-book]')).focus();
       });
+      chip.append(change, remove);
       return chip;
     }));
+    paintPlaces();
 
     const input = $$('.pe-place input');
     $$('.pe-place').addEventListener('submit', async (e) => {
@@ -164,13 +238,9 @@ function start() {
       if (!asked) return;
       const answer = $$('[data-answer]');
       try {
-        const found = [];
-        for (const part of asked.split(';').map((s) => s.trim()).filter(Boolean)) {
-          const places = await placesFor(part);
-          if (!places) return (answer.textContent = t('op.notPlace', { q: part }));
-          found.push(...places);
-        }
-        day.chapters = [...(day.chapters ?? []), ...found];
+        const { places, unknown } = await placesIn(asked);
+        if (unknown) return (answer.textContent = t('op.notPlace', { q: unknown }));
+        day.chapters = [...(day.chapters ?? []), ...places];
         changed('.pe-place input');
       } catch {
         answer.textContent = t('op.noNet');
@@ -189,19 +259,16 @@ function start() {
       saveSoon();
     });
 
-    const manuscripts = readJSON('bible-devotionals', []);
-    const choose = $$('[data-manuscript]');
-    choose.hidden = manuscripts.length === 0;
-    for (const m of manuscripts) choose.append(new Option(m.title || t('is.untitled'), m.id));
-    choose.addEventListener('change', () => {
-      const m = manuscripts.find((d) => d.id === choose.value);
-      choose.value = '';
-      const written = m && ((m.versions ?? []).find((v) => !v.locked) ?? m.versions?.[0])?.content;
-      if (!written) return;
-      text.value = [text.value.trimEnd(), written].filter(Boolean).join('\n\n');
-      setText();
-      saveNow();
-      text.focus();
+    insertContent($$('[data-insert]'), {
+      t, readRef, refTag,
+      onInsert(put) {
+        // Where the writing was, on lines of its own.
+        const [before, after] = [text.value.slice(0, text.selectionStart).trimEnd(), text.value.slice(text.selectionEnd).trimStart()];
+        text.value = [before, put, after].filter(Boolean).join('\n\n');
+        text.selectionStart = text.selectionEnd = [before, put].filter(Boolean).join('\n\n').length;
+        setText();
+        saveNow();
+      },
     });
 
     const move = (to, focus) => {
@@ -225,8 +292,22 @@ function start() {
   /** What a run on the page stands for in the day. */
   const placesOf = ({ to, ...p }) => (p.start ? [p] : Array.from({ length: to - p.chapter + 1 }, (_, i) => ({ bookId: p.bookId, chapter: p.chapter + i })));
 
+  /** «Joh 3,16; Sal 23» → `{ places }`, or `{ unknown }`: the first part that is no place. */
+  async function placesIn(written) {
+    const places = [];
+    for (const part of written.split(';').map((s) => s.trim()).filter(Boolean)) {
+      const found = await placesFor(part);
+      if (!found) return { unknown: part };
+      places.push(...found);
+    }
+    return { places };
+  }
+
   /** «John 3», «John 3–5» or «John 3:16–21» → places, or null when it is none. */
   async function placesFor(written) {
+    // Written as the page writes it, the server need not be asked.
+    const verses = readRef(written);
+    if (verses && verses.chapter <= verses.book.chapters) return [{ bookId: verses.book.id, chapter: verses.chapter, start: verses.start, end: verses.end }];
     const chapters = /^(.*\S\s+)(\d+)\s*[-–]\s*(\d+)$/.exec(written);
     const res = await fetch(`/api/reference?q=${encodeURIComponent(chapters ? chapters[1] + chapters[2] : written)}&${langParam()}`);
     if (!res.ok) throw new Error(String(res.status));
@@ -246,7 +327,7 @@ function start() {
     if (plan.readings.length >= MOST_DAYS) return;
     plan.readings = addDays(plan.readings, [[]]);
     open = plan.readings.at(-1).day;
-    paint('.pe-place input');
+    paint('[data-pick-book]');
     saveNow();
   });
   $('done').addEventListener('click', () => {

@@ -63,6 +63,9 @@ const CHROME_ISLAND_KEYS = [
  * <body> overalt ville lagt flere kB på hver eneste sidevisning for strenger
  * de fleste sidene aldri bruker.
  */
+/** What a card in a text says it is: content-refs.js. */
+const CONTENT_KEYS = ['s.story', 's.theme', 's.person', 'ins.prophecy', 'ins.parallel', 'ins.number', 'nav.days', 'ins.manuscript'] as const satisfies readonly MessageKey[];
+
 export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   // With verse-panel.js, which it imports.
   'reading.js': [
@@ -73,6 +76,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'is.untitled', 'fl.copied', 'fl.copyFailed', 'common.loading', 'rd.detailsFailed',
     // tagging.js: «Mine emner» for the verse.
     'is.removeTopic', 'is.newTopic', 'is.addTopic', 'is.addTopicPlaceholder', 'is.taggedCount',
+    'nav.readingPlan', 'op.asNewDay', 'op.onDay', 'op.isIn',
   ],
   'felles.js': ['common.close', 'fl.readInChapter', 'fl.copy', 'fl.copied', 'fl.copyFailed', 'fl.share'],
   'user.js': [
@@ -80,7 +84,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'rd.isFavorite', 'common.edit', 'common.save', 'common.cancel', 'rd.note', 'my.removeFromList', 'my.none', 'my.onePlace',
     'my.places', 'my.empty', 'my.topicEmpty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
     'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook', 'map.missingOne', 'map.missingChapters',
-    'plan.pause', 'u.planDays', 'op.text', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
+    'plan.pause', 'u.planDays', 'op.text', 'op.shareHint', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.untitled',
     // Deling av manuskripter (#15). Glemmer du en nøkkel her, viser øya NØKKELEN.
     'u.share', 'u.shareHint', 'u.shareCreate', 'u.shareCopy', 'u.shareCopied',
@@ -89,11 +93,11 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'pub.publish', 'pub.publishHint', 'pub.republish', 'pub.withdraw', 'pub.withdrawn',
     'pub.viewInCatalog', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
     'pub.error',
-    'is.untitledDoc',
+    'is.untitledDoc', ...CONTENT_KEYS,
   ],
   'plan-editor.js': [
     'is.offlineDay', 'is.untitled', 'ms.saved', 'nav.readingPlan', 'op.result', 'op.emptyDay', 'op.notPlace', 'op.noNet', 'op.removePlace', 'op.changeDay',
-    'op.byDays', 'op.byChapters',
+    'op.byDays', 'op.byChapters', 'op.changePlace', 'nav.favorites', 'ins.isIn', 'ins.none', 'ins.verses', 'ins.word', ...CONTENT_KEYS,
   ],
   'lifetimes.js': ['life.yearAfter', 'tl.bc', 'tl.ad', 'life.count', 'life.atLeast', 'life.roughly', 'life.lived', 'life.known', 'life.around', 'life.sameTime', 'life.read'],
   'mcp.js': ['fl.copied', 'fl.copyFailed'],
