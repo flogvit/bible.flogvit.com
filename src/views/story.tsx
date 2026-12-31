@@ -1,37 +1,42 @@
-// The pictures of the stories: in a frame where there are many, and across the
-// whole band on the page of one. Always decoration: the title stands beside it.
+// The pictures of the stories, and of the days, the events, the prophecies and the
+// parallels: in a frame where there are many, and across the whole band on the page
+// of one. Always decoration: the title stands beside it.
 
 import { raw } from 'hono/html';
 import { getBookInfoById } from '../lib/books-data.ts';
+import { chapterPicture, pictureBox, pictureSvg } from '../lib/chapter-pictures.ts';
 import { PAGE_BOOK } from '../lib/covers.ts';
 import { lhref, tCtx } from '../lib/i18n.ts';
 import { recipe } from '../lib/person-pictures.ts';
 import { assetUrl } from '../lib/static-cache.ts';
-import { sceneSvg, storyPicture } from '../lib/story-pictures.ts';
+import { scenePicture, sceneSvg, type SceneKind } from '../lib/story-pictures.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { CoverArt, type BandProps } from './cover.tsx';
+import { CoverArt, type DrawnBand } from './cover.tsx';
 import { GroupPicture } from './person.tsx';
 import { verseUrl } from './verse-display.tsx';
 
 /** The colours of the land and the clothes. A page with these pictures has it together with PEOPLE_CSS. */
 export const SCENES_CSS = 'scenes.css';
 
+/** `alone`: the page has one picture or two, so their parts stand in it instead of in the files. */
+interface Shown { ids?: string[]; book?: number; chapter?: number; cls?: string; alone?: boolean; later?: boolean }
+
 /**
- * The picture of a story. One that is newer than the pictures has the people in it
- * (`ids`), or the cover of `book`, its book.
+ * The picture of a story or of something else that has one. What is newer than the pictures
+ * has the people in it (`ids`), the picture of its `chapter`, or the cover of `book`, its book.
  *
- * The parts come from two files that are fetched once, and they are large. `alone`: the
- * page has one picture or two, so their parts stand in it instead. `later`: it is in a
- * list that is closed, and the files are fetched when the reader opens the list
- * (public/js/studium.js).
+ * The parts come from two files that are fetched once, and they are large. `later`: it is
+ * in a list that is closed, and the files are fetched when the reader opens the list
+ * (public/js/live.js).
  */
-export function StoryPicture({ slug, ids = [], book = PAGE_BOOK.stories, cls = 'person-wide', alone, later }: { slug: string; ids?: string[]; book?: number; cls?: string; alone?: boolean; later?: boolean }) {
-  const own = storyPicture(slug);
+export function ScenePicture({ kind, id, ids = [], book = PAGE_BOOK.stories, chapter = 0, cls = 'person-wide', alone, later }: { kind: SceneKind; id: string } & Shown) {
+  const own = scenePicture(kind, id);
   if (!own && ids.some(recipe)) return <GroupPicture ids={ids} book={book} cls={cls} />;
   if (!own) {
+    const things = chapterPicture(book, chapter);
     return (
       <span class={`person-frame book-${book} ${cls}`} aria-hidden="true">
-        <CoverArt book={book} slice />
+        {things ? <svg class="art" viewBox={pictureBox(things, 4 / 3)} preserveAspectRatio="xMidYMid slice">{raw(pictureSvg(things))}</svg> : <CoverArt book={book} slice />}
       </span>
     );
   }
@@ -45,9 +50,11 @@ export function StoryPicture({ slug, ids = [], book = PAGE_BOOK.stories, cls = '
   );
 }
 
-/** What the band of a story has: its own picture, whose land goes on to both sides, the colour of the verse, and the way to it. */
-export function storyBand(slug: string, book: number): Pick<BandProps, 'book' | 'night' | 'art' | 'children'> {
-  const own = storyPicture(slug);
+export const StoryPicture = ({ slug, ...shown }: { slug: string } & Shown) => <ScenePicture kind="stories" id={slug} {...shown} />;
+
+/** What the band of a story, a day or a parallel has: its own picture, whose land goes on to both sides, the colour of the verse, and the way to it. */
+export function sceneBand(kind: SceneKind, id: string, book: number): DrawnBand {
+  const own = scenePicture(kind, id);
   if (!own) return { book };
   const [from, chapter, verse, end] = own.verse;
   return {
@@ -68,3 +75,4 @@ export function storyBand(slug: string, book: number): Pick<BandProps, 'book' | 
     ),
   };
 }
+export const storyBand = (slug: string, book: number) => sceneBand('stories', slug, book);

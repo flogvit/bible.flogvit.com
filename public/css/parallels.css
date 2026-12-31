@@ -43,13 +43,16 @@
 
 /* The list: four columns, one for each Gospel, that stay in sight under the header. */
 .pa-head, .pa-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.pa-head { position: sticky; top: var(--header-h, 3.5rem); z-index: 2; padding: 12px 0 8px; border-bottom: 1px solid var(--line); background: var(--paper); font-size: 0.875rem; font-weight: 700; }
+.pa-head { container-type: inline-size; position: sticky; top: var(--header-h, 3.5rem); z-index: 2; padding: 12px 0 8px; border-bottom: 1px solid var(--line); background: var(--paper); font-size: 0.875rem; font-weight: 700; }
 .pa-head > span { display: flex; align-items: center; gap: 7px; min-width: 0; }
+@container (max-width: 18.5rem) { .pa-head > span { flex-direction: column; align-items: start; gap: 2px; } }
 .pa-head .cover-small { width: 24px; height: 32px; }
 .pa-long { display: none; }
 .pa-section > h2 { margin: 26px 0 2px; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
 .pa-row { display: block; padding: 11px 0 13px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .pa-row .fl-row-name { font-size: 1.125rem; }
+.pa-event { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.pa-event > .person-frame { flex: none; }
 .pa-cells { margin-top: 7px; }
 .pa-cell { display: grid; place-items: center; min-height: 28px; box-sizing: border-box; padding: 2px; border-radius: 6px; background: var(--a); color: var(--t); font-size: 0.8125rem; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .pa-cell.is-empty { border: 1px solid var(--line); background: none; }

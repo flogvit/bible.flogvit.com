@@ -4,6 +4,8 @@
 //   bun scripts/story-picture-sheet.ts parts > sheet.html                      every part, with its name
 //   bun scripts/story-picture-sheet.ts jesu-fodsel david-og-goliat > sheet.html   the stories as they are
 //   bun scripts/story-picture-sheet.ts '9.17.40-49|haze /tents david.sling:young@52 goliat.guard+spear@104*1.2' > sheet.html
+//   bun scripts/story-picture-sheet.ts figure jesus.bless                      one figure for a drawing of its own (themes.svg):
+//                                                                              60 high, the foot in 0 0, its colours written in
 //
 // The sheet has its colours in itself: open the file. A line that cannot be read says why
 // in place of the picture.
@@ -17,8 +19,16 @@ import { scene, sceneSvg, storyLines } from '../src/lib/story-pictures.ts';
 
 const asked = process.argv.slice(2);
 if (asked.length === 0) {
-  console.error('Usage: bun scripts/story-picture-sheet.ts parts | <slug or line> … > sheet.html');
+  console.error('Usage: bun scripts/story-picture-sheet.ts parts | <slug or line> … > sheet.html, or: figure <who.pose>');
   process.exit(1);
+}
+if (asked[0] === 'figure') {
+  const [drawn] = scene(`1.1.1|${asked[1]}@0,110`).parts;
+  const markup = sceneSvg(drawn!.inside ?? [{ ...drawn!, at: undefined }]);
+  const css = readFileSync(join(import.meta.dir, '../public/css/people.css'), 'utf8');
+  const worn = ['person', ...(markup.match(/class="([^"]*)"/)?.[1]?.split(' ') ?? [])].flatMap((name) => [...(css.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1] ?? '').matchAll(/(--\w+): (#\w{6})/g)]);
+  console.log(worn.reduce((svg, [, name, colour]) => svg.replaceAll(`var(${name})`, colour!), markup).replace(/ class="[^"]*"/g, ''));
+  process.exit(0);
 }
 
 const escaped = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -37,7 +47,7 @@ const LYING = Object.entries(parts).filter(([, part]) => 'back' in part || 'lyin
 const PARTS: [string, string[], (name: string) => string][] = [
   ['Poses: noah.<pose>@80', Object.keys(poses), (p) => `noah.${p}@80`],
   ['On the head: man.stand:<head>@80', heads, (h) => `man.stand:${h}@80*1.4`],
-  ['Over the clothes: man.stand:<over>@80', [...new Set(over.map((o) => o.replace(/-[fsk]$/, '')))], (o) => `man.stand:${o}@80*1.2`],
+  ['Over the clothes: man.stand:<over>@80', [...new Set(over.map((o) => o.replace(/-[fskt]$/, '')))], (o) => `man.stand:${o}@80*1.2`],
   ['People without a name: <who>.stand@80', Object.keys(LOOKS), (who) => `${who}.stand@80`],
   ['In the hand, or alone: man.hold+<thing>@80, <thing>@80', Object.keys(hand), (thing) => `man.hold+${thing}@50 ${thing}@118,96*1.8`],
   ['Skies and lights: <name>@x,y', of('l-'), (name) => name],

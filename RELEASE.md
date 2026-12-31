@@ -6,6 +6,16 @@
 - Our own Bible in Finnish: the whole Bible, translated from the Hebrew, Aramaic and Greek into the language people speak today, and checked chapter by chapter against the source text. It is what a reader in Finnish meets first; the older editions are still there to choose.
 - Choosing an edition now begins with our own Bibles, in all eight languages. Every other edition stands under its language, just below.
 
+## 2026-12-31 — A picture for what was missing
+
+**New features**
+- The life of a person in the Bible is told in pictures, one for each event: Noah's ark in the rain, the dove with the olive leaf, the altar when they came out.
+- The days of the church year, the events on the timeline and the prophecies have pictures of their own, and so have the fourteen themes for hard times.
+
+**Polish**
+- Jesus is drawn as a person in every picture, with a soft light round him, and no longer as a light.
+- «I have lost someone» shows Jesus weeping with Mary, as the words there say.
+
 ## 2026-12-31 — The people of the Bible in Spanish
 
 **New features**

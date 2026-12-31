@@ -1,6 +1,5 @@
 /* The periods as layers, and what happened in one (docs/claude/farge-og-omslag.md). */
 .tl-layer { background: var(--a); color: var(--t); }
-.tl-layer.is-between { --a: #2c2a33; --t: #f3f1f7; }
 .tl-layer > summary { position: relative; overflow: hidden; display: block; cursor: pointer; list-style: none; }
 .tl-layer > summary::-webkit-details-marker { display: none; }
 .tl-layer > summary:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
@@ -28,8 +27,12 @@
 .tl-find { box-sizing: border-box; max-width: var(--maxw-wide); margin: 0 auto; padding: 14px 20px; }
 .tl-ways { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0; }
 .tl-open { padding: 4px 20px 6px; background: var(--paper); color: var(--ink); }
-.tl-event { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 50px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
-.tl-event .fl-row-name { font-size: 1.09375rem; }
+.tl-event { display: flex; align-items: center; gap: 14px; min-height: 57px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.tl-event > .person-frame { flex: none; margin: 6px 0; }
+/* The year stands below the name when there is too little room beside it. */
+.tl-event-text { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; min-width: 0; }
+.tl-event .fl-row-name { flex: 1 1 7.5em; font-size: 1.09375rem; }
+.tl-event .fl-row-end { max-width: none; }
 @media (hover: hover) and (pointer: fine) {
   .tl-layer > summary:hover .tl-name { text-decoration: underline; text-underline-offset: 3px; }
   .tl-event:hover .fl-row-name { color: var(--accent); }

@@ -56,6 +56,14 @@ export const drawn = () => symbolsIn('things');
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
+/** A viewBox with the things in the middle, `ratio` times as wide as it is high. */
+export function pictureBox({ things }: ChapterPicture, ratio: number): string {
+  const [left, top] = [Math.min(...things.map(([, x]) => x)), Math.min(...things.map(([, , y]) => y))];
+  const [right, bottom] = [Math.max(...things.map(([, x, , width]) => x + width)), Math.max(...things.map(([, , y, , height]) => y + height))];
+  const height = 1.3 * Math.max(bottom - top, (right - left) / ratio);
+  return [(left + right - height * ratio) / 2, (top + bottom - height) / 2, height * ratio, height].map(round).join(' ');
+}
+
 /** The picture as SVG, to stand in the page itself: half a kilobyte, and there with the first paint. */
 export function pictureSvg({ things }: ChapterPicture): string {
   return things

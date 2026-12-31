@@ -9,7 +9,7 @@ import { lhref, tCtx } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { themeDrawing, themePicture } from '../lib/theme-pictures.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { CoverArt, type BandProps } from './cover.tsx';
+import { CoverArt, type DrawnBand } from './cover.tsx';
 import { GroupPicture } from './person.tsx';
 import { verseUrl } from './verse-display.tsx';
 
@@ -21,7 +21,7 @@ const THEME_CASTS: Record<string, string[]> = themeCasts;
  *
  * It comes from the file with all of them, which is large. `alone`: it is the only one
  * on the page, so it stands in it. `later`: it is in a list that is closed, and the file
- * is fetched when the reader opens the list (public/js/studium.js).
+ * is fetched when the reader opens the list (public/js/live.js).
  */
 export function ThemePicture({ id, book = PAGE_BOOK.themes, cls = 'person-wide', alone, later }: { id: string; book?: number; cls?: string; alone?: boolean; later?: boolean }) {
   const own = themePicture(id);
@@ -41,7 +41,7 @@ export function ThemePicture({ id, book = PAGE_BOOK.themes, cls = 'person-wide',
 }
 
 /** What the band of a theme has: its own drawing, whose land goes on to both sides, the colour of the verse, and the way to it. */
-export function themeBand(id: string, book: number): Pick<BandProps, 'book' | 'art' | 'children'> {
+export function themeBand(id: string, book: number): DrawnBand {
   const own = themePicture(id);
   if (!own) return { book };
   const [from, chapter, verse, end] = own;

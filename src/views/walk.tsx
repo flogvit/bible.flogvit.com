@@ -6,7 +6,7 @@ import { raw } from 'hono/html';
 import { ART, LANDS, PACE, SKIES } from '../../public/js/walk-world.js';
 import { langDir } from '../lib/bible.ts';
 import { getBookInfoById } from '../lib/books-data.ts';
-import { PERIOD_BOOK } from '../lib/covers.ts';
+import { clothClass, PERIOD_BOOK, periodCover } from '../lib/covers.ts';
 import { lhref, tCtx } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
@@ -32,8 +32,8 @@ const READY = `<script>(function (w, d) {
   setTimeout(function () { if (!w.classList.contains('is-ready')) w.classList.remove('is-walking'); }, 8000);
 })(document.currentScript.parentElement, document.documentElement)</script>`;
 
-/** The colours of a period's cover, or of the time that has no book. */
-const clothOf = (period: string) => (PERIOD_BOOK[period] ? `book-${PERIOD_BOOK[period]}` : 'is-between');
+/** The colours of a period's cover. */
+const clothOf = (period: string) => clothClass(periodCover(period));
 
 /** How long a verse is: the longest are set a little smaller. */
 const long = (text: string) => (text.length > 150 ? '2' : text.length > 95 ? '1' : undefined);

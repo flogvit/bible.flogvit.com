@@ -173,7 +173,8 @@ bredde (`wide`); **#90** lag får eksplisitt `z-index`; **#340** forsidens bøke
 linje eier ikke høyrekanten; **#94** studiepanelet er en kolonne eller ett trykk unna, ved
 samme brekkpunkt; **#390** hver side har fargen til en bok (`docs/claude/farge-og-omslag.md`).
 
-En ny historie får bilde med én linje: les `docs/claude/historiebilder.md`.
+En ny historie, kirkedag, hendelse, profeti eller parallell får bilde med én linje: les
+`docs/claude/historiebilder.md`.
 
 ## Lenker og tekst — skill `i18n-vakter`
 - **Alle interne lenker bruker `lhref(path)`** (#18), i øyene `localeHref(path)`;

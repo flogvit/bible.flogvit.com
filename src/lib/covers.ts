@@ -40,6 +40,12 @@ export const PERIOD_BOOK: Record<string, number> = {
   creation: 1, patriarchs: 13, exodus: 2, conquest: 6, 'united-kingdom': 10, 'divided-kingdom': 12, exile: 27, return: 15, jesus: 43, 'early-church': 44,
 };
 
+/** What gives a cover and its colours: a book, or the time between the testaments, with a cover of its own (Num 24:17: the star that is seen, but not now). */
+export type Cloth = number | 'between';
+export const periodCover = (period: string): Cloth => PERIOD_BOOK[period] ?? 'between';
+/** The class with the colours (covers.css). */
+export const clothClass = (cloth: Cloth) => (cloth === 'between' ? 'is-between' : `book-${cloth}`);
+
 /** The verse a cover is drawn from, in osnb's numbering. `excerpt` is what it said when the drawing was made; test/book-covers.test.ts sees that it is still that verse. */
 export const coverVerse = (book: number) => coverVerses[book - 1]!;
 

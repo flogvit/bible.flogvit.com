@@ -17,7 +17,7 @@ import { getStoryBySlug, getThemeByName, initBooks } from '../src/lib/bible.ts';
 import { symbolsIn } from '../src/lib/chapter-pictures.ts';
 import { HOW_ARE_YOU_LOCALES, HOW_ARE_YOU_PATH, howAreYouTexts, type Texts } from '../src/lib/how-are-you.ts';
 import { href, LOCALES } from '../src/lib/i18n.ts';
-import { storyPicture } from '../src/lib/story-pictures.ts';
+import { scenePicture, storyPicture } from '../src/lib/story-pictures.ts';
 import { themePicture } from '../src/lib/theme-pictures.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer, withRootSize } from './test-server.ts';
@@ -83,7 +83,7 @@ for (const locale of HOW_ARE_YOU_LOCALES) {
       for (const [id, a] of Object.entries(texts.answers)) {
         expect(Object.keys(texts.skies)).toContain(a.sky);
         const [kind, name] = a.picture.split(':') as [string, string];
-        const pictures: Record<string, () => unknown> = { story: () => storyPicture(name), theme: () => themePicture(name), answer: () => symbolsIn('answers').get(`answer-${name}`) && a.drawnFrom, weather: () => readFileSync(`${ROOT}/public/img/weather.svg`, 'utf8').includes(`id="weather-${name}"`) };
+        const pictures: Record<string, () => unknown> = { story: () => storyPicture(name), moment: () => scenePicture('moments', name), theme: () => themePicture(name), answer: () => symbolsIn('answers').get(`answer-${name}`) && a.drawnFrom, weather: () => readFileSync(`${ROOT}/public/img/weather.svg`, 'utf8').includes(`id="weather-${name}"`) };
         const drawn = pictures[kind]?.();
         if (!drawn) missing.push(`${id}: ${a.picture}`);
         for (const more of a.more) {

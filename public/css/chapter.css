@@ -141,6 +141,9 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 .rd-list .rd-person { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 0; overflow-wrap: anywhere; }
 .rd-list li:has(> .rd-person) { align-items: center; }
 .rd-person .rd-list-note { display: block; font-weight: 400; }
+/* The words stand beside the picture, and go on below it. */
+.rd-panel .fl-item:has(> .person-frame) { display: flow-root; }
+.rd-panel .fl-item > .person-frame { float: left; margin: 2px 12px 6px 0; }
 .rd-list a:hover { color: var(--accent); }
 .rd-list-note { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
 .rd-refs { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; }

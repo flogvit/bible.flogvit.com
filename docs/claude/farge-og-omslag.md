@@ -14,6 +14,9 @@ colours and the same clock.
 - **`src/views/cover.tsx`**: `Cover`, `Covers`, `CoverArt`, `Band` and `banded()`.
 - **`src/lib/covers.ts`**: `PAGE_BOOK`, the book whose colour a page has when it
   does not belong to one, and `coverVerse()`, the verse behind each drawing.
+  `periodCover()` is the cover of a period. The time between the testaments has no book,
+  and a drawing and colours of its own: `#cover-between` and `.is-between` (Num 24:17,
+  the star that is seen, but not now).
 - **`assets/og/generated/cover-<id>.rgb.gz`**: the same covers on the share cards.
 
 ## A new page
@@ -80,12 +83,11 @@ thing in the hand. The faces have no features.
   worked out by `src/lib/person-links.ts` from the persons in the base and kept in
   `db_meta` (`person_links/*`). It is done at every import and every deploy, so nothing
   is to be run by hand.
-- **A church day** has up to three people in one picture (`GroupPicture`), chosen by hand in
-  `src/lib/day-casts.json`. A story has a picture of its own (`historiebilder.md`), and the
-  people in its verses until it is drawn. A church day has its liturgical colour behind it (`dayBook()`
-  in `church-year.ts`). `theme-casts.json` is the same for the themes: the app has those
-  pictures (`scripts/build-packs.ts`), and on the site they are what a theme has until it
-  is drawn.
+- **A story and a church day** have pictures of their own (`historiebilder.md`). Until one is
+  drawn it has the people in it, up to three in one picture (`GroupPicture`): those in the
+  verses of a story, and those chosen by hand for a day in `src/lib/day-casts.json`, with its
+  liturgical colour behind them (`dayBook()` in `church-year.ts`). `theme-casts.json` is the
+  same for the themes. The app has the pictures of both (`scripts/build-packs.ts`).
 - **«Who is here»** on the chapter page is links without JavaScript; `reading.js` makes
   a press open the card.
 
@@ -109,11 +111,11 @@ The book of that verse gives the tile and the page of the theme their colour.
   640 long: in the band of the theme the same drawing is as wide as the window. Above the
   box there is nothing lighter than a ray, since the title stands there on a phone.
   People and things have the colours they have in `people.css`, written in. Faces have no
-  features, God and Jesus are not drawn as persons, the Spirit is a dove, and nobody is
-  hurt or dies. Each has something that moves by the clock in `live.css`.
-- **The file is large** (0.7 MB, 128 kB on the way), so it is fetched only where there are
+  features, God is light, Jesus is the same person as in the stories (`historiebilder.md`),
+  the Spirit is a dove, and nobody is hurt or dies. Each has something that moves by the clock in `live.css`.
+- **The file is large** (0.8 MB, 152 kB on the way), so it is fetched only where there are
   many: `/temaer`, the themes in the search, and the list in the study panel, there first
-  when the reader opens it (`later`, `studium.js`). Where there is one, the drawing stands
+  when the reader opens it (`later`, `live.js`). Where there is one, the drawing stands
   in the page (`alone`, and in the band).
 - **In the band** the drawing stands below the words on a phone and beside them on a wide
   screen, and fades where the words are. The rules are in `detail.css`, and

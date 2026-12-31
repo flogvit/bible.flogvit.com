@@ -9,7 +9,7 @@ import { SearchField } from '../../views/search-field.tsx';
 import { Layout } from '../../views/layout.tsx';
 import { Cover, CoverArt } from '../../views/cover.tsx';
 import { PEOPLE_CSS, PersonFace } from '../../views/person.tsx';
-import { SCENES_CSS, StoryPicture } from '../../views/story.tsx';
+import { ScenePicture, SCENES_CSS, StoryPicture } from '../../views/story.tsx';
 import { ThemePicture } from '../../views/theme.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import {
@@ -30,7 +30,7 @@ import {
 import { likeParts, named, searchIndexStamp, thingsLike, versesLike, type LikeVerses, type ThingKind } from '../../lib/search-index.ts';
 import { NEAR } from '../../lib/search-words.ts';
 import { currentContentLanguage } from '../../lib/lang.ts';
-import { storyPicture } from '../../lib/story-pictures.ts';
+import { scenePicture, storyPicture, type SceneKind } from '../../lib/story-pictures.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
 
@@ -52,6 +52,8 @@ interface Row {
   line?: string;
   /** The commentary the hit is from (#286): search.js hides one the reader has turned off. */
   work?: string;
+  /** The id of an event on a timeline, for its picture. */
+  event?: string;
 }
 
 interface Kind {
@@ -102,7 +104,7 @@ async function otherKinds(query: string): Promise<Kind[]> {
     { key: 'persons', name: t('nav.persons'), rows: persons.map((p) => ({ href: `/personer/${p.id}`, title: p.name, line: line(p.title, p.summary) })) },
     { key: 'themes', name: t('nav.themes'), rows: themes.map((th) => ({ href: `/temaer/${encodeURIComponent(th.name)}`, title: themeTitle(th) })) },
     { key: 'stories', name: t('nav.stories'), rows: stories.map((s) => ({ href: `/historier/${s.slug}`, title: s.title, line: line(s.description) })) },
-    { key: 'prophecies', name: t('nav.prophecies'), rows: prophecies.map((p) => ({ href: '/profetier', title: p.title, line: line(p.prophecy_ref, p.explanation) })) },
+    { key: 'prophecies', name: t('nav.prophecies'), rows: prophecies.map((p) => ({ href: `/profetier#${p.id}`, title: p.title, line: line(p.prophecy_ref, p.explanation) })) },
     {
       key: 'words',
       name: t('set.type.words'),
@@ -113,7 +115,7 @@ async function otherKinds(query: string): Promise<Kind[]> {
       })),
     },
     { key: 'parallels', name: t('nav.parallels'), rows: parallels.map((p) => ({ href: `/paralleller/${p.id}`, title: p.title, line: line(p.section_name) })) },
-    { key: 'timeline', name: t('nav.timeline'), rows: timeline.map((e) => ({ href: e.timeline_type === 'bible' && e.period_id ? `/tidslinje/${e.period_id}#${e.id}` : '/tidslinje', title: e.title, line: line(e.year_display, e.description) })) },
+    { key: 'timeline', name: t('nav.timeline'), rows: timeline.map((e) => ({ href: e.timeline_type === 'bible' && e.period_id ? `/tidslinje/${e.period_id}#${e.id}` : '/tidslinje', title: e.title, line: line(e.year_display, e.description), event: e.id })) },
     {
       key: 'numberSymbolism',
       name: t('nav.numbers'),
@@ -306,22 +308,30 @@ function VerseRows({ verses, cut, word }: { verses: VerseHit[]; cut: (text: stri
   );
 }
 
-/** The picture of the person, the theme or the story a row leads to. */
-const PictureOf = ({ href }: { href: string }) =>
-  href.startsWith(PERSON) ? <PersonFace id={href.slice(PERSON.length)} />
-  : href.startsWith(THEME) ? <ThemePicture id={decodeURIComponent(href.slice(THEME.length))} cls="person-theme" />
-  : href.startsWith(STORY) ? <StoryPicture slug={href.slice(STORY.length)} cls="person-theme" />
-  : null;
+/** The picture of what a row leads to. An event on a book's own timeline has a picture and no address. */
+function PictureOf({ href, event }: { href: string; event?: string }) {
+  if (event && scenePicture('events', event)) return <ScenePicture kind="events" id={event} cls="person-theme" />;
+  if (href.startsWith(PERSON)) return <PersonFace id={href.slice(PERSON.length)} />;
+  if (href.startsWith(THEME)) return <ThemePicture id={decodeURIComponent(href.slice(THEME.length))} cls="person-theme" />;
+  for (const [at, kind] of SCENES) {
+    const id = at.exec(href)?.[1];
+    if (id) return <ScenePicture kind={kind} id={id} cls="person-theme" />;
+  }
+  return null;
+}
 const PERSON = '/personer/';
 const THEME = '/temaer/';
 const STORY = '/historier/';
+const SCENES: [RegExp, SceneKind][] = [
+  [/^\/historier\/(.+)/, 'stories'], [/^\/dager\/(.+)/, 'days'], [/^\/tidslinje\/.+#(.+)/, 'events'], [/^\/profetier#(.+)/, 'prophecies'], [/^\/paralleller\/(.+)/, 'parallels'],
+];
 
 function OtherRows({ rows }: { rows: Row[] }) {
   return (
     <>
       {rows.map((row) => (
         <a class="sr-row sr-other" href={lhref(row.href)} data-commentary-work={row.work}>
-          <PictureOf href={row.href} />
+          <PictureOf href={row.href} event={row.event} />
           <span class="sr-other-title">{row.title}</span>
           {row.line && <span class="sr-line">{row.line}</span>}
         </a>

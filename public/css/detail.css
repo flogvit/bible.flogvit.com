@@ -9,15 +9,20 @@
 .dt-section { margin-top: 28px; }
 .dt-title { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-family: var(--font-ui); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
 
-/* A life as a path: the cover of the book at each stop, and a line in its colour to the next. */
-.dt-path { margin: 0; padding: 0; list-style: none; }
-.dt-path > li { position: relative; }
-.dt-path > li:not(:last-child)::before { content: ''; position: absolute; left: 16px; top: 62px; bottom: -8px; width: 3px; background: var(--a); opacity: 0.35; }
-.dt-stop { display: flex; gap: 14px; padding: 12px 0; color: var(--ink); text-decoration: none; }
-.dt-stop > .cover-small { width: 36px; height: 48px; }
-.dt-stop-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.dt-stop-ref { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--accent); }
-.dt-stop .fl-row-line { font-size: 0.9375rem; }
+/* A life: the picture of each event with its name beside it, and what happened below. */
+.dt-path { container-type: inline-size; margin: 0; padding: 0; list-style: none; }
+.dt-path > li { border-bottom: 1px solid var(--line); }
+.dt-stop { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 12px 0; color: var(--ink); text-decoration: none; }
+.dt-stop > .person-frame { grid-row: span 2; width: 92px; margin-right: 14px; border-radius: 13px; }
+.dt-stop-text { display: contents; overflow-wrap: anywhere; }
+.dt-stop .fl-row-name { align-self: end; }
+.dt-stop-ref { font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--accent); }
+.dt-stop .fl-row-line { grid-column: 1 / -1; margin-top: 7px; font-size: 0.9375rem; }
+/* The text is large and the column narrow: a word has no room beside the picture. */
+@container (max-width: 13rem) {
+  .dt-stop > .person-frame { grid-column: 1 / -1; width: 100%; margin: 0 0 9px; }
+  .dt-stop > .dt-stop-text > * { grid-column: 1 / -1; }
+}
 @media (hover: hover) and (pointer: fine) { a.dt-stop:hover .fl-row-name { color: var(--accent); } }
 
 
