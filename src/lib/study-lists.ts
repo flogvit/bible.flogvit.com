@@ -17,20 +17,21 @@ import { personBook } from './person-pictures.ts';
 import { personLinksKey, type Family, type PersonLinks } from './person-links.ts';
 
 /**
- * The roles a reader can choose. In the data a role is free text, already
- * in the language of the row: 382 different ones in Norwegian. The words here
- * are what they are called there; the key is the address
+ * The roles a reader can choose. In the data a role is free text, in the
+ * language of the row: 382 different ones in Norwegian. The words here are the
+ * bokmål ones, and the roles are read from the bokmål rows for every language
+ * (`rolesById`), so a new language needs no words here. The key is the address
  * (`/personer/rolle/konge`) and the dictionary has the label.
  */
 export const ROLE_WORDS = {
-  konge: ['konge', 'king'],
-  profet: ['profet', 'prophet'],
-  prest: ['prest', 'priest', 'øversteprest', 'yppersteprest', 'øvsteprest', 'high priest'],
-  dommer: ['dommer', 'dommar', 'judge'],
-  disippel: ['disippel', 'læresvein', 'disciple'],
-  apostel: ['apostel', 'apostle'],
-  patriark: ['patriark', 'patriarch'],
-  matriark: ['matriark', 'matriarch'],
+  konge: ['konge'],
+  profet: ['profet'],
+  prest: ['prest', 'øversteprest', 'yppersteprest'],
+  dommer: ['dommer'],
+  disippel: ['disippel'],
+  apostel: ['apostel'],
+  patriark: ['patriark'],
+  matriark: ['matriark'],
   // Not words in the data, but what the article is about (`KIND_ROLE`).
   gruppe: [],
   engel: [],
@@ -133,23 +134,36 @@ async function personLanguage(lang = currentContentLanguage()): Promise<string> 
   return contentLanguageChain(lang).find((l) => have.includes(l)) ?? lang;
 }
 
+// The driver gives a JSON value as it is written, or already read.
+const read = (value: unknown) => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch { return value; } };
+
+/** The roles of each person, the same for every language. */
+async function rolesById(): Promise<Map<string, RoleKey[]>> {
+  const rows = (await getSql()`
+    SELECT JSON_EXTRACT(content, '$.id') AS id, JSON_EXTRACT(content, '$.roles') AS roles
+    FROM persons WHERE language = 'nb'`) as Record<'id' | 'roles', unknown>[];
+  return new Map(rows.map((row) => [read(row.id) as string, [...new Set(((read(row.roles) ?? []) as string[]).map(roleOf).filter((r) => r !== undefined))]]));
+}
+
 /** Every person, the most mentioned first. */
 export const personRows = async () =>
-  keptPerLanguage<PersonRow>('persons', async (lang) =>
-    (await getAllPersonsData(lang))
+  keptPerLanguage<PersonRow>('persons', async (lang) => {
+    const roles = await rolesById();
+    return (await getAllPersonsData(lang))
       .map((p) => ({
         id: p.id,
         name: p.name,
         title: p.title,
         era: p.era,
         ...(p.kind && { kind: p.kind }),
-        roles: p.kind ? [KIND_ROLE[p.kind]].filter((r) => r !== undefined) : [...new Set(p.roles.map((r) => roleOf(r)).filter((r) => r !== undefined))],
+        roles: p.kind ? [KIND_ROLE[p.kind]].filter((r) => r !== undefined) : (roles.get(p.id) ?? []),
         ...(p.kind === 'group' && { members: p.members ?? [] }),
         book: personBook(p),
         mentions: p.references?.length ?? 0,
         search: [p.title, p.summary, ...p.roles, ...(p.aliases ?? [])].join(' ').toLowerCase(),
       }))
-      .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, lang) || (a.id < b.id ? -1 : 1)), await personLanguage());
+      .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, lang) || (a.id < b.id ? -1 : 1));
+  }, await personLanguage());
 
 const byId = new WeakMap<PersonRow[], Map<string, PersonRow>>();
 
@@ -160,8 +174,6 @@ export const restOfLives = async (): Promise<Rest> =>
       SELECT JSON_EXTRACT(content, '$.id') AS id, JSON_EXTRACT(content, '$.era') AS era, JSON_EXTRACT(content, '$.lifespan') AS lifespan,
         JSON_EXTRACT(content, '$.kind') AS kind, JSON_EXTRACT(content, '$.family') AS family
       FROM persons WHERE language = 'nb'`) as Record<'id' | 'era' | 'lifespan' | 'kind' | 'family', unknown>[];
-    // The driver gives a JSON value as it is written, or already read.
-    const read = (value: unknown) => { try { return typeof value === 'string' ? JSON.parse(value) : value; } catch { return value; } };
     return [restOf(rows.filter((row) => !read(row.kind)).map((row) => ({ ...read(row.family), id: read(row.id), era: read(row.era), lifespan: read(row.lifespan) }) as Told))];
   }, ''))[0]!;
 
