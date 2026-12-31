@@ -55,7 +55,7 @@ describe('the data and the page', () => {
   test('no verse of our own translations carries a note in its text', async () => {
     const rows = (await getSql()`
       SELECT bible, book_id, chapter, verse, text FROM verses
-      WHERE bible IN ('osnb', 'osnn', 'osen', 'oses', 'ossv')
+      WHERE bible IN ('osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfi', 'osfr', 'osde')
     `) as { bible: string; book_id: number; chapter: number; verse: number; text: string }[];
     expect(rows.length).toBeGreaterThan(60_000);
     expect(rows.filter((r) => INLINE_NOTE.test(r.text)).map((r) => `${r.bible} ${r.book_id}:${r.chapter}:${r.verse}`)).toEqual([]);

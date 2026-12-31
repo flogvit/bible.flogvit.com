@@ -11,7 +11,7 @@
 // ennå (#229).
 
 export const IMPORTED_BIBLES = [
-  'osnb', 'osnn', 'osen', 'oses', 'ossv', 'sblgnt', 'tanach',
+  'osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfi', 'osfr', 'osde', 'sblgnt', 'tanach',
   // #170, first group: licence confirmed (#199), KVN verified against the text (#201).
   'kjv', 'web', 'bsb', 'asv', 'luther_1912', 'segond_1910', 'rv_1909',
   // #170, second group (#216): the same two answers from free-bible.
@@ -50,10 +50,10 @@ export const IMPORTED_BIBLES = [
 // Dette er også våre EGNE utgaver, og de går foran de høstede i språkets
 // rekkefølge (readableBibleCandidates): en engelsk leser skal få OSEN, ikke den
 // første engelske i alfabetet.
-export const OSNB_NUMBERED = ['osnb', 'osnn', 'osen', 'oses', 'ossv', 'sblgnt', 'tanach'] as const;
+export const OSNB_NUMBERED = ['osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfi', 'osfr', 'osde', 'sblgnt', 'tanach'] as const;
 
 /** Våre egne oversettelser, som står først for sitt språk. */
-export const OWN_EDITIONS = ['osnb', 'osnn', 'osen', 'oses', 'ossv'] as const;
+export const OWN_EDITIONS = ['osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfi', 'osfr', 'osde'] as const;
 
 export type ImportedBible = (typeof IMPORTED_BIBLES)[number];
 
@@ -83,6 +83,9 @@ export const EDITION_LABELS: Record<ImportedBible, string> = {
   osen: 'English',
   oses: 'Spanish',
   ossv: 'Swedish',
+  osfi: 'Finnish',
+  osfr: 'French',
+  osde: 'German',
   sblgnt: 'Greek New Testament',
   tanach: 'Hebrew Old Testament',
   kjv: 'King James Version, English',

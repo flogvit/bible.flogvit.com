@@ -1,7 +1,7 @@
 // The map of one chapter (#409): its places with the names the reader's text has.
 //
-// places.json has the Norwegian and the English name of each. Nynorsk, Spanish,
-// French and German are read out of our editions (scripts/make-place-names.ts).
+// places.json has the Norwegian and the English name of each. Nynorsk, Swedish,
+// Finnish, Spanish, French and German are read out of our editions (scripts/make-place-names.ts).
 // Where a language has no name of its own, the place has the English one.
 import type { Locale } from './i18n.ts';
 import { mapOf, placesIn, spelled, type Base, type Kind, type Names, type PlaceLine, type Route } from './map.ts';
