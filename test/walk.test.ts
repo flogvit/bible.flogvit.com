@@ -155,8 +155,11 @@ describe('the road', () => {
     await Bun.sleep(700);
     expect(await seen()).toEqual(['david-goliath']);
     await page.evaluate(() => document.querySelector<HTMLElement>('[data-walk-by="1"]')!.click());
-    await Bun.sleep(2200);
-    expect(await seen()).toEqual([STOPS[STOPS.findIndex((s) => s.id === 'david-goliath') + 1]!.id]);
+    // Asked again and again from the click on: a story that starts by itself hides the words, and a busy machine is slow (#600).
+    const next = STOPS[STOPS.findIndex((s) => s.id === 'david-goliath') + 1]!.id;
+    let at: string[] = [];
+    for (const end = Date.now() + 20_000; Date.now() < end && at.join() !== next; await Bun.sleep(50)) at = await seen();
+    expect(at).toEqual([next]);
   });
 
   test('the stage never scrolls inside itself: what is behind the reader is larger than it', async () => {
