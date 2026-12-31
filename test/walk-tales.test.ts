@@ -167,6 +167,25 @@ describe('what a story names', () => {
     }
   });
 
+  test('the camera comes closer to someone who has a place', () => {
+    // Someone who has not stood up yet has none, and then the picture shows its own edge. The first
+    // two tenths of coming closer are too small to see.
+    for (const [id, tale] of tales) {
+      const { lanes, end } = lanesOf(tale) as { lanes: Lane[]; end: number };
+      const lane = (name: string, key: string) => lanes.find((it) => it.name === name && it.key === key);
+      const [zoom, at] = [lane('world', 'zoom'), lane('world', 'at')];
+      const lost = new Set<string>();
+      for (let time = 0; zoom && time < end; time += 0.1) {
+        if (valueAt(zoom, time) <= 1.001) continue;
+        const who = at ? String(valueAt(at, time)) : '';
+        const up = lane(who, 'up');
+        const stood = up && (valueAt(up, time) > 0 || up.cues.some((cue) => cue.at < time + 0.2 && Number(cue.to) > 0));
+        if (!stood) lost.add(`${who || 'nothing'} at ${time.toFixed(1)}`);
+      }
+      expect([...lost].slice(0, 5), id).toEqual([]);
+    }
+  });
+
   test('every cue is in the beat it is written in, and ends as one of the ways the engine knows', () => {
     for (const [id, tale] of tales) {
       const late = tale.beats.flatMap(({ lasts, cues }, i) => cues.filter(([names, at, , , , apart = 0]) => at < 0 || at + apart * (names.split(' ').length - 1) >= lasts).map(([names, at]) => `${i}: ${names} ${at}`));

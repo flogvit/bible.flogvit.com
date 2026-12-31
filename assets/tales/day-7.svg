@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the seventh bead, which has no night in it, and those that rest alone. bun scripts/tale-drawings.ts day-7 puts it with the rest. -->
+<g id="bead-7">
+  <g data-part="glow" data-at="0 0"><circle cx="0" cy="0" r="33" fill="#ffe9b0" opacity=".2"/><circle cx="0" cy="0" r="26.5" fill="#ffe9b0" opacity=".3"/><circle cx="0" cy="0" r="20.5" fill="#fff1c4" opacity=".5"/></g>
+  <g data-part="all" data-at="0 0"><circle cx="0" cy="0" r="14.5" fill="#e6b04a"/><circle cx="0" cy="0" r="12" fill="#ffe7a6"/><circle cx="-1.5" cy="-1.5" r="9" fill="#fff3cf"/><path d="M-3 -9A9 9 0 0 0 -9 -3A9.4 9.4 0 0 1 -3 -9Z" fill="#ffffff"/></g>
+</g>
+<g id="ring-1">
+  <g data-part="all" data-at="0 0"><path d="M-100 0A100 100 0 1 1 100 0A100 100 0 1 1 -100 0" fill="none" stroke="#fff1c4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/><path d="M-88 0A88 88 0 1 1 88 0A88 88 0 1 1 -88 0" fill="none" stroke="#fff1c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/></g>
+</g>
+<g id="petal">
+  <g data-part="all" data-at="0 0"><path d="M0 -7C7 -6 9 2 3 7C-5 8 -9 0 0 -7Z" fill="#f3a1a8"/><path d="M0 -7C7 -6 9 2 3 7C4 2 3 -3 0 -7Z" fill="#dd7f8b"/></g>
+</g>
+<g id="rabbit-1">
+  <g data-part="all" data-at="0 0"><circle cx="-34" cy="-11" r="8" fill="#f3e6d0"/><path d="M-32 0C-42 -26 -18 -42 4 -37C22 -33 30 -16 26 0Z" fill="#b98d63"/><path d="M-32 0C-36 -14 -30 -26 -20 -27C-8 -26 -4 -12 -8 0Z" fill="#96704c"/><circle cx="23" cy="-15" r="14.5" fill="#c79d74"/><path d="M22 -27C8 -42 -12 -46 -24 -40C-18 -30 2 -22 16 -19Z" fill="#96704c"/><path d="M20 -27C8 -36 -8 -40 -18 -38C-10 -31 4 -26 16 -22Z" fill="#e8b7a4"/><path d="M26 -14C36 -16 40 -10 38 -5C34 0 26 0 24 -5Z" fill="#f3e6d0"/><path d="M20 -17C22 -14 26 -14 28 -17" fill="none" stroke="#3a2a20" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="-10" r="2.3" fill="#8a4b4b"/><ellipse cx="14" cy="-1.5" rx="9" ry="3.5" fill="#f3e6d0"/></g>
+</g>
+</svg>

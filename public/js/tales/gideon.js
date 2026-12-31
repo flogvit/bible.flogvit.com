@@ -66,7 +66,7 @@ export const beats = [
   ] },
   // Wet on the fleece, and dry all around it.
   { verse: '7.6.38', lasts: 6.4, cues: [
-    ['oak press angel glow gideon', 0, 0.3, { up: 0 }], ['sky', 0, 0.8, 'night'], ['world', 0, 0.6, { zoom: 1.15, at: 'fleece', up: 60, night: 0.15 }], ['floor', 0.2, 0.4, { up: 1 }], ['fleece', 0.4, 0.4, { up: 1 }, 'pop'], put('gideon', 0.4, { dx: -84, z: 0.3, pose: 'waits' }), ['gideon', 0.45, 0.35, { up: 1 }],
+    ['oak press angel glow gideon', 0, 0.3, { up: 0 }], ['sky', 0, 0.8, 'night'], ['world', 0, 0.6, { night: 0.15 }], ['world', 0.4, 0.6, { zoom: 1.15, at: 'fleece', up: 60 }], ['floor', 0.2, 0.4, { up: 1 }], ['fleece', 0.4, 0.4, { up: 1 }, 'pop'], put('gideon', 0.4, { dx: -84, z: 0.3, pose: 'waits' }), ['gideon', 0.45, 0.35, { up: 1 }],
     ['fleece/wet', 1, 1, { show: 1 }], ['sky', 1.7, 0.9, 'dawn'], ['world', 1.7, 0.9, { night: 0 }], ['bowl', 2.2, 0.35, { up: 1 }, 'pop'], ['gideon', 2.3, 0, { pose: 'bends' }], ['gideon', 2.3, 0.4, { dx: -34, z: 0.26 }],
     // He wrings it, and it is a whole bowl.
     ['fleece', 2.7, 0.5, { dx: 90, y: -66, z: 0.225 }], ['gideon', 2.9, 0, { pose: 'wrings' }], ['gideon', 2.8, 0.4, { dx: 48, z: 0.27 }], ['fleece', 3.2, 0.5, { wide: 0.46, turn: 8 }], ['fleece', 3.8, 0.5, { wide: 0.34, turn: -8 }], ['bowl/water', 3.4, 1.3, { y: 0, size: 1 }],

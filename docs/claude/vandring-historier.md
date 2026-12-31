@@ -14,10 +14,10 @@ avgjør. **Rekkefølgen, størrelsen og hva en historie handler om er Vegards å
 
 ## Rekkefølgen
 
-De store historiene er laget, hver slik at de neste kan låne av den.
-
-Nå kommer resten, slik de står på veien. Øyeblikk som hører sammen, kan lages i én jobb, for
-eksempel skapelsesdagene.
+**Alle de store er laget.** Igjen er de korte og øyeblikkene, og de lages slik de står på veien,
+altså slik de står her. Det som hører sammen, lages i én jobb:
+Abraham (samme telt og samme eik), Jakob (stigen og brytningen), Elia, paulusreisene. De seks mellom testamentene
+venter, og `crucifixion` snakker du med Vegard om før du begynner.
 
 ## Det som kan lånes
 
@@ -25,16 +25,23 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 
 | Trenger du | så finnes det i |
 |---|---|
-| hav, skip og bølger | `jonah-nineveh` (`hull`, `sail`, `wave-1`, `deep`), `storm-calmed` (`boat`, `mast`, `billow`), `flood` (`water-1` til `water-3`, `swell`). Folk om bord følger skipet med `aboard()` i `walk-kit.js`, `paul-shipwreck` (skipet i stormen og stranda) |
-| en gate, en by, hus med vinduer som tennes | `resurrection` (`street`, `town`, `hills`), `jesus-birth` (`town`, `street`, `inn-1`, `stable`), `jericho` og `walk-kit.js` (mur og hus), `good-samaritan/inn`, `prodigal-son/farm`, `jonah-nineveh/nineveh`, `saul-conversion` (`square`, `wall`, `inside`: Damaskus), `pentecost` (rommet, balkongen og badet) |
-| et palass | Egypt: `plague-2-frogs` (`palace`, `throne`, `bed`). Babylon og Persia: `daniel-lions` (`hall`, `chamber`). Herodes: `magi-visit`. Persia: `esther` |
-| et fangehull, en hule, en grav | `joseph-pharaoh-dreams` (`pit`, `roof`, `ladder`), `daniel-lions` (`den`, `stone`), `resurrection` (`cave`, `rock`, `bench`). En brønn med snitt gjennom jorda: `joseph-sold` |
-| fjell, ørken, vei | `burning-bush` (`horeb`, `desert`), `elijah-baal` (`carmel`, `coast`, `sea`), `good-samaritan` (`descent`, `bend`), `red-sea` (`dunes`, `ridge`) |
-| en hage, en elv, en åker | `resurrection` (`garden`, `olive-1`, `cypress-1`, `bed-1`), `joseph-pharaoh-dreams` (`nile`, `field`, `reeds-1`, `wheat`). Edens hage: `fall` (`grove`, `meadow`, `hedge`, `life`, `tree`) |
-| ild og lys | `burning-bush` (`bush`, `blaze`, `holy`), `elijah-baal` (`altar`, `fire`, `steam`), `red-sea/pillar`, `jesus-birth` (`glow`, `star`), `resurrection` (`lamp` og `dark`, som følger den), `fiery-furnace` (ovnen utenfra og innenfra), `gideon` (fakler og krukker), `pentecost` (en flamme over hver) |
-| dyr | `daniel-lions` (løver), `flood` (elefant, sjiraff, sebra, ape, due, ravn), `joseph-pharaoh-dreams` (kyr), `prodigal-son` (griser), `jesus-birth` (okse, esel, sau), `red-sea` (hval, krabbe), kameler: `joseph-sold` og `magi-visit` |
+| hav, skip og bølger | `jonah-nineveh` (`hull`, `sail`, `wave-1`, `deep`), `paul-shipwreck` (`ship`, som går i tre deler, og dekket sett om bord: `deck`, `rail`, `side`, `post`), `storm-calmed` (`boat`, `mast`, `billow`), `flood` (`water-1` til `water-3`, `swell`). Folk om bord følger skipet med `aboard()` i `walk-kit.js`, og på et dekk som ruller, slik `moves()` i `paul-shipwreck` gjør det |
+| en gate, en by, hus med vinduer som tennes | `resurrection` (`street`, `town`, `hills`), `pentecost` (`square`, og `house` med en avsats å tale fra), `saul-conversion` (`damascus`, `lit-1`, som er ett tent vindu, og `wall` med port og vindu), `jesus-birth` (`town`, `street`, `inn-1`, `stable`), `jericho` og `walk-kit.js` (mur og hus), `good-samaritan/inn`, `prodigal-son/farm`, `jonah-nineveh/nineveh`, `fiery-furnace/city`, `magi-visit` (`roof` over Babylon, `house`, `bethlehem`), `esther/lane` |
+| et palass | Egypt: `plague-2-frogs` (`palace`, `throne`, `bed`). Babylon: `daniel-lions` (`hall`, `chamber`). Persia: `esther` (`hall`, `dais`, `carpet`, `gate`). Herodes: `magi-visit/hall` |
+| et rom å være i | `pentecost/room` med dør, bom og skodder, `saul-conversion` (`chamber`, `window`), `magi-visit/frame` med et vindu å se ut av |
+| et forheng som går for og fra | `esther` (`drape-l`, `drape-r`, `rod`, `apron`), `magi-visit` (`drape-l`, `drape-r`) |
+| et fangehull, en hule, en grav | `joseph-pharaoh-dreams` (`pit`, `roof`, `ladder`), `joseph-sold` (`mouth`, og `earth`, som er brønnen i snitt), `daniel-lions` (`den`, `stone`), `resurrection` (`cave`, `rock`, `bench`) |
+| fjell, ørken, vei | `burning-bush` (`horeb`, `desert`), `saul-conversion` (`hermon`, `plain`), `magi-visit` (`pass-1` til `pass-3`), `elijah-baal` (`carmel`, `coast`, `sea`), `good-samaritan` (`descent`, `bend`), `red-sea` (`dunes`, `ridge`) |
+| en hage, en elv, en åker | `fall` (`grove`, `meadow`, `hedge`, `tree`, `life`, og `waste`, `thorn-1` utenfor), `resurrection` (`garden`, `olive-1`, `cypress-1`, `bed-1`), `gideon` (`field`, `floor`, `brook`), `joseph-pharaoh-dreams` (`nile`, `field`, `reeds-1`, `wheat`), `joseph-sold` (`stubble`, `sheaf-1`) |
+| ild og lys | `burning-bush` (`bush`, `blaze`, `holy`), `fiery-furnace` (`oven`, `flame-1`, `within`), `gideon` (`torch`, `jar`), `pentecost` (`flame-1`, `lamp`), `elijah-baal` (`altar`, `fire`, `steam`), `red-sea/pillar`, `jesus-birth` (`glow`, `star`), `joseph-sold` (`star-1`, `sun`, `moon`), `fall/light`, `saul-conversion/shaft`. Mørke med et hull som følger noen: `resurrection/dark`, `saul-conversion/dark` |
+| en ny og grønn jord | `made()` og `living()` i `walk-kit.js`: øya, stranda, treet, dyrene og de to bak løvet. Tegningene er i `day-3` (`land`, `ground`, `tree`, `young-1`, `fruit`, `bloom-1` til `bloom-4`) og `day-6` (`bush`, `burrow-1`, `spark-1`) |
+| himmel og hav | `day-4` (`sun`, `moon`), `day-2` (`cloud-1`, `cloud-2`, og `above` og `below`, som er vann som deler seg), `day-5` (`sea` og `surface`, som er havet sett innenfra, og `reef-1`), `day-1/dark` (en natt som går over) |
+| dyr | `day-5` (fugler med vinger: `bird-1` til `bird-4`, fisk: `fish-1` til `fish-3`, `flier`, `turtle`), `day-6/rabbit-1`, `day-7/rabbit-1` (sover), `daniel-lions` (løver), `flood` (elefant, sjiraff, sebra, ape, due, ravn), `joseph-pharaoh-dreams` (kyr), `joseph-sold/camel-1` (med last), `magi-visit/train` (følget langt borte), `prodigal-son` (griser), `jesus-birth` (okse, esel, sau), `red-sea` (hval, krabbe), `fall` (`snake`, `crawl`) |
+| svært mange på én gang | `pentecost/many` (tre tusen), `gideon` (`camp` med telt og bål, `flank-1` og `rear`, som er fakler i natten, `flee-1`) |
+| vind | `pentecost` (`gust-1`, `gust-2`) |
 | vogner | fra siden: `elijah-baal/car`. Mot leseren: `red-sea/chariot-1` |
-| det noen sier eller tenker | `prodigal-son` (`say`, `thought`), `resurrection/tell`, `david-goliath/voice` |
+| det noen sier eller tenker | `prodigal-son` (`say`, `thought`), `resurrection/tell`, `david-goliath/voice`, `pentecost` (`say-1` til `say-6`: seks språk er seks farger, med samme bilde i), `gideon` (`mighty`, `least`, `cake`), `magi-visit` (`asks`, `dream`), `paul-shipwreck` (`warn`, `mild`, `vision`) |
+| brev, tavler og segl | `esther` (`decree`, `ring`, `moons`), `saul-conversion` (`order`, `letter-1`), `magi-visit/chart`, `paul-shipwreck/tally`, der hver strek er ett menneske |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen

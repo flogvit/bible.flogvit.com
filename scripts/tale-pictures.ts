@@ -5,8 +5,8 @@
 //     bun scripts/tale-pictures.ts drawings                every drawing the stories have, with the name to borrow it by
 //     … --out <folder>                                     otherwise a folder of its own among the temporary files
 //
-// It says where the pictures are, whom the edge of a phone cuts, and how heavy the story is for
-// one. It needs the database, for the verses, and Chrome.
+// It says where the pictures are, whom the edge of a phone cuts, how heavy the story is for one,
+// and what ends inside the picture on a phone on its side. It needs the database, for the verses, and Chrome.
 
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -128,8 +128,27 @@ async function shots(size: typeof PHONE, wanted: (lasts: number[]) => string[]):
     const beat = starts.findLastIndex((from) => from <= at);
     console.log(`  A phone keeps ${Math.round(most)} MB of drawings at the most, at ${beat}+${(at - starts[beat]!).toFixed(1)}${most > HEAVY ? `. That is more than ${HEAVY}: put \`limbs: false\` on those who only pass by, and fold down what is no longer seen` : ''}`);
   }
+  if (size === SIDE && !moments.length) {
+    const ended = new Map<string, string>();
+    for (let second = 0.5; second < end; second += 0.5) {
+      await tell(second);
+      const beat = starts.findLastIndex((from) => from <= second);
+      for (const [name, gap] of await page.evaluate(ends)) if (!ended.has(name)) ended.set(name, `${name} (${gap} points from the edge at ${beat}+${(second - starts[beat]!).toFixed(1)})`);
+    }
+    if (ended.size) console.log(`  A phone on its side sees where these end: ${[...ended.values()].join(', ')}. If it is ground, a wall or the sea, draw it wider or give it more \`travels\``);
+  }
   await page.close();
   return found;
+}
+/** In the page: what goes most of the way across the picture and stops before its edge, and how far before. */
+function ends(): [string, number][] {
+  const picture = document.querySelector('.walk-stage')!.getBoundingClientRect();
+  return [...document.querySelectorAll<HTMLElement>('.tale-flat')].filter((flat) => flat.checkVisibility() && Number(getComputedStyle(flat).opacity) > 0.5).flatMap((flat) => {
+    const boxes = [...flat.children].filter((limb) => limb.checkVisibility()).map((limb) => limb.getBoundingClientRect());
+    const [left, right] = [Math.min(...boxes.map((b) => b.left)) - picture.left, picture.right - Math.max(...boxes.map((b) => b.right))];
+    const gap = Math.round(Math.max(left, right));
+    return gap > 1 && gap < picture.width * 0.4 && picture.width - left - right > picture.width * 0.6 ? [[flat.dataset.name!, gap] as [string, number]] : [];
+  });
 }
 /**
  * In the page: how much a phone with three points for each keeps in memory now, in MB. It keeps a

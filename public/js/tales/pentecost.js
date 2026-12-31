@@ -53,7 +53,7 @@ export const cast = {
   room: { behind: true, sharp: 0.7, travels: 60 }, lamp: { over: 1, lit: 'glow flame' }, 'gust-1': { over: 12, lit: true }, 'gust-2': { over: 12, lit: true }, 'gust-3': { like: 'gust-1', over: 12, lit: true },
   ...Object.fromEntries(Object.entries(THEM).map(([name, [who]], i) => [name, { is: { sits: `${who}.sit`, stands: `${who}.stand`, speaks: `${who}.${['preach', 'talk', 'raise', 'one'][i % 4]}`, goes: `${who}.back`, ...(name === 'peter' && { points: 'peter.point', breaks: 'peter.hold+bread' }) }, over: BEHIND.includes(name) ? 2 : 3 + (i % 3), shadow: 30 }])),
   ...Object.fromEntries(T.map((name, i) => [flame(name), i ? { like: 'flame-1', limbs: true, over: 9, lit: true } : { over: 9, lit: true }])),
-  square: { behind: true, sharp: 0.6, travels: 30 }, house: { behind: true, over: 1 }, rail: { over: 8 },
+  square: { behind: true, sharp: 0.6, travels: 90 }, house: { behind: true, over: 1 }, rail: { over: 8 },
   ...Object.fromEntries(Object.entries(HEAR).map(([name, [who, cloth]], i) => [name, { is: { listens: `${who}.back:${cloth}`, hears: `${who}.hold:${cloth}`, stands: `${who}.stand:${cloth}`, glad: `${who}.raise:${cloth}` }, over: 4 + (i % 2), shadow: 30 }])),
   ...Object.fromEntries(H.flatMap((_, i) => [[word(i), { over: 14 }], [`say-${i + 1}`, { over: 13 }]])),
   'mocks-1': { is: { cheers: 'man9.one+cup', stands: 'man9.stand' }, over: 10, shadow: 32 }, 'mocks-2': { is: 'man7.raise', over: 9, shadow: 32 }, wine: { over: 14 }, sermon: { over: 14 },

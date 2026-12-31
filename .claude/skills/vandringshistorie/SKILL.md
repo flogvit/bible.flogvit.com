@@ -9,10 +9,10 @@ description: Hvordan ett stopp på vandringen gjennom tiden (/tidslinje/vandring
 jobber kan gå samtidig: en historie har bare sine egne filer, og det finnes ingen liste å
 føre den inn i.
 
-Les først `docs/claude/vandring.md` (hvordan en historie er skrevet, og ordene i den). Tre er
-laget etter denne oppskriften, én i hver størrelse: `jericho` (stor), `rahab-spies` (kort) og
-`plague-2-frogs` (øyeblikk). Les den i `public/js/tales/` som er like stor som din, og spill
-alle tre og `david-goliath` på siden, så du vet hvor lista ligger.
+Les først `docs/claude/vandring.md` (hvordan en historie er skrevet, og ordene i den). Alle de
+store er laget. Les den i `public/js/tales/` som er like stor som din: `rahab-spies` og
+`burning-bush` er korte, og `plague-2-frogs` er et øyeblikk. Spill dem på siden, sammen med
+`joseph-sold` og `paul-shipwreck`, så du vet hvor lista ligger.
 
 ## 1. Velg stoppet
 
@@ -39,7 +39,9 @@ Les hele avsnittet i `osnb`, og det som kommer før og etter. Skriv ned:
   sted samtidig. David husker løven og bjørnen og henter steinene mens kjempen venter.
   Den siste natten før Jeriko faller, er vi inne i huset med den røde snoren. Det er dette
   Vegard liker best, og det gjør en liste med hendelser til en historie.
-- **én ting som går igjennom alt**: slyngen, den røde snoren.
+- **én ting som går igjennom alt**: slyngen, den røde snoren, kappen til Josef, lysene i vinduene som
+  slukner der Saulus går, streken på tavla for hver av de 276 om bord. Finn den før du tegner. Den gjør
+  at leseren følger med uten ord, og det siste bildet kan svare på det første.
 
 Hvert bilde får verset som sier det vi ser. Verset leses høyt for den som ikke ser.
 
@@ -49,6 +51,9 @@ For hvert bilde: hva vi ser, hvordan lyset er, hva som beveger seg, hvor kamerae
 
 - Begynn i stoppets egen himmel, og slutt i den.
 - Veksle: stort og lite, nær og langt borte, mange og én, dag og natt.
+- **Skift sted med noe leseren ser**, så slipper du å klippe: inn i en boble, gjennom en dør
+  (`pentecost`), et forheng som går for (`esther`), øyne som lukkes og åpnes (`saul-conversion`), eller
+  ned under bakken (`joseph-sold`).
 - Det skjer noe nytt hvert sekund eller to, og så er det en pause der leseren skjønner det.
 - Lyset forteller hva som står på spill. Bytt himmel når stemningen skifter.
 - Det siste bildet er et sted å være: noe er blitt helt, eller noen er kommet hjem.
@@ -89,7 +94,10 @@ de egne tegningene er endret.
   `joseph-pharaoh-dreams/asks`). Husker noen noe, går kameraet inn i bobla, og så er vi der.
 - **Tid som går, må synes**: sola går én gang over himmelen for hvert år (`joseph-pharaoh-dreams`),
   og dagen blir kveld mens de roper (`elijah-baal`).
-- Sier teksten sju, så tegn sju, og la dem kunne telles.
+- Sier teksten sju, så tegn sju, og la dem kunne telles. Er det for mange til det, så la det synes at de
+  er mange, og at ingen mangler: 32 menn blir ti og så tre i `gideon`, og 276 streker blir til gull én
+  rad om gangen i `paul-shipwreck`.
+- `puff()` setter `x`. Skal støvet være der noe står med `dx`, så si det i en linje etter.
 - En ny fil i `public/js/tales/` synes først når serveren er startet på nytt.
 
 ## 6. Se på den. Dette er mesteparten av arbeidet
@@ -110,11 +118,13 @@ runder, og se i stort på alt som faller, åpner seg eller bytter sted.
 - **Ligner noe på noe det ikke er?** Se bare på omrisset. Hårlokker ble til biller, et bart tre
   bak et hode ble til gevir, rød vin i et sår ble til blod, og et tau som skulle hjelpe Josef opp,
   ble en løkke rundt halsen hans.
-- Er bakken bred nok når telefonen ligger på siden? Der ser leseren mest til hver kant.
+- Er bakken bred nok når telefonen ligger på siden? Der ser leseren mest til hver kant. Verktøyet sier
+  fra om det meste, men ikke om en bakke som er smalere enn husene i samme tegning. Se på høyre kant.
+- Ligger noe viktig under knappen med navnet på perioden, øverst til venstre? Se på den lille telefonen.
 - Er det noe som er morsomt, vakkert eller overraskende her? Hvis ikke, mangler det noe.
 
 Verktøyet sier også hvor mye bildeminne en telefon bruker på det tyngste. **Hold det under
-130 MB.** Jeriko er på 115 med hele byen og alt folket, og de andre er under 100. De som
+130 MB.** Jeriko er på 115 med hele byen og alt folket, og de fleste er under 100. De som
 bare går forbi, får `limbs: false`, og det som ikke synes lenger, legges ned.
 
 Spill den så i nettleseren fra begynnelse til slutt, uten å stoppe den.
