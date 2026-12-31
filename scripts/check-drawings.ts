@@ -110,9 +110,6 @@ async function others(): Promise<{ kind: SceneKind; id: string; about: Passage[]
 }
 interface Passage { book_id: number; chapter: number; verse_start: number; verse_end: number | null }
 
-/** Two prophecies have the verses of an English Bible (Mal 4), and are left out of the base until that is right in free-bible. */
-const WAITING = ['prophecies/elijah-returns', 'prophecies/judgment-day'];
-
 test('the days, the events, the prophecies and the parallels have pictures, drawn from verses they are about', async () => {
   const wrong: string[] = [];
   const there = Map.groupBy(await others(), ({ kind, id }) => `${kind}/${id}`);
@@ -134,7 +131,7 @@ test('the days, the events, the prophecies and the parallels have pictures, draw
     }
   }
   for (const [kind, lines] of Object.entries(sceneLines)) {
-    for (const id of Object.keys(lines)) if (kind !== 'stories' && !there.has(`${kind}/${id}`) && !WAITING.includes(`${kind}/${id}`)) wrong.push(`${kind}/${id} has a picture, and is nowhere`);
+    for (const id of Object.keys(lines)) if (kind !== 'stories' && !there.has(`${kind}/${id}`)) wrong.push(`${kind}/${id} has a picture, and is nowhere`);
   }
   expect(wrong).toEqual([]);
 });

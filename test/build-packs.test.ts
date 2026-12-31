@@ -12,7 +12,9 @@ import { NOT_IN_PACKS, OTHER_PACKS, STUDY_TABLES, completeLanguages, studyLangua
 import { resetFilmIndex } from '../src/lib/films.ts';
 import { howAreYouTexts } from '../src/lib/how-are-you.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
+import { lifePictures } from '../src/lib/life-pictures.ts';
 import { PERSON_ID_ALIASES } from '../src/lib/person-id-aliases.ts';
+import { scenePicture, type SceneKind } from '../src/lib/story-pictures.ts';
 import { NAMED_TABLES } from '../src/lib/study-lists.ts';
 import { searchFold } from '../src/lib/search-fold.ts';
 import { resetSongIndex } from '../src/lib/songs.ts';
@@ -180,6 +182,21 @@ describe('the files', () => {
     expect([osnb.method, osnb.from, osnb.nt, osnb.license.credits.length, osnb.license.statement]).toEqual([['ai_assisted'], ['hbo', 'grc'], ['sblgnt'], 2, undefined]);
     expect(Object.keys(osnb.notes[0]).sort()).toEqual([...LOCALES].sort());
     expect(editions.get('kjv').license.statement).toContain('Public Domain');
+  });
+
+  test('each event in a life has the picture it has on the site (#547)', async () => {
+    for (const language of ['nb', 'nn']) {
+      const db = await open(`study/${language}`);
+      const rows = new Map(Map.groupBy(db.query('SELECT person, event, picture FROM life_pictures').values() as [string, number, string][], ([person]) => person));
+      expect(rows.size).toBeGreaterThan(1000);
+      for (const id of ['moses', 'jesus', 'rut']) {
+        const { keyEvents } = JSON.parse((db.query('SELECT content FROM persons WHERE name = ?').values(id) as [[string]])[0]![0]);
+        const site = await lifePictures(id, keyEvents);
+        expect(rows.get(id)!.map(([, event, picture]) => [event, picture])).toEqual(site.flatMap((p, i) => (p ? [[i, `${p.kind}/${p.id}`]] : [])));
+      }
+      const unknown = [...rows.values()].flat().filter(([, , picture]) => { const [kind, id] = picture.split('/') as [SceneKind, string]; return !scenePicture(kind, id); });
+      expect(unknown).toEqual([]);
+    }
   });
 
   test('«How are you?» is there word for word, and only in the languages that have it (#532)', async () => {
