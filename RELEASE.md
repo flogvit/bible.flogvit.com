@@ -1,10 +1,10 @@
 # Release notes
 
-## Unreleased
+## 2026-12-31 — Twenty-nine new stories on the walk
 
 **New features**
-- The walk through time tells the whole of Genesis. Cain and Abel, the ark being built, the rainbow, Babel, and the stories of Abraham, Isaac, Jacob and Joseph unfold at their stops, without words.
-- The walk goes on through the way out of Egypt and the time of the judges. From Israel in slavery to the Passover night, Sinai, the spies and the death of Moses, and on over the Jordan to Deborah, Ruth, Samuel and Samson, nineteen more stops unfold into their stories.
+- Twenty-nine more stops on the walk through time unfold into their stories, without words. In Genesis: the ark being built, the rainbow, Babel, and the stories of Abraham, Isaac, Jacob and Joseph.
+- The walk goes on through the way out of Egypt and the time of the judges: Israel in slavery, the basket on the river, Sinai, the golden calf, the spies and the death of Moses, and on over the Jordan to Ruth and the calling of Samuel.
 
 ## 2026-12-31 — Your own reading plans, and what fits in the time you have
 
