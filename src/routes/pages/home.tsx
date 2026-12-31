@@ -22,7 +22,7 @@ import { skyOn } from '../../lib/sky.ts';
 import { churchDayPath, comingChurchDays, type ChurchDay } from '../../lib/church-year.ts';
 import { readingPlace, readingTypeKey } from '../../lib/reading-text-enrich.ts';
 import { bookName, bookSpine, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
-import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
+import { verseRefLabel, verseRefMarks, verseRefName } from '../../lib/verse-ref-label.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { howAreYouTexts } from '../../lib/how-are-you.ts';
 import { AskRow, HOW_ARE_YOU_CSS } from '../../views/how-are-you.tsx';
@@ -174,7 +174,7 @@ r.get('/', async (c) => {
       scripts={['home.js', ...(howAreYou ? ['how-are-you-row.js'] : [])]}
       wide
     >
-      <div class="home-wrap" id="home" data-strings={islandStrings(t, HOME_ISLAND_KEYS)}>
+      <div class="home-wrap" id="home" data-marks={JSON.stringify(verseRefMarks())} data-strings={islandStrings(t, HOME_ISLAND_KEYS)}>
         <div class="home-search">
           <SearchField />
         </div>

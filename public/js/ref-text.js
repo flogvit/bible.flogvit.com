@@ -1,6 +1,6 @@
 // References and the text of a manuscript in the browser, for the pages that have the
 // books in `data-books` and what stands between chapter and verse in `data-marks`
-// (`refData()` in src/routes/pages/user.tsx). The server's own is views/markdown.tsx.
+// (src/lib/ref-data.ts). The server's own is views/markdown.tsx.
 
 import { langParam, localeHref } from './locale.js';
 import { el } from './dom.js';
@@ -36,10 +36,18 @@ function pageData(root, name) {
 }
 
 export function refText(root) {
-  const refBooks = pageData(root, 'books').map(([slug, id, name, abbr, written]) => ({ slug, id, name, abbr, written }));
+  const refBooks = pageData(root, 'books').map(([slug, id, name, abbr, written, chapters]) => ({ slug, id, name, abbr, written, chapters }));
   const [mark, dash] = pageData(root, 'marks');
   const plain = (s) => String(s).toLowerCase().replace(/[\s.]/g, '');
   const refLabel = (book, chapter, start, end) => `${book.abbr} ${chapter}${mark}${start}${end > start ? dash + end : ''}`;
+  /** A place in a reading plan (own-plans.js): «John 13–14», «John 3:16–21». */
+  const bookOf = (place) => refBooks.find((b) => b.id === place.bookId);
+  function placeLabel({ chapter, to, start, end, ...place }) {
+    const book = bookOf(place);
+    if (start) return refLabel({ abbr: book.name }, chapter, start, end);
+    return `${book.name} ${chapter}${to > chapter ? `–${to}` : ''}`;
+  }
+  const placeHref = (place) => localeHref(`/${bookOf(place).slug}/${place.chapter}${place.start ? verseHash(place.start, place.end) : ''}`);
   function refTag(book, chapter, start, end) {
     const ref = `${book.written} ${chapter},${start}${end > start ? `-${end}` : ''}`;
     const label = refLabel(book, chapter, start, end);
@@ -131,5 +139,5 @@ export function refText(root) {
     return node;
   }
 
-  return { refBooks, marks: [mark, dash], readRef, refLabel, refTag, textOf, fillQuotes, renderMarkdown };
+  return { refBooks, placeLabel, placeHref, readRef, refLabel, refTag, textOf, fillQuotes, renderMarkdown };
 }

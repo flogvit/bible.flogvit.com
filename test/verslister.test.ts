@@ -21,6 +21,8 @@ import { kontoUser, startMockKonto } from './mock-konto.ts';
 import { testUserId } from './test-users.ts';
 // @ts-expect-error — delt klient-modul uten typer
 import { parseVerseListRef, verseListRef } from '../public/js/verse-list.js';
+// @ts-expect-error — shared client module without types
+import { verseTexts } from '../public/js/ref-text.js';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -233,6 +235,7 @@ describe('KLIENTEN: en liste som bare finnes på enheten rendres likevel', () =>
         return new Response(verses, { headers: { 'content-type': 'application/json' } });
       };
 
+      verseTexts.clear(); // Another test file in the same run may have asked for the verse.
       await loadIsland('user');
       await new Promise((r) => setTimeout(r, 20));
 

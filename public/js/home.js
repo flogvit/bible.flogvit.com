@@ -7,6 +7,7 @@
 
 import { langParam, localeHref, readStrings } from './locale.js';
 import * as plan from './reading-plan.js';
+import { ownPlan } from './own-plans.js';
 import { el, WIDE } from './dom.js';
 import { putInFront, showPictures } from './chapter-pictures.js';
 import { markRead, whenReadChanges } from './read-chapters.js';
@@ -64,8 +65,10 @@ if (position?.bookSlug && position.chapter) {
 const planId = plan.activePlanId();
 if (planId) {
   const progress = plan.planProgress(planId);
-  fetch(`/api/reading-plans/${encodeURIComponent(planId)}?${langParam()}`)
-    .then((res) => (res.ok ? res.json() : null))
+  const own = ownPlan(planId);
+  const read = own ? Promise.resolve(own) : fetch(`/api/reading-plans/${encodeURIComponent(planId)}?${langParam()}`).then((res) => (res.ok ? res.json() : null));
+  const [mark, dash] = JSON.parse(document.getElementById('home').dataset.marks);
+  read
     .then((data) => {
       if (!data?.name) return;
       const parts = [data.name];
@@ -74,7 +77,8 @@ if (planId) {
         const chapters = plan.todaysReading(data, progress)?.chapters ?? [];
         const names = chapters.map((ch) => {
           const name = books.find((b) => b.dataset.bookId === String(ch.bookId))?.dataset.name;
-          return name && `${name} ${ch.chapter}`;
+          const verses = ch.start ? `${mark}${ch.start}${ch.end > ch.start ? dash + ch.end : ''}` : '';
+          return name && `${name} ${ch.chapter}${verses}`;
         });
         parts.push(names.filter(Boolean).join(', '));
       }

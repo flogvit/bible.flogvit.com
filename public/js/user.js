@@ -11,6 +11,7 @@ import { el } from './dom.js';
 import { parseVerseListRef, verseListRef, withRef } from './verse-list.js';
 import { collectMine, countMine, mineHtml, refsOf } from './mine.js';
 import * as plan from './reading-plan.js';
+import { deletePlan, ownPlan, ownPlans, placeRuns } from './own-plans.js';
 import { REF_TAG, readTexts, refText, verseTexts } from './ref-text.js';
 import { publishBlock, shareBlock } from './share-blocks.js';
 import { hasPlus } from './fv-auth.js';
@@ -25,6 +26,7 @@ const KEYS = {
   topics: 'bible-topics',
   verseLists: 'bible-verse-lists',
   devotionals: 'bible-devotionals',
+  plans: 'bible-reading-plans',
   progress: 'bible-reading-progress',
 };
 
@@ -38,7 +40,7 @@ function showList(root, hasItems) {
 // did not answer, or the plus time is over and the data is still here.
 {
   const out = document.querySelector('[data-mine-out]');
-  const kept = [KEYS.favorites, KEYS.notes, KEYS.topics, KEYS.verseLists, KEYS.devotionals, KEYS.progress];
+  const kept = [KEYS.favorites, KEYS.notes, KEYS.topics, KEYS.verseLists, KEYS.devotionals, KEYS.plans, KEYS.progress];
   if (out && (hasPlus() || kept.some((key) => Object.keys(readJSON(key, null) ?? {}).length > 0))) {
     out.hidden = true;
     for (const mine of document.querySelectorAll('[data-mine-in]')) mine.hidden = false;
@@ -46,7 +48,7 @@ function showList(root, hasItems) {
 }
 
 const root = document.querySelector('[data-user-page]');
-const { refBooks, readRef, refLabel, refTag, textOf, fillQuotes, renderMarkdown } = refText(root);
+const { refBooks, placeLabel, placeHref, readRef, refLabel, refTag, textOf, fillQuotes, renderMarkdown } = refText(root);
 
 if (root) {
   const page = root.dataset.userPage;
@@ -205,13 +207,71 @@ if (root) {
   }
 
   // ---- reading plans (#351) ----
-  // The days are read from the plan's own page, so what a day is called and
-  // where it leads is made in one place.
+  // The days of ours are read from the plan's own page, so what a day is called and
+  // where it leads is made in one place. The reader's own are made here (#569).
   if (page === 'readingplan') {
-    const here = root.dataset.planId;
+    const mine = root.dataset.ownPlan;
+    const here = mine ?? root.dataset.planId;
     const today = root.querySelector('[data-plan-today]');
 
+    /** A plan of the reader's own, as one of ours stands on its page. */
+    const ownNode = (own) => {
+      const node = el('div');
+      Object.assign(node.dataset, { planId: own.id, planDays: own.readings.length, planName: own.name || t('is.untitled') });
+      const days = el('ol', 'pl-days');
+      days.append(...own.readings.map((day, i) => {
+        const li = el('li');
+        li.dataset.day = day.day;
+        const places = el('span', 'pl-chapters');
+        places.append(...placeRuns(day.chapters).map((run) => {
+          const a = el('a', null, placeLabel(run));
+          a.href = placeHref(run);
+          return a;
+        }));
+        li.append(el('span', 'pl-nr', t('is.offlineDay', { n: i + 1 })), places);
+        if (day.text?.trim()) {
+          const text = el('details', 'pl-more');
+          const body = el('div', 'pl-text devotional-article');
+          body.append(renderMarkdown(day.text));
+          text.append(el('summary', 'fl-link', t('op.text')), body);
+          text.addEventListener('toggle', () => fillQuotes(body), { once: true });
+          li.append(text);
+        }
+        return li;
+      }));
+      node.append(days);
+      return node;
+    };
+
+    const paintOwn = () => {
+      const rows = root.querySelector('[data-own-plans]');
+      if (rows) {
+        const all = ownPlans().sort((a, b) => b.updatedAt - a.updatedAt);
+        rows.hidden = all.length === 0;
+        rows.querySelector('[data-list]').replaceChildren(...all.map((p) => {
+          const a = el('a', 'fl-row fl-link-row');
+          a.href = localeHref(`/leseplan/egen/${p.id}`);
+          const text = el('span', 'fl-link-text');
+          text.append(el('span', 'fl-row-name', p.name || t('is.untitled')), el('span', 'fl-row-line', t('u.planDays', { n: p.readings.length })));
+          a.append(text);
+          return a;
+        }));
+      }
+      if (!mine) return;
+      const own = ownPlan(mine);
+      root.hidden = !own;
+      document.querySelector('[data-empty]').hidden = Boolean(own);
+      if (!own) return;
+      root.querySelector('[data-own-name]').textContent = own.name || t('is.untitled');
+      const about = root.querySelector('[data-own-about]');
+      about.textContent = own.description;
+      about.hidden = !own.description;
+      root.querySelector('[data-own-days]').replaceChildren(...ownNode(own).children);
+    };
+
     const pageOf = async (id) => {
+      const own = ownPlan(id);
+      if (own) return ownNode(own);
       if (id === here) return root;
       const res = await fetch(localeHref(`/leseplan/${encodeURIComponent(id)}`));
       if (!res.ok) return null;
@@ -219,6 +279,7 @@ if (root) {
     };
 
     const paint = async () => {
+      paintOwn();
       const id = plan.activePlanId();
       const progress = id && plan.planProgress(id);
       const of = progress && (await pageOf(id).catch(() => null));
@@ -233,15 +294,22 @@ if (root) {
 
       const rows = of ? [...of.querySelectorAll('[data-day]')] : [];
       const days = Number(of?.dataset.planDays);
-      const next = of && plan.todaysReading({ days, readings: rows.map((row) => ({ day: Number(row.dataset.day), row })) }, progress);
+      const readings = rows.map((row) => ({ day: Number(row.dataset.day), row }));
+      const next = of && plan.todaysReading({ readings }, progress);
       // On the page of another plan, that plan is what the reader looks at.
       today.hidden = !next || Boolean(here && here !== id);
       if (next) {
-        const links = [...next.row.querySelectorAll('a')];
-        today.querySelector('[data-plan-day]').textContent = [t('is.offlineDay', { n: `${next.day}/${days}` }), !here && of.dataset.planName].filter(Boolean).join(' · ');
+        const links = [...next.row.querySelectorAll('.pl-chapters a')];
+        today.querySelector('[data-plan-day]').textContent = [t('is.offlineDay', { n: `${next.nr}/${days}` }), !here && of.dataset.planName].filter(Boolean).join(' · ');
         today.querySelector('[data-plan-what]').textContent = links.map((a) => a.textContent).join(' · ');
-        today.querySelector('[data-plan-meter]').style.width = `${plan.completionPercentage(progress, days)}%`;
-        today.querySelector('[data-plan-read]').href = links[0]?.getAttribute('href') ?? '';
+        today.querySelector('[data-plan-meter]').style.width = `${plan.completionPercentage({ readings }, progress)}%`;
+        const text = today.querySelector('[data-plan-text]');
+        text.replaceChildren(...[...(next.row.querySelector('.pl-text')?.childNodes ?? [])].map((node) => node.cloneNode(true)));
+        text.hidden = !text.hasChildNodes();
+        fillQuotes(text);
+        const read = today.querySelector('[data-plan-read]');
+        read.hidden = links.length === 0;
+        read.href = links[0]?.getAttribute('href') ?? '';
         today.querySelector('[data-plan-done]').onclick = () => {
           if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
           plan.markDay(id, next.day);
@@ -249,7 +317,7 @@ if (root) {
         };
         const all = today.querySelector('[data-plan-all]');
         all.hidden = Boolean(here);
-        all.href = localeHref(`/leseplan/${encodeURIComponent(id)}`);
+        all.href = localeHref(`/leseplan/${ownPlan(id) ? 'egen/' : ''}${encodeURIComponent(id)}`);
       }
 
       if (!here) return;
@@ -267,6 +335,15 @@ if (root) {
       }
     };
 
+    const sure = root.querySelector('[data-own-delete-sure]');
+    root.querySelector('[data-own-delete]')?.addEventListener('click', () => {
+      sure.hidden = false;
+      sure.focus();
+    });
+    sure?.addEventListener('click', () => {
+      deletePlan(mine);
+      location.href = localeHref('/leseplan');
+    });
     root.querySelector('[data-plan-start] button')?.addEventListener('click', () => {
       if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
       plan.startPlan(here);

@@ -1,0 +1,72 @@
+// The reader's own reading plans (#569): kept in the browser and synced like the
+// manuscripts. A plan has the shape the server gives ours, so reading-plan.js follows both:
+//
+//   { id, name, description, days, readings: [{ day, chapters: [{ bookId, chapter, start?, end? }], text? }] }
+//
+// `day` is the name of a day and never changes; the number the reader sees is its place
+// in the list. So a day that is read stays read when others are moved, added or taken out.
+
+import { readJSON, writeJSON } from './store.js';
+
+const KEY = 'bible-reading-plans';
+export const MOST_DAYS = 1500;
+
+export function ownPlans() {
+  const all = readJSON(KEY, []);
+  return Array.isArray(all) ? all : [];
+}
+
+export const ownPlan = (id) => ownPlans().find((p) => p.id === id) ?? null;
+
+export function newPlan(now = Date.now()) {
+  return { id: `own-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, name: '', description: '', days: 0, readings: [], createdAt: now };
+}
+
+export function savePlan(plan) {
+  const kept = { ...plan, days: plan.readings.length, updatedAt: Date.now() };
+  // Another tab, or the sync, may have changed the others.
+  writeJSON(KEY, [...ownPlans().filter((p) => p.id !== plan.id), kept]);
+  return kept;
+}
+
+/** What is read of it stays: a record is never taken out by the sync, and says nothing without the plan. */
+export function deletePlan(id) {
+  writeJSON(KEY, ownPlans().filter((p) => p.id !== id));
+  if (readJSON('activeReadingPlan', null) === id) localStorage.removeItem('activeReadingPlan');
+}
+
+/** Every chapter of the books, in the order of the Bible. `books`: `{ id, chapters }`. */
+export function chaptersOf(bookIds, books) {
+  const chosen = new Set(bookIds);
+  return books
+    .filter((b) => chosen.has(b.id))
+    .flatMap((b) => Array.from({ length: b.chapters }, (_, i) => ({ bookId: b.id, chapter: i + 1 })));
+}
+
+/** The chapters over so many days, as evenly as they go, or so many a day. No day is empty. */
+export function divide(chapters, { days, perDay }) {
+  const n = chapters.length;
+  if (perDay >= 1) {
+    const size = Math.floor(perDay);
+    return Array.from({ length: Math.ceil(n / size) }, (_, i) => chapters.slice(i * size, (i + 1) * size));
+  }
+  const count = Math.min(n, Math.max(0, Math.floor(days) || 0));
+  return Array.from({ length: count }, (_, i) => chapters.slice(Math.floor((i * n) / count), Math.floor(((i + 1) * n) / count)));
+}
+
+/** Days after those that are there, with names nobody has had. `parts`: the places of each. */
+export function addDays(readings, parts) {
+  const last = readings.reduce((most, r) => Math.max(most, r.day), 0);
+  return [...readings, ...parts.map((chapters, i) => ({ day: last + i + 1, chapters }))];
+}
+
+/** The places of a day, with chapters that follow on put together: «John 13–14», «John 3:16–21». */
+export function placeRuns(places) {
+  const runs = [];
+  for (const p of places ?? []) {
+    const last = runs.at(-1);
+    if (last && !last.start && !p.start && last.bookId === p.bookId && last.to + 1 === p.chapter) last.to = p.chapter;
+    else runs.push({ ...p, to: p.chapter });
+  }
+  return runs;
+}

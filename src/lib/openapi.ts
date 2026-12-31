@@ -772,7 +772,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description:
       'The signed-in user’s own data lives behind one endpoint, as a delta sync rather than one ' +
       'resource per type. Send `lastSyncAt: 0` and an empty `changes` array to pull everything.\n\n' +
-      'Data types: `notes`, `favorites`, `verseLists`, `devotionals` (manuscripts), `topics`, ' +
+      'Data types: `notes`, `favorites`, `verseLists`, `devotionals` (manuscripts), `readingPlans` (the reader\'s own), `topics`, ' +
       '`settings`, `readingPosition`, `verseVersions`, `activePlan`, `planProgress`, ' +
       '`readingProgress`.\n\n' +
       'Newest `updatedAt` wins, except for `readingProgress` and `planProgress`, which are merged ' +

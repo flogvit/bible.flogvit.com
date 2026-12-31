@@ -102,6 +102,33 @@ textarea.mv-field { resize: vertical; }
 .pl-days .is-today a { font-weight: 700; }
 .pl-read { flex: none; padding: 0 6px; font-weight: 700; color: var(--accent); }
 
+/* The text of a day, in a plan of the reader's own (#569). */
+.pl-days li:has(.pl-more) { flex-wrap: wrap; }
+.pl-more { flex: 1 0 100%; }
+.pl-more > summary { min-height: 44px; cursor: pointer; }
+.pl-text { min-width: 0; margin: 4px 0 12px; overflow-wrap: anywhere; }
+
+/* ---- making a plan of one's own (#569) ---- */
+.pe-label { display: block; margin: 14px 0; font-size: 0.9375rem; font-weight: 600; }
+.pe-label .mv-field { display: block; margin-top: 6px; font-weight: 400; }
+.pe-books { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.pe-books .fl-chip { flex: 0 1 auto; white-space: normal; cursor: pointer; }
+.pe-books .fl-chip:has(:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.pe-books .fl-chip:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pe-pace { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 18px; }
+.pe-pace label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.pe-pace .mv-field { width: 7rem; }
+.pe [data-pe-divide] { margin: 10px 0 18px; }
+.pe-days { margin: 8px 0 14px; padding: 0; list-style: none; }
+.pe-days li { border-bottom: 1px solid var(--line); }
+.pe-head { display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: 48px; padding: 10px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.pe-what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pe-day { padding: 0 0 18px; }
+.pe-place { display: flex; flex-wrap: wrap; gap: 8px; }
+.pe-place .mv-field { flex: 1 1 12rem; width: auto; }
+.pe-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pe :disabled { opacity: 0.5; cursor: default; }
+
 /* ---- the manuscripts ---- */
 .ms-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .ms-tabs { display: flex; padding: 3px; border-radius: var(--radius-pill); background: var(--paper-2); }

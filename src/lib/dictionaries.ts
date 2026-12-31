@@ -9,6 +9,7 @@
 import { MCP_DICTS, MCP_EN } from './dictionaries-mcp.ts';
 import { COMMENTARY_DICTS, COMMENTARY_EN } from './dictionaries-commentary.ts';
 import { OWN_DICTS, OWN_EN } from './dictionaries-own.ts';
+import { PLANS_DICTS, PLANS_EN } from './dictionaries-plans.ts';
 import { WALK_DICTS, WALK_EN } from './dictionaries-walk.ts';
 import { LIFE_DICTS, LIFE_EN } from './dictionaries-lifetimes.ts';
 
@@ -1246,6 +1247,7 @@ const en = {
   ...MCP_EN,
   ...COMMENTARY_EN,
   ...OWN_EN,
+  ...PLANS_EN,
   ...WALK_EN,
   ...LIFE_EN,
 };
@@ -2484,6 +2486,7 @@ const nb: Dict = {
   ...MCP_DICTS.nb,
   ...COMMENTARY_DICTS.nb,
   ...OWN_DICTS.nb,
+  ...PLANS_DICTS.nb,
   ...WALK_DICTS.nb,
   ...LIFE_DICTS.nb,
 };
@@ -3720,6 +3723,7 @@ const nn: Dict = {
   ...MCP_DICTS.nn,
   ...COMMENTARY_DICTS.nn,
   ...OWN_DICTS.nn,
+  ...PLANS_DICTS.nn,
   ...WALK_DICTS.nn,
   ...LIFE_DICTS.nn,
 };
@@ -4956,6 +4960,7 @@ const sv: Dict = {
   ...MCP_DICTS.sv,
   ...COMMENTARY_DICTS.sv,
   ...OWN_DICTS.sv,
+  ...PLANS_DICTS.sv,
   ...WALK_DICTS.sv,
   ...LIFE_DICTS.sv,
 };
@@ -6192,6 +6197,7 @@ const fr: Dict = {
   ...MCP_DICTS.fr,
   ...COMMENTARY_DICTS.fr,
   ...OWN_DICTS.fr,
+  ...PLANS_DICTS.fr,
   ...WALK_DICTS.fr,
   ...LIFE_DICTS.fr,
 };
@@ -7428,6 +7434,7 @@ const es: Dict = {
   ...MCP_DICTS.es,
   ...COMMENTARY_DICTS.es,
   ...OWN_DICTS.es,
+  ...PLANS_DICTS.es,
   ...WALK_DICTS.es,
   ...LIFE_DICTS.es,
 };
@@ -8666,6 +8673,7 @@ const fi: Dict = {
   ...MCP_DICTS.fi,
   ...COMMENTARY_DICTS.fi,
   ...OWN_DICTS.fi,
+  ...PLANS_DICTS.fi,
   ...WALK_DICTS.fi,
   ...LIFE_DICTS.fi,
 };
@@ -9902,6 +9910,7 @@ const de: Dict = {
   ...MCP_DICTS.de,
   ...COMMENTARY_DICTS.de,
   ...OWN_DICTS.de,
+  ...PLANS_DICTS.de,
   ...WALK_DICTS.de,
   ...LIFE_DICTS.de,
 };

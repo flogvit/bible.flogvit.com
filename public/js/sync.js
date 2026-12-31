@@ -50,6 +50,7 @@ const MAP = {
   'bible-favorites': { type: 'favorites', kind: 'items', id: (f) => `${f.bookId}-${f.chapter}-${f.verse}`, at: (f) => f.addedAt },
   'bible-notes': { type: 'notes', kind: 'items', id: (n) => n.id, at: (n) => n.updatedAt },
   'bible-verse-lists': { type: 'verseLists', kind: 'items', id: (l) => l.id, at: (l) => l.updatedAt },
+  'bible-reading-plans': { type: 'readingPlans', kind: 'items', id: (p) => p.id, at: (p) => p.updatedAt },
   'bible-devotionals': { type: 'devotionals', kind: 'items', id: (d) => d.id, at: (d) => d.updatedAt },
 };
 const TYPE_TO_KEY = Object.fromEntries(Object.entries(MAP).map(([k, v]) => [v.type, k]));

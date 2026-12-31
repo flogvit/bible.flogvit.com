@@ -9,6 +9,8 @@ import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import type { Child } from 'hono/jsx';
 import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
+import { refData } from '../../lib/ref-data.ts';
+import { PlanStart, PlanToday } from '../../views/plan.tsx';
 import { planRows, type PlanRow } from '../../lib/study-lists.ts';
 import { banded, CoverArt, Covers } from '../../views/cover.tsx';
 import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
@@ -22,7 +24,7 @@ import { editionGroups, OWN_NAMES } from '../../lib/edition-groups.ts';
 import { layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, type Translator, lhref } from '../../lib/i18n.ts';
 import { originalScriptLang } from '../../lib/lang.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
-import { verseRefBook, verseRefLabel, verseRefMarks } from '../../lib/verse-ref-label.ts';
+import { verseRefBook, verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { FELLES_CSS, LinkRow, Section } from '../../views/felles.tsx';
 import { Icon } from '../../views/icons.tsx';
 import { Mine } from '../../views/mine.tsx';
@@ -198,23 +200,6 @@ async function plansCovered(user: SessionUser | null): Promise<Map<string, PlanC
   return new Map(planCoverage(progress, await getReadingPlanChapterSets()).map((p) => [p.id, p]));
 }
 
-/** Today's reading in the plan the reader follows. user.js fills it in and shows it. */
-function Today() {
-  const t = tCtx();
-  return (
-    <section class="pl-today" data-plan-today hidden>
-      <h2 class="pl-day" data-plan-day></h2>
-      <p class="pl-what" data-plan-what></p>
-      <div class="mv-meter" aria-hidden="true"><span data-plan-meter></span></div>
-      <div class="pl-do">
-        <a class="fl-action is-main" data-plan-read>{t('ms.read')}</a>
-        <button type="button" class="fl-action" data-plan-done>{t('rd.markRead')}</button>
-      </div>
-      <a class="fl-link" data-plan-all>{t('plan.showDays')}</a>
-    </section>
-  );
-}
-
 r.get('/leseplan', async (c) => {
   const t = tFor(c);
   const plans = await getAllReadingPlansList();
@@ -232,8 +217,13 @@ r.get('/leseplan', async (c) => {
       {...banded({ book: PAGE_BOOK.plans, title: t('home.readingPlans'), sub: t('plan.count', { n: plans.length }) })}
       title={`${t('home.readingPlans')} — FLOGVIT.bible`} description={t('my.out.plans')}
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
-      <div class="mv-page fl-page" data-user-page="readingplan">
-        <Today />
+      <div class="mv-page fl-page" data-user-page="readingplan" {...refData()}>
+        <PlanToday />
+        <p><a href={lhref('/leseplan/ny')} class="fl-action">{t('op.new')}</a></p>
+        <section class="fl-section" data-own-plans hidden>
+          <h2 class="fl-section-title">{t('op.mine')}</h2>
+          <div class="fl-list" data-list></div>
+        </section>
         {groups.map((g) => (
           <Section title={g.name}>
             <div class="fl-list">
@@ -284,11 +274,8 @@ r.get('/leseplan/:planId', async (c) => {
       <div class="mv-page" data-user-page="readingplan" data-plan-id={plan.id} data-plan-days={plan.days} data-plan-name={plan.name}>
         {plan.description && <p class="mv-lead">{plan.description}</p>}
         {cover?.read ? <p class="mv-under">{t('plan.readOfTotal', { read: cover.read, total: cover.total })}</p> : null}
-        <Today />
-        <div data-plan-start hidden>
-          <button type="button" class="fl-action is-main pl-start">{t('plan.start')}</button>
-          <p class="mv-under" data-plan-pause hidden></p>
-        </div>
+        <PlanToday />
+        <PlanStart />
         <ol class="pl-days">
           {(plan.readings as PlanDay[]).map((d) => (
             <li data-day={d.day}>
@@ -335,10 +322,6 @@ r.get('/manuskripter', async (c) => {
   );
 });
 
-/** The books as user.js needs them to read a reference in a manuscript, and to write one. */
-const manuscriptBooks = () =>
-  JSON.stringify(booksData.map((b) => [b.short_name.toLowerCase(), b.id, bookName(b), verseRefBook(b.id), verseRefBook(b.id, 'nb')]));
-
 // Writing and reading (#351): one at a time on a phone, side by side on a wide screen.
 function DevotionalEditor(props: { slug?: string; user: SessionUser | null; locale: Locale; path: string }) {
   const t = makeT(props.locale);
@@ -350,8 +333,7 @@ function DevotionalEditor(props: { slug?: string; user: SessionUser | null; loca
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
       <Mine user={props.user} wide>
         <h1 class="sr-only">{props.slug ? t('u.editManuscript') : t('u.newManuscript')}</h1>
-        <div class="ms" data-user-page="devotional-editor" data-slug={props.slug || ''} data-books={manuscriptBooks()}
-          data-marks={JSON.stringify(verseRefMarks())} data-show="write">
+        <div class="ms" data-user-page="devotional-editor" data-slug={props.slug || ''} {...refData()} data-show="write">
           <div class="ms-bar">
             <a class="fl-link" href={lhref('/manuskripter')}>
               <Icon name="back" size={16} /> {t('nav.manuscripts')}
@@ -394,7 +376,7 @@ r.get('/manuskripter/:slug', (c) => {
         <a class="fl-link" href={lhref('/manuskripter')}>
           <Icon name="back" size={16} /> {t('nav.manuscripts')}
         </a>
-        <div data-user-page="devotional-view" data-slug={c.req.param('slug')} data-books={manuscriptBooks()} data-marks={JSON.stringify(verseRefMarks())}>
+        <div data-user-page="devotional-view" data-slug={c.req.param('slug')} {...refData()}>
           <article class="devotional-article" data-article></article>
           <p class="mv-empty" data-empty hidden>{t('u.manuscriptNotFound')}</p>
         </div>
