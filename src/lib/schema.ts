@@ -1096,7 +1096,7 @@ async function runMigrations(sql: SQL): Promise<void> {
 
 /** Oppretter alle tabeller og kjører migreringene (idempotent). */
 /** Another process did the same at the same moment: the table, column or key is there already, or gone already. */
-const DONE_BY_ANOTHER = new Set([1050, 1051, 1060, 1061, 1091]);
+const DONE_BY_ANOTHER = [1050, 1051, 1060, 1061, 1091];
 
 /** Every step looks before it changes, so all of it can be run again when two processes meet (#600). */
 export function ensureSchema(sql: SQL): Promise<void> {
@@ -1105,7 +1105,7 @@ export function ensureSchema(sql: SQL): Promise<void> {
       await sql.unsafe(stmt).simple();
     }
     await runMigrations(sql);
-  }, (err) => isDeadlock(err) || DONE_BY_ANOTHER.has(Number((err as { errno?: unknown } | null)?.errno)));
+  }, (err) => isDeadlock(err) || DONE_BY_ANOTHER.includes(Number((err as { errno?: unknown } | null)?.errno)));
 }
 
 export const TABLE_COUNT = TABLES.length;
