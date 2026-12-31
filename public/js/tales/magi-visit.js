@@ -84,7 +84,7 @@ export const beats = [
   ] },
   // They went in, and saw the child with Mary, his mother.
   { verse: '40.2.11', lasts: 11.4, cues: [
-    [`${all} bethlehem camel-1`, 0, 0, { up: 0 }], ['world', 0, 0, { zoom: 1, at: 'mary', up: 60 }], ['house front', 0, 0.4, { up: 1 }], ['star', 0, 0, { dx: 10, y: -420, z: 0.6, size: 0.8 }],
+    [`${all} bethlehem camel-1`, 0, 0, { up: 0 }], ['world', 0, 0, { zoom: 1, at: 'mary', up: 60 }], ['house front', 0, 0.4, { up: 1 }], ['star', 0, 0, { dx: 10, y: -388, z: 0.6, size: 0.8 }],
     ...Object.keys(MEN).flatMap((name, i) => [[name, 0.1, 0, { up: 1, x: 0, y: 0, size: 1, dx: [-60, -108, -340, -400][i], z: [0.24, 0.32, 0.28, 0.2][i], pose: 'walks' }], [name, 0.1, 1.2, { dx: [-52, -104, -160, -204][i] }, 'even'], [name, 1.3, 0, { pose: 'stands' }]]),
     ['front/door', 1.7, 0.5, { wide: 0.1 }], ['mary glow', 1.6, 0, { up: 1 }], ['glow', 1.8, 1.6, { show: 0.9, size: 0.5 }], ['front/light front/door', 2.6, 0.4, { show: 0 }], ['front/wall', 2.5, 0.7, { wide: 0.05 }], ['front', 3.2, 0.3, { show: 0 }], ['world', 2.6, 1.2, { zoom: 1.24 }],
     // They fell down before him.
@@ -94,7 +94,7 @@ export const beats = [
   ] },
   // They went home another way.
   { verse: '40.2.12', lasts: 11.6, cues: [
-    [`house front mary glow gold incense myrrh star ${all}`, 0, 0.3, { up: 0 }], ['world', 0, 0.4, { zoom: 1, at: 'dream', up: 90, night: 0.4 }], ['sky', 0, 0.6, 'night'],
+    [`house front mary glow gold incense myrrh star ${all}`, 0, 0.3, { up: 0 }], ['world', 0, 0.4, { zoom: 1, night: 0.4 }], ['world', 0.9, 0, { at: 'dream', up: 90 }], ['sky', 0, 0.6, 'night'],
     ['camel-1', 0.2, 0, { x: 0, y: 0, dx: 84, z: 0.6, size: 0.86 }], ['camel-1', 0.3, 0.4, { up: 1 }], ...['m1', 'm2', 'm3'].map((name, i) => [name, 0.35, 0, { x: 0, dx: [-104, 86, -6][i], z: [0.3, 0.34, 0.2][i], pose: 'sleeps', face: [1, -1, 1][i] }]), ['m1 m2 m3', 0.4, 0.35, { up: 1 }],
     ['dream', 0.9, 0, { up: 1 }], ['dream', 0.9, 0.5, { size: 1.05 }, 'pop'], ['dream/light', 2, 0, { show: 1 }], ['dream/light', 2, 0.5, { size: 1 }, 'pop'], ['dream/new', 2.3, 0.6, { show: 1 }], ['dream/old dream/palace', 2.6, 0.7, { show: 0.22 }], ['dream', 3.9, 0.25, { size: 0.1, up: 0 }],
     ['m1 m2 m3', 3.9, 0, { pose: 'looks' }, 'smooth', 0.16], ['m1 m2 m3', 3.9, 0.16, { y: -16 }, 'out', 0.16], ['m1 m2 m3', 4.06, 0.16, { y: 0 }, 'fall', 0.16],

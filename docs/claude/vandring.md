@@ -41,10 +41,12 @@ and what its story is about, is in `vandring-historier.md`.
   it can stand still, go back and be photographed. A mistake in a story ends that story, and
   the road goes on.
 - **`public/js/walk-kit.js`**: cues that are written again and again: dust, a thump, going somewhere, standing on board.
+  It also has what several stories share: the city of Jericho, and for the days of creation the thread with a bead for
+  each day (`days`), the world the third day left (`made`), and the animals and the two (`living`).
 - `bun scripts/tale-pictures.ts <stop>` shows it as pictures, on a phone, a wide screen and a phone on its side, and with
   `4+0.8` one moment large. `document.querySelector('[data-walk]').tellAt('jericho', 41.5)` in the console is the
   story at that second, standing still. It also says how many MB of drawings a phone keeps when most
-  of them stand: under 130.
+  of them stand: under 130, and which of them end inside the picture on a phone on its side.
 
 The figures drawn for it go to `free-bible/graphics/walk/tales/<stop>/` with `scripts/export-graphics.ts`, so a new story
 needs a new export. `bun test test/walk-tales.test.ts` says what is missing, in every story there is.
@@ -73,7 +75,7 @@ what is too quick for a list (steps, a sling).
 **`cast`** says who is in it. `is` is what they are made of: a word from the pictures of the
 stories (`'josva.staff+staff'`, `historiebilder.md`), several poses (`{ stands: …, walks: … }`), or a
 drawing from another story (`'jericho/house'`). `like` is the same drawing once more, in one `pose` or in
-other `tones`. `limbs: false` makes one piece of it, which is lighter: for those who only pass by. `behind` is
+other `tones`, and in one piece unless it says `limbs: true`. `limbs: false` makes one piece of it, which is lighter: for those who only pass by. `behind` is
 what the night falls on: it has a twin in the colours of the night. `lit` keeps its own (`true`, or the names of the limbs).
 `own` is drawn at its true distance, like a hill. `on: 'hill 20 -80'` stands on another. `over` is in front of
 those at the same distance, `shadow` how wide its shadow is, and `sharp` more than 1 for what the camera comes close to.
@@ -84,11 +86,20 @@ gives them their colours back: that is how a light is seen in a dark room.
 **How much is seen, and in what order.** 200 is half the picture on paper. Of what is at size 1 a phone shows 152 to
 each side, a wide screen 350, and a phone on its side 765. What stands further off is smaller, and more of it is seen:
 it is .81 as large at `z` .2, .67 at .5, .5 at 1.1 and .32 at 2.4. So a ground at .6 goes 1600 to each side, one at
-1.3 2000 and one at 2.5 3500, or a phone on its side sees where it ends. What touches something else (a ring that is
+1.3 2000 and one at 2.5 3500, or a phone on its side sees where it ends. The road bends too, so the middle of the picture
+can be 110 to one side of the stop: a ground, a wall or a hall has `travels: 90` to 120, and is drawn that much wider.
+What is wide costs nothing on a phone, which keeps only what it sees of it. What is repeated (stones, waves, houses)
+is drawn as the same piece moved along, and weighs next to nothing. What touches something else (a ring that is
 given, a cow that is eaten) has the same `x` as it and another `dx`: `x` is wider on a wide screen, and they would
 miss each other. All drawings lie in one order, 1000 less a hundred times `z`, plus `over`. A wall at .34 with someone
 at .4 in front of it needs `over: -20`, and who is seen through a hole in a wall stands behind it. Every name in
 `first` stands alone, and everyone in `cast` has an `up` somewhere.
+
+**Where the eye is.** The land meets the sky 260 above the ground, near and far, and a grown man at `z` 0 is 150 high.
+What is lower than the eye climbs towards that line the further off it stands, and what is higher sinks towards it. To
+see from above or below (a well, a room upstairs, a roof), everything moves the same way when each has
+`y: S * (1 + (z + 0.075) * 0.86)`. Someone who is in front of a curtain in one picture and behind a table in the next is
+two: `like` with another `over`.
 
 **The world is one of the cast.** `sky` names a sky in walk-world.js, and `air` is the weather: `rain`,
 `embers`, `manna`, `dust`, `petals`, `birds`, `doves`, `flames`, 0–1. `world.lean` is a step along the

@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-31 — The seven days of creation on the walk
+
+**New features**
+- The seven days of creation unfold into their stories on the walk through time. A thread hangs over the world with a bead for each day, half night and half day, and the seventh is all light.
+
+**Polish**
+- In the stories of Pentecost, Saul, the shipwreck and the fiery furnace the ground goes all the way out on a phone on its side.
+- The picture no longer jumps when the scene changes in the stories of Gideon and the wise men.
+
 ## 2026-12-31 — A heart on the verse of the day, and on several verses together
 
 **New features**

@@ -45,6 +45,101 @@ export const sound = (at, where) => [
   ]),
 ];
 
+// ── The seven days, which hang on one thread ──
+
+const place = (n) => [(n - 4) * 38, -356 - (((n - 4) * 38) / 900) ** 2 * 220];
+/**
+ * A bead for each day there has been, half of it night and half of it day, on a thread over the world. `turns` is the
+ * end of a day: its own bead goes round once, for there was evening, and there was morning. `hangs` puts it with the others.
+ */
+export const days = (day) => {
+  const [own, beads] = [`bead-${day}`, Array.from({ length: day }, (_, i) => `bead-${i + 1}`)];
+  const borrowed = (name) => (day > 1 ? { is: `day-1/${name}` } : {});
+  return {
+    place: place(day), beads,
+    cast: {
+      thread: { ...borrowed('thread'), over: 40, lit: true, travels: 120 },
+      ...Object.fromEntries(beads.map((name, i) => [name, { ...(i ? { like: 'bead-1' } : borrowed('bead-1')), over: name === own ? 44 : 42, lit: true, ...(name === own && { sharp: 2 }) }])),
+    },
+    first: { thread: { y: -356, show: 0 }, ...Object.fromEntries(beads.map((name, i) => [name, { dx: place(i + 1)[0], y: place(i + 1)[1], show: name === own ? 1 : 0 }])) },
+    turns: (at, sky, dark = 'void') => [
+      [own, at, 0, { up: 1, dx: 0, y: -236, size: 0.1 }], [own, at, 0.5, { size: 3.6 }, 'pop'], [own, at + 0.5, 1.9, { turn: 360 }],
+      ['sky', at + 0.5, 0.7, dark], ['world', at + 0.5, 0.7, { night: 0.6 }], ['sky', at + 1.5, 0.9, sky], ['world', at + 1.5, 0.9, { night: 0 }],
+    ],
+    hangs: (at) => [
+      ['thread', at, 0, { up: 1 }], ['thread', at, 0.5, { show: 1 }], ...beads.filter((name) => name !== own).flatMap((name, i) => [[name, at, 0, { up: 1 }], [name, at + 0.1 + i * 0.05, 0.4, { show: 1 }]]),
+      [own, at + 0.2, 0.7, { dx: place(day)[0], y: place(day)[1], size: 1 }], [own, at + 0.9, 0, { size: 1.5 }], [own, at + 0.91, 0.5, { size: 1 }, 'ring'],
+    ],
+  };
+};
+
+/** What came up on the third day: which drawing, how far to the side, how far off, and how large. It spreads from the tree. */
+export const GROWS = [
+  ['tuft-1', -96, 0.3, 1], ['bloom-1', 44, 0.16, 1], ['bloom-2', -128, 0.12, 1.15], ['tuft-2', 78, 0.26, 1.1], ['bloom-3', 104, 0.08, 1.2], ['bloom-4', -84, 0.05, 1.1], ['tuft-3', -170, 0.2, 1.2], ['bloom-5', 128, 0.3, 0.9], ['bloom-6', -60, 0.4, 0.8],
+  ['bloom-7', 176, 0.16, 1.1], ['tuft-4', 40, 0.02, 1.2], ['bloom-8', -196, 0.34, 0.9], ['bloom-9', 236, 0.24, 1], ['bloom-10', -270, 0.18, 1.1], ['tuft-5', 300, 0.3, 1.1], ['bloom-11', 360, 0.2, 1.1], ['tuft-6', -350, 0.28, 1.2], ['bloom-12', -430, 0.2, 1],
+];
+/** Where the seeds land, and how large the trees are that come of them. */
+export const YOUNG = [[-142, 0.24, 0.72], [-92, 0.45, 0.62], [62, 0.44, 0.66], [122, 0.2, 0.78]];
+export const FRUITS = [1, 2, 3, 4, 5].map((n) => `tree/fruit-${n}`);
+const BAY = [['wave-1', 1.25, 4, 1.9], ['wave-2', 0.74, 8, 1.4]];
+/** What is not there when the animals and the two are: they stand where it stood. */
+export const CLEARED = ['bloom-1', 'bloom-2', 'bloom-3', 'bloom-4', 'bloom-6', 'tuft-1', 'tuft-2', 'tuft-4', 'young-1', 'young-2', 'young-3', 'young-4', 'fig-2'];
+/** The world as the third day left it, for the days after: who is in it, where they stand, and the names to raise. `drawn` is for the story that has the drawings, and `away` is what is left out. */
+export const made = (drawn = false, away = []) => {
+  const borrowed = (name) => (drawn ? {} : { is: `day-3/${name}` });
+  const back = { behind: true, travels: 90 };
+  const cast = {
+    ocean: { ...borrowed('ocean'), ...back, sharp: 0.4 }, 'wave-1': { is: 'jonah-nineveh/wave-1', ...back, sharp: 0.55 }, 'wave-2': { like: 'wave-1', ...back, sharp: 0.55, over: 1 }, land: { ...borrowed('land'), ...back, sharp: 0.8 }, ground: { ...borrowed('ground'), ...back, sharp: 0.5 },
+    'cloud-1': { is: 'day-2/cloud-1', behind: true }, 'cloud-2': { is: 'day-2/cloud-2', behind: true }, tree: { ...borrowed('tree'), behind: true, over: 3, shadow: 46 },
+    ...Object.fromEntries(YOUNG.map((_, i) => [`young-${i + 1}`, { ...(i ? { like: 'young-1' } : borrowed('young-1')), behind: true, over: 2, shadow: 22 }])),
+    'palm-1': { is: 'palm', behind: true, over: 1, shadow: 24 }, 'palm-2': { like: 'palm-1', behind: true, over: 1, shadow: 14 }, 'fig-1': { is: 'figtree', behind: true, over: 1, shadow: 30 }, 'fig-2': { like: 'fig-1', behind: true, over: 1, shadow: 16 },
+    ...Object.fromEntries(GROWS.map(([name]) => { const [kind, n] = name.split('-'); const one = kind === 'tuft' ? 'tuft-1' : `bloom-${((n - 1) % 4) + 1}`; return [name, { ...(one === name ? borrowed(name) : { like: one }), behind: true, over: 4 }]; })),
+  };
+  // One that others are drawn like is kept, though it is not seen itself.
+  for (const name of away) if (!Object.entries(cast).some(([other, { like }]) => like === name && !away.includes(other))) delete cast[name];
+  const kept = (all) => Object.fromEntries(Object.entries(all).filter(([name]) => name.split('/')[0] in cast));
+  return {
+    cast, all: Object.keys(cast).filter((name) => !away.includes(name)).join(' '),
+    first: kept({
+      ocean: { y: -261, z: 2.4 }, ...Object.fromEntries(BAY.map(([name, z, y, wide]) => [name, { y, z, wide }])), land: { dx: 24, z: 0.96, size: 1.5 }, 'land/falls': { show: 0 }, ground: { z: 0.52 }, ...(!drawn && { 'land/earth': { show: 0 }, 'ground/earth': { show: 0 } }), 'cloud-1': { x: -210, y: -420, z: 1.3, size: 0.9 }, 'cloud-2': { x: 230, y: -500, z: 1.5, size: 1.1 },
+      tree: { dx: -34, z: 0.3, size: 1.2 }, 'tree/bloom': { show: 0 }, ...Object.fromEntries(YOUNG.map(([dx, z, size], i) => [`young-${i + 1}`, { dx, z, size }])),
+      'palm-1': { x: 176, z: 0.46, size: 1.5 }, 'palm-2': { x: 232, z: 0.4, size: 0.7, face: -1 }, 'fig-1': { x: -262, z: 0.46, size: 1.35 }, 'fig-2': { x: -330, z: 0.4, size: 0.6 }, ...Object.fromEntries(GROWS.map(([name, x, z, size]) => [name, { x, z, size }])),
+    }),
+    moves: (of, time) => {
+      const swing = (speed, from) => Math.sin(time * speed + from);
+      BAY.forEach(([name, , , wide], i) => { const one = 90 * wide; of(name).dx = ((((time * (i ? 20 : -15)) % one) + one) % one) - one / 2; of(name).y += 5 * swing(1.2, i * 1.7); });
+      of('tree/crown').turn += 1.4 * swing(1.3, 0);
+      GROWS.forEach(([name], i) => { if (name in cast) of(name).turn += 4 * swing(1.7, i * 0.9); });
+      ['cloud-1', 'cloud-2'].forEach((name, i) => { of(name).x += 6 * swing(0.4, i * 2); });
+    },
+  };
+};
+
+/** Those the sixth day brought, where they stand in the world `made` gives: which drawing, where, how far off, how large, and which way they look. */
+const HERD = {
+  cow: ['cow', { x: -358 }, 0.47, 0.64, 1], bear: ['bear', { x: 352 }, 0.47, 0.9, -1], goat: ['goat', { x: 300 }, 0.12, 0.8, -1], fox: ['fox', { x: -268 }, 0.08, 0.6, 1], deer: ['deer', { x: 258 }, 0.42, 1, -1],
+  lion: ['lion', { dx: -88 }, 0.13, 0.6, 1], sheep: ['sheep', { dx: 26 }, 0.12, 0.78, -1], lamb: ['lambstand', { dx: 74 }, 0.09, 0.7, -1],
+};
+export const HOPS = [[-134, 0.075], [112, 0.075], [-104, 0.055], [146, 0.09], [130, 0.05]].map(([dx, z], i) => [`rabbit-${i + 1}`, dx, z]);
+/** The sixth day: the animals, the two, and the leaves they stand behind. `other` is another drawing for one of them. */
+export const living = (drawn = false, other = {}) => {
+  const borrowed = (name) => (drawn ? {} : { is: `day-6/${name}` });
+  return {
+    herd: Object.keys(HERD), hops: HOPS.map(([name]) => name),
+    cast: {
+      ...Object.fromEntries(Object.entries(HERD).map(([name, [is, , z]]) => [name, { is: other[name] ?? is, over: z > 0.3 ? 1 : 7, shadow: 34 }])),
+      'elephant-1': { is: 'flood/elephant-1', over: 5, shadow: 60 }, 'elephant-2': { like: 'elephant-1', limbs: true, over: 6 }, giraffe: { is: 'flood/giraffe-1' }, snail: { is: 'flood/snail-1', over: 9, sharp: 1.2 },
+      ...Object.fromEntries(HOPS.map(([name], i) => [name, { ...(i ? { like: 'rabbit-1' } : borrowed('rabbit-1')), over: 8 }])),
+      bush: { ...borrowed('bush'), behind: true, over: 6 }, adam: { is: 'fall/adam', over: 4 }, eve: { is: 'fall/eve', over: 5 }, light: { is: 'fall/light', sharp: 0.7 },
+    },
+    first: {
+      ...Object.fromEntries(Object.entries(HERD).map(([name, [, at, z, size, face]]) => [name, { ...at, z, size, face }])), ...Object.fromEntries(HOPS.map(([name, dx, z], i) => [name, { dx, z, size: 0.7, face: i % 2 ? -1 : 1 }])),
+      tree: { dx: 4, z: 0.3, size: 1.2 }, 'elephant-1': { dx: 198, z: 0.3, face: -1 }, 'elephant-2': { dx: 132, z: 0.2, size: 0.46, face: -1 }, giraffe: { dx: -186, z: 0.5 }, snail: { dx: 114, y: -161, z: 0.295, size: 0.8, face: -1 },
+      bush: { dx: -110, z: 0.2 }, adam: { dx: -140, y: -6, z: 0.24, pose: 'stands' }, eve: { dx: -84, y: 0, z: 0.239, pose: 'stands' }, light: { dx: -40, y: -400, z: 0.9, show: 0, size: 0.6 },
+    },
+  };
+};
+
 // ── The city of Jericho, which several stories see ──
 
 /** How far ahead it is, and its wall in the order it is built, from the gate and out: how far each piece is to the side. */

@@ -18,7 +18,7 @@ const DECK = 0.33;
 const VIEW = 'deck rail side post';
 /** The sea, and how much longer the waves are there: far out they must reach across a phone on its side. */
 const WAVES = ['wave-1', 'wave-2', 'wave-3'];
-const LONG = [1.5, 1.4, 1.2];
+const LONG = [1.6, 1.4, 1.2];
 const ROWS = Array.from({ length: 12 }, (_, i) => i + 1);
 /** What goes over the side: what it is, who throws it, and when. */
 const LOAD = [['cargo-1', 'seaman', 0.7], ['cargo-2', 'mate', 1.3], ['cargo-3', 'seaman', 2], ['cargo-4', 'mate', 2.6]];

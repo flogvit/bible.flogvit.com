@@ -23,14 +23,14 @@ const SILL = -354;
 
 export const cast = {
   ...DUST, ...VOICE, voice: { ...VOICE.voice, over: 8 },
-  square: { is: 'pentecost/square', behind: true, sharp: 0.6, travels: 30 }, ...Object.fromEntries(L.map((name, i) => [name, i ? { like: 'lit-1', over: 1, lit: true } : { over: 1, lit: true }])), beyond: { like: 'lit-1', lit: true },
+  square: { is: 'pentecost/square', behind: true, sharp: 0.6, travels: 120 }, ...Object.fromEntries(L.map((name, i) => [name, i ? { like: 'lit-1', over: 1, lit: true } : { over: 1, lit: true }])), beyond: { like: 'lit-1', lit: true },
   saul: { is: { hunts: `${HE}.walk:h1+torch`, points: `${HE}.point:h1`, takes: `${HE}.reach:h1`, reads: `${HE}.hold:h1+openscroll`, walks: `${HE}.walk:h1`, shades: `${HE}.up:h1`, bows: `${HE}.bow:h1`, kneels: `${HE}.kneel:h1`, sits: `${HE}.sit:h1`, sad: `${HE}.sitsad:h1`, glad: `${HE}.raise:h1`, lights: `${HE}.walk:h1+lamp`, lifts: `${HE}.one:h1+lamp`, stands: `${HE}.stand:h1` }, over: 5, shadow: 32, sharp: 1.2 },
   'with-1': { is: { hunts: 'soldier.walk+torch', walks: 'soldier.walk', shades: 'soldier.up', stands: 'soldier.stand' }, over: 3, shadow: 30 }, 'with-2': { is: { hunts: 'servant2.walk+torch', walks: 'servant2.walk', shades: 'servant2.up', stands: 'servant2.stand' }, over: 4, shadow: 30 },
   priest: { is: { gives: 'highpriest.give+scroll', points: 'highpriest.point' }, over: 4, shadow: 34 }, order: { over: 14 },
-  hermon: { behind: true, sharp: 0.5, travels: 30 }, plain: { behind: true, sharp: 0.6, travels: 30 }, damascus: { behind: true }, 'bush-1': { over: 1 }, 'bush-2': { like: 'bush-1', over: 1 }, 'bush-3': { like: 'bush-1', over: 1 }, 'letter-1': { over: 6 }, 'letter-2': { like: 'letter-1', over: 6 },
+  hermon: { behind: true, sharp: 0.5, travels: 30 }, plain: { behind: true, sharp: 0.6, travels: 120 }, damascus: { behind: true }, 'bush-1': { over: 1 }, 'bush-2': { like: 'bush-1', over: 1 }, 'bush-3': { like: 'bush-1', over: 1 }, 'letter-1': { over: 6 }, 'letter-2': { like: 'letter-1', over: 6 },
   shaft: { over: 1, lit: true, sharp: 0.4 }, glare: { over: 0, lit: true, sharp: 0.2, travels: 30 }, jesus: { is: { stands: 'jesus.stand', opens: 'jesus.preach', points: 'jesus.point' }, over: 3, sharp: 1.3 }, glow: { is: 'jesus-birth/glow', over: 1, lit: true, sharp: 0.5 },
-  dark: { over: 40, sharp: 0.3, travels: 300 }, wall: { behind: true, sharp: 0.7, travels: 30 }, inside: { behind: true, lit: true, sharp: 0.6 },
-  chamber: { behind: true, sharp: 0.6, travels: 30 }, window: { over: 43, lit: true }, meal: { over: 7 },
+  dark: { over: 40, sharp: 0.3, travels: 300 }, wall: { behind: true, sharp: 0.7, travels: 120 }, inside: { behind: true, lit: true, sharp: 0.6 },
+  chamber: { behind: true, sharp: 0.6, travels: 120 }, window: { over: 43, lit: true }, meal: { over: 7 },
   ananias: { is: { prays: `${ANANIAS_IS}.kneel`, answers: `${ANANIAS_IS}.up`, talks: `${ANANIAS_IS}.talk`, carries: `${ANANIAS_IS}.walk+lamp`, lays: `${ANANIAS_IS}.reach`, stands: `${ANANIAS_IS}.stand`, glad: `${ANANIAS_IS}.raise` }, over: 6, shadow: 32, sharp: 1.6 }, fear: { over: 14 }, sent: { over: 14 },
   black: { over: 60, sharp: 0.1, travels: 30 }, 'lid-up': { over: 62, sharp: 0.3, travels: 30 }, 'lid-down': { over: 62, sharp: 0.3, travels: 30 }, ...Object.fromEntries(SCALES.map((name, i) => [name, i < 2 ? { over: 64, lit: true } : { like: `scale-${(i % 2) + 1}`, over: 64, lit: true }])),
   rope: { over: 2 }, basket: { over: 4 }, friend: { is: 'mattias.reach', over: 0 }, 'guard-1': { is: 'soldier3.walk+torch', over: 5, shadow: 30 }, 'guard-2': { is: 'soldier2.guard+spear', over: 5, shadow: 30 },
