@@ -21,8 +21,8 @@ mur med fakler. Unntaket er det som viser hvordan noen kan ta sitt eget liv, ell
 ## Rekkefølgen
 
 **Alle de store er laget.** Igjen er de korte og øyeblikkene, og de lages slik de står på veien,
-altså slik de står her. Det som hører sammen, lages i én jobb: Elia, paulusreisene. De seks mellom testamentene lages
-uten vers.
+altså slik de står her. Det som hører sammen, lages i én jobb: Elia, paulusreisene. De seks mellom testamentene er laget
+uten vers: et bilde uten `verse` har ingen lenke under seg, og den som ikke ser bildene, får høre det tidslinja sier om stoppet.
 
 ## Det som kan lånes
 
@@ -75,6 +75,24 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | en bokrull | `hezekiah-deliverance/scroll` (bredt ut på gulvet), `josiah-reform` (`book`, og `unrolled`, som blir så bred at alle ser den) |
 | det sterkeste lyset, og det svakeste | `elijah-horeb` (`wildfire`, og `hush`, som er lyden av nesten ingenting), `isaiah-called` (`hem`, `seraph-1`, `smoke-1`, `coal`) |
 | Guds hånd eller ord | alltid lys: `jeremiah-called/touch`, `hezekiah-deliverance/passes` (en engel som går gjennom natten) |
+| ruiner, og aske | `jerusalem-falls` (`wreck`, og `reek`, som er røyk). Aske er `air: { manna: 0.5 }`. Gress over ruinene: `temple-foundation/tufts` |
+| høyden der tempelet sto | `temple-foundation/mound` (med mur foran, og flatt på toppen: sett huset på `y: -142` ved `z: 0.9`) |
+| bymuren | sett innenfra: `jerusalem-falls/bulwark` (med hullet i `hole`). Stykke for stykke: `nehemiah-walls/rampart` (`s1` til `s8`, `ends`, `rubble`) med `port` (`burnt`, `door-l`, `door-r`, `bar`) |
+| øyne som lukkes | `jerusalem-falls/lids` (`top` og `bottom`), foran alt |
+| hus som brenner og blir svarte | `jerusalem-falls` (`quarter` med `homes`, `char` og ild, og `pyre`) |
+| folk av lys, som er borte | `like` med lyse `tones` og `lit: true` (`lamentations`) |
+| graver som åpner seg | `ezekiel-dry-bones/tomb-1` (`lid`, `light`) |
+| en hånd som skriver | `belshazzar-feast/hand`. Fingertuppen er i 0 0, så den settes der streken er |
+| vekt, dager som slukner, noe som deles | `belshazzar-feast` (`weighed`, `counted`, `divided`) |
+| lysestaken fra tempelet | `haggai-zechariah` (`candle`, og `light-1` til `light-7`, som tennes hver for seg) |
+| streker som teller dager | `nehemiah-walls/marks` (sju og sju) |
+| det noen forklarer | `law-read/means-1` til `means-3` (et tegn som blir et bilde) |
+| løvhytter, hus med noe på taket | `law-read` (`arbor-1`, `roofs`) |
+| kalver, og et fjøs | `malachi` (`calf-1` til `calf-3`, `stall`) |
+| **kartet over Middelhavet** | `alexander-conquers/chart` (landene er `f1` til `f6`), og veiene over det: `roman-roads/net`. Et sted ligger i `x = -210 + (lengde + 10) * 6` og `y = -120 + (50 - bredde) * 9`: Roma er -75, -47 og Jerusalem 61, 44 |
+| en hær som kommer mot deg | makedonere: `alexander-conquers/phalanx`. Romere: `pompey-jerusalem/legion`, med ørnen i `aquila` |
+| tempelet slik det er i evangeliene | `herod-king/temple` (`wings`, `front`, `steps`, `glow`), med søylegangen `porch` |
+| et tomt rom av stein med lys i | `pompey-jerusalem/bare` (`shaft`) |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -175,32 +193,32 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 
 ## Eksilet
 
-- **jerusalem-falls** · kort · Muren, ilden, og det som blir båret bort. Så stillheten. *Pass på:* Ingen blir skadet. 25,7 er ikke med.
-- **lamentations** · øyeblikk · Én som sitter i ruinene en hel natt, og så blir det morgen.
-- **ezekiel-dry-bones** · kort · En dal med tørre bein. En lyd, og de finner hverandre. Vinden fra fire kanter, og et helt folk som står der. *Pass på:* Rolig og undrende, ikke skummelt.
+- **jerusalem-falls** · kort · Det siste brødet deles på to. Tårnene vokser bak muren, og huset på høyden lyser over alt sammen. Muren brister, kongen flykter, og alle løper fra ham. I Ribla ser han sønnene sine for siste gang. Så brenner huset. *Pass på:* Soldatene stiller seg foran sønnene, og så er de borte. Vi ser med øynene hans, og de lukkes (25,7). Han går siden med et bind for øynene.
+- **lamentations** · øyeblikk · Én sitter i ruinene en hel natt. De som pleide å gå der, går forbi som lys. Så blir det morgen, tre ganger, og noe vokser mellom steinene.
+- **ezekiel-dry-bones** · kort · En dal med tørre bein. En lyd, og de finner hverandre; én arm prøver seg først som bein. De får kropp og ligger grå. Vinden fra fire kanter, og et helt folk som står der. Gravene åpner seg, og de går hjem. *Pass på:* Rolig og undrende, ikke skummelt.
 - **fiery-furnace** · stor · Støtten av gull, hornene, og alle som bøyer seg, unntatt tre. Ovnen. Kongen teller: tre gikk inn, og fire går omkring. *Pass på:* Mennene ved ovnen (3,22) er ikke med.
-- **belshazzar-feast** · kort · Begrene fra tempelet på et festbord. En hånd av lys skriver på veggen, og musikken stopper. *Pass på:* Skriften er tegn, ikke lesbare ord.
+- **belshazzar-feast** · kort · Begrene fra tempelet på et festbord. En hånd av lys skriver på veggen, og sangen faller i gulvet. Vismennene snur på hodet. Daniel vil ikke ha gavene, og viser hva ordene er: telt, veid, delt. Samme natt slukner lampene. *Pass på:* Skriften er tegn ingen kan lese. Kongens krone triller, og det er slutten hans.
 - **daniel-lions** · stor · Det åpne vinduet, tre ganger om dagen, og de som spionerer. Steinen, seglet. Natten med løvene og engelen, og en konge som ikke får sove. *Pass på:* 6,25 er ikke med.
 
 ## Hjemkomsten
 
-- **cyrus-decree** · øyeblikk · Et brev går ut til alle kanter, og karene bæres hjem.
-- **temple-foundation** · øyeblikk · De unge jubler og de gamle gråter, og ingen kan høre forskjell.
-- **haggai-zechariah** · øyeblikk · Lysestaken, de to oliventrærne, og oljen som renner av seg selv.
-- **second-temple** · øyeblikk · Huset står igjen.
+- **cyrus-decree** · øyeblikk · Et brev går ut til alle kanter, og ved elvene i Babel løfter noen hodet. Karene telles opp igjen. De som gikk bort i rep, går hjem uten.
+- **temple-foundation** · øyeblikk · De unge jubler, og de gamle ser huset som sto der. Gleden og gråten er to bånd som tvinner seg til ett, og ingen kan høre forskjell.
+- **haggai-zechariah** · øyeblikk · En pung med hull i foran et panelt hus. Lysestaken, de to oliventrærne, og oljen som renner av seg selv. Fjellet som blir en slette foran Serubabel.
+- **second-temple** · øyeblikk · Huset vokser mens stattholderen spør hvem som har gitt dem lov. En gammel mann sitter på en stein og ser på. Så går døra opp, og to som ikke er herfra, får plass ved bordet.
 - **esther** · stor · En foreldreløs jente blir dronning. Loddet, brevet, og et valg. Hun går inn uten å være kalt, og septeret løftes. *Pass på:* Galgen og kampene er ikke med. Slutt med festen i 8,16–17.
-- **nehemiah-walls** · kort · En rytter rundt ruinene om natten. Så bygger hver familie foran sitt eget hus, med murskje i den ene hånden.
-- **law-read** · kort · Fra det blir lyst til midt på dagen leses det høyt. De gråter, og får beskjed om å gå hjem og feste. Løvhytter på alle tak.
-- **malachi** · øyeblikk · En sol som går opp med legedom under vingene, og kalver som hopper ut av fjøset.
+- **nehemiah-walls** · kort · Porten som brenner, sett i vinen til kongen. En rytter rundt ruinene om natten. Så bygger hver familie foran sitt eget hus, og en rev prøver muren. Murskje i den ene hånden og sverd i den andre. Femtito streker, og porten lukkes.
+- **law-read** · kort · Fra det blir lyst til midt på dagen leses det høyt. Et tegn ingen skjønner, blir et bilde når noen forklarer det. De gråter, og får beskjed om å gå hjem og feste. Løvhytter på alle tak, og lys i dem.
+- **malachi** · øyeblikk · Noen snakker sammen i natten, og navnene deres blir skrevet opp. En sol som går opp med vinger, og kalver som hopper ut av fjøset. En far og et barn som snur seg mot hverandre.
 
 ## Mellom testamentene
 
-- **alexander-conquers** · øyeblikk · Rytteren og hæren som ikke stanser, og et kart som blir fylt. *Uten vers.*
-- **septuagint** · øyeblikk · Lærde ved lamper, og bokstaver som skifter fra hebraisk til gresk mens de skriver. *Uten vers.*
-- **temple-rededication** · øyeblikk · Et tempel som er skjendet, blir ryddet, og lysene tennes ett for ett. *Uten vers.* Joh 10,22 nevner festen.
-- **pompey-jerusalem** · øyeblikk · Legionene rundt byen, og en hærfører som går rett inn bak forhenget og finner et tomt rom. *Uten vers.*
-- **herod-king** · øyeblikk · En konge som får krona av Roma, og som bygger. *Uten vers.*
-- **roman-roads** · øyeblikk · Stein for stein ut fra Roma, til veiene når helt fram. *Uten vers.*
+- **alexander-conquers** · øyeblikk · Rytteren som ikke stanser, og landene som går forbi bak ham. Et kart som fylles. Så kommer hesten alene, og fire generaler river kartet i stykker. Igjen er et språk alle forstår. *Uten vers.*
+- **septuagint** · øyeblikk · Det første ordet i Bibelen, fra høyre. Tegn etter tegn flytter seg til en ny rull og leses fra venstre. Så ut med skip, og hjem til dem som ikke lenger kunne hebraisk. *Uten vers.* Bokstavene er de ekte: «I begynnelsen» på hebraisk og på gresk.
+- **temple-rededication** · øyeblikk · Et bilde som ikke hører hjemme der, og en lysestake i mørket bak det. Én liten krukke er nok, og de feirer i åtte dager. *Uten vers.* Joh 10,22 nevner festen.
+- **pompey-jerusalem** · øyeblikk · Steinene flyr, og presten går ikke fra alteret. Så drar Pompeius forhenget til side, og rommet er tomt. *Uten vers.*
+- **herod-king** · øyeblikk · Krona han får av Roma, er for stor. Han bygger høyere og høyere, skyggen av krona vokser, og de som står ved siden av ham, blir borte én etter én. Til slutt en stjerne han ikke har bestilt. *Uten vers.*
+- **roman-roads** · øyeblikk · Sand, grus, og stein på stein. Fra Roma til alle kanter. Soldater går på dem, og en dag kommer en mann med en stav. *Uten vers.*
 
 ## Jesus
 

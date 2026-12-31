@@ -18,12 +18,13 @@ export interface StopWords extends Stop {
   lang?: string;
   /** «Roma grunnlegges · 753 f.Kr.»: about then, in another place. */
   elsewhere: string | null;
-  /** The story it unfolds into: a verse for each beat. */
+  /** The story it unfolds into: a verse for each beat, where there is one. */
   beats: Beat[];
 }
 
 export interface Beat {
-  verse: Place;
+  /** Null between the testaments: nothing in the Bible tells it. */
+  verse: Place | null;
   text: string;
   lang?: string;
 }
@@ -56,7 +57,7 @@ async function reader(places: Place[], bible: string): Promise<Reader> {
 
 /** The stops we have words for, in order, and the periods they are in. */
 export async function walkWords(t: Translator): Promise<{ stops: StopWords[]; periods: WalkPeriod[] }> {
-  const places = STOPS.flatMap((stop) => [...(stop.verse ? [stop.verse] : []), ...stop.told]);
+  const places = STOPS.flatMap((stop) => [...(stop.verse ? [stop.verse] : []), ...stop.told.filter((place) => place !== null)]);
   const wanted = new Set(STOPS.map((stop) => stop.world));
   const [periods, { matched: events }, { matched: world }, own] = await Promise.all([
     getTimelinePeriods(),
@@ -79,7 +80,9 @@ export async function walkWords(t: Translator): Promise<{ stops: StopWords[]; pe
     const event = eventById.get(eventOf(id));
     const said = verse ? (own(verse) ?? other(verse)) : event?.description ? { text: event.description } : null;
     if (!period || !said) return [];
-    const beats = stop.told.flatMap((place) => {
+    const beats = stop.told.flatMap((place, i): Beat[] => {
+      // Without a verse, one who does not see the pictures hears what the timeline says, once.
+      if (!place) return [{ verse: null, text: i ? '' : said.text }];
       const words = own(place) ?? other(place);
       return words ? [{ verse: place, ...words }] : [];
     });

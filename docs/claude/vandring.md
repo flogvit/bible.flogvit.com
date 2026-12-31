@@ -57,6 +57,8 @@ A story is `beats`: `verse`, `lasts` in seconds, and `cues`. A cue is `[who, at,
 `['lion', 2.1, 0.55, { up: 1 }, 'pop']` is: 2.1 seconds into the beat the lion stands up, in 0.55
 seconds, a little too far and back. `who` can be several names, and `apart` is the seconds
 between them. `how` is `smooth`, `even`, `pop`, `fall`, `out` or `ring`.
+Between the testaments there is no verse, and a beat has none: the page shows no link under it, and one who does not see
+the pictures hears what the timeline says about the stop. Everywhere else the guard asks for one.
 
 | what | is |
 |---|---|

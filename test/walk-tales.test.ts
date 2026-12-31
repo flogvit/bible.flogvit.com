@@ -26,7 +26,7 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 type Cue = [names: string, at: number, over: number, to: string | Record<string, unknown>, how?: string, apart?: number];
 interface Tale {
-  beats: { verse: string; lasts: number; cues: Cue[] }[];
+  beats: { verse?: string; lasts: number; cues: Cue[] }[];
   cast: Record<string, { like?: string; limbs?: boolean; pose?: string; on?: string; lit?: true | string }>;
   first: Record<string, Record<string, unknown>>;
   moves?: (is: Record<string, unknown>) => void;
@@ -200,7 +200,12 @@ describe('what a story names', () => {
       for (const [id, tale] of tales) {
         const stop = html.slice(html.indexOf(`<li id="${id}"`)).split('</li>')[0]!;
         const said = [...stop.matchAll(/data-beat[^>]*><p class="sr-only"[^>]*>([^<]+)<\/p><a class="walk-ref" href="([^"]+)"/g)];
-        expect(said.length, `${locale} ${id}`).toBe(tale.beats.length);
+        expect(said.length, `${locale} ${id}`).toBe(tale.beats.filter((beat) => beat.verse).length);
+        expect(stop.split('data-beat').length - 1, `${locale} ${id}`).toBe(tale.beats.length);
+        // Only what happened between the testaments has no verse, and then the timeline says what it is.
+        const silent = tale.beats.some((beat) => !beat.verse);
+        expect(silent, id).toBe(STOPS.find((it) => it.id === id)!.verse === null);
+        if (silent) expect(stop, `${locale} ${id}`).toMatch(/data-beat[^>]*><p class="sr-only"[^>]*>[^<]+<\/p>/);
       }
     }
   });
@@ -339,7 +344,7 @@ describe('at the stop', () => {
     const first = await until((is) => is.told && is.beat !== null);
     await press('[data-walk-by="1"]');
     const second = await until((is) => is.beat !== first.beat);
-    expect([first.beat, second.beat].map((link) => link?.split('#')[1])).toEqual((tales[0]![1].beats.slice(0, 2)).map(({ verse }) => `v${verse.split('.')[2]}`));
+    expect([first.beat, second.beat].map((link) => link?.split('#')[1])).toEqual((tales[0]![1].beats.slice(0, 2)).map(({ verse }) => `v${verse!.split('.')[2]}`));
     for (let i = 2; i <= tales[0]![1].beats.length; i++) {
       await press('[data-walk-by="1"]');
       await Bun.sleep(900);
