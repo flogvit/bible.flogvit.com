@@ -69,6 +69,7 @@ select.user-input { padding-right: 36px; }
 a.user-card:hover { border-color: var(--gold); }
 .user-card-title { display: block; color: var(--ink); font-weight: 500; font-size: 1rem; }
 .user-card-meta { color: var(--muted); font-size: 0.8125rem; }
+.user-card-about { overflow-wrap: anywhere; }
 
 .devotional-article { font-family: var(--font-serif); line-height: 1.7; }
 .devotional-article :is(ul, ol) { padding-left: 1.25rem; }

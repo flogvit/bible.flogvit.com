@@ -73,6 +73,7 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/favoritter', name: 'favoritter' },
   { path: '/manuskripter', name: 'manuskripter' },
   { path: '/manuskripter/katalog', name: 'manuskriptkatalogen (#15, del 2)' },
+  { path: '/manuskripter/katalog/leseplaner', name: 'the catalogue of reading plans (#571)' },
   { path: '/om', name: 'om' },
   { path: '/sok?q=gud', name: 'søk med treff' },
   // Brukersidene og detaljsidene manglet i matrisen, og der lå det norsk igjen
