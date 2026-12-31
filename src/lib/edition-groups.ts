@@ -6,7 +6,7 @@ import { OWN_EDITIONS } from './editions.ts';
 import { langName, type Locale, type Translator } from './i18n.ts';
 
 /** Our own editions go by the name of their language; it is the same in every interface. */
-export const OWN_NAMES: Record<string, string> = { osnb: 'Bokmål', osnn: 'Nynorsk', osen: 'English', oses: 'Español', segond_1910: 'Segond 1910' };
+export const OWN_NAMES: Record<string, string> = { osnb: 'Bokmål', osnn: 'Nynorsk', osen: 'English', oses: 'Español', ossv: 'Svenska', osfr: 'Français', osde: 'Deutsch', segond_1910: 'Segond 1910' };
 
 /** The languages a reader of this interface reads: Norwegian readers get both forms. */
 export const languagesOf = (locale: Locale): readonly string[] => (locale === 'nb' || locale === 'nn' ? [locale, 'nb', 'nn', 'no'] : [locale]);
@@ -29,7 +29,7 @@ const isOurs = (e: BibleEdition) => (OWN_EDITIONS as readonly string[]).includes
 export function editionGroups(editions: BibleEdition[], locale: Locale, t: Translator): EditionGroup[] {
   const ownLanguages = languagesOf(locale);
   // Our own editions before older ones, and the language of the page before the other form.
-  const rank = (e: BibleEdition) => ownLanguages.indexOf(editionLanguage(e)) + (e.id in OWN_NAMES ? 0 : ownLanguages.length);
+  const rank = (e: BibleEdition) => ownLanguages.indexOf(editionLanguage(e)) + (isOurs(e) ? 0 : ownLanguages.length);
   const own = editions.filter((e) => ownLanguages.includes(editionLanguage(e))).sort((a, b) => rank(a) - rank(b));
   const others = Map.groupBy(editions.filter((e) => !own.includes(e)), editionLanguage);
   const groups = [...others].map(([code, list]) => ({ code, name: capitalized(langName(t, code)), own: false, editions: list.sort((a, b) => Number(isOurs(b)) - Number(isOurs(a))) }));

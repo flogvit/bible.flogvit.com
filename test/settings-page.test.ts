@@ -168,7 +168,7 @@ describe('on a phone', () => {
         input.dispatchEvent(new Event('input'));
         return [...document.querySelectorAll<HTMLElement>('#set-edition [data-edition]')].filter((b) => b.checkVisibility()).map((b) => b.dataset.edition!);
       }, words);
-    expect((await found('tysk')).toSorted()).toEqual(['elberfelder_1871', 'elberfelder_1905', 'luther_1912']);
+    expect((await found('tysk')).toSorted()).toEqual(['elberfelder_1871', 'elberfelder_1905', 'luther_1912', 'osde']);
     expect(await found('king james')).toContain('kjv');
     expect(await found('finnes ikke')).toEqual([]);
     expect(await text('[data-no-editions]')).toBe(nb['rd.noEditions']);
