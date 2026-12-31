@@ -57,6 +57,15 @@ describe('a plan that is changed while it is followed', () => {
   });
 });
 
+test('what is synced is also in the file with everything the reader has kept, and needs a subscription', async () => {
+  const [sync, settings, plus] = await Promise.all(['sync', 'settings', 'plus'].map((f) => Bun.file(`public/js/${f}.js`).text()));
+  const keys = [...sync!.slice(sync!.indexOf('const MAP = {'), sync!.indexOf('const TYPE_TO_KEY')).matchAll(/^  '([^']+)': \{ type:/gm)].map((m) => m[1]!);
+  expect(keys).toContain('bible-reading-plans');
+  expect(keys.filter((k) => !settings!.includes(`'${k}'`))).toEqual([]);
+  // Settings are free.
+  expect(keys.filter((k) => !plus!.includes(`'${k}'`))).toEqual(['bible-settings']);
+});
+
 describe('on the pages', () => {
   let server: ReturnType<typeof startServer>;
   let chrome: Chrome;

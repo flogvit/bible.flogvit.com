@@ -456,7 +456,7 @@ for (const summary of root.querySelectorAll('[data-group] > summary')) {
 
 const KEPT = [
   'bible-favorites', 'bible-notes', 'bible-topics', 'bible-settings',
-  'bible-verse-lists', 'bible-devotionals', 'bible-verse-versions',
+  'bible-verse-lists', 'bible-devotionals', 'bible-reading-plans', 'bible-verse-versions',
   'bible-reading-position', 'activeReadingPlan', 'readingPlanProgress',
   'bible-reading-progress',
 ];
