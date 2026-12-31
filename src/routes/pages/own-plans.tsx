@@ -76,7 +76,7 @@ function PlanEditor(props: { id?: string; user: SessionUser | null; locale: Loca
               <textarea class="mv-field" rows={6} data-pe-list aria-label={t('op.list')}
                 placeholder={[`${verseRefLabel(43, 3, 16, 17)}`, `${verseRefLabel(19, 23)}; ${verseRefLabel(45, 8, 1, 11)}`].join('\n')}></textarea>
               <select class="mv-field" data-pe-from aria-label={t('op.listFrom')} hidden>
-                <option value="">{t('op.listFrom')}</option>
+                <option value="" selected>{t('op.listFrom')}</option>
               </select>
               <p class="mv-under" data-pe-list-answer role="status"></p>
               <button type="submit" class="fl-action is-main">{t('op.divide')}</button>
