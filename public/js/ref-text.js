@@ -2,7 +2,8 @@
 // books in `data-books` and what stands between chapter and verse in `data-marks`
 // (src/lib/ref-data.ts). The server's own is views/markdown.tsx.
 
-import { langParam, localeHref } from './locale.js';
+import { CONTENT_KINDS, contentRef } from './content-refs.js';
+import { langParam, localeHref, readStrings } from './locale.js';
 import { el } from './dom.js';
 import { verseHash } from './verse-hash.js';
 
@@ -117,15 +118,29 @@ export function refText(root) {
         frag.appendChild(quote);
         continue;
       }
-      frag.appendChild(inlineInto(el('p'), line));
+      const content = contentRef(line);
+      frag.appendChild(content ? contentCard(content) : inlineInto(el('p'), line));
     }
     flushList();
     return frag;
   }
 
+  const contentLink = ({ kind, id, name }) => {
+    const a = el('a', null, name);
+    a.href = localeHref(CONTENT_KINDS[kind].path(id));
+    return a;
+  };
+  /** Alone on its line it is a card that says what it is, as in views/markdown.tsx. */
+  function contentCard(content) {
+    const a = contentLink(content);
+    a.className = 'ms-card';
+    a.prepend(el('span', 'ms-card-kind', readStrings(document.body)(CONTENT_KINDS[content.kind].label)));
+    return a;
+  }
+
   // Inline-parsing: **fet**, *kursiv*, [ref:...]. Setter tekst trygt (textContent).
   function inlineInto(node, text) {
-    const re = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[ref:([^\]]+)\]/g;
+    const re = /\*\*([^*]+)\*\*|\*([^*]+)\*|\[ref:([^\]]+)\]|(\[\w+:[^\]]+\])/g;
     let last = 0;
     let m;
     while ((m = re.exec(text))) {
@@ -133,6 +148,7 @@ export function refText(root) {
       if (m[1]) node.appendChild(el('strong', null, m[1]));
       else if (m[2]) node.appendChild(el('em', null, m[2]));
       else if (m[3]) node.appendChild(refLink(m[3]));
+      else node.append(contentRef(m[4]) ? contentLink(contentRef(m[4])) : m[4]);
       last = re.lastIndex;
     }
     if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));

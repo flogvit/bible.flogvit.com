@@ -680,6 +680,21 @@ export const API_OPERATIONS: ApiOperation[] = [
     prove: { url: '/api/reading-plans/romerbrevet', forventet: [200] },
   },
   {
+    route: '/api/content',
+    method: 'get',
+    tag: 'Search',
+    summary: 'What can be put into a text, by its name',
+    description:
+      'Stories (`historie`), topics (`tema`), persons (`person`), prophecies (`profeti`), gospel parallels (`parallell`), ' +
+      'numbers (`tall`), days of the church year (`dag`) and explained words (`ord`), at most five of each, with the names ' +
+      'closest to the query first. In a manuscript or a day of a reading plan a hit is written `[<kind>:<id>|<title>]`; ' +
+      'a word has no page, and its explanation is put in as text.',
+    params: [qp('q', 'The name, or the beginning of it. At least two characters, or a number.', { required: true, example: 'noah' })],
+    lang: true,
+    responses: { 200: '`{ hits: [{ kind, id, title, line }] }`.', 500: SERVER_ERROR },
+    prove: { url: '/api/content?q=noah', forventet: [200] },
+  },
+  {
     route: '/api/time-to-read',
     method: 'get',
     tag: 'Reading',

@@ -122,10 +122,39 @@ textarea.mv-field { resize: vertical; }
 .pe-days { margin: 8px 0 14px; padding: 0; list-style: none; }
 .pe-days li { border-bottom: 1px solid var(--line); }
 .pe-head { display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: 48px; padding: 10px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-.pe-what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pe-what { display: -webkit-box; flex: 1; min-width: 0; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .pe-day { padding: 0 0 18px; }
 .pe-place { display: flex; flex-wrap: wrap; gap: 8px; }
 .pe-place .mv-field { flex: 1 1 12rem; width: auto; }
+.pe-chip { display: inline-flex; padding-right: 0; }
+.pe-chip button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pe-chip .pe-x { min-width: 44px; text-align: center; }
+/* What to read on the day, pressed (#582). */
+.pe [data-pick] { margin: 10px 0 16px; }
+.pe-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 6px; margin-top: 10px; }
+.pe-cell { min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font: 500 1rem var(--font-ui); cursor: pointer; }
+.pe-cell.is-here { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pe-cell[aria-pressed='true'], .pe-pick-head [aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.pe-pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; margin-top: 16px; }
+.pe-pick-head h3 { margin: 0; font-size: 1.125rem; }
+.pe-verses { position: relative; max-height: 60vh; margin: 8px 0 0; padding: 0; overflow-y: auto; border-block: 1px solid var(--line); list-style: none; }
+.pe-verse { display: block; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-left: 4px solid transparent; background: none; color: var(--ink); font: 1.0625rem/1.5 var(--font-serif); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.pe-verse[aria-pressed='true'] { border-left-color: var(--accent); background: var(--paper-2); }
+.pe-verse:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.pe-verse-nr { font: 600 0.8125rem var(--font-ui); color: var(--ink-2); }
+.pe [data-pe-from] { margin-top: 10px; }
+.pe [data-pe-list-form] { margin: 10px 0 18px; }
+.pe-days li { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.pe-days .pe-day { grid-column: 1 / -1; min-width: 0; }
+.pe-handle { display: grid; place-items: center; width: 44px; min-height: 48px; color: var(--ink-2); font-size: 1.25rem; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pe-days .is-dragged { position: relative; z-index: 1; background: var(--paper-2); box-shadow: 0 4px 14px rgb(0 0 0 / 0.25); cursor: grabbing; }
+/* Something that is put into a text (#582). */
+.ins-hits { margin: 0; padding: 0; list-style: none; }
+.ins-hits li { border-bottom: 1px solid var(--line); }
+.ins-hit { display: block; width: 100%; min-height: 48px; padding: 8px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ins-kind, .ins-line { display: block; font-size: 0.875rem; color: var(--ink-2); }
+.ms-card { display: block; margin: 12px 0; padding: 12px 16px; border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--paper-2); color: var(--ink); font-family: var(--font-ui); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.ms-card-kind { display: block; font-size: 0.875rem; font-weight: 400; color: var(--ink-2); }
 .pe-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .pe :disabled { opacity: 0.5; cursor: default; }
 

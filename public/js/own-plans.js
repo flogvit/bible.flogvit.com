@@ -73,3 +73,35 @@ export function placeRuns(places) {
   }
   return runs;
 }
+
+/** The verses of a chapter that a day has, or none when it has the whole chapter or nothing of it. */
+export function versesOf(places, bookId, chapter) {
+  const verses = (places ?? [])
+    .filter((p) => p.bookId === bookId && p.chapter === chapter && p.start)
+    .flatMap((p) => Array.from({ length: (p.end ?? p.start) - p.start + 1 }, (_, i) => p.start + i));
+  return [...new Set(verses)].sort((a, b) => a - b);
+}
+
+/** A verse is pressed: one that is chosen goes out, another comes in with those between it and the nearest. */
+export function pickVerse(chosen, verse) {
+  if (chosen.includes(verse)) return chosen.filter((v) => v !== verse);
+  const near = chosen.reduce((best, v) => (Math.abs(v - verse) < Math.abs(best - verse) ? v : best), chosen[0] ?? verse);
+  const [from, to] = [Math.min(near, verse), Math.max(near, verse)];
+  const between = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  return [...new Set([...chosen, ...between])].sort((a, b) => a - b);
+}
+
+/** The places of a day with these verses of the chapter, or all of it when none are named. It keeps its turn. */
+export function setChapter(places, bookId, chapter, verses) {
+  const runs = [];
+  for (const v of verses) {
+    if (runs.at(-1)?.end === v - 1) runs.at(-1).end = v;
+    else runs.push({ bookId, chapter, start: v, end: v });
+  }
+  const it = (p) => p.bookId === bookId && p.chapter === chapter;
+  const all = places ?? [];
+  const at = all.findIndex(it);
+  const before = at < 0 ? all : all.slice(0, at);
+  const after = at < 0 ? [] : all.slice(at).filter((p) => !it(p));
+  return [...before, ...(runs.length ? runs : [{ bookId, chapter }]), ...after];
+}
