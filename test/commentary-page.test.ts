@@ -146,7 +146,7 @@ describe('the commentary on the chapter page (#286)', () => {
     const slug = book === 57 ? 'philemon' : 'matt';
     const reader = readerOf(await html(`/en/${slug}/1/kommentar`));
     expect(outsideOriginal(reader)).not.toContain('data-verbatim');
-    expect(reader).toContain('<summary>Show the original (English)</summary>');
+    expect(reader).toContain('<summary>Show the original (1706–1721)</summary>');
     expect(reader).toContain('Put into modern English by us');
   });
 

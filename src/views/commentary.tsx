@@ -212,7 +212,8 @@ export function CommentaryParts({ commentary, chapter, chapterHref, t }: { comme
             </div>
             {source && source.length > 0 && (
               <details class="cm-original">
-                <summary>{t('cm.showOriginal', { language: langName(t, c.work.sourceLanguage) })}</summary>
+                {/* In one and the same language the year tells the two apart, not the language. */}
+                <summary>{t('cm.showOriginal', { language: (c.language === c.work.sourceLanguage && c.work.written) || langName(t, c.work.sourceLanguage) })}</summary>
                 <div class="cm-original-text">
                   {source.map((p) => (
                     <Paragraph text={p} lang={c.work.sourceLanguage} verbatim />
