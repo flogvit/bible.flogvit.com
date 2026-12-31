@@ -1,6 +1,8 @@
-# Review av manuskripter til den åpne katalogen
+# Review av manuskripter og leseplaner til den åpne katalogen
 
-Runbook for `/manuskripter/katalog` (GitHub #15, del 2). Designbegrunnelsen —
+Runbook for `/manuskripter/katalog` (GitHub #15, del 2) og leseplanene i
+`/manuskripter/katalog/leseplaner` (#571). De står i samme kø, på samme side og i samme
+skript, og alt under gjelder begge: en leseplan vises med dagene og tekstene utfoldet. Designbegrunnelsen —
 hvorfor teksten fryses, hvorfor rapporter ikke skjuler noe — står i `CLAUDE.md`;
 her står hvordan jobben gjøres.
 
@@ -118,7 +120,7 @@ på.
 ## Hvordan du får vite at noen venter
 
 **Du får en e-post** innen et kvarter når noen sender inn et manuskript, med teksten og
-lenken til godkjenning i. Sendes det inn på nytt med ny tekst, kommer det en ny, og det
+lenken til godkjenning i, eller en leseplan, med beskrivelsen og lenken. Sendes det inn på nytt med ny tekst, kommer det en ny, og det
 kommer én når en leser rapporterer noe som er publisert. Den sendes av
 `smoke-notify.sh` på VM-en (flogvit-com-server#606).
 

@@ -1,6 +1,7 @@
 // A reading plan somebody shares (#570): what was synced from their browser, with only what
 // belongs in a plan and only places that are there. It is shown to others, so nothing of it is trusted.
 
+import { getBookInfoById } from './books-data.ts';
 import { getChapterVerseCount } from './verse-counts.ts';
 
 export interface PlanPlace { bookId: number; chapter: number; start?: number; end?: number }
@@ -29,4 +30,14 @@ export function sharedPlan(data: unknown): SharedPlan | null {
   });
   if (!readings.some((d) => d.chapters.length > 0 || d.text)) return null;
   return { name: text(plan.name, 200).trim(), description: text(plan.description, 2000).trim(), readings };
+}
+
+/** The plan in words, for the one who reviews it in a terminal. */
+export function planAsText({ description, readings }: SharedPlan): string {
+  const days = readings.map((d) => {
+    const places = (d.chapters ?? []).map((p) =>
+      `${getBookInfoById(p.bookId)?.short_name} ${p.chapter}${p.start ? `:${p.start}${p.end! > p.start ? `-${p.end}` : ''}` : ''}`);
+    return [`${d.day}. ${places.join(', ')}`, d.text].filter(Boolean).join('\n');
+  });
+  return [description, ...days].filter(Boolean).join('\n\n');
 }
