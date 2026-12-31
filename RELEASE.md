@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — Jesus on the walk, from the angel to the mountain
+
+**New features**
+- Thirteen more stops on the walk through time unfold into their stories, from the angel who came to Mary to the mountain where He shone: the shepherds, the river, the forty days, the wedding at Cana, a talk on a roof by night, the woman at the well, the nets that were left, the sermon on the mount, a boy's packed lunch, and a hand in the dark sea.
+
 ## 2026-12-31 — From Babylon to Rome on the walk
 
 **New features**
