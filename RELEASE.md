@@ -13,6 +13,15 @@
 
 **Bug fixes**
 - «#Title» without a space is now a heading, and headings are larger than the text.
+## 2026-12-31 — The kings on the walk
+
+**New features**
+- Twenty-four more stops on the walk through time unfold into their stories: the kings, from Saul looking for his donkeys to the queen of Sheba, and the divided kingdom, from the torn cloak to the first ones taken to Babylon. Elijah has four of them.
+
+## 2026-12-31 — Reading plans from other readers
+
+**New features**
+- An open catalogue of reading plans that readers have made. Find one, start it for free and without an account, and get a copy that is yours. Made a plan yourself? Publish it from the plan's own page. Every plan is read through before it appears.
 
 ## 2026-12-31 — A new Norwegian translation, and the chapter read aloud
 

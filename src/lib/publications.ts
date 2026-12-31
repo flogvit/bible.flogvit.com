@@ -1,4 +1,4 @@
-// Åpen katalog for manuskripter (GitHub #15, del 2).
+// Åpen katalog for manuskripter (GitHub #15, del 2) og leseplaner (#571).
 //
 // Del 1 var den SKJULTE lenken: `/delt/<token>`, der lenken er tilgangen. Dette
 // er det motsatte — en offentlig, listbar katalog. Det gir én ny risiko del 1
@@ -30,13 +30,19 @@
 // (husking=plus). Å LESE katalogen er gratis, som resten av appen.
 
 import { getSql } from './db.ts';
+import { sharedPlan, type SharedPlan } from './shared-plan.ts';
 import { sharedContent, type SharedDevotional } from './shares.ts';
+import { parseData } from './user-data.ts';
 
 export type PublicationStatus = 'pending' | 'approved' | 'rejected';
+
+/** The two shelves of the catalogue (#15, #571), by the name the synced item has. */
+export type Published = 'devotionals' | 'readingPlans';
 
 export interface Publication {
   slug: string;
   itemId: string;
+  dataType: Published;
   authorName: string | null;
   title: string;
   status: PublicationStatus;
@@ -53,6 +59,8 @@ export interface PublicationWithContent extends Publication {
 const MAX_TITLE = 255;
 /** Ett manuskript er en tekst, ikke et arkiv — taket stopper feilbruk, ikke bruk. */
 const MAX_CONTENT = 200_000;
+/** A plan is kept as JSON and cannot be cut; a longer one is refused. */
+const MAX_PLAN = 1_000_000;
 
 /**
  * Lesbar tittel-slug + seks tilfeldige tegn.
@@ -78,6 +86,7 @@ function toRow(r: Record<string, unknown>): Publication {
   return {
     slug: String(r.slug),
     itemId: String(r.item_id),
+    dataType: r.data_type as Published,
     authorName: (r.author_name as string | null) ?? null,
     title: String(r.title),
     status: r.status as PublicationStatus,
@@ -88,21 +97,26 @@ function toRow(r: Record<string, unknown>): Publication {
   };
 }
 
-/** Manuskriptet slik det ligger hos brukeren — kilden til øyeblikksbildet. */
-async function ownedDevotional(userId: number, itemId: string): Promise<SharedDevotional | null> {
-  const rows = (await getSql()`
-    SELECT data FROM sync_items
-    WHERE user_id = ${userId} AND data_type = 'devotionals' AND item_id = ${itemId} AND deleted = 0
-  `) as { data: unknown }[];
-  const raw = rows[0]?.data;
-  if (raw == null) return null;
-  if (typeof raw === 'object') return raw as SharedDevotional;
-  try {
-    return JSON.parse(String(raw)) as SharedDevotional;
-  } catch {
-    return null;
+/** What is sent in, as it is with its author now: the source of the frozen copy. */
+async function owned(userId: number, itemId: string): Promise<{ dataType: Published; title: string; content: string } | null> {
+  const [row] = (await getSql()`
+    SELECT data_type, data FROM sync_items
+    WHERE user_id = ${userId} AND data_type IN ('devotionals', 'readingPlans') AND item_id = ${itemId} AND deleted = 0
+  `) as { data_type: Published; data: unknown }[];
+  if (row?.data_type === 'readingPlans') {
+    // A copy of a plan somebody else has shared is theirs to publish.
+    const data = parseData<{ from?: string }>(row.data);
+    const plan = data?.from ? null : sharedPlan(data);
+    const content = JSON.stringify(plan);
+    return plan && content.length <= MAX_PLAN ? { dataType: row.data_type, title: plan.name, content } : null;
   }
+  const dev = row && parseData<SharedDevotional>(row.data);
+  return dev ? { dataType: 'devotionals', title: dev.title?.trim() || '', content: sharedContent(dev).slice(0, MAX_CONTENT) } : null;
 }
+
+/** The plan in an entry, or null when the entry is a manuscript. */
+export const planIn = (p: { dataType: Published; content: string }): SharedPlan | null =>
+  p.dataType === 'readingPlans' ? parseData<SharedPlan>(p.content) : null;
 
 /**
  * Melder et manuskript inn til katalogen, eller sender det inn PÅ NYTT.
@@ -121,11 +135,11 @@ export async function submitPublication(
   authorName: string | null,
 ): Promise<Publication | null> {
   const sql = getSql();
-  const dev = await ownedDevotional(userId, itemId);
-  if (!dev) return null;
+  const source = await owned(userId, itemId);
+  if (!source) return null;
 
-  const title = (dev.title?.trim() || '').slice(0, MAX_TITLE);
-  const content = sharedContent(dev).slice(0, MAX_CONTENT);
+  const { dataType, content } = source;
+  const title = source.title.slice(0, MAX_TITLE);
   // Et tomt manuskript er ingenting å reviewe, og ville stått som en tom
   // oppføring i katalogen om det slapp gjennom.
   if (!title || !content.trim()) return null;
@@ -139,7 +153,7 @@ export async function submitPublication(
     const slug = String(existing[0].slug);
     await sql`
       UPDATE devotional_publications
-      SET title = ${title}, content = ${content}, author_name = ${authorName},
+      SET data_type = ${dataType}, title = ${title}, content = ${content}, author_name = ${authorName},
           status = 'pending', review_note = NULL, submitted_at = ${now}, decided_at = NULL
       WHERE slug = ${slug}
     `;
@@ -149,8 +163,8 @@ export async function submitPublication(
 
   const slug = publicationSlug(title);
   await sql`
-    INSERT INTO devotional_publications (slug, user_id, item_id, author_name, title, content, status, submitted_at)
-    VALUES (${slug}, ${userId}, ${itemId}, ${authorName}, ${title}, ${content}, 'pending', ${now})
+    INSERT INTO devotional_publications (slug, user_id, item_id, data_type, author_name, title, content, status, submitted_at)
+    VALUES (${slug}, ${userId}, ${itemId}, ${dataType}, ${authorName}, ${title}, ${content}, 'pending', ${now})
   `;
   const [row] = (await sql`SELECT * FROM devotional_publications WHERE slug = ${slug}`) as Record<string, unknown>[];
   return row ? toRow(row) : null;
@@ -187,7 +201,7 @@ export async function listOwnPublications(userId: number): Promise<Publication[]
 export const CATALOG_PAGE_SIZE = 50;
 
 export interface CatalogPage {
-  items: Publication[];
+  items: PublicationWithContent[];
   /** 1-basert, som i adressen. */
   page: number;
   /** Alltid minst 1: en tom katalog HAR en førsteside, den er bare tom. */
@@ -196,9 +210,15 @@ export interface CatalogPage {
 }
 
 /** Adressen til en katalogside. Side 1 er den korte — den ligger i sitemapen. */
-export function catalogPagePath(page: number): string {
-  return page <= 1 ? '/manuskripter/katalog' : `/manuskripter/katalog/side/${page}`;
+export function catalogPagePath(page: number, dataType: Published = 'devotionals'): string {
+  return page <= 1 ? CATALOG_PATHS[dataType] : `${CATALOG_PATHS[dataType]}/side/${page}`;
 }
+
+/** Under one address, which page-cache.ts never keeps: what is taken back is gone at once. */
+export const CATALOG_PATHS: Record<Published, string> = {
+  devotionals: '/manuskripter/katalog',
+  readingPlans: '/manuskripter/katalog/leseplaner',
+};
 
 /**
  * Katalogen, én side om gangen: godkjente oppføringer der kilderaden fortsatt
@@ -211,13 +231,13 @@ export function catalogPagePath(page: number): string {
  * og det som avgjør om det finnes en side til. Uten den kunne en side være
  * siste side uten å vite det.
  */
-export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE): Promise<CatalogPage> {
+export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataType: Published = 'devotionals'): Promise<CatalogPage> {
   const sql = getSql();
   const [count] = (await sql`
     SELECT COUNT(*) AS n FROM devotional_publications p
     JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = 'devotionals'
-    WHERE p.status = 'approved' AND i.deleted = 0
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
+    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0
   `) as { n: number | string }[];
   const total = Number(count?.n ?? 0);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -226,8 +246,8 @@ export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE): Promi
   const rows = (await sql`
     SELECT p.* FROM devotional_publications p
     JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = 'devotionals'
-    WHERE p.status = 'approved' AND i.deleted = 0
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
+    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0
     -- Slugen til slutt gjør sorteringen TOTAL. To oppføringer godkjent i samme
     -- millisekund har ellers ingen innbyrdes rekkefølge, og en rad kan da
     -- havne på begge sider av et sideskille — altså bli listet to ganger, eller
@@ -235,17 +255,17 @@ export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE): Promi
     ORDER BY p.decided_at DESC, p.submitted_at DESC, p.slug ASC
     LIMIT ${pageSize} OFFSET ${(current - 1) * pageSize}
   `) as Record<string, unknown>[];
-  return { items: rows.map(toRow), page: current, pageCount, total };
+  return { items: rows.map((r) => ({ ...toRow(r), content: String(r.content) })), page: current, pageCount, total };
 }
 
 /** Én katalogoppføring med tekst. Ikke godkjent eller slettet kilde ⇒ null. */
-export async function getPublication(slug: string): Promise<PublicationWithContent | null> {
+export async function getPublication(slug: string, dataType: Published = 'devotionals'): Promise<PublicationWithContent | null> {
   if (!slug) return null;
   const rows = (await getSql()`
     SELECT p.* FROM devotional_publications p
     JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = 'devotionals'
-    WHERE p.slug = ${slug} AND p.status = 'approved' AND i.deleted = 0
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
+    WHERE p.slug = ${slug} AND p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0
   `) as Record<string, unknown>[];
   const row = rows[0];
   return row ? { ...toRow(row), content: String(row.content) } : null;
@@ -337,7 +357,7 @@ export async function listPendingPublications(page = 1, pageSize = REVIEW_PAGE_S
   const [count] = (await sql`
     SELECT COUNT(*) AS n FROM devotional_publications p
     JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = 'devotionals'
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
     WHERE p.status = 'pending' AND i.deleted = 0
   `) as { n: number | string }[];
   const total = Number(count?.n ?? 0);
@@ -347,7 +367,7 @@ export async function listPendingPublications(page = 1, pageSize = REVIEW_PAGE_S
   const rows = (await sql`
     SELECT p.* FROM devotional_publications p
     JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = 'devotionals'
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
     WHERE p.status = 'pending' AND i.deleted = 0
     -- Slugen til slutt gjør sorteringen TOTAL, av samme grunn som i katalogen
     -- (#75): to innsendinger i samme millisekund har ellers ingen innbyrdes
@@ -376,7 +396,7 @@ export async function listReportedPublications(page = 1, pageSize = REVIEW_PAGE_
   const [count] = (await sql`
     SELECT COUNT(*) AS n FROM devotional_publications p
     JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = 'devotionals'
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
     WHERE p.reports > 0 AND p.status = 'approved' AND i.deleted = 0
   `) as { n: number | string }[];
   const total = Number(count?.n ?? 0);
@@ -386,7 +406,7 @@ export async function listReportedPublications(page = 1, pageSize = REVIEW_PAGE_
   const rows = (await sql`
     SELECT p.* FROM devotional_publications p
     JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = 'devotionals'
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
     WHERE p.reports > 0 AND p.status = 'approved' AND i.deleted = 0
     ORDER BY p.reports DESC, p.submitted_at ASC, p.slug ASC
     LIMIT ${pageSize} OFFSET ${(current - 1) * pageSize}
@@ -410,7 +430,7 @@ export async function getPublicationForReview(slug: string): Promise<PendingPubl
   const rows = (await getSql()`
     SELECT p.* FROM devotional_publications p
     JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = 'devotionals'
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
     WHERE p.slug = ${slug} AND i.deleted = 0
   `) as Record<string, unknown>[];
   return rows[0] ? toPending(rows[0]) : null;

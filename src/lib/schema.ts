@@ -652,6 +652,7 @@ export const TABLES: string[] = [
     slug VARCHAR(120) PRIMARY KEY,
     user_id INT NOT NULL,
     item_id VARCHAR(255) NOT NULL,
+    data_type VARCHAR(50) NOT NULL DEFAULT 'devotionals',
     author_name VARCHAR(120) NULL,
     title VARCHAR(255) NOT NULL,
     content MEDIUMTEXT NOT NULL,
@@ -1068,6 +1069,10 @@ async function runMigrations(sql: SQL): Promise<void> {
   // Strong's numbers per word (#202); same reason as above, the CREATE misses old bases.
   if (!(await columnExists(sql, 'verses', 'strongs'))) {
     await sql.unsafe('ALTER TABLE verses ADD COLUMN strongs MEDIUMTEXT NULL').simple();
+  }
+  // Reading plans are in the open catalogue too (#571); what was there before is manuscripts.
+  if (!(await columnExists(sql, 'devotional_publications', 'data_type'))) {
+    await sql.unsafe("ALTER TABLE devotional_publications ADD COLUMN data_type VARCHAR(50) NOT NULL DEFAULT 'devotionals'").simple();
   }
   // Where an edition is read aloud, chapter by chapter (#587).
   if (!(await columnExists(sql, 'bible_editions', 'audio'))) {
