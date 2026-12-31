@@ -69,7 +69,7 @@ select.user-input { padding-right: 36px; }
 a.user-card:hover { border-color: var(--gold); }
 .user-card-title { display: block; color: var(--ink); font-weight: 500; font-size: 1rem; }
 .user-card-meta { color: var(--muted); font-size: 0.8125rem; }
-.user-card-about { overflow-wrap: anywhere; }
+.user-card-about { display: block; margin-top: 4px; color: var(--ink); overflow-wrap: anywhere; }
 
 .devotional-article { font-family: var(--font-serif); line-height: 1.7; }
 .devotional-article :is(ul, ol) { padding-left: 1.25rem; }
@@ -84,4 +84,4 @@ a.user-card:hover { border-color: var(--gold); }
 .share-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
 .share-link { flex: 1 1 320px; min-width: 0; font-family: var(--font-mono); font-size: 0.8125rem; }
 .share-status { margin: 6px 0 0; color: var(--muted); font-size: 0.875rem; min-height: 20px; }
-.share-block .user-btn, .share-block .user-btn-ghost { margin-right: 8px; }
+.share-block .user-btn, .share-block .user-btn-ghost { margin: 8px 8px 0 0; }
