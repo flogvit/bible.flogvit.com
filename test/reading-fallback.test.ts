@@ -25,7 +25,7 @@ describe('readableBibleCandidates', () => {
   // the heads; what follows them is checked by the rule, not by name, so the
   // next import does not have to rewrite this test.
   const SOURCE = ['sblgnt', 'tanach'];
-  const OWN = ['osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfr', 'osde'];
+  const OWN = ['osnb', 'osnn', 'osen', 'oses', 'ossv', 'osfi', 'osfr', 'osde'];
   const startsWith = async (lang: string, head: string[]) => {
     const candidates = await readableBibleCandidates(lang);
     const ids = candidates.map((e) => e.id);
@@ -68,8 +68,8 @@ describe('readableBibleCandidates', () => {
     expect(ids).toContain('osen');
   });
 
-  test('fr and de → our own text before the older ones', async () => {
-    for (const [lang, own] of [['fr', 'osfr'], ['de', 'osde']] as const) await startsWith(lang, [own]);
+  test('fi, fr and de → our own text before the older ones', async () => {
+    for (const [lang, own] of [['fi', 'osfi'], ['fr', 'osfr'], ['de', 'osde']] as const) await startsWith(lang, [own]);
   });
 
   // Every language of the site has an edition now, so the floor is held by one that has none.

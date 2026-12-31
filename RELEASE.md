@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — The Bible in Finnish
+
+**New features**
+- Our own Bible in Finnish: the whole Bible, translated from the Hebrew, Aramaic and Greek into the language people speak today, and checked chapter by chapter against the source text. It is what a reader in Finnish meets first; the older editions are still there to choose.
+
 ## 2026-12-31 — The people of the Bible in Spanish
 
 **New features**
