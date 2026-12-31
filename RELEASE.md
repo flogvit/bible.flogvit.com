@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-31 — Sharing a manuscript works again
+
+**Bug fixes**
+- «Create link» and «Publish in the catalogue» on a manuscript answered «Something went wrong» every time. Both work, and the page shows again that a manuscript is already shared.
+
 ## 2026-12-31 — Under the mouse
 
 **Polish**
