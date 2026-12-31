@@ -80,7 +80,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'rd.isFavorite', 'common.edit', 'common.save', 'common.cancel', 'rd.note', 'my.removeFromList', 'my.none', 'my.onePlace',
     'my.places', 'my.empty', 'my.topicEmpty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
     'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook', 'map.missingOne', 'map.missingChapters',
-    'plan.pause', 'u.planDays', 'op.text', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
+    'plan.pause', 'u.planDays', 'op.text', 'op.shareHint', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.untitled',
     // Deling av manuskripter (#15). Glemmer du en nøkkel her, viser øya NØKKELEN.
     'u.share', 'u.shareHint', 'u.shareCreate', 'u.shareCopy', 'u.shareCopied',

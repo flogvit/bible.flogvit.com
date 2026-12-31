@@ -1,4 +1,4 @@
-// Delingslenker for manuskripter (GitHub #15, del 1).
+// Delingslenker for manuskripter (GitHub #15, del 1) og leseplaner (#570).
 //
 // LENKEN ER TILGANGEN: en capability-URL med et ugjettbart token, som leses
 // UTEN innlogging eller konto. Det gir tre krav som styrer alt her:
@@ -15,6 +15,7 @@
 // delingslenke plus-gated. Å LESE en delt lenke er gratis og krever ingen konto.
 
 import { getSql } from './db.ts';
+import { sharedPlan, type SharedPlan } from './shared-plan.ts';
 import { parseData } from './user-data.ts';
 
 export interface ShareRow {
@@ -65,7 +66,7 @@ export async function listShares(userId: number): Promise<ShareRow[]> {
  */
 export async function createShare(userId: number, itemId: string): Promise<ShareRow | null> {
   const sql = getSql();
-  if (!(await ownsDevotional(userId, itemId))) return null;
+  if (!(await mayShare(userId, itemId))) return null;
 
   const existing = (await sql`
     SELECT token, item_id, created_at FROM devotional_shares
@@ -99,30 +100,37 @@ export async function revokeShare(userId: number, itemId: string): Promise<boole
   return true;
 }
 
-async function ownsDevotional(userId: number, itemId: string): Promise<boolean> {
-  const rows = (await getSql()`
-    SELECT 1 AS n FROM sync_items
-    WHERE user_id = ${userId} AND data_type = 'devotionals' AND item_id = ${itemId} AND deleted = 0
-  `) as { n: number }[];
-  return rows.length > 0;
+/** A manuscript or a plan of theirs. Not a copy of a plan somebody else has shared: their link is what is passed on. */
+async function mayShare(userId: number, itemId: string): Promise<boolean> {
+  const [row] = (await getSql()`
+    SELECT data_type, data FROM sync_items
+    WHERE user_id = ${userId} AND data_type IN ('devotionals', 'readingPlans') AND item_id = ${itemId} AND deleted = 0
+  `) as { data_type: string; data: unknown }[];
+  return row !== undefined && (row.data_type === 'devotionals' || !parseData<{ from?: string }>(row.data)?.from);
 }
 
 /**
- * Slår opp et token og gir manuskriptet.
+ * Slår opp et token og gir manuskriptet eller planen.
  *
  * Sletter eieren manuskriptet, blir raden i sync_items `deleted = 1` — og da
  * skal lenken være død. Filteret er derfor en del av tilgangskontrollen, ikke
  * en opprydding.
  */
-export async function resolveShare(token: string): Promise<SharedDevotional | null> {
+export async function resolveShare(token: string): Promise<{ manuscript: SharedDevotional } | { plan: SharedPlan } | null> {
   if (!token) return null;
   const rows = (await getSql()`
-    SELECT i.data FROM devotional_shares s
+    SELECT i.data_type, i.data FROM devotional_shares s
     JOIN sync_items i
-      ON i.user_id = s.user_id AND i.item_id = s.item_id AND i.data_type = 'devotionals'
+      ON i.user_id = s.user_id AND i.item_id = s.item_id AND i.data_type IN ('devotionals', 'readingPlans')
     WHERE s.token = ${token} AND i.deleted = 0
-  `) as { data: unknown }[];
-  return rows[0] ? parseData<SharedDevotional>(rows[0].data) : null;
+  `) as { data_type: string; data: unknown }[];
+  if (!rows[0]) return null;
+  if (rows[0].data_type === 'readingPlans') {
+    const plan = sharedPlan(parseData<unknown>(rows[0].data));
+    return plan && { plan };
+  }
+  const manuscript = parseData<SharedDevotional>(rows[0].data);
+  return manuscript && { manuscript };
 }
 
 /** Innholdet som skal vises: utkastet, ellers første versjon. */

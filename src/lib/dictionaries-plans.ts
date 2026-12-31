@@ -45,6 +45,10 @@ export const PLANS_EN = {
   "back.on": "Go on from there",
   "back.plan": "Go on with “{name}”, day {day}",
   "back.short": "Or something short",
+  "op.shareHint": "Anyone with the link can read the plan and follow it, without an account. Whoever starts it gets a copy. You can take the link back, but not the copies. You do not see who follows it.",
+  "op.sharedMeta": "A reading plan someone has shared with you.",
+  "op.copyNote": "Free, and no account is needed. You get a copy of your own, which stays as it is if the plan is changed or taken away.",
+  "op.yourCopy": "Go to your plan",
 };
 
 type PlansDict = Record<keyof typeof PLANS_EN, string>;
@@ -91,6 +95,10 @@ const nb: PlansDict = {
   "back.on": "Fortsett derfra",
   "back.plan": "Fortsett «{name}», dag {day}",
   "back.short": "Eller noe kort",
+  "op.shareHint": "Alle med lenken kan lese planen og følge den, uten konto. Den som starter den, får en kopi. Du kan trekke tilbake lenken, men ikke kopiene. Du ser ikke hvem som følger den.",
+  "op.sharedMeta": "En leseplan noen har delt med deg.",
+  "op.copyNote": "Gratis, og uten konto. Du får en egen kopi, som blir som den er om planen endres eller fjernes.",
+  "op.yourCopy": "Gå til planen din",
 };
 
 const nn: PlansDict = {
@@ -135,6 +143,10 @@ const nn: PlansDict = {
   "back.on": "Hald fram derifrå",
   "back.plan": "Hald fram med «{name}», dag {day}",
   "back.short": "Eller noko kort",
+  "op.shareHint": "Alle med lenka kan lese planen og følgje han, utan konto. Den som startar han, får ein kopi. Du kan trekkje tilbake lenka, men ikkje kopiane. Du ser ikkje kven som følgjer han.",
+  "op.sharedMeta": "Ein leseplan nokon har delt med deg.",
+  "op.copyNote": "Gratis, og utan konto. Du får ein eigen kopi, som blir verande som han er om planen blir endra eller fjerna.",
+  "op.yourCopy": "Gå til planen din",
 };
 
 const sv: PlansDict = {
@@ -179,6 +191,10 @@ const sv: PlansDict = {
   "back.on": "Fortsätt därifrån",
   "back.plan": "Fortsätt med ”{name}”, dag {day}",
   "back.short": "Eller något kort",
+  "op.shareHint": "Alla med länken kan läsa planen och följa den, utan konto. Den som startar den får en kopia. Du kan ta tillbaka länken, men inte kopiorna. Du ser inte vem som följer den.",
+  "op.sharedMeta": "En läsplan som någon har delat med dig.",
+  "op.copyNote": "Gratis och utan konto. Du får en egen kopia, som förblir som den är om planen ändras eller tas bort.",
+  "op.yourCopy": "Gå till din plan",
 };
 
 const fr: PlansDict = {
@@ -223,6 +239,10 @@ const fr: PlansDict = {
   "back.on": "Reprendre là",
   "back.plan": "Continuer « {name} », jour {day}",
   "back.short": "Ou quelque chose de court",
+  "op.shareHint": "Toute personne ayant le lien peut lire le plan et le suivre, sans compte. Qui le commence en reçoit une copie. Vous pouvez retirer le lien, mais pas les copies. Vous ne voyez pas qui le suit.",
+  "op.sharedMeta": "Un plan de lecture que quelqu’un a partagé avec vous.",
+  "op.copyNote": "Gratuit et sans compte. Vous recevez votre propre copie, qui reste telle quelle si le plan est modifié ou retiré.",
+  "op.yourCopy": "Aller à votre plan",
 };
 
 const es: PlansDict = {
@@ -267,6 +287,10 @@ const es: PlansDict = {
   "back.on": "Seguir desde ahí",
   "back.plan": "Seguir con «{name}», día {day}",
   "back.short": "O algo corto",
+  "op.shareHint": "Cualquiera con el enlace puede leer el plan y seguirlo, sin cuenta. Quien lo empieza recibe una copia. Puedes retirar el enlace, pero no las copias. No ves quién lo sigue.",
+  "op.sharedMeta": "Un plan de lectura que alguien ha compartido contigo.",
+  "op.copyNote": "Gratis y sin cuenta. Recibes tu propia copia, que se queda como está aunque el plan cambie o se retire.",
+  "op.yourCopy": "Ir a tu plan",
 };
 
 const fi: PlansDict = {
@@ -311,6 +335,10 @@ const fi: PlansDict = {
   "back.on": "Jatka siitä",
   "back.plan": "Jatka: ”{name}”, päivä {day}",
   "back.short": "Tai jotain lyhyttä",
+  "op.shareHint": "Kuka tahansa linkin saanut voi lukea suunnitelman ja seurata sitä ilman tiliä. Aloittaja saa oman kopion. Voit perua linkin, mutta et kopioita. Et näe, kuka sitä seuraa.",
+  "op.sharedMeta": "Lukusuunnitelma, jonka joku on jakanut kanssasi.",
+  "op.copyNote": "Ilmainen, eikä tiliä tarvita. Saat oman kopion, joka pysyy ennallaan, vaikka suunnitelmaa muutettaisiin tai se poistettaisiin.",
+  "op.yourCopy": "Siirry suunnitelmaasi",
 };
 
 const de: PlansDict = {
@@ -355,6 +383,10 @@ const de: PlansDict = {
   "back.on": "Dort weiterlesen",
   "back.plan": "Weiter mit „{name}“, Tag {day}",
   "back.short": "Oder etwas Kurzes",
+  "op.shareHint": "Wer den Link hat, kann den Plan lesen und ihm folgen, ohne Konto. Wer ihn beginnt, bekommt eine Kopie. Du kannst den Link zurückziehen, aber nicht die Kopien. Du siehst nicht, wer ihm folgt.",
+  "op.sharedMeta": "Ein Leseplan, den jemand mit dir geteilt hat.",
+  "op.copyNote": "Kostenlos und ohne Konto. Du bekommst eine eigene Kopie, die bleibt, wie sie ist, auch wenn der Plan geändert oder entfernt wird.",
+  "op.yourCopy": "Zu deinem Plan",
 };
 
 export const PLANS_DICTS = { nb, nn, sv, fr, es, fi, de };

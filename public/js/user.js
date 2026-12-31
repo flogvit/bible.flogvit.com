@@ -311,7 +311,7 @@ if (root) {
         read.hidden = links.length === 0;
         read.href = links[0]?.getAttribute('href') ?? '';
         today.querySelector('[data-plan-done]').onclick = () => {
-          if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+          if (!ownPlan(id)?.from && !window.fvPlus?.gate(t('nav.readingPlan'))) return;
           plan.markDay(id, next.day);
           paint();
         };
@@ -345,12 +345,14 @@ if (root) {
       location.href = localeHref('/leseplan');
     });
     root.querySelector('[data-plan-start] button')?.addEventListener('click', () => {
-      if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+      if (!ownPlan(here)?.from && !window.fvPlus?.gate(t('nav.readingPlan'))) return;
       plan.startPlan(here);
       paint();
     });
     paint();
     document.addEventListener('bibel:sync-rebuilt', paint);
+    // A copy is somebody else's work: what is passed on is the link it came by.
+    if (mine && ownPlan(mine) && !ownPlan(mine).from) root.append(shareBlock(mine, t('op.shareHint')));
   }
 
   // ---- writing a manuscript ----

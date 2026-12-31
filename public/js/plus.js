@@ -9,6 +9,30 @@
 import { readStrings, localeHref } from './locale.js';
 import { hasPlus, loggedIn } from './fv-auth.js';
 
+/**
+ * To follow a plan that somebody has shared is free (#570). So these three are also written
+ * without a subscription, when what is written differs from what is kept only in copies of
+ * shared plans (`from` in own-plans.js).
+ */
+const FREE_FOR_COPIES = {
+  'bible-reading-plans': (plans) => plans.map((p) => [p.id, p]),
+  readingPlanProgress: (progress) => Object.entries(progress),
+  activeReadingPlan: (id) => (id ? [[id, true]] : []),
+};
+function onlyCopies(key, value) {
+  const entries = FREE_FOR_COPIES[key];
+  if (!entries) return false;
+  try {
+    const next = entries(JSON.parse(value));
+    const before = new Map(entries(JSON.parse(localStorage.getItem(key)) ?? (key === 'bible-reading-plans' ? [] : key === 'readingPlanProgress' ? {} : null)));
+    const plans = key === 'bible-reading-plans' ? JSON.parse(value) : JSON.parse(localStorage.getItem('bible-reading-plans')) ?? [];
+    const copies = new Set(plans.filter((p) => p.from).map((p) => p.id));
+    return next.every(([id, kept]) => copies.has(id) || JSON.stringify(before.get(id)) === JSON.stringify(kept));
+  } catch {
+    return false;
+  }
+}
+
 const GATED_KEYS = [
   'bible-favorites',
   'bible-notes',
@@ -78,7 +102,7 @@ window.fvPlus = {
 try {
   const orig = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, value) {
-    if (!hasPlus() && GATED_KEYS.includes(key)) return;
+    if (!hasPlus() && GATED_KEYS.includes(key) && !onlyCopies(key, value)) return;
     orig(key, value);
   };
 } catch {}

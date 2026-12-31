@@ -1,7 +1,7 @@
 // The reader's own reading plans (#569): kept in the browser and synced like the
 // manuscripts. A plan has the shape the server gives ours, so reading-plan.js follows both:
 //
-//   { id, name, description, days, readings: [{ day, chapters: [{ bookId, chapter, start?, end? }], text? }] }
+//   { id, name, description, days, readings: [{ day, chapters: [{ bookId, chapter, start?, end? }], text? }], from? }
 //
 // `day` is the name of a day and never changes; the number the reader sees is its place
 // in the list. So a day that is read stays read when others are moved, added or taken out.
@@ -28,6 +28,9 @@ export function savePlan(plan) {
   writeJSON(KEY, [...ownPlans().filter((p) => p.id !== plan.id), kept]);
   return kept;
 }
+
+/** A copy of a plan somebody has shared. `from`: the link it came by, so the page of the link knows that it is taken. */
+export const copyPlan = ({ name, description, readings }, from) => savePlan({ ...newPlan(), name, description, readings, from });
 
 /** What is read of it stays: a record is never taken out by the sync, and says nothing without the plan. */
 export function deletePlan(id) {

@@ -10,7 +10,8 @@ import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
 import type { Child } from 'hono/jsx';
 import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
 import { refData } from '../../lib/ref-data.ts';
-import { PlanStart, PlanToday } from '../../views/plan.tsx';
+import type { PlanDay } from '../../lib/shared-plan.ts';
+import { PlanDays, PlanStart, PlanToday } from '../../views/plan.tsx';
 import { planRows, type PlanRow } from '../../lib/study-lists.ts';
 import { banded, CoverArt, Covers } from '../../views/cover.tsx';
 import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
@@ -243,19 +244,6 @@ r.get('/leseplan', async (c) => {
   );
 });
 
-interface PlanDay { day: number; chapters?: { bookId: number; chapter: number }[] }
-
-/** The chapters of a day, put together where they follow on: «Joh 13–14». */
-function chapterRuns(chapters: { bookId: number; chapter: number }[]) {
-  const runs: { bookId: number; from: number; to: number }[] = [];
-  for (const ch of chapters) {
-    const last = runs.at(-1);
-    if (last && last.bookId === ch.bookId && last.to + 1 === ch.chapter) last.to = ch.chapter;
-    else runs.push({ bookId: ch.bookId, from: ch.chapter, to: ch.chapter });
-  }
-  return runs;
-}
-
 r.get('/leseplan/:planId', async (c) => {
   const t = tFor(c);
   const plan = await getReadingPlanById(c.req.param('planId'));
@@ -276,23 +264,7 @@ r.get('/leseplan/:planId', async (c) => {
         {cover?.read ? <p class="mv-under">{t('plan.readOfTotal', { read: cover.read, total: cover.total })}</p> : null}
         <PlanToday />
         <PlanStart />
-        <ol class="pl-days">
-          {(plan.readings as PlanDay[]).map((d) => (
-            <li data-day={d.day}>
-              <span class="pl-nr">{t('is.offlineDay', { n: d.day })}</span>
-              <span class="pl-chapters">
-                {chapterRuns(d.chapters ?? []).map((run) => {
-                  const book = getBookInfoById(run.bookId);
-                  return book && (
-                    <a href={lhref(verseUrl(book.short_name, run.from))}>
-                      {`${bookName(book)} ${run.from}${run.to > run.from ? `–${run.to}` : ''}`}
-                    </a>
-                  );
-                })}
-              </span>
-            </li>
-          ))}
-        </ol>
+        <PlanDays readings={plan.readings as PlanDay[]} />
       </div>
     </Layout>,
   );
