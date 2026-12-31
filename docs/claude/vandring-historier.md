@@ -14,13 +14,9 @@ avgjør. **Rekkefølgen, størrelsen og hva en historie handler om er Vegards å
 
 ## Rekkefølgen
 
-De første ble valgt fordi hver av dem lager noe de neste kan låne, og de er laget. **De to
-store som er igjen:**
+De store historiene er laget, hver slik at de neste kan låne av den.
 
-1. `esther`: palasset, brevet og septeret. Hallen fra Daniel, og kongen fra ildovnen
-2. `paul-shipwreck`: skipet til Jona og bølgene fra sjøen
-
-Deretter resten, slik de står på veien. Øyeblikk som hører sammen, kan lages i én jobb, for
+Nå kommer resten, slik de står på veien. Øyeblikk som hører sammen, kan lages i én jobb, for
 eksempel skapelsesdagene.
 
 ## Det som kan lånes
@@ -29,9 +25,9 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 
 | Trenger du | så finnes det i |
 |---|---|
-| hav, skip og bølger | `jonah-nineveh` (`hull`, `sail`, `wave-1`, `deep`), `storm-calmed` (`boat`, `mast`, `billow`), `flood` (`water-1` til `water-3`, `swell`). Folk om bord følger skipet med `aboard()` i `walk-kit.js` |
+| hav, skip og bølger | `jonah-nineveh` (`hull`, `sail`, `wave-1`, `deep`), `storm-calmed` (`boat`, `mast`, `billow`), `flood` (`water-1` til `water-3`, `swell`). Folk om bord følger skipet med `aboard()` i `walk-kit.js`, `paul-shipwreck` (skipet i stormen og stranda) |
 | en gate, en by, hus med vinduer som tennes | `resurrection` (`street`, `town`, `hills`), `jesus-birth` (`town`, `street`, `inn-1`, `stable`), `jericho` og `walk-kit.js` (mur og hus), `good-samaritan/inn`, `prodigal-son/farm`, `jonah-nineveh/nineveh`, `saul-conversion` (`square`, `wall`, `inside`: Damaskus), `pentecost` (rommet, balkongen og badet) |
-| et palass | Egypt: `plague-2-frogs` (`palace`, `throne`, `bed`). Babylon og Persia: `daniel-lions` (`hall`, `chamber`). Herodes: `magi-visit` |
+| et palass | Egypt: `plague-2-frogs` (`palace`, `throne`, `bed`). Babylon og Persia: `daniel-lions` (`hall`, `chamber`). Herodes: `magi-visit`. Persia: `esther` |
 | et fangehull, en hule, en grav | `joseph-pharaoh-dreams` (`pit`, `roof`, `ladder`), `daniel-lions` (`den`, `stone`), `resurrection` (`cave`, `rock`, `bench`). En brønn med snitt gjennom jorda: `joseph-sold` |
 | fjell, ørken, vei | `burning-bush` (`horeb`, `desert`), `elijah-baal` (`carmel`, `coast`, `sea`), `good-samaritan` (`descent`, `bend`), `red-sea` (`dunes`, `ridge`) |
 | en hage, en elv, en åker | `resurrection` (`garden`, `olive-1`, `cypress-1`, `bed-1`), `joseph-pharaoh-dreams` (`nile`, `field`, `reeds-1`, `wheat`). Edens hage: `fall` (`grove`, `meadow`, `hedge`, `life`, `tree`) |
