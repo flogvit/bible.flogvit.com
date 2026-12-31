@@ -23,7 +23,8 @@ let chrome: Chrome;
 const tabs: Page[] = [];
 
 const ON_DRAWINGS = '.band, .sky, .rd-next, .fig-art, .tile';
-const MORE = ['/hvordan-har-du-det', '/personer/moses', '/personer/jesus', '/temaer/sorg', '/historier/david-og-goliat', '/api/docs'];
+const MORE = ['/hvordan-har-du-det', '/personer/moses', '/personer/jesus', '/temaer/sorg', '/historier/david-og-goliat', '/api/docs',
+  '/sok?q=når gud ikke svarer', '/sok?q=moses', '/sok?q=sju', '/1kong/14', '/apg/13', '/4mos/2', '/åp/2', '/figur/kongene/1kong/14', '/temaer/gud-svarer-ikke'];
 const SIGNED_IN = ['/', '/mine-vers', '/favoritter', '/notater', '/emner', '/lister', '/lesekart', '/manuskripter', '/bidra'];
 
 const url = (path: string) => {
