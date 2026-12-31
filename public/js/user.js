@@ -563,7 +563,7 @@ function shareBlock(dev) {
   createBtn.addEventListener('click', async () => {
     if (!window.fvPlus?.gate(t('u.share'))) return;
     try {
-      const { share } = await api('POST', '/', { itemId: dev.id });
+      const { share } = await api('POST', '', { itemId: dev.id });
       status.textContent = '';
       shown(share?.token);
     } catch {
@@ -573,7 +573,7 @@ function shareBlock(dev) {
 
   newBtn.addEventListener('click', async () => {
     try {
-      const { share } = await api('POST', '/', { itemId: dev.id, regenerate: true });
+      const { share } = await api('POST', '', { itemId: dev.id, regenerate: true });
       status.textContent = '';
       shown(share?.token);
     } catch {
@@ -613,7 +613,7 @@ function shareBlock(dev) {
 
   // Finnes lenken alt, skal den vises framfor «Lag lenke» — ellers ville et
   // nytt klikk sett ut som en ny lenke hver gang.
-  api('GET', '/')
+  api('GET', '')
     .then(({ shares }) => shown((shares || []).find((x) => x.itemId === dev.id)?.token))
     .catch(() => {});
 
@@ -680,7 +680,7 @@ function publishBlock(dev) {
   const submit = async () => {
     if (!window.fvPlus?.gate(t('pub.publish'))) return;
     try {
-      const { publication } = await api('POST', '/');
+      const { publication } = await api('POST', '');
       shown(publication);
     } catch {
       status.textContent = t('pub.error');
@@ -709,7 +709,7 @@ function publishBlock(dev) {
 
   // Finnes oppføringen alt, skal statusen vises framfor «Publiser» — ellers
   // ser hvert besøk ut som en ny publisering.
-  api('GET', '/')
+  api('GET', '')
     .then(({ publications }) => shown((publications || []).find((x) => x.itemId === dev.id)))
     .catch(() => {});
 
