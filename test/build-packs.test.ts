@@ -143,6 +143,9 @@ describe('the files', () => {
     expect(link('chapters', '9-17').slice(0, 5)).toEqual(['david', 'saul', 'filisterne', 'isai', 'goliat']);
     expect(link('families', 'david').father).toBe('isai');
     expect(link('stories', 'david-og-goliat')).toContain('goliat');
+    // Who has a role is the same in every language, whatever the word for it is there (#542).
+    expect(link('roles', 'konge')).toContain('david');
+    expect(link('roles', 'gruppe')).toContain('filisterne');
     const days = (study.query("SELECT value FROM person_links WHERE kind = 'days'").all() as { value: string }[]).map((r) => JSON.parse(r.value) as { people: string[]; books: Record<string, number> });
     expect(days.length).toBeGreaterThan(30);
     expect(days.filter((d) => !d.people.length || !Object.keys(d.books).length)).toEqual([]);
