@@ -19,9 +19,10 @@ registrerMinnekilde('pictures/rateLimitMap', limit.maaling);
 let arriving = 0;
 const MOST_ARRIVING = 40_000_000;
 
+// Before the question of who asks: 404 is how the one who runs the site sees that it is off.
+pictures.use('*', (c, next) => (canKeepPictures() ? next() : Promise.resolve(c.json({ error: 'off' }, 404))));
 pictures.use('*', requirePlus);
 pictures.use('*', async (c, next) => {
-  if (!canKeepPictures()) return c.json({ error: 'off' }, 404);
   // A change comes from our own page or from an app, never from somebody else's page with the reader's cookie.
   const from = c.req.header('sec-fetch-site');
   if (c.req.method !== 'GET' && from && from !== 'same-origin') return c.json({ error: 'origin' }, 403);

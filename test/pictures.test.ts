@@ -128,6 +128,12 @@ describe('keeping a picture', () => {
     expect((await send(PNG, 'me', { 'content-length': '9000000' })).status).toBe(413);
     expect(files.size).toBe(files0);
   });
+  test('without a bucket the upload is off, whoever asks', async () => {
+    delete process.env.S3_BUCKET;
+    expect((await app.request('/api/pictures')).status).toBe(404);
+    useBucket();
+    expect((await app.request('/api/pictures')).status).toBe(401);
+  });
   test('the kind is read from the file', () => {
     expect(pictureType(PNG)).toBe('image/png');
     expect(pictureType(Uint8Array.of(0xff, 0xd8, 0xff, 0xe0))).toBe('image/jpeg');

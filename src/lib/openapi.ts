@@ -920,7 +920,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     summary: 'Keep a picture for your manuscripts',
     description:
       'The body is the picture itself: JPEG, PNG or WebP, at most 8 MB. What the camera wrote about the place and the time goes along with it, so take that out first. ' +
-      'In a manuscript it is written `![what it shows](https://bible.flogvit.com<path>)`. Whoever has the address can see it.',
+      'In a manuscript it is written `![what it shows](<the address of this site><path>)`. Whoever has the address can see it.',
     auth: 'plus',
     responses: { 201: '`{ picture: { id, path, bytes, createdAt } }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 413: 'Too large, or there is no room for it (`full`).', 415: 'Not a picture of these kinds.', 429: 'More than 60 in a minute.', 503: 'The account does not answer.' },
     prove: { url: '/api/pictures', body: {}, forventet: [401] },
