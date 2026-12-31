@@ -148,6 +148,8 @@ const IKKE_MÅLT: Record<string, string> = {
   // Brukerinnsendt tekst i ett språk, uten språkakse i basen: den samme
   // adressen rendrer på alle åtte, og oversetting er ikke aktuelt.
   '/manuskripter/katalog/:slug': 'brukerinnsendt tekst — én rad, ingen språkakse',
+  '/manuskripter/katalog/leseplaner/:slug': 'a plan sent in by a reader (#571) — one row, no language axis',
+  '/manuskripter/katalog/leseplaner/side/:page': 'the pages of that catalogue — no language axis',
   '/manuskripter/:slug': 'brukerens eget manuskript, rendres av øya — tomt skall for andre',
   '/manuskripter/:slug/rediger': 'skriveflate bak innlogging — noindex (#60)',
   '/leseplan/egen/:id': 'a reading plan of the reader’s own (#569), filled in by the island — noindex, an empty shell for others',

@@ -25,6 +25,7 @@ const PAGES = [
   { key: 'nav.themes', to: '/temaer', group: 'menu.lookUp', k: 'C' },
   { key: 'nav.stories', to: '/historier', group: 'menu.lookUp', k: 'B' },
   { key: 'pub.catalog', to: '/manuskripter/katalog', group: 'menu.lookUp' },
+  { key: 'op.catalog', to: '/manuskripter/katalog/leseplaner', group: 'menu.lookUp' },
   { key: 'nav.prophecies', to: '/profetier', group: 'menu.lookUp', k: 'P' },
   { key: 'nav.parallels', to: '/paralleller', group: 'menu.lookUp', k: 'A' },
   { key: 'nav.persons', to: '/personer', group: 'menu.lookUp', k: 'O' },

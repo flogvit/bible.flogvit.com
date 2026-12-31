@@ -95,7 +95,7 @@ const html = async (path: string) => {
 
 /** Oppføringene siden faktisk lenker til — slik en crawler ser dem. */
 function listedSlugs(page: string): string[] {
-  return [...page.matchAll(/href="[^"]*\/manuskripter\/katalog\/([a-z0-9-]+)"/g)].map((m) => m[1]!);
+  return [...page.matchAll(/href="[^"]*\/manuskripter\/katalog\/(?!leseplaner")([a-z0-9-]+)"/g)].map((m) => m[1]!);
 }
 
 /** «Neste side»-lenka, om siden har en. */
