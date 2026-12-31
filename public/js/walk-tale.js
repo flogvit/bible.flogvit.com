@@ -267,7 +267,13 @@ export function teller(stage, stops, { say, wake }) {
     // The drawings of a story far back are not kept: there may be many of them along the road.
     for (const other of stories.values()) if (Math.abs(other.stop.i - it.stop.i) > 3 && other.tale) Object.assign(other, { coming: null, tale: null, drawings: null, flats: null });
     it.flats = flatsOf(it.drawings, it.tale, far, near);
-    for (const { name, key, cues } of it.lanes) if (key === 'up' && it.flats.has(name)) it.flats.get(name).comes = cues.filter((cue) => cue.to > 0).map((cue) => cue.at);
+    for (const { name, key, cues } of it.lanes) {
+      const flat = it.flats.get(name);
+      if (key !== 'up' || !flat) continue;
+      const comes = cues.filter((cue) => cue.to > 0);
+      flat.comes = comes.map((cue) => cue.at);
+      flat.enters = comes.filter((cue) => !cue.over).map((cue) => cue.at);
+    }
     fit();
   }
 
@@ -428,7 +434,7 @@ export function teller(stage, stops, { say, wake }) {
       const lies = (1 - up) * 90 - now.fall * 90;
       const paper = Math.abs(lies) > 0.2 ? ` perspective(${Math.round(1500 * k)}px) rotateX(${turned(lies)})` : '';
       style(el, 'transform', `translate3d(${flat.x.toFixed(1)}px,${flat.y.toFixed(1)}px,0)${now.turn ? ` rotate(${turned(now.turn)})` : ''} scale(${(scale * now.wide * now.face).toFixed(4)},${scale.toFixed(4)})${paper}`);
-      const show = now.show * (1 - past);
+      const show = now.show * (1 - past) * (Math.abs(flat.x) > LEAST * k ? entered(flat) : 1);
       style(el, 'opacity', show >= 0.995 ? '1' : show.toFixed(3));
       style(el, 'zIndex', String(Math.round(1000 - flat.z * 100) + (on ? 1 : 0) + flat.over));
       for (const { sheets, now: is } of flat.parts.values()) {
@@ -453,6 +459,12 @@ export function teller(stage, stops, { say, wake }) {
     const { zoom, at, up, shake } = live.world;
     const seen = story.flats.get(at);
     camera(1 + (zoom - 1) * size.closer * open, seen?.x ?? 0, (seen?.y ?? 0) - up * k * (seen?.scale ?? 1), shake * open);
+  }
+
+  /** Whoever comes in from the side is there at once, just outside the picture of a phone. Where a wide screen sees them there, they come out of the air. */
+  function entered({ enters, person }) {
+    const at = person ? enters?.findLast((at) => at <= time) : undefined;
+    return at === undefined ? 1 : Math.min(1, (time - at) / 0.4);
   }
 
   /** Closer to a point, which stays where it is. The picture never shows its own edge. */

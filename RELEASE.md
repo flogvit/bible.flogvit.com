@@ -1,5 +1,13 @@
 # Release notes
 
+## 2026-12-31 — The first Christians on the walk, all the way to the river
+
+**New features**
+- The first Christians now unfold into their stories on the walk through time: a table that keeps growing, a cloth that comes down three times, a girl who is so glad that she forgets to open the door, a song through a prison wall, an altar with nothing written on it, a letter in a bag, an open door in Rome, seven lights across the sea, a city where every tear is taken away, and a cup of water held out to whoever is looking.
+
+**Polish**
+- On a wide screen, people who walk into a story from the side fade in.
+
 ## 2026-12-31 — More of the life of Jesus on the walk
 
 **New features**
