@@ -144,6 +144,17 @@ describe('the road', () => {
   const seen = () =>
     page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.walk-stop')].filter((s) => getComputedStyle(s.querySelector('.walk-words')!).visibility === 'visible').map((s) => s.id));
 
+  /** Waits until only the words of `stop` are seen. A story that starts by itself hides them, and Escape ends it (#600). */
+  const restsAt = async (stop: string) => {
+    let at: string[] = [];
+    for (const end = Date.now() + 20_000; Date.now() < end; await Bun.sleep(50)) {
+      at = await seen();
+      if (at.join() === stop) return;
+      await page.evaluate(() => { if (document.querySelector('.walk.is-telling')) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    }
+    expect(at).toEqual([stop]);
+  };
+
   test('the reader rests at each stop, and is at the next one when the page is scrolled to it', () => {
     expect([0, 0.1, 1, 1.15, 2].map(standing)).toEqual([0, 0, 1, 1, 2]);
     expect(standing(0.5)).toBeCloseTo(0.5);
@@ -152,20 +163,15 @@ describe('the road', () => {
   test('an address leads to its stop, and the words of the other stops are not in the way', async () => {
     await page.setViewport({ width: 390, height: 844 });
     await go(`/nb${PATH}#david-goliath`);
-    await Bun.sleep(700);
-    expect(await seen()).toEqual(['david-goliath']);
+    await restsAt('david-goliath');
     await page.evaluate(() => document.querySelector<HTMLElement>('[data-walk-by="1"]')!.click());
-    // Asked again and again from the click on: a story that starts by itself hides the words, and a busy machine is slow (#600).
-    const next = STOPS[STOPS.findIndex((s) => s.id === 'david-goliath') + 1]!.id;
-    let at: string[] = [];
-    for (const end = Date.now() + 20_000; Date.now() < end && at.join() !== next; await Bun.sleep(50)) at = await seen();
-    expect(at).toEqual([next]);
+    await restsAt(STOPS[STOPS.findIndex((s) => s.id === 'david-goliath') + 1]!.id);
   });
 
   test('the stage never scrolls inside itself: what is behind the reader is larger than it', async () => {
     await page.setViewport({ width: 1200, height: 609 });
     await go(`/nb${PATH}#david-anointed`);
-    await Bun.sleep(900);
+    await restsAt('david-anointed');
     await page.evaluate(() => document.querySelector<HTMLElement>('[data-walk-by="1"]')!.click());
     for (let i = 0; i < 6; i++) {
       await Bun.sleep(120);

@@ -6,9 +6,8 @@ import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Chrome, findChrome, SilentChrome, startAgainIfSilent } from './chrome-cdp.ts';
-import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 
-setDefaultTimeout(DB_TEST_TIMEOUT_MS);
+setDefaultTimeout(60_000);
 
 const CHROME_BIN = process.env.CHROME_BIN;
 const dir = mkdtempSync(join(tmpdir(), 'silent-chrome-'));
