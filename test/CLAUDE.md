@@ -29,7 +29,8 @@ tregeste først etter `test/timings.json`; `bun test` alene tar dem én for én,
 lenge. Filene kjører altså samtidig mot samme base: en test som skriver, bruker egne id-er
 og rydder bare dem. Start ikke flere `bun test` ved siden av hverandre uten
 `bun scripts/ensure-kvn.ts` først, ellers installerer alle samme pakke midt i kjøringen.
-Nye tider: `bun run test --update-timings`.
+Nye tider: `bun run test --update-timings`. Den (`scripts/test.ts`) gir testene en egen midlertidig
+mappe: Mac-ens felles hadde 1,3 millioner oppføringer, og hver `bun` startet der brukte over 100 s (#600).
 
 `PAGES` bor i `test/pages.ts` og deles av nivå 2 og 4 — én oppføring gir en ny
 side dekning under begge sveipene.
