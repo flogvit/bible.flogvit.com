@@ -36,6 +36,7 @@ import content from './routes/api/content.ts';
 import readingTexts from './routes/api/reading-texts.ts';
 import contrib from './routes/api/contrib.ts';
 import shares from './routes/api/shares.ts';
+import { ANDROID_APP_LINKS, APPLE_APP_LINKS } from './lib/app-links.ts';
 import rooms from './routes/api/rooms.ts';
 import publications from './routes/api/publications.ts';
 import reference from './routes/api/reference.ts';
@@ -114,6 +115,10 @@ export function createApp() {
   // cacher — ingen brukerdata, ingen adresser, ingenting om maskinen den står
   // på. Prisen for å gjemme den ville vært en nøkkel å dele, og et tall ingen
   // rekker å lese klokka tre om natta er tallet som ikke finnes.
+  // A room opens in the app where it is installed (#578). Apple asks for a file without an extension.
+  app.get('/.well-known/apple-app-site-association', (c) => c.json(APPLE_APP_LINKS));
+  app.get('/.well-known/assetlinks.json', (c) => c.json(ANDROID_APP_LINKS));
+
   app.get('/api/minne', (c) => c.json(minneRegnskap()));
 
   // Et ubehandlet kast er ikke automatisk en 500 (#108). Løper retry-budsjettet

@@ -113,7 +113,7 @@ view.addEventListener('click', (e) => {
 root.querySelector('[data-room-language]').addEventListener('change', (e) => {
   // Another language has another edition of its own, unless one has been chosen here.
   const own = new URL(location.href).searchParams.get('bible');
-  location.replace(`/${e.target.value}/rom/${id}${own ? `?bible=${encodeURIComponent(own)}` : ''}`);
+  location.replace(`/${e.target.value}/skjerm/${id}${own ? `?bible=${encodeURIComponent(own)}` : ''}`);
 });
 edition.addEventListener('change', () => {
   const url = new URL(location.href);
@@ -142,7 +142,7 @@ function listen() {
     if (items.length === before && stands === at()) return paint();
     void (chosen === null ? show() : paint());
   });
-  line.addEventListener('over', end);
+  line.addEventListener('ended', end);
   line.onerror = () => {
     // The browser tries by itself while the line is only broken. An answer with a number closes it.
     if (line.readyState !== EventSource.CLOSED) return;

@@ -939,7 +939,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     method: 'get',
     tag: 'Sharing',
     summary: 'The same, as it happens',
-    description: 'Server-sent events. `shown`: all of it first, then what is new, where `from` is the number of the first. `over`: the room has ended.',
+    description: 'Server-sent events. `shown`: all of it first, then what is new, where `from` is the number of the first. `ended`: the room has ended.',
     params: [pp('id', 'The id of the room.', 'AAAAAAAAAAAAAAAA')],
     responses: { 200: '`text/event-stream`.', 404: 'Unknown or ended.', 503: 'Too many are listening. Try again.' },
     prove: { url: '/api/rooms/AAAAAAAAAAAAAAAA/stream', forventet: [404] },

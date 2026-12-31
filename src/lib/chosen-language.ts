@@ -47,7 +47,7 @@ export const followChosenLanguage = (who: 'anonymous' | 'signed-in'): Middleware
   const chosen = chosenBy(c);
   if (!chosen || chosen === inAddress) return next();
   // In a room the language is chosen on the page, for that room (#578).
-  if (rest?.startsWith('/rom/')) return next();
+  if (rest?.startsWith('/skjerm/')) return next();
   // A page that is not in the chosen language is shown in the one it has.
   if ((rest?.startsWith('/lesetekster/') || rest === HOW_ARE_YOU_PATH) && !localesForPath(rest, await languageScopedPaths()).includes(chosen)) return next();
   c.header('Cache-Control', 'private, no-store');

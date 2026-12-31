@@ -1,4 +1,4 @@
-// /rom/<id>: the page behind the QR code on the large screen (#578, docs/claude/rom.md). No account
+// /skjerm/<id>: the page behind the QR code on the large screen (#578, docs/claude/skjerm.md). No account
 // and no app; a reader chooses language and edition at the top. The page is outside the page cache,
 // for a room that has ended is gone at once (page-cache.ts).
 
@@ -22,7 +22,7 @@ import { shownFrom } from '../api/rooms.ts';
 
 const r = new Hono<AppEnv>();
 
-r.get('/rom/:id', async (c) => {
+r.get('/skjerm/:id', async (c) => {
   const t = tFor(c);
   const props = layoutProps(c);
   const id = c.req.param('id');
@@ -58,7 +58,7 @@ r.get('/rom/:id', async (c) => {
             <span data-room-edition-name data-proper-names hidden={edition === standard}>{nameOf(edition)}</span>
             <Icon name="down" size={18} />
           </summary>
-          <form action={lhref(`/rom/${id}`)}>
+          <form action={lhref(`/skjerm/${id}`)}>
           <label>
             <span>{t('room.language')}</span>
             <select data-room-language>

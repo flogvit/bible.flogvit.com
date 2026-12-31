@@ -1,4 +1,4 @@
-/* /rom/<id>: the large screen on the reader's own phone (#578). Markup: src/routes/pages/room.tsx and
+/* /skjerm/<id>: the large screen on the reader's own phone (#578). Markup: src/routes/pages/room.tsx and
    src/views/room.tsx. The text is the largest on the page; all else steps back. */
 
 .rm-page { max-width: 44rem; margin: 0 auto; padding-bottom: 5.5rem; }

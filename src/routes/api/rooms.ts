@@ -1,6 +1,6 @@
 // The large screen on the phones of those who are in the room (#578): the speaker's app opens a
 // room, says what is shown and ends it; the page behind the QR code listens. No account is needed
-// for either, and nothing is kept about who listens (docs/claude/rom.md).
+// for either, and nothing is kept about who listens (docs/claude/skjerm.md).
 
 import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
@@ -28,7 +28,7 @@ r.post('/', async (c) => {
   const { hours = HOURS.usual } = ((await c.req.json().catch(() => null)) ?? {}) as { hours?: unknown };
   if (typeof hours !== 'number' || !(hours >= HOURS.least && hours <= HOURS.most)) return c.json({ error: 'hours' }, 400, NO_STORE);
   const { id, key, endsAt } = await openRoom(hours);
-  return c.json({ room: { id, key, endsAt, path: `/rom/${id}` } }, 201, NO_STORE);
+  return c.json({ room: { id, key, endsAt, path: `/skjerm/${id}` } }, 201, NO_STORE);
 });
 
 /** POST /api/rooms/:id/shown — {from, items}: see `show()`. */
@@ -95,7 +95,7 @@ registrerMinnekilde('rooms/listeners', () => ({ oppforinger: listeners }));
 
 /**
  * GET /api/rooms/:id/stream — the same as events: all of it first, then what is new.
- * `event: over` when the room has ended. A phone that has slept comes back and gets all of it again.
+ * `event: ended` when the room has ended. A phone that has slept comes back and gets all of it again.
  */
 r.get('/:id/stream', async (c) => {
   const room = await roomOf(c.req.param('id'));
@@ -125,7 +125,7 @@ r.get('/:id/stream', async (c) => {
         while (open) {
           const { changed } = room;
           if (room.over || room.endsAt <= Date.now()) {
-            say('event: over\ndata: {}\n\n');
+            say('event: ended\ndata: {}\n\n');
             break;
           }
           if (room.shown.length > sent) {

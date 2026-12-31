@@ -1,6 +1,6 @@
 // A room that follows the large screen on its own phones (#578). The speaker's app opens it and
 // says what is shown, as references and nothing else; the phones read the list with the address
-// in the QR code (docs/claude/rom.md).
+// in the QR code (docs/claude/skjerm.md).
 //
 // The database is the truth, so that a new version of the site does not end a meeting. The phones
 // are answered from memory: two hundred of them listen, and none of them costs a query.

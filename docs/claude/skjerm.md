@@ -1,7 +1,7 @@
 # Rooms: the large screen on the phones of those who are there (#578)
 
 The speaker's app (flogvit/flogvit-com-bibel-app) opens a room and shows a QR code. It leads to
-`/rom/<id>`, which follows what is shown, in the language and edition of each reader.
+`/skjerm/<id>`, which follows what is shown, in the language and edition of each reader.
 
 ## Who sends what
 
@@ -15,6 +15,7 @@ The speaker's app (flogvit/flogvit-com-bibel-app) opens a room and shows a QR co
 
 ## Rules
 
+- **The address is `/skjerm/`, not `/rom/`**: `/rom/1` is Romans 1. A new page never takes the name of a book.
 - **Only references, never words.** `roomItem()` in `src/lib/room-items.ts` reads them, and what is not
   found is refused with 422. So nothing the speaker or anybody else writes can come out on the page.
 - **The numbers are osnb's.** Every edition is moved there through KVN at the import, and an app does the

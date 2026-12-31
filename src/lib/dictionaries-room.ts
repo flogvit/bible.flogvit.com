@@ -1,4 +1,4 @@
-// The large screen on the reader's own phone (#578): /rom/<id>. A file of its own, like
+// The large screen on the reader's own phone (#578): /skjerm/<id>. A file of its own, like
 // dictionaries-plans.ts: a key that is missing in a language does not compile.
 
 export const ROOM_EN = {
