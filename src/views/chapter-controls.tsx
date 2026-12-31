@@ -10,7 +10,7 @@ import type { BibleEdition } from '../lib/bible.ts';
 import { bookAbbr, bookName, booksData, type BookInfo } from '../lib/books-data.ts';
 import { relFor } from '../lib/crawl.ts';
 import { editionLabel } from '../lib/edition-label.ts';
-import { editionGroups, editionLanguage, OWN_NAMES, type EditionGroup } from '../lib/edition-groups.ts';
+import { editionGroups, editionLanguage, isOurs, ourEditions, OWN_NAMES, type EditionGroup } from '../lib/edition-groups.ts';
 import { langName, lhref, type Locale, type MessageKey, type Translator } from '../lib/i18n.ts';
 import { originalScriptLang } from '../lib/lang.ts';
 import { toUrlSlug } from '../lib/url-utils.ts';
@@ -237,23 +237,23 @@ export interface EditionSheetProps {
 }
 
 export function EditionSheet({ editions, locale, bible, secondary, defaultBible, path, keepWithEdition, keepWithSecondary, t }: EditionSheetProps) {
-  const groups = editionGroups(editions, locale, t);
-  const own = groups.find((g) => g.own)?.editions ?? [];
-  const languages = groups.filter((g) => !g.own);
-  const other = own.find((e) => e.id !== bible);
+  // Ours first, whatever the reader's language is; then every language, with everything there is in it.
+  const ours = ourEditions(editions, locale);
+  const languages = editionGroups(editions, locale, t);
+  const other = languages.find((g) => g.own)?.editions.find((e) => e.id !== bible);
   const choices = [
     { id: undefined, name: t('common.none') as string, proper: false },
     ...(other ? [{ id: other.id, name: editionShortName(other), proper: true }] : []),
     { id: 'original', name: t('u.originalText') as string, proper: false },
   ];
   const rest = languages.slice(FIRST_LANGUAGES);
-  const chosen = (l: EditionGroup) => l.editions.some((e) => e.id === bible);
+  const chosen = (l: EditionGroup) => l.editions.some((e) => e.id === bible && !isOurs(e));
   const chosenElsewhere = secondary && !choices.some((c) => c.id === secondary);
 
-  const Row = ({ e }: { e: BibleEdition }) => {
+  const Row = ({ e, again }: { e: BibleEdition; again?: boolean }) => {
     const label = editionLabel(e);
     return (
-      <li data-edition={e.id} data-search={`${label} ${editionShortName(e)} ${langName(t, editionLanguage(e))}`.toLowerCase()}>
+      <li data-edition={e.id} data-again={again || undefined} data-search={`${label} ${editionShortName(e)} ${langName(t, editionLanguage(e))}`.toLowerCase()}>
         {/* A button without a name adds nothing to the address: the default needs no parameter. */}
         <button name={e.id === defaultBible ? undefined : 'bible'} value={e.id} class="rd-edition" aria-current={e.id === bible ? 'true' : undefined} data-own-choice>
           <span class="rd-radio" aria-hidden="true"></span>
@@ -275,7 +275,7 @@ export function EditionSheet({ editions, locale, bible, secondary, defaultBible,
       </summary>
       <ul class="rd-editions">
         {l.editions.map((e) => (
-          <Row e={e} />
+          <Row e={e} again={isOurs(e)} />
         ))}
       </ul>
     </details>
@@ -289,7 +289,7 @@ export function EditionSheet({ editions, locale, bible, secondary, defaultBible,
       </label>
       <ChoiceForm path={path} keep={keepWithEdition}>
         <ul class="rd-editions" data-own-editions>
-          {own.map((e) => (
+          {ours.map((e) => (
             <Row e={e} />
           ))}
         </ul>

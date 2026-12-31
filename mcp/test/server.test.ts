@@ -150,6 +150,7 @@ test('the language picks the edition when none is named', async () => {
   expect((await call('get_passage', { reference: 'John 3:16', language: 'de' })).text).toContain('**osde**');
   expect((await call('get_passage', { reference: 'John 3:16', language: 'es' })).text).toContain('**oses**');
   expect((await call('get_passage', { reference: 'John 3:16', language: 'sv' })).text).toContain('**ossv**');
+  expect((await call('get_passage', { reference: 'John 3:16', language: 'fi' })).text).toContain('**osfi**');
   expect((await call('get_passage', { reference: 'John 3:16', language: 'fr' })).text).toContain('**osfr**');
 });
 

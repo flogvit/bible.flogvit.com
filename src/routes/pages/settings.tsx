@@ -13,7 +13,7 @@ import {
 import { bookName, getBookInfoById } from '../../lib/books-data.ts';
 import { getCommentaryWorks } from '../../lib/commentary-data.ts';
 import { PAGE_BOOK } from '../../lib/covers.ts';
-import { editionGroups, editionLanguage, OWN_NAMES, type EditionGroup } from '../../lib/edition-groups.ts';
+import { editionGroups, editionLanguage, isOurs, ourEditions, OWN_NAMES, type EditionGroup } from '../../lib/edition-groups.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
 import { LOCALE_NAMES, LOCALES, langName, layoutProps, lhref, tFor, type MessageKey, type Translator } from '../../lib/i18n.ts';
 import { originalScriptLang } from '../../lib/lang.ts';
@@ -226,10 +226,10 @@ r.get('/innstillinger', async (c) => {
         {text.book === SAMPLE[0].book ? text.verses[1] : `${verseRefLabel(text.book, 1, SAMPLE[1].verses[0])}: ${text.verses[0]}`}
       </span>
     );
-  const Edition = ({ e }: { e: BibleEdition }) => {
+  const Edition = ({ e, again }: { e: BibleEdition; again?: boolean }) => {
     const name = OWN_NAMES[e.id] ?? e.name_native;
     return (
-      <li data-search={`${editionLabel(e)} ${name} ${langName(t, editionLanguage(e))}`.toLowerCase()}>
+      <li data-again={again || undefined} data-search={`${editionLabel(e)} ${name} ${langName(t, editionLanguage(e))}`.toLowerCase()}>
         <button type="button" class="set-edition" data-edition={e.id} data-name={editionShortName(e)} aria-pressed="false">
           <span class="set-edition-name" data-proper-names lang={originalScriptLang(name)}>{name}</span>
           {e.abbreviation && <span class="set-code">{e.abbreviation}</span>}
@@ -238,8 +238,6 @@ r.get('/innstillinger', async (c) => {
       </li>
     );
   };
-  const own = groups.filter((g) => g.own);
-  const others = groups.filter((g) => !g.own);
   const greek = texts.get('sblgnt');
 
   return c.html(
@@ -451,14 +449,14 @@ r.get('/innstillinger', async (c) => {
                 {verseLine(greek, 'el')}
               </button>
             </li>
-            {own.flatMap((g) => g.editions).map((e) => <Edition e={e} />)}
+            {ourEditions(readable, props.locale).map((e) => <Edition e={e} />)}
           </ul>
           <p class="set-explain" data-no-editions role="status" hidden>{t('rd.noEditions')}</p>
-          {others.length > 0 && (
+          {groups.length > 0 && (
             <div data-other-languages>
               <h3 class="set-subheading">{t('rd.otherLanguages')}</h3>
               <div class="set-languages">
-                {others.map((g) => (
+                {groups.map((g) => (
                   <button type="button" class="set-language-chip" data-language={g.code} aria-pressed="false">
                     {g.name} <span class="set-code">{g.editions.length}</span>
                   </button>
@@ -466,9 +464,9 @@ r.get('/innstillinger', async (c) => {
               </div>
             </div>
           )}
-          {others.map((g) => (
+          {groups.map((g) => (
             <ul class="set-editions" data-language-editions={g.code} hidden>
-              {g.editions.map((e) => <Edition e={e} />)}
+              {g.editions.map((e) => <Edition e={e} again={isOurs(e)} />)}
             </ul>
           ))}
         </Dialog>

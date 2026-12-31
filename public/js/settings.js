@@ -230,7 +230,8 @@ function paintSheetList() {
   let hits = 0;
   for (const li of sheet.querySelectorAll('[data-search]')) {
     const other = li.dataset.only && li.dataset.only !== sheet.dataset.for;
-    li.hidden = other || !words.every((w) => li.dataset.search.includes(w));
+    // Ours stand both first and in their language; a search shows them once.
+    li.hidden = other || !words.every((w) => li.dataset.search.includes(w)) || (words.length > 0 && 'again' in li.dataset);
     if (!li.hidden) hits++;
   }
   for (const ul of sheet.querySelectorAll('[data-language-editions]')) {

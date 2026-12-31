@@ -110,7 +110,8 @@ describe('the reader still gets there', () => {
 
   for (const [what, from, wanted, to] of cases) {
     test(what, async () => {
-      expect(buttonsOf(await html(from)).filter((b) => wanted(b.attrs)).map(goesTo)).toEqual([to]);
+      // Our own editions stand first and again in their language (#546): both go to the same place.
+      expect([...new Set(buttonsOf(await html(from)).filter((b) => wanted(b.attrs)).map(goesTo))]).toEqual([to]);
     });
   }
 
