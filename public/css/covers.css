@@ -71,6 +71,8 @@
 .book-64{--a:#77273d;--d:#570f26;--m:#9d5061;--l:#fde4e8;--g:#e6b557;--t:#feeff1;--pl:#fef3f5;--sl:#e4cbcf;--il:#762f41;--pd:#181112;--sd:#413235;--id:#e9aab5}
 .book-65{--a:#792637;--d:#580d20;--m:#9f505b;--l:#fde4e6;--g:#e6b557;--t:#ffeff0;--pl:#fef3f4;--sl:#e4ccce;--il:#762f3c;--pd:#181111;--sd:#413234;--id:#eaaab1}
 .book-66{--a:#261f48;--d:#11082c;--m:#46416b;--l:#f5ead7;--g:#e6b557;--t:#f2f2ff;--pl:#f6f5fb;--sl:#d1d0e5;--il:#494371;--pd:#121218;--sd:#363542;--id:#bbb7ec}
+/* The time between the testaments has no book. */
+.is-between{--a:#35344a;--d:#1c1b28;--m:#6b6985;--l:#cbc9dc;--g:#e9bd66;--t:#f2f1f8;--pl:#f5f5fa;--sl:#d1d0e0;--il:#474569;--pd:#121217;--sd:#363541;--id:#bcbad8}
 
 /* The paper takes the colour of the book: <html class="in-book book-43">. On
    <html>, because --paper-2, --gold-soft and the others are worked out there. */
@@ -112,7 +114,7 @@
 .band-art { position: absolute; right: -8px; bottom: -14px; width: 136px; height: 136px; overflow: visible; }
 /* The size stops at a share of the screen, so a word is not divided when the text is large on a narrow phone.
    The share leaves room for the largest size in the settings on a 390 px phone (font-size-setting.test.ts). */
-.band h1 { position: relative; max-width: calc(100% - 100px); margin: 0; color: inherit; font-family: var(--font-serif); font-size: min(2rem, 10.3vw); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; hyphens: auto; overflow-wrap: anywhere; }
+.band h1 { position: relative; max-width: calc(100% - 100px); margin: 0; color: inherit; font-family: var(--font-serif); font-size: min(2rem, 10.3vw); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; hyphens: auto; hyphenate-limit-chars: 13; overflow-wrap: anywhere; }
 .band p { position: relative; max-width: calc(100% - 100px); margin: 0.2rem 0 0; color: inherit; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 500; line-height: 1.35; }
 .band-line { display: block; }
 .only-wide { display: none; }

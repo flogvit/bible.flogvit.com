@@ -1,7 +1,8 @@
 // The first day of the week, John 20,1–18, as it is told at its stop on the walk
 // (docs/claude/vandring.md). It is told by a lamp. She comes with it while it is still dark, it goes
 // out when she weeps, and when he says her name it is lit again. Then it goes from house to house.
-// Jesus is light here too, the one from the storm on the lake; she takes him for the gardener.
+// Jesus stands in the garden as any man would, and she takes him for the gardener. The light round
+// him comes when he says her name.
 
 import { sizeAt } from '../walk-world.js';
 
@@ -24,7 +25,7 @@ export const cast = {
   mary: { is: { carries: 'maria-magdalena.walk+lamp', holds: 'maria-magdalena.hold+lamp', gives: 'maria-magdalena.give+lamp', stands: 'maria-magdalena.stand', runs: 'maria-magdalena.run', knocks: 'maria-magdalena.reach', weeps: 'maria-magdalena.weep', bends: 'maria-magdalena.bend', back: 'maria-magdalena.back', pleads: 'maria-magdalena.plead', kneels: 'maria-magdalena.kneel' }, over: 5, shadow: 30 },
   peter: { is: { runs: 'peter.run', bends: 'peter.bend', stands: 'peter.stand', walks: 'peter.walk', asks: 'peter.preach' }, over: 4, shadow: 32 }, john: { is: { runs: 'johannes-apostel.run', bends: 'johannes-apostel.bend', stands: 'johannes-apostel.stand', walks: 'johannes-apostel.walk', kneels: 'johannes-apostel.kneel', glad: 'johannes-apostel.raise' }, over: 3, shadow: 30 },
   lamp: { over: 7, sharp: 1.3 }, tear: { over: 9, sharp: 1.4 }, dark: { over: 40, sharp: 0.3, travels: 300 }, glow: { is: 'jesus-birth/glow', over: 0, sharp: 0.5 },
-  light: { is: 'storm-calmed/light', over: 2, sharp: 1.2 }, voice: { is: 'david-goliath/voice', over: 6 }, thought: { is: 'prodigal-son/thought', over: 9 }, digger: { over: 11, sharp: 1.3 }, tell: { over: 10, sharp: 1.3 }, notes: { is: '#notes', over: 9 },
+  jesus: { is: { stands: 'jesus.stand', walks: 'jesus.walk', asks: 'jesus.talk', calls: 'jesus.bless', sends: 'jesus.point' }, over: 2, sharp: 1.3, shadow: 32 }, voice: { is: 'david-goliath/voice', over: 6 }, thought: { is: 'prodigal-son/thought', over: 9 }, digger: { over: 11, sharp: 1.3 }, tell: { over: 10, sharp: 1.3 }, notes: { is: '#notes', over: 9 },
   cave: { over: 2, sharp: 0.55 }, bench: { over: 3 }, linen: { over: 4 }, roll: { over: 5, sharp: 1.8 }, 'angel-1': { is: { sits: 'angel.sit' }, over: 6 }, 'angel-2': { like: 'angel-1', over: 6 },
   street: { behind: true, sharp: 0.62, over: 1, lit: 'w0 w1 w2l w2r w3l w3r open' }, town: { behind: true, sharp: 0.42, lit: 't1 t2l t2r t3l t3r' }, hills: { behind: true, sharp: 0.3, lit: 'h1 h2' },
 };
@@ -34,7 +35,7 @@ export const first = {
   'olive-1': { x: -176, z: 0.5, size: 1.15 }, 'olive-2': { x: 330, z: 0.42, size: 1.25, face: -1 }, 'olive-3': { x: -430, z: 0.46, size: 1.3 }, 'cypress-1': { x: -290, z: 0.64, size: 1.1 }, 'cypress-2': { x: 236, z: 0.66 }, 'cypress-3': { x: 470, z: 0.62, size: 1.2 },
   ...Object.fromEntries(Object.entries(BEDS).flatMap(([name, [dx, z, size]]) => [[name, { dx, z, size }], ...FLOWERS.map((f) => [`${name}/${f}`, { size: 0.3 }])])),
   mary: { x: -250, z: 0.3, pose: 'carries' }, peter: { dx: -70, z: 0.44 }, john: { dx: -112, z: 0.38 }, lamp: { dx: 46, z: 0.29 }, 'lamp/smoke': { show: 0 }, tear: { z: 0.28 }, dark: { z: 0.3, y: -60, show: 0.94 }, glow: { dx: 72, z: 0.57, y: 12, size: 0.4, show: 0 },
-  light: { ...HE, dx: -118, z: 0.6, size: 0.8, show: 0 }, 'light/rays-1': { show: 0 }, 'light/rays-2': { show: 0 }, thought: { z: 0.2, dx: -48, y: -306, size: 0.1, face: -1 }, digger: { z: 0.2, dx: -48, y: -290, size: 0.1 }, tell: { z: 0.2, dx: -18, y: -146, size: 0.1 }, notes: { z: 0.4, dx: 150, y: -170, size: 0.6 },
+  jesus: { ...HE, dx: -150, z: 0.62, show: 0 }, 'jesus/light': { show: 0 }, thought: { z: 0.2, dx: -48, y: -306, size: 0.1, face: -1 }, digger: { z: 0.2, dx: -48, y: -290, size: 0.1 }, tell: { z: 0.2, dx: -18, y: -146, size: 0.1 }, notes: { z: 0.4, dx: 150, y: -170, size: 0.6 },
   cave: { z: 0.34 }, bench: { z: 0.12, y: 14 }, linen: { z: 0.11, dx: -52, y: -32 }, roll: { z: 0.11, dx: 78, y: -34, size: 0.9 }, 'angel-1': { z: 0.115, dx: -112, y: -30, size: 0.8, show: 0 }, 'angel-2': { z: 0.115, dx: 116, y: -30, size: 0.8, show: 0, face: -1 },
   street: { z: 0.62, dx: 60 }, 'street/open': { show: 0 }, town: { z: 1.3 }, hills: { z: 2.4 }, ...Object.fromEntries(LIT.join(' ').split(' ').map((name) => [name, { show: 0 }])),
   world: { far: 0, bare: 1 }, air: {},
@@ -84,23 +85,23 @@ export const beats = [
   ] },
   // She thought he was the gardener.
   { verse: '43.20.15', lasts: 7.8, cues: [
-    [`${CAVE} angel-1 angel-2 glow`, 0, 0.25, { up: 0 }], ['rock olive-1 cypress-1 stone bird lamp', 0.1, 0.3, { up: 1 }], [Object.keys(BEDS).join(' '), 0.1, 0.3, { up: 1 }], ['mary', 0, 0, { dx: 30, z: 0.36, pose: 'back' }], ['light', 0.3, 0, { up: 1 }], ['light', 0.4, 1.4, { show: 0.55 }],
-    ['mary', 1.6, 0, { pose: 'stands', face: -1 }], ['light', 1.8, 2.4, { ...HE, size: 0.92 }], ['mary', 2.6, 0, { pose: 'weeps' }], ['thought', 3, 0, { up: 1 }], ['thought', 3.02, 0.5, { size: 0.8 }, 'pop'], ['digger', 3.3, 0, { up: 1 }], ['digger', 3.32, 0.4, { size: 1 }, 'pop'],
-    ['mary', 5, 0, { pose: 'knocks' }], ['digger/spade', 4.6, 0.25, { y: -8 }], ['digger/spade', 4.9, 0.2, { y: 0 }, 'fall'], ['digger/spade', 5.5, 0.25, { y: -8 }], ['digger/spade', 5.8, 0.2, { y: 0 }, 'fall'], ['mary', 6.6, 0, { pose: 'weeps' }],
+    [`${CAVE} angel-1 angel-2 glow`, 0, 0.25, { up: 0 }], ['rock olive-1 cypress-1 stone bird lamp', 0.1, 0.3, { up: 1 }], [Object.keys(BEDS).join(' '), 0.1, 0.3, { up: 1 }], ['mary', 0, 0, { dx: 30, z: 0.36, pose: 'back' }], ['jesus', 0.3, 0, { up: 1, pose: 'walks' }], ['jesus', 0.35, 0.7, { show: 1 }], ['jesus', 0.4, 2.6, { ...HE }, 'even'], ['jesus', 3, 0, { pose: 'stands' }], ['jesus', 3.6, 0, { pose: 'asks' }],
+    ['mary', 1.6, 0, { pose: 'stands', face: -1 }], ['mary', 2.6, 0, { pose: 'weeps' }], ['thought', 3, 0, { up: 1 }], ['thought', 3.02, 0.5, { size: 0.8 }, 'pop'], ['digger', 3.3, 0, { up: 1 }], ['digger', 3.32, 0.4, { size: 1 }, 'pop'],
+    ['mary', 5, 0, { pose: 'knocks' }], ['digger/spade', 4.6, 0.25, { y: -8 }], ['digger/spade', 4.9, 0.2, { y: 0 }, 'fall'], ['digger/spade', 5.5, 0.25, { y: -8 }], ['digger/spade', 5.8, 0.2, { y: 0 }, 'fall'], ['jesus', 5.4, 0, { pose: 'stands' }], ['mary', 6.6, 0, { pose: 'weeps' }],
   ] },
   // Mary.
   { verse: '43.20.16', lasts: 10, cues: [
     ['voice', 0.8, 0, { up: 1, x: 0, dx: HE.dx + 10, z: 0.3, y: -84, face: -1, size: 0.9 }], ...[1, 2, 3].flatMap((n) => [[`voice/w${n}`, 0.8 + (n - 1) * 0.26, 0, { size: 0.35, show: 0.9 }], [`voice/w${n}`, 0.81 + (n - 1) * 0.26, 1.5, { size: 2.6, show: 0 }, 'out']]),
-    ['light', 0.6, 0.8, { show: 1, size: 1 }], ['light/rays-1 light/rays-2', 0.8, 0.8, { show: 1 }], ['digger', 1.5, 0.25, { size: 1.3, show: 0 }], ['thought', 1.5, 0.3, { size: 1.05, show: 0 }], ['air', 1.4, 0.4, { petals: 1 }],
+    ['jesus', 0.6, 0, { pose: 'calls' }], ['jesus/light', 0.7, 1.2, { show: 1 }], ['digger', 1.5, 0.25, { size: 1.3, show: 0 }], ['thought', 1.5, 0.3, { size: 1.05, show: 0 }], ['air', 1.4, 0.4, { petals: 1 }],
     ['lamp/flame', 1.7, 0.1, { show: 1, size: 0.2 }], ['lamp/flame', 1.75, 0.5, { size: 1 }, 'pop'], ['glow', 1.7, 0, { up: 1, dx: 72, z: 0.57, y: 12, size: 0.4 }], ['glow', 1.7, 0.5, { show: 0.8 }], ['world', 1.6, 2, { night: -0.6 }], ['mary', 1.8, 0, { pose: 'stands' }], ['mary', 2.4, 0, { pose: 'pleads' }], ['mary', 2.4, 0.5, { dx: 16 }],
     ...Object.entries(BEDS).flatMap(([name, [dx]]) => FLOWERS.map((f, i) => [`${name}/${f}`, 1.7 + Math.abs(dx - HE.dx) * 0.006 + i * 0.12, 0.6, { size: 1 }, 'pop'])),
     ['notes', 3, 0, { up: 1 }], ['world', 0.4, 0, { at: 'mary', up: 60 }], ['world', 2, 2, { zoom: 1.18 }], ['world', 5.6, 1.2, { zoom: 1 }],
     // Go, and tell them.
-    ['mary', 6.2, 0, { pose: 'stands' }], ['lamp glow', 6.6, 0, { up: 0 }], ['mary', 6.6, 0, { pose: 'carries' }], ['mary', 6.7, 2.6, { x: -260, z: 0.22 }, 'even'], ['air', 7, 1, { petals: 0.5 }],
+    ['mary', 6.2, 0, { pose: 'stands' }], ['jesus', 5.8, 0, { pose: 'sends', face: -1 }], ['jesus', 7.8, 0, { pose: 'stands', face: 1 }], ['lamp glow', 6.6, 0, { up: 0 }], ['mary', 6.6, 0, { pose: 'carries' }], ['mary', 6.7, 2.6, { x: -260, z: 0.22 }, 'even'], ['air', 7, 1, { petals: 0.5 }],
   ] },
   // I have seen the Lord.
   { verse: '43.20.18', lasts: 11, cues: [
-    [`${GARDEN.replace('hills ', '')} ${Object.keys(BEDS).join(' ')} light notes voice`, 0, 0.3, { up: 0 }], ['world', 0, 0.4, { night: 0.2 }], ['air', 0, 0.5, { petals: 0 }], ['street/door', 0, 0, { show: 1 }], ['street/open street/w0', 0, 0, { show: 0 }], [CITY, 0.1, 0.5, { up: 1 }],
+    [`${GARDEN.replace('hills ', '')} ${Object.keys(BEDS).join(' ')} jesus notes voice`, 0, 0.3, { up: 0 }], ['world', 0, 0.4, { night: 0.2 }], ['air', 0, 0.5, { petals: 0 }], ['street/door', 0, 0, { show: 1 }], ['street/open street/w0', 0, 0, { show: 0 }], [CITY, 0.1, 0.5, { up: 1 }],
     ['mary', 0.4, 0, { x: 260, dx: 0, z: 0.4, face: -1 }], ['mary', 0.4, 1.5, { x: 0, dx: 42 }, 'even'], ['mary', 1.9, 0, { pose: 'gives' }], ['street/open street/w0', 2.1, 0.2, { show: 1 }], ['street/door', 2.1, 0.25, { show: 0 }], ['world', 0.6, 0, { at: 'mary', up: 70 }], ['world', 0.6, 1.6, { zoom: 1.4 }],
     ['peter', 2.4, 0, { up: 1, show: 0, x: 0, dx: -42, z: 0.58, pose: 'walks', face: 1 }], ['peter', 2.42, 0.5, { show: 1, dx: -40, z: 0.46 }], ['john', 2.6, 0, { up: 1, show: 0, x: 0, dx: -42, z: 0.58, pose: 'walks', face: 1 }], ['john', 2.62, 0.6, { show: 1, dx: -116, z: 0.34 }], ['peter', 3, 0, { pose: 'asks' }], ['john', 3.3, 0, { pose: 'glad' }],
     // From lamp to lamp.
@@ -132,11 +133,7 @@ export function moves({ time, beat, since, of }) {
   if (beat === WEEPS || beat === TURNS) mary.y += mary.pose === 'weeps' ? 1.4 * swing(time, 5) : 0;
   if (beat === TURNS || beat === NAME) {
     const breath = swing(time, 1.4);
-    of('light').y += 3 * breath;
-    of('light/halo').size = 1 + 0.05 * breath;
-    of('light/rays-1').turn = 3 * swing(time, 0.8);
-    of('light/rays-2').turn = -3 * swing(time, 0.8);
-    of('light/body').size = 1 + 0.02 * breath;
+    of('jesus/light').size = 1 + 0.05 * breath;
     for (const name of ['thought', 'digger']) of(name).y += 3 * swing(time, 1.7);
   }
   if (beat === NAME) {

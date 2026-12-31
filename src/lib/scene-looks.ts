@@ -3,6 +3,8 @@
 // public/img/scenes.svg (h- and o-). A number after the name gives another one of the same kind.
 
 export const LOOKS: Record<string, string> = {
+  // He has a name, and the same clothes in every picture: these.
+  jesus: 'linen blue 2 2 parted drape light',
   man: 'sand blue 2 2 beard',
   man2: 'blue sand 3 1 beard mantle',
   man3: 'green wool 2 1 cloth',

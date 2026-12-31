@@ -305,3 +305,26 @@
 /* The cover of a book before the name of a row that opens: the heading on the page of a church day. */
 .fl-expand > summary:has(> .cover-small) { position: relative; padding-left: 54px; }
 .fl-expand > summary > .cover-small { position: absolute; left: 10px; top: 10px; width: 30px; height: 40px; }
+
+/* A picture before the name (src/views/story.tsx). When the row opens, the picture does too:
+   below the name on a phone, beside the text on a wide screen. */
+.fl-expand > summary:has(> .person-frame) { container-type: inline-size; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; }
+.fl-expand > summary > .person-frame { grid-area: 1 / 1 / 3; align-self: center; }
+.fl-expand > summary > .person-frame ~ * { grid-column: 2; }
+.fl-expand > summary > .person-frame ~ .fl-row-name { align-self: end; }
+.fl-expand > summary > .person-frame ~ .fl-row-name:last-child { grid-row: 1 / 3; align-self: center; }
+/* Large text on a small screen: the name stands below the picture, and keeps its whole words. */
+@container (max-width: 17rem) {
+  .fl-expand > summary > .person-frame { grid-row: 1; margin-bottom: 6px; }
+  .fl-expand > summary > .person-frame ~ .fl-row-name:nth-child(n) { grid-area: 2 / 1 / auto / 3; }
+  .fl-expand > summary > .person-frame ~ .fl-row-line { grid-column: 1 / 3; }
+}
+.fl-expand[open] > summary:has(> .person-frame) { grid-template-columns: minmax(0, 1fr); }
+.fl-expand[open] > summary > .person-frame { grid-area: 3 / 1; width: 100%; margin: 12px 0 0; border-radius: 14px; }
+.fl-expand[open] > summary > .person-frame ~ .fl-row-name:nth-child(n) { grid-area: 1 / 1; }
+.fl-expand[open] > summary > .person-frame ~ .fl-row-line { grid-area: 2 / 1; }
+@media (min-width: 60em) {
+  .fl-expand[open]:has(> summary > .person-frame) { --text: min(44rem, 100% - 23rem); position: relative; min-height: 17rem; }
+  .fl-expand[open] > summary:has(> .person-frame), .fl-page .fl-expand[open]:has(> summary > .person-frame) > .fl-expand-body { max-width: var(--text); }
+  .fl-expand[open] > summary > .person-frame { position: absolute; top: 12px; left: calc(var(--text) + 2rem); width: 20rem; margin: 0; }
+}

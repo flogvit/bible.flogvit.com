@@ -7,7 +7,8 @@
 //             those who are only named there (Noah in Luke 17) after them.
 //             God, the Spirit and Jesus are there when the text names them (#428)
 //   stories   story -> up to three people, for its picture
-//   events    person -> the other one in each event of the life, or null
+//   events    person -> the other one in each event of the life, or null. For the
+//             packs: the site has a picture of the event itself
 //
 // Only ids, so they are the same for every language. They are read out of the
 // Norwegian text, which has every person and every story. The import makes them,

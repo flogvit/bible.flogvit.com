@@ -58,8 +58,8 @@
     "childrun": {"v": "f", "head": [0, -33, 6], "size": 0.86, "hand": [16, -36, 0]},
     "dance": {"v": "f", "head": [0, -51.6, 0], "hand": [-15, -61, 0], "waves": 1}
   },
-  "heads": ["beard", "long", "locks", "young", "curls", "bald", "veil", "hair", "band", "manband", "cloth", "turban", "cap", "crown", "oldcrown", "youngcrown", "queen", "helmet", "roman", "mitre", "priestcap", "nemes", "wig", "tallhat", "hood", "laurel", "shine"],
-  "over": ["mantle-f", "mantle-s", "royal-f", "royal-s", "armour-f", "armour-s", "sack-f", "sack-s", "ephod-f", "ephod-s", "priest-f", "priest-s", "wings", "wings-s", "wings-k"],
+  "heads": ["beard", "long", "locks", "young", "curls", "bald", "veil", "hair", "band", "manband", "cloth", "turban", "cap", "crown", "oldcrown", "youngcrown", "queen", "helmet", "roman", "mitre", "priestcap", "nemes", "wig", "tallhat", "hood", "laurel", "shine", "parted"],
+  "over": ["mantle-f", "mantle-s", "royal-f", "royal-s", "armour-f", "armour-s", "sack-f", "sack-s", "ephod-f", "ephod-s", "priest-f", "priest-s", "wings", "wings-s", "wings-k", "drape-f", "drape-s", "drape-t", "drape-k", "light"],
   "hand": {
     "staff": 0,
     "crook": 0,
@@ -184,7 +184,6 @@
     "l-beam": {"moves": 1},
     "l-smoke": {"moves": 1},
     "l-firesky": {},
-    "l-jesus": {"moves": 1, "foot": 1},
     "l-spirit": {"moves": 1},
     "l-dust": {"moves": 1, "foot": 1},
     "s-plain": {},
@@ -249,6 +248,7 @@
     "s-longtable": {},
     "s-wall": {},
     "s-curtain": {},
+    "s-redriver": {},
     "g-people": {"width": 100},
     "g-men": {"width": 96},
     "g-women": {"width": 80},
@@ -335,6 +335,7 @@
     "a-dogs": {"width": 70},
     "a-fox": {"width": 70},
     "a-deer": {"width": 52},
+    "a-elephant": {"width": 98, "back": [-6, -72]},
     "x-whaleinside": {"width": 140},
     "x-tree": {"width": 50},
     "x-oak": {"width": 92},
@@ -544,6 +545,8 @@
     "x-millstone": {"width": 50},
     "x-mountainburn": {"width": 146},
     "x-mountsplit": {"width": 150},
-    "x-globe": {"width": 62}
+    "x-globe": {"width": 62},
+    "x-lighthouse": {"width": 50},
+    "x-wallwindow": {"width": 74}
   }
 }

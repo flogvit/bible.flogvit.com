@@ -116,9 +116,6 @@
 .pe-story { max-width: 44rem; padding-top: 22px; }
 .pe-story h3 { margin: 0; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
 .pe-story .dt-text { margin-top: 10px; line-height: 1.6; }
-.pe-life .dt-path > li { border-bottom: 1px solid var(--line); }
-.pe-life .dt-path > li::before { display: none; }
-.dt-stop > .person-frame { margin-top: 3px; }
 
 @media (max-width: 359px) { .band-people { right: -58px; } }
 @media (min-width: 68.75em) {

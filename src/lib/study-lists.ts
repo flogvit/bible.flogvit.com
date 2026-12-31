@@ -202,8 +202,6 @@ export const familyOf = async (id: string): Promise<Family> => (await kept('fami
 export const chapterCast = async (book: number, chapter: number): Promise<string[]> => (await kept('chapters'))[`${book}-${chapter}`] ?? [];
 /** Who is in each story, by its slug: three at most, and nobody in many. */
 export const storyCasts = (): Promise<PersonLinks['stories']> => kept('stories');
-/** The other one in each event of a life. */
-export const eventCast = async (id: string): Promise<(string | null)[]> => (await kept('events'))[id] ?? [];
 
 export interface PlanRow {
   id: string;

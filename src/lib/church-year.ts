@@ -13,9 +13,11 @@ import {
   getReadingTextsWithSlots,
   type DayData,
   type DayReference,
+  type ReadingPart,
   type ReadingTextWithSlots,
 } from './bible.ts';
 import { colourIn, seasonColour, type LiturgicalColour } from './church-wheel.ts';
+import type { SceneKind } from './story-pictures.ts';
 import { keptPerLanguage } from './study-lists.ts';
 
 export type DayChoice = 'feast' | 'jewish';
@@ -175,6 +177,19 @@ export const dayBook = (entry: Pick<ChurchDay, 'date' | 'day'>): number => {
   const colour = colourOf(entry);
   return colour ? COLOUR_BOOK[colour] : (FESTIVAL_BOOK[entry.day?.id ?? ''] ?? PAGE_BOOK.churchYear);
 };
+
+/** The gospel that is read, or else the last of the texts. */
+export function mainReading(readings: ChurchDay['readings']): ReadingPart | undefined {
+  const parts = (readings[0]?.slots ?? []).flatMap((s) => s.options[0]?.parts ?? []).filter((p) => p.ranges.length > 0);
+  return parts.findLast((p) => p.ranges[0]!.book_id >= 40 && p.ranges[0]!.book_id <= 43) ?? parts.at(-1);
+}
+
+/** Whose picture a day has: its own, or on a Sunday without a name that of the gospel. */
+export function pictureOf({ day, readings }: { day?: { id: string }; readings: ChurchDay['readings'] }): { kind: SceneKind; id: string } {
+  if (day) return { kind: 'days', id: day.id };
+  const from = mainReading(readings)?.ranges[0];
+  return { kind: 'readings', id: from ? `${from.book_id}.${from.chapter}.${from.verse_start}` : '' };
+}
 
 /** The day of the year a date of the lectionary is, if it is one. */
 export async function churchDayOn(date: string): Promise<YearDay | undefined> {

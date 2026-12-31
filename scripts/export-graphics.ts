@@ -14,7 +14,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { getAllStories, getAllThemes, themeTitle } from '../src/lib/bible.ts';
+import { getAllDays, getAllStories, getAllThemes, getGospelParallels, getProphecies, getTimelineEventsWhere, themeTitle } from '../src/lib/bible.ts';
 import { bookName, booksData } from '../src/lib/books-data.ts';
 import { chapterPicture, pictureSvg } from '../src/lib/chapter-pictures.ts';
 import { coverVerse } from '../src/lib/covers.ts';
@@ -24,7 +24,7 @@ import { howAreYouTexts } from '../src/lib/how-are-you.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { pictureVerse } from '../src/lib/person-pictures.ts';
 import pictures from '../src/lib/person-pictures.json' with { type: 'json' };
-import { sceneSvg, storyPicture } from '../src/lib/story-pictures.ts';
+import { sceneLines, scenePicture, sceneSvg, type SceneKind } from '../src/lib/story-pictures.ts';
 import { people } from '../src/lib/study-lists.ts';
 import { themePicture } from '../src/lib/theme-pictures.ts';
 import { PATHS } from '../src/views/icons.tsx';
@@ -40,7 +40,7 @@ const SOURCES = [
   'public/css/covers.css', 'public/css/people.css', 'public/css/sky.css', 'public/js/chapter-lines.js',
   'src/lib/person-pictures.json', 'src/lib/cover-verses.json', 'src/lib/theme-pictures.json', 'src/views/tribe-signs.ts', 'src/views/person.tsx', 'scripts/export-graphics.ts',
   'src/views/icons.tsx', 'src/views/chapter-figures.tsx', 'public/css/figures.css', 'scripts/export-figures.ts',
-  'public/img/scenes.svg', 'public/css/scenes.css', 'src/lib/story-pictures.json', 'src/lib/story-pictures.ts', 'src/lib/scene-parts.json', 'src/lib/scene-looks.ts', 'src/lib/scene-things.ts',
+  'public/img/scenes.svg', 'public/css/scenes.css', 'src/lib/story-pictures.json', 'src/lib/scene-pictures.json', 'src/lib/story-pictures.ts', 'src/lib/scene-parts.json', 'src/lib/scene-looks.ts', 'src/lib/scene-things.ts',
   'src/lib/walk-stops.ts', 'src/lib/walk.ts', 'src/views/walk-gates.ts', 'public/js/walk-world.js', 'public/js/walk-scenery.js', 'scripts/export-walk.ts',
   'src/lib/walk-tales.ts', ...Object.keys(TALES).flatMap((id) => [`public/img/tales/${id}.svg`, `public/js/tales/${id}.js`]),
 ];
@@ -68,14 +68,11 @@ const LIGHTS = Object.fromEntries(
   [...read('public/css/sky.css').matchAll(/\.sky\[data-light='([\w-]+)'\]\s*\{([^}]*)\}/g)].map(([, light, body]) => [light!, { ...declared(body!), background: body!.match(/background:\s*(#\w+)/)![1]! }]),
 );
 export const book = (id: number): Vars => CLASSES.get(`book-${id}`)!;
-/** The colours of a cloth: a book's, or one of the two the walk has of its own (walk.css). */
+/** The colours of a cloth: a class, or the gate of what is to come (walk.css). */
 function classOf(name: string): Vars {
-  const own = { come: '#come .walk-gate', 'is-between': '.walk-gate.is-between' }[name];
-  if (!own) return CLASSES.get(name)!;
-  const css = read('public/css/walk.css');
-  const at = css.indexOf(`${own} {`);
-  if (at < 0) throw new Error(`walk.css has no colours for ${own}`);
-  return declared(css.slice(at + own.length + 2, css.indexOf('}', at)));
+  if (name !== 'come') return CLASSES.get(name)!;
+  const [, body] = read('public/css/walk.css').match(/^#come \.walk-gate \{([^}]*)\}/m)!;
+  return declared(body!);
 }
 
 // ── From the page's SVG to a file ──
@@ -219,6 +216,11 @@ export async function drawings(): Promise<(Drawn & { svg: string })[]> {
     }
   }
 
+  // The time between the testaments has no book, and a cover of its own.
+  const between = symbol('covers', 'cover-between');
+  const colours = CLASSES.get('is-between')!;
+  out.push({ file: 'covers/between-the-testaments.svg', kind: 'cover', title: 'Between the testaments', verse: verse(4, 24, 17), svg: file('Between the testaments', between.viewBox, still(withSymbols(between.inside, 'covers'), colours), colours['--a']) });
+
   const found = await people();
   for (const id of Object.keys(pictures).sort()) {
     const [person] = found([id]);
@@ -241,15 +243,33 @@ export async function drawings(): Promise<(Drawn & { svg: string })[]> {
     out.push({ file: `themes/${theme}.svg`, kind: 'theme', title, verse: verse(from, chapter, v), svg: file(title, viewBox, still(inside, book(from)), ground(from)) });
   }
 
-  for (const story of await getAllStories('en')) {
-    const own = storyPicture(story.slug);
-    if (!own) continue;
+  const scene = (kind: SceneKind, one: string, id: string, title: string) => {
+    const own = scenePicture(kind, id);
+    if (!own) return;
     const [from, chapter, v] = own.verse;
     const vars = { ...book(from), ...CLASSES.get('scene'), ...(own.night && from >= 40 && from <= 44 ? GOLD_AT_NIGHT : {}) };
     out.push({
-      file: `stories/${story.slug}.svg`, kind: 'story', title: story.title, ...(v && { verse: verse(from, chapter, v) }),
-      svg: file(story.title, '0 0 160 120', still(sceneSvg(own.parts), vars), vars['--a']),
+      file: `${kind}/${id}.svg`, kind: one, title, ...(v && { verse: verse(from, chapter, v) }),
+      svg: file(title, '0 0 160 120', still(sceneSvg(own.parts), vars), vars['--a']),
     });
+  };
+  for (const story of await getAllStories('en')) scene('stories', 'story', story.slug, story.title);
+  // Many of the others have the picture of a story: what is here is what was drawn for them.
+  const events = (await Promise.all((['bible', 'books'] as const).map(async (type) => (await getTimelineEventsWhere(type, () => true, Infinity, 'en')).events))).flat();
+  const titles: [SceneKind, one: string, Map<string, string>][] = [
+    ['days', 'day', new Map((await getAllDays('en')).map((day) => [day.id, day.name]))],
+    ['readings', 'reading', new Map()],
+    ['events', 'event', new Map(events.map((event) => [event.id, event.title]))],
+    ['prophecies', 'prophecy', new Map((await getProphecies('en')).map((prophecy) => [prophecy.id, prophecy.title]))],
+    ['parallels', 'parallel', new Map((await getGospelParallels('en')).map((parallel) => [parallel.id, parallel.title]))],
+    ['moments', 'moment', new Map()],
+  ];
+  for (const [kind, one, title] of titles) {
+    for (const [id, line] of Object.entries(sceneLines[kind])) {
+      const [from, chapter, v] = id.split('.').map(Number);
+      const plain = kind === 'readings' ? verse(from!, chapter!, v!) : id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+      if (!line.startsWith('=')) scene(kind, one, id, title.get(id) ?? plain);
+    }
   }
 
   // «How are you?»: the house in its weathers, and the answers that have a picture of their own.

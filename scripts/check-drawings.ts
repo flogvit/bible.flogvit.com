@@ -7,10 +7,12 @@
 
 import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { createApp } from '../src/app.ts';
-import { getAllStories, getAllThemes, getVerse, getVerses, initBooks, type StoryData, type ThemeData } from '../src/lib/bible.ts';
+import { getAllPersonsData, getAllStories, getAllThemes, getGospelParallels, getProphecies, getReadingTextsByDate, getReadingTextsWithSlots, getTimelineEventsWhere, getVerse, getVerses, initBooks, type StoryData, type ThemeData } from '../src/lib/bible.ts';
 import { booksData } from '../src/lib/books-data.ts';
+import { churchDayOn, comingChurchDays, pictureOf } from '../src/lib/church-year.ts';
 import { coverVerse } from '../src/lib/covers.ts';
-import { scene, storyLines } from '../src/lib/story-pictures.ts';
+import { lifePictures } from '../src/lib/life-pictures.ts';
+import { scene, sceneLines, scenePicture, storyLines, type SceneKind } from '../src/lib/story-pictures.ts';
 import { themePicture } from '../src/lib/theme-pictures.ts';
 import { FLOOD, GENERATIONS, ISRAEL, JUDAH, LIVES } from '../src/views/chapter-figures.tsx';
 import { TRIBES } from '../src/views/tribe-signs.ts';
@@ -83,6 +85,57 @@ test('every story has a picture, drawn from one of its own verses', async () => 
   }
   const slugs = new Set(stories.map((story) => story.slug));
   for (const slug of Object.keys(storyLines)) if (!slugs.has(slug)) wrong.push(`${slug} has a picture, and is not a story any more: give the line its new name (STORY_SLUG_ALIASES)`);
+  expect(wrong).toEqual([]);
+});
+
+/** What else has a picture made in the same way, and the verses each is about. */
+async function others(): Promise<{ kind: SceneKind; id: string; about: Passage[] }[]> {
+  const events = [...(await getTimelineEventsWhere('bible', () => true, Infinity, 'nb')).events, ...(await getTimelineEventsWhere('books', () => true, Infinity, 'nb')).events];
+  // Every date there are readings for, and the days that are not in the lectionary.
+  const lives = await Promise.all((await getAllPersonsData('nb')).map((person) => lifePictures(person.id, person.keyEvents)));
+  const dates = await Promise.all([...new Set((await getReadingTextsWithSlots('nb')).map((r) => r.date))].map(async (date) => ({ day: await churchDayOn(date), readings: await getReadingTextsByDate(date, 'nb') })));
+  return [
+    ...events.map(({ id, references = [] }) => ({ kind: 'events' as const, id, about: references })),
+    ...(await getProphecies('nb')).map((p) => ({ kind: 'prophecies' as const, id: p.id, about: [p.prophecy, ...p.fulfillments] })),
+    ...(await getGospelParallels('nb')).map((p) => ({ kind: 'parallels' as const, id: p.id, about: Object.values(p.passages ?? {}) })),
+    ...lives.flat().filter((picture) => picture?.kind === 'moments').map((picture) => ({ ...picture!, about: [] })),
+    ...[...dates, ...(await comingChurchDays('2026-01-01', 'nb'))].map(({ day, readings }) => ({
+      ...pictureOf({ day, readings }),
+      about: [
+        ...(day?.references ?? []).map((r) => ({ book_id: r.bookId, chapter: r.chapterId, verse_start: r.fromVerseId, verse_end: r.toVerseId })),
+        ...readings.flatMap((r) => r.slots.flatMap((s) => s.options.flatMap((o) => o.parts.flatMap((p) => p.ranges)))),
+      ],
+    })),
+  ];
+}
+interface Passage { book_id: number; chapter: number; verse_start: number; verse_end: number | null }
+
+/** Two prophecies have the verses of an English Bible (Mal 4), and are left out of the base until that is right in free-bible. */
+const WAITING = ['prophecies/elijah-returns', 'prophecies/judgment-day'];
+
+test('the days, the events, the prophecies and the parallels have pictures, drawn from verses they are about', async () => {
+  const wrong: string[] = [];
+  const there = Map.groupBy(await others(), ({ kind, id }) => `${kind}/${id}`);
+  for (const [name, all] of there) {
+    const { kind, id } = all[0]!;
+    const picture = scenePicture(kind, id);
+    if (!picture) wrong.push(`${name} has no picture, or a line that cannot be read`);
+    // One with the picture of a story tells the same, and not always in the same book.
+    else if (!sceneLines[kind][id]!.startsWith('=')) {
+      const [book, chapter, verse] = picture.verse;
+      const at = (ch: number, v: number) => ch * 1000 + v;
+      const verses = all.flatMap(({ about }) => about).filter((v) => v.book_id === book);
+      // An event that goes over chapters has its first and its last verse, and a letter that is written has its first.
+      const [first, last] = kind === 'events' ? [Math.min(...verses.map((v) => at(v.chapter, v.verse_start))), Math.max(...verses.map((v) => at(v.chapter, v.verse_end ?? v.verse_start)))] : [];
+      const inIt = first ? first === at(1, 1) || (first <= at(chapter, verse) && at(chapter, verse) <= last!)
+        // The lectionary numbers a few chapters one verse off from us.
+        : verses.some((v) => v.chapter === chapter && v.verse_start - 1 <= verse && verse <= (v.verse_end ?? v.verse_start) + 1);
+      if (all.some(({ about }) => about.length) && !inIt) wrong.push(`${name}: ${book} ${chapter},${verse} is not in it`);
+    }
+  }
+  for (const [kind, lines] of Object.entries(sceneLines)) {
+    for (const id of Object.keys(lines)) if (kind !== 'stories' && !there.has(`${kind}/${id}`) && !WAITING.includes(`${kind}/${id}`)) wrong.push(`${kind}/${id} has a picture, and is nowhere`);
+  }
   expect(wrong).toEqual([]);
 });
 

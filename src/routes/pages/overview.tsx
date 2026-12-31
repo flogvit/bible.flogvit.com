@@ -16,10 +16,12 @@ import { find } from '../../lib/study-lists.ts';
 import { periodYears } from '../../lib/timeline.ts';
 import { ERAS } from '../../lib/lifetimes.ts';
 import { Lifetimes } from '../../views/lifetimes.tsx';
+import { PEOPLE_CSS } from '../../views/person.tsx';
+import { sceneBand, ScenePicture, SCENES_CSS } from '../../views/story.tsx';
 import { walkWords } from '../../lib/walk-words.ts';
 import { metaText } from '../../lib/meta-text.ts';
 import { walkShareCard } from '../../lib/share-card.ts';
-import { PAGE_BOOK, PERIOD_BOOK } from '../../lib/covers.ts';
+import { clothClass, PAGE_BOOK, periodCover } from '../../lib/covers.ts';
 import { arcPath, BASE, bookLine } from '../../lib/prophecy-arcs.ts';
 import { verseRefBook, verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
 import { bookAbbrByShort, gospelName, GOSPELS } from '../../lib/books-data.ts';
@@ -354,10 +356,10 @@ r.get('/profetier', async (c) => {
       wide
       title={`${t('pr.title')} — FLOGVIT.bible`}
       description={t('pr.meta')}
-      styles={[...DETAIL_STYLES, 'prophecies.css']}
+      styles={[...DETAIL_STYLES, 'prophecies.css', PEOPLE_CSS, SCENES_CSS]}
       scripts={[FELLES_JS, 'tagging.js', 'prophecies.js']}
     >
-      <div class="fl-page">
+      <div class="fl-page" data-live-list>
         <figure class="pr-arcs">
           <svg viewBox="0 0 1000 152" preserveAspectRatio="none" role="img" aria-label={t('pr.arcs')}>
             {bookLine.map((b) => (
@@ -382,6 +384,8 @@ r.get('/profetier', async (c) => {
           <Section title={g.name} group={g.id}>
             {g.rows.map((p) => (
               <ExpandRow
+                id={p.id}
+                cover={<ScenePicture kind="prophecies" id={p.id} book={p.prophecy.book_id} cls="person-day" />}
                 name={p.title}
                 attrs={{ 'data-prophecy': p.id }}
                 line={
@@ -429,10 +433,10 @@ r.get('/paralleller', async (c) => {
       wide
       title={`${t('pa.title')} — FLOGVIT.bible`}
       description={t('pa.meta')}
-      styles={[FELLES_CSS, 'parallels.css']}
+      styles={[FELLES_CSS, 'parallels.css', PEOPLE_CSS, SCENES_CSS]}
       scripts={[FELLES_JS]}
     >
-      <div class="fl-page pa-page">
+      <div class="fl-page pa-page" data-live-list>
         <GroupChips
           label={t('common.allParts')}
           all={t('common.allParts')}
@@ -452,7 +456,10 @@ r.get('/paralleller', async (c) => {
             <h2>{s.name}</h2>
             {s.rows.map((p) => (
               <a class="pa-row" href={lhref(`/paralleller/${p.id}`)}>
-                <span class="fl-row-name">{p.title}</span>
+                <span class="pa-event">
+                  <ScenePicture kind="parallels" id={p.id} book={passagesOf(p)[0]?.book_id} cls="person-day" />
+                  <span class="fl-row-name">{p.title}</span>
+                </span>
                 <span class="pa-cells">
                   {GOSPELS.map((g, i) => {
                     const passage = p.passages?.[g];
@@ -487,15 +494,16 @@ r.get('/paralleller/:id', async (c) => {
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({
-        book: passages[0]?.book_id ?? PAGE_BOOK.parallels,
         title: parallel.title,
         sub: passages.map(passageLabel).join(' · '),
+        open: true,
         back: { href: '/paralleller', label: t('nav.parallels') },
+        ...sceneBand('parallels', parallel.id, passages[0]?.book_id ?? PAGE_BOOK.parallels),
       })}
       title={`${parallel.title} — ${t('pa.title')} — FLOGVIT.bible`}
       description={(parallel.notes && metaText(parallel.notes)) || t('pa.meta')}
       wide
-      styles={[FELLES_CSS, 'parallels.css']}
+      styles={[...DETAIL_STYLES, 'parallels.css', PEOPLE_CSS, SCENES_CSS]}
       scripts={[FELLES_JS, 'parallels.js']}
     >
       <div class="container">
@@ -553,7 +561,7 @@ function EventRows({ events, minorToo }: { events: TimelineEvent[]; minorToo?: b
                 {e.year_display}
               </h2>
             )}
-            <ExpandRow id={e.id} name={e.title} minor={!major}>
+            <ExpandRow id={e.id} cover={<ScenePicture kind="events" id={e.id} cls="person-day" />} name={e.title} minor={!major}>
               {e.description && <p class="tl-text">{e.description}</p>}
               <p class="tl-refs">
                 {(e.references ?? []).map((ref) => (
@@ -584,13 +592,13 @@ const OPENED = 8;
 /** A period as a layer in the ground: the longer it was, the thicker. It opens to the important events. */
 function Layer({ id, name, events }: { id: string; name: string; events: TimelineEvent[] }) {
   const t = tCtx();
-  const book = PERIOD_BOOK[id];
+  const cover = periodCover(id);
   const major = events.filter((e) => e.importance === 'major');
   return (
-    <details class={book ? `tl-layer book-${book}` : 'tl-layer is-between'} style={`--years:${yearsOf(events)}`}>
+    <details class={`tl-layer ${clothClass(cover)}`} style={`--years:${yearsOf(events)}`}>
       <summary>
         <span class="tl-layer-in">
-          {book && <CoverArt book={book} />}
+          <CoverArt book={cover} />
           <span class="tl-layer-name">
             <span class="tl-name">{name}</span>
             <span class="tl-line">{`${periodYears(t, events)} · ${t('tl.count', { n: events.length })}`}</span>
@@ -609,8 +617,11 @@ function Layer({ id, name, events }: { id: string; name: string; events: Timelin
         <div class="tl-events">
           {major.slice(0, OPENED).map((e) => (
             <a class="tl-event" href={lhref(`/tidslinje/${id}#${e.id}`)}>
-              <span class="fl-row-name">{e.title}</span>
-              {e.year_display && <span class="fl-row-end">{e.year_display}</span>}
+              <ScenePicture kind="events" id={e.id} cls="person-theme" later />
+              <span class="tl-event-text">
+                <span class="fl-row-name">{e.title}</span>
+                {e.year_display && <span class="fl-row-end">{e.year_display}</span>}
+              </span>
             </a>
           ))}
         </div>
@@ -656,11 +667,11 @@ r.get('/tidslinje', async (c) => {
       title={`${t('tl.title')} — FLOGVIT.bible`}
       description={t('tl.meta')}
       noindex={query.length > 0}
-      styles={[FELLES_CSS, 'timeline.css']}
+      styles={[FELLES_CSS, 'timeline.css', PEOPLE_CSS, SCENES_CSS]}
       scripts={[FELLES_JS]}
     >
       {query ? (
-        <div class="fl-page">
+        <div class="fl-page" data-live-list>
           {search}
           <ListResult>
             <Hits query={query} n={hits.length} none={t('tl.noMatch')} />
@@ -753,7 +764,7 @@ r.get('/tidslinje/:period', async (c) => {
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({
-        book: PERIOD_BOOK[period.id] ?? PAGE_BOOK.timeline,
+        book: periodCover(period.id),
         title: period.name,
         sub: `${periodYears(t, own)} · ${t('tl.count', { n: own.length })}`,
         back: { href: '/tidslinje', label: t('nav.timeline') },
@@ -761,10 +772,10 @@ r.get('/tidslinje/:period', async (c) => {
       wide
       title={`${period.name} — ${t('tl.title')} — FLOGVIT.bible`}
       description={`${period.name}. ${period.description ?? ''}`}
-      styles={[FELLES_CSS, 'timeline.css']}
+      styles={[FELLES_CSS, 'timeline.css', PEOPLE_CSS, SCENES_CSS]}
       scripts={[FELLES_JS]}
     >
-      <div class="fl-page tl-period">
+      <div class="fl-page tl-period" data-live-list>
         <div class="fl-head">
           <a class="fl-link" href={lhref(`/tidslinje/vandring#${period.id}`)}>{t('walk.there')}</a>
           <label class="tl-all">

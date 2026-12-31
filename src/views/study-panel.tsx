@@ -22,7 +22,7 @@ import { InlineRefs } from './inline-refs.tsx';
 import { Markdown } from './markdown.tsx';
 import { FilmList, filmsRow } from './films.tsx';
 import { PersonFace } from './person.tsx';
-import { StoryPicture } from './story.tsx';
+import { ScenePicture, StoryPicture } from './story.tsx';
 import { ThemePicture } from './theme.tsx';
 import { SongList } from './songs.tsx';
 import { verseUrl } from './verse-display.tsx';
@@ -201,6 +201,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
           <DrillRow id="tidslinje" title={t('nav.timeline')} count={data.timelineEvents.length} line={names(data.timelineEvents.map((e) => e.title))}>
             {data.timelineEvents.map((e) => (
               <div class="fl-item">
+                <ScenePicture kind="events" id={e.id} cls="person-day" later />
                 <h3 class="rd-sub">{e.title}</h3>
                 {e.year_display && <p class="rd-list-note">{e.year_display}</p>}
                 {e.description && (
@@ -239,6 +240,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
           <DrillRow id="paralleller" title={t('rd.parallels')} count={data.parallels.length} line={names(data.parallels.map((p) => p.title))}>
             {data.parallels.map((p) => (
               <div class="fl-item">
+                <ScenePicture kind="parallels" id={p.id} cls="person-day" later />
                 <h3 class="rd-sub"><a href={lhref(`/paralleller/${p.id}`)}>{p.title}</a></h3>
                 {p.notes && <p class="fl-item-note">{p.notes}</p>}
                 <p class="rd-refs">
@@ -276,8 +278,10 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
             <ul class="rd-list">
               {data.chapterProphecies.map((p) => (
                 <li>
-                  <a href={lhref(`/profetier#${p.id}`)}>{p.title}</a>
-                  {p.category?.name && <span class="rd-list-note">{p.category.name}</span>}
+                  <a class="rd-person" href={lhref(`/profetier#${p.id}`)}>
+                    <ScenePicture kind="prophecies" id={p.id} cls="person-theme" later />
+                    <span>{p.title}{p.category?.name && <small class="rd-list-note">{p.category.name}</small>}</span>
+                  </a>
                 </li>
               ))}
             </ul>
