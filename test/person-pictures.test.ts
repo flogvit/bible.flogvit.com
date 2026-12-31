@@ -53,9 +53,9 @@ describe('the pictures', () => {
     expect([...missing]).toEqual([]);
   });
 
-  test('no two people look the same, but for the names of Jesus and of the devil', () => {
+  test('no two people look the same, but for the names of the devil', () => {
     const like = Map.groupBy(Object.entries(pictures), ([, line]) => line.slice(0, line.lastIndexOf(';')));
-    const same = [...like.values()].filter((people) => people.length > 1 && !/whole-(cross-at-dawn|serpent)/.test(people[0]![1]));
+    const same = [...like.values()].filter((people) => people.length > 1 && !/whole-serpent/.test(people[0]![1]));
     expect(same.map((people) => people.map(([id]) => id))).toEqual([]);
   });
 

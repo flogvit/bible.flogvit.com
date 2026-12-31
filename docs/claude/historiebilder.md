@@ -3,7 +3,9 @@
 Every story on `/historier` has a picture of its own: a scene from one of its verses, put
 together from parts. The book of that verse gives the land and the page their colour
 (`farge-og-omslag.md`). It stands in the lists, on the parts of the Bible, in the band of
-the story, on the card in the search and in the study panel.
+the story, on the card in the search and in the study panel. The days of the church year,
+the events on the timeline, the prophecies, what the Gospels tell together and the events
+in a life have theirs in the same way (below).
 
 ## Where things live
 
@@ -60,22 +62,68 @@ picture is 160 wide and 120 high, and people stand at `y` 110.
 What stands higher up is further away and becomes smaller by itself. What hangs in the air
 and what is held needs a larger number to be seen (`openscroll@122,44*3.6`).
 
+## The days, the events, the prophecies and the parallels
+
+**`src/lib/scene-pictures.json`** has the same lines for what is not a story:
+
+| kind | its id | stands |
+|---|---|---|
+| `days` | the day (`julaften`) | in the list of the church year, and in the band of the day |
+| `readings` | where the gospel of a Sunday without a name begins (`43.10.11`) | the same |
+| `events` | the event (`pentecost`), or one on the timeline of a book (`40.matthew-gethsemane`) | on the timeline, in the search and the study panel |
+| `prophecies` | the prophecy | in its row, the search and the study panel |
+| `parallels` | the parallel | in its row and its band, the search and the study panel |
+| `moments` | a name for it (`into-the-ark`) | in a life, where nothing else tells it |
+
+- **A line that begins with `=` borrows a picture**: `=david-og-goliat` is that of the story,
+  `=events/pentecost` that of the event. Most of them do. One has a line of its own where no
+  story shows the moment, or where two in the same list would be alike.
+- **In the code** it is `<ScenePicture kind="events" id={e.id} />`, and `sceneBand()` for a band.
+  `StoryPicture` and `storyBand()` are the same for a story.
+- **What is new in free-bible** has the people of the day (`day-casts.json`) or a cover until
+  it has a line. `bun test ./scripts/check-drawings.ts` says which.
+- **A row that opens shows its picture large**: `ExpandRow` with the picture as its `cover`.
+- **A life (`/personer/<id>`) finds its own pictures** by the verses
+  (`src/lib/life-pictures.ts`): each event has that of the story, the event or the moment
+  that tells it, and none comes twice. Of two that tell the same, the one with the person in
+  it comes first. Nobody chooses, so a new person has them too. To give an event a picture,
+  write a line in `moments` with one of its verses.
+- **An event without one has the picture of its chapter.** Ten are without on purpose:
+  killing and abuse. Nobody's portrait stands there: no victim has the face of the one who did it.
+
 ## What a picture shows
 
 - What must be seen is inside 12 to 148 and 12 to 114, and is understood at 110 px, the width
   of a tile on a phone: one moment, two or three figures, one thing that tells it.
-- Faces have no features. God and Jesus are light, the Spirit is a dove, and the child in the
-  manger has a light where the face is. Nobody is hurt or dies in a picture: a battle is an
-  empty helmet, a death is those who mourn. Where somebody takes his own life the picture is
-  from another part of the story and shows nothing of how.
+- Faces have no features. God is light and never a person, and the Spirit is a dove. Nobody is
+  hurt or dies in a picture: a battle is an empty helmet, a death is those who mourn. Where
+  somebody takes his own life the picture is from another part of the story and shows nothing
+  of how.
 - It moves by the clock in `live.css`, a little, and rests as it was drawn. A new part has
   `var(--sway,0)`, `var(--lean,0)`, `var(--glow,0)` … as the others do; always the `,0`.
 - Land, sea and sky go on to `-2400` and `2600`: in the band the picture is as wide as the
   window. A room ends with its walls.
 
+## Jesus
+
+Jesus is a person among the others, and the same man everywhere: a white robe, a blue mantle
+over one shoulder, hair parted in the middle, a short beard. A soft light round him says who he
+is. It comes by itself with the name (`light` in `scene-looks.ts`), and it is all that shines.
+
+- **He does what he does in the verse**: `jesus.bless@44`, `.talk`, `.reach`, `.tend`, `.sittalk`,
+  `.walk`, `.fold` before the council, `.ride^colt`. `jesus@44` alone only stands there.
+- **High in the picture he becomes small, as everyone does**, and needs a larger number:
+  `jesus.raise@80,64*1.55` with a cloud before his feet.
+- The child is `+lightchild` in somebody's arms and `manger` in the stable; the boy is
+  `jesus.child:young,bare`. The risen one in Revelation has other clothes, but the light stays:
+  `jesus.preach:linen/saffron,h5,bare`.
+- **The cross is empty.** Where he suffers, he stands with folded hands.
+- In the drawings of the themes he is the same figure, with the colours written in:
+  `bun scripts/story-picture-sheet.ts figure jesus.bless`.
+
 ## How it reaches the reader
 
-- **Where there are many** the parts come from `scenes.svg` and `things.svg` (93 and 76 kB on
+- **Where there are many** the parts come from `scenes.svg` and `things.svg` (95 and 76 kB on
   the way, once), and a picture is 0.7 kB in the page. In the study panel they are fetched
   when the reader opens the list (`later`).
 - **Each picture in a list is a layer of its own** (`will-change` in `people.css`). Without it

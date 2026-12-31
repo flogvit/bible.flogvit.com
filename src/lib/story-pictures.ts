@@ -3,8 +3,12 @@
 // story-pictures.json has one line for each story: `verse|part part part …`, from the
 // back to the front. How a line is written: docs/claude/historiebilder.md. The parts and
 // where a head or a hand goes on each: scene-parts.json.
+//
+// scene-pictures.json has the same for the days of the church year, the events on the
+// timeline, the prophecies and what the Gospels tell together.
 
-import pictures from './story-pictures.json' with { type: 'json' };
+import stories from './story-pictures.json' with { type: 'json' };
+import others from './scene-pictures.json' with { type: 'json' };
 import partsFile from './scene-parts.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { drawn } from './chapter-pictures.ts';
@@ -13,7 +17,9 @@ import { recipe } from './person-pictures.ts';
 import { LOOKS } from './scene-looks.ts';
 import { THINGS } from './scene-things.ts';
 
-const LINES = pictures as Record<string, string>;
+/** What has such a picture. `readings`: a Sunday without a day of its own, by where its gospel begins (`43.10.11`). */
+export type SceneKind = 'stories' | keyof typeof others;
+export const sceneLines: Record<SceneKind, Record<string, string>> = { stories, ...others };
 
 interface Pose { v: 'f' | 's' | 'b'; head: [number, number, number]; size?: number; hand?: [number, number, number]; hand2?: [number, number, number]; waves?: 1; front?: 1 }
 interface Part { moves?: 1; foot?: 1; width?: number; back?: [number, number]; lying?: [number, number] }
@@ -36,6 +42,9 @@ const SIZE = 1.2;
 const depth = (y: number) => SIZE * Math.max(0.3, 1 + (y - GROUND) * 0.011);
 /** What is in the air. */
 const FLIES = ['a-eagle', 'a-eagle2', 'a-dove', 'a-dovebranch', 'a-raven', 'a-ravenbread', 'a-ravens', 'a-locusts', 'x-scrollfly', 'x-stars7'];
+
+/** Poses near the ground, from the front and from the side. */
+const DRAPED = { t: ['sit', 'sitsad', 'sittalk', 'sitraise'], k: ['kneel', 'plead', 'kneelgive', 'tend', 'kneelsad'] };
 
 interface Look { classes: string; head: string; over: string[] }
 const COLOURS = ['wool', 'linen', 'sand', 'brown', 'red', 'blue', 'green', 'purple', 'saffron', 'grey', 'black', 'teal', 'rust', 'rose'];
@@ -83,8 +92,8 @@ export function lookOf(who: string, options: string[]): Look | null {
     const [a, b] = option.split('/') as [string, string?];
     if (COLOURS.includes(a) || (a === '' && b)) { if (a) robe = a; if (b) cloth = b; }
     else if (HEADS.includes(a)) head = a;
-    else if (OVER.includes(a) || OVER.includes(`${a}-f`)) over = a === 'wings' ? [...over, a] : [...over.filter((o) => o === 'wings'), a];
-    else if (a === 'bare') over = [];
+    else if (OVER.includes(a) || OVER.includes(`${a}-f`)) over = a === 'wings' ? [...over, a] : [...over.filter((o) => o === 'wings' || o === 'light'), a];
+    else if (a === 'bare') over = over.filter((o) => o === 'light');
     else if (/^s[1-5]$/.test(a)) skin = a[1]!;
     else if (/^h[1-6]$/.test(a)) hair = a[1]!;
     else throw new Error(`does not know ${option}`);
@@ -101,6 +110,8 @@ function figure(poseName: string, look: Look, held: string[], moves: number): No
   const inside: Node[] = [];
   const angel = look.over.includes('wings');
   const kneeling = pose.head[1] > -47;
+  // Jesus has a soft light round him.
+  if (look.over.includes('light')) inside.push({ id: 'o-light', at: put(pose.head[0], pose.head[1], pose.size ?? 1) });
   if (angel) inside.push({ id: kneeling ? 'o-wings-k' : pose.v === 's' ? 'o-wings-s' : 'o-wings' });
   // A spear is held at the side, and what is carried lies on the shoulder behind the head.
   const behind = held.length > 0 && (poseName === 'guard' || poseName === 'carry');
@@ -112,7 +123,9 @@ function figure(poseName: string, look: Look, held: string[], moves: number): No
   if (behind) inside.push(grip(held[0]!, pose.hand!));
   inside.push({ id: `b-${poseName}` });
   const side = pose.v === 's' ? 's' : 'f';
-  if (!kneeling) for (const over of look.over) if (over !== 'wings' && poseName !== 'throne' || (over === 'royal' && poseName.startsWith('throne'))) if (OVER.includes(`${over}-${side}`)) inside.push({ id: `o-${over}-${side}` });
+  if (!kneeling) for (const over of look.over) if (!['wings', 'light'].includes(over) && poseName !== 'throne' || (over === 'royal' && poseName.startsWith('throne'))) if (OVER.includes(`${over}-${side}`)) inside.push({ id: `o-${over}-${side}` });
+  // The mantle over one shoulder is drawn for those who sit and those who kneel too.
+  if (kneeling && look.over.includes('drape')) for (const [way, names] of Object.entries(DRAPED)) if (names.includes(poseName)) inside.push({ id: `o-drape-${way}` });
   inside.push({ id: `h-${look.head}-${pose.v}`, at: put(pose.head[0], pose.head[1], pose.size ?? 1, false, pose.head[2]) });
   const rest = behind ? held.slice(1) : held;
   rest.forEach((name, i) => {
@@ -124,9 +137,15 @@ function figure(poseName: string, look: Look, held: string[], moves: number): No
   return { cls: `sc-${'abc'[moves % 3]}${held.length && pose.waves ? ' sc-still' : ''} ${look.classes}`, inside };
 }
 
+/** The verse a line is drawn from: `9.17.49|…`, `40.25.14-17|…`. */
+export function sceneVerse(line: string): StoryVerse {
+  const [ref, end] = line.split('|')[0]!.split('-');
+  return [...ref!.split('.').map(Number), ...(end ? [Number(end)] : [])] as StoryVerse;
+}
+
 /** A line as a list of parts. Throws, with the word that is wrong, so a bad line is found when it is checked. */
 export function scene(line: string): { verse: StoryVerse; parts: Node[]; night: boolean } {
-  const [verse, words = ''] = line.split('|') as [string, string?];
+  const [, words = ''] = line.split('|') as [string, string?];
   const parts: Node[] = [];
   let night = false;
   words.split(' ').filter(Boolean).forEach((word, i) => {
@@ -188,8 +207,7 @@ export function scene(line: string): { verse: StoryVerse; parts: Node[]; night: 
       throw new Error(`«${word}» ${(error as Error).message}`);
     }
   });
-  const [ref, end] = verse.split('-');
-  return { verse: [...ref!.split('.').map(Number), ...(end ? [Number(end)] : [])] as StoryVerse, parts, night };
+  return { verse: sceneVerse(line), parts, night };
 }
 
 let drawings: Map<string, string> | undefined;
@@ -218,16 +236,32 @@ export function sceneSvg(parts: Node[], files?: { scenes: string; things: string
     .join('');
 }
 
+/** How many times a picture is borrowed on, from a reading to an event to a story. */
+const BORROWED = 3;
+/** The line of a picture. `=david-og-goliat` is the picture of that story, and `=events/pentecost` that of the event. */
+export function sceneLine(kind: SceneKind, id: string): string {
+  let [of, name] = [kind, id];
+  // Not by calling itself: two that borrow from each other would go on for ever.
+  for (let i = 0; i <= BORROWED; i++) {
+    const line = Object.hasOwn(sceneLines[of], name) && sceneLines[of][name];
+    if (!line) throw new Error(`there is no picture of ${of}/${name}`);
+    if (!line.startsWith('=')) return line;
+    const [first, second] = line.slice(1).split('/') as [string, string?];
+    [of, name] = second ? [first as SceneKind, second] : ['stories', first];
+  }
+  throw new Error(`${kind}/${id} is borrowed too many times`);
+}
+
 /**
  * Null for a story that is newer than the pictures, and for a line with a mistake in it:
  * a drawing never takes a page down. scripts/check-drawings.ts and the tests say which.
  */
-export function storyPicture(slug: string): ReturnType<typeof scene> | null {
-  if (!Object.hasOwn(LINES, slug)) return null;
+export function scenePicture(kind: SceneKind, id: string): ReturnType<typeof scene> | null {
   try {
-    return scene(LINES[slug]!);
+    return scene(sceneLine(kind, id));
   } catch {
     return null;
   }
 }
-export const storyLines = LINES;
+export const storyPicture = (slug: string) => scenePicture('stories', slug);
+export const storyLines = sceneLines.stories;

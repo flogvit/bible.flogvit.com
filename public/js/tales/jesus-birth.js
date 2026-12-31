@@ -1,8 +1,8 @@
 // The birth of Jesus, Luke 2, as it is told at its stop on the walk (docs/claude/vandring.md):
 // an order goes out to all the world, and everyone goes home, each to his own town. Where these two
 // come there is no room. Then a light in a stable, and it ends on the map it began on: at night,
-// with one lamp lit far to the east. The child is wrapped in cloths, and has a light where the face
-// is, as in the pictures of the stories.
+// with one lamp lit far to the east. The child is a child like any other, wrapped in cloths, with a
+// soft light round him.
 
 import { goes, thump } from '../walk-kit.js';
 
@@ -188,8 +188,6 @@ export function moves({ time, beat, since, during, of }) {
   of('sheep-1/head').turn += 2 * swing(time, 1.3, 1);
   if (beat >= NIGHT) {
     const breath = swing(time, 1.5);
-    of('child/rays').turn += time * 5;
-    of('child/rays').size = 1 + 0.07 * breath;
     of('child/halo').size = 1 + 0.06 * breath;
     of('glow').size *= 1 + 0.02 * breath;
     of('star/star').size = 1 + 0.05 * swing(time, 2.1);

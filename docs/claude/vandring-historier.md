@@ -46,7 +46,7 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | dyr | `daniel-lions` (løver), `flood` (elefant, sjiraff, sebra, ape, due, ravn), `joseph-pharaoh-dreams` (kyr), `prodigal-son` (griser), `jesus-birth` (okse, esel, sau), `red-sea` (hval, krabbe) |
 | vogner | fra siden: `elijah-baal/car`. Mot leseren: `red-sea/chariot-1` |
 | det noen sier eller tenker | `prodigal-son` (`say`, `thought`), `resurrection/tell`, `david-goliath/voice` |
-| Jesus | `jesus-birth/child`, `storm-calmed/light`. Hvordan han er lys, står i `vandring.md` |
+| Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
 
@@ -176,30 +176,30 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 ## Jesus
 
 - **annunciation** · kort · Et vanlig rom, et lys som ikke er vanlig, og en jente som svarer ja.
-- **jesus-birth** · stor · Keiserens bud, veien, og hus etter hus uten plass. Stallen. Så et lys i krybben, og alle bøyer seg inn i det. *Pass på:* Barnet har lyset der ansiktet ville vært. Slik er han lys i alle stoppene etter.
+- **jesus-birth** · stor · Keiserens bud, veien, og hus etter hus uten plass. Stallen. Så ligger han i krybben, og alle bøyer seg inn i lyset rundt ham. *Pass på:* Han er et barn som alle andre, og lyset er svakt. Slik er det i alle stoppene etter.
 - **shepherds-visit** · kort · Nattevakt. Ett lys, og så er hele himmelen full. De løper til de finner stallen, og forteller det til alle de møter.
 - **magi-visit** · stor · En stjerne ingen har sett før. Kamelene, ørkenen, Herodes i palasset. Stjernen stanser over et lite hus. De drar hjem en annen vei. *Pass på:* Barnemordet er ikke med.
-- **jesus-baptism** · kort · Elva, køen, og et lys som går ned i vannet. Himmelen åpner seg, og duen kommer.
-- **jesus-temptation** · kort · Førti dager. Steiner som ligner brød, og alle verdens riker fra et fjell. Lyset står, og englene kommer. *Pass på:* Tempelmuren (4,5–7) er ikke med.
+- **jesus-baptism** · kort · Elva, køen, og han som går ned i vannet med de andre. Himmelen åpner seg, og duen kommer.
+- **jesus-temptation** · kort · Førti dager. Steiner som ligner brød, og alle verdens riker fra et fjell. Han blir stående, og englene kommer. *Pass på:* Tempelmuren (4,5–7) er ikke med.
 - **water-wine** · kort · Festen, og de tomme karene. Vann helles i, og fargen skifter på vei opp av øsa.
 - **nicodemus** · øyeblikk · En lampe gjennom gatene om natten, og vinden ingen vet hvor kommer fra.
 - **samaritan-woman** · kort · Hun kommer når ingen andre er der. Krukka blir stående igjen, og hele byen kommer.
 - **disciples-called** · kort · Garn, båter, en far. Garnet slippes, og fotsporene fortsetter langs vannet.
 - **sermon-mount** · kort · Fuglene, liljene, lampen på staken. Huset på fjell og huset på sand, fortalt inne i historien, når regnet kommer.
-- **storm-calmed** · stor · Kveld, og de legger ut. Bølgene blir høyere enn båten, og lyset sover i akterenden. Så reiser det seg, og havet blir et speil med stjerner i.
+- **storm-calmed** · stor · Kveld, og de legger ut. Bølgene blir høyere enn båten, og han sover i akterenden. Så reiser han seg, og havet blir et speil med stjerner i.
 - **feeding-5000** · kort · Fem tusen, og en gutt med matpakke. Kurvene går rad for rad og blir ikke tomme.
-- **walking-water** · kort · Mørke og motvind, og fotspor av lys over vannet. Peter går ut, ser bølgene, og en hånd av lys griper ham.
+- **walking-water** · kort · Mørke og motvind, og en som kommer gående på vannet. Peter går ut, ser bølgene, og en hånd griper ham.
 - **peter-confession** · øyeblikk · Hva sier folk? Og så: hva sier du?
 - **transfiguration** · øyeblikk · Opp på fjellet, og lyset blir så sterkt at skyggene forsvinner. To til står i det.
 - **good-samaritan** · stor · Veien ned. Én ligger igjen. Prest og levitt går i en bue. Så olje, forbinding, esel, vertshus og to denarer. *Pass på:* Overfallet er skygger som løper bort.
 - **good-shepherd** · kort · Døra i kveen, ulven i mørket, den leide som løper, og gjeteren som blir.
 - **prodigal-son** · stor · Halvparten av alt i en sekk. Festen, regningen, grisene. Han øver på hva han skal si hele veien hjem, og faren løper. Den eldste står utenfor.
 - **lazarus-raised** · kort · To søstre på veien, og alle gråter. Steinen rulles bort, og han kommer ut. *Pass på:* Vi ser ham først når han går.
-- **zacchaeus** · kort · For kort til å se noe. Treet, løvet, og lyset som stanser rett under. Middag. Halvparten av alt går ut igjen av døra.
+- **zacchaeus** · kort · For kort til å se noe. Treet, løvet, og han som stanser rett under og ser opp. Middag. Halvparten av alt går ut igjen av døra.
 - **triumphal-entry** · kort · Et esel med føll, kapper på veien, greiner fra trærne, og barna som ikke vil være stille.
 - **last-supper** · kort · Rommet ovenpå, brødet, begeret. Én reiser seg og går ut, og det er natt.
 - **foot-washing** · kort · Skitne føtter, et håndkle, et fat. Peter trekker føttene til seg.
-- **gethsemane** · kort · Oliventrærne, tre som sover, et lys på kne. Faklene kommer mellom stammene.
+- **gethsemane** · kort · Oliventrærne, tre som sover, og han på kne. Faklene kommer mellom stammene.
 - **crucifixion** · kort · Midt på dagen blir det mørkt. De som står der. Forhenget revner fra øverst til nederst. *Pass på:* Bare korsene langt borte mot den svarte sola, som på stoppet. Snakk med Vegard før du begynner.
 - **jesus-burial** · øyeblikk · En hage, en stein som rulles, og kvinner som ser hvor.
 - **resurrection** · stor · Før det lysner, med velluktende salver. Hvem skal rulle steinen bort? Tomt, og kledet lagt sammen. Maria i hagen, og navnet hennes.
@@ -225,7 +225,7 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 - **romans-written** · øyeblikk · Et brev i en veske, over havet.
 - **paul-shipwreck** · stor · Fjorten døgn uten sol og stjerner. Lasten over bord, engelen, brødet han bryter. Skipet går i stykker, og alle 276 kommer i land på planker. *Pass på:* Alle kommer i land. Det er hele poenget.
 - **paul-rome** · øyeblikk · Et leid hus med åpen dør.
-- **jerusalem-destroyed** · øyeblikk · Lyset ser ut over byen og gråter. *Pass på:* Byen står. Det som kommer, vises ikke.
+- **jerusalem-destroyed** · øyeblikk · Jesus ser ut over byen og gråter. *Pass på:* Byen står. Det som kommer, vises ikke.
 - **john-patmos** · øyeblikk · En øy, en søndag, og en stemme bak ham som en basun.
 - **revelation-written** · kort · Byen kommer ned fra himmelen med tolv porter som aldri stenges.
 - **river-of-life** · øyeblikk · Elva, trærne og bladene som gir legedom.

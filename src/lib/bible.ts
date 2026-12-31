@@ -1117,7 +1117,8 @@ type TimelineEventRow = TimelineEvent & {
   language?: string;
 };
 
-export type TimelineType = 'bible' | 'world';
+/** The timeline of the Bible, that of the world around it, and those of the single books. */
+export type TimelineType = 'bible' | 'world' | 'books';
 
 export function timelinePeriodsOf(type: TimelineType, lang = currentContentLanguage()): Promise<TimelinePeriod[]> {
   const sql = getSql();

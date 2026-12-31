@@ -16,10 +16,11 @@ import { DETAIL_SCRIPTS, DETAIL_STYLES, TopicRow } from '../../views/detail.tsx'
 import { verseUrl } from '../../views/verse-display.tsx';
 import { ChipRow, ExpandRow, FELLES_CSS, FELLES_JS, RunningVerses, Section, VerseText } from '../../views/felles.tsx';
 import dayCasts from '../../lib/day-casts.json' with { type: 'json' };
-import { GroupPicture, PEOPLE_CSS } from '../../views/person.tsx';
+import { PEOPLE_CSS } from '../../views/person.tsx';
+import { sceneBand, ScenePicture, SCENES_CSS } from '../../views/story.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { metaText } from '../../lib/meta-text.ts';
-import { churchDayById, churchDayOn, churchDayPath, colourOf, comingChurchDays, dayBook, readingDayNames, todayIso, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
+import { churchDayById, churchDayOn, churchDayPath, colourOf, comingChurchDays, dayBook, mainReading, pictureOf, readingDayNames, todayIso, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
 import { verseRefLabel } from '../../lib/verse-ref-label.ts';
 import { getBookInfoById } from '../../lib/books-data.ts';
 import {
@@ -52,8 +53,7 @@ const primary = (refs: DayReference[] = []) => refs.filter((ref) => ref.relevanc
 /** What the list says a day is about: the gospel that is read, or the main texts of the day. */
 function dayLine(t: Translator, { day, readings }: ChurchDay): string {
   if (day?.category === 'jewish') return t('day.cat.jewish');
-  const parts = (readings[0]?.slots ?? []).flatMap((s) => s.options[0]?.parts ?? []).filter((p) => p.ranges.length > 0);
-  const gospel = parts.findLast((p) => p.ranges[0]!.book_id >= 40 && p.ranges[0]!.book_id <= 43) ?? parts.at(-1);
+  const gospel = mainReading(readings);
   if (gospel) return readingPlace(gospel.ranges).label;
   return primary(day?.references).map(refLabel).join(' · ') || day?.description || '';
 }
@@ -61,7 +61,6 @@ function dayLine(t: Translator, { day, readings }: ChurchDay): string {
 const DAY_CASTS: Record<string, string[]> = dayCasts;
 
 function DayRow({ entry }: { entry: ChurchDay }) {
-  const cast = DAY_CASTS[entry.day?.id ?? ''] ?? [];
   const line = dayLine(tCtx(), entry);
   return (
     <a class="fl-row fl-link-row cy-row" href={lhref(churchDayPath(entry))}>
@@ -71,7 +70,7 @@ function DayRow({ entry }: { entry: ChurchDay }) {
         <span class={entry.day ? 'fl-row-name' : 'fl-row-name is-plain'}>{entry.name}</span>
         {line && <span class="fl-row-line fl-clamp">{line}</span>}
       </span>
-      <GroupPicture ids={cast} book={dayBook(entry)} cls="person-day" />
+      <ScenePicture {...pictureOf(entry)} ids={DAY_CASTS[entry.day?.id ?? '']} book={dayBook(entry)} cls="person-day" />
     </a>
   );
 }
@@ -154,7 +153,7 @@ r.get('/dager', async (c) => {
       wide
       title={`${t('nav.days')} — FLOGVIT.bible`}
       description={t('days.meta')}
-      styles={[FELLES_CSS, CSS, PEOPLE_CSS]}
+      styles={[FELLES_CSS, CSS, PEOPLE_CSS, SCENES_CSS]}
     >
       <div class="fl-page cy-list" data-live-list>
         {next && <NextDay entry={next} days={all} />}
@@ -263,13 +262,14 @@ function DayPage({ following, aside, foot, children }: { following?: ChurchDay; 
   );
 }
 
-/** The band over a day: its name, its date and what kind of day it is. */
-const dayBand = (t: Translator, date: string, name: string, note: string[]) =>
+/** The band over a day: its picture, its name, its date and what kind of day it is. */
+const dayBand = (t: Translator, date: string, name: string, note: string[], { kind, id }: ReturnType<typeof pictureOf>) =>
   banded({
-    book: PAGE_BOOK.churchYear,
     title: name,
     sub: [date && fullDate(date), ...note].filter(Boolean).join(' · '),
+    open: true,
     back: { href: '/dager', label: t('nav.days') },
+    ...sceneBand(kind, id, PAGE_BOOK.churchYear),
   });
 
 /** The first church day after a date. */
@@ -308,11 +308,11 @@ r.get('/dager/:dayId', async (c) => {
   return c.html(
     <Layout
       {...layoutProps(c)}
-      {...dayBand(t, entry.date, data.name, [tEnum(t, 'day.cat.', data.category), ...seriesNote(t, readings)])}
+      {...dayBand(t, entry.date, data.name, [tEnum(t, 'day.cat.', data.category), ...seriesNote(t, readings)], pictureOf(entry))}
       wide
       title={`${data.name} — FLOGVIT.bible`}
       description={metaText(data.description)}
-      styles={[...DETAIL_STYLES, CSS, PEOPLE_CSS]}
+      styles={[...DETAIL_STYLES, CSS, PEOPLE_CSS, SCENES_CSS]}
       scripts={DETAIL_SCRIPTS}
     >
       <DayPage
@@ -416,12 +416,12 @@ r.get('/lesetekster/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}', async (c) => {
   return c.html(
     <Layout
       {...layoutProps(c)}
-      {...dayBand(t, date, names, seriesNote(t, texts))}
+      {...dayBand(t, date, names, seriesNote(t, texts), pictureOf({ day, readings }))}
       wide
       locales={locales}
       title={`${names}, ${fmtDate(date, { day: 'numeric', month: 'long', year: 'numeric' })} — FLOGVIT.bible`}
       description={t('rt.detailMeta', { name: names })}
-      styles={[...DETAIL_STYLES, CSS, PEOPLE_CSS]}
+      styles={[...DETAIL_STYLES, CSS, PEOPLE_CSS, SCENES_CSS]}
       scripts={[FELLES_JS]}
     >
       <DayPage following={await dayAfter(date)}>

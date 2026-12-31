@@ -470,7 +470,7 @@ filips-fire-dotre|2 1 rose wool|arches+others|dress|braids|scroll|Apg 21,9
 hamans-10-sonner|2 1 red black|ziggurat+others|mantle|beard-pointed tall-hat|lots|Est 9,24
 # ── ikke mennesker ──
 gud||burning-bush||||2Mos 3,2
-jesus||cross-at-dawn||||1Pet 2,24
+jesus|2 2 linen blue|lake+light|drape|parted beard-short||Joh 8,12
 den-hellige-and||descending-dove||||Luk 3,22
 gabriel|2 5 linen linen|night+radiance|mantle|locks|open-hand|Luk 1,28
 mikael|2 6 linen linen|night+radiance|mantle|locks|sword|Åp 12,7
@@ -484,9 +484,6 @@ asasel||scapegoat||||3Mos 16,10
 antikrist||broken-crown||||2Tess 2,8
 sina||mountain||||2Mos 19,18
 immanuel|2 1 linen blue|night|dress|veil|baby|Jes 7,14
-profeten||cross-at-dawn||||5Mos 18,15
-sjilo||cross-at-dawn||||1Mos 49,10
-spire||cross-at-dawn||||Sak 6,12
 artemis||idol-crown||||Apg 19,27
 zevs||idol-lightning||||Apg 14,12
 baal-kanaaneisk-gud-dyrket-av-israelittene||idol-horns||||1Kong 18,26

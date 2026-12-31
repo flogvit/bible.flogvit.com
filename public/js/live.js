@@ -11,6 +11,16 @@ export function play(art) {
 
 document.addEventListener('click', (e) => play(e.target.closest?.('.band-art, .band .person, .sky > .art')));
 
+// The parts of a picture are in a large file. In a list that is closed they are
+// asked for when it opens (`later` in src/views/story.tsx).
+document.addEventListener('toggle', ({ target }) => {
+  if (!target.open) return;
+  for (const use of target.querySelectorAll('use[data-href]')) {
+    use.setAttribute('href', use.dataset.href);
+    delete use.dataset.href;
+  }
+}, true);
+
 // A phone has nothing to point with: when the reader has
 // stopped scrolling a list, the picture nearest the middle plays once. Only that
 // one: sixty at a time gave eleven frames a second on a slow phone.

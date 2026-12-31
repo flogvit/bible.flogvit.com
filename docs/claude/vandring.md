@@ -99,11 +99,11 @@ darkens what is far away, `world.shake` is the ground, and `world.far: 0` hides 
 
 **Rules for a story:** the reader's words stay as they are, before and after it. It is told without words, so what
 cannot be shown is left out. The verse under it leads to where it is in the Bible, and is read aloud to one who asked
-for the story and cannot see it. No faces but the eyes of a beast in the dark, and God is light. Jesus is a light
-among people: the child in the manger has it where the face would be (`jesus-birth/child`), and the grown man is an
-almond of light that breathes, as tall as the others (`storm-calmed/light`, with `rays-1` and `rays-2` for when he
-speaks or does something). Near him people get their colours back. When nobody knows him yet he is a weaker light, as
-he is to Mary in `resurrection`. Nobody is seen hurt: the stone is gone in a light before it reaches Goliath, and
+for the story and cannot see it. No faces but the eyes of a beast in the dark, and God is light. Jesus is a person,
+the same as in the pictures of the stories (`historiebilder.md`): `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`.
+The soft light round him is a limb of its own, `jesus/light`: it breathes, is weaker when he sleeps, and is not there
+while nobody knows who he is, as in the garden in `resurrection`. In the night he is `lit`, and those near him get
+their colours back. Nobody is seen hurt: the stone is gone in a light before it reaches Goliath, and
 those on the wall of Jericho are gone before it falls. Nothing flashes: the sky changes at most twice in a second. It
 lasts 75 seconds at most, and ends where the stop's own picture stands up again.
 
@@ -138,7 +138,7 @@ two things: the larger away from the road, the smaller beside it.
   needs a subscription, and this does not.
 - **The words stand still on dark ground**, at least 7 : 1 in every land and light.
 - **The same content care as the rest:** no faces, God is light and never a person, Jesus
-  is not drawn, nobody is hurt in a picture. The cross stands against a dark sun, the
+  is a person with a soft light round him, nobody is hurt in a picture. The cross stands against a dark sun, the
   empty tomb against the sunrise.
 - **It draws less when it is slow:** `fine` in walk.js takes away sharpness, not frames.
 - On a phone the browser's own bar comes and goes. The stage is as high as without it,

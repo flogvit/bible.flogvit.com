@@ -7,7 +7,7 @@ import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { PERSON_ID_ALIASES, normalizedPersonId } from '../../lib/person-id-aliases.ts';
 import { Layout } from '../../views/layout.tsx';
-import { banded, CoverArt } from '../../views/cover.tsx';
+import { banded } from '../../views/cover.tsx';
 import { InlineRefs, withoutRefCodes } from '../../views/inline-refs.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, passageStart, Places, SongsRow, TopicRow, Paragraphs } from '../../views/detail.tsx';
 import { ChipRow, FELLES_CSS, FELLES_JS, LinkRow, ListResult, pageNumber, Pager, SearchBible } from '../../views/felles.tsx';
@@ -18,8 +18,10 @@ import { PAGE_BOOK } from '../../lib/covers.ts';
 import { metaText } from '../../lib/meta-text.ts';
 import { personBook, pictureVerse } from '../../lib/person-pictures.ts';
 import { DrawnFrom, Face, PEOPLE_CSS, PersonArt, PersonPicture, PersonScene } from '../../views/person.tsx';
+import { SCENES_CSS, ScenePicture } from '../../views/story.tsx';
+import { lifePictures, type SceneId } from '../../lib/life-pictures.ts';
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
-import { ERAS, eventCast, familyOf, find, namesElsewhere, groupsOf, people, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
+import { ERAS, familyOf, find, namesElsewhere, groupsOf, people, personRows, ROLE_KEYS, type PersonRow, type RoleKey } from '../../lib/study-lists.ts';
 import { currentIntlTag, layoutProps, tFor, lhref, tEnum, type Translator } from '../../lib/i18n.ts';
 import { lifePath } from '../../views/lifetimes.tsx';
 import { tCtx } from '../../lib/i18n.ts';
@@ -243,8 +245,8 @@ r.get('/personer/:personId', async (c) => {
   const seeAlso = who([...new Set(near)].filter((id) => !kin.has(id) && id !== person.id && !person.members?.includes(id)));
 
   const read = await chapterReader();
-  const others = await eventCast(person.id);
-  const events = await Promise.all(person.keyEvents.map(async (event, i) => ({ event, other: one(others[i]), text: (await passages(event.verses, read))[0] })));
+  const scenes = await lifePictures(person.id, person.keyEvents);
+  const events = await Promise.all(person.keyEvents.map(async (event, i) => ({ event, scene: scenes[i], text: (await passages(event.verses, read))[0] })));
   const places = [...new Map((person.references ?? []).map((ref) => [`${ref.bookId}-${ref.chapterId}-${ref.verseId}`, { bookId: ref.bookId, chapter: ref.chapterId, verse: ref.verseId }])).values()];
   const songs = songsTagged(await songIndex(), 'persons', person.id);
   const article = (person.article ?? []).map((part) => ({
@@ -279,7 +281,7 @@ r.get('/personer/:personId', async (c) => {
       wide
       title={`${person.name} — FLOGVIT.bible`}
       description={metaText(person.summary)}
-      styles={[...DETAIL_STYLES, PEOPLE_CSS]}
+      styles={[...DETAIL_STYLES, PEOPLE_CSS, SCENES_CSS]}
       scripts={DETAIL_SCRIPTS}
     >
       <div class="pe-page">
@@ -336,8 +338,8 @@ r.get('/personer/:personId', async (c) => {
               {events.length > 0 && (
                 <DetailSection title={t(eventsTitle(person))}>
                   <ol class="dt-path" data-live-list>
-                    {events.map(({ event, other, text }) => (
-                      <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} other={other} />
+                    {events.map(({ event, scene, text }) => (
+                      <Stop title={event.title} description={withoutRefCodes(event.description)} text={text} book={text?.bookId ?? event.verses[0]?.bookId ?? book} chapter={text?.verses[0]?.chapter} scene={scene} />
                     ))}
                   </ol>
                 </DetailSection>
@@ -395,14 +397,14 @@ function Kin({ title, rows }: { title: string; rows: PersonRow[] }) {
 }
 
 /**
- * A stop on the path through a life, with the other person in it, else the cover of the book it stands in.
+ * An event in a life, with the picture of what happens, and where we draw none, that of its chapter.
  * One we have no text for is not a link, and promises none (#73).
  */
-function Stop({ title, description, text, book, other }: { title: string; description: string; text?: Passage; book: number; other?: PersonRow }) {
+function Stop({ title, description, text, book, chapter, scene }: { title: string; description: string; text?: Passage; book: number; chapter?: number; scene?: SceneId }) {
   const start = text && passageStart(text);
   const inside = (
     <>
-      {other ? <PersonPicture id={other.id} book={other.book} /> : <span class="person-frame person-square" aria-hidden="true"><CoverArt book={book} /></span>}
+      <ScenePicture kind={scene?.kind ?? 'stories'} id={scene?.id ?? ''} book={book} chapter={chapter} cls="person-group" />
       <span class="dt-stop-text">
         <span class="fl-row-name">{title}</span>
         {start && <span class="dt-stop-ref">{start.label}</span>}

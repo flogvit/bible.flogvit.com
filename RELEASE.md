@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-31 — A picture for what was missing
+
+**New features**
+- The life of a person in the Bible is told in pictures, one for each event: Noah's ark in the rain, the dove with the olive leaf, the altar when they came out.
+- The days of the church year, the events on the timeline and the prophecies have pictures of their own, and so have the fourteen themes for hard times.
+
+**Polish**
+- Jesus is drawn as a person in every picture, with a soft light round him, and no longer as a light.
+
 ## 2026-12-31 — Matthew Henry in modern English
 
 **New features**

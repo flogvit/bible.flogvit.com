@@ -10,7 +10,7 @@
 // (STYLE.md tillater det for langlesnings-produkter).
 
 import { booksData } from '../lib/books-data.ts';
-import { PAGE_BOOK } from '../lib/covers.ts';
+import { clothClass, PAGE_BOOK, type Cloth } from '../lib/covers.ts';
 import { Cover } from './cover.tsx';
 import { Icon } from './icons.tsx';
 import { STI, lenketekst } from '../lib/tilgjengelighet.ts';
@@ -613,7 +613,7 @@ export interface LayoutProps {
    * one that stands for the page (`PAGE_BOOK` in lib/covers.ts). Left out, the paper stays
    * as it is: settings, account, help and the manuscript editor.
    */
-  book?: number;
+  book?: Cloth;
   /** The band at the top (`Band` in cover.tsx), in the full width of the page. */
   band?: Child;
 }
@@ -650,7 +650,7 @@ export function Layout(props: LayoutProps) {
   return (
     <>
       {raw('<!DOCTYPE html>')}
-      <html lang={props.locale} class={props.book ? `in-book book-${props.book}` : undefined}>
+      <html lang={props.locale} class={props.book ? `in-book ${clothClass(props.book)}` : undefined}>
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />

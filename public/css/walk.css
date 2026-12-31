@@ -10,7 +10,6 @@
 .walk-stop { background: linear-gradient(to bottom, var(--sky) 0 44%, var(--near) 44% 100%); }
 .walk-stop:not(.is-gate) { background: linear-gradient(to bottom, var(--sky)); }
 .walk-art { display: block; overflow: visible; }
-.walk-gate.is-between { --a: #35344a; --d: #1c1b28; --m: #6b6985; --l: #cbc9dc; --g: #e9bd66; }
 #come .walk-gate { --a: #e6b84e; --d: #8a5a12; --m: #f1d58d; --l: #fffaea; --g: #eeb94a; }
 .walk-sky, .walk-land, .walk-air, .walk-year, .walk-ground, .walk-far { display: none; }
 

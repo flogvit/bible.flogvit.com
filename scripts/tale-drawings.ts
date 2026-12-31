@@ -48,7 +48,7 @@ function moved(transforms: (string | undefined)[], [x, y]: [number, number]): [n
 
 const FOOT = 'translate(-80 -110)';
 const LIMBS: Record<string, string> = { b: 'body', o: 'body', h: 'head', i: 'held', f: 'arm' };
-/** One word of a line as the limbs it has: a person is a body, a head, what the hands hold and the arm in front of it. */
+/** One word of a line as the limbs it has: a person is a body, a head, what the hands hold and the arm in front of it. Jesus has `light` too, the soft light round him. */
 function limbsOf(node: Node, around: string[] = [FOOT]): Limb[] {
   const inside = around.map((t) => `<g transform="${t}">`).join('');
   const wrapped = (parts: Node[], cls = '') => `${inside}${cls ? `<g class="${cls}">` : ''}${sceneSvg(parts)}${cls ? '</g>' : ''}${'</g>'.repeat(around.length)}`;
@@ -57,7 +57,7 @@ function limbsOf(node: Node, around: string[] = [FOOT]): Limb[] {
   if (!node.cls) return node.inside.flatMap((child) => limbsOf(child, within)).map((limb) => (limb.part === 'all' ? { ...limb, part: 'mount' } : limb));
   const limbs: Limb[] = [];
   for (const child of node.inside) {
-    const part = child.id!.startsWith('o-wings') ? 'wings' : LIMBS[child.id![0]!]!;
+    const part = child.id!.startsWith('o-wings') ? 'wings' : child.id === 'o-light' ? 'light' : LIMBS[child.id![0]!]!;
     const last = limbs.at(-1);
     // The clothes over the body move with it.
     if (part === 'body' && last?.part === 'body') last.svg = last.svg.replace(/(<\/g>)+$/, (ends) => sceneSvg([child]) + ends);

@@ -6,7 +6,7 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { getVerse, initBooks } from '../src/lib/bible.ts';
 import { booksData } from '../src/lib/books-data.ts';
-import { coverVerse } from '../src/lib/covers.ts';
+import { clothClass, coverVerse, type Cloth } from '../src/lib/covers.ts';
 import { toUrlSlug } from '../src/lib/url-utils.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -18,8 +18,8 @@ const drawings = read('img/covers.svg');
 
 beforeAll(initBooks);
 
-const coloursOf = (book: number): Record<string, string> =>
-  Object.fromEntries([...css.match(new RegExp(`^\\.book-${book}\\{(.*)\\}`, 'm'))![1]!.matchAll(/--(\w+):(#\w{6})/g)].map((m) => [m[1]!, m[2]!]));
+const coloursOf = (cloth: Cloth): Record<string, string> =>
+  Object.fromEntries([...css.match(new RegExp(`^\\.${clothClass(cloth)}\\{(.*)\\}`, 'm'))![1]!.matchAll(/--(\w+):(#\w{6})/g)].map((m) => [m[1]!, m[2]!]));
 
 function contrast(a: string, b: string): number {
   const light = (hex: string) => {
@@ -34,10 +34,10 @@ function contrast(a: string, b: string): number {
 }
 
 describe('every book', () => {
-  test('has a drawing and its colours, and they can be read', () => {
+  test('has a drawing and its colours, and they can be read; so has the time between the testaments', () => {
     const muted = { light: read('styles.css').match(/--ink-2:\s*(#\w{6})/)![1]!, dark: css.match(/--ink-2:\s*(#\w{6})/)![1]! };
     const weak: string[] = [];
-    for (const { id } of booksData) {
+    for (const id of [...booksData.map((b) => b.id), 'between' as const]) {
       expect(drawings).toContain(`id="cover-${id}"`);
       const c = coloursOf(id);
       const least: [string, string, string, number][] = [
@@ -49,7 +49,7 @@ describe('every book', () => {
       ];
       for (const [what, on, under, limit] of least) {
         const is = contrast(on, under);
-        if (is < limit) weak.push(`book ${id}, ${what}: ${is.toFixed(2)} < ${limit}`);
+        if (is < limit) weak.push(`${clothClass(id)}, ${what}: ${is.toFixed(2)} < ${limit}`);
       }
     }
     expect(weak).toEqual([]);
@@ -62,6 +62,16 @@ describe('every book', () => {
       expect(html).toMatch(new RegExp(`<use href="/img/covers\\.svg\\?v=\\w+#cover-${book.id}"`));
     }
   });
+});
+
+test('every period on the timeline has a cover, also the one without a book', async () => {
+  const timeline = await (await app.request('/nb/tidslinje')).text();
+  const layers = timeline.match(/<details class="tl-layer [^>]*>.*?<\/summary>/gs)!;
+  expect(layers.length).toBeGreaterThan(9);
+  expect(layers.filter((layer) => !/#cover-[\w]+"/.test(layer))).toEqual([]);
+  const between = await (await app.request('/nb/tidslinje/intertestamental')).text();
+  expect(between).toMatch(/<html[^>]* class="in-book is-between"/);
+  expect(between).toContain('#cover-between"');
 });
 
 test('the file of the drawings is fetched once and kept', async () => {

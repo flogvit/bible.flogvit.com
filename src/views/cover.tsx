@@ -4,12 +4,13 @@
 // colours (public/css/covers.css).
 
 import type { Child } from 'hono/jsx';
+import type { Cloth } from '../lib/covers.ts';
 import { lhref } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { Icon } from './icons.tsx';
 
 /** The drawing alone; `art` is what moves once (public/css/live.css). Always decoration: the name of the book stands beside it. */
-export function CoverArt({ book, cls, slice }: { book: number; cls?: string; slice?: boolean }) {
+export function CoverArt({ book, cls, slice }: { book: Cloth; cls?: string; slice?: boolean }) {
   return (
     <svg class={cls ? `art ${cls}` : 'art'} viewBox="0 0 120 120" preserveAspectRatio={slice ? 'xMidYMid slice' : undefined} aria-hidden="true">
       <use href={`${assetUrl('/img/covers.svg')}#cover-${book}`} />
@@ -40,7 +41,7 @@ export const titleLength = (title: string) => (title.length <= 12 ? 1 : title.le
 
 export interface BandProps {
   /** The book whose cover the page has. The colours come from <html> (`Layout` gets the same `book`). */
-  book: number;
+  book: Cloth;
   title: string;
   /** What the title leaves out, for those who hear the page: the 1 of «Jonah». */
   heard?: string;
@@ -63,6 +64,8 @@ export interface BandProps {
   named?: boolean;
   children?: Child;
 }
+/** What a band has when the page has a picture of its own: the picture, and the book it is drawn from. */
+export type DrawnBand = Pick<BandProps, 'night' | 'art' | 'children'> & { book: number };
 
 /** What a page with a band gives `Layout`: `<Layout {...banded({ book, title })}>`. */
 export const banded = (band: BandProps) => ({ book: band.book, band: <Band {...band} /> });

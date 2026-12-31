@@ -1,21 +1,24 @@
-// The pictures of the stories: each has a scene of its own and the verse it shows, the
-// page of a story has both in its band, and the words stay off the motif. How a scene is
-// written: docs/claude/historiebilder.md. That every story in free-bible has one is asked
-// in scripts/check-drawings.ts: a new story is shown without, and must not stop anything.
+// The pictures of the stories, and of the days, the events, the prophecies, the parallels
+// and the lives: each has a scene and the verse it shows, the page of a story has both in its
+// band, and the words stay off the motif. How a scene is written: docs/claude/historiebilder.md.
+// That everything in free-bible has one is asked in scripts/check-drawings.ts: what is new is
+// shown without, and must not stop anything.
 
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
-import { initBooks } from '../src/lib/bible.ts';
-import { drawn } from '../src/lib/chapter-pictures.ts';
+import { getReadingTextsWithSlots, initBooks } from '../src/lib/bible.ts';
+import { churchDayOn, pictureOf } from '../src/lib/church-year.ts';
+import { chapterPicture, drawn, pictureSvg } from '../src/lib/chapter-pictures.ts';
 import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
-import { scene, sceneParts, sceneSvg, storyLines, storyPicture, type Node } from '../src/lib/story-pictures.ts';
+import { lifePictures } from '../src/lib/life-pictures.ts';
+import { scene, sceneLine, sceneLines, sceneParts, scenePicture, sceneSvg, sceneVerse, storyLines, storyPicture, type Node, type SceneKind } from '../src/lib/story-pictures.ts';
 import { KNOWN_STORIES, STORY_PARTS, storyRows } from '../src/lib/study-lists.ts';
 import { verseCounts } from '../src/lib/verse-counts.ts';
 import { verseRefLabel } from '../src/lib/verse-ref-label.ts';
 import { titleLength } from '../src/views/cover.tsx';
-import { storyBand, StoryPicture } from '../src/views/story.tsx';
+import { sceneBand, ScenePicture, storyBand, StoryPicture } from '../src/views/story.tsx';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer, withRootSize } from './test-server.ts';
 
@@ -27,6 +30,9 @@ const html = async (path: string) => {
   return res.text();
 };
 const slugs = Object.keys(storyLines);
+const pictures = (Object.keys(sceneLines) as SceneKind[]).flatMap((kind) => Object.keys(sceneLines[kind]).map((id) => ({ kind, id, name: `${kind}/${id}` })));
+/** Those with a line of their own. The others have the picture of a story, or of another of these. */
+const own = pictures.filter(({ kind, id }) => !sceneLines[kind][id]!.startsWith('='));
 const all = (nodes: Node[]): Node[] => nodes.flatMap((node) => [node, ...all(node.inside ?? [])]);
 
 beforeAll(initBooks);
@@ -34,11 +40,12 @@ beforeAll(initBooks);
 describe('the pictures', () => {
   test('every line can be read, and says what is wrong when it cannot', () => {
     expect(slugs.length).toBeGreaterThan(1300);
-    const wrong = slugs.flatMap((slug) => {
+    expect(pictures.length - slugs.length).toBeGreaterThan(1300);
+    const wrong = pictures.flatMap(({ kind, id, name }) => {
       try {
-        return scene(storyLines[slug]!).parts.length > 1 ? [] : [`${slug}: nothing in it`];
+        return scene(sceneLine(kind, id)).parts.length > 1 ? [] : [`${name}: nothing in it`];
       } catch (error) {
-        return [`${slug}: ${(error as Error).message}`];
+        return [`${name}: ${(error as Error).message}`];
       }
     });
     expect(wrong).toEqual([]);
@@ -55,27 +62,28 @@ describe('the pictures', () => {
 
   test('no two are the same', () => {
     const first = new Map<string, string>();
-    const twice = slugs.flatMap((slug) => {
-      const words = storyLines[slug]!.split('|')[1]!;
+    const twice = own.flatMap(({ kind, id, name }) => {
+      const words = sceneLines[kind][id]!.split('|')[1]!;
       const other = first.get(words);
-      first.set(words, slug);
-      return other ? [`${slug} is ${other}`] : [];
+      first.set(words, name);
+      return other ? [`${name} is ${other}`] : [];
     });
     expect(twice).toEqual([]);
   });
 
   test('the verse is in the Bible', () => {
-    const wrong = slugs.filter((slug) => {
-      const [book, chapter, verse, end = verse] = storyPicture(slug)!.verse;
+    const wrong = own.filter(({ kind, id }) => {
+      const [book, chapter, verse, end = verse] = scenePicture(kind, id)!.verse;
       // Susanna is not in our Bible: her picture has the colour of the book, and no verse.
-      if (slug === 'susanna-frikjennes-av-daniel') return chapter !== undefined;
+      if (id === 'susanna-frikjennes-av-daniel') return chapter !== undefined;
       return !(verse >= 1 && verse <= end && end <= (verseCounts[book]?.[chapter - 1] ?? 0));
     });
-    expect(wrong).toEqual([]);
+    expect(wrong.map(({ name }) => name)).toEqual([]);
   });
 
   test('every part is drawn, and has only colours and a clock that the site gives', async () => {
-    const parts = slugs.flatMap((slug) => all(storyPicture(slug)!.parts)).filter((node) => node.id);
+    const nodes = own.flatMap(({ kind, id }) => all(scenePicture(kind, id)!.parts));
+    const parts = nodes.filter((node) => node.id);
     const missing = parts.filter((node) => !(node.file ? drawn().has(node.id!) : sceneParts().get(node.id!)));
     expect([...new Set(missing.map((node) => node.id))]).toEqual([]);
     const css = (await Promise.all(['covers', 'people', 'scenes', 'live'].map((name) => Bun.file(`public/css/${name}.css`).text()))).join('\n');
@@ -84,18 +92,23 @@ describe('the pictures', () => {
     const asked = new Set([...sceneParts().values()].flatMap((svg) => svg.match(/(?<=var\()--[\w-]+(?=\))/g) ?? []));
     expect([...asked].filter((name) => !known.has(name))).toEqual([]);
     const classes = new Set(css.match(/(?<=\.)[\w-]+/g));
-    const worn = new Set(parts.concat(slugs.flatMap((slug) => all(storyPicture(slug)!.parts))).flatMap((node) => node.cls?.split(' ') ?? []));
+    const worn = new Set(nodes.flatMap((node) => node.cls?.split(' ') ?? []));
     expect([...worn].filter((name) => !classes.has(name))).toEqual([]);
   });
 
   test('something moves in every one', () => {
-    const still = slugs.filter((slug) => !/class="[^"]*sc-[abc]|var\(--(?:sway|lean|shake|glow2?|out|turn),0\)/.test(sceneSvg(storyPicture(slug)!.parts)));
-    expect(still).toEqual([]);
+    const still = own.filter(({ kind, id }) => !/class="[^"]*sc-[abc]|var\(--(?:sway|lean|shake|glow2?|out|turn),0\)/.test(sceneSvg(scenePicture(kind, id)!.parts)));
+    expect(still.map(({ name }) => name)).toEqual([]);
   });
 
   test('a story that is newer than the pictures, or has a mistake in its line, takes no page down', () => {
     storyLines['with-a-mistake'] = '7.4.4|day /hills nobody.stand@80';
+    Object.assign(sceneLines.events, { lost: '=not-drawn-yet', astray: '=nowhere/pentecost', 'round-and-round': '=events/round-and-round' });
     try {
+      for (const id of ['not-drawn-yet', 'lost', 'astray', 'round-and-round', 'constructor']) {
+        expect(sceneBand('events', id, 7), id).toEqual({ book: 7 });
+        expect(String(ScenePicture({ kind: 'events', id, book: 7 })), id).toContain('#cover-7"');
+      }
       for (const slug of ['not-drawn-yet', 'with-a-mistake', 'constructor']) {
         expect(storyPicture(slug), slug).toBeNull();
         expect(storyBand(slug, 7), slug).toEqual({ book: 7 });
@@ -104,6 +117,7 @@ describe('the pictures', () => {
       }
     } finally {
       delete storyLines['with-a-mistake'];
+      for (const id of ['lost', 'astray', 'round-and-round']) delete sceneLines.events[id];
     }
   });
 });
@@ -150,15 +164,88 @@ describe('on the pages', () => {
     expect(await html('/nb/historier/susanna-frikjennes-av-daniel')).not.toContain('band-drawn');
   });
 
+  test('a day, an event, a prophecy and a parallel have their pictures where they are listed', async () => {
+    for (const [path, row] of [['/nb/dager', 'cy-day'], ['/nb/tidslinje/exodus', 'tl-text'], ['/nb/profetier', 'pr-refs'], ['/nb/paralleller', 'pa-row']] as const) {
+      const page = await html(path);
+      const rows = page.split(`class="${row}"`).length - 1;
+      expect(rows, path).toBeGreaterThan(40);
+      expect([page.match(/ scene-frame /g)?.length, page.match(/class="person-frame (?!scene-frame)/g)], path).toEqual([rows, null]);
+    }
+  });
+
+  test('the page of a day, of a Sunday without a name and of a parallel has the picture in the band', async () => {
+    const readings = await getReadingTextsWithSlots('nb');
+    const sunday = (await Promise.all(readings.map(async (r) => ((await churchDayOn(r.date)) ? null : r)))).find((r) => r !== null)!;
+    for (const [path, kind, id] of [
+      ['/nb/dager/julaften', 'days', 'julaften'],
+      [`/nb/lesetekster/${sunday.date}`, pictureOf({ readings: [sunday] }).kind, pictureOf({ readings: [sunday] }).id],
+      ['/nb/paralleller/last-supper', 'parallels', 'last-supper'],
+    ] as const) {
+      const { verse: [book], parts, night } = scenePicture(kind, id)!;
+      const page = await html(path);
+      const band = page.slice(page.indexOf('<header class="band'), page.indexOf('</header>', page.indexOf('<header class="band')));
+      expect(page, path).toContain(`class="in-book book-${book}"`);
+      expect(band, path).toContain(sceneSvg(parts));
+      expect(band.includes(' night"'), path).toBe(night);
+      expect(band, path).toContain('class="band-drawn"');
+    }
+  });
+
+  test('the study panel of a chapter shows what happened there', async () => {
+    const page = await html('/nb/matt/26');
+    const list = (id: string) => {
+      const from = page.indexOf(`data-block-id="${id}"`);
+      return page.slice(from, page.indexOf('data-block-id="', from + 20));
+    };
+    for (const id of ['tidslinje', 'paralleller']) {
+      const rows = list(id).match(/class="fl-item"/g)!.length;
+      expect([rows > 5, list(id).match(/ scene-frame /g)?.length], id).toEqual([true, rows]);
+    }
+  });
+
+  test('a life is told in pictures, each of what happened there and none of them twice', async () => {
+    for (const person of ['moses', 'david', 'jesus', 'maria-magdalena']) {
+      const stops = (await html(`/nb/personer/${person}`)).match(/class="dt-stop"[\s\S]*?class="dt-stop-text"/g)!;
+      const scenes = stops.map((stop) => / scene-frame [\s\S]*<\/svg>/.exec(stop)?.[0]);
+      expect([stops.length > 5, scenes.includes(undefined), new Set(scenes).size], person).toEqual([true, false, stops.length]);
+    }
+    const at = (bookId: number, chapter: number, ...verses: number[]) => ({ bookId, chapter, verses });
+    const [throne, cross, nowhere, ...raised] = await lifePictures('nobody', [
+      // The promise to David is also in what the angel says to Mary, and is not a picture of her.
+      { verses: [at(10, 7, 12, 13, 16), at(42, 1, 32, 33)] },
+      // The Gospels tell the same: this one is drawn from Matthew.
+      { verses: [at(43, 19, 25, 26, 27)] },
+      { verses: [at(13, 26, 11)] },
+      // Two events in one story: the one it is drawn from has the picture.
+      { verses: [at(43, 11, 1, 3)] },
+      { verses: [at(43, 11, 39, 43, 44)] },
+    ]);
+    expect(sceneVerse(sceneLines[throne!.kind][throne!.id]!)[0]).toBe(10);
+    expect(cross).toEqual({ kind: 'stories', id: 'korsfestelsen' });
+    expect(nowhere).toBeUndefined();
+    expect(raised[1]).toEqual({ kind: 'stories', id: 'oppvekkelsen-av-lasarus' });
+    expect(raised[0]).not.toEqual(raised[1]);
+    // Two pictures tell of the same verses: each man has the one he is in.
+    const inHazor = [{ verses: [at(7, 4, 2, 3)] }];
+    expect(await lifePictures('jabin', inHazor)).toEqual([{ kind: 'moments', id: 'under-king-jabin' }]);
+    expect(await lifePictures('sisera', inHazor)).toEqual([{ kind: 'moments', id: 'nine-hundred-chariots' }]);
+    // Where nothing is drawn: the things of the chapter, and the cover for the chapter the cover is drawn from.
+    const none = (chapter: number) => String(ScenePicture({ kind: 'stories', id: '', book: 10, chapter }));
+    expect(none(17)).toContain(pictureSvg(chapterPicture(10, 17)!));
+    expect([chapterPicture(10, 12), none(12).includes('#cover-10"')]).toEqual([null, true]);
+  });
+
   test('the files with the parts are asked for where there are many, not where there is one or the list is closed', async () => {
     const asks = (page: string) => / href="\/img\/scenes\.svg/.test(page);
     for (const path of ['/nb/historier', '/nb/historier/kategori/dommerne', '/nb/historier?q=nikodemus', '/nb/sok?q=nikodemus&slag=stories']) expect(asks(await html(path)), path).toBe(true);
     const story = await html('/nb/historier/david-og-goliat');
     expect(asks(story)).toBe(false);
     expect(story.match(/scene-frame/g)?.length, 'the one before and the one after').toBe(2);
-    const chapter = await html('/nb/1mos/22');
-    expect(chapter).toMatch(/ data-href="\/img\/scenes\.svg/);
-    expect(asks(chapter)).toBe(false);
+    for (const path of ['/nb/1mos/22', '/nb/tidslinje']) {
+      const page = await html(path);
+      expect(page, path).toMatch(/ data-href="\/img\/scenes\.svg/);
+      expect(asks(page), path).toBe(false);
+    }
   });
 });
 
@@ -196,6 +283,34 @@ describe('in the browser', () => {
     expect(seen).toEqual({ before: [false, 0], after: [true, true, true] });
   });
 
+  test('a row that opens shows its picture large: the name stays where it is, and the words stand clear', async () => {
+    for (const [width, size, path] of [[390, 16, '/nb/tidslinje/exodus'], [320, 24, '/nb/profetier'], [1280, 16, '/nb/profetier'], [1280, 16, '/nb/tidslinje/exodus']] as const) {
+      await page.setViewport({ width, height: 844, mobile: width < 1000 });
+      await go(`${path}?root=${size}px`);
+      const seen = await page.evaluate(() => {
+        const row = [...document.querySelectorAll<HTMLDetailsElement>('.fl-expand')].find((r) => r.offsetHeight > 0)!;
+        const [picture, name] = ['.person-frame', '.fl-row-name'].map((s) => row.querySelector<HTMLElement>(s)!) as [HTMLElement, HTMLElement];
+        const words = (el: Element) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
+        const box = () => ({ picture: picture.getBoundingClientRect(), name: words(name) });
+        const apart = (a: DOMRect, b: DOMRect) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+        const closed = box();
+        const clear = [...document.querySelectorAll('.fl-expand:not([open])')].filter((r) => (r as HTMLElement).offsetHeight > 0)
+          .every((r) => { const p = r.querySelector('.person-frame')!.getBoundingClientRect(); return [...r.querySelectorAll('.fl-row-name, .fl-row-line')].every((el) => apart(p, words(el))); });
+        row.open = true;
+        const open = box();
+        return {
+          clear,
+          clearWhenOpen: [...row.querySelectorAll('.fl-row-name, .fl-row-line, .fl-expand-body > *')].every((el) => apart(open.picture, words(el))),
+          larger: open.picture.width / closed.picture.width > 3,
+          inside: open.picture.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth,
+          // The name does not go up and away from the finger that pressed it.
+          down: Math.round(open.name.top - closed.name.top),
+        };
+      });
+      expect({ ...seen, down: Math.abs(seen.down) < 100 }, `${path} ${width} px ${size} px`).toEqual({ clear: true, clearWhenOpen: true, larger: true, inside: true, down: true });
+    }
+  });
+
   test('the picture the reader has stopped at in a list plays, and only that (live.js puts the class on it)', async () => {
     await page.setViewport({ width: 390, height: 844 });
     await go('/nb/historier/kategori/jesu-lignelser');
@@ -208,7 +323,7 @@ describe('in the browser', () => {
 
   test('each picture is a layer of its own: Safari would paint every part of it again at each step of a scroll', async () => {
     await page.setViewport({ width: 390, height: 844 });
-    for (const path of ['/nb/historier/kategori/jesu-lignelser', '/nb/temaer']) {
+    for (const path of ['/nb/historier/kategori/jesu-lignelser', '/nb/temaer', '/nb/dager', '/nb/profetier']) {
       await go(path);
       const layers = await page.evaluate(() => [...document.querySelectorAll('[data-live-list] .person-frame')].map((frame) => getComputedStyle(frame).willChange));
       expect(layers.length, path).toBeGreaterThan(20);

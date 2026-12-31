@@ -47,7 +47,7 @@ for (const line of (await Bun.file(new URL('person-pictures-known.txt', import.m
   known.set(id, { skin: Number(skin), hair: Number(hair), robe, cloth, scene, body, head: head.split(' ').filter(Boolean), front: front.split(' ').filter(Boolean), verse: verseOf(verse) });
 }
 
-const HAIR = new Set(['short', 'curly', 'bald', 'locks', 'long', 'braids', 'bun']);
+const HAIR = new Set(['short', 'curly', 'bald', 'locks', 'long', 'parted', 'braids', 'bun']);
 const part = (name: string) => (HAIR.has(name) || name.startsWith('beard-') ? `hair-${name}` : `hat-${name}`);
 /** «look;behind;head;front;verse», every part by its id in people.svg. */
 function written(p: Known): string {
@@ -70,7 +70,7 @@ for (const p of people) {
   if (!chosen) continue;
   const s = written(chosen);
   // The names for Jesus share his sign, and the names for Satan the serpent.
-  if (taken.has(looksLike(s)) && !/whole-(cross-at-dawn|serpent)/.test(s)) console.warn('Looks like somebody else chosen by hand:', p.id);
+  if (taken.has(looksLike(s)) && !/whole-serpent/.test(s)) console.warn('Looks like somebody else chosen by hand:', p.id);
   taken.add(looksLike(s));
   pictures[p.id] = s;
 }
