@@ -686,10 +686,14 @@ export const API_OPERATIONS: ApiOperation[] = [
     summary: 'What can be put into a text, by its name',
     description:
       'Stories (`historie`), topics (`tema`), persons (`person`), prophecies (`profeti`), gospel parallels (`parallell`), ' +
-      'numbers (`tall`), days of the church year (`dag`) and explained words (`ord`), at most five of each, with the names ' +
-      'closest to the query first. In a manuscript or a day of a reading plan a hit is written `[<kind>:<id>|<title>]`; ' +
+      'numbers (`tall`), days of the church year (`dag`), maps and places (`kart`), the timeline (`tid`), the walk through ' +
+      'time (`vandring`), reading plans (`plan`), books (`bok`) and explained words (`ord`), at most five of each, with the names ' +
+      'closest to the query first. With `kind` only that kind, and all of it when there is no query. In a manuscript or a day of a reading plan a hit is written `[<kind>:<id>|<title>]`; ' +
       'a word has no page, and its explanation is put in as text.',
-    params: [qp('q', 'The name, or the beginning of it. At least two characters, or a number.', { required: true, example: 'noah' })],
+    params: [
+      qp('q', 'The name, or the beginning of it. At least two characters, or a number. Required without `kind`.', { example: 'noah' }),
+      qp('kind', 'Only this kind: one of the names above.', { example: 'person' }),
+    ],
     lang: true,
     responses: { 200: '`{ hits: [{ kind, id, title, line }] }`.', 500: SERVER_ERROR },
     prove: { url: '/api/content?q=noah', forventet: [200] },

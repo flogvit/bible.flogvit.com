@@ -45,6 +45,8 @@ const CHROME_ISLAND_KEYS = [
   'pub.catalog', 'fig.map',
   'foot.home', 'foot.about', 'foot.a11y', 'foot.offline',
   'pwa.offline', 'pwa.backOnline',
+  // The way back to a manuscript: writing-bar.js.
+  'ms.back', 'ms.backShort', 'ms.here',
   'ref.notFound',
   // Hurtigtast-hjelpen (shortcuts.js) — «?» virker på hver side.
   'kbd.title', 'kbd.general', 'kbd.toggleHelp', 'kbd.gotoSearch', 'kbd.normalView',
@@ -64,7 +66,7 @@ const CHROME_ISLAND_KEYS = [
  * de fleste sidene aldri bruker.
  */
 /** What a card in a text says it is: content-refs.js. */
-const CONTENT_KEYS = ['s.story', 's.theme', 's.person', 'ins.prophecy', 'ins.parallel', 'ins.number', 'nav.days', 'ins.manuscript'] as const satisfies readonly MessageKey[];
+const CONTENT_KEYS = ['s.story', 's.theme', 's.person', 'ins.prophecy', 'ins.parallel', 'ins.number', 'nav.days', 'ins.manuscript', 'fig.map', 'nav.timeline', 'walk.title', 'nav.readingPlan', 'ins.book'] as const satisfies readonly MessageKey[];
 
 export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   // With verse-panel.js, which it imports.
@@ -94,6 +96,10 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'pub.viewInCatalog', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
     'pub.error',
     'is.untitledDoc', ...CONTENT_KEYS,
+  ],
+  'manuscript-editor.js': [
+    'is.untitled', 'is.untitledDoc', 'ms.saved', 'nav.manuscripts', 'op.noNet', 'ins.isIn', 'ins.none', 'ins.wordHint', 'ins.verses', 'ins.word', 'ms.put', 'ms.putChosen',
+    'ms.link', 'ms.linkAddress', 'ms.linkText', 'ms.picture', 'ms.pictureAddress', 'ms.pictureText', 'ms.noPicture', 'ms.httpsOnly', ...CONTENT_KEYS,
   ],
   'plan-editor.js': [
     'is.offlineDay', 'is.untitled', 'ms.saved', 'nav.readingPlan', 'op.result', 'op.emptyDay', 'op.notPlace', 'op.noNet', 'op.removePlace', 'op.changeDay',
@@ -445,6 +451,8 @@ function Header({ t, locale }: { t: Translator; locale: Locale }) {
               </div>
             </details>
           ))}
+          {/* In «Mitt» as well: under a menu nobody finds where to write (#581). Only where there is room. */}
+          <a href={lhref('/manuskripter')} class="nav-link nav-wide">{t('nav.manuscripts')}</a>
         </nav>
 
         {/* Tema bor på innstillinger-siden (portal/SETTINGS.md) — ikke som eget

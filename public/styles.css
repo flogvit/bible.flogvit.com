@@ -574,6 +574,8 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
 }
 .nav-link:hover { background: var(--paper-2); color: var(--ink); }
 
+@media (max-width: 78em) { .nav-wide { display: none; } }
+
 .nav-dd { position: relative; }
 .nav-dd-trigger {
   display: flex;
@@ -758,6 +760,17 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
 @media (max-width: 24em) {
   .site-header-inner { padding: 8px 8px 8px 12px; gap: 2px; }
   .header-controls { gap: 2px; }
+}
+
+/* The way back to the manuscript one is writing (writing-bar.js), under the header. */
+.writing-bar { display: flex; align-items: center; gap: 8px; max-width: var(--maxw-wide); margin: 0 auto; padding: 4px var(--chrome-pad); border-top: 1px solid var(--line); }
+.writing-back { flex: 1 0 auto; padding: 10px 0; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.writing-back-short { display: none; }
+.writing-bar .fl-chip { flex: 0 1 auto; min-height: 40px; padding: 4px 14px; border: 1px solid var(--accent); border-radius: var(--radius-pill); background: none; color: var(--ink); font: inherit; font-size: 0.9375rem; font-weight: 600; white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.writing-bar .icon-btn { flex: none; }
+@media (max-width: 47.99em) {
+  .writing-back-long { display: none; }
+  .writing-back-short { display: inline; }
 }
 
 /* ---------- main + footer ---------- */

@@ -10,6 +10,7 @@ import { MCP_DICTS, MCP_EN } from './dictionaries-mcp.ts';
 import { COMMENTARY_DICTS, COMMENTARY_EN } from './dictionaries-commentary.ts';
 import { OWN_DICTS, OWN_EN } from './dictionaries-own.ts';
 import { PLANS_DICTS, PLANS_EN } from './dictionaries-plans.ts';
+import { WRITING_DICTS, WRITING_EN } from './dictionaries-writing.ts';
 import { WALK_DICTS, WALK_EN } from './dictionaries-walk.ts';
 import { LIFE_DICTS, LIFE_EN } from './dictionaries-lifetimes.ts';
 
@@ -344,8 +345,6 @@ const en = {
   "ms.read": "Read",
   "ms.done": "Done",
   "ms.saved": "Saved",
-  "ms.insert": "Put in a verse",
-  "ms.refPh": "Write {ref}",
   "dt.contents": "On this page",
   "stories.prev": "Previous story",
   "stories.next": "Next story",
@@ -1250,6 +1249,7 @@ const en = {
   ...COMMENTARY_EN,
   ...OWN_EN,
   ...PLANS_EN,
+  ...WRITING_EN,
   ...WALK_EN,
   ...LIFE_EN,
 };
@@ -1587,8 +1587,6 @@ const nb: Dict = {
   "ms.read": "Les",
   "ms.done": "Ferdig",
   "ms.saved": "Lagret",
-  "ms.insert": "Sett inn vers",
-  "ms.refPh": "Skriv {ref}",
   "dt.contents": "På denne siden",
   "stories.prev": "Forrige historie",
   "stories.next": "Neste historie",
@@ -2491,6 +2489,7 @@ const nb: Dict = {
   ...COMMENTARY_DICTS.nb,
   ...OWN_DICTS.nb,
   ...PLANS_DICTS.nb,
+  ...WRITING_DICTS.nb,
   ...WALK_DICTS.nb,
   ...LIFE_DICTS.nb,
 };
@@ -2826,8 +2825,6 @@ const nn: Dict = {
   "ms.read": "Les",
   "ms.done": "Ferdig",
   "ms.saved": "Lagra",
-  "ms.insert": "Set inn vers",
-  "ms.refPh": "Skriv {ref}",
   "dt.contents": "På denne sida",
   "stories.prev": "Førre historie",
   "stories.next": "Neste historie",
@@ -3730,6 +3727,7 @@ const nn: Dict = {
   ...COMMENTARY_DICTS.nn,
   ...OWN_DICTS.nn,
   ...PLANS_DICTS.nn,
+  ...WRITING_DICTS.nn,
   ...WALK_DICTS.nn,
   ...LIFE_DICTS.nn,
 };
@@ -4065,8 +4063,6 @@ const sv: Dict = {
   "ms.read": "Läs",
   "ms.done": "Klar",
   "ms.saved": "Sparat",
-  "ms.insert": "Infoga vers",
-  "ms.refPh": "Skriv {ref}",
   "dt.contents": "På den här sidan",
   "stories.prev": "Föregående berättelse",
   "stories.next": "Nästa berättelse",
@@ -4969,6 +4965,7 @@ const sv: Dict = {
   ...COMMENTARY_DICTS.sv,
   ...OWN_DICTS.sv,
   ...PLANS_DICTS.sv,
+  ...WRITING_DICTS.sv,
   ...WALK_DICTS.sv,
   ...LIFE_DICTS.sv,
 };
@@ -5304,8 +5301,6 @@ const fr: Dict = {
   "ms.read": "Lire",
   "ms.done": "Terminé",
   "ms.saved": "Enregistré",
-  "ms.insert": "Insérer un verset",
-  "ms.refPh": "Écrivez {ref}",
   "dt.contents": "Sur cette page",
   "stories.prev": "Récit précédent",
   "stories.next": "Récit suivant",
@@ -6208,6 +6203,7 @@ const fr: Dict = {
   ...COMMENTARY_DICTS.fr,
   ...OWN_DICTS.fr,
   ...PLANS_DICTS.fr,
+  ...WRITING_DICTS.fr,
   ...WALK_DICTS.fr,
   ...LIFE_DICTS.fr,
 };
@@ -6543,8 +6539,6 @@ const es: Dict = {
   "ms.read": "Leer",
   "ms.done": "Listo",
   "ms.saved": "Guardado",
-  "ms.insert": "Insertar versículo",
-  "ms.refPh": "Escribe {ref}",
   "dt.contents": "En esta página",
   "stories.prev": "Relato anterior",
   "stories.next": "Relato siguiente",
@@ -7447,6 +7441,7 @@ const es: Dict = {
   ...COMMENTARY_DICTS.es,
   ...OWN_DICTS.es,
   ...PLANS_DICTS.es,
+  ...WRITING_DICTS.es,
   ...WALK_DICTS.es,
   ...LIFE_DICTS.es,
 };
@@ -7782,8 +7777,6 @@ const fi: Dict = {
   "ms.read": "Lue",
   "ms.done": "Valmis",
   "ms.saved": "Tallennettu",
-  "ms.insert": "Lisää jae",
-  "ms.refPh": "Kirjoita {ref}",
   "dt.contents": "Tällä sivulla",
   "stories.prev": "Edellinen kertomus",
   "stories.next": "Seuraava kertomus",
@@ -8688,6 +8681,7 @@ const fi: Dict = {
   ...COMMENTARY_DICTS.fi,
   ...OWN_DICTS.fi,
   ...PLANS_DICTS.fi,
+  ...WRITING_DICTS.fi,
   ...WALK_DICTS.fi,
   ...LIFE_DICTS.fi,
 };
@@ -9023,8 +9017,6 @@ const de: Dict = {
   "ms.read": "Lesen",
   "ms.done": "Fertig",
   "ms.saved": "Gespeichert",
-  "ms.insert": "Vers einfügen",
-  "ms.refPh": "{ref} eingeben",
   "dt.contents": "Auf dieser Seite",
   "stories.prev": "Vorherige Geschichte",
   "stories.next": "Nächste Geschichte",
@@ -9927,6 +9919,7 @@ const de: Dict = {
   ...COMMENTARY_DICTS.de,
   ...OWN_DICTS.de,
   ...PLANS_DICTS.de,
+  ...WRITING_DICTS.de,
   ...WALK_DICTS.de,
   ...LIFE_DICTS.de,
 };

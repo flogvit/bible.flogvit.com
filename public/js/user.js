@@ -359,159 +359,12 @@ if (root) {
     if (mine && ownPlan(mine) && !ownPlan(mine).from) root.append(shareBlock(mine, t('op.shareHint')));
   }
 
-  // ---- writing a manuscript ----
-  if (page === 'devotional-editor') {
-    const titleEl = root.querySelector('[data-editor-title]');
-    const contentEl = root.querySelector('[data-editor-content]');
-    const previewEl = root.querySelector('[data-editor-preview]');
-    const savedEl = root.querySelector('[data-ms-saved]');
-    const slug = root.dataset.slug;
-    const isNew = !slug;
-    let current = (slug && readJSON(KEYS.devotionals, []).find((d) => d.slug === slug)) || null;
-
-    if (current) {
-      titleEl.value = current.title || '';
-      const draft = (current.versions || []).find((v) => !v.locked) || current.versions?.[0];
-      contentEl.value = draft?.content || '';
-      markSaved([titleEl, contentEl]);
-    } else {
-      // «Write a manuscript about this» on a chapter or a verse brings the place along.
-      const { vers, ref } = Object.fromEntries(new URLSearchParams(location.search));
-      const p = parseVerseListRef(vers);
-      const book = p && refBooks.find((b) => b.slug === p.slug);
-      if (book) contentEl.value = `${refTag(book, p.chapter, p.start, p.end)}\n\n`;
-      else if (ref) contentEl.value = `[ref:${ref.replace(/[[\]]/g, '')}]\n\n`;
-      markSaved([contentEl]); // A reload writes it again from the address.
-    }
-
-    const paint = () => {
-      previewEl.replaceChildren(renderMarkdown(contentEl.value));
-      fillQuotes(previewEl);
-    };
-
-    const save = () => {
-      const content = contentEl.value;
-      const title = titleEl.value.trim();
-      if (!window.fvPlus?.has() || (!title && !content.trim())) return;
-      const now = Date.now();
-      const all = readJSON(KEYS.devotionals, []);
-      // Another tab, or the sync, may have changed the rest of it.
-      const dev = (current && all.find((d) => d.id === current.id)) || {
-        id: `dev-${now}`, date: new Date(now).toISOString().slice(0, 10), tags: [], type: 'andakt', versions: [], createdAt: now,
-      };
-      dev.title = title || t('is.untitledDoc');
-      dev.updatedAt = now;
-      dev.verses = [...new Set([...contentEl.value.matchAll(REF_TAG)].map((m) => readRef(m[1])).filter((r) => r?.start).map((r) =>
-        r.end > r.start ? `${r.book.slug}-${r.chapter}-${r.start}-${r.end}` : verseListRef(r.book.slug, r.chapter, r.start)))];
-      // The address follows the title until the page is left for the first time.
-      if (isNew) dev.slug = `${slugify(dev.title)}-${dev.createdAt.toString(36)}`;
-      const draft = (dev.versions ??= []).find((v) => !v.locked);
-      if (draft) draft.content = content;
-      else dev.versions.push({ id: `v-${now}`, name: '', content, createdAt: now, locked: false, presentations: [] });
-      writeJSON(KEYS.devotionals, [...all.filter((d) => d.id !== dev.id), dev]);
-      markSaved([titleEl, contentEl]);
-      current = dev;
-      if (isNew) history.replaceState(null, '', localeHref(`/manuskripter/${dev.slug}/rediger`));
-      savedEl.textContent = t('ms.saved');
-    };
-
-    let waiting = 0;
-    const changed = () => {
-      savedEl.textContent = '';
-      clearTimeout(waiting);
-      waiting = setTimeout(() => {
-        save();
-        paint();
-      }, 600);
-    };
-    contentEl.addEventListener('input', changed);
-    titleEl.addEventListener('input', changed);
-    addEventListener('pagehide', () => {
-      if (savedEl.textContent === '' && waiting) save();
-    });
-    paint();
-
-    // The plus time is over: what is here can be read, and nothing new is kept.
-    // Said before anything is written.
-    if (!window.fvPlus?.has() && document.querySelector('[data-mine-out]')?.hidden) window.fvPlus?.cta(t('nav.manuscripts'));
-
-    root.querySelector('[data-editor-save]').addEventListener('click', () => {
-      if (!window.fvPlus?.gate(t('nav.manuscripts'))) return;
-      clearTimeout(waiting);
-      save();
-      location.href = localeHref(current ? `/manuskripter/${current.slug}` : '/manuskripter');
-    });
-
-    // One at a time on a phone; the wide screen shows both (mine.css).
-    const verse = root.querySelector('[data-ms-verse]');
-    const foot = root.querySelector('[data-ms-foot]');
-    const openVerse = (open) => {
-      verse.hidden = !open;
-      foot.hidden = open;
-      if (open) verse.querySelector('input').focus();
-    };
-    for (const tab of root.querySelectorAll('[data-ms-show]')) {
-      tab.addEventListener('click', () => {
-        root.dataset.show = tab.dataset.msShow;
-        for (const other of root.querySelectorAll('[data-ms-show]')) other.setAttribute('aria-pressed', String(other === tab));
-        openVerse(false);
-        paint();
-      });
-    }
-
-    // ---- put in a verse ----
-    const field = root.querySelector('[data-ms-ref]');
-    const found = root.querySelector('[data-ms-found]');
-    const insert = (tag) => {
-      const at = contentEl.selectionStart;
-      const before = contentEl.value.slice(0, at).trimEnd();
-      const text = `${before}${before ? '\n\n' : ''}${tag}\n\n`;
-      contentEl.value = text + contentEl.value.slice(at).trimStart();
-      openVerse(false);
-      contentEl.focus();
-      contentEl.setSelectionRange(text.length, text.length);
-      field.value = '';
-      found.replaceChildren();
-      changed();
-      paint();
-    };
-    let asked = 0;
-    const look = async () => {
-      const mine = ++asked;
-      const q = field.value.trim();
-      if (!q) return found.replaceChildren();
-      const res = await fetch(`/api/reference?q=${encodeURIComponent(q)}&${langParam()}`);
-      const answer = await res.json();
-      const r = answer.reference;
-      const book = r && refBooks.find((b) => b.id === r.book.id);
-      if (!book || !r.verseStart) {
-        if (mine === asked) found.replaceChildren(...(answer.isReference && answer.error ? [el('p', 'mv-under', answer.error)] : []));
-        return;
-      }
-      const end = Math.max(r.verseStart, r.verseEnd || 0);
-      const text = await textOf({ book, chapter: r.chapter, start: r.verseStart, end });
-      if (mine !== asked) return;
-      const choose = el('button', 'ms-choose');
-      choose.type = 'button';
-      choose.append(el('span', 'mv-ref', refLabel(book, r.chapter, r.verseStart, end)), el('span', 'mv-text', text));
-      choose.addEventListener('click', () => insert(refTag(book, r.chapter, r.verseStart, end)));
-      found.replaceChildren(choose);
-    };
-    field.addEventListener('input', () => look().catch(() => {}));
-    verse.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      await look().catch(() => {});
-      found.querySelector('button')?.click();
-    });
-    root.querySelector('[data-ms-insert]').addEventListener('click', () => openVerse(true));
-    root.querySelector('[data-ms-close]').addEventListener('click', () => openVerse(false));
-  }
-
   // ---- manuskript-visning ----
   if (page === 'devotional-view') {
     const slug = root.dataset.slug || '';
     const article = root.querySelector('[data-article]');
-    const dev = readJSON(KEYS.devotionals, []).find((d) => d.slug === slug);
+    // The apps refer to a manuscript by its id.
+    const dev = readJSON(KEYS.devotionals, []).find((d) => d.slug === slug || d.id === slug);
     if (!dev) {
       showList(root, false);
     } else {
@@ -522,23 +375,12 @@ if (root) {
       article.appendChild(renderMarkdown(draft?.content || ''));
       fillQuotes(article);
       const editLink = el('a', 'fl-action', t('common.edit'));
-      editLink.href = localeHref(`/manuskripter/${slug}/rediger`);
+      editLink.href = localeHref(`/manuskripter/${dev.slug}/rediger`);
       article.appendChild(editLink);
       root.appendChild(shareBlock(dev.id, t('u.shareHint')));
       root.appendChild(publishBlock(dev.id, t('pub.publishHint'), '/manuskripter/katalog'));
     }
   }
-}
-
-function slugify(s) {
-  return s
-    .toLowerCase()
-    .replace(/[æ]/g, 'ae')
-    .replace(/[ø]/g, 'o')
-    .replace(/[å]/g, 'a')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40);
 }
 
 // ── Lesekart: bulk-markering av hele bøker (#16) ────────────────────

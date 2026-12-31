@@ -1,48 +1,38 @@
-// Markdown → hono/jsx (SSR), dep-fri — for innhold fra free-bible som er
-// forfattet i markdown (bok-/kapittelsammendrag, historisk kontekst).
-// Blokker: overskrifter (#–####), lister (-/*), avsnitt. Inline: **fet**,
-// *kursiv*; all øvrig tekst går gjennom InlineRefs (klammer-refs + frie
-// bibelreferanser). Samme dialekt som klient-rendereren i public/js/user.js.
+// Markdown → hono/jsx (SSR), without a dependency: the content from free-bible that is written in it
+// (summaries, historical context), and what readers write (manuscripts, the text of a day in a plan).
+// The parts come from public/js/manuscript-text.js, which the browser reads too; all other text goes
+// through InlineRefs (references in brackets, and those written out in the sentence).
 
 import { passages } from '../lib/passages.ts';
 import type { VerseRef } from '../lib/bible.ts';
 import { parseStandardRef, refSegmentsToVerseRefs } from '../lib/standard-ref-parser.ts';
 import { lhref, tCtx, type MessageKey } from '../lib/i18n.ts';
-import { InlineRefs } from './inline-refs.tsx';
+import { contentPath, InlineRefs } from './inline-refs.tsx';
 // @ts-expect-error — shared client module without types
-import { CONTENT_KINDS, contentRef } from '../../public/js/content-refs.js';
+import { CONTENT_KINDS } from '../../public/js/content-refs.js';
+// @ts-expect-error — shared client module without types
+import { linePieces, textParts } from '../../public/js/manuscript-text.js';
 
-const INLINE_RE = /\*\*([^*]+)\*\*|\*([^*]+)\*/g;
+interface Piece { kind: 'plain' | 'both' | 'bold' | 'italic' | 'link'; text: string }
 
+/** What others have written leads nowhere else: of a link to the web only the words are shown. */
 function Inline({ text }: { text: string }) {
-  const parts: unknown[] = [];
-  let last = 0;
-  let m: RegExpExecArray | null;
-  INLINE_RE.lastIndex = 0;
-  while ((m = INLINE_RE.exec(text))) {
-    if (m.index > last) parts.push(<InlineRefs text={text.slice(last, m.index)} />);
-    if (m[1]) {
-      parts.push(
-        <strong>
-          <InlineRefs text={m[1]} />
-        </strong>,
-      );
-    } else if (m[2]) {
-      parts.push(
-        <em>
-          <InlineRefs text={m[2]} />
-        </em>,
-      );
-    }
-    last = INLINE_RE.lastIndex;
-  }
-  if (last < text.length) parts.push(<InlineRefs text={text.slice(last)} />);
-  return <>{parts}</>;
+  return (
+    <>
+      {(linePieces(text) as Piece[]).map(({ kind, text: words }) => {
+        const inside = <InlineRefs text={words} />;
+        if (kind === 'both') return <strong><em>{inside}</em></strong>;
+        if (kind === 'bold') return <strong>{inside}</strong>;
+        return kind === 'italic' ? <em>{inside}</em> : inside;
+      })}
+    </>
+  );
 }
 
 /** Async: a reference alone on its line in a manuscript is the verse itself (#351). */
-async function Quote({ line }: { line: string }) {
-  const ref = line.slice(5, -1).split('|')[0]!.split('@')[0]!;
+async function Quote({ inside }: { inside: string }) {
+  const ref = inside.split('|')[0]!.split('@')[0]!;
+  const line = `[ref:${inside}]`;
   // Without a verse it is a whole chapter: that stays a reference.
   const found = /\d[,:]\d/.test(ref) ? await passages(refSegmentsToVerseRefs(parseStandardRef(ref)) as VerseRef[]) : [];
   if (found.length === 0) return <p><Inline text={line} /></p>;
@@ -54,69 +44,57 @@ async function Quote({ line }: { line: string }) {
   );
 }
 
+interface Content { kind: string; id: string; name: string }
+
 /** A story, a person and so on alone on its line: a card that says what it is (#582). As ref-text.js makes it. */
-function ContentCard({ kind, id, name }: { kind: string; id: string; name: string }) {
-  const { path, label } = CONTENT_KINDS[kind] as { path: (id: string) => string; label: MessageKey };
+function ContentCard({ kind, id, name }: Content) {
+  const path = contentPath(kind, id);
   return (
-    <a class="ms-card" href={lhref(path(id))}>
-      <span class="ms-card-kind">{tCtx()(label)}</span>
+    <a class="ms-card" href={path ? lhref(path) : undefined}>
+      <span class="ms-card-kind">{tCtx()((CONTENT_KINDS[kind] as { label: MessageKey }).label)}</span>
       {name}
     </a>
   );
 }
 
-/** `quotes`: a manuscript, where a reference alone on its line is shown as the verse, or as a card. */
-export function Markdown({ text, quotes }: { text: string; quotes?: boolean }) {
-  const lines = String(text || '').split('\n');
-  const blocks: unknown[] = [];
-  let list: string[] | null = null;
+type Part =
+  | { kind: 'heading'; level: number; text: string }
+  | { kind: 'list'; start: number | null; items: string[] }
+  | { kind: 'quote'; lines: string[] }
+  | { kind: 'picture'; url: string; text: string }
+  | { kind: 'passage'; inside: string }
+  | { kind: 'content'; content: Content }
+  | { kind: 'text'; text: string };
 
-  const flushList = () => {
-    if (list) {
-      blocks.push(
-        <ul>
-          {list.map((item) => (
-            <li>
-              <Inline text={item} />
-            </li>
-          ))}
-        </ul>,
+function PartOf({ part }: { part: Part }) {
+  switch (part.kind) {
+    case 'heading': {
+      const Tag = `h${Math.min(6, part.level + 1)}` as 'h2';
+      return <Tag><Inline text={part.text} /></Tag>;
+    }
+    case 'list': {
+      const items = part.items.map((item) => <li><Inline text={item} /></li>);
+      return part.start === null ? <ul>{items}</ul> : <ol start={part.start > 1 ? part.start : undefined}>{items}</ol>;
+    }
+    case 'quote':
+      return <blockquote class="ms-said">{part.lines.map((line) => <p><Inline text={line} /></p>)}</blockquote>;
+    case 'picture':
+      return (
+        <figure class="ms-picture">
+          <img src={part.url} alt={part.text} loading="lazy" referrerpolicy="no-referrer" />
+          {part.text && <figcaption>{part.text}</figcaption>}
+        </figure>
       );
-      list = null;
-    }
-  };
-
-  for (const rawLine of lines) {
-    const line = rawLine.trimEnd();
-    const h = line.match(/^(#{1,4})\s+(.*)$/);
-    if (h) {
-      flushList();
-      const level = Math.min(6, h[1]!.length + 1);
-      const content = <Inline text={h[2]!} />;
-      blocks.push(
-        level === 2 ? <h2>{content}</h2> : level === 3 ? <h3>{content}</h3> : level === 4 ? <h4>{content}</h4> : <h5>{content}</h5>,
-      );
-      continue;
-    }
-    const li = line.match(/^[-*]\s+(.*)$/);
-    if (li) {
-      (list ??= []).push(li[1]!);
-      continue;
-    }
-    flushList();
-    if (line.trim() === '') continue;
-    blocks.push(
-      quotes && /^\[ref:[^\]]+\]$/.test(line.trim()) ? (
-        <Quote line={line.trim()} />
-      ) : quotes && contentRef(line) ? (
-        <ContentCard {...contentRef(line)} />
-      ) : (
-        <p>
-          <Inline text={line} />
-        </p>
-      ),
-    );
+    case 'passage':
+      return <Quote inside={part.inside} />;
+    case 'content':
+      return <ContentCard {...part.content} />;
+    default:
+      return <p><Inline text={part.text} /></p>;
   }
-  flushList();
-  return <div class="md">{blocks}</div>;
+}
+
+/** `quotes`: what a reader has written, where a reference alone on its line is shown as the verse, or as a card. */
+export function Markdown({ text, quotes }: { text: string; quotes?: boolean }) {
+  return <div class="md">{(textParts(text, !quotes) as Part[]).map((part) => <PartOf part={part} />)}</div>;
 }

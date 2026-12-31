@@ -246,11 +246,11 @@ describe('the browser shows its own copy', () => {
     await open('/nb/manuskripter/ny', {});
     $<HTMLInputElement>('[data-editor-title]').value = 'Julaften';
     $('[data-ms-insert]').click();
-    const field = $<HTMLInputElement>('[data-ms-ref]');
+    const field = $<HTMLInputElement>('.ms-sheet input');
     field.value = 'luk 2:10-11';
     field.dispatchEvent(new Event('input'));
-    await appears('[data-ms-found] button');
-    $('[data-ms-found] button').click();
+    await appears('.ins-hit');
+    $('.ins-hit').click();
     expect($<HTMLTextAreaElement>('[data-editor-content]').value).toBe('[ref:Luk 2,10-11]\n\n');
     await new Promise((r) => setTimeout(r, 700));
     await appears('.ms-quote .mv-text');
