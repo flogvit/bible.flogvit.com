@@ -1,6 +1,6 @@
 # Release notes
 
-## Unreleased
+## 2026-12-31 — Share your reading plan, and choose the verses yourself
 
 **New features**
 - Share a reading plan of your own with a link. The one who opens it reads the plan and can start it, for free and without an account, and gets a copy that is theirs. You can stop the link whenever you like.
