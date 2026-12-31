@@ -160,6 +160,7 @@ const IKKE_MÅLT: Record<string, string> = {
   '/manuskripter/katalog/side/:page': 'paginering av katalogen (#75) — ingen språkakse',
   // Capability-URL: lenken ER tilgangen, sida er `noindex` og utenfor sitemapen.
   '/delt/:token': 'delt manuskript (#15) — noindex, capability-URL uten token å teste med',
+  '/skjerm/:id': 'a meeting (#578): noindex, a room that is open for some hours, measured in meeting.test.ts',
   '/figur/:name/:book/:chapter': 'one figure of a chapter as the chapter opens it (#409) — noindex, canonical is the chapter',
   '/vers/:ref': 'one verse as the panel shows it (#337) — noindex, canonical is the chapter',
   // Bare en 301 til datoadressen (#40) — den rendrer ingen klynge.

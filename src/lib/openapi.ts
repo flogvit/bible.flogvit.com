@@ -923,6 +923,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description: 'What the page of a room puts in for an item. Without `bible` it is the edition of the language.',
     params: [qp('item', 'As in `POST /api/rooms/{id}/shown`.', { required: true, example: 'vers:43.3.16' }), qp('bible', 'An edition.', { example: 'osen' })],
     responses: { 200: '`text/html`.', 404: 'No such thing.' },
+    produces: 'text/html',
     prove: { url: '/api/rooms/piece?item=vers:43.3.16', forventet: [200] },
   },
   {

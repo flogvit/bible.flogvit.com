@@ -228,6 +228,11 @@ describe('EKSEMPLENE', () => {
     const mayBeMissing = [
       // The row id is renumbered by every content import (#40).
       'GET /api/reading-texts/:id{[0-9]+}',
+      // A room lasts for a meeting (#578).
+      'GET /api/rooms/:id',
+      'GET /api/rooms/:id/stream',
+      'POST /api/rooms/:id/shown',
+      'DELETE /api/rooms/:id',
       // Written by a reader, who may withdraw it at any time (#433).
       'GET /api/publications/catalog/:slug',
     ];

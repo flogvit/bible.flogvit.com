@@ -35,7 +35,7 @@ const app = createApp();
  * innlogging er aldri svaret på et søk, og `/bidra?vers=…` er 31 167 varianter
  * av én side som allerede står i sitemapen på sin query-løse adresse.
  */
-const NOINDEX_PAGES = [/^\/vers\//, /^\/figur\//, /\?q=/, /^\/bidra\?/, /^\/manuskripter\/ny$/, /^\/manuskripter\/[^/]+\/rediger$/, /^\/leseplan\/(ny$|egen\/)/];
+const NOINDEX_PAGES = [/^\/skjerm\//, /^\/vers\//, /^\/figur\//, /\?q=/, /^\/bidra\?/, /^\/manuskripter\/ny$/, /^\/manuskripter\/[^/]+\/rediger$/, /^\/leseplan\/(ny$|egen\/)/];
 
 // Bok-tabellen caches i minnet ved oppstart (src/index.ts). Uten dette kaster
 // verse-display på sider som slår opp bøker — og testen ville bare bestått når
