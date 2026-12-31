@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased
+
+**New features**
+- Make your own reading plan. Choose books and how many days or chapters a day, and the chapters are divided for you, or fill the days yourself with chapters, passages and a text of your own. It is followed like the other plans, and you can change it while you read without losing what is read. Keeping a plan is part of the Bible pass.
+
 ## 2026-12-31 — The seven days of creation on the walk
 
 **New features**

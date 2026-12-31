@@ -219,3 +219,16 @@ Et vers inne i et avsnitt har fullt hjerte, og et trykk der tar bort hele avsnit
 
 I verspanelet tar leseren neste vers med. Kopier, del, favoritt, liste og manuskript gjelder da
 alle; det som handler om ett vers (notat, emner, rader fra serveren), er skjult så lenge.
+
+## Reading plans of the reader's own (#569)
+
+`public/js/own-plans.js` keeps them (`bible-reading-plans`, sync type `readingPlans`) in the shape the
+server gives ours, so `reading-plan.js` follows both. Made and changed in `plan-editor.js`, read and
+followed in `user.js`; the pages are in `src/routes/pages/own-plans.tsx`, registered before
+`/leseplan/:planId`.
+
+- **`day` is the name of a day, not its number.** What is read is kept as those names, and two devices put
+  them together, so a name taken out comes back. A new day gets a name nobody has had (`addDays`), and
+  the number the reader sees is the place in the list (`nr` from `todaysReading`).
+- **What is read is never part of the plan**: it is in `readingPlanProgress`, as for ours.
+- A place is a chapter, or a passage with `start` and `end`.
