@@ -1,5 +1,10 @@
 # Release notes
 
+## Unreleased
+
+**New features**
+- The walk through time tells the whole of Genesis. Cain and Abel, the ark being built, the rainbow, Babel, and the stories of Abraham, Isaac, Jacob and Joseph unfold at their stops, without words.
+
 ## 2026-12-31 — Your own reading plans, and what fits in the time you have
 
 **New features**
