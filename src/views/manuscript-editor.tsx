@@ -36,7 +36,7 @@ const BEGINNINGS: [name: MessageKey, headings: MessageKey[]][] = [
 export function ManuscriptEditor(props: { slug?: string; bible: string; user: SessionUser | null; locale: Locale; path: string }) {
   const t = makeT(props.locale);
   const kinds: [string, MessageKey][] = [
-    ['', 'ms.all'], ['vers', 'ins.verses'],
+    ['', 'ms.all'], ['ref', 'ins.verses'],
     ...Object.entries(CONTENT_KINDS as Record<string, { all: MessageKey }>).map(([kind, { all }]): [string, MessageKey] => [kind, all]),
     ['ord', 'ins.words'],
   ];

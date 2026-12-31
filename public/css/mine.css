@@ -178,7 +178,7 @@ textarea.mv-field { resize: vertical; }
 /* An empty page: what it can begin with stands where one looks, and not below the fold. */
 .ms-write:has(.ms-begin:not([hidden])) .ms-text { flex: none; min-height: 7rem; }
 .ms-begin { padding: 4px 0 20px; }
-.ms-begin-with { display: flex; flex-wrap: wrap; gap: 8px; }
+.ms-begin-with { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
 .ms-sheet { height: min(86vh, 46rem); max-height: 86vh; }
 .ms-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .ms-kinds .fl-chip { min-height: 40px; max-width: 100%; white-space: normal; }

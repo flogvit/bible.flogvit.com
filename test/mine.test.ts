@@ -178,9 +178,6 @@ const settle = async () => {
   for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 5));
 };
 /** An answer from the server takes as long as it takes on a busy machine. */
-const appears = async (selector: string) => {
-  for (let i = 0; i < 2000 && !document.querySelector(selector); i++) await new Promise((r) => setTimeout(r, 5));
-};
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector(selector) as T;
 const stored = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null');
 afterEach(async () => {
@@ -240,29 +237,5 @@ describe('the browser shows its own copy', () => {
     expect(document.getElementById('rm-45')!.classList.contains('is-open')).toBe(true);
     book.click();
     expect(document.querySelectorAll('.is-open')).toHaveLength(0);
-  });
-
-  test('a verse is put into a manuscript, shown as the verse, and kept', async () => {
-    await open('/nb/manuskripter/ny', {});
-    $<HTMLInputElement>('[data-editor-title]').value = 'Julaften';
-    $('[data-ms-insert]').click();
-    const field = $<HTMLInputElement>('.ms-sheet input');
-    field.value = 'luk 2:10-11';
-    field.dispatchEvent(new Event('input'));
-    await appears('.ins-hit');
-    $('.ins-hit').click();
-    expect($<HTMLTextAreaElement>('[data-editor-content]').value).toBe('[ref:Luk 2,10-11]\n\n');
-    await new Promise((r) => setTimeout(r, 700));
-    await appears('.ms-quote .mv-text');
-    await settle();
-    expect($('.ms-quote .mv-text').textContent!.length).toBeGreaterThan(40);
-    const [dev] = stored('bible-devotionals');
-    expect(dev).toMatchObject({ title: 'Julaften', verses: ['luk-2-10-11'], versions: [{ content: '[ref:Luk 2,10-11]\n\n' }] });
-    expect(dev.slug).toStartWith('julaften-');
-  });
-
-  test('«write about this verse» brings the verse along', async () => {
-    await open('/nb/manuskripter/ny?vers=joh-3-16', {});
-    expect($<HTMLTextAreaElement>('[data-editor-content]').value).toBe('[ref:Joh 3,16]\n\n');
   });
 });

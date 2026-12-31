@@ -10,7 +10,7 @@ import { readJSON } from './store.js';
 /** The manuscript itself, as it is written now. */
 const written = (m) => ((m.versions ?? []).find((v) => !v.locked) ?? m.versions?.[0])?.content;
 
-const VERSES = 'vers';
+const VERSES = 'ref';
 const MANUSCRIPTS = 'manuskript';
 const WORDS = 'ord';
 const FEW = 4;

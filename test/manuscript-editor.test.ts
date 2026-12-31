@@ -80,7 +80,7 @@ describe('the editor', () => {
 
   test('every kind can be put in, and becomes something with a page', async () => {
     await afresh();
-    const kinds = await run<string[]>(`$('[data-ms-insert]').click(); return all('.ms-kinds button').map((b) => b.value).filter((k) => k && !['vers', 'manuskript', 'ord'].includes(k))`);
+    const kinds = await run<string[]>(`$('[data-ms-insert]').click(); return all('.ms-kinds button').map((b) => b.value).filter((k) => k && !['ref', 'manuskript', 'ord'].includes(k))`);
     expect(kinds.length).toBeGreaterThanOrEqual(12);
     for (const kind of kinds) {
       const tag = await run<string>(`
@@ -105,7 +105,7 @@ describe('the editor', () => {
       (await until(() => all('.ins-hit').find((h) => h.querySelector('.ins-kind').textContent === 'Vers'))).click();
       await until(() => !$('dialog'));
       $('[data-ms-insert]').click();
-      $('.ms-kinds button[value=vers]').click();
+      $('.ms-kinds button[value=ref]').click();
       const book = $('.ms-sheet [data-pick-book]');
       book.value = '43';
       book.dispatchEvent(new Event('change', { bubbles: true }));
@@ -115,6 +115,25 @@ describe('the editor', () => {
       $('[data-insert-chosen]').click();
       return field.value;`);
     expect(text).toMatch(/^\[ref:[^\]]+\]\n\n\[ref:Joh 3,16-17\]\n\n$/);
+  });
+
+  test('a verse is shown as the verse, and kept', async () => {
+    await afresh();
+    const [shown, dev] = await run<[string, Record<string, unknown>]>(`
+      $('[data-editor-title]').value = 'Julaften';
+      $('[data-ms-insert]').click();
+      look('luk 2:10-11');
+      (await until(() => $('.ins-hit'))).click();
+      await until(() => $('[data-ms-saved]').textContent);
+      return [(await until(() => $('.ms-quote .mv-text'))).textContent, JSON.parse(localStorage.getItem('bible-devotionals'))[0]];`);
+    expect(shown.length).toBeGreaterThan(40);
+    expect(dev).toMatchObject({ title: 'Julaften', verses: ['luk-2-10-11'], versions: [{ content: '[ref:Luk 2,10-11]\n\n' }] });
+    expect(dev.slug).toStartWith('julaften-');
+  });
+
+  test('«write about this verse» brings the verse along', async () => {
+    await afresh('/nb/manuskripter/ny?vers=joh-3-16');
+    expect(await run<string>('return field.value')).toBe('[ref:Joh 3,16]\n\n');
   });
 
   test('a picture is fetched only by a safe way', async () => {

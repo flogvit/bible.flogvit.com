@@ -43,7 +43,7 @@ export function thisPage(path = location.pathname.replace(/^\/[a-z]{2}(?=\/|$)/,
   if (!chapter || !document.querySelector('.rd-page')) return null;
   // The verses that are chosen in the panel, or those the address says.
   const link = document.querySelector('[data-manuscript-new]');
-  const chosen = link?.checkVisibility?.() && parseVerseListRef(new URL(link.href).searchParams.get('vers'));
+  const chosen = link?.checkVisibility?.() && parseVerseListRef([...new URL(link.href).searchParams.values()][0]);
   const verses = chosen || parseVerseHash(hash);
   return { kind: 'ref', slug: chapter[1], chapter: Number(chapter[2]), start: verses?.start, end: verses ? Math.max(verses.start, verses.end || 0) : undefined, title };
 }
