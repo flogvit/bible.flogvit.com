@@ -9,6 +9,13 @@
 **Polish**
 - Jesus is drawn as a person in every picture, with a soft light round him, and no longer as a light.
 
+## 2026-12-31 — The Bible in French and German
+
+**New features**
+- Our own Bible in French and in German: the whole Bible, translated from the Hebrew, Aramaic and Greek into the language people speak today, and checked chapter by chapter against the source text. They are what a reader in French or German meets first; the older editions are still there to choose.
+- In Spanish every chapter now has a summary and its background, and every book has a summary.
+- The names of places on the maps are read out of our own text in French and German.
+
 ## 2026-12-31 — Matthew Henry in modern English
 
 **New features**

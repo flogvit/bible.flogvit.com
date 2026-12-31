@@ -1,4 +1,4 @@
-// The names of the places in Nynorsk, Swedish, Spanish, French and German, read out of our own
+// The names of the places in Nynorsk, Swedish, Finnish, Spanish, French and German, read out of our own
 // editions: the word that comes back in the verses where the place is mentioned.
 // A name that is not certain is left out, and the map shows the English one
 // (Nynorsk: the Bokmål one). Run again when places.json is made again:
@@ -7,7 +7,7 @@
 import { getSql } from '../src/lib/db.ts';
 import type { PlaceLine } from '../src/lib/map.ts';
 
-const EDITIONS = { nn: 'osnn', sv: 'ossv', es: 'oses', fr: 'segond_1910', de: 'luther_1912' } as const;
+const EDITIONS = { nn: 'osnn', sv: 'ossv', es: 'oses', fr: 'osfr', de: 'osde' } as const;
 const places = (await Bun.file('src/lib/places.json').json()) as PlaceLine[];
 const sql = getSql();
 
@@ -34,6 +34,9 @@ function alike(a: string, b: string): number {
   return 1 - row[y.length]! / Math.max(x.length, y.length, 1);
 }
 
+// A Finnish name in a verse is inflected (Betlehemissä): the base forms are from the list the translation
+// was made with, and stay as they are here.
+const { fi } = (await Bun.file('src/lib/place-names.json').json()) as Record<string, Record<string, string>>;
 const out: Record<string, Record<string, string>> = {};
 for (const [lang, bible] of Object.entries(EDITIONS)) {
   const rows = (await sql`SELECT book_id AS b, chapter AS c, verse AS v, text FROM verses WHERE bible = ${bible}`) as { b: number; c: number; v: number; text: string }[];
@@ -74,5 +77,6 @@ for (const [lang, bible] of Object.entries(EDITIONS)) {
   if (process.argv[2] === lang) console.log(without.join(' · '), '\n\n', places.filter((p) => found[p[0]] && plain(found[p[0]]!) !== plain(lang === 'nn' ? p[1] : p[2])).map((p) => `${lang === 'nn' ? p[1] : p[2]}=${found[p[0]]}`).join(' · '));
   console.log(lang, Object.keys(found).length, 'of', places.length);
 }
+out.fi = fi!;
 await Bun.write('src/lib/place-names.json', `${JSON.stringify(out)}\n`);
 process.exit(0);
