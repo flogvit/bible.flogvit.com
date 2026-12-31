@@ -15,6 +15,7 @@ import { describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { editionLangTag, getBibleEditions } from '../src/lib/bible.ts';
+import { OWN_EDITIONS } from '../src/lib/editions.ts';
 import { getSql } from '../src/lib/db.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
@@ -38,7 +39,13 @@ describe('the edition picker on the chapter page', () => {
       for (const id of ids) {
         expect(picker, `${locale}: ${id} in the picker`).toContain(`value="${id}" class="rd-edition"`);
       }
-      expect(picker.match(/class="rd-edition"/g)?.length, `${locale}: one button per edition`).toBe(ids.length);
+      const listed = [...picker.matchAll(/value="([^"]+)" class="rd-edition"/g)].map((m) => m[1]!);
+      const ours = ids.filter((id) => (OWN_EDITIONS as readonly string[]).includes(id));
+      const first = listed.slice(0, ours.length);
+      expect([...first].sort(), `${locale}: ours first, and nothing between them`).toEqual([...ours].sort());
+      expect(first.slice(0, 2), locale).toEqual({ en: ['osen', 'osnb'], es: ['oses', 'osnb'], nb: ['osnb', 'osnn'] }[locale]!);
+      // Then every language, the reader's own included, with every edition once.
+      expect(listed.slice(ours.length).sort(), `${locale}: everything under the languages`).toEqual([...ids].sort());
     }
   });
 

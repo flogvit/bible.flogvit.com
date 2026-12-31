@@ -21,7 +21,7 @@ import { LOCALES } from '../src/lib/i18n.ts';
 import { contentLanguageChain } from '../src/lib/lang.ts';
 import type { SearchWords } from '../src/lib/search-words.ts';
 import { howAreYouKey } from '../src/lib/how-are-you-key.ts';
-import { COMMON_ALIAS, NAMED_TABLES, namesElsewhere } from '../src/lib/study-lists.ts';
+import { COMMON_ALIAS, NAMED_TABLES, namesElsewhere, personRows } from '../src/lib/study-lists.ts';
 import { PACK_FORMAT, STUDY_TABLES, completeLanguages, studyLanguages, verseKey, type Pack, type PackIndex, type PackPart } from '../src/lib/packs.ts';
 import { REFERENCE_SOURCE, withSourceReferences, type ReferenceKey } from '../src/lib/references.ts';
 import { churchYearForPacks, dayBook } from '../src/lib/church-year.ts';
@@ -164,6 +164,10 @@ async function personLinks(tables: Table[]): Promise<Table> {
     add(kind, JSON.parse(row.value));
   }
   add('themes', themeCasts);
+  // The words for a role are another in every language; who has it is not (#542).
+  const roles: Record<string, string[]> = {};
+  for (const person of await personRows()) for (const role of person.roles) (roles[role] ??= []).push(person.id);
+  add('roles', roles);
   // The colour behind a day follows the season, so it can differ from year to year.
   add('days', Object.fromEntries(rowsOf('days').map(([id, , content]) => {
     const day = JSON.parse(String(content)) as { dates?: Record<string, string> };
