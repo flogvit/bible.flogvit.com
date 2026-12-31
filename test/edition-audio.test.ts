@@ -41,6 +41,13 @@ test('a chapter without a link of its own opens the whole audiobook', async () =
   expect(audio(await html(`/nb/joh/4?bible=${ID}`))).toBe(SHOW);
 });
 
+test('the link for the app on a computer opens the same chapter, or the whole audiobook', async () => {
+  const app = (page: string) => page.match(/<a class="rd-listen-app" href="([^"]+)"/)?.[1];
+  expect(app(await html(`/nb/joh/3?bible=${ID}`))).toBe('spotify:episode:three');
+  expect(app(await html(`/nb/joh/4?bible=${ID}`))).toBe('spotify:show:test');
+  expect(app(await html('/nb/joh/3'))).toBeUndefined();
+});
+
 test('no other edition has the link', async () => {
   for (const path of ['/nb/joh/3', '/en/joh/3?bible=kjv', `/nb/joh/3?secondary=${ID}`]) expect(audio(await html(path)), path).toBeUndefined();
 });
