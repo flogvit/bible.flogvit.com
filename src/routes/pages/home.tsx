@@ -14,6 +14,7 @@ import { verseUrl } from '../../views/verse-display.tsx';
 import { Cover, CoverArt } from '../../views/cover.tsx';
 import { pictureFiles } from '../../views/chapter-picture.tsx';
 import { Sky } from '../../views/sky.tsx';
+import { TIMES } from '../../lib/time-to-read.ts';
 import { minutesLabel } from '../../views/minutes.ts';
 import { getDailyVerse } from '../../lib/bible.ts';
 import { getBookStarts } from '../../lib/study-lists.ts';
@@ -22,7 +23,7 @@ import { skyOn } from '../../lib/sky.ts';
 import { churchDayPath, comingChurchDays, type ChurchDay } from '../../lib/church-year.ts';
 import { readingPlace, readingTypeKey } from '../../lib/reading-text-enrich.ts';
 import { bookName, bookSpine, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
-import { verseRefLabel, verseRefName } from '../../lib/verse-ref-label.ts';
+import { verseRefLabel, verseRefMarks, verseRefName } from '../../lib/verse-ref-label.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { howAreYouTexts } from '../../lib/how-are-you.ts';
 import { AskRow, HOW_ARE_YOU_CSS } from '../../views/how-are-you.tsx';
@@ -153,7 +154,9 @@ const longDate = (date: string, weekday = true) =>
   new Intl.DateTimeFormat(currentIntlTag(), { weekday: weekday ? 'long' : undefined, day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
 /** The strings home.js builds DOM with. The server translates, the island fills in. */
-const HOME_ISLAND_KEYS = ['home.continue', 'home.continueWith', 'home.dayOf', 'map.chapterRead', 'fl.share', 'fl.copied', 'fl.copyFailed', 'rd.isFavorite', 'nav.favorites'] as const;
+const HOME_ISLAND_KEYS = ['home.continue', 'home.continueWith', 'home.dayOf', 'map.chapterRead', 'fl.share', 'fl.copied', 'fl.copyFailed', 'rd.isFavorite', 'nav.favorites',
+  'cover.minutes', 'cover.oneMinute', 'time.plan', 'time.on', 'time.whole', 'time.other', 'is.untitled',
+  'back.title', 'back.last', 'back.on', 'back.plan', 'back.short', 'common.close'] as const;
 
 r.get('/', async (c) => {
   const t = tFor(c);
@@ -174,10 +177,12 @@ r.get('/', async (c) => {
       scripts={['home.js', ...(howAreYou ? ['how-are-you-row.js'] : [])]}
       wide
     >
-      <div class="home-wrap" id="home" data-strings={islandStrings(t, HOME_ISLAND_KEYS)}>
+      <div class="home-wrap" id="home" data-marks={JSON.stringify(verseRefMarks())} data-strings={islandStrings(t, HOME_ISLAND_KEYS)}>
         <div class="home-search">
           <SearchField />
         </div>
+        {/* Filled by home.js for one who has been away for weeks (#572). */}
+        <section class="home-back" id="home-back" aria-labelledby="home-back-title" hidden></section>
         <div class="home-main">
           <div class="home-top">
             <h1>{t('home.bible')}</h1>
@@ -211,6 +216,14 @@ r.get('/', async (c) => {
               </Sky>
             )}
             {howAreYou && <AskRow texts={howAreYou} />}
+            {/* What fits in the time the reader has (#573): home.js asks /api/time-to-read. */}
+            <section class="home-time" id="home-time" hidden>
+              <h2>{t('time.title')}</h2>
+              <div class="home-times">
+                {TIMES.map((n) => <button type="button" class="fl-chip" data-minutes={n} aria-pressed="false">{minutesLabel(n, t)}</button>)}
+              </div>
+              <div data-time-answer aria-live="polite"></div>
+            </section>
             {church && (
               <section data-setting-show="showChurchYear">
                 {church.days.map((d, i) => (

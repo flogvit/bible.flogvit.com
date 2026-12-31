@@ -219,3 +219,33 @@ Et vers inne i et avsnitt har fullt hjerte, og et trykk der tar bort hele avsnit
 
 I verspanelet tar leseren neste vers med. Kopier, del, favoritt, liste og manuskript gjelder da
 alle; det som handler om ett vers (notat, emner, rader fra serveren), er skjult så lenge.
+
+## Reading plans of the reader's own (#569)
+
+`public/js/own-plans.js` keeps them (`bible-reading-plans`, sync type `readingPlans`) in the shape the
+server gives ours, so `reading-plan.js` follows both. Made and changed in `plan-editor.js`, read and
+followed in `user.js`; the pages are in `src/routes/pages/own-plans.tsx`, registered before
+`/leseplan/:planId`.
+
+- **`day` is the name of a day, not its number.** What is read is kept as those names, and two devices put
+  them together, so a name taken out comes back. A new day gets a name nobody has had (`addDays`), and
+  the number the reader sees is the place in the list (`nr` from `todaysReading`).
+- **What is read is never part of the plan**: it is in `readingPlanProgress`, as for ours.
+- A place is a chapter, or a passage with `start` and `end`.
+
+## The time a reader has, and welcome back (#573, #572)
+
+Both are filled in by `public/js/home.js`; the page is the same for everyone.
+
+`src/lib/time-to-read.ts` finds what fits and is behind `/api/time-to-read`. The answer is never
+longer than the time, at `WORDS_A_MINUTE` (covers.ts). The order is: today in the plan when it fits,
+on from where the reader stopped, something whole. «Something else» goes straight to the last. Whole
+is a book, a psalm, or a story of a kind in `TOLD`: laws, lists and prophecies are not given.
+The words per verse are in `src/lib/verse-words.ts`. **When osnb is changed, run
+`bun scripts/generate-book-words.ts` and `bun scripts/generate-verse-words.ts`**; the test compares them.
+
+Welcome back is for one whose last reading is 21 days old (`AWAY_MS`), counted from the reading
+place and from the chapters that are read. It is not shown with `showContinueReading: false` or
+`readTracking: manual`, and it is closed for good for that break (`bible-welcome-closed` holds the
+time of the last reading). Going on with a plan moves its start date (`resumeAt`), so the first
+day not read is today and no day is missed. The sentence about the chapter is the first one of its summary.

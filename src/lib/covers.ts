@@ -49,7 +49,7 @@ export const clothClass = (cloth: Cloth) => (cloth === 'between' ? 'is-between' 
 /** The verse a cover is drawn from, in osnb's numbering. `excerpt` is what it said when the drawing was made; test/book-covers.test.ts sees that it is still that verse. */
 export const coverVerse = (book: number) => coverVerses[book - 1]!;
 
-const WORDS_A_MINUTE = 200;
+export const WORDS_A_MINUTE = 200;
 export const readingMinutes = (words: number) => Math.max(1, Math.round(words / WORDS_A_MINUTE));
 export const bookMinutes = (book: number) => readingMinutes(BOOK_WORDS[book - 1]!);
 

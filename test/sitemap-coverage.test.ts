@@ -66,6 +66,7 @@ const NOT_IN_SITEMAP: Record<string, string> = {
   // Handlings- og editorflater (#60). En tom skriveflate bak innlogging er
   // aldri svaret på et søk — de er `noindex`, og da hører de ikke i sitemapen.
   '/manuskripter/gjennomgang': 'bare for dem som godkjenner manuskripter (#433); alle andre får innlogging eller 404',
+  '/leseplan/ny': 'where a reader makes a plan of their own (#569) — noindex',
   '/manuskripter/ny': 'tom skriveflate bak innlogging — noindex (#60)',
   // `/tekst` er et VERKTØY: uten `?refs=` er den tom, og med query er den en
   // handling, ikke en side. Selve queryen er dessuten crawl-sperret (#60).

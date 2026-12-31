@@ -62,6 +62,16 @@ export function markDay(planId, day) {
   writeJSON(PROGRESS_KEY, all);
 }
 
+/** The reader comes back: the day they stopped at is today's, and no day is missed (#572). `nr`: its place. */
+export function resumeAt(planId, nr) {
+  const all = allProgress();
+  if (!all[planId]) return;
+  const start = new Date(`${today()}T00:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - (nr - 1));
+  all[planId].startDate = start.toISOString().slice(0, 10);
+  writeJSON(PROGRESS_KEY, all);
+}
+
 /** Hvilken dag i planen kalenderen står på. Dag 1 er startdatoen. */
 export function currentDay(startDate, now = new Date()) {
   const start = new Date(`${startDate}T00:00:00`);
@@ -71,28 +81,28 @@ export function currentDay(startDate, now = new Date()) {
   return Math.floor((day.getTime() - start.getTime()) / 86400000) + 1;
 }
 
-export function completionPercentage(progress, totalDays) {
-  if (!totalDays) return 0;
-  const done = new Set(progress?.completedDays ?? []).size;
-  return Math.min(100, Math.round((done / totalDays) * 100));
+/** How much of the plan is read. Days that are no longer in it do not count. */
+export function completionPercentage(plan, progress) {
+  if (!plan?.readings?.length) return 0;
+  const done = new Set(progress?.completedDays ?? []);
+  return Math.round((plan.readings.filter((r) => done.has(r.day)).length / plan.readings.length) * 100);
 }
 
 /**
- * Dagens lesning: første ikke-fullførte dag til og med i dag, ellers den neste
- * som gjenstår. `null` når hele planen er fullført.
+ * Today's reading: the last day not read up to and with today, else the next one left.
+ * `null` when the whole plan is read. `nr` is its place in the plan, which is what the
+ * reader sees; `day` is its name in the progress, and differs in a plan of the reader's
+ * own that is changed (own-plans.js).
  */
 export function todaysReading(plan, progress) {
-  if (!plan?.readings?.length || !progress) return null;
+  const days = plan?.readings?.length;
+  if (!days || !progress) return null;
   const done = new Set(progress.completedDays ?? []);
-  const find = (day) => plan.readings.find((r) => r.day === day) ?? null;
+  const left = (nr) => !done.has(plan.readings[nr - 1].day);
+  const found = (nr) => ({ ...plan.readings[nr - 1], nr });
 
-  if (progress.pacing === 'openended') {
-    for (let d = 1; d <= plan.days; d++) if (!done.has(d)) return find(d);
-    return null;
-  }
-
-  const day = Math.min(currentDay(progress.startDate), plan.days);
-  for (let d = day; d >= 1; d--) if (!done.has(d)) return find(d);
-  for (let d = day + 1; d <= plan.days; d++) if (!done.has(d)) return find(d);
+  const today = progress.pacing === 'openended' ? 0 : Math.max(0, Math.min(currentDay(progress.startDate), days));
+  for (let nr = today; nr >= 1; nr--) if (left(nr)) return found(nr);
+  for (let nr = today + 1; nr <= days; nr++) if (left(nr)) return found(nr);
   return null;
 }

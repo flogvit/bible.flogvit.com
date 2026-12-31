@@ -680,6 +680,25 @@ export const API_OPERATIONS: ApiOperation[] = [
     prove: { url: '/api/reading-plans/romerbrevet', forventet: [200] },
   },
   {
+    route: '/api/time-to-read',
+    method: 'get',
+    tag: 'Reading',
+    summary: 'Something to read that fits in the time',
+    description:
+      'Goes on from a place, or finds something that is whole: a short book, a psalm or a story. The reading ' +
+      'is never longer than the time, at 200 words a minute. `kind` is `on`, `whole`, or `plan` when what ' +
+      'was sent in `plan` fits; then only its `minutes` come back.',
+    params: [
+      qp('minutes', '5, 10, 20 or 30.', { required: true, type: 'integer', example: '5' }),
+      qp('from', 'Where to go on from: `book-chapter` or `book-chapter-verse`.', { example: '43-3-16' }),
+      qp('plan', 'What to read today in a plan: places as in `from`, or `book-chapter-first-last`, with commas between.', { example: '43-3,43-4' }),
+      qp('nr', 'Another number gives another whole reading.', { type: 'integer', example: '1' }),
+    ],
+    lang: true,
+    responses: { 200: '`{kind, label, path, minutes}`. `path` is without the language.', 400: 'Another number of minutes.', 500: SERVER_ERROR },
+    prove: { url: '/api/time-to-read?minutes=5', forventet: [200] },
+  },
+  {
     route: '/api/reading-texts',
     method: 'get',
     tag: 'Reading',
@@ -772,7 +791,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description:
       'The signed-in user’s own data lives behind one endpoint, as a delta sync rather than one ' +
       'resource per type. Send `lastSyncAt: 0` and an empty `changes` array to pull everything.\n\n' +
-      'Data types: `notes`, `favorites`, `verseLists`, `devotionals` (manuscripts), `topics`, ' +
+      'Data types: `notes`, `favorites`, `verseLists`, `devotionals` (manuscripts), `readingPlans` (the reader\'s own), `topics`, ' +
       '`settings`, `readingPosition`, `verseVersions`, `activePlan`, `planProgress`, ' +
       '`readingProgress`.\n\n' +
       'Newest `updatedAt` wins, except for `readingProgress` and `planProgress`, which are merged ' +

@@ -31,6 +31,7 @@ import parallels from './routes/api/parallels.ts';
 import persons from './routes/api/persons.ts';
 import prophecies from './routes/api/prophecies.ts';
 import readingPlans from './routes/api/reading-plans.ts';
+import timeToRead from './routes/api/time-to-read.ts';
 import readingTexts from './routes/api/reading-texts.ts';
 import contrib from './routes/api/contrib.ts';
 import shares from './routes/api/shares.ts';
@@ -165,6 +166,7 @@ export function createApp() {
   app.route('/api/prophecies', prophecies);
   app.route('/api/persons', persons);
   app.route('/api/reading-plans', readingPlans);
+  app.route('/api/time-to-read', timeToRead);
   app.route('/api/search', search);
   app.route('/api/version', version);
   app.route('/api/themes', themes);
