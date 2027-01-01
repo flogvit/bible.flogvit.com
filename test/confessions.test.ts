@@ -81,7 +81,7 @@ describe('the pages', () => {
   test('every church has its own heading, and the reader chooses from all of them, four at a time', async () => {
     const all = await getConfessions('nb');
     const list = await html(`/nb${CONFESSIONS_PATH}`);
-    expect(['Felles for mange kirker', 'Den lutherske kirken'].filter((h) => !list.includes(h))).toEqual([]);
+    expect(['Felles for mange kirker', 'Den lutherske kirken', 'De reformerte kirkene'].filter((h) => !list.includes(h))).toEqual([]);
     const text = await html(`/nb${SIDE_BY_SIDE_PATH}?med=${all.map((c) => c.id).join(',')}`);
     expect(text.split(/class="fl-chip"[^>]* aria-current="true"/).length - 1).toBe(4);
     expect(text.split('class="fl-chip is-full"').length - 1).toBe(all.length - 4);

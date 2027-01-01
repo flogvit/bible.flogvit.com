@@ -5,11 +5,11 @@ import { getSql } from './db.ts';
 import { contentLanguageChain, currentContentLanguage } from './lang.ts';
 
 /** What a sentence is about, in the order the confessions are put side by side. */
-export const SUBJECTS = ['gud', 'jesus', 'fodsel', 'dod', 'dodsriket', 'oppstandelse', 'himmelfart', 'gjenkomst', 'anden', 'kirken', 'tilgivelse', 'de-dodes-oppstandelse', 'evig-liv', 'synden', 'frivilje', 'rettferdig', 'gjerninger', 'sakramentene', 'dapen', 'omvendelse', 'skriftemal', 'nattverden', 'budene', 'bonnen', 'embetet', 'skikker', 'helgener', 'hverdagen', 'ekteskapet', 'klosterliv', 'dagen', 'treenigheten', 'troen'] as const;
+export const SUBJECTS = ['gud', 'utvelgelsen', 'jesus', 'fodsel', 'dod', 'dodsriket', 'oppstandelse', 'himmelfart', 'gjenkomst', 'anden', 'kirken', 'tilgivelse', 'de-dodes-oppstandelse', 'evig-liv', 'synden', 'frivilje', 'rettferdig', 'gjerninger', 'sakramentene', 'dapen', 'omvendelse', 'skriftemal', 'nattverden', 'budene', 'bonnen', 'skriften', 'embetet', 'skikker', 'helgener', 'hverdagen', 'ekteskapet', 'klosterliv', 'dagen', 'treenigheten', 'troen'] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
 /** The churches the confessions belong to, in the order they are listed. */
-export const TRADITIONS = ['felles', 'luthersk'] as const;
+export const TRADITIONS = ['felles', 'luthersk', 'reformert'] as const;
 export type Tradition = (typeof TRADITIONS)[number];
 
 export interface ConfessionPart {
@@ -36,7 +36,7 @@ export interface Confession {
   /** What they are in order by. `when` is what the reader sees. */
   year: number;
   when: string;
-  original: { language: 'la' | 'el' | 'de'; edition: string };
+  original: { language: 'la' | 'el' | 'de' | 'en'; edition: string };
   introduction: string;
   /** `lead` stands under the title. A preface is folded, so the page opens with the text itself. */
   sections: { title: string; lead?: string; preface?: true; parts: ConfessionPart[] }[];
