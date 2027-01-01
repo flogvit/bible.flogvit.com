@@ -367,3 +367,11 @@
   .fl-expand[open] > summary:has(> .person-frame), .fl-page .fl-expand[open]:has(> summary > .person-frame) > .fl-expand-body { max-width: var(--text); }
   .fl-expand[open] > summary > .person-frame { position: absolute; top: 12px; left: calc(var(--text) + 2rem); width: 20rem; margin: 0; }
 }
+
+/* The way in to a day of Holy Week (src/views/walk.tsx): the door of the day, with its sky behind. */
+.week-link { box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 16px; max-width: 30rem; margin: 0 0 20px; padding: 0 14px 0 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); text-decoration: none; }
+.week-door { display: block; width: 7rem; height: 6.5rem; overflow: hidden; }
+.week-link > span { display: grid; gap: 1px; padding: 10px 0; }
+.week-link small { font-size: 0.84375rem; font-weight: 600; color: var(--accent); }
+.week-link b { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.week-link span span { font-size: 0.9375rem; color: var(--ink-2); }

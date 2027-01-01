@@ -18,6 +18,8 @@ import { ChipRow, ExpandRow, FELLES_CSS, FELLES_JS, RunningVerses, Section, Vers
 import dayCasts from '../../lib/day-casts.json' with { type: 'json' };
 import { PEOPLE_CSS } from '../../views/person.tsx';
 import { sceneBand, ScenePicture, SCENES_CSS } from '../../views/story.tsx';
+import { holyWeekDay } from '../../lib/church-wheel.ts';
+import { WeekLink } from '../../views/walk.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { metaText } from '../../lib/meta-text.ts';
 import { churchDayById, churchDayOn, churchDayPath, colourOf, comingChurchDays, dayBook, mainReading, pictureOf, readingDayNames, todayIso, type ChurchDay, type DayChoice } from '../../lib/church-year.ts';
@@ -304,6 +306,7 @@ r.get('/dager/:dayId', async (c) => {
     ['days.history', data.history],
   ] as const;
   const later = entry.day!.dates.filter((date) => date > entry.date);
+  const inHolyWeek = entry.date && entry.day!.category !== 'jewish' ? holyWeekDay(entry.date) : undefined;
 
   return c.html(
     <Layout
@@ -350,6 +353,7 @@ r.get('/dager/:dayId', async (c) => {
         }
         foot={<TopicRow itemType="day" itemId={data.id} />}
       >
+        {inHolyWeek && <WeekLink day={inHolyWeek} />}
         {readings.length > 0 ? (
           <Readings readings={readings} />
         ) : (

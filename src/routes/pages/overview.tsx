@@ -11,7 +11,7 @@ import { verseUrl } from '../../views/verse-display.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, RunningVerses, Section } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { Icon } from '../../views/icons.tsx';
-import { Walk, WalkEnd } from '../../views/walk.tsx';
+import { HOLY_WEEK_PATH, Walk, WalkEnd } from '../../views/walk.tsx';
 import { find } from '../../lib/study-lists.ts';
 import { periodYears } from '../../lib/timeline.ts';
 import { ERAS } from '../../lib/lifetimes.ts';
@@ -650,6 +650,10 @@ r.get('/tidslinje', async (c) => {
       <a class="tl-walk" href={lhref('/tidslinje/vandring')}>
         <Icon name="play" size={18} />
         {t('walk.title')}
+      </a>
+      <a class="tl-walk" href={lhref(HOLY_WEEK_PATH)}>
+        <Icon name="play" size={18} />
+        {t('week.title')}
       </a>
       <a class="tl-walk" href={lhref('/tidslinje/samtidige')}>
         <Icon name="bars" size={18} />

@@ -32,6 +32,10 @@ function easter(year: number): number {
   return Date.UTC(year, Math.floor(n / 31) - 1, (n % 31) + 1) / DAY_MS;
 }
 
+/** The day of Holy Week a date is, as the walk through it names them (`week-stops.ts`), or nothing in the rest of the year. */
+export const holyWeekDay = (date: string): string | undefined =>
+  ['palm-sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'easter'][number(date) - easter(Number(date.slice(0, 4))) + 7];
+
 /** The first of the four Sundays before Christmas Day. */
 function firstAdvent(year: number): number {
   const eve = number(`${year}-12-24`);

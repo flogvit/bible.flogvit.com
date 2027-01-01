@@ -7,10 +7,10 @@ import { ART, LANDS, PACE, SKIES } from '../../public/js/walk-world.js';
 import { langDir } from '../lib/bible.ts';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { clothClass, PERIOD_BOOK, periodCover } from '../lib/covers.ts';
-import { lhref, tCtx } from '../lib/i18n.ts';
+import { lhref, tCtx, tEnum } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { PICTURE, standsAlone, stopPicture, type Place } from '../lib/walk.ts';
+import { PICTURE, standsAlone, stopPicture, WEEK_STOPS, type Place } from '../lib/walk.ts';
 import type { Beat, StopWords, WalkPeriod } from '../lib/walk-words.ts';
 import { Icon } from './icons.tsx';
 import { verseUrl } from './verse-display.tsx';
@@ -239,6 +239,25 @@ export function WalkEnd({ first }: { first: string }) {
       <a href={`#${first}`}>{t('walk.again')}</a>
       <a href={lhref('/tidslinje')}>{t('nav.timeline')}</a>
     </nav>
+  );
+}
+
+export const HOLY_WEEK_PATH = '/paaskeuka';
+
+/** The way in to a day of Holy Week: the door of the day, with its sky behind. `now` is where it is that day today. */
+export function WeekLink({ day, now }: { day: string; now?: boolean }) {
+  const t = tCtx();
+  const { sky } = WEEK_STOPS.find(({ gate, period }) => gate && period === day)!;
+  const name = tEnum(t, 'week.day.', day);
+  return (
+    <a class={`week-link ${clothOf(day)}`} data-day={day} href={lhref(`${HOLY_WEEK_PATH}#${day}`)}>
+      <svg class="week-door" viewBox="0 -14 200 184" style={`background:linear-gradient(${(SKIES as Record<string, { sky: string[] }>)[sky]!.sky.join(',')})`} aria-hidden="true">{raw(gateSvg(day, null))}</svg>
+      <span>
+        {now && <small>{t('week.now')}</small>}
+        <b>{now ? name : t('week.go')}</b>
+        <span>{now ? t('week.go') : t('week.from')}</span>
+      </span>
+    </a>
   );
 }
 

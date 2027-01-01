@@ -7,9 +7,7 @@ import { PAGE_BOOK } from '../../lib/covers.ts';
 import { layoutProps, tFor } from '../../lib/i18n.ts';
 import { weekWords } from '../../lib/walk-words.ts';
 import { Layout } from '../../views/layout.tsx';
-import { Walk, WeekEnd } from '../../views/walk.tsx';
-
-export const HOLY_WEEK_PATH = '/paaskeuka';
+import { HOLY_WEEK_PATH, Walk, WeekEnd } from '../../views/walk.tsx';
 
 const r = new Hono<AppEnv>();
 
