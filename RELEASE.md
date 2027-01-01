@@ -1,5 +1,12 @@
 # Release notes
 
+## 2027-01-01 — The confessions of the churches
+
+**New features**
+- A page for the confessions of faith, in the menu under «Look up»: the Apostles', the Nicene and the Athanasian Creed in the language of today, translated by us from the Latin and the Greek, in bokmål, nynorsk and English. Each has its history, the verses behind every sentence, and the original text.
+- Put them side by side, and see what each says about the same thing.
+- A search for «creed» or «Nicene» finds them.
+
 ## 2027-01-01 — The visions can be watched
 
 **New features**

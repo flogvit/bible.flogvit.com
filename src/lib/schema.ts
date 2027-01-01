@@ -195,6 +195,15 @@ export const TABLES: string[] = [
     UNIQUE KEY uq_dictionary_articles (name, language)
   ) ENGINE=InnoDB ${CS}`,
 
+  // The confessions of the churches (#668).
+  `CREATE TABLE IF NOT EXISTS confessions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    content MEDIUMTEXT NOT NULL,
+    ${LANG},
+    UNIQUE KEY uq_confessions (name, language)
+  ) ENGINE=InnoDB ${CS}`,
+
   `CREATE TABLE IF NOT EXISTS timeline_periods (
     id VARCHAR(100) NOT NULL,
     timeline_type VARCHAR(50) NOT NULL DEFAULT 'bible',
@@ -743,6 +752,7 @@ const LANGUAGE_MIGRATIONS: {
   { table: 'verse_prayers', keys: [{ name: 'uq_verse_prayers', columns: ['book_id', 'chapter', 'verse', 'language'], kind: 'unique' }] },
   { table: 'verse_sermons', keys: [{ name: 'uq_verse_sermons', columns: ['book_id', 'chapter', 'verse', 'language'], kind: 'unique' }] },
   { table: 'dictionary_articles', keys: [{ name: 'uq_dictionary_articles', columns: ['name', 'language'], kind: 'unique' }] },
+  { table: 'confessions', keys: [{ name: 'uq_confessions', columns: ['name', 'language'], kind: 'unique' }] },
   { table: 'themes', keys: [{ name: 'uq_themes', columns: ['name', 'language'], kind: 'unique' }], dropLegacy: ['name'] },
   { table: 'timeline_periods', keys: [{ name: 'PRIMARY', columns: ['id', 'timeline_type', 'language'], kind: 'primary' }] },
   {

@@ -24,6 +24,7 @@ const PAGES = [
   { key: 'cmdk.newManuscript', to: '/manuskripter/ny', group: 'nav.manuscripts' },
   { key: 'nav.themes', to: '/temaer', group: 'menu.lookUp', k: 'C' },
   { key: 'rd.keyWords', to: '/viktige-ord', group: 'menu.lookUp', langs: ['nb', 'nn'] },
+  { key: 'conf.name', to: '/bekjennelser', group: 'menu.lookUp', langs: ['nb', 'nn', 'en'] },
   { key: 'nav.stories', to: '/historier', group: 'menu.lookUp', k: 'B' },
   { key: 'pub.catalog', to: '/manuskripter/katalog', group: 'menu.lookUp' },
   { key: 'op.catalog', to: '/manuskripter/katalog/leseplaner', group: 'menu.lookUp' },
@@ -48,7 +49,7 @@ const PAGES = [
 }));
 
 /** What a hit is; a passage says it itself. */
-const KINDS = { person: 's.person', story: 's.story', theme: 's.theme', word: 'ins.word', greek: 's.greek', hebrew: 's.hebrew' };
+const KINDS = { person: 's.person', story: 's.story', theme: 's.theme', word: 'ins.word', confession: 'conf.name', greek: 's.greek', hebrew: 's.hebrew' };
 
 let backdrop = null;
 let input = null;

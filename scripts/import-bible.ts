@@ -146,6 +146,7 @@ const STAT_ROWS = [
   ['verseSermons', 'Vers-andakt', 'vers-andakt'],
   ['themes', 'Temaer', 'temaer'],
   ['dictionary', 'Ordartikler', 'ordartikler'],
+  ['confessions', 'Bekjennelser', 'bekjennelser'],
   ['timeline', 'Tidslinje', 'tidslinje'],
   ['prophecies', 'Profetier', 'profetier'],
   ['persons', 'Personer', 'personer'],
@@ -1035,6 +1036,27 @@ for (const lang of contentLanguages('dictionary')) {
     await cleanupRemovedEntries(tx, 'dictionary_articles', 'name', new Set(names), 'dictionary', 'ordartikler', lang);
   });
   console.log(`${forLang(lang)} ${stats.dictionary.updated - before} oppdatert`);
+}
+
+// The confessions of the churches (#668).
+console.log('Importerer bekjennelser...');
+for (const lang of contentLanguages('confessions')) {
+  const confessionsPath = path.join(GENERATE_PATH, 'confessions', lang);
+  const before = stats.confessions.updated;
+  await sql.begin(async (tx) => {
+    const names = filled(confessionsPath, '.json').map((f) => f.slice(0, -5));
+    for (const name of names) {
+      const content = fs.readFileSync(fileIn(confessionsPath, `${name}.json`), 'utf-8');
+      const contentHash = computeHash(content);
+      if (unchanged(stats.confessions, 'confessions', name, contentHash, lang)) continue;
+      JSON.parse(content);
+      await tx`REPLACE INTO confessions (name, content, language) VALUES (${name}, ${content}, ${lang})`;
+      await setContentHash(tx, 'confessions', name, contentHash, lang);
+      stats.confessions.updated++;
+    }
+    await cleanupRemovedEntries(tx, 'confessions', 'name', new Set(names), 'confessions', 'bekjennelser', lang);
+  });
+  console.log(`${forLang(lang)} ${stats.confessions.updated - before} oppdatert`);
 }
 
 // Importer tidslinje (bible, world, books)

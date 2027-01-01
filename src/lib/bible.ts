@@ -2649,6 +2649,7 @@ export async function getStudyAddresses(): Promise<{ path: string; languages: st
   const rows = [
     ...((await sql`SELECT '/temaer' AS list, name AS id, language FROM themes`) as { list: string; id: string; language: string }[]),
     ...((await sql`SELECT '/viktige-ord' AS list, name AS id, language FROM dictionary_articles`) as { list: string; id: string; language: string }[]),
+    ...((await sql`SELECT '/bekjennelser' AS list, name AS id, language FROM confessions`) as { list: string; id: string; language: string }[]),
     ...((await sql`SELECT '/personer' AS list, name AS id, language FROM persons`) as { list: string; id: string; language: string }[]),
     ...((await sql`SELECT '/historier' AS list, slug AS id, language FROM stories`) as { list: string; id: string; language: string }[]),
   ];

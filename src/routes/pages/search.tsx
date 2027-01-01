@@ -23,7 +23,7 @@ import { rememberedSearch } from '../../lib/content-cache.ts';
 import { onSearchConnection } from '../../lib/db.ts';
 import { currentLocale, layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
 import {
-  bookBySlug, calledThat, findArticle, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
+  bookBySlug, calledThat, findArticle, findCreed, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
   originalMatcher, placesOf, placesWith, recall, relatedGreek, versesAt,
   type Known, type NamedHit, type OriginalWord, type PassageHit, type Place, type Recalled, type Testament, type VerseHit, type WordPlaces,
 } from '../../lib/search.ts';
@@ -289,9 +289,9 @@ function PersonCard({ person }: { person: NamedHit }) {
 }
 
 /** A topic, the article on the word, and an original word with the same meaning. */
-function Tiles({ theme, article, word }: { theme: NamedHit | null; article: NamedHit | null; word: OriginalWord | null }) {
+function Tiles({ theme, article, creed, word }: { theme: NamedHit | null; article: NamedHit | null; creed: NamedHit | null; word: OriginalWord | null }) {
   const t = tCtx();
-  if (!theme && !article && !word) return null;
+  if (!theme && !article && !creed && !word) return null;
   return (
     <div class="sr-tiles">
       {theme && (
@@ -303,6 +303,11 @@ function Tiles({ theme, article, word }: { theme: NamedHit | null; article: Name
       {article && (
         <a class="sr-tile" href={lhref(article.url)}>
           <span class="sr-line">{t('ins.word')}</span> <span class="sr-tile-name">{article.title}</span>
+        </a>
+      )}
+      {creed && (
+        <a class="sr-tile" href={lhref(creed.url)}>
+          <span class="sr-line">{t('conf.name')}</span> <span class="sr-tile-name">{creed.title}</span>
         </a>
       )}
       {word && (
@@ -444,6 +449,7 @@ interface Found extends WordPlaces {
   person: NamedHit | null;
   theme: NamedHit | null;
   article: NamedHit | null;
+  creed: NamedHit | null;
   kinds: Kind[];
   related: OriginalWord | null;
   known: Known[];
@@ -468,6 +474,7 @@ async function find(query: string, bible: string, passage: boolean): Promise<Fou
     ? { known: [], person: null, theme: null, exact: false }
     : calledThat(query, await findPerson(query), await findTheme(query));
   const article = typed ? null : await findArticle(query);
+  const creed = typed ? null : await findCreed(query);
   const kinds = await otherKinds(query);
   const like = typed ? null : versesLike(query, bible);
   // «agape» is in no translation, but it is a Greek word: those are its verses. A word that sounds like it is nearer.
@@ -478,7 +485,7 @@ async function find(query: string, bible: string, passage: boolean): Promise<Fou
   const recalled = typed || exact || own.places.length ? null : await recall(query, bible);
   const edition = recalled?.other && (await getBibleEditions()).find((e) => e.id === recalled.other!.bible)?.name_native;
   const first = known[0]?.kind === 'passage' ? await firstVerse(known[0].url, bible) : undefined;
-  return { ...at, word, person, theme, article, kinds, related, known, exact, knownText: first, recalled: recalled && { ...recalled, edition }, like: word ? null : like };
+  return { ...at, word, person, theme, article, creed, kinds, related, known, exact, knownText: first, recalled: recalled && { ...recalled, edition }, like: word ? null : like };
 }
 
 /** The text of the verse an address of a passage begins at. */
@@ -545,7 +552,7 @@ r.get('/sok', async (c) => {
     `${currentLocale()}/${bible}/${searchIndexStamp()}/${query}`, () => onSearchConnection(() => find(query, bible, Boolean(passage))),
   );
   const kinds = [...found.kinds, ...(await onSearchConnection(() => sharedKinds(query)))];
-  const { marks, word, person, theme, article, related, known, recalled, like } = found;
+  const { marks, word, person, theme, article, creed, related, known, recalled, like } = found;
   // «jul» is three verses, and stands inside «skjult» in three hundred.
   const likes = like?.places ?? [];
   const isLike = likes.length > 0 && (ord === 'lik' ? likes.length > found.places.length : !found.places.length && ord !== 'inni');
@@ -553,7 +560,7 @@ r.get('/sok', async (c) => {
   const places = how === 'like' ? likes : how === 'whole' ? found.whole : how === 'inside' ? [...found.places, ...found.inside].sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) : found.places;
   const all = places.length;
   const byBook = new Map([...Map.groupBy(places, ([id]) => id)].map(([id, at]) => [id, at.length]));
-  if (!all && !kinds.length && !person && !passage && !known.length && !recalled) {
+  if (!all && !kinds.length && !person && !creed && !passage && !known.length && !recalled) {
     return page(
       <>
         <h1 class="sr-empty-title">{t('search.noHits', { q: query })}</h1>
@@ -613,7 +620,7 @@ r.get('/sok', async (c) => {
         {found.exact && <KnownCard known={known} text={found.knownText} />}
         {person && <PersonCard person={person} />}
         {!found.exact && <KnownCard known={known} text={found.knownText} />}
-        <Tiles theme={theme} article={article} word={related} />
+        <Tiles theme={theme} article={article} creed={creed} word={related} />
       </div>
       {!list && all > 0 && <Where byBook={byBook} within={{ testament, bookId: book?.id }} link={link} />}
       <div class="sr-main">

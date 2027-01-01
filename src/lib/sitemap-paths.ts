@@ -17,6 +17,7 @@ import { HOW_ARE_YOU_LOCALES, HOW_ARE_YOU_PATH } from './how-are-you.ts';
 import { LOCALES, type Locale } from './i18n.ts';
 import { localesWithContent, localeToContentLanguage } from './lang.ts';
 import { ROLE_KEYS, STORY_PARTS } from './study-lists.ts';
+import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH } from './confessions-path.ts';
 import { WORDS_PATH } from './words-path.ts';
 
 /**
@@ -105,12 +106,17 @@ export async function languageScopedPaths(): Promise<Map<string, readonly Locale
       if (date >= today) languages.set(date, (languages.get(date) ?? new Set()).add(language));
     }
   }
-  const words = (await getStudyAddresses()).filter(({ path }) => path.startsWith(`${WORDS_PATH}/`));
+  const study = await getStudyAddresses();
+  const words = study.filter(({ path }) => path.startsWith(`${WORDS_PATH}/`));
+  const confessions = study.filter(({ path }) => path.startsWith(`${CONFESSIONS_PATH}/`));
   return new Map<string, readonly Locale[]>([
     ...(words.length ? [[WORDS_PATH, localesWithContent(words.flatMap((w) => w.languages))] as const] : []),
     ...words.map((w) => [w.path, localesWithContent(w.languages)] as const),
     ...[...languages].map(([date, langs]) => [`/lesetekster/${date}`, localesWithContent([...langs])] as const),
     [HOW_ARE_YOU_PATH, HOW_ARE_YOU_LOCALES],
+    [CONFESSIONS_PATH, CONFESSIONS_LOCALES],
+    [SIDE_BY_SIDE_PATH, CONFESSIONS_LOCALES],
+    ...confessions.map((one) => [one.path, CONFESSIONS_LOCALES.filter((l) => one.languages.includes(localeToContentLanguage(l)))] as const),
   ]);
 }
 

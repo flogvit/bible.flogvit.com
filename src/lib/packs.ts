@@ -19,6 +19,7 @@ export const STUDY_TABLES: Record<string, { columns: string[]; order: string; in
   verse_sermons: { columns: ['book_id', 'chapter', 'verse', 'sermon'], order: 'book_id, chapter, verse', index: 'book_id, chapter' },
   themes: { columns: ['name', 'content'], order: 'name', index: 'name' },
   dictionary_articles: { columns: ['name', 'content'], order: 'name', index: 'name' },
+  confessions: { columns: ['name', 'content'], order: 'name', index: 'name' },
   persons: { columns: ['name', 'content', 'ref_books'], order: 'name', index: 'name' },
   stories: { columns: ['slug', 'title', 'keywords', 'description', 'category', 'content'], order: 'id', index: 'slug' },
   timeline_periods: { columns: ['id', 'timeline_type', 'name', 'color', 'description', 'sort_order'], order: 'timeline_type, sort_order, id' },

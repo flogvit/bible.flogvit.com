@@ -1,0 +1,30 @@
+/* The confessions of the churches (#668). Markup: src/routes/pages/confessions.tsx. */
+.cf-lead { margin: 12px 0 0; max-width: 44rem; font-size: 1.0625rem; line-height: 1.55; color: var(--ink-2); }
+.cf-compare { display: grid; gap: 2px; max-width: 44rem; margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
+.cf-compare b { font-size: 1.0625rem; color: var(--accent); }
+.cf-compare span { font-size: 0.9375rem; line-height: 1.45; color: var(--ink-2); }
+@media (hover: hover) and (pointer: fine) { .cf-compare:hover { border-color: var(--accent); } }
+
+/* One confession: the sentences are the page, and the verses are there for the one who asks. */
+.cf-part { margin-top: 18px; scroll-margin-top: calc(var(--header-h, 3.5rem) + 12px); }
+.cf-text { margin: 0; font-family: var(--font-serif); font-size: 1.3125rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
+.cf-west { margin: 6px 0 0; padding-left: 12px; border-left: 3px solid var(--line); font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
+.cf-verses > summary { display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; line-height: 1.4; font-weight: 600; color: var(--accent); cursor: pointer; }
+.cf-verses[open] { margin-bottom: 20px; }
+.cf-original { font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.6; }
+
+/* Side by side: one column each where there is room, and below each other on a phone. */
+.cf-choose { margin-top: 14px; }
+.cf-row { padding-top: 30px; scroll-margin-top: var(--header-h, 3.5rem); }
+.cf-row > h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 1.4375rem; line-height: 1.2; overflow-wrap: anywhere; }
+.cf-cell { min-width: 0; padding-top: 14px; }
+.cf-cell h3 { margin: 0; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
+.cf-cell h3 a { display: inline-block; padding: 4px 0; color: var(--accent); text-decoration: none; }
+.cf-cell p { margin: 4px 0 0; font-size: 1.0625rem; line-height: 1.55; overflow-wrap: anywhere; hyphens: auto; }
+.cf-cell .cf-west { font-size: 0.9375rem; }
+.cf-cell.is-silent p { font-size: 0.9375rem; color: var(--ink-2); }
+@media (max-width: 59.99em) { .cf-cell.is-silent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .cf-cell.is-silent p { margin: 0; } }
+@media (min-width: 60em) {
+  .cf-cells { display: grid; grid-template-columns: repeat(var(--cf-n), minmax(0, 1fr)); column-gap: 40px; }
+  .cf-choose { flex-wrap: wrap; overflow: visible; }
+}
