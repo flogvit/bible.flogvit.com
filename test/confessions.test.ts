@@ -89,6 +89,16 @@ describe('the pages', () => {
     for (const c of all) expect(first).toContain(`>${escape(c.title)}</a>`);
   });
 
+  test('a long answer side by side opens with what can be read at once, and folds the rest', async () => {
+    const one = (await getConfessions('nb')).find((c) => c.id === 'den-augsburgske-bekjennelse')!;
+    const row = (await html(`/nb${SIDE_BY_SIDE_PATH}?med=${one.id},nikensk`)).split('id="skikker"')[1]!.split('</section>')[0]!;
+    const [open, folded] = row.split('<details class="cf-more">') as [string, string];
+    const said = one.sections.flatMap((s) => s.parts).filter((p) => p.subject === 'skikker');
+    expect(open).toContain(`<p>${escape(said[0]!.text)}</p>`);
+    expect(folded).toContain(`<p>${escape(said.at(-1)!.text)}</p>`);
+    expect(await html(`/nb${SIDE_BY_SIDE_PATH}?med=nikensk,apostolisk`)).not.toContain('cf-more');
+  });
+
   test('the first subject side by side is one they all speak of', async () => {
     for (const c of await getConfessions('nb')) expect(c.sections.some((s) => s.parts.some((p) => p.subject === SUBJECTS[0]))).toBeTrue();
   });

@@ -11,6 +11,12 @@
 **Behind the scenes**
 - The sync sends only the manuscripts that are changed, and does not fetch again those the browser already has.
 
+## 2027-01-01 — The Augsburg Confession
+
+**New features**
+- The Augsburg Confession of 1530 is among the confessions, in Bokmål, Nynorsk and English, translated by us from the Latin: the preface to the emperor, all 28 articles and the conclusion, with the Bible verses at each part, the Latin text at the foot, and the story of how it came to be.
+- Side by side has eleven new subjects, such as sin, free will, how we are made right with God, good works, the sacraments and marriage. A long answer opens with the start of it, and the rest can be opened.
+
 ## 2027-01-01 — Luther's Small Catechism
 
 **New features**

@@ -5,7 +5,7 @@
 
 /* One confession: the sentences are the page, and the verses are there for the one who asks. */
 .cf-part { margin-top: 18px; scroll-margin-top: calc(var(--header-h, 3.5rem) + 12px); }
-.cf-text { margin: 0; font-family: var(--font-serif); font-size: 1.3125rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
+.cf-text { margin: 0; white-space: pre-line; font-family: var(--font-serif); font-size: 1.3125rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
 .cf-heading { margin: 26px 0 0; font-size: 1.1875rem; line-height: 1.3; overflow-wrap: anywhere; }
 .cf-question { margin: 10px 0 2px; font-weight: 600; font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
 .cf-heading + .cf-text { margin-top: 6px; }
@@ -15,6 +15,7 @@
 .cf-under { margin: 6px 0 0; line-height: 1.5; color: var(--ink-2); }
 .cf-contents { margin-top: 18px; }
 .cf-preface { margin-top: 18px; }
+.cf-preface .fl-row-name { color: var(--accent); }
 .cf-preface .cf-part { margin-top: 14px; }
 .cf-preface .cf-text { font-size: 1.125rem; }
 .cf-west { margin: 6px 0 0; padding-left: 12px; border-left: 3px solid var(--line); font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
@@ -36,6 +37,8 @@
 .cf-of a { display: inline-block; padding: 4px 0; color: var(--accent); text-decoration: none; }
 .cf-cell p { margin: 4px 0 0; font-size: 1.0625rem; line-height: 1.55; overflow-wrap: anywhere; hyphens: auto; }
 .cf-cell .cf-west { font-size: 0.9375rem; }
+.cf-more { margin-top: 4px; }
+.cf-more > summary { display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--accent); cursor: pointer; }
 .cf-cell.is-silent p { font-size: 0.9375rem; color: var(--ink-2); }
 @media (max-width: 59.99em) { .cf-cell.is-silent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .cf-cell.is-silent p { margin: 0; } }
 @media (min-width: 60em) {
