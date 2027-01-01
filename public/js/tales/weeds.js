@@ -43,7 +43,7 @@ export const beats = [
   ] },
   // «No, for when you gather the weeds, you could pull up the wheat with them.»
   { verse: '40.13.29', lasts: 11.4, cues: [
-    ['world', 0, 0, { at: 'knot', up: 30 }], ...goes('man-1', 0.2, 1.3, { dx: -14, z: 0.12 }, 'pulls'), ['world', 0.6, 1.3, { zoom: 1.7 }], ['knot', 1.2, 0, { up: 1 }], ['knot', 1.3, 0.8, { show: 1 }], [limb(['grain-3', 'weed-2'], 'root'), 1.3, 0.8, { show: 1, size: 1 }], ...[2.6, 4].flatMap((at) => [['weed-2', at, 0.5, { turn: -13, y: -12 }, 'smooth'], ['grain-3', at + 0.15, 0.5, { turn: -11, y: -9 }, 'smooth'], ['knot', at + 0.1, 0.5, { y: -10, turn: -3 }, 'smooth'], ['weed-2 grain-3', at + 0.8, 0.4, { turn: 0, y: 0 }, 'fall'], ['knot', at + 0.8, 0.4, { y: 0, turn: 0 }, 'fall']]),
+    ['world', 0, 0, { at: 'knot', up: 30 }], ...goes('man-1', 0.2, 1.3, { dx: -14, z: 0.12 }, 'pulls'), ['world', 0.6, 1.3, { zoom: 1.7 }], ['knot', 0, 0, { up: 1 }], ['knot', 1.3, 0.8, { show: 1 }], [limb(['grain-3', 'weed-2'], 'root'), 1.3, 0.8, { show: 1, size: 1 }], ...[2.6, 4].flatMap((at) => [['weed-2', at, 0.5, { turn: -13, y: -12 }, 'smooth'], ['grain-3', at + 0.15, 0.5, { turn: -11, y: -9 }, 'smooth'], ['knot', at + 0.1, 0.5, { y: -10, turn: -3 }, 'smooth'], ['weed-2 grain-3', at + 0.8, 0.4, { turn: 0, y: 0 }, 'fall'], ['knot', at + 0.8, 0.4, { y: 0, turn: 0 }, 'fall']]),
     ['world', 5.6, 1, { zoom: 1 }], ['owner', 5.4, 0, { pose: 'stops' }], ['owner', 5.4, 0.9, { dx: -74, z: 0.1 }, 'even'], ['man-1', 6.2, 0, { pose: 'stands', face: -1 }], [limb(['grain-3', 'weed-2'], 'root'), 6, 0.6, { show: 0 }], ['knot', 6, 0.6, { show: 0 }], ['man-1', 7.4, 1.4, { dx: -116, z: 0.3 }, 'even'], ['owner', 8, 0, { pose: 'points' }], ['sky', 8, 2, 'noon'],
   ] },
   // «Let both grow together until the harvest.»

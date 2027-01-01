@@ -27,7 +27,7 @@ export const first = {
 export const beats = [
   // «It is smaller than all the seeds on earth …»
   { verse: '41.4.31 40.13.31 42.13.19', lasts: 11, cues: [
-    ['ridge groves fence', 0, 0.5, { up: 1 }], ['world', 0, 0, { at: 'palm', up: 4, zoom: 1.35 }], ['palm', 0.2, 0.6, { up: 1 }], ['tiny', 0.8, 0.4, { up: 1 }], ['ant', 1.6, 0, { up: 1 }], ['ant', 1.6, 2.6, { dx: 24 }, 'even'], ['world', 2.6, 1.4, { zoom: 1.8 }], ['ant', 4.7, 0, { face: 1 }], ['ant', 4.7, 1.2, { dx: 90, show: 0 }, 'even'], ['world', 5.4, 1.2, { zoom: 1 }],
+    ['ridge groves fence', 0, 0.5, { up: 1 }], ['world', 0, 0, { at: 'palm', up: 4, zoom: 1.35 }], ['palm', 0.1, 0.6, { up: 1 }], ['tiny', 0.8, 0.4, { up: 1 }], ['ant', 1.6, 0, { up: 1 }], ['ant', 1.6, 2.6, { dx: 24 }, 'even'], ['world', 2.6, 1.4, { zoom: 1.8 }], ['ant', 4.7, 0, { face: 1 }], ['ant', 4.7, 1.2, { dx: 90, show: 0 }, 'even'], ['world', 5.4, 1.2, { zoom: 1 }],
     ['soil man', 5.6, 0.5, { up: 1 }], ['palm', 5.6, 0.6, { show: 0 }], ['tiny', 6, 1.1, { dx: -14, y: -58, z: 0.22, size: 0.7 }], ['tiny', 7.1, 0.6, { y: 2 }, 'fall'], ['tiny', 7.7, 0.3, { show: 0 }], ['man', 7.9, 0.2, { y: 5 }], ['man', 8.1, 0.2, { y: 0 }], ['man', 9.2, 0, { pose: 'stands' }], ['palm', 6.4, 0, { up: 0 }],
   ] },
   // «… but when it is sown, it comes up and grows larger than all the garden plants …»

@@ -1,10 +1,9 @@
 // What is said at the stops on the walk through time (docs/claude/vandring.md): the
 // titles and the years are the timeline's, the verses are from the reader's edition.
 
-import { defaultBibleForLanguage, editionLang, getTimelineEventsWhere, getTimelinePeriods, languageEdition } from './bible.ts';
+import { defaultBibleForLanguage, editionLang, getStoryTitles, getTimelineEventsWhere, getTimelinePeriods, languageEdition } from './bible.ts';
 import { tEnum, type Translator } from './i18n.ts';
 import { versesAt } from './search.ts';
-import { storyRows } from './study-lists.ts';
 import { periodYears } from './timeline.ts';
 import { STOPS, type Place, type Stop } from './walk.ts';
 
@@ -60,12 +59,12 @@ async function reader(places: Place[], bible: string): Promise<Reader> {
 export async function walkWords(t: Translator, which: readonly Stop[] = STOPS): Promise<{ stops: StopWords[]; periods: WalkPeriod[] }> {
   const places = which.flatMap((stop) => [...(stop.verse ? [stop.verse] : []), ...stop.told.filter((place) => place !== null)]);
   const wanted = new Set(which.map((stop) => stop.world));
-  const [periods, { matched: events }, { matched: world }, own, pages] = await Promise.all([
+  const [periods, { matched: events }, { matched: world }, own, titles] = await Promise.all([
     getTimelinePeriods(),
     getTimelineEventsWhere('bible', () => true, 0),
     getTimelineEventsWhere('world', (e) => wanted.has(e.id), 0),
     defaultBibleForLanguage().then((bible) => reader(places, bible)),
-    which.some((stop) => stop.story) ? storyRows() : [],
+    getStoryTitles(which.flatMap((stop) => stop.story ?? [])),
   ]);
   // An edition with one testament lacks some of them: those are read in the edition of the language.
   const lacks = places.filter((place) => own(place) === null);
@@ -78,11 +77,11 @@ export async function walkWords(t: Translator, which: readonly Stop[] = STOPS): 
 
   const stops = which.flatMap((stop): StopWords[] => {
     const { id, verse } = stop;
-    const page = stop.story ? pages.find((row) => row.slug === stop.story) : null;
+    const named = titles.get(stop.story ?? '');
     const period = periods.find((p) => p.id === stop.period);
     const event = eventById.get(eventOf(id));
     const said = verse ? (own(verse) ?? other(verse)) : event?.description ? { text: event.description } : null;
-    if (!(period || page) || !said) return [];
+    if (!(period || named) || !said) return [];
     const beats = stop.told.flatMap((place, i): Beat[] => {
       // Without a verse, one who does not see the pictures hears what the timeline says, once.
       if (!place) return [{ verse: null, text: i ? '' : said.text }];
@@ -92,7 +91,7 @@ export async function walkWords(t: Translator, which: readonly Stop[] = STOPS): 
     // A story that lacks a verse is not told.
     const words = { ...stop, ...said, beats: beats.length === stop.told.length ? beats : [], elsewhere: elsewhere.get(stop.world ?? '') ?? null };
     // What Jesus told has no year, and the page about it has the name.
-    if (page) return [{ ...words, title: page.title, when: '', year: null }];
+    if (named) return [{ ...words, title: named, when: '', year: null }];
     if (!period) return [];
     if (NO_YEAR.includes(id)) return [{ ...words, title: tEnum(t, 'walk.at.', id), when: t('walk.atLast'), year: null }];
     if (id === stop.period) {

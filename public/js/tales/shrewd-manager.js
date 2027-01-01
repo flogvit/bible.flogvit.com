@@ -25,7 +25,7 @@ const less = (who, kind, n, at) => [...comes(who, at, 1.1, 118, 'stands', 1), [k
 
 export const beats = [
   // «What is this I hear about you? Give me an account. You can be my manager no longer.»
-  { verse: '42.16.2', lasts: 7.4, cues: [['room', 0, 0.5, { up: 1 }], ['desk', 0.3, 0.3, { up: 1 }], ['man', 0.5, 0.4, { up: 1 }, 'pop'], ...comes('master', 0.9, 1.5, 54, 'stands', 1), ['man', 1.4, 0, { face: 1 }], ['master', 2.6, 0, { pose: 'points' }], ['man', 3.4, 0, { pose: 'sad' }], ['master', 4.6, 0, { pose: 'asks' }], ['master', 5.6, 0, { pose: 'points', face: 1 }], ...leaves('master', 6.2, 1.2, 1)] },
+  { verse: '42.16.2', lasts: 7.4, cues: [['room', 0, 0.5, { up: 1 }], ['desk', 0.3, 0.3, { up: 1 }], ['man', 0.5, 0.4, { up: 1 }, 'pop'], ...comes('master', 0.9, 1.5, 54, 'stands', 1), ['man', 1.4, 0, { face: 1 }], ['master', 2.6, 0, { pose: 'points' }], ['man', 3.4, 0, { pose: 'sad' }], ['master', 4.6, 0, { pose: 'asks' }], ['master', 5.6, 0, { pose: 'points', face: 1 }], ...leaves('master', 6.1, 1.2, 1)] },
   // «What shall I do? I am not strong enough to dig, and I am ashamed to beg. I know what I will do!»
   { verse: '42.16.3', lasts: 12, cues: [['man', 0.4, 0, { pose: 'thinks' }], ['man', 0.4, 0.7, { dx: -10 }], ...says('dig', 1.2, 4.2, 2, 1.2), ['man', 5.4, 0, { face: -1 }], ['man', 6.2, 0, { face: 1 }], ['man', 7, 0, { pose: 'idea' }], ['man', 7, 0.16, { y: -14 }, 'out'], ['man', 7.16, 0.2, { y: 0 }, 'fall'], ...says('doors', 7.4, 3.8, 2, 0.8), ['man', 8.6, 0, { pose: 'thinks' }]] },
   // «Take your bill, sit down quickly, and write fifty.» … «Take your bill and write eighty.»

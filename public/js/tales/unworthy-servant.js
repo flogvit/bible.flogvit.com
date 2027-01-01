@@ -7,12 +7,12 @@ const [FIELD, HOME, DUTY] = [0, 1, 2];
 export const beside = { story: 'lignelsen-om-den-unyttige-tjeneren', verse: '42.17.7', sky: 'gold', land: 'field' };
 
 export const cast = {
-  ...lent('prodigal-son', ['ridge', 'groves'], { behind: true, over: 1, sharp: 0.5 }), soil: { is: 'growing-seed/soil', behind: true, over: 3, sharp: 0.6, travels: 100 }, oxen: { is: 'plough@80,110*1.4', over: 6, shadow: 60 }, room: { is: 'last-supper/loft', behind: true, over: -4, sharp: 0.6, travels: 60 }, pane: { is: 'faithful-servant/pane', behind: true, over: -3, sharp: 0.7 }, table: { is: 'table@80,110*1.5', over: 5 }, meal: { is: 'tablefood@80,110*1.5', over: 6 }, pot: { is: 'salt/gryte', over: 6, lit: 'fire' },
+  ...lent('prodigal-son', ['ridge', 'groves'], { behind: true, over: 1, sharp: 0.5 }), soil: { is: 'growing-seed/soil', behind: true, over: 3, sharp: 0.6, travels: 100 }, oxen: { is: 'plough@80,110*1.4', over: 6, shadow: 60 }, room: { is: 'last-supper/loft', behind: true, over: -4, sharp: 0.6, travels: 60 }, table: { is: 'table@80,110*1.5', over: 5 }, meal: { is: 'tablefood@80,110*1.5', over: 6 }, pot: { is: 'salt/gryte', over: 6, lit: 'fire' },
   master: { is: { sits: 'rich.sit', points: 'rich.sittalk', eats: 'rich.sit+bread' }, over: 4 }, servant: { is: { ploughs: 'slave.pull', walks: 'slave.walk', stands: 'slave.stand', tired: 'slave.sad', cooks: 'slave.tend', serves: 'slave.give+tray', waits: 'slave.fold', eats: 'slave.sit+bread', bows: 'slave.heart' }, over: 9, shadow: 30 },
 };
 
 export const first = {
-  ridge: { z: 1.5 }, groves: { z: 1.05 }, soil: { z: 0.16 }, oxen: { dx: -60, z: 0.3 }, room: { z: 0.7 }, pane: { z: 0.7 }, table: { dx: 54, z: 0.28 }, meal: { dx: 54, z: 0.275, show: 0 }, pot: { dx: -100, z: 0.34 }, master: { dx: 62, y: -20, z: 0.38, face: -1 }, servant: { dx: -112, z: 0.28, pose: 'ploughs' }, world: { far: 0 }, sky: { is: 'gold' },
+  ridge: { z: 1.5 }, groves: { z: 1.05 }, soil: { z: 0.16 }, oxen: { dx: -60, z: 0.3 }, room: { z: 0.7 }, table: { dx: 54, z: 0.28 }, meal: { dx: 54, z: 0.275, show: 0 }, pot: { dx: -100, z: 0.34 }, master: { dx: 62, y: -20, z: 0.38, face: -1 }, servant: { dx: -112, z: 0.28, pose: 'ploughs' }, world: { far: 0 }, sky: { is: 'gold' },
 };
 
 export const beats = [

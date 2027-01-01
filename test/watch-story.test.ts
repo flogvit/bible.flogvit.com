@@ -6,10 +6,11 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from '
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
-import { getBookInfoById } from '../src/lib/books-data.ts';
+import { booksData, getBookInfoById } from '../src/lib/books-data.ts';
+import { storyRows } from '../src/lib/study-lists.ts';
 import { CHAPTERS_WITH_TALES, talesInChapter, talesOf } from '../src/lib/tale-links.ts';
 import { toUrlSlug } from '../src/lib/url-utils.ts';
-import { STOPS } from '../src/lib/walk.ts';
+import { BESIDE, STOPS } from '../src/lib/walk.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer, withRootSize } from './test-server.ts';
 
@@ -34,13 +35,24 @@ describe('which stories a page has', () => {
   test('those its own verses tell, in the order of the walk', () => {
     expect(talesOf(luke15(11, 32)).map(({ id }) => id)).toEqual(['prodigal-son']);
     // The lost sheep is in the same chapter, and is another story.
-    expect(talesOf(luke15(1, 7))).toEqual([]);
+    expect(talesOf(luke15(1, 7)).map(({ id }) => id)).toEqual(['lost-sheep']);
     expect(talesOf([{ bookId: 1, startChapter: 1, startVerse: 1, endChapter: 2, endVerse: 3 }]).map(({ id }) => id)).toEqual([1, 2, 3, 4, 5, 6, 7].map((day) => `day-${day}`));
+  });
+
+  test('one that several books have is told with the verses of the book the reader is in', () => {
+    const several = [...STOPS, ...BESIDE].filter(({ tellings }) => tellings.length > 1);
+    expect(several.length).toBeGreaterThan(5);
+    for (const { id, tellings } of several) {
+      for (const told of tellings) {
+        const [{ book, chapter }] = told.filter((place) => place !== null) as [NonNullable<(typeof told)[number]>];
+        expect([id, book, talesInChapter(book, chapter).find((stop) => stop.id === id)?.told]).toEqual([id, book, told]);
+      }
+    }
   });
 
   test('every story that is told from the Bible is in a chapter', () => {
     const inChapters = new Set(chapters.flatMap(([book, chapter]) => talesInChapter(book, chapter).map(({ id }) => id)));
-    expect(STOPS.filter(({ id, told }) => told.some(Boolean) && !inChapters.has(id)).map(({ id }) => id)).toEqual([]);
+    expect([...STOPS, ...BESIDE].filter(({ id, told }) => told.some(Boolean) && !inChapters.has(id)).map(({ id }) => id)).toEqual([]);
   });
 
   test('the chapter has them, and the files they are told from are there', async () => {
@@ -57,7 +69,9 @@ describe('which stories a page has', () => {
   });
 
   test('a page with no story carries nothing of it', async () => {
-    for (const path of ['/nb/luk/14', '/nb/historier/den-tapte-mynten']) expect(await html(path), path).not.toMatch(/watch-story|data-watch/);
+    const book = booksData.find(({ id }) => !CHAPTERS_WITH_TALES.has(`${id}.1`))!;
+    const story = (await storyRows()).find(({ told, ref }) => ref && !told)!;
+    for (const path of [pathOf([book.id, 1]), `/nb/historier/${story.slug}`]) expect(await html(path), path).not.toMatch(/watch-story|data-watch/);
   });
 
   test('a list marks those that can be watched, and the page of each of them has the way in', async () => {
@@ -90,6 +104,11 @@ describe('the window', () => {
     await page.navigate('about:blank');
     await page.navigate(`${server.url.origin}${path}`);
   };
+  /** A press of the mouse in the middle of it, where a reader has one. */
+  const click = async (selector: string) => {
+    const [x, y] = await page.evaluate((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] as const; }, selector);
+    await page.mouseClick(x, y);
+  };
   const press = (selector: string) => page.evaluate((s) => [...document.querySelectorAll<HTMLElement>(s)].find((el) => el.checkVisibility())!.click(), selector);
   const now = () =>
     page.evaluate(() => {
@@ -117,7 +136,7 @@ describe('the window', () => {
   const fetched = () => page.evaluate(() => performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname).filter((path) => /\/walk|\/tales\//.test(path)));
 
   test('nothing of it is fetched before the reader asks, and then it is told at once', async () => {
-    await go('/nb/luk/15');
+    await go('/nb/historier/den-fortapte-sonn');
     await Bun.sleep(300);
     expect(await fetched()).toEqual([]);
     await press('[data-watch]');
@@ -126,32 +145,36 @@ describe('the window', () => {
   });
 
   test('it is as large as the screen, and what the reader presses is clear of everything else', async () => {
-    for (const [width, height, root] of [[320, 568, ''], [390, 844, '?root=24px'], [844, 390, ''], [820, 1180, ''], [1280, 720, '']] as const) {
-      await go(`/de/luk/15${root}`, width, height);
+    // A chapter with several stories, and a page about one of them.
+    for (const [path, name] of [['/de/luk/15', '.walk-periods > summary'], ['/de/historier/den-fortapte-sonn', '.is-here > .watch-title']] as const) for (const [width, height, root] of [[320, 568, ''], [390, 844, '?root=24px'], [844, 390, ''], [820, 1180, ''], [1280, 720, '']] as const) {
+      await go(`${path}${root}`, width, height);
       await press('[data-watch]');
       await until((is) => is.told && is.beat !== null);
       await Bun.sleep(1400);
-      const seen = await page.evaluate(() => {
+      const seen = await page.evaluate((name) => {
         const box = document.querySelector('dialog.watch-window')!;
-        const all = ['.is-here > .watch-title', '.watch-close', '.is-here .is-said .walk-ref', '.walk-ways'].map((s) => ({ s, r: box.querySelector(s)!.getBoundingClientRect() }));
+        const all = [name, '.watch-close', '.is-here .is-said .walk-ref', '.walk-ways'].map((s) => ({ s, r: box.querySelector(s)!.getBoundingClientRect() }));
         const over = (a: DOMRect, b: DOMRect) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
         return {
           size: [box.getBoundingClientRect().width, box.getBoundingClientRect().height],
           outside: all.filter(({ r }) => r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight).map(({ s }) => s),
           together: all.flatMap((a, i) => all.slice(i + 1).filter((b) => over(a.r, b.r)).map((b) => `${a.s} ${b.s}`)),
         };
-      });
-      expect(seen, `${width}×${height} ${root}`).toEqual({ size: [width, height], outside: [], together: [] });
+      }, name);
+      expect(seen, `${path} ${width}×${height} ${root}`).toEqual({ size: [width, height], outside: [], together: [] });
     }
   });
 
   test('the keys turn its pages and not those of the book, and it closes where it was opened', async () => {
+    const [{ told }] = talesInChapter(42, 15) as [(typeof STOPS)[number]];
     await go('/nb/luk/15');
     await page.evaluate(() => scrollTo(0, 60));
     await press('[data-watch]');
     await until((is) => is.told && is.beat !== null);
     await page.key('ArrowRight');
-    expect(await until((is) => is.beat === '/nb/luk/15#v13')).toMatchObject({ beat: '/nb/luk/15#v13', path: '/nb/luk/15' });
+    await page.key('ArrowRight');
+    const on = `/nb/luk/15#v${told[2]!.from}`;
+    expect(await until((is) => is.beat === on)).toMatchObject({ beat: on, path: '/nb/luk/15' });
     await page.key('Escape');
     expect(await until((is) => !is.open)).toMatchObject({ open: false, path: '/nb/luk/15', down: 60, back: true });
   });
@@ -164,7 +187,7 @@ describe('the window', () => {
       await press('.watch-window .is-said .walk-ref');
       expect(await until((is) => !is.open && is.down > 100)).toMatchObject({ open: false });
       await Bun.sleep(900);
-      const top = await page.evaluate(() => (document.querySelector('#v12') ?? document.querySelector('[data-verse-ref="Luk 15,12"]'))!.getBoundingClientRect().top / innerHeight);
+      const top = await page.evaluate((v) => (document.querySelector(`#v${v}`) ?? document.querySelector('[data-verse-ref="Luk 15,12"]'))!.getBoundingClientRect().top / innerHeight, talesInChapter(42, 15)[0]!.told[0]!.from);
       expect([path, top > 0 && top < 0.8]).toEqual([path, true]);
     }
   });
@@ -186,6 +209,48 @@ describe('the window', () => {
     await press('.watch-window [data-walk-by="-1"]');
     expect(await until((is) => is.told && is.story === stories[0])).toMatchObject({ told: true, story: stories[0] });
     expect(await on((is) => !is.open)).toMatchObject({ open: false, back: true });
+  });
+
+  test('the reader chooses one of several: the story waits while the list is open, and a press beside it only puts it away', async () => {
+    const stories = talesInChapter(40, 13).map(({ id }) => id);
+    expect(stories.length).toBeGreaterThan(2);
+    for (const [width, height, root] of [[320, 568, '?root=24px'], [1280, 720, '']] as const) {
+      await go(`/nb/matt/13${root}`, width, height);
+      await press('[data-watch]');
+      await until((is) => is.told && is.beat !== null);
+      // The window is as large as the screen.
+      await Bun.sleep(700);
+      const list = () => page.evaluate(() => {
+        const box = document.querySelector('.watch-window .walk-periods')!;
+        const all = [...box.querySelectorAll('[data-walk-to]')];
+        const r = box.querySelector('ol')!.getBoundingClientRect();
+        return {
+          open: box.hasAttribute('open'), held: Boolean(document.querySelector('.watch-window .is-held')), now: all.findIndex((el) => el.hasAttribute('aria-current')), n: all.length,
+          name: box.querySelector('[data-walk-now]')!.textContent === all.find((el) => el.hasAttribute('aria-current'))!.textContent,
+          within: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, high: Math.min(...all.map((el) => el.getBoundingClientRect().height)) >= 44,
+        };
+      });
+      const open = { open: true, held: true, now: 0, n: stories.length, name: true, within: true, high: true };
+      await click('.watch-window .walk-periods > summary');
+      await Bun.sleep(150);
+      expect(await list()).toEqual(open);
+      // The list goes before the window does.
+      await page.key('Escape');
+      await Bun.sleep(150);
+      expect(await list()).toMatchObject({ open: false, held: false });
+      expect(await now()).toMatchObject({ open: true, told: true, story: stories[0] });
+      // A press on the picture puts it away as well, and turns no page.
+      await click('.watch-window .walk-periods > summary');
+      await Bun.sleep(150);
+      const { beat } = await now();
+      await page.mouseClick(width - 40, await page.evaluate(() => document.querySelector('.watch-window .walk-periods ol')!.getBoundingClientRect().bottom + 14));
+      await Bun.sleep(150);
+      expect([await list(), (await now()).beat]).toMatchObject([{ open: false, held: false }, beat]);
+      await press(`.watch-window .walk-periods > summary`);
+      await press(`.watch-window [data-walk-to="${stories.length - 1}"]`);
+      expect(await until((is) => is.told && is.story === stories.at(-1))).toMatchObject({ told: true, story: stories.at(-1) });
+      expect(await list()).toMatchObject({ open: false, held: false, now: stories.length - 1, name: true });
+    }
   });
 
   test('from the list of them it begins when the page does, and never again', async () => {

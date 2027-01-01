@@ -1,6 +1,6 @@
 ---
 name: vandringshistorie
-description: Hvordan ett stopp på vandringen gjennom tiden (/tidslinje/vandring) får historien det folder seg ut til, fra bibelteksten til ferdig PR. Les når Vegard sier «lag neste historie på vandringen» eller «lag historien om <stopp>», og før du endrer en historie som finnes.
+description: Hvordan ett stopp på vandringen gjennom tiden (/tidslinje/vandring) får historien det folder seg ut til, eller en lignelse eller et mirakel uten stopp blir til en historie som kan ses på siden om det, fra bibelteksten til ferdig PR. Les når Vegard sier «lag neste historie på vandringen» eller «lag historien om <stopp>», og før du endrer en historie som finnes.
 ---
 
 # Ett stopp blir en historie
@@ -28,6 +28,11 @@ Linja der sier hvor stor historien er, hva den handler om, og hva du må passe p
 | stor | 6–9 | 45–70 |
 | kort | 3–5 | 20–40 |
 | øyeblikk | 1–2 | 8–15 |
+
+**En historie uten stopp** (en lignelse, et mirakel som ikke er på tidslinja) lages på samme måte. Fila
+sier selv hvor den hører til: `export const beside = { story, verse, sky, land }`, se «A story beside the road»
+i `docs/claude/vandring.md`. Står den i flere evangelier, har hvert bilde verset i hvert av dem. Linja
+om den skrives nederst i `docs/claude/vandring-historier.md`.
 
 ## 2. Les teksten
 
@@ -90,8 +95,8 @@ de egne tegningene er endret.
 - La ting begynne litt etter hverandre (det siste tallet i en linje). Ingenting reiser seg
   samtidig.
 - `moves()` er for det som går hele tiden og det som er for raskt for en liste.
-- **Det noen sier, er en boble med to–tre små tegninger i** (`resurrection/tell`,
-  `joseph-pharaoh-dreams/asks`). Husker noen noe, går kameraet inn i bobla, og så er vi der.
+- **Det noen sier, er en boble med to–tre små tegninger i.** Den tegnes ikke: skriv den i `cast`, som
+  `says: '#bread > !#bread'` (se `docs/claude/vandring.md`), og åpne den med `says()` fra `walk-kit.js`. Husker noen noe, går kameraet inn i bobla, og så er vi der.
 - **Tid som går, må synes**: sola går én gang over himmelen for hvert år (`joseph-pharaoh-dreams`),
   og dagen blir kveld mens de roper (`elijah-baal`).
 - Sier teksten sju, så tegn sju, og la dem kunne telles. Er det for mange til det, så la det synes at de

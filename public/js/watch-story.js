@@ -65,7 +65,10 @@ function open(start, button) {
   box.addEventListener('cancel', (e) => {
     if (e.target !== box) return;
     e.preventDefault();
-    close();
+    // The list of the stories goes first.
+    const list = box.querySelector('details[open]');
+    if (list) list.open = false;
+    else close();
   });
   // Also when the browser closes it by itself.
   box.addEventListener('close', () => {

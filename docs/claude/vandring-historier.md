@@ -2,7 +2,8 @@
 
 Hvert stopp på `/tidslinje/vandring` kan folde seg ut til en historie. Her står alle
 149 stoppene med hvor stor historien er, hva den handler om, og hva den som lager den må
-passe på. Oppskriften er skill `vandringshistorie`, og hvordan en historie virker, står i
+passe på. Til slutt står historiene **ved siden av veien**: det som ikke har noe stopp, og som
+fortelles på siden om det (`beside`, se `vandring.md`). Oppskriften er skill `vandringshistorie`, og hvordan en historie virker, står i
 `vandring.md`.
 
 **Laget er de som har en fil i `public/js/tales/`.** Det føres ikke her, så to kan lages
@@ -147,6 +148,22 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | lysestaker, stjerner i en hånd | `john-patmos` (`stand-1`, `stars` med `s1` til `s7`) |
 | den hellige byen, en perle | `revelation-written` (`city` med `gates` og steinene `g1` til `g12`, `pearl-1`) |
 | ei elv som kommer mot leseren, frukt, et blad, en kopp vann | `river-of-life` (`river`, `fruits` med `f1` til `f12` som passer i `fall/life`, `leaf-1`, `cup-1`) |
+| en åker der noe vokser | `growing-seed` (`soil`, og `grain-1`, som er ett strå med `root`, `blade`, `stem`, `green` og `gold`), `sower` (`furrows`, `path`, `shallow`, `thorny`, `deep`, `seed-1`, `bramble-1`, `yield-1` til `yield-3`), `weeds` (`weed-1` ved siden av kornet, `barn`) |
+| en vingård | `vineyard-workers` (`rows`, `earth`), `tenants` (`tower`, `press`, `wall`), et fikentre fra bart til fullt av frukt: `fig-tree/tree` |
+| et festbord med lamper over | `great-banquet` (`table` med `food`, `lamps` med `flames`), med `water-wine/arcade` og `garland` bak er det et bryllup |
+| ei dør i natten | `ten-virgins/portal` (`leaf-l` og `leaf-r` går opp med `wide`), `wedding-feast/darkdoor` (mørket utenfor). `friend-midnight` viser hvordan døra brukes fra begge sider |
+| en lampe på fot, og en å bære | `lamp/stand`, `ten-virgins/lykt-1` med `krus-1` |
+| ei kiste i jorda, ei perle, et garn fullt av fisk | `treasure` (`box`, `rim`, `mound`, `pearl`, `net`, `fish-1` til `fish-4`, `pail`) |
+| en deig som hever, og brød | `leaven` (`trough`, `dough`, `cloth`, `board`, `bread-1`) |
+| ei gjeldsrulle, og noe som blir revet i stykker | `unforgiving-servant` (`debt` med `paper`, `roll`, `scrap-1` til `scrap-3`, `slip`) |
+| et tårn som ikke blir ferdig | `tower-king` (`turm`, `scaffold`, `ugras`) |
+| et hus som raser i en flom | `house-rock` (`fjell`, `sand`, `house-a`, `house-b`, `flom`, `plank-1`) |
+| ei kløft ingen kommer over | `rich-man-lazarus` (`chasm`, `embers`), og porten med gitter: `port` |
+| ei kappe som revner, en vinsekk som sprekker | `new-wine` (`kappe`, `sekk-gammel`, `sekk-ny`, `vinflekk`) |
+| noe ondt som er i et hus | `empty-house` (`vind-1`, `hus` med `lit`, `dim`, `flowers` og `dirt`) |
+| ei lita mynt, mynter på snor, en kost | `lost-coin` (`coin`, `string` med `c1` til `c10`, `broom`) |
+| et fjell med en avsats, en sau over skuldrene | `lost-sheep` (`cliff`, `bush`, `carried`) |
+| mange folk i ruter: de som var sultne, syke, i fengsel | `sheep-goats` (`stage`, `cell`, `grid`) |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -330,3 +347,45 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 - **john-patmos** · øyeblikk · Sju lys på den andre siden av havet, og han er alene med et brød. Stemmen bak ham, og en som står mellom sju lysestaker. Han faller, og en hånd blir lagt på ham. *Pass på:* Sverdet (1,16) er ikke med.
 - **revelation-written** · stor · De som har grått på denne veien, kommer én etter én, og hver tåre blir tatt bort fra dem og satt som en perle i muren. Tolv steiner, porter som aldri stenges, og et lam som er lyset. *Pass på:* 21,8 er ikke med.
 - **river-of-life** · øyeblikk · Elva renner fra lyset, forbi alle som er såret, helt fram til leseren. Tolv slags frukt, blader som faller på dem som har vondt, og to som legger fra seg sverdene. Et barn rekker fram en kopp vann.
+
+## Ved siden av veien: det Jesus fortalte
+
+Ingen av dem har noe år, så de har ikke noe stopp. De fortelles på siden under `/historier`, i
+kapitlet i hvert evangelium som har dem, og i lista over dem som kan ses. Det som går igjen i dem:
+**lignelsen selv er historien, og ikke Jesus som forteller den.** Det siste bildet er det han sier den
+handler om. Sier teksten et tall, så står det så mange der.
+
+- **sower** · stor · Såmannen og fire slags jord. Ett frø følges i hver: fuglene tar det, sola svir det, tornene kveler det, og til slutt er det tretti, seksti og hundre aks. I det siste bildet er åkeren et menneske.
+- **weeds** · stor · Ugresset blant hveten. Det som ikke kan rykkes opp: røttene henger sammen under jorda (`knot`), og det ser leseren.
+- **growing-seed** · kort · Bonden sover og står opp, natt og dag, og kornet vokser uten at han vet hvordan.
+- **mustard-seed** · kort · Det minste frøet i en hånd, med en maur ved siden av, og så treet fuglene bor i.
+- **leaven** · kort · En neve surdeig i tre mål mel, og et helt trau som løfter duken.
+- **treasure** · stor · Skatten, perlen og noten, som er tre små historier med samme valg: alt han eier, bæres ut av huset.
+- **lost-sheep** · stor · Nittini og én. Kveen har en åpen plass, og det er den som driver ham.
+- **lost-coin** · kort · Ti mynter på en snor, og ett hull. Lyset er hele historien, og det er mynten som svarer.
+- **lamp** · øyeblikk · En lampe under et kar, og på en stake.
+- **friend-midnight** · kort · Den som banker på om natten, og fortsetter til det blir lys.
+- **rich-fool** · stor · Kornet vokser til det ikke er plass. Han bygger større, og den natten blir sengen tom. Døden er et lys som går opp, og ikke en som dør.
+- **watchful-servants** · kort · De venter med lampene tent, og så er det han som tar på seg forkleet.
+- **faithful-servant** · stor · To tjenere i samme hus mens herren er borte.
+- **fig-tree** · kort · Tre år uten frukt, og ett år til.
+- **great-banquet** · stor · Tre som ikke vil komme, og gata som blir fylt opp av dem ingen ba.
+- **wedding-feast** · stor · Kongens bryllup hos Matteus. Byen brenner bak åsen, og mannen uten bryllupsklær blir ført ut. Ikke vannet ut.
+- **places-at-table** · kort · Den øverste plassen og den nederste.
+- **tower-king** · kort · Tårnet som ikke ble ferdig, og kongen som regner først.
+- **salt** · kort · Salt som smaker, og salt som er blitt til støv på veien.
+- **shrewd-manager** · kort · Han som skriver ned gjelda. Teksten roser at han var klok, og ikke det han gjorde: bildene feller ingen dom.
+- **rich-man-lazarus** · stor · Porten han kunne ha åpnet, og kløfta ingen kan krysse. Glør og ikke flammer der den rike er.
+- **unworthy-servant** · øyeblikk · Fra åkeren til bordet, og først da han selv.
+- **unjust-judge** · kort · Enken som kommer igjen, dag etter dag. Gud er lyset i det siste bildet, og ikke dommeren.
+- **pharisee-tax-collector** · kort · To menn i tempelgården. Lyset faller på den som ikke tør å se opp.
+- **unforgiving-servant** · stor · Ei gjeldsrulle som når over gulvet, og en lapp. Revet, og samlet sammen igjen.
+- **vineyard-workers** · stor · Sola går over himmelen, og det kommer flere for hver time. Alle får én denar.
+- **two-sons** · kort · Den som sa nei og gikk, og den som sa ja og ble.
+- **tenants** · stor · Sønnen blir ført bort bak muren. Steinen som ble vraket, holder huset.
+- **ten-virgins** · stor · Ti lamper, og fem som slukner.
+- **talents** · stor · Fem, to og én. Den ene ligger under jorda mens de andre blir til flere.
+- **sheep-goats** · stor · Seks ganger var det ham, og de visste det ikke. Ingen andre steder har så mange i ett bilde.
+- **house-rock** · kort · To hus, ett vær.
+- **new-wine** · stor · Hvorfor de ikke faster, lappen på den gamle kappa, og vinsekken som sprekker.
+- **empty-house** · kort · Huset er feid og pyntet, og ingen bor der. Ånden er en mørk krøll av vind, og aldri et vesen.

@@ -1,6 +1,6 @@
 // The lost coin, Luke 15,8–10 (docs/claude/vandring.md). Ten coins on a string, and a place where one should be. The
 // light is the whole story: it goes out, she lights it, and it is the coin that answers.
-import { comes, DUST, each, glows, HALO, HEAVEN, hops, puff, swing } from '../walk-kit.js';
+import { comes, each, glows, HALO, HEAVEN, hops, lent, puff, swing } from '../walk-kit.js';
 
 const [LOSES, LIGHTS, FINDS, JOY] = [0, 1, 2, 3];
 const COINS = Array.from({ length: 10 }, (_, i) => `string/c${i + 1}`);
@@ -10,7 +10,7 @@ const PLACE = [46, -214];
 export const beside = { story: 'den-tapte-mynten', verse: '42.15.8', sky: 'evening', land: 'city' };
 
 export const cast = {
-  room: { is: 'annunciation/room', behind: true, sharp: 0.55, travels: 110 }, bench: { behind: true, over: 2 }, jar: { is: '#waterjar', behind: true, over: 3 }, basket: { is: '#basket', behind: true, over: 7 }, string: { over: 9, lit: true, sharp: 1.3 }, coin: { over: 8, lit: true, sharp: 1.5 }, glint: { over: 9, lit: true }, mouse: { over: 7 }, ...DUST,
+  room: { is: 'annunciation/room', behind: true, sharp: 0.55, travels: 110 }, bench: { behind: true, over: 2 }, jar: { is: '#waterjar', behind: true, over: 3 }, basket: { is: '#basket', behind: true, over: 7 }, string: { over: 9, lit: true, sharp: 1.3 }, coin: { over: 8, lit: true, sharp: 1.5 }, glint: { over: 9, lit: true }, mouse: { over: 7 }, ...lent('david-goliath', ['dust-1', 'dust-4'], { over: 12 }),
   woman: { is: { sits: 'woman.sit', stands: 'woman.stand', weeps: 'woman.weep', lamp: 'woman.walk+lamp', sweeps: 'woman.reach', kneels: 'woman.tend', finds: 'woman.up', glad: 'woman.raise' }, over: 5, shadow: 30, lit: true }, broom: { over: 6 }, ...HALO,
   'friend-1': { is: { comes: 'woman2.walk+lamp', glad: 'woman2.raise' }, over: 5, shadow: 30, lit: true }, 'friend-2': { is: { comes: 'oldwoman.walk', glad: 'oldwoman.raise' }, over: 4, shadow: 30, lit: true }, 'friend-3': { is: { comes: 'girl.walk', glad: 'girl.raise' }, over: 7, shadow: 24, lit: true },
   ...HEAVEN.cast,

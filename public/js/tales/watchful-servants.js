@@ -10,13 +10,13 @@ const SEAT = [-112, -52, 56, 112];
 export const beside = { story: 'lignelsen-om-de-vakne-tjenerne', verse: '42.12.36', sky: 'starry', land: 'city' };
 
 export const cast = {
-  room: { is: 'last-supper/loft', behind: true, lit: 'window night', over: -4, sharp: 0.6, travels: 60 }, moon: { is: 'saul-conversion/window', behind: true, over: -2, lit: 'moon' }, ...VOICE, table: { is: 'great-banquet/table', over: 6, sharp: 1.1 }, 'table-2': { like: 'table', over: 6 },
+  room: { is: 'last-supper/loft', behind: true, lit: 'window night', over: -4, sharp: 0.6, travels: 60 }, ...VOICE, table: { is: 'great-banquet/table', over: 6, sharp: 1.1 },
   ...each(MEN, (i) => ({ is: { sits: `${LOOKS[i]}.sit`, stands: `${LOOKS[i]}.hold`, nods: `${LOOKS[i]}.sitsad`, runs: `${LOOKS[i]}.run`, amazed: `${LOOKS[i]}.raise`, glad: `${LOOKS[i]}.sitraise` }, over: 5, shadow: 28 })), ...each(LAMPS, (i) => (i ? { like: 'lykt-1', limbs: true, over: 9, lit: true } : { is: 'ten-virgins/lykt-1', over: 9, lit: true })),
   master: { is: { walks: 'rich.walk', stands: 'rich.stand', glad: 'rich.bless', girds: 'rich.hold+linen:linen/linen', serves: 'rich.give+tray:linen/linen', pours: 'rich.reach+jar:linen/linen', kind: 'rich.heart:linen/linen' }, over: 11, shadow: 32, lit: true },
 };
 
 export const first = {
-  room: { z: 0.7 }, moon: { dx: -96, y: -190, z: 0.69, size: 0.9 }, voice: { dx: 84, y: -100, z: 0.5 }, table: { z: 0.2 }, ...each(MEN, (i) => ({ dx: [-104, -50, 14, 66][i], z: [0.3, 0.24, 0.32, 0.22][i], pose: 'sits' })), ...each(LAMPS, () => ({ size: 1 })), ...each(LAMPS.map((name) => `${name}/smoke`), () => ({ show: 0 })), master: { dx: 84, z: 0.6, show: 0 }, world: { far: 0, bare: 1, night: 0.42 }, sky: { is: 'starry' },
+  room: { z: 0.7 }, voice: { dx: 84, y: -100, z: 0.5 }, table: { z: 0.2 }, ...each(MEN, (i) => ({ dx: [-104, -50, 14, 66][i], z: [0.3, 0.24, 0.32, 0.22][i], pose: 'sits' })), ...each(LAMPS, () => ({ size: 1 })), ...each(LAMPS.map((name) => `${name}/smoke`), () => ({ show: 0 })), master: { dx: 84, z: 0.6, show: 0 }, world: { far: 0, bare: 1, night: 0.42 }, sky: { is: 'starry' },
 };
 
 export const beats = [
