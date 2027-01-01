@@ -37,8 +37,8 @@ function PartPage({ collection, base, at }: { collection: SharedCollection; base
   };
   return (
     <>
-      <details class="co-bar">
-        <summary><span class="co-nr">{numbered(at)}</span> <span class="co-now" data-proper-names>{nameOf(title, t('is.untitled'))}</span></summary>
+      <details class="fl-bar">
+        <summary><span class="fl-bar-of">{numbered(at)}</span> <span class="fl-bar-now" data-proper-names>{nameOf(title, t('is.untitled'))}</span></summary>
         <Parts collection={collection} base={base} at={at} />
       </details>
       <article class="devotional-article"><Markdown quotes text={content} /></article>

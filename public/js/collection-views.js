@@ -4,6 +4,7 @@
 
 import { collectionsWith, findCollection, partsOf } from './collections.js';
 import { el } from './dom.js';
+import { foldsAway } from './fold-away.js';
 import { localeHref, readStrings } from './locale.js';
 
 const t = readStrings(document.body);
@@ -46,9 +47,10 @@ export function aroundPart(collection, dev) {
   const parts = partsOf(collection);
   const at = parts.findIndex(({ id }) => id === dev.id);
   const numbered = (i) => t(PART[collection.kind] ?? PART.book, { n: i + 1, of: parts.length });
-  const bar = el('details', 'co-bar');
+  const bar = el('details', 'fl-bar');
   const summary = el('summary');
-  summary.append(el('span', 'co-nr', numbered(at)), ' ', el('span', 'co-now', nameOf(dev)));
+  summary.append(el('span', 'fl-bar-of', numbered(at)), ' ', el('span', 'fl-bar-now', nameOf(dev)));
+  foldsAway(bar);
   bar.append(summary, partList(collection, { now: dev.id }));
   const nav = el('nav', 'fl-list fl-prevnext');
   nav.setAttribute('aria-label', t('co.contents'));

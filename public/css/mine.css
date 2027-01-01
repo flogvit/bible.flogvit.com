@@ -277,14 +277,6 @@ textarea.mv-field { resize: vertical; }
 .co-parts a::before { content: counter(part); font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); }
 .co-parts a .mv-under { grid-column: 2; margin-top: 2px; }
 .co-parts a[aria-current] { font-weight: 700; color: var(--accent); }
-.co-bar { position: sticky; top: var(--header-h, 3.5rem); z-index: 2; margin: 8px 0 18px; border-bottom: 1px solid var(--line); background: var(--paper); font-family: var(--font-ui); }
-.co-bar > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; min-height: 52px; padding: 6px 0; cursor: pointer; list-style: none; }
-.co-bar > summary::-webkit-details-marker { display: none; }
-.co-bar > summary::after { content: ''; grid-column: 2; grid-row: 1 / span 2; width: 8px; height: 8px; margin: -4px 6px 0 0; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.co-bar[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
-.co-nr { font-size: 0.875rem; color: var(--ink-2); }
-.co-now { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.co-bar .co-parts { max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; }
 .co-haves { max-height: 50vh; margin: 8px 0; overflow-y: auto; }
 .co-have { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .co-have span { min-width: 0; }

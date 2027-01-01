@@ -149,9 +149,9 @@ test('a new part is written in the editor of manuscripts, and comes last', async
 test('a part says which one it is, leads to the others, and is where one begins the next time', async () => {
   await afresh('/nb/manuskripter/del-2', KEPT);
   const part = await run<Record<string, unknown>>(`
-    await until(() => $('.co-bar'));
-    $('.co-bar').open = true;
-    return { now: $('.co-nr').textContent, all: all('.co-bar li a').map((a) => a.textContent), here: $('.co-bar [aria-current]').textContent,
+    await until(() => $('.fl-bar'));
+    $('.fl-bar').open = true;
+    return { now: $('.fl-bar-of').textContent, all: all('.fl-bar li a').map((a) => a.textContent), here: $('.fl-bar [aria-current]').textContent,
       nav: all('.fl-prevnext a').map((a) => a.getAttribute('href') + ' ' + a.querySelector('.fl-row-line').textContent), back: $('[data-ms-back]').textContent.trim() };
   `);
   expect(part).toEqual({
