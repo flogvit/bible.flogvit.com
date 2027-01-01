@@ -1,5 +1,15 @@
 # Release notes
 
+## 2027-01-01 — Search the manuscripts and reading plans others have shared
+
+**New features**
+- The manuscript catalogue and the reading plans from readers have a search: by title, by author and by the words in the text. Choose a book of the Bible or a language to see only those. Each entry says which language it is in and which books it refers to.
+- The main search finds them too, in a group of their own.
+- "Manuscripts" has a button to the catalogue, also when you are not signed in.
+
+**Behind the scenes**
+- The open API for the catalogue takes `q`, `book` and `language`, and says the language and the books of each entry.
+
 ## 2027-01-01 — A way to every word in the dictionary
 
 **Polish**

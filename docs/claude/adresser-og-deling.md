@@ -24,6 +24,12 @@ Runbooken for review er `REVIEW.md`.
   `data_type` in `devotional_publications` says which. A plan is kept as the JSON of `sharedPlan()`
   and read with `planIn()`; the review API gives it in words (`planAsText`). The open API is
   manuscripts only. A copy of somebody else's plan cannot be published.
+- **The catalogue can be searched (#647)**: `?q=&bok=&sprak=&side=`, never indexed. What an entry
+  is found by (`language`, `books`, `words`) is worked out from the frozen text by `foundBy()` in
+  `src/lib/publication-search.ts` when it is sent in; change that function ⇒ set `words = NULL` in a
+  migration, and `addFoundBy()` makes them again. The main search asks at every search and keeps
+  nothing of it, and `clearPageCache()` runs when an entry is approved, taken down, withdrawn or
+  deleted by its author (`sourceDeleted()` from the sync): what is gone is gone there too.
 - **Et tak på en liste er en oppføring ingen finner (#75, #81):** katalogen
   pagineres på STI (`/side/N`, total sortering med `slug ASC`, 404 forbi siste
   side), review-køen på ARGUMENT (`kø 2`), og CLI-en skriver `total`. CLI-en er

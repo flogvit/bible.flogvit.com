@@ -286,6 +286,8 @@ r.get('/manuskripter', async (c) => {
     <Layout {...layoutProps(c)} wide {...banded({ book: PAGE_BOOK.manuscripts, title: t('nav.manuscripts') })}
       title={`${t('nav.manuscripts')} — FLOGVIT.bible`} description={t('my.out.manuscripts')}
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
+      {/* What others have shared is for everybody, with an account or without (#647). */}
+      <p class="mv-page mv-shared"><a href={lhref(CATALOG_PATHS.devotionals)} class="fl-action">{t('pub.catalog')}</a></p>
       <Mine user={user}>
         <p><a href={lhref('/manuskripter/ny')} class="fl-action is-main">{t('u.newManuscript')}</a></p>
         <div data-user-page="devotionals">

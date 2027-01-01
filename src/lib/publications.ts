@@ -29,7 +29,11 @@
 // Å PUBLISERE forutsetter at manuskriptet er lagret i skyen, altså plus
 // (husking=plus). Å LESE katalogen er gratis, som resten av appen.
 
+import type { SQL } from 'bun';
 import { getSql } from './db.ts';
+import { clearPageCache } from './page-cache.ts';
+import { foundBy } from './publication-search.ts';
+import { searchFold } from './search-fold.ts';
 import { sharedPlan, type SharedPlan } from './shared-plan.ts';
 import { sharedContent, type SharedDevotional } from './shares.ts';
 import { parseData } from './user-data.ts';
@@ -50,6 +54,9 @@ export interface Publication {
   reports: number;
   submittedAt: number;
   decidedAt: number | null;
+  /** The language it is written in, and the books of the Bible it refers to (#647). */
+  language: string | null;
+  books: number[];
 }
 
 export interface PublicationWithContent extends Publication {
@@ -82,6 +89,8 @@ export function publicationSlug(title: string, random = crypto.getRandomValues(n
   return base ? `${base}-${suffix}` : suffix;
 }
 
+const bookIds = (kept: unknown): number[] => String(kept ?? '').split(',').filter(Boolean).map(Number);
+
 function toRow(r: Record<string, unknown>): Publication {
   return {
     slug: String(r.slug),
@@ -94,6 +103,8 @@ function toRow(r: Record<string, unknown>): Publication {
     reports: Number(r.reports ?? 0),
     submittedAt: Number(r.submitted_at),
     decidedAt: r.decided_at == null ? null : Number(r.decided_at),
+    language: (r.language as string | null) ?? null,
+    books: bookIds(r.books),
   };
 }
 
@@ -145,6 +156,7 @@ export async function submitPublication(
   if (!title || !content.trim()) return null;
 
   const now = Date.now();
+  const { language, books, words } = foundBy(dataType, title, content, authorName);
   const existing = (await sql`
     SELECT * FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
   `) as Record<string, unknown>[];
@@ -154,17 +166,19 @@ export async function submitPublication(
     await sql`
       UPDATE devotional_publications
       SET data_type = ${dataType}, title = ${title}, content = ${content}, author_name = ${authorName},
+          language = ${language}, books = ${books}, words = ${words},
           status = 'pending', review_note = NULL, submitted_at = ${now}, decided_at = NULL
       WHERE slug = ${slug}
     `;
+    if (existing[0].status === 'approved') clearPageCache();
     const [row] = (await sql`SELECT * FROM devotional_publications WHERE slug = ${slug}`) as Record<string, unknown>[];
     return row ? toRow(row) : null;
   }
 
   const slug = publicationSlug(title);
   await sql`
-    INSERT INTO devotional_publications (slug, user_id, item_id, data_type, author_name, title, content, status, submitted_at)
-    VALUES (${slug}, ${userId}, ${itemId}, ${dataType}, ${authorName}, ${title}, ${content}, 'pending', ${now})
+    INSERT INTO devotional_publications (slug, user_id, item_id, data_type, author_name, title, content, language, books, words, status, submitted_at)
+    VALUES (${slug}, ${userId}, ${itemId}, ${dataType}, ${authorName}, ${title}, ${content}, ${language}, ${books}, ${words}, 'pending', ${now})
   `;
   const [row] = (await sql`SELECT * FROM devotional_publications WHERE slug = ${slug}`) as Record<string, unknown>[];
   return row ? toRow(row) : null;
@@ -174,11 +188,22 @@ export async function submitPublication(
 export async function withdrawPublication(userId: number, itemId: string): Promise<boolean> {
   const sql = getSql();
   const before = (await sql`
-    SELECT slug FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
-  `) as { slug: string }[];
+    SELECT status FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
+  `) as { status: PublicationStatus }[];
   if (before.length === 0) return false;
   await sql`DELETE FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}`;
+  if (before[0]!.status === 'approved') clearPageCache();
   return true;
+}
+
+/** The author has deleted the source of an entry, and it is gone with it: also from the searches that are kept (#647). */
+export async function sourceDeleted(userId: number, itemIds: string[]): Promise<void> {
+  if (itemIds.length === 0) return;
+  const sql = getSql();
+  const [out] = (await sql`
+    SELECT 1 FROM devotional_publications WHERE user_id = ${userId} AND item_id IN ${sql(itemIds)} AND status = 'approved' LIMIT 1
+  `) as unknown[];
+  if (out) clearPageCache();
 }
 
 /** Forfatterens egne oppføringer, uansett status — han skal se at noe venter. */
@@ -220,6 +245,43 @@ export const CATALOG_PATHS: Record<Published, string> = {
   readingPlans: '/manuskripter/katalog/leseplaner',
 };
 
+/** What the reader has asked the catalogue for (#647). */
+export interface CatalogSearch {
+  q?: string;
+  /** The number of a book of the Bible the entry has a reference to. */
+  book?: number;
+  language?: string;
+}
+
+/** `%` and `_` as they stand, in a LIKE. */
+const anything = (text: string) => text.replace(/[\\%_]/g, '\\$&');
+
+/** Every word of the query begins a word of the entry: «jul» is not in «skjult». */
+function onlyAsked(sql: SQL, { q, book, language }: CatalogSearch) {
+  const words = searchFold(q ?? '').split(' ').filter(Boolean);
+  return [
+    // Signs and nothing else: there is no such thing.
+    ...(q?.trim() && words.length === 0 ? [sql`AND FALSE`] : []),
+    ...words.map((word) => sql`AND p.words LIKE ${`% ${word}%`}`),
+    ...(book ? [sql`AND p.books LIKE ${`%,${book},%`}`] : []),
+    ...(language ? [sql`AND p.language = ${language}`] : []),
+  ].reduce((all, one) => sql`${all} ${one}`, sql``);
+}
+
+/** The books and the languages there is something for, in the whole shelf. */
+export async function catalogChoices(dataType: Published): Promise<{ books: number[]; languages: string[] }> {
+  const rows = (await getSql()`
+    SELECT DISTINCT p.language, p.books FROM devotional_publications p
+    JOIN sync_items i
+      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
+    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0
+  `) as { language: string | null; books: string | null }[];
+  return {
+    books: [...new Set(rows.flatMap((r) => bookIds(r.books)))].sort((a, b) => a - b),
+    languages: [...new Set(rows.flatMap((r) => r.language ?? []))].sort(),
+  };
+}
+
 /**
  * Katalogen, én side om gangen: godkjente oppføringer der kilderaden fortsatt
  * finnes.
@@ -227,17 +289,21 @@ export const CATALOG_PATHS: Record<Published, string> = {
  * JOIN-en mot sync_items er tilgangskontroll, ikke pynt: sletter forfatteren
  * manuskriptet, skal oppføringen forsvinne selv om teksten ligger frosset her.
  *
+ * `asked` leaves only what a search or a choice is for (#647).
+ *
  * `total` er ikke pynt heller: den er det siden SIER (#75 — «og sier ikke fra»)
  * og det som avgjør om det finnes en side til. Uten den kunne en side være
  * siste side uten å vite det.
  */
-export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataType: Published = 'devotionals'): Promise<CatalogPage> {
+export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataType: Published = 'devotionals', asked: CatalogSearch = {}): Promise<CatalogPage> {
   const sql = getSql();
+  const only = onlyAsked(sql, asked);
+  const q = asked.q?.trim();
   const [count] = (await sql`
     SELECT COUNT(*) AS n FROM devotional_publications p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0
+    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0 ${only}
   `) as { n: number | string }[];
   const total = Number(count?.n ?? 0);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -247,12 +313,13 @@ export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataTy
     SELECT p.* FROM devotional_publications p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0
+    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0 ${only}
     -- Slugen til slutt gjør sorteringen TOTAL. To oppføringer godkjent i samme
     -- millisekund har ellers ingen innbyrdes rekkefølge, og en rad kan da
     -- havne på begge sider av et sideskille — altså bli listet to ganger, eller
     -- ingen. Det er nettopp usynligheten saken handler om.
-    ORDER BY p.decided_at DESC, p.submitted_at DESC, p.slug ASC
+    -- What is called the query comes before what only mentions it.
+    ORDER BY ${q ? sql`p.title LIKE ${`%${anything(q)}%`} DESC,` : sql``} p.decided_at DESC, p.submitted_at DESC, p.slug ASC
     LIMIT ${pageSize} OFFSET ${(current - 1) * pageSize}
   `) as Record<string, unknown>[];
   return { items: rows.map((r) => ({ ...toRow(r), content: String(r.content) })), page: current, pageCount, total };
@@ -289,6 +356,8 @@ export interface OpenPublication {
   title: string;
   author: { key: string; name: string | null };
   publishedAt: number;
+  language: string | null;
+  books: number[];
 }
 
 async function openRows(publications: Publication[]): Promise<OpenPublication[]> {
@@ -303,11 +372,13 @@ async function openRows(publications: Publication[]): Promise<OpenPublication[]>
     title: p.title,
     author: { key: keys.get(p.slug) ?? '', name: p.authorName },
     publishedAt: p.decidedAt ?? p.submittedAt,
+    language: p.language,
+    books: p.books,
   }));
 }
 
-export async function openCatalog(page: number): Promise<{ items: OpenPublication[]; page: number; pageCount: number; total: number }> {
-  const catalog = await listCatalog(page);
+export async function openCatalog(page: number, asked: CatalogSearch = {}): Promise<{ items: OpenPublication[]; page: number; pageCount: number; total: number }> {
+  const catalog = await listCatalog(page, undefined, undefined, asked);
   return { ...catalog, items: await openRows(catalog.items) };
 }
 
@@ -466,5 +537,7 @@ export async function decidePublication(
     SET status = ${status}, review_note = ${note}, decided_at = ${Date.now()}, reports = 0
     WHERE slug = ${slug} AND submitted_at = ${before.submitted_at}
   `;
+  // The main search keeps its pages for an hour, and what is taken down is gone at once (#647).
+  clearPageCache();
   return true;
 }

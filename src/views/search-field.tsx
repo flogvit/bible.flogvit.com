@@ -11,16 +11,19 @@ export function SearchField({
   bible,
   action = '/sok',
   placeholder,
+  id,
 }: {
   query?: string;
   bible?: string;
   action?: string;
   placeholder?: string;
+  /** For a choice that stands outside the form and belongs to it (`<select form={id}>`). */
+  id?: string;
 }) {
   const t = tCtx();
   const label = placeholder ?? t('s.placeholder');
   return (
-    <form class="sr-form" action={lhref(action)} method="get" role="search" data-list-search={action !== '/sok' || undefined}>
+    <form class="sr-form" id={id} action={lhref(action)} method="get" role="search" data-list-search={action !== '/sok' || undefined}>
       <Icon name="search" size={18} />
       <input class="sr-input" type="search" name="q" value={query} placeholder={label} aria-label={label} autocomplete="off" />
       {bible && <input type="hidden" name="bible" value={bible} />}
