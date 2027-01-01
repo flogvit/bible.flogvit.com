@@ -80,7 +80,7 @@ describe('the editor', () => {
 
   test('every kind can be put in, and becomes something with a page', async () => {
     await afresh();
-    const kinds = await run<string[]>(`$('[data-ms-insert]').click(); return all('.ms-kinds button').map((b) => b.value).filter((k) => k && !['ref', 'manuskript', 'ord'].includes(k))`);
+    const kinds = await run<string[]>(`$('[data-ms-insert]').click(); return all('.ms-kinds button').map((b) => b.value).filter((k) => k && !['ref', 'manuskript'].includes(k))`);
     expect(kinds.length).toBeGreaterThanOrEqual(12);
     for (const kind of kinds) {
       const tag = await run<string>(`

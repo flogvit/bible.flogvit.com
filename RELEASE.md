@@ -5,6 +5,11 @@
 **Bug fixes**
 - On a new device, or after being offline, topics and settings from your other devices could be lost if you left the page in the very moment the first change was being saved. They are kept now.
 
+## 2027-01-01 — The dictionary in your manuscripts
+
+**New features**
+- Put an article of the Bible dictionary into a manuscript or a reading plan: find the word under "Words", and it becomes a card that leads to the article.
+
 ## 2027-01-01 — The translation you choose stays
 
 **Bug fixes**
