@@ -99,6 +99,7 @@ skill `vandringshistorie` og `docs/claude/vandring-historier.md` når et stopp d
 eller en lignelse eller et mirakel skal kunne ses,
 og `docs/claude/samtidige.md` før du endrer `/tidslinje/samtidige`,
 `docs/claude/manuskript-editor.md` før du endrer editoren for manuskripter (#581),
+`docs/claude/manuskriptsamlinger.md` før du endrer bøker og serier av manuskripter eller synken av dem (#688),
 `docs/claude/ordartikler.md` før du endrer ordartiklene (`/viktige-ord`, #614),
 `docs/claude/bekjennelser.md` før du endrer bekjennelsesskriftene (`/bekjennelser`, #668),
 og `docs/claude/hvordan-har-du-det.md` før du endrer «Hvordan har du det?» (#523: det leseren velger, sendes aldri).

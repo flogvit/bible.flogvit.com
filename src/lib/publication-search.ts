@@ -3,6 +3,7 @@
 // approved and kept beside it, so a search never reads the texts themselves.
 
 import type { SQL } from 'bun';
+import { collectionAsText, type SharedCollection } from './shared-collection.ts';
 import { findBook } from './books-data.ts';
 import { LOCALES } from './i18n.ts';
 import { findPlainRefs } from './plain-refs.ts';
@@ -20,10 +21,13 @@ export interface FoundBy {
   words: string;
 }
 
+/** A manuscript, or all the parts of a collection. */
+const textOf = (dataType: Published, content: string) => (dataType === 'collections' ? collectionAsText(parseData<SharedCollection>(content)!) : content);
+
 /** The text as it is read, without the signs it is written with. */
 export function readText(dataType: Published, content: string): string {
   const plan = dataType === 'readingPlans' ? parseData<SharedPlan>(content) : null;
-  const written = plan ? [plan.description, ...plan.readings.map((day) => day.text)].filter(Boolean).join('\n') : content;
+  const written = plan ? [plan.description, ...plan.readings.map((day) => day.text)].filter(Boolean).join('\n') : textOf(dataType, content);
   return written
     .replace(/!?\[([^\]]*)\]\(https?:[^)]*\)/g, '$1')
     .replace(/\[[a-z]+:(?:[^\]|]*\|)?([^\]|]*)\]/g, '$1')
@@ -37,7 +41,7 @@ const REFERENCE = /\[ref:\s*(\d?[^\d\]|]+?)\s*\d/g;
 
 function booksIn(dataType: Published, content: string, language: string | null): number[] {
   const plan = dataType === 'readingPlans' ? parseData<SharedPlan>(content) : null;
-  const text = plan ? plan.readings.map((day) => day.text ?? '').join('\n') : content;
+  const text = plan ? plan.readings.map((day) => day.text ?? '').join('\n') : textOf(dataType, content);
   const named = [...text.matchAll(REFERENCE)].flatMap(([, name]) =>
     [language ?? 'en', ...LOCALES].map((lang) => findBook(name!, lang)).find(Boolean)?.id ?? []);
   const written = findPlainRefs(text, language ?? 'en').map((ref) => ref.bookId);
@@ -79,4 +83,23 @@ export function placeIn(text: string, query: string): string | null {
     return `${from > 0 ? '… ' : ''}${text.slice(from, to).replace(/\s+/g, ' ').trim()}${to < text.length ? ' …' : ''}`;
   }
   return null;
+}
+
+export interface FoundPlace { text: string | null; /** The number of the part of a collection it is in, 0 for none. */ part: number }
+/** Why an entry was found, and for a book or a series which part of it to open (#688). */
+export function foundIn({ dataType, content }: { dataType: Published; content: string }, query: string): FoundPlace {
+  if (dataType !== 'collections') return { text: placeIn(readText(dataType, content), query), part: 0 };
+  const { description, parts } = parseData<SharedCollection>(content)!;
+  const asked = searchFold(query).split(' ').filter(Boolean);
+  const read = parts.map((part) => readText('devotionals', `${part.title}\n${part.content}`));
+  const has = (text: string) => {
+    const words = ` ${searchFold(text)}`;
+    return asked.filter((word) => words.includes(` ${word}`)).length;
+  };
+  // The part with the most of the words, and the first of those.
+  const hits = read.map(has);
+  const most = Math.max(...hits);
+  if (most === 0) return { text: placeIn(description, query), part: 0 };
+  const at = hits.indexOf(most);
+  return { text: placeIn(read[at]!, query), part: at + 1 };
 }

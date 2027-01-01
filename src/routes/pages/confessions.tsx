@@ -10,6 +10,7 @@ import { relFor } from '../../lib/crawl.ts';
 import { layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
 import { chapterReader, passages, type Passage } from '../../lib/passages.ts';
 import { verseListLabel } from '../../lib/verse-ref-label.ts';
+import { ContentsAside, ContentsBar, CONTENTS_JS, type Entry } from '../../views/contents-bar.tsx';
 import { banded } from '../../views/cover.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, Paragraphs, PassageText } from '../../views/detail.tsx';
 import { FELLES_CSS, FELLES_JS, LinkRow } from '../../views/felles.tsx';
@@ -48,8 +49,8 @@ function West({ part }: { part: ConfessionPart }) {
 }
 
 /** What stands above a part: its heading, and the question it answers. */
-function Above({ part }: { part: ConfessionPart }) {
-  return <>{part.heading && <h3 class="cf-heading">{part.heading}</h3>}{part.question && <p class="cf-question">{part.question}</p>}</>;
+function Above({ part, id }: { part: ConfessionPart; id?: string }) {
+  return <>{part.heading && <h3 class="cf-heading" id={id}>{part.heading}</h3>}{part.question && <p class="cf-question">{part.question}</p>}</>;
 }
 
 /** Longer than this is a paragraph of its own, and not a sentence among others. */
@@ -101,7 +102,7 @@ r.get(SIDE_BY_SIDE_PATH, async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.confessions, title: t('conf.side'), back: { href: CONFESSIONS_PATH, label: t('conf.name') } })}
-      wide noindex={asked.length > 0} title={`${t('conf.title')}: ${t('conf.side').toLocaleLowerCase()} — FLOGVIT.bible`} description={t('conf.sideMeta')} styles={[FELLES_CSS, CSS]} scripts={[FELLES_JS]}>
+      wide noindex={asked.length > 0} title={`${t('conf.title')}: ${t('conf.side').toLocaleLowerCase()} — FLOGVIT.bible`} description={t('conf.sideMeta')} styles={[FELLES_CSS, CSS]} scripts={[FELLES_JS, CONTENTS_JS]}>
       <div class="cf-page" style={`--cf-n: ${chosen.length}`}>
         <nav class="cf-choose" aria-labelledby="cf-choose">
           <p id="cf-choose">{t('conf.choose', { n: AT_MOST })}</p>
@@ -116,6 +117,7 @@ r.get(SIDE_BY_SIDE_PATH, async (c) => {
             </div>
           ))}
         </nav>
+        <ContentsBar name={t('conf.side')} entries={rows.map(({ subject }) => ({ id: subject, title: t(`conf.about.${subject}`) }))} />
         {rows.map(({ subject, said }) => (
           <section class={said.filter((s) => s.length).length === 1 ? 'cf-row is-alone' : 'cf-row'} id={subject}>
             <h2>{t(`conf.about.${subject}`)}</h2>
@@ -140,7 +142,7 @@ r.get(SIDE_BY_SIDE_PATH, async (c) => {
   );
 });
 
-/** A confession with more sections than this has links to them at the top. */
+/** A confession with more sections than this has its contents at hand, and how it came to be is folded above the text. */
 const MANY = 6;
 
 /** The verses a sentence builds on: where they are, and in full when it is opened. */
@@ -166,26 +168,33 @@ r.get(`${CONFESSIONS_PATH}/:id`, async (c) => {
   })));
   const first = new Map(partsOf(one).toReversed().map((p) => [p.subject, p.text]));
   const lang = one.language === layoutProps(c).locale ? undefined : one.language;
+  const long = sections.length > MANY;
+  /** A number alone, as «3.1», is no name to find anything by. */
+  const named = (heading?: string) => heading !== undefined && /\p{L}/u.test(heading);
+  const entries: Entry[] = sections.map((s) => ({
+    id: s.id, title: s.title, within: s.parts.flatMap((p, i) => (named(p.heading) ? [{ id: `${s.id}-${i + 1}`, title: p.heading! }] : [])),
+  }));
 
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({ book: PAGE_BOOK.confessions, title: one.title, open: true, back: { href: CONFESSIONS_PATH, label: t('conf.name') } })}
-      wide title={`${t('conf.pageTitle', { title: one.title })} — FLOGVIT.bible`} description={t('conf.oneMeta', { title: one.title })} styles={[...DETAIL_STYLES, CSS]} scripts={DETAIL_SCRIPTS}>
-      <div class="dt-page">
+      wide title={`${t('conf.pageTitle', { title: one.title })} — FLOGVIT.bible`} description={t('conf.oneMeta', { title: one.title })} styles={[...DETAIL_STYLES, CSS]} scripts={long ? [...DETAIL_SCRIPTS, CONTENTS_JS] : DETAIL_SCRIPTS}>
+      <div class={long ? 'dt-page cf-page' : 'dt-page'}>
         <div class="dt-head">
           <p class="dt-facts" lang={lang}>{one.when}</p>
           {lang && <p class="dt-facts">{t('conf.notOwn')}</p>}
         </div>
         <div class="dt-main">
-          {sections.length > MANY && (
-            <nav class="fl-chips cf-contents" aria-label={t('conf.contents')} lang={lang}>
-              {sections.filter((s) => !s.preface).map((s) => <a class="fl-chip" href={`#${s.id}`}>{s.title}</a>)}
-            </nav>
+          {long && (
+            <>
+              <details class="fl-expand"><summary class="fl-row"><span class="fl-row-name">{t('conf.history')}</span></summary><div class="fl-expand-body" lang={lang}><Paragraphs text={one.introduction} /></div></details>
+              <ContentsBar name={one.title} entries={entries} lang={lang} aside />
+            </>
           )}
           {sections.map((s) => {
-            const parts = s.parts.map((p) => (
+            const parts = s.parts.map((p, i) => (
               <div class={p.question && !p.heading ? 'cf-part is-answer' : 'cf-part'} id={p.subject && first.get(p.subject) === p.text ? p.subject : undefined}>
-                <Above part={p} />
+                <Above part={p} id={named(p.heading) ? `${s.id}-${i + 1}` : undefined} />
                 <p class="cf-text">{p.text}</p>
                 <West part={p} />
                 <Verses texts={p.texts} />
@@ -197,10 +206,12 @@ r.get(`${CONFESSIONS_PATH}/:id`, async (c) => {
           })}
         </div>
         <aside class="dt-aside" lang={lang}>
-          <section class="dt-section">
-            <h2 class="dt-title">{t('conf.history')}</h2>
-            <Paragraphs text={one.introduction} />
-          </section>
+          {long ? <ContentsAside entries={entries} lang={lang} /> : (
+            <section class="dt-section">
+              <h2 class="dt-title">{t('conf.history')}</h2>
+              <Paragraphs text={one.introduction} />
+            </section>
+          )}
         </aside>
         <div class="dt-foot">
           <div class="fl-list cf-compare"><LinkRow path={SIDE_BY_SIDE_PATH} name={t('conf.side')} line={t('conf.sideLead')} /></div>

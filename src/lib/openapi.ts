@@ -831,7 +831,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description:
       'The signed-in user’s own data lives behind one endpoint, as a delta sync rather than one ' +
       'resource per type. Send `lastSyncAt: 0` and an empty `changes` array to pull everything.\n\n' +
-      'Data types: `notes`, `favorites`, `verseLists`, `devotionals` (manuscripts), `readingPlans` (the reader\'s own), `topics`, ' +
+      'Data types: `notes`, `favorites`, `verseLists`, `devotionals` (manuscripts), `collections` (books and series of them: `{ id, kind, name, description, parts, createdAt, updatedAt }`, where `kind` is `book`, `series` or `study` and `parts` are the ids of the manuscripts), `readingPlans` (the reader\'s own), `topics`, ' +
       '`settings`, `readingPosition`, `verseVersions`, `activePlan`, `planProgress`, ' +
       '`readingProgress`.\n\n' +
       'Newest `updatedAt` wins, except for `readingProgress` and `planProgress`, which are merged ' +
@@ -843,7 +843,8 @@ export const API_OPERATIONS: ApiOperation[] = [
       'is returned with its own `updatedAt`. `unanswered` lists the `updatedAt` of your earlier ' +
       'pushes that got no answer; give your singletons even numbers, since the ones the server makes are odd. Without `baseUpdatedAt` the newest value replaces the whole. ' +
       'Deleting one (`data: null`) requires `baseUpdatedAt`; a deletion of a version you never saw ' +
-      'is refused and the server copy is returned. Rate limit: 30 requests per minute.',
+      'is refused and the server copy is returned.\n\n' +
+      'With `have`, the versions you already have (`{ devotionals: { <itemId>: <updatedAt> } }`), those come back with `same: true` and no `data`. Rate limit: 30 requests per minute.',
     auth: 'plus',
     body: {
       required: true,
@@ -911,7 +912,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description:
       'Idempotent: an existing link comes back unchanged. `regenerate: true` issues a new token and revokes the old one — there is only ever one live link per item. A plan that is a copy of a shared plan cannot be shared.',
     auth: 'plus',
-    body: { required: true, description: 'The sync item id of the manuscript, or of the plan (`readingPlans`).', example: { itemId: 'dev-1750000000000' } },
+    body: { required: true, description: 'The sync item id of the manuscript, of the plan (`readingPlans`) or of the collection (`collections`).', example: { itemId: 'dev-1750000000000' } },
     responses: { 200: '`{ share }`.', 400: '`itemId` missing.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 404: 'Unknown, or not yours.' },
     prove: { url: '/api/shares', body: { itemId: 'vakt' }, forventet: [401] },
   },
@@ -921,7 +922,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Sharing',
     summary: 'Revoke a share link',
     auth: 'plus',
-    params: [pp('itemId', 'The sync item id of the manuscript or the plan.', 'dev-1750000000000')],
+    params: [pp('itemId', 'The sync item id of the manuscript, the collection or the plan.', 'dev-1750000000000')],
     responses: { 200: '`{ revoked }`.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.' },
     prove: { url: '/api/shares/vakt', forventet: [401] },
   },
@@ -971,10 +972,10 @@ export const API_OPERATIONS: ApiOperation[] = [
     route: '/api/publications',
     method: 'post',
     tag: 'Sharing',
-    summary: 'Submit a manuscript or a reading plan to the open catalogue',
+    summary: 'Submit a manuscript, a collection of them or a reading plan to the open catalogue',
     description: 'The text is frozen at submission and goes to review. When an approved entry is submitted again, the new text is `pending`, and the approved one stays in the catalogue (`isOut`) until the new one is approved.',
     auth: 'plus',
-    body: { required: true, description: 'The sync item id of the manuscript or the plan.', example: { itemId: 'dev-1750000000000' } },
+    body: { required: true, description: 'The sync item id of the manuscript, the collection or the plan.', example: { itemId: 'dev-1750000000000' } },
     responses: { 200: '`{ publication }`.', 400: '`itemId` missing.', 401: 'Not signed in.', 402: 'FLOGVIT.plus or the Bible pass required.', 404: 'Unknown, empty or not yours, or a copy of a plan somebody else has shared.', 429: 'Too many requests.' },
     prove: { url: '/api/publications', body: { itemId: 'vakt' }, forventet: [401] },
   },
@@ -1011,7 +1012,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       qp('book', 'Only those with a reference to this book of the Bible, 1–66.', { type: 'integer' }),
       qp('language', 'Only those written in this language, and those that do not say which. `nb` and `nn` are one.'),
     ],
-    responses: { 200: '`{ items: [{ slug, title, author: { key, name }, publishedAt, language, books }], page, pageCount, total, choices: { books, languages } }`. `language` is null when the text does not say it, and `books` are the numbers of those it refers to. `choices` is what there is something for in the whole catalogue, whatever was asked for.', 400: 'Not a page number, or not a book.' },
+    responses: { 200: '`{ items: [{ slug, title, author: { key, name }, publishedAt, language, books, collection }], page, pageCount, total, choices: { books, languages } }`. `language` is null when the text does not say it, and `books` are the numbers of those it refers to. `collection` is `{ kind, parts }` for a book or a series, with `kind` as in the sync and the number of its parts, and null for one manuscript. `choices` is what there is something for in the whole catalogue, whatever was asked for.', 400: 'Not a page number, or not a book.' },
     prove: { url: '/api/publications/catalog', forventet: [200] },
   },
   {
@@ -1021,7 +1022,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     summary: 'One manuscript in the open catalogue',
     description: 'Open — no account. The text as it was approved, in Markdown, with verses as `[ref:Joh 3,16]`. 404 also when the author has withdrawn it.',
     params: [pp('slug', 'The catalogue address.', 'nytt-liv-a1b2c3')],
-    responses: { 200: '`{ publication }` with `content`.', 404: 'Unknown, not approved, or withdrawn.' },
+    responses: { 200: '`{ publication }` with `content`. A book or a series also has `description` and `parts: [{ title, content }]`; its `content` is all of them as one text.', 404: 'Unknown, not approved, or withdrawn.' },
     prove: { url: '/api/publications/catalog/nytt-liv-a1b2c3', forventet: [404] },
   },
   {

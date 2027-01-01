@@ -36,6 +36,8 @@ interface SyncChange {
   base?: unknown;
   /** The updatedAt of the client's own pushes that got no answer. */
   unanswered?: number[];
+  /** In an answer: the client has this version, so `data` is left out (#688). */
+  same?: boolean;
 }
 
 interface SyncItemRow {
@@ -131,10 +133,12 @@ sync.post('/', async (c) => {
   if (!checkRateLimit(userId)) return c.json({ error: 'Too many requests' }, 429);
 
   const body = await c.req.json().catch(() => null);
-  const { deviceId, lastSyncAt, changes } = (body ?? {}) as {
+  const { deviceId, lastSyncAt, changes, have } = (body ?? {}) as {
     deviceId?: string;
     lastSyncAt?: number;
     changes?: SyncChange[];
+    /** The versions the client has of its large items: `{ devotionals: { <id>: updatedAt } }` (#688). */
+    have?: Record<string, Record<string, number>>;
   };
   if (!deviceId) return c.json({ error: 'Missing deviceId' }, 400);
 
@@ -243,12 +247,15 @@ sync.post('/', async (c) => {
       for (const row of serverRows) {
         const key = `${row.data_type}:${row.item_id}`;
         if (processedKeys.has(key)) continue;
+        const updatedAt = Number(row.updated_at);
+        const isSame = !row.deleted && have?.[row.data_type!]?.[row.item_id!] === updatedAt;
         serverChanges.push({
           dataType: row.data_type!,
           itemId: row.item_id!,
-          data: parseData(row.data),
-          updatedAt: Number(row.updated_at),
+          data: isSame ? null : parseData(row.data),
+          updatedAt,
           deleted: !!row.deleted,
+          ...(isSame && { same: true }),
         });
       }
 

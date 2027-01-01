@@ -56,8 +56,17 @@ async function each(paths: { path: string; status?: number }[], look: (page: Pag
 }
 
 const everything = (known: Set<string>) => async (page: Page) => {
-  await page.evaluate(() => { for (const d of document.querySelectorAll<HTMLDetailsElement>('main details')) d.open = true; });
-  return [...(await wordsOnDrawings(page, ON_DRAWINGS)), ...(await weakFields(page)), ...(await controls(page, known))];
+  // The list of a bar lies over the text (#694): first all the rest with it closed, and then the list itself.
+  const overText = await page.evaluate(() => {
+    const over = (d: HTMLDetailsElement) => d.closest('.fl-bar') !== null;
+    const all = [...document.querySelectorAll<HTMLDetailsElement>('main details')];
+    for (const d of all) d.open = !over(d);
+    return all.some(over);
+  });
+  const faults = [...(await wordsOnDrawings(page, ON_DRAWINGS)), ...(await weakFields(page)), ...(await controls(page, known))];
+  if (!overText) return faults;
+  await page.evaluate(() => { for (const d of document.querySelectorAll<HTMLDetailsElement>('.fl-bar details, details.fl-bar')) d.open = true; });
+  return [...faults, ...(await controls(page, known))];
 };
 
 beforeAll(async () => {

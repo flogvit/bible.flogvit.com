@@ -15,6 +15,8 @@ import { deletePlan, ownPlan, ownPlans, placeRuns } from './own-plans.js';
 import { REF_TAG, readTexts, refText, verseTexts } from './ref-text.js';
 import { publishBlock, shareBlock } from './share-blocks.js';
 import { contentOf, heldOf } from './manuscript-versions.js';
+import { keepPlace, shelf } from './collections.js';
+import { aroundPart, collectionHere, collectionPath, KIND, nameOf } from './collection-views.js';
 import { findManuscript, lastHeld, versionPage, versionsBlock } from './version-views.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON, writeJSON } from './store.js';
@@ -28,6 +30,7 @@ const KEYS = {
   topics: 'bible-topics',
   verseLists: 'bible-verse-lists',
   devotionals: 'bible-devotionals',
+  collections: 'bible-collections',
   plans: 'bible-reading-plans',
   progress: 'bible-reading-progress',
 };
@@ -42,7 +45,7 @@ function showList(root, hasItems) {
 // did not answer, or the plus time is over and the data is still here.
 {
   const out = document.querySelector('[data-mine-out]');
-  const kept = [KEYS.favorites, KEYS.notes, KEYS.topics, KEYS.verseLists, KEYS.devotionals, KEYS.plans, KEYS.progress];
+  const kept = [KEYS.favorites, KEYS.notes, KEYS.topics, KEYS.verseLists, KEYS.devotionals, KEYS.collections, KEYS.plans, KEYS.progress];
   if (out && (hasPlus() || kept.some((key) => Object.keys(readJSON(key, null) ?? {}).length > 0))) {
     out.hidden = true;
     for (const mine of document.querySelectorAll('[data-mine-in]')) mine.hidden = false;
@@ -188,12 +191,22 @@ if (root) {
   // ---- manuskripter (liste) ----
   if (page === 'devotionals' && list) {
     const renderDevotionals = () => {
-      const devs = readJSON(KEYS.devotionals, null);
-      if (!devs) return;
-      showList(root, devs.length > 0);
+      if (!readJSON(KEYS.devotionals, null) && !readJSON(KEYS.collections, null)) return;
+      // What is in a book or a series is found there (#688).
+      const { collections, alone } = shelf();
+      const shelves = root.querySelector('[data-collections]');
+      shelves.hidden = collections.length === 0;
+      shelves.querySelector('.fl-list').replaceChildren(...collections.sort((a, b) => b.updatedAt - a.updatedAt).map((c) => {
+        const a = el('a', 'fl-row fl-link-row');
+        a.href = collectionPath(c);
+        const text = el('span', 'fl-link-text');
+        text.append(el('span', 'fl-row-name', nameOf(c)), el('span', 'fl-row-line', `${t(KIND[c.kind] ?? KIND.book)} · ${t('co.result', { n: c.parts.length })}`));
+        a.append(text);
+        return a;
+      }));
+      showList(root, collections.length + alone.length > 0);
       list.replaceChildren(
-        ...devs
-          .slice()
+        ...alone
           .sort((a, b) => b.updatedAt - a.updatedAt)
           .map((d) => {
             const a = el('a', 'fl-row fl-link-row');
@@ -383,6 +396,16 @@ if (root) {
       const editLink = el('a', 'fl-action', t('common.edit'));
       editLink.href = localeHref(`/manuskripter/${dev.slug}/rediger`);
       article.appendChild(editLink);
+      const collection = collectionHere(dev);
+      if (collection) {
+        const { bar, nav } = aroundPart(collection, dev);
+        article.before(bar);
+        article.after(nav);
+        const back = document.querySelector('[data-ms-back]');
+        back.href = collectionPath(collection);
+        back.lastElementChild.textContent = nameOf(collection);
+        keepPlace(collection.id, dev.id);
+      }
       root.appendChild(versionsBlock(dev.id));
       root.appendChild(shareBlock(dev.id, t('u.shareHint')));
       root.appendChild(publishBlock(dev.id, t('pub.publishHint'), '/manuskripter/katalog'));
