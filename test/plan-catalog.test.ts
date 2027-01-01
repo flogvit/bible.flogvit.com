@@ -38,6 +38,7 @@ const before = { token: process.env.REVIEW_TOKEN, reviewers: process.env.REVIEWE
 
 const cleanup = async () => {
   await getSql()`DELETE FROM devotional_publications WHERE user_id IN (${OWNER}, ${FREE})`;
+  await getSql()`DELETE FROM published_texts WHERE user_id IN (${OWNER}, ${FREE})`;
   await getSql()`DELETE FROM sync_items WHERE user_id IN (${OWNER}, ${FREE})`;
 };
 const keep = (plan: Record<string, unknown> & { id: string }, { userId = OWNER, deleted = false, type = 'readingPlans' } = {}) => getSql()`
@@ -113,7 +114,9 @@ test('what is approved is what is shown, until it is approved again', async () =
   await keep({ ...PLAN, name: 'Noe helt annet', readings: [{ day: 1, chapters: [{ bookId: 1, chapter: 1 }] }] });
   expect(await (await get(`/nb${SHELF}/${slug}`)).text()).toContain(PLAN.name);
   expect((await sentIn()).slug).toBe(slug);
-  expect((await get(`/nb${SHELF}/${slug}`)).status).toBe(404);
+  expect(await (await get(`/nb${SHELF}/${slug}`)).text()).toContain(PLAN.name);
+  await decide(slug, 'approved');
+  expect(await (await get(`/nb${SHELF}/${slug}`)).text()).toContain('Noe helt annet');
 });
 
 test('withdrawn or deleted, it is gone at once', async () => {
@@ -184,7 +187,7 @@ test('reporting it reaches the reviewer', async () => {
   const slug = await published();
   await go(`/nb${SHELF}/${slug}`);
   await run(`${UNTIL} document.querySelector('[data-report-publication]').click(); await until(() => document.querySelector('[data-report-status]').textContent);`);
-  const [row] = (await getSql()`SELECT reports FROM devotional_publications WHERE slug = ${slug}`) as { reports: number }[];
+  const [row] = (await getSql()`SELECT reports FROM published_texts WHERE slug = ${slug}`) as { reports: number }[];
   expect(Number(row!.reports)).toBe(1);
 });
 

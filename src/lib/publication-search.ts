@@ -1,6 +1,6 @@
 // What an entry in the open catalogue is found by (#647): its words, the books of the Bible it has
-// references to, and the language it is written in. Worked out from the frozen text when it is sent
-// in and kept beside it, so a search never reads the texts themselves.
+// references to, and the language it is written in. Worked out from the text when it is
+// approved and kept beside it, so a search never reads the texts themselves.
 
 import type { SQL } from 'bun';
 import { findBook } from './books-data.ts';
@@ -56,13 +56,13 @@ export function foundBy(dataType: Published, title: string, content: string, aut
   };
 }
 
-/** What was sent in before this was kept. */
+/** What was approved before this was kept. */
 export async function addFoundBy(sql: SQL): Promise<void> {
-  const rows = (await sql`SELECT slug, data_type, title, content, author_name FROM devotional_publications WHERE words IS NULL`) as
+  const rows = (await sql`SELECT slug, data_type, title, content, author_name FROM published_texts WHERE words IS NULL`) as
     { slug: string; data_type: Published; title: string; content: string; author_name: string | null }[];
   for (const row of rows) {
     const { language, books, words } = foundBy(row.data_type, row.title, String(row.content), row.author_name);
-    await sql`UPDATE devotional_publications SET language = ${language}, books = ${books}, words = ${words} WHERE slug = ${row.slug}`;
+    await sql`UPDATE published_texts SET language = ${language}, books = ${books}, words = ${words} WHERE slug = ${row.slug}`;
   }
 }
 

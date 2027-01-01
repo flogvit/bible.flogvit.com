@@ -62,6 +62,7 @@ async function cli(...args: string[]): Promise<{ code: number; out: string; err:
 async function cleanup() {
   const sql = getSql();
   await sql`DELETE FROM devotional_publications WHERE user_id = ${USER}`;
+  await sql`DELETE FROM published_texts WHERE user_id = ${USER}`;
   await sql`DELETE FROM sync_items WHERE user_id = ${USER}`;
 }
 

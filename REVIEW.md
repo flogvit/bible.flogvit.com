@@ -47,6 +47,8 @@ bun scripts/publications-review.ts kø 2             # neste side av begge køen
 bun scripts/publications-review.ts vis <slug>       # hele teksten
 bun scripts/publications-review.ts godkjenn <slug>
 bun scripts/publications-review.ts avvis <slug> "begrunnelse"
+bun scripts/publications-review.ts ta-ned <slug> "begrunnelse"   # teksten som står i katalogen
+bun scripts/publications-review.ts la-stå <slug>                 # rapportert, men i orden
 ```
 
 Mot en lokal server: `BIBLE_URL=http://localhost:8080 bun scripts/…`.
@@ -105,14 +107,20 @@ i en åpen katalog» er nyttig; «avvist» er det ikke.
 | Handling | Katalogen | Forfatteren ser |
 |---|---|---|
 | `godkjenn` | ute umiddelbart (siden er ikke cachet) | «Publisert» + lenke |
-| `avvis` | forblir usynlig | «Ikke godtatt» + begrunnelsen din |
-| forfatteren redigerer og publiserer på nytt | den godkjente kopien forsvinner mens den venter | «Til vurdering» |
+| `avvis` | det som venter kommer ikke ut; var det en ny tekst av noe som er ute, blir den godkjente stående | «Ikke godtatt» + begrunnelsen din |
+| `ta-ned` | borte umiddelbart, også når en ny tekst venter | begrunnelsen din |
+| `la-stå` | uendret, og rapportene er nullstilt | ingenting |
+| forfatteren redigerer og publiserer på nytt | den godkjente teksten står til den nye er godkjent | «Til vurdering», og at den forrige står |
 | forfatteren trekker | borte umiddelbart, adressen 404-er | ingen oppføring |
 | forfatteren sletter manuskriptet | borte, selv om teksten ligger frosset i tabellen — og ut av begge køene dine | — |
 
 Merk raden i midten: **du godkjenner en tekst, ikke en person.** En redigering
-går tilbake i kø, og det er med vilje — ellers ville godkjenningen vært en
-vaskeritjeneste for hva som helst.
+går i kø som en ny tekst, og det er med vilje — ellers ville godkjenningen vært en
+vaskeritjeneste for hva som helst. Øverst ser du hva som er endret siden teksten som
+står i katalogen (`vis` viser det med `-` og `+`), og under står hele den nye.
+
+`avvis` gjelder alltid det som sist ble sendt inn. Er ingenting nytt sendt inn, er det
+teksten som er ute, og da tas den ned.
 
 En ny avgjørelse nullstiller rapport-telleren: den gjaldt teksten du nettopp så
 på.

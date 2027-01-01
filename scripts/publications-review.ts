@@ -10,6 +10,8 @@
 //   REVIEW_TOKEN=… bun scripts/publications-review.ts vis <slug>             # hele teksten
 //   REVIEW_TOKEN=… bun scripts/publications-review.ts godkjenn <slug>
 //   REVIEW_TOKEN=… bun scripts/publications-review.ts avvis <slug> "begrunnelse"
+//   REVIEW_TOKEN=… bun scripts/publications-review.ts ta-ned <slug> "begrunnelse"   # det som er ute
+//   REVIEW_TOKEN=… bun scripts/publications-review.ts la-stå <slug>                 # det som er rapportert
 //
 //   REVIEW_TOKEN=… BIBLE_URL=http://localhost:8080 bun scripts/publications-review.ts
 //
@@ -40,6 +42,10 @@ interface Entry {
   status: string;
   reports: number;
   submittedAt: number;
+  /** Is a text of it in the catalogue? */
+  isOut: boolean;
+  /** What is changed since that one, when this is a new text. */
+  changes: { kind: 'same' | 'gone' | 'new'; text: string }[] | null;
 }
 
 /** Én side av en kø. `total` er hele køen, ikke det siden viser. */
@@ -85,7 +91,15 @@ async function hentOppføring(slug: string): Promise<Entry> {
   return ((await res.json()) as { publication: Entry }).publication;
 }
 
-async function avgjør(slug: string, status: 'approved' | 'rejected', note?: string): Promise<void> {
+/** Hva kommandoen heter for API-et, og hva som er sagt når den er gjort. */
+const AVGJØRELSER = {
+  godkjenn: ['approved', 'godkjent'],
+  avvis: ['rejected', 'avvist'],
+  'ta-ned': ['removed', 'tatt ned'],
+  'la-stå': ['kept', 'blir stående'],
+} as const;
+
+async function avgjør(slug: string, [status, gjort]: readonly [string, string], note?: string): Promise<void> {
   const res = await fetch(`${BIBLE_URL}/api/publications/decide`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-review-token': TOKEN! },
@@ -95,7 +109,7 @@ async function avgjør(slug: string, status: 'approved' | 'rejected', note?: str
     console.error(`POST /api/publications/decide → ${res.status} ${await res.text()}`);
     process.exit(1);
   }
-  console.log(`${slug}: ${status === 'approved' ? 'godkjent' : 'avvist'}${note ? ` (${note})` : ''}`);
+  console.log(`${slug}: ${gjort}${note ? ` (${note})` : ''}`);
 }
 
 const [kommando, slug, ...rest] = process.argv.slice(2);
@@ -149,26 +163,33 @@ if (kommando === 'vis') {
   const tilstand =
     funn.status === 'pending' ? 'til vurdering' : funn.status === 'approved' ? 'publisert' : 'avvist';
   console.log(
-    `\n${funn.title}\nAv: ${funn.authorName ?? 'anonym'}\nSendt: ${dato(funn.submittedAt)}\nStatus: ${tilstand}\n`,
+    `\n${funn.title}\nAv: ${funn.authorName ?? 'anonym'}\nSendt: ${dato(funn.submittedAt)}\nStatus: ${tilstand}${funn.isOut && funn.status !== 'approved' ? ', og en tidligere tekst står i katalogen' : ''}\n`,
   );
+  if (funn.changes) {
+    const tegn = { same: ' ', gone: '-', new: '+' };
+    console.log('Endret siden teksten som står i katalogen:');
+    console.log(funn.changes.map((l) => `${tegn[l.kind]} ${l.text}`).join('\n') || '  (ingenting i teksten)');
+    console.log('');
+  }
   console.log(funn.content);
   console.log('');
   process.exit(0);
 }
 
-if (kommando === 'godkjenn' || kommando === 'avvis') {
+if (kommando in AVGJØRELSER) {
+  const erNei = kommando === 'avvis' || kommando === 'ta-ned';
   if (!slug) {
-    console.error(`Bruk: publications-review.ts ${kommando} <slug>${kommando === 'avvis' ? ' "begrunnelse"' : ''}`);
+    console.error(`Bruk: publications-review.ts ${kommando} <slug>${erNei ? ' "begrunnelse"' : ''}`);
     process.exit(1);
   }
   const note = rest.join(' ').trim();
-  if (kommando === 'avvis' && !note) {
+  if (erNei && !note) {
     console.error('Avvisning uten begrunnelse: forfatteren får da ingen forklaring. Skriv en.');
     process.exit(1);
   }
-  await avgjør(slug, kommando === 'godkjenn' ? 'approved' : 'rejected', note || undefined);
+  await avgjør(slug, AVGJØRELSER[kommando as keyof typeof AVGJØRELSER], note || undefined);
   process.exit(0);
 }
 
-console.error(`Ukjent kommando: ${kommando}. Bruk kø | vis | godkjenn | avvis.`);
+console.error(`Ukjent kommando: ${kommando}. Bruk kø | vis | godkjenn | avvis | ta-ned | la-stå.`);
 process.exit(1);

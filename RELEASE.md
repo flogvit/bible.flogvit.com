@@ -1,5 +1,15 @@
 # Release notes
 
+## 2027-01-01 — The versions of a manuscript, and when you held it
+
+**New features**
+- Keep a manuscript as it is now and go on writing in it. Under the manuscript are all the versions you have kept, each with its own page: write on from it, or make a new manuscript of it.
+- "I have held this" remembers the date, the place and the occasion, with your own notes. The list of manuscripts says when each was last held. What you wrote down on bibel.flogvit.no is there, and the apps show the same.
+- Change a manuscript that is in the open catalogue and send it in again: the text that was approved stays there until the new one is approved.
+
+**Behind the scenes**
+- The one who reviews a manuscript or a reading plan sees what is changed since the text that is in the catalogue.
+
 ## 2027-01-01 — Every important word has its article
 
 **New features**

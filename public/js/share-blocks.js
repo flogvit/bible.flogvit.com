@@ -125,7 +125,8 @@ export function shareBlock(itemId, hint) {
 //
 //   1. Teksten som publiseres er et ØYEBLIKKSBILDE. Redigerer du manuskriptet
 //      etterpå, endres ikke katalogkopien — du må publisere på nytt, og da går
-//      den til ny vurdering. (Uten det kunne en godkjent tekst byttes ut.)
+//      den til ny vurdering. (Uten det kunne en godkjent tekst byttes ut.) Den
+//      godkjente står til den nye er godkjent.
 //   2. «Trekk tilbake» virker med en gang, som for delingslenken.
 export function publishBlock(itemId, hint, catalog) {
   const wrap = el('section', 'share-block');
@@ -152,14 +153,15 @@ export function publishBlock(itemId, hint, catalog) {
     publishBtn.hidden = has;
     republishBtn.hidden = !has;
     withdrawBtn.hidden = !has;
-    // Lenken gir bare mening når oppføringen faktisk er ute.
-    link.hidden = !pub || pub.status !== 'approved';
+    // Lenken gir bare mening når en tekst faktisk er ute. Den kan være en annen enn den som venter (#658).
+    link.hidden = !pub?.isOut;
     if (pub) {
       link.href = localeHref(`${catalog}/${pub.slug}`);
       const label = t(STATUS_LABEL[pub.status] || 'pub.statusPending');
       // Begrunnelsen fra reviewen er det eneste svaret forfatteren får på
       // «hvorfor kom den ikke ut», så den skal stå her når den finnes.
-      status.textContent = pub.reviewNote ? `${label} — ${pub.reviewNote}` : label;
+      const said = pub.reviewNote ? `${label} — ${pub.reviewNote}` : label;
+      status.textContent = pub.isOut && pub.status !== 'approved' ? `${said}. ${t('pub.stillOut')}`.replace(/([.!?])\./, '$1') : said;
     } else {
       status.textContent = '';
     }

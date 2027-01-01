@@ -13,7 +13,8 @@ for (const entry of document.querySelectorAll('[data-slug]')) {
   const buttons = entry.querySelectorAll('button');
 
   const decide = async (decision) => {
-    if (decision === 'rejected' && !note.value.trim()) {
+    const isNo = decision === 'rejected' || decision === 'removed';
+    if (isNo && !note.value.trim()) {
       status.textContent = t('pub.reasonNeeded');
       note.focus();
       return;
@@ -23,16 +24,15 @@ for (const entry of document.querySelectorAll('[data-slug]')) {
       const res = await fetch('/api/publications/decide', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-csrf': csrf },
-        body: JSON.stringify({ slug: entry.dataset.slug, status: decision, note: decision === 'rejected' ? note.value : '', seen: Number(entry.dataset.seen) }),
+        body: JSON.stringify({ slug: entry.dataset.slug, status: decision, note: isNo ? note.value : '', seen: Number(entry.dataset.seen) }),
       });
       if (res.status !== 409 && !res.ok) throw new Error(String(res.status));
-      status.textContent = t(res.status === 409 ? 'pub.changed' : decision === 'approved' ? 'pub.statusApproved' : 'pub.statusRejected');
+      status.textContent = t(res.status === 409 ? 'pub.changed' : isNo ? 'pub.statusRejected' : 'pub.statusApproved');
       if (res.ok) entry.dataset.done = '';
     } catch {
       status.textContent = t('pub.error');
       for (const b of buttons) b.disabled = false;
     }
   };
-  entry.querySelector('[data-approve]').addEventListener('click', () => decide('approved'));
-  entry.querySelector('[data-reject]').addEventListener('click', () => decide('rejected'));
+  for (const b of buttons) b.addEventListener('click', () => decide(b.dataset.decide));
 }

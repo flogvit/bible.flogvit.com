@@ -31,7 +31,7 @@ import { bookBySlug } from '../../lib/search.ts';
 import { placeIn, readText } from '../../lib/publication-search.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import {
-  catalogChoices, catalogPagePath, CATALOG_PATHS, getPublication, listCatalog, listPendingPublications, listReportedPublications, planIn, type PendingPublication, type Publication, type Published,
+  catalogChoices, catalogPagePath, CATALOG_PATHS, changesIn, getPublication, listCatalog, listPendingPublications, listReportedPublications, planIn, type PendingPublication, type Publication, type Published,
 } from '../../lib/publications.ts';
 
 /** Known to server/smoke-notify.sh too, which sends the owner here by e-mail. */
@@ -213,8 +213,9 @@ r.get(REVIEW_PATH, async (c) => {
   const t = tFor(c);
   const [pending, reported] = await Promise.all([listPendingPublications(), listReportedPublications()]);
 
-  const entry = (p: PendingPublication) => {
+  const entry = (p: PendingPublication, isOut: boolean) => {
     const plan = planIn(p);
+    const changes = changesIn(p);
     return (
     <article class="review-entry" data-slug={p.slug} data-seen={String(p.submittedAt)}>
       <h3>{p.title}</h3>
@@ -223,6 +224,13 @@ r.get(REVIEW_PATH, async (c) => {
         {p.reports > 0 && ` · ${t('pub.reportsN', { n: String(p.reports) })}`}
         {plan && ` · ${t('nav.readingPlan')} · ${t('u.planDays', { n: plan.readings.length })}`}
       </p>
+      {changes && (
+        <details class="review-changes" open>
+          <summary>{t('pub.changes')}</summary>
+          {changes.map(({ kind, text }) => (kind === 'gone' ? <p><del>{text}</del></p> : kind === 'new' ? <p><ins>{text}</ins></p> : <p>{text}</p>))}
+          {changes.length === 0 && <p>{t('pub.noChanges')}</p>}
+        </details>
+      )}
       {plan
         ? <><p>{plan.description}</p><PlanDays readings={plan.readings} open /></>
         : <div class="devotional-article"><Markdown quotes text={p.content} /></div>}
@@ -231,8 +239,8 @@ r.get(REVIEW_PATH, async (c) => {
         <textarea class="user-input" rows={2} />
       </label>
       <p class="review-buttons">
-        <button type="button" class="user-btn" data-approve>{t(p.status === 'approved' ? 'pub.keepIt' : 'pub.approve')}</button>
-        <button type="button" class="user-btn-ghost" data-reject>{t(p.status === 'approved' ? 'pub.takeDown' : 'pub.reject')}</button>
+        <button type="button" class="user-btn" data-decide={isOut ? 'kept' : 'approved'}>{t(isOut ? 'pub.keepIt' : 'pub.approve')}</button>
+        <button type="button" class="user-btn-ghost" data-decide={isOut ? 'removed' : 'rejected'}>{t(isOut ? 'pub.takeDown' : 'pub.reject')}</button>
       </p>
       <p class="user-note" data-status role="status" />
     </article>
@@ -250,10 +258,10 @@ r.get(REVIEW_PATH, async (c) => {
       <div class="user-main">
         <div class="reading-container" data-review={c.var.user.csrf}>
           <h2>{t('pub.statusPending')} ({pending.total})</h2>
-          {pending.items.map(entry)}
+          {pending.items.map((p) => entry(p, false))}
           {pending.total === 0 && <p class="user-empty">{t('pub.nothingWaits')}</p>}
           {reported.total > 0 && <h2>{t('pub.reportedStill')} ({reported.total})</h2>}
-          {reported.items.map(entry)}
+          {reported.items.map((p) => entry(p, true))}
         </div>
       </div>
     </Layout>,

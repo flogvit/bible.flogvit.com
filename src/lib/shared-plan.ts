@@ -32,7 +32,7 @@ export function sharedPlan(data: unknown): SharedPlan | null {
   return { name: text(plan.name, 200).trim(), description: text(plan.description, 2000).trim(), readings };
 }
 
-/** The plan in words, for the one who reviews it in a terminal. */
+/** The plan in words, for the one who reviews it. */
 export function planAsText({ description, readings }: SharedPlan): string {
   const days = readings.map((d) => {
     const places = (d.chapters ?? []).map((p) =>

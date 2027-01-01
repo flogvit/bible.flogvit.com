@@ -94,7 +94,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'u.shareNew', 'u.shareRevoke', 'u.shareRevoked', 'u.shareError',
     // Åpen katalog (#15, del 2). Glemmer du en nøkkel her, viser øya NØKKELEN.
     'pub.publish', 'pub.publishHint', 'pub.republish', 'pub.withdraw', 'pub.withdrawn',
-    'pub.viewInCatalog', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
+    'pub.viewInCatalog', 'pub.stillOut', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
     'pub.error',
     'is.untitledDoc', ...CONTENT_KEYS,
     // The versions of a manuscript (#657).

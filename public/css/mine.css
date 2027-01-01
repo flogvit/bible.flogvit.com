@@ -260,3 +260,12 @@ textarea.mv-field { resize: vertical; }
 .ms-held .fl-list > .fl-row { border-bottom: 1px solid var(--line); }
 .ms-held .fl-row-line { white-space: pre-line; }
 .fl-action:disabled { opacity: 0.55; cursor: default; }
+
+/* ---- what is changed since the text in the catalogue, for the reviewer (#658) ---- */
+.review-changes { margin: 12px 0 20px; padding: 4px 16px 12px; border-left: 4px solid var(--accent); background: var(--paper-2); }
+.review-changes summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
+.review-changes p { margin: 4px 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.review-changes :is(ins, del) { color: var(--ink); }
+.review-changes ins { text-decoration: none; font-weight: 600; }
+.review-changes ins::before { content: '+ '; }
+.review-changes del::before { content: '− '; }
