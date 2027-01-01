@@ -4,11 +4,11 @@
 // them together when they are to be seen (public/js/chapter-pictures.js).
 
 import { raw } from 'hono/html';
+import { coverVerse } from '../lib/covers.ts';
 import { chapterPicture, pictureSvg } from '../lib/chapter-pictures.ts';
-import { tCtx } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { CoverArt } from './cover.tsx';
+import { CoverArt, Drawn } from './cover.tsx';
 
 interface OfChapter {
   book: number;
@@ -33,19 +33,26 @@ interface Shown {
 }
 
 /**
- * In the band of the chapter: a press goes to the verse the thing stands in. It is
- * found among the verses on the page: with another numbering, chapter 3 of Joel is our 4.
- * Undefined where the cover is drawn from the chapter, so that the band keeps it.
+ * In the band of the chapter: the picture of it in front of the cover, and which verse it is from.
+ * The verse is found among those on the page: with another numbering, chapter 3 of Joel is our 4.
+ * No `now` where the cover itself is drawn from the chapter, so that the band keeps it.
  */
-export function chapterNow(book: number, verses: readonly Shown[]) {
+export function chapterDrawing(book: number, verses: readonly Shown[]) {
+  const cover = coverVerse(book);
   const shown = verses.find((v) => chapterPicture(book, v.osnbChapter)?.verse === v.osnbVerse);
-  if (!shown) return undefined;
-  const { chapter, verse } = shown.verse;
-  return (
-    <a class="band-now" href={`#v${verse}`} aria-label={`${tCtx()('pe.onDrawing')} ${verseRefLabel(book, chapter, verse)}`}>
-      <Art book={book} chapter={shown.osnbChapter} cls="is-front" />
-    </a>
-  );
+  const own = shown ?? verses.find((v) => v.osnbChapter === cover.chapter && v.osnbVerse === cover.verse);
+  if (!own) return {};
+  const { chapter, verse } = own.verse;
+  const href = `#v${verse}`;
+  return {
+    drawn: <Drawn href={href} verse={verseRefLabel(book, chapter, verse)} />,
+    // The line beside it is the same way, for those who cannot press a picture.
+    now: shown && (
+      <a class="band-now" href={href} tabindex={-1} aria-hidden="true">
+        <Art book={book} chapter={shown.osnbChapter} cls="is-front" />
+      </a>
+    ),
+  };
 }
 
 /** Beside the name of a chapter somewhere else: the cover, with the picture in front of it. The first chapter is the book, and has the cover alone. */

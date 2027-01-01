@@ -70,7 +70,10 @@ same sound, a letter wrong. Sound and spelling are only asked when the word is n
 ## Funksjoner — skill `funksjoner`
 - **Utgavevalget (#182): leserens valg slår språket.** `bible.edition` leses
   ETT sted (`src/lib/edition-choice.ts`); `?bible=` slår det, språket avgjør
-  bare uten valg. Innlogget er KONTOEN sannheten, også uten plus. Vakter:
+  bare uten valg. Utgaven i adressen til et kapittel, fra en lenke eller fra menyen
+  der, ER valget fra da av (#634, `keepEditionOfAddress()`), men ikke når leseren går
+  tilbake eller laster siden på nytt. Derfor har også standardutgaven navnet sitt i
+  menyens knapp. Vakt: `test/edition-by-link.test.ts`. Innlogget er KONTOEN sannheten, også uten plus. Vakter:
   `test/edition-choice.test.ts`, `test/edition-pref.test.ts`.
 - **En utgave uten kapittelet (#334) er aldri en 404:** siden viser det leseren får
   uten `?bible=`, og sier hvilken utgave som mangler det. Hvem som har det avgjøres
@@ -100,7 +103,8 @@ same sound, a letter wrong. Sound and spelling are only asked when the word is n
   `baseUpdatedAt` + `base` i pushen. La aldri den lokale blobben stå i stedet: den
   sletter det andre enheter har lagret. `updatedAt` er versjonens navn og går bare
   opp; det er klientens eget tall bare når raden er nøyaktig det klienten sendte,
-  ellers tar `unanswered` en flettet versjon for klientens egen. Uten
+  ellers tar `unanswered` en flettet versjon for klientens egen. Derfor er serverens
+  egne tall odde og klientens like (#635). Uten
   `baseUpdatedAt` (gammel `sync.js`, andre API-klienter) vinner nyeste.
 - **En importert modul har samme versjon som skriptet som importerer den (#370, #375):**
   `importMap()` i `static-cache.ts` gir `./x.js` sin `?v=`, og kartet står i

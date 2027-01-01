@@ -46,9 +46,18 @@ describe('what can be put in', () => {
     expect((await find('7')).filter((h) => h.kind === 'tall').map((h) => h.id)).toEqual(['7']);
   });
   test('every hit leads to a page that is there', async () => {
-    const hits = (await Promise.all(['noah', 'påske', 'nåde', 'messias', '12'].map(find))).flat().filter((h) => h.kind !== 'ord');
+    const hits = (await Promise.all(['noah', 'påske', 'nåde', 'messias', '12'].map(find))).flat().filter((h) => !h.plain);
+    expect(hits).toContainEqual(expect.objectContaining({ kind: 'ord', id: 'nade', title: 'Nåde' }));
     expect(new Set(hits.map((h) => h.kind)).size).toBeGreaterThanOrEqual(6);
     for (const { kind, id } of hits) expect([kind, id, (await app.request(`/nb${contentPath(kind, id)}`.split('#')[0]!)).status]).toEqual([kind, id, 200]);
+  });
+  test('a word with an article is that article once, and one without is its explanation', async () => {
+    const pakt = (await find('pakt')).filter((h) => h.kind === 'ord' && h.title.toLowerCase() === 'pakt');
+    expect(pakt).toEqual([expect.objectContaining({ id: 'pakt' })]);
+    expect(pakt[0]!.plain).toBeUndefined();
+    const plain = (await find('messias')).filter((h) => h.plain);
+    expect(plain.length).toBeGreaterThan(0);
+    for (const h of plain) expect(h.line).not.toBe('');
   });
   test('what is written is read back', () => {
     const tag = contentTag({ kind: 'historie', id: 'noahs-flom', title: 'Noah [og] | arken' });

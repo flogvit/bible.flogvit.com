@@ -80,20 +80,16 @@
 .band-open:has(.band-wide) .band-in > p:not(.band-drawn) { order: 2; width: 100%; }
 /* The way to the verse: on a phone beside the way back, where the cloth is empty. */
 .band .band-drawn { margin: 0 0 4px auto; }
-.band .band-drawn a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 1rem; background: color-mix(in srgb, var(--d) 55%, transparent); font-size: 0.84375rem; font-weight: 600; text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .band .band-drawn a:hover { text-decoration: underline; } }
 @media (min-width: 68.75em) {
   .band-open:has(.band-wide) .band-in { display: block; min-height: 292px; padding-bottom: 24px; }
   /* From the words to the edge of the window; on a very wide screen it fades there too. */
   .band-open .band-art.band-wide { left: auto; right: -430px; width: 1080px; height: 100%; padding: 10px 0 0 240px; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.06) 50px, rgb(0 0 0 / 0.26) 110px, rgb(0 0 0 / 0.62) 175px, rgb(0 0 0 / 0.92) 235px, #000 270px, #000 calc(100% - 220px), transparent); }
   .band-open:has(.band-wide):not(.band-chapter) :is(h1, p) { max-width: calc(100% - 500px); }
   .band .band-drawn { margin: 16px 0 0; }
-  .band .band-drawn a { min-height: 36px; padding: 0 15px; border-radius: 1.2rem; font-size: 0.9375rem; }
 }
 /* On paper there is no drawing. */
 @media print {
   .band-open:has(.band-wide) .band-in { display: block; min-height: 0; padding: 0; }
-  .band .band-drawn { display: none; }
 }
 
 @media (min-width: 60em) {

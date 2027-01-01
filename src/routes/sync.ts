@@ -17,6 +17,7 @@ import { replaySingleton } from '../../public/js/replay-singleton.js';
 import { internFeil } from './api/util.ts';
 import { registrerMinnekilde } from '../lib/minne-regnskap.ts';
 import { rateLimiter } from '../lib/rate-limit.ts';
+import { sourceDeleted } from '../lib/publications.ts';
 
 // Rate-limit per bruker, 30/minutt (som originalen).
 const checkRateLimit = rateLimiter<number>(30);
@@ -105,8 +106,8 @@ function erBlindSletting(change: SyncChange, existing: SyncItemRow): boolean {
  *
  * `updatedAt` names the version and only goes up, whatever the client's clock
  * says. It is the client's own number only when the row is exactly what the
- * client sent: a replayed version gets another, so `unanswered` never takes it
- * for the client's own.
+ * client sent: a number made here is odd, and sync.js sends even ones, so
+ * `unanswered` never takes a replayed version for the client's own (#635).
  */
 function nextSingleton(change: SyncChange, existing: SyncItemRow) {
   const serverAt = Number(existing.updated_at);
@@ -114,8 +115,9 @@ function nextSingleton(change: SyncChange, existing: SyncItemRow) {
   const seen = hasSeen(change, serverAt);
   const data = seen ? change.data : replaySingleton(change.dataType, change.base, change.data, serverData);
   if (same(data, serverData)) return { data, updatedAt: serverAt, changed: false };
-  const updatedAt = seen ? Math.max(change.updatedAt, serverAt + 1) : Math.max(change.updatedAt, serverAt) + 1;
-  return { data, updatedAt, changed: true };
+  if (seen && change.updatedAt > serverAt) return { data, updatedAt: change.updatedAt, changed: true };
+  const after = Math.max(change.updatedAt, serverAt) + 1;
+  return { data, updatedAt: after % 2 ? after : after + 1, changed: true };
 }
 
 const sync = new Hono<AppEnv>();
@@ -258,6 +260,7 @@ sync.post('/', async (c) => {
 
       return { syncedAt: now, changes: serverChanges };
     });
+    await sourceDeleted(userId, (changes ?? []).flatMap((change) => (change.deleted ? change.itemId : [])));
     return c.json(result);
   } catch (err) {
     return internFeil(c, 'Sync error', err, { error: 'Sync failed' });

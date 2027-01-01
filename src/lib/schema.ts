@@ -48,6 +48,7 @@ import {
   formatReadingRefRepair,
 } from './reading-ref.ts';
 import { booksData } from './books-data.ts';
+import { addFoundBy } from './publication-search.ts';
 
 const CS = 'CHARACTER SET utf8mb4 COLLATE utf8mb4_danish_ci';
 
@@ -153,6 +154,7 @@ export const TABLES: string[] = [
     word VARCHAR(255) NOT NULL,
     explanation TEXT NOT NULL,
     article VARCHAR(100) NULL,
+    person VARCHAR(100) NULL,
     ${LANG},
     INDEX idx_important_words_chapter (book_id, chapter, language)
   ) ENGINE=InnoDB ${CS}`,
@@ -679,6 +681,9 @@ export const TABLES: string[] = [
     author_name VARCHAR(120) NULL,
     title VARCHAR(255) NOT NULL,
     content MEDIUMTEXT NOT NULL,
+    language VARCHAR(10) NULL,
+    books VARCHAR(255) NULL,
+    words MEDIUMTEXT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
     review_note TEXT NULL,
     reports INT NOT NULL DEFAULT 0,
@@ -1098,9 +1103,18 @@ async function runMigrations(sql: SQL): Promise<void> {
   if (!(await columnExists(sql, 'devotional_publications', 'data_type'))) {
     await sql.unsafe("ALTER TABLE devotional_publications ADD COLUMN data_type VARCHAR(50) NOT NULL DEFAULT 'devotionals'").simple();
   }
+  // What an entry in the catalogue is found by (#647).
+  for (const [column, type] of [['language', 'VARCHAR(10)'], ['books', 'VARCHAR(255)'], ['words', 'MEDIUMTEXT']] as const) {
+    if (!(await columnExists(sql, 'devotional_publications', column))) await sql.unsafe(`ALTER TABLE devotional_publications ADD COLUMN ${column} ${type} NULL`).simple();
+  }
+  await addFoundBy(sql);
   // The article that says more about a word in the list beside a chapter (#614).
   if (!(await columnExists(sql, 'important_words', 'article'))) {
     await sql.unsafe('ALTER TABLE important_words ADD COLUMN article VARCHAR(100) NULL').simple();
+  }
+  // The person the word is, when it is one (#639).
+  if (!(await columnExists(sql, 'important_words', 'person'))) {
+    await sql.unsafe('ALTER TABLE important_words ADD COLUMN person VARCHAR(100) NULL').simple();
   }
   // Where an edition is read aloud, chapter by chapter (#587).
   if (!(await columnExists(sql, 'bible_editions', 'audio'))) {

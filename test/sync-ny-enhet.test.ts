@@ -69,6 +69,8 @@ function holdSync() {
  * gets the answer, as when the reader leaves while the call is on its way.
  */
 let syncFailure: 'down' | 'unanswered' | null = null;
+/** The numbers the page has put on its singletons. */
+const sentNumbers: number[] = [];
 
 async function cleanup() {
   const sql = getSql();
@@ -92,6 +94,10 @@ beforeAll(async () => {
   server = startServer({
     async fetch(req) {
       const isSync = new URL(req.url).pathname === '/api/sync';
+      if (isSync) {
+        const { changes } = (await req.clone().json()) as { changes: Change[] };
+        sentNumbers.push(...changes.filter((ch) => ch.itemId === '_singleton').map((ch) => ch.updatedAt));
+      }
       if (isSync && syncFailure === 'down') return new Response(null, { status: 503 });
       const res = await app.fetch(req);
       if (isSync && syncFailure === 'unanswered') return new Response(null, { status: 503 });
@@ -207,6 +213,18 @@ describe('the server: a write on a copy older than its own is replayed on top', 
   };
 
   beforeEach(cleanup);
+
+  // The reader leaves while two pushes are on their way, so neither is answered. The first was put on
+  // top of what the other device had, and the number that result got was the second one's (#635).
+  test('a replayed version never has the number of a push from the client', async () => {
+    await push({ data: topics([topic('theirs')]), updatedAt: 2999, baseUpdatedAt: 0 });
+    const mine = { data: topics([topic('mine')]), baseUpdatedAt: 0 };
+    await push({ ...mine, updatedAt: 2998 });
+    await push({ ...mine, updatedAt: 3000, unanswered: [2998] });
+    await push({ ...mine, updatedAt: 3400, unanswered: [2998, 3000] });
+    expect((await saved())?.data).toEqual(topics([topic('theirs'), topic('mine')]));
+    expect((await saved())!.updatedAt % 2).toBe(1);
+  });
 
   test('both devices added, edited and removed something: all of it is kept', async () => {
     const before = topics([topic('a'), topic('b')], [link('a'), link('b')]);
@@ -609,6 +627,9 @@ describe('to enheter, samme bruker, i ekte Chrome', () => {
       await save(page, merged);
       await Bun.sleep(500); // past the 250 ms timer: this push fails too, and does not hide the first
       expect(await synced(page)).toEqual(merged);
+      // Even numbers are the client's, odd ones the server's own (#635).
+      expect(sentNumbers.length).toBeGreaterThan(0);
+      expect(sentNumbers.filter((n) => n % 2)).toEqual([]);
 
       await page.close();
     } finally {

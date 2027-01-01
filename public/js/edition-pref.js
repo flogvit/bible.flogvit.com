@@ -37,6 +37,18 @@ export function chooseEdition(id) {
   setPref(EDITION_PREF, SERVED.test(id) ? id : '');
 }
 
+/**
+ * The edition named in the address of a chapter is the reader's from then on, whether it came by
+ * a link or from the menu of the chapter (#634). Not when they go back to a page or load it again:
+ * they may have chosen another since. And not in the frame on the settings page.
+ */
+export function keepEditionOfAddress(id) {
+  if (window.frameElement || chosenEdition() === id) return;
+  const type = performance.getEntriesByType?.('navigation')[0]?.type;
+  if (type === 'reload' || type === 'back_forward') return;
+  chooseEdition(id);
+}
+
 export const LANG_PREF = 'bible.lang';
 
 /**

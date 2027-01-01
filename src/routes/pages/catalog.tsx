@@ -18,14 +18,20 @@ import { isReviewer, loginUrlHere, type AppEnv } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { banded } from '../../views/cover.tsx';
-import { FELLES_CSS } from '../../views/felles.tsx';
+import { FELLES_CSS, FELLES_JS, Hits, ListResult } from '../../views/felles.tsx';
+import { SearchField } from '../../views/search-field.tsx';
 import { Markdown } from '../../views/markdown.tsx';
-import { layoutProps, tFor, tCtx, lhref, currentIntlTag } from '../../lib/i18n.ts';
+import { layoutProps, tFor, tCtx, lhref, currentIntlTag, isLocale, LOCALE_NAMES } from '../../lib/i18n.ts';
 import { SharedPlanPage } from '../../views/shared-plan.tsx';
 import { PlanDays } from '../../views/plan.tsx';
 import type { MessageKey } from '../../lib/i18n.ts';
+import { bookNameById, getBookInfoById } from '../../lib/books-data.ts';
+import { relFor } from '../../lib/crawl.ts';
+import { bookBySlug } from '../../lib/search.ts';
+import { placeIn, readText } from '../../lib/publication-search.ts';
+import { toUrlSlug } from '../../lib/url-utils.ts';
 import {
-  catalogPagePath, CATALOG_PATHS, getPublication, listCatalog, listPendingPublications, listReportedPublications, planIn, type PendingPublication, type Published,
+  catalogChoices, catalogPagePath, CATALOG_PATHS, getPublication, listCatalog, listPendingPublications, listReportedPublications, planIn, type PendingPublication, type Publication, type Published,
 } from '../../lib/publications.ts';
 
 /** Known to server/smoke-notify.sh too, which sends the owner here by e-mail. */
@@ -34,9 +40,9 @@ const REVIEW_PATH = '/manuskripter/gjennomgang';
 const r = new Hono<AppEnv>();
 
 /** What differs between the two shelves. */
-const SHELVES: Record<Published, { title: MessageKey; intro: MessageKey; empty: MessageKey; hint: MessageKey; own: string; ownName: MessageKey; book: number }> = {
-  devotionals: { title: 'pub.catalog', intro: 'pub.intro', empty: 'pub.empty', hint: 'pub.ownHint', own: '/manuskripter', ownName: 'nav.manuscripts', book: PAGE_BOOK.catalog },
-  readingPlans: { title: 'op.catalog', intro: 'op.catalogIntro', empty: 'op.catalogEmpty', hint: 'op.catalogOwn', own: '/leseplan', ownName: 'home.readingPlans', book: PAGE_BOOK.plans },
+const SHELVES: Record<Published, { title: MessageKey; intro: MessageKey; empty: MessageKey; search: MessageKey; none: MessageKey; hint: MessageKey; own: string; ownName: MessageKey; book: number }> = {
+  devotionals: { title: 'pub.catalog', intro: 'pub.intro', empty: 'pub.empty', search: 'pub.search', none: 'pub.none', hint: 'pub.ownHint', own: '/manuskripter', ownName: 'nav.manuscripts', book: PAGE_BOOK.catalog },
+  readingPlans: { title: 'op.catalog', intro: 'op.catalogIntro', empty: 'op.catalogEmpty', search: 'pub.searchPlans', none: 'pub.noPlans', hint: 'op.catalogOwn', own: '/leseplan', ownName: 'home.readingPlans', book: PAGE_BOOK.plans },
 };
 const OTHER: Record<Published, Published> = { devotionals: 'readingPlans', readingPlans: 'devotionals' };
 
@@ -66,65 +72,126 @@ function numbered(c: Context<AppEnv>, raw: string, shelf: Published) {
   return renderCatalog(c, page, shelf);
 }
 
-async function renderCatalog(c: Context<AppEnv>, page: number, shelf: Published) {
+/** So many books are named on a card; a whole plan may have all of them. */
+const BOOKS_NAMED = 4;
+
+/** «Norsk bokmål · Salmene, Lukas +2» */
+function aboutEntry({ language, books }: Publication): string {
+  const named = books.slice(0, BOOKS_NAMED).map((id) => bookNameById(id)).join(', ');
+  const more = books.length > BOOKS_NAMED ? ` +${books.length - BOOKS_NAMED}` : '';
+  return [isLocale(language) && LOCALE_NAMES[language], named && named + more].filter(Boolean).join(' · ');
+}
+
+/** What the list is narrowed to, at `?q=…&bok=…&sprak=…&side=…` (#647). A page of its own only without it. */
+function askedFor(c: Context<AppEnv>) {
+  const q = (c.req.query('q') ?? '').trim().replace(/\s+/g, ' ').slice(0, 200);
+  const language = c.req.query('sprak');
+  return { q: q || undefined, book: bookBySlug(c.req.query('bok'))?.id, language: isLocale(language) ? language : undefined };
+}
+
+const SEARCH_FORM = 'catalog-search';
+
+/** One choice, of what there is something for. It belongs to the search form, so both are asked at once. */
+function Choose({ name, all, chosen, options }: { name: string; all: string; chosen?: string; options: [string, string][] }) {
+  if (options.length < 2 && !chosen) return null;
+  return (
+    <select class="fl-select" form={SEARCH_FORM} name={name} aria-label={all} data-list-choose data-proper-names>
+      <option value="" selected={!chosen}>{all}</option>
+      {options.map(([value, text]) => <option value={value} selected={value === chosen}>{text}</option>)}
+    </select>
+  );
+}
+
+const slugOf = (book: number) => toUrlSlug(getBookInfoById(book)!.short_name);
+
+async function renderCatalog(c: Context<AppEnv>, asPath: number, shelf: Published) {
   const t = tFor(c);
   const about = SHELVES[shelf];
-  const { items, pageCount, page: current } = await listCatalog(page, undefined, shelf);
+  const asked = askedFor(c);
+  const isAsked = Object.values(asked).some(Boolean);
+  const page = isAsked ? Math.max(1, parseInt(c.req.query('side') ?? '1', 10) || 1) : asPath;
+  const [{ items, pageCount, page: current, total }, choices] = await Promise.all([listCatalog(page, undefined, shelf, asked), catalogChoices(shelf)]);
   // Et sidetall forbi siste side er 404, ikke en tom side med 200.
   if (page > pageCount) return c.notFound();
-  const pageHref = (n: number) => lhref(catalogPagePath(n, shelf));
+  const pagePath = (n: number) => {
+    if (!isAsked) return catalogPagePath(n, shelf);
+    const params = new URLSearchParams();
+    const now = { q: asked.q, bok: asked.book && slugOf(asked.book), sprak: asked.language, side: n > 1 && String(n) };
+    for (const [key, value] of Object.entries(now)) if (value) params.set(key, value);
+    return `${CATALOG_PATHS[shelf]}?${params}`;
+  };
 
   return c.html(
     <Layout {...layoutProps(c)}
-      title={`${t(about.title)} — FLOGVIT.bible`}
+      title={`${t(about.title)}${asked.q ? `: ${asked.q}` : ''} — FLOGVIT.bible`}
       description={t(about.intro)}
+      noindex={isAsked}
       {...banded({
         book: about.book,
         title: t(about.title),
         sub: current > 1 && t('pub.pageN', { page: String(current) }),
         back: current > 1 ? { href: CATALOG_PATHS[shelf], label: t(about.title) } : undefined,
       })}
-      styles={['user.css', 'mine.css']}
+      styles={[FELLES_CSS, 'user.css', 'mine.css']} scripts={[FELLES_JS]}
     >
       <div class="user-main">
         <div class="reading-container">
           <p class="user-intro">{t(about.intro)}</p>
 
-          <div class="user-list">
-            {items.map((p) => (
-              <a class="user-card" href={lhref(`${CATALOG_PATHS[shelf]}/${p.slug}`)}>
-                <span class="user-card-title" data-proper-names>{p.title}</span>
-                <span class="user-card-meta">
-                  {p.authorName ? t('pub.by', { name: p.authorName }) : t('pub.byAnonymous')}
-                  {p.decidedAt != null ? ` · ${fmtDate(p.decidedAt)}` : ''}
-                  {shelf === 'readingPlans' && ` · ${t('u.planDays', { n: planIn(p)!.readings.length })}`}
-                </span>
-                {shelf === 'readingPlans' && planIn(p)!.description && <span class="user-card-about" data-proper-names>{planIn(p)!.description}</span>}
-              </a>
-            ))}
-          </div>
-          {items.length === 0 && <p class="user-empty">{t(about.empty)}</p>}
-
-          {/* Veien videre. Uten den er oppføringene på side 2 godkjent,
-              publisert og uoppdagbare (#75) — de ligger med vilje ikke i
-              sitemapen, så DENNE lenka er hele oppdagelsesveien. */}
-          {pageCount > 1 && (
-            <nav class="pager" aria-label={t(about.title)}>
-              {current > 1 ? (
-                <a class="pager-link" data-pager="prev" rel="prev" href={pageHref(current - 1)}>
-                  {t('pub.prevPage')}
-                </a>
-              ) : <span class="pager-gap" />}
-              <span class="pager-status">
-                {t('pub.pageOf', { page: String(current), pages: String(pageCount) })}
-              </span>
-              {current < pageCount ? (
-                <a class="pager-link" data-pager="next" rel="next" href={pageHref(current + 1)}>
-                  {t('pub.nextPage')}
-                </a>
-              ) : <span class="pager-gap" />}
-            </nav>
+          {(total > 0 || isAsked) && (
+            <div class="cat-search">
+              <SearchField id={SEARCH_FORM} action={CATALOG_PATHS[shelf]} query={asked.q} placeholder={t(about.search)} />
+              <div class="cat-choose">
+                <Choose name="bok" all={t('s.allBooks')} chosen={asked.book ? slugOf(asked.book) : undefined} options={choices.books.map((id) => [slugOf(id), bookNameById(id)])} />
+                <Choose name="sprak" all={t('pub.allLanguages')} chosen={asked.language} options={choices.languages.filter(isLocale).map((l) => [l, LOCALE_NAMES[l]])} />
+              </div>
+            </div>
           )}
+
+          <ListResult>
+            {isAsked && <Hits n={total} none={t(about.none)} query={asked.q ?? ''} />}
+            <div class="user-list">
+              {items.map((p) => {
+                const plan = planIn(p);
+                const text = asked.q ? placeIn(readText(p.dataType, p.content), asked.q) : plan?.description;
+                const what = aboutEntry(p);
+                return (
+                  <a class="user-card" href={lhref(`${CATALOG_PATHS[shelf]}/${p.slug}`)}>
+                    <span class="user-card-title" data-proper-names>{p.title}</span>
+                    <span class="user-card-meta">
+                      {p.authorName ? t('pub.by', { name: p.authorName }) : t('pub.byAnonymous')}
+                      {p.decidedAt != null ? ` · ${fmtDate(p.decidedAt)}` : ''}
+                      {plan && ` · ${t('u.planDays', { n: plan.readings.length })}`}
+                    </span>
+                    {what && <span class="user-card-meta cat-about" data-proper-names>{what}</span>}
+                    {text && <span class="user-card-about" data-proper-names>{text}</span>}
+                  </a>
+                );
+              })}
+            </div>
+            {total === 0 && !isAsked && <p class="user-empty">{t(about.empty)}</p>}
+
+            {/* Veien videre. Uten den er oppføringene på side 2 godkjent,
+                publisert og uoppdagbare (#75) — de ligger med vilje ikke i
+                sitemapen, så DENNE lenka er hele oppdagelsesveien. */}
+            {pageCount > 1 && (
+              <nav class="pager" aria-label={t(about.title)}>
+                {current > 1 ? (
+                  <a class="pager-link" data-pager="prev" rel={['prev', relFor(pagePath(current - 1))].filter(Boolean).join(' ')} href={lhref(pagePath(current - 1))}>
+                    {t('pub.prevPage')}
+                  </a>
+                ) : <span class="pager-gap" />}
+                <span class="pager-status">
+                  {t('pub.pageOf', { page: String(current), pages: String(pageCount) })}
+                </span>
+                {current < pageCount ? (
+                  <a class="pager-link" data-pager="next" rel={['next', relFor(pagePath(current + 1))].filter(Boolean).join(' ')} href={lhref(pagePath(current + 1))}>
+                    {t('pub.nextPage')}
+                  </a>
+                ) : <span class="pager-gap" />}
+              </nav>
+            )}
+          </ListResult>
 
           {isReviewer(c.var.user) && <p class="user-note"><a href={lhref(REVIEW_PATH)}>{t('pub.review')}</a></p>}
           <p class="user-note">{t(about.hint)} <a href={lhref(about.own)}>{t(about.ownName)}</a></p>

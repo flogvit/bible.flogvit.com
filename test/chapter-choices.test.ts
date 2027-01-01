@@ -103,7 +103,8 @@ describe('the reader still gets there', () => {
     ['what there is about a verse', '/en/sal/94', (a) => has(a, 'verse-number') && a.value === 'sal-94-3', '/en/vers?vers=sal-94-3'],
     ['and in the edition being read', PAIR, (a) => has(a, 'verse-number') && a.value === 'sal-94-3', '/en/vers?bible=kjv&secondary=osnb&vers=sal-94-3'],
     ['another edition keeps the text under it', PAIR, (a) => has(a, 'rd-edition') && a.value === 'web', '/en/sal/94?secondary=osnb&bible=web'],
-    ["the language's own edition is the plain address", KJV, (a) => has(a, 'rd-edition') && !a.name, '/en/sal/94?'],
+    // Named too: what is pressed there is the reader's choice from then on (#634).
+    ["the language's own edition", KJV, (a) => has(a, 'rd-edition') && a.value === 'osen', '/en/sal/94?bible=osen'],
     ['the original text under each verse keeps the edition', KJV, (a) => a['data-secondary'] === 'original', '/en/sal/94?bible=kjv&secondary=original'],
     ['and nothing under it again', PAIR, (a) => a['data-secondary'] === '', '/en/sal/94?bible=kjv'],
   ];

@@ -133,6 +133,7 @@ beforeAll(async () => {
   SIDETYPER.push({ path: '/1mos/1?bible=tanach', name: 'kapittel på hebraisk (Tanach)' });
   SIDETYPER.push({ path: '/joh/1?bible=sblgnt', name: 'kapittel på gresk (SBLGNT)' });
   SIDETYPER.push({ path: '/tekst?refs=1mo-1-1-5,joh-3-16', name: 'versreferanser (/tekst med vers)' });
+  SIDETYPER.push({ path: '/tekst?refs=xyz', name: 'versreferanser som ikke finnes' });
   // Lesetekstene er norsk kirkeinnhold (#76): de andre språkene sendes til /nb/.
   SIDETYPER.push({ path: '/lesetekster/2026-12-24', name: 'lesetekst (dato)' });
   SIDETYPER.push({ path: '/mine-bidrag', name: 'mine bidrag' });

@@ -923,8 +923,8 @@ for (const lang of contentLanguages('important_words')) {
           continue;
         }
         await tx`
-          INSERT INTO important_words (book_id, chapter, word, explanation, article, language)
-          VALUES (${bookId}, ${chapter}, ${word}, ${explanation}, ${typeof entry.article === 'string' ? entry.article : null}, ${lang})
+          INSERT INTO important_words (book_id, chapter, word, explanation, article, person, language)
+          VALUES (${bookId}, ${chapter}, ${word}, ${explanation}, ${typeof entry.article === 'string' ? entry.article : null}, ${typeof entry.person === 'string' ? entry.person : null}, ${lang})
         `;
       }
       if (dropped > 0) {

@@ -18,6 +18,8 @@ new kind in `CONTENT_KINDS`, goes into all of them.
   `![text](https://…)` alone on its line.
 - `[kind:id|name]` for what has a page. Alone on its line it is a card, or the text of the verse; in a
   sentence it is a link. `CONTENT_KINDS` in `content-refs.js` says what the kinds are and where they lead.
+  `ord` is an article of the dictionary (#638). A word without one has no page: `/api/content` marks it
+  `plain`, and its explanation goes in as text.
 - A picture is fetched by `https` only. In somebody else's manuscript a link out of the site is shown as
   its words (`markdown.tsx`): what is published is not to send readers anywhere.
 

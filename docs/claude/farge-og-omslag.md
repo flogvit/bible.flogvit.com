@@ -143,7 +143,10 @@ is the book and has the large cover; the chapter the cover is drawn from has the
   Nobody is hurt or dies in a picture. Where somebody takes his own life in the chapter,
   the picture is from another part of it and shows nothing of how.
 - **In the band** the picture is part of the page (`views/chapter-picture.tsx`), half a
-  kilobyte, and is the way to its verse. **Where there are many** (the sheet a chapter is
+  kilobyte, and is the way to its verse. The line «On the drawing: Luke 15:4» says so (#642):
+  `Drawn` in `views/cover.tsx`, one look for chapters, stories, themes and days. In a
+  chapter of a wide screen it stands beside the title, so the text begins where it did.
+  **Where there are many** (the sheet a chapter is
   chosen from, a book that is open on the front page) `public/js/chapter-pictures.js` puts
   them in when they are to be seen; then `things.svg` is fetched once. Without JavaScript
   or a connection the numbers stand as before. In the column of a wide screen the chapters are numbers.

@@ -1,5 +1,42 @@
 # Release notes
 
+## 2027-01-01 — Search the manuscripts and reading plans others have shared
+
+**New features**
+- The manuscript catalogue and the reading plans from readers have a search: by title, by author and by the words in the text. Choose a book of the Bible or a language to see only those. Each entry says which language it is in and which books it refers to.
+- The main search finds them too, in a group of their own.
+- "Manuscripts" has a button to the catalogue, also when you are not signed in.
+
+**Behind the scenes**
+- The open API for the catalogue takes `q`, `book` and `language`, and says the language and the books of each entry.
+
+## 2027-01-01 — A way to every word in the dictionary
+
+**Polish**
+- The list of important words has a search and a row of letters, and begins with the words most used in the chapters.
+- An important word that is a person leads to the page of that person.
+
+## 2027-01-01 — Every chapter says which verse its drawing is from
+
+**Polish**
+- The drawing at the top of a chapter now says which verse it is from, in the same small button as on the pages of the stories and topics. Press it to go to the verse.
+
+## 2027-01-01 — Topics kept when you leave a page at once
+
+**Bug fixes**
+- On a new device, or after being offline, topics and settings from your other devices could be lost if you left the page in the very moment the first change was being saved. They are kept now.
+
+## 2027-01-01 — The dictionary in your manuscripts
+
+**New features**
+- Put an article of the Bible dictionary into a manuscript or a reading plan: find the word under "Words", and it becomes a card that leads to the article.
+
+## 2027-01-01 — The translation you choose stays
+
+**Bug fixes**
+- Open a chapter by a link with a translation in it, or choose one in the menu above the chapter, and the whole site keeps to it until you choose another. Before, only the settings page was remembered.
+- `?bible=Bibel2026` is understood whatever the letters' case, and the menu says Bibel2026 instead of "Translation".
+
 ## 2027-01-01 — What the important words mean
 
 **New features**

@@ -5,11 +5,11 @@ import { raw } from 'hono/html';
 import themeCasts from '../lib/theme-casts.json' with { type: 'json' };
 import { getBookInfoById } from '../lib/books-data.ts';
 import { PAGE_BOOK } from '../lib/covers.ts';
-import { lhref, tCtx } from '../lib/i18n.ts';
+import { lhref } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { themeDrawing, themePicture } from '../lib/theme-pictures.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { CoverArt, type DrawnBand } from './cover.tsx';
+import { CoverArt, Drawn, type DrawnBand } from './cover.tsx';
 import { GroupPicture } from './person.tsx';
 import { verseUrl } from './verse-display.tsx';
 
@@ -53,11 +53,7 @@ export function themeBand(id: string, book: number): DrawnBand {
       </svg>
     ),
     children: (
-      <p class="band-drawn">
-        <a href={lhref(verseUrl(getBookInfoById(from)!.short_name, chapter, verse, end))}>
-          {tCtx()('pe.onDrawing')} {verseRefLabel(from, chapter, verse, end)}
-        </a>
-      </p>
+      <Drawn href={lhref(verseUrl(getBookInfoById(from)!.short_name, chapter, verse, end))} verse={verseRefLabel(from, chapter, verse, end)} />
     ),
   };
 }

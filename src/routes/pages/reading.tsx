@@ -21,8 +21,8 @@ import { StrongsText } from '../../views/strongs-text.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { OriginalVerseStrip, VerseView, verseUrl } from '../../views/verse-display.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
-import { Band, CoverArt, banded } from '../../views/cover.tsx';
-import { ChapterArt, chapterNow } from '../../views/chapter-picture.tsx';
+import { Band, CoverArt, Drawn, banded } from '../../views/cover.tsx';
+import { ChapterArt, chapterDrawing } from '../../views/chapter-picture.tsx';
 import { bookMinutes, coverVerse, PAGE_BOOK } from '../../lib/covers.ts';
 import { minutesLabel } from '../../views/minutes.ts';
 import { Icon } from '../../views/icons.tsx';
@@ -762,7 +762,7 @@ async function readingChoice(c: Context<AppEnv>, bookId: number, chapter: number
   const userBible = requestedBible.startsWith('user:') ? requestedBible : undefined;
   const mappingParam = normalizeBibleId(c.req.query('mapping'));
   const mapping = (mappingParam && mappingParam !== 'osnb' ? resolveMappingId(mappingParam) : null) ?? null;
-  const requestedSecondary = c.req.query('secondary') || undefined;
+  const requestedSecondary = normalizeBibleId(c.req.query('secondary')) || undefined;
   // The edition asked for, when it is one of ours and lacks this chapter. An id
   // we do not know stays the only candidate, and so a 404.
   const requested = explicitBible ?? chosen;
@@ -803,7 +803,7 @@ async function readingChoice(c: Context<AppEnv>, bookId: number, chapter: number
   };
   return {
     contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, ssrCandidates, textLang, choices,
-    query: queryOf(choices), defaultBible: localeDefault.id, queryForLinks, editionById, withChapter, missing,
+    query: queryOf(choices), queryForLinks, editionById, withChapter, missing,
     hebrew: getOriginalLanguage(bookId) === 'hebrew',
   };
 }
@@ -968,12 +968,15 @@ r.get('/:book/:chapter', async (c) => {
   const bodyData = `(function(d){d.bookSlug=${JSON.stringify(canonicalSlug)};d.chapter='${chapter}';d.maxChapter='${book.chapters}';${
     nextBook ? `d.nextBookSlug=${JSON.stringify(toUrlSlug(nextBook.short_name))};` : ''
   }d.prevQuery=${JSON.stringify(prev ? queryTo(prev) : '')};d.nextQuery=${JSON.stringify(next ? queryTo(next) : '')};d.bookId='${book.id}';d.bookName=${JSON.stringify(bookName(book))};d.bibleName=${JSON.stringify(bible.toUpperCase())};d.totalVerses='${data.verses.length}';${
-    userBible ? `d.userBible=${JSON.stringify(userBible)};` : ''
+    userBible ? `d.userBible=${JSON.stringify(userBible)};`
+    : explicitBible && editionById.has(explicitBible) ? `d.askedEdition=${JSON.stringify(explicitBible)};` : ''
   }${userSecondary ? `d.userSecondary=${JSON.stringify(userSecondary)};` : ''}})(document.body.dataset);`;
 
   const props = layoutProps(c);
   const first = chapter === 1;
   const cover = coverVerse(book.id);
+  // The first chapter is the book, and has its cover.
+  const drawing = first ? null : chapterDrawing(book.id, data.verses);
   // Of a long book the minutes say nothing: nobody reads it in one go.
   const minutes = bookMinutes(book.id);
   const bookSize = [
@@ -1003,15 +1006,12 @@ r.get('/:book/:chapter', async (c) => {
           title={first ? bookName(book) : chapterName}
           heard={first ? '1' : undefined}
           sub={first ? bookSize : hint}
-          now={first ? undefined : chapterNow(book.id, data.verses)}
+          now={drawing?.now}
         >
-          <WatchStory stops={watch} named />
-          {first && (
-            <p class="band-from">
-              {t('cover.from')}{' '}
-              <a href={lhref(verseUrl(book.short_name, cover.chapter, cover.verse))}>{verseRefName(book.id, cover.chapter, cover.verse)}</a>
-            </p>
-          )}
+          <div class="band-side">
+            <WatchStory stops={watch} named />
+            {drawing ? drawing.drawn : <Drawn href={lhref(verseUrl(book.short_name, cover.chapter, cover.verse))} verse={verseRefLabel(book.id, cover.chapter, cover.verse)} />}
+          </div>
           <button type="button" class="rd-mode" data-reading-mode aria-pressed="false" aria-label={t('u.readingMode')} title={t('u.readingMode')}>
             <Icon name="book" size={21} />
             <Icon name="close" size={18} />
@@ -1123,7 +1123,6 @@ r.get('/:book/:chapter', async (c) => {
           locale={locale}
           bible={userBible ?? bible}
           secondary={requestedSecondary}
-          defaultBible={choice.defaultBible}
           path={path}
           keepWithEdition={choices.filter(([name]) => name !== 'bible')}
           keepWithSecondary={choices.filter(([name]) => name !== 'secondary')}

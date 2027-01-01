@@ -67,7 +67,7 @@ const CHROME_ISLAND_KEYS = [
  */
 /** What a card in a text says it is: content-refs.js. */
 const SHEET_KEYS = ['common.close', 'fl.readInChapter', 'fl.copy', 'fl.copied', 'fl.copyFailed', 'fl.share'] as const satisfies readonly MessageKey[];
-const CONTENT_KEYS = ['s.story', 's.theme', 's.person', 'ins.prophecy', 'ins.parallel', 'ins.number', 'nav.days', 'ins.manuscript', 'fig.map', 'nav.timeline', 'walk.title', 'nav.readingPlan', 'ins.book'] as const satisfies readonly MessageKey[];
+const CONTENT_KEYS = ['s.story', 's.theme', 's.person', 'ins.word', 'ins.prophecy', 'ins.parallel', 'ins.number', 'nav.days', 'ins.manuscript', 'fig.map', 'nav.timeline', 'walk.title', 'nav.readingPlan', 'ins.book'] as const satisfies readonly MessageKey[];
 
 export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   // With verse-panel.js, which it imports.
@@ -104,7 +104,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   ],
   'plan-editor.js': [
     'is.offlineDay', 'is.untitled', 'ms.saved', 'nav.readingPlan', 'op.result', 'op.emptyDay', 'op.notPlace', 'op.noNet', 'op.removePlace', 'op.changeDay',
-    'op.byDays', 'op.byChapters', 'op.changePlace', 'nav.favorites', 'ins.isIn', 'ins.none', 'ins.verses', 'ins.word', ...CONTENT_KEYS,
+    'op.byDays', 'op.byChapters', 'op.changePlace', 'nav.favorites', 'ins.isIn', 'ins.none', 'ins.verses', ...CONTENT_KEYS,
   ],
   'lifetimes.js': ['life.yearAfter', 'tl.bc', 'tl.ad', 'life.count', 'life.atLeast', 'life.roughly', 'life.lived', 'life.known', 'life.around', 'life.sameTime', 'life.read'],
   'mcp.js': ['fl.copied', 'fl.copyFailed'],

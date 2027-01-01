@@ -39,7 +39,6 @@ export function ManuscriptEditor(props: { slug?: string; bible: string; user: Se
   const kinds: [string, MessageKey][] = [
     ['', 'ms.all'], ['ref', 'ins.verses'],
     ...Object.entries(CONTENT_KINDS as Record<string, { all: MessageKey }>).map(([kind, { all }]): [string, MessageKey] => [kind, all]),
-    ['ord', 'ins.words'],
   ];
   // `noindex`: an empty page to write on is never the answer to a search, and
   // `/manuskripter/ny?vers=…` is one address for each verse (#60).

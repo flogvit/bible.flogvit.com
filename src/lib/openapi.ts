@@ -408,7 +408,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     method: 'get',
     tag: 'Study content',
     summary: 'The articles of the Bible dictionary',
-    description: 'In the language asked for, or the nearest one they are written in. Empty in a language that has none yet. `/api/important-words` names the article a word leads to.',
+    description: 'In the language asked for, or the nearest one they are written in. Empty in a language that has none yet. `/api/important-words` names the article, or the person, a word leads to.',
     lang: true,
     responses: { 200: 'The articles, under `articles`.', 500: SERVER_ERROR },
     prove: { url: '/api/dictionary', forventet: [200] },
@@ -841,7 +841,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       'copy was made from (0 for none), and `base`, its content. When the server has a newer ' +
       'version, only the difference between `base` and `data` is put on top of it, and the result ' +
       'is returned with its own `updatedAt`. `unanswered` lists the `updatedAt` of your earlier ' +
-      'pushes that got no answer. Without `baseUpdatedAt` the newest value replaces the whole. ' +
+      'pushes that got no answer; give your singletons even numbers, since the ones the server makes are odd. Without `baseUpdatedAt` the newest value replaces the whole. ' +
       'Deleting one (`data: null`) requires `baseUpdatedAt`; a deletion of a version you never saw ' +
       'is refused and the server copy is returned. Rate limit: 30 requests per minute.',
     auth: 'plus',
@@ -1004,8 +1004,13 @@ export const API_OPERATIONS: ApiOperation[] = [
     tag: 'Sharing',
     summary: 'The open catalogue of manuscripts',
     description: 'Open — no account. Each entry has been approved by a person. `author.key` is the same for everything one author has published. A page past the last one answers with the last.',
-    params: [qp('page', 'Page number, from 1.', { type: 'integer', example: '1' })],
-    responses: { 200: '`{ items: [{ slug, title, author: { key, name }, publishedAt }], page, pageCount, total }`.', 400: 'Not a page number.' },
+    params: [
+      qp('page', 'Page number, from 1.', { type: 'integer', example: '1' }),
+      qp('q', 'Only those with every one of these words in the title, the name of the author or the text.', { example: 'shepherd' }),
+      qp('book', 'Only those with a reference to this book of the Bible, 1–66.', { type: 'integer' }),
+      qp('language', 'Only those written in this language.'),
+    ],
+    responses: { 200: '`{ items: [{ slug, title, author: { key, name }, publishedAt, language, books }], page, pageCount, total }`. `language` is null when the text does not say it, and `books` are the numbers of those it refers to.', 400: 'Not a page number, or not a book.' },
     prove: { url: '/api/publications/catalog', forventet: [200] },
   },
   {

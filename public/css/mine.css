@@ -10,6 +10,8 @@
 
 .mv-page .fl-link { gap: 6px; }
 
+.mv-shared { margin: 0 0 20px; }
+
 /* Without an account. */
 .mv-gets { margin: 18px 0; padding: 0; list-style: none; }
 .mv-gets li { padding: 12px 0; border-bottom: 1px solid var(--line); }
