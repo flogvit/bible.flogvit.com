@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the house of prayer alone. bun scripts/tale-drawings.ts temple-cleansing puts it with the rest. -->
+<g id="sunlight">
+  <g data-part="b1" data-at="-300 -1100"><path d="M-330 -1100H-270L22 4L-96 4Z" fill="#fff2c2" opacity="0.26"/></g>
+  <g data-part="b2" data-at="-160 -1100"><path d="M-190 -1100H-130L172 4L30 4Z" fill="#fff2c2" opacity="0.2"/></g>
+  <g data-part="floor" data-at="0 6"><ellipse cx="-28" cy="6" rx="92" ry="17" fill="#fff2c2" opacity=".42"/><ellipse cx="96" cy="10" rx="84" ry="15" fill="#fff2c2" opacity=".34"/></g></g>
+</svg>
