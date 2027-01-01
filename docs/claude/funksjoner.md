@@ -100,7 +100,8 @@ same sound, a letter wrong. Sound and spelling are only asked when the word is n
   `baseUpdatedAt` + `base` i pushen. La aldri den lokale blobben stå i stedet: den
   sletter det andre enheter har lagret. `updatedAt` er versjonens navn og går bare
   opp; det er klientens eget tall bare når raden er nøyaktig det klienten sendte,
-  ellers tar `unanswered` en flettet versjon for klientens egen. Uten
+  ellers tar `unanswered` en flettet versjon for klientens egen. Derfor er serverens
+  egne tall odde og klientens like (#635). Uten
   `baseUpdatedAt` (gammel `sync.js`, andre API-klienter) vinner nyeste.
 - **En importert modul har samme versjon som skriptet som importerer den (#370, #375):**
   `importMap()` i `static-cache.ts` gir `./x.js` sin `?v=`, og kartet står i

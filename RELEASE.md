@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — Topics kept when you leave a page at once
+
+**Bug fixes**
+- On a new device, or after being offline, topics and settings from your other devices could be lost if you left the page in the very moment the first change was being saved. They are kept now.
+
 ## 2027-01-01 — What the important words mean
 
 **New features**
