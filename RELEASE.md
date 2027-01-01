@@ -9,6 +9,7 @@
 
 **Bug fixes**
 - Easter night and the day of prayer have their own pictures in the church year.
+- A reading plan begun just after midnight starts at day 1, and keeps its day when the clocks change.
 
 ## 2027-01-02 — Devotional series: when you cannot sleep, and in grief
 

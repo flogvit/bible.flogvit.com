@@ -16,6 +16,8 @@ import { nextUnread } from '../src/lib/reading-map.ts';
 import { ensureSchema } from '../src/lib/schema.ts';
 // @ts-expect-error — shared client module without types
 import { collectMine, countMine, mineHtml } from '../public/js/mine.js';
+// @ts-expect-error — shared client module without types
+import { today } from '../public/js/reading-plan.js';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -249,7 +251,7 @@ describe('the browser shows its own copy', () => {
   });
 
   test('the day of a plan is marked read, and the next one is shown', async () => {
-    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    const yesterday = today(new Date(Date.now() - 86400000));
     await open('/nb/leseplan', {
       activeReadingPlan: PLAN,
       readingPlanProgress: { [PLAN]: { planId: PLAN, startDate: yesterday, completedDays: [1], pacing: 'openended' } },
@@ -275,7 +277,7 @@ describe('the browser shows its own copy', () => {
 
   test('a series started twelve days ago shows the next day one has not read, and leads to its page', async () => {
     const SERIES = 'nar-du-ikke-far-sove';
-    const startDate = new Date(Date.now() - 12 * 86400000).toISOString().slice(0, 10);
+    const startDate = today(new Date(Date.now() - 12 * 86400000));
     await open(`/nb/leseplan/${SERIES}`, { activeReadingPlan: SERIES, readingPlanProgress: { [SERIES]: { planId: SERIES, startDate, completedDays: [1], pacing: 'openended' } } });
     expect($('[data-plan-what]').textContent).toBe('Når tankene kverner');
     expect($<HTMLAnchorElement>('[data-plan-read]').getAttribute('href')).toBe(`/nb/leseplan/${SERIES}/dag/2`);

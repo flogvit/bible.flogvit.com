@@ -460,9 +460,9 @@ export const JSON_ADDRESS_KEYS: AddressKeyVocabulary = {
   book: ['bookId'],
   chapter: ['chapter', 'chapterId', 'startChapter'],
   chapterEnd: ['endChapter'],
-  verseStart: ['verse', 'verseId', 'fromVerseId', 'startVerse'],
+  verseStart: ['verse', 'verseId', 'fromVerseId', 'startVerse', 'start'],
   verseList: ['verses'],
-  verseEnd: ['toVerseId', 'endVerse'],
+  verseEnd: ['toVerseId', 'endVerse', 'end'],
 };
 
 export function allAddressKeys(): string[] {
