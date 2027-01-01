@@ -21,7 +21,7 @@ import type { AppEnv } from '../lib/session.ts';
 import { ACCOUNT_URL, loginUrlHere } from '../lib/session.ts';
 import { DEFAULT_LOCALE, LOCALES, href, makeT, ogLocale, type Locale, type Translator, lhref } from '../lib/i18n.ts';
 import { currentLocale, tCtx, islandStrings, type MessageKey } from '../lib/i18n.ts';
-import { WORDS_LOCALES, WORDS_PATH } from '../lib/sitemap-paths.ts';
+import { WORDS_LOCALES, WORDS_PATH } from '../lib/words-path.ts';
 import { absoluteUrl } from '../lib/site-url.ts';
 import { assetUrl, importMap } from '../lib/static-cache.ts';
 import { buildId } from '../lib/build-id.ts';

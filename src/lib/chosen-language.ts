@@ -7,7 +7,8 @@ import { getCookie } from 'hono/cookie';
 import { HOW_ARE_YOU_PATH } from './how-are-you.ts';
 import { chosenLocale, href, isLocale, negotiateLocale, type Locale } from './i18n.ts';
 import { SESSION_COOKIE, type AppEnv } from './session.ts';
-import { languageScopedPaths, localesForPath, WORDS_PATH } from './sitemap-paths.ts';
+import { languageScopedPaths, localesForPath } from './sitemap-paths.ts';
+import { WORDS_PATH } from './words-path.ts';
 
 /** The language chosen, by the account for a signed-in reader and else by the cookie. */
 function chosenBy(c: Context<AppEnv>): Locale | null {
