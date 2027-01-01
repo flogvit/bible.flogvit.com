@@ -195,6 +195,15 @@ describe('on the chapter page', () => {
     expect(await page.evaluate(() => document.querySelector<HTMLTextAreaElement>('[data-manuscript-editor] textarea')!.value)).toBe(`> ${text}\n\n`);
   });
 
+  test('in running text the verse under the pointer is the last one, also in the middle of a line', async () => {
+    await open();
+    await page.evaluate(() => document.documentElement.classList.add('rd-flow'));
+    await page.evaluate(() => document.querySelector('#v8')!.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await Bun.sleep(200);
+    await drag(await inVerse(8, 20), await inVerse(9, 20));
+    expect(await now()).toMatchObject({ marked: [8, 9], ref: '(Ef 2,8–9)' });
+  });
+
   test('a finger scrolls over the text, and has a handle at each end of what is chosen', async () => {
     for (const [width, height, size] of [[390, 844, 16], [320, 640, 24]] as const) {
       await open(width, height, `/nb/ef/2?root=${size}px`);

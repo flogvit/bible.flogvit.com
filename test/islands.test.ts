@@ -118,7 +118,7 @@ const CHAPTER_DOM = (verses: number) => `
       ${Array.from({ length: verses }, (_, i) => `
         <div class="verse" data-verse-num="${i + 1}" data-verse-id="x-1-${i + 1}">
           <button class="verse-number" form="verse-details" name="vers" value="1mos-1-${i + 1}" data-verse-open aria-label="1. Mosebok 1,${i + 1}">${i + 1}</button>
-          <span class="verse-text" data-verse-text>Et vers med noen få ord i seg her.</span>
+          <span class="verse-text" data-verse-text><span data-verse-plain>Et vers med noen få ord i seg her.</span></span>
         </div>`).join('')}
     </section>
     <form id="verse-details" action="/nb/vers"></form>
@@ -198,6 +198,7 @@ test('a page from before the verse numbers were buttons still opens a verse (#33
     /<button class="verse-number"[^>]*value="([^"]+)"([^>]*)>(\d+)<\/button>/g,
     '<a class="verse-number" href="/nb/vers/$1?bible=kjv"$2>$3</a>',
   ));
+  document.querySelectorAll('.vc, .vc-hint').forEach((n) => n.remove()); // Nor the text to copy (#615).
   withBodyData();
   const asked: string[] = [];
   const realFetch = globalThis.fetch;

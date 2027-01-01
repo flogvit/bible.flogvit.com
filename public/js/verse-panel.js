@@ -138,7 +138,9 @@ export function initVersePanel(tracking) {
   const drills = panel.querySelector('[data-verse-drills]');
   const actions = Object.fromEntries([...panel.querySelectorAll('[data-verse-action]')].map((b) => [b.dataset.verseAction, b]));
   const labels = new Map(Object.values(actions).map((b) => [b, b.querySelector('[data-action-label]').textContent]));
-  const cut = initVerseCut(panel.querySelector('[data-cut]'), paintCut);
+  // A page the browser kept from before #615 has no box for the text: it is made, and not seen.
+  const [cutBox, cutRef, cutAll] = ['cut', 'cut-ref', 'cut-all'].map((name) => panel.querySelector(`[data-${name}]`) ?? el('div'));
+  const cut = initVerseCut(cutBox, paintCut);
   const label = (button, text) => (button.querySelector('[data-action-label]').textContent = text ?? labels.get(button));
   const wide = window.matchMedia(WIDE);
   let current = null;
@@ -240,14 +242,14 @@ export function initVersePanel(tracking) {
   }
   function paintCut() {
     const now = quoted();
-    panel.querySelector('[data-cut-ref]').textContent = now ? `(${now.ref})` : '';
-    panel.querySelector('[data-cut-all]').hidden = !cut.isCut();
+    cutRef.textContent = now ? `(${now.ref})` : '';
+    cutAll.hidden = !cut.isCut();
     actions.copy.disabled = actions.share.disabled = !now;
     label(actions.copy);
     status.textContent = '';
     paintManuscripts();
   }
-  panel.querySelector('[data-cut-all]').addEventListener('click', () => {
+  cutAll.addEventListener('click', () => {
     cut.restore();
     actions.copy.focus({ preventScroll: true }); // The button that was pressed is gone.
   });
