@@ -1,5 +1,15 @@
 # Release notes
 
+## 2027-01-02 — Twelve psalms you can watch
+
+**New features**
+- Twelve psalms can be watched: your own translation in large type, a line at a time, over quiet pictures that follow it. They are 1, 8, 19, 23, 27, 42, 46, 91, 103, 121, 130 and 139. It goes at the pace of calm reading, and you can stop it, go back a line or on to the next one.
+- You find them on the page of the psalm, among everything that can be watched, in "How are you?", and on the front page when you have five minutes.
+- If you want no movement, the pictures stand still, and the psalm can still be read through.
+
+**Bug fixes**
+- Easter night and the day of prayer have their own pictures in the church year.
+
 ## 2027-01-02 — Devotional series, and the first one: when you cannot sleep
 
 **New features**
