@@ -17,8 +17,6 @@ const HALF = 200;
 const LEAST = 152;
 /** The figures stand this much farther ahead than the words begin, in stops. */
 const FLOOR = 0.075;
-/** How long the reader stands still before the story comes, in seconds. */
-const WAIT = 2;
 /** A flat is painted this long before it is seen, so that nothing stops when it stands up. */
 const AHEAD = 1.6;
 /** A drawing that covers more than this on the screen is a wall or a house, and not someone. */
@@ -203,9 +201,10 @@ async function load({ tale, drawings }) {
 
 /**
  * The stories along the road. `walk.js` says where the reader is, and asks what
- * the world is to look like; everything else about a story is here.
+ * the world is to look like; everything else about a story is here. A story comes
+ * when the reader has stood still for so many seconds (`wait`).
  */
-export function teller(stage, stops, { say, wake }) {
+export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
   const box = document.createElement('div');
   box.className = 'walk-tale';
   box.setAttribute('aria-hidden', 'true');
@@ -221,7 +220,8 @@ export function teller(stage, stops, { say, wake }) {
     if (!stop.el.dataset.tale) continue;
     stories.set(stop.i, {
       stop,
-      button: stop.words.querySelector('[data-walk-tell]'),
+      // A walk alone has no button for it: the story comes by itself.
+      button: stop.words.querySelector('[data-walk-tell]') ?? document.createElement('button'),
       lines: [...stop.el.querySelectorAll('[data-beat]')],
       from: 0,
       bars: [...stop.el.querySelectorAll('.walk-beats > i')],
@@ -513,7 +513,7 @@ export function teller(stage, stops, { say, wake }) {
 
   function begin(it, from = 0) {
     raise(it);
-    [time, telling, running, goal, rested, stood] = [from, true, true, null, 0, scrollY];
+    [time, telling, running, goal, rested, stood] = [from, true, true, null, 0, scrolledTo()];
     mark(it);
     wake();
   }
@@ -584,10 +584,10 @@ export function teller(stage, stops, { say, wake }) {
       if (open < 0.42) story?.stop.el.classList.remove('is-away');
       const waits = it && still && open === 0 && heard !== here && !it.told && !it.failed;
       rested = waits ? rested + dt : 0;
-      if (it) it.button.style.setProperty('--wait', (waits ? Math.min(rested / WAIT, 1) : 0).toFixed(3));
+      if (it) it.button.style.setProperty('--wait', (waits ? Math.min(rested / wait, 1) : 0).toFixed(3));
       if (waits && it.tale) {
         if (story !== it) raise(it);
-        if (rested >= WAIT) begin(it);
+        if (rested >= wait) begin(it);
       }
       if (open > 0) read();
       return open > 0 || Boolean(waits);
@@ -620,7 +620,7 @@ export function teller(stage, stops, { say, wake }) {
     get away() { return smooth(open * 1.5); },
     /** The reader has scrolled: the story folds, and the road goes on. */
     scrolled() {
-      if (telling && Math.abs(scrollY - stood) > 24) fold();
+      if (telling && Math.abs(scrolledTo() - stood) > 24) fold();
     },
     /** There is no road any more. */
     close() {
@@ -629,9 +629,10 @@ export function teller(stage, stops, { say, wake }) {
       story?.stop.el.classList.remove('is-away');
       camera(1, 0, 0, 0);
     },
-    /** Is there a story here that has not been told? Then `next` is what comes after it, and it is told aloud. */
-    will(i, next) {
+    /** Is there a story here that has not been told, or is to be told `again`? Then `next` is what comes after it, and it is told aloud. */
+    will(i, next, again) {
       const it = stories.get(i);
+      if (again && it) it.told = false;
       if (!it || it.failed || it.told) return false;
       [then, heard, aloud] = [next, -1, true];
       return true;
@@ -642,7 +643,7 @@ export function teller(stage, stops, { say, wake }) {
       fetchStory(it);
       await it.coming;
       raise(it);
-      [telling, running, goal, open, held, time, stood] = [true, false, null, how, how < 1, second, scrollY];
+      [telling, running, goal, open, held, time, stood] = [true, false, null, how, how < 1, second, scrolledTo()];
       mark(it);
       wake();
       return { starts: it.starts, end: it.end };

@@ -1,0 +1,65 @@
+/* «Watch the story» (docs/claude/vandring.md): the button in the band of a story and of a
+   chapter, and the window it opens. What is in the window is the walk's own (walk.css). */
+
+.band .band-watch { position: relative; z-index: 1; width: fit-content; max-width: 100%; margin: 10px 0 0; }
+.band .watch { box-sizing: border-box; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 44px; padding: 4px 18px 4px 5px; border-radius: 1.6rem; background: #17120c; color: #fffaf0; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 600; line-height: 1.25; text-decoration: none; }
+.watch-mark { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #ffe08a; color: #17120c; }
+.watch-mark .icon { margin-left: 2px; }
+.watch b { display: block; font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; line-height: 1.2; }
+.watch b + span { font-size: 0.8125rem; font-weight: 500; opacity: 0.86; }
+.watch-long { font-weight: 500; opacity: 0.86; white-space: nowrap; }
+.watch.is-coming .watch-mark { animation: watch-waits 0.9s ease-in-out infinite; }
+@keyframes watch-waits { 50% { opacity: 0.45; } }
+/* On a picture: in a chapter, and in the lists of the stories. */
+.watch-over { position: relative; display: block; }
+.watch-over > .watch-mark { position: absolute; right: 6px; bottom: 6px; width: 28px; height: 28px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+/* A reader who wants no movement has the walk as a list, and nothing to watch. */
+@media (prefers-reduced-motion: reduce) { .band .band-watch, .has-story > .watch-picture, .watch-over > .watch-mark { display: none; } }
+:root[data-motion='off'] :is(.band .band-watch, .has-story > .watch-picture, .watch-over > .watch-mark) { display: none; }
+
+/* On the page of a story on a phone: below the words, over the picture. */
+.band-open:has(.band-wide) .band-in > .band-watch { order: 3; }
+@media (min-width: 68.75em) { .band-open:has(.band-wide) .band-in > .band-watch { margin-top: 18px; } }
+
+/* In a chapter: beside the faces, and no higher than they are. */
+.has-story { display: grid; grid-template-columns: fit-content(8.75rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 14px; }
+.has-story > .watch-picture { grid-row: 1 / 3; }
+.has-story > .who-row { grid-column: 2; margin-left: -5px; padding-left: 5px; }
+.has-story > .who-card { grid-column: 1 / -1; }
+.watch-picture { display: block; min-width: 116px; color: inherit; font-family: var(--font-ui); text-decoration: none; }
+.watch-says { display: block; margin-bottom: 7px; font-size: 0.875rem; font-weight: 700; line-height: 1.3; }
+.watch-picture > .watch-over { height: 60px; }
+.watch-picture .watch-scene { height: 100%; border-radius: 12px; }
+.watch-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: min-content; min-width: 100%; margin-top: 4px; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; overflow-wrap: break-word; }
+.rd-reading .band .band-watch { display: none; }
+/* A wide screen has room beside the name of the chapter, and the faces have the row to themselves. */
+@media (max-width: 68.74em) { .band-chapter .band-watch { display: none; } }
+@media (min-width: 68.75em) {
+  .has-story { display: block; }
+  .has-story > .watch-picture { display: none; }
+  /* To the end of the text below it, and clear of the longest name of a book. */
+  .band-chapter:not(.band-open) .band-watch { position: absolute; top: 50%; right: 412px; margin: 0; transform: translateY(-50%); }
+  .band-chapter:not(.band-open) .watch b { max-width: 20.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .band-chapter.band-open .band-watch { margin: 14px 0 12px; }
+}
+@media (min-width: 68.75em) and (max-width: 79.99em) { .band-chapter:not(.band-open) .watch :is(b, .watch-long) { display: none; } }
+@media print { .band .band-watch, .has-story > .watch-picture, .watch-over > .watch-mark { display: none; } }
+
+/* ── The window ── */
+
+/* The page behind stands still, and as wide as it was with its scrollbar. */
+html.is-watching { overflow: hidden; }
+html.is-watching body { padding-right: var(--watch-bar, 0); }
+.watch-window { --header-h: 0px; position: fixed; inset: 0; box-sizing: border-box; width: 100%; max-width: none; height: 100lvh; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: #06080e; color: #fffaf0; touch-action: pinch-zoom; }
+.watch-window::backdrop { background: none; }
+.watch-road { height: 100%; overflow: hidden; }
+.is-alone .walk-words { display: none; }
+.watch-title { position: absolute; top: 12px; left: 12px; z-index: 6; box-sizing: border-box; max-width: calc(100% - 84px); margin: 0; padding: 9px 15px; overflow: hidden; border-radius: 1.3rem; background: rgb(9 11 17 / 0.62); color: #fffaf0; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 600; line-height: 1.3; letter-spacing: 0; text-overflow: ellipsis; visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0s 0.3s; }
+.is-here > .watch-title { visibility: visible; opacity: 1; transition: opacity 0.5s 0.2s; }
+.watch-close { position: absolute; top: 10px; right: 12px; z-index: 7; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgb(9 11 17 / 0.62); color: #fffaf0; cursor: pointer; }
+.watch-window :is(button, a):focus-visible { outline: 2px solid #fffaf0; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .watch-close:hover { background: rgb(9 11 17 / 0.86); } }
+
+/* The verse the reader asked for, when the window has closed. */
+.fl-verse.is-pointed { animation: verse-pointed 2.6s ease-out; }
+@keyframes verse-pointed { 0%, 60% { background: color-mix(in srgb, var(--mark) 30%, transparent); } }

@@ -39,7 +39,7 @@ const clothOf = (period: string) => clothClass(periodCover(period));
 const long = (text: string) => (text.length > 150 ? '2' : text.length > 95 ? '1' : undefined);
 
 const Reference = ({ verse }: { verse: Place }) => (
-  <a class="walk-ref" href={lhref(verseUrl(getBookInfoById(verse.book)!.short_name, verse.chapter, verse.from, verse.to))}>
+  <a class="walk-ref" href={lhref(verseUrl(getBookInfoById(verse.book)!.short_name, verse.chapter, verse.from, verse.to))} data-at={verseRefLabel(verse.book, verse.chapter, verse.from)}>
     <span class="sr-only">{tCtx()('walk.read')} </span>
     {verseRefLabel(verse.book, verse.chapter, verse.from, verse.to)}
   </a>
@@ -59,7 +59,7 @@ function Verse({ verse, text, lang }: Pick<Beat, 'text' | 'lang'> & { verse: Pla
  * says how far it has come, and where in the Bible this is; the verse itself is for one who
  * does not see the pictures. Between the testaments there is no verse, and no line about where.
  */
-function Story({ beats }: { beats: Beat[] }) {
+export function Story({ beats }: { beats: Beat[] }) {
   return (
     <div class="walk-story">
       <span class="walk-beats" aria-hidden="true">{beats.map(() => <i></i>)}</span>
@@ -116,6 +116,21 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
   );
 }
 
+/** One back, pause, and one on: along the road, and in a story while it is told. What they do there is `data-tells`. */
+export function Ways() {
+  const t = tCtx();
+  return (
+    <div class="walk-ways">
+      <button type="button" class="walk-way" data-walk-by="-1" data-tells={t('walk.tellBack')} aria-label={t('walk.back')}><Icon name="up" size={22} /></button>
+      <button type="button" class="walk-way is-play" data-walk-play data-tells={t('walk.tell')} aria-pressed="false" aria-label={t('walk.play')}>
+        <Icon name="play" size={20} />
+        <Icon name="pause" size={20} />
+      </button>
+      <button type="button" class="walk-way" data-walk-by="1" data-tells={t('walk.tellOn')} aria-label={t('walk.on')}><Icon name="next" size={22} /></button>
+    </div>
+  );
+}
+
 export function Walk({ stops, periods }: { stops: StopWords[]; periods: WalkPeriod[] }) {
   const t = tCtx();
   return (
@@ -163,14 +178,7 @@ export function Walk({ stops, periods }: { stops: StopWords[]; periods: WalkPeri
         </ol>
         <canvas class="walk-air" aria-hidden="true"></canvas>
         <div class="walk-ground">
-          <div class="walk-ways">
-            <button type="button" class="walk-way" data-walk-by="-1" data-tells={t('walk.tellBack')} aria-label={t('walk.back')}><Icon name="up" size={22} /></button>
-            <button type="button" class="walk-way is-play" data-walk-play data-tells={t('walk.tell')} aria-pressed="false" aria-label={t('walk.play')}>
-              <Icon name="play" size={20} />
-              <Icon name="pause" size={20} />
-            </button>
-            <button type="button" class="walk-way" data-walk-by="1" data-tells={t('walk.tellOn')} aria-label={t('walk.on')}><Icon name="next" size={22} /></button>
-          </div>
+          <Ways />
           <p class="sr-only" role="status" data-walk-says></p>
         </div>
         <div class="walk-far" aria-hidden="true">

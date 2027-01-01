@@ -16,6 +16,7 @@ import { Footnotes } from '../../views/footnotes.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, Paragraphs, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { PEOPLE_CSS } from '../../views/person.tsx';
 import { SCENES_CSS, storyBand, StoryPicture } from '../../views/story.tsx';
+import { StoryWindow, WATCH_CSS, WATCH_JS, WatchAll, WatchMark, WatchStory } from '../../views/watch-story.tsx';
 import { themeBand, ThemePicture } from '../../views/theme.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
@@ -36,7 +37,9 @@ import {
 } from '../../lib/bible.ts';
 import { getBookInfoById, bookNameById } from '../../lib/books-data.ts';
 import { mostIn, PAGE_BOOK, readingMinutes } from '../../lib/covers.ts';
+import { isHeartOf, talesOf } from '../../lib/tale-links.ts';
 import { themeBook } from '../../lib/theme-pictures.ts';
+import { walkWords } from '../../lib/walk-words.ts';
 import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
 import { find, namesElsewhere, KNOWN_STORIES, STORY_PARTS, storyCasts, storyRows, type StoryRow } from '../../lib/study-lists.ts';
 import { verseRefBook, verseSpan } from '../../lib/verse-ref-label.ts';
@@ -166,14 +169,17 @@ function partBooks({ books: [first, last], chapters }: (typeof STORY_PARTS)[numb
   return first === last ? `${bookNameById(first)} ${chapters?.join('–')}` : `${bookNameById(first)} – ${bookNameById(last)}`;
 }
 
-/** Stories, each with its own picture. What stands under the title is where the story is, with the book or without. */
-async function StoryTiles({ stories, book }: { stories: StoryRow[]; book?: boolean }) {
+/** Stories, each with its own picture. What stands under the title is where the story is, with the book or without. `watch`: it begins when the reader comes to its page. */
+async function StoryTiles({ stories, book, watch }: { stories: StoryRow[]; book?: boolean; watch?: boolean }) {
   const casts = await storyCasts();
   return (
     <div class="person-tiles person-groups story-tiles" data-live-list>
       {stories.map((s) => (
-        <a href={lhref(`/historier/${s.slug}`)}>
-          <StoryPicture slug={s.slug} ids={casts[s.slug]} book={s.ref?.bookId} />
+        <a href={lhref(`/historier/${s.slug}${watch ? '#se' : ''}`)}>
+          <span class="watch-over">
+            <StoryPicture slug={s.slug} ids={casts[s.slug]} book={s.ref?.bookId} />
+            {s.told && <WatchMark />}
+          </span>
           <b>{s.title}</b>
           {s.ref && <small>{book && `${verseRefBook(s.ref.bookId)} `}{verseSpan(s.ref)}</small>}
         </a>
@@ -193,8 +199,8 @@ r.get('/historier', async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book: PAGE_BOOK.stories, title: t('stories.title'), sub: t('stories.inParts', { n: stories.length, parts: STORY_PARTS.length }) })}
-      wide title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS, 'tiles.css', PEOPLE_CSS, SCENES_CSS]} scripts={[FELLES_JS]}>
+      {...banded({ book: PAGE_BOOK.stories, title: t('stories.title'), sub: t('stories.inParts', { n: stories.length, parts: STORY_PARTS.length }), children: <WatchAll n={stories.filter((s) => s.told).length} /> })}
+      wide title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS, 'tiles.css', PEOPLE_CSS, SCENES_CSS, WATCH_CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
         <SearchField action="/historier" query={query} placeholder={t('stories.searchAmong', { n: stories.length })} />
         <ListResult>
@@ -224,6 +230,28 @@ r.get('/historier', async (c) => {
   );
 });
 
+/** The stories that are told on the walk through time: those a reader can watch. */
+r.get('/historier/kategori/kan-ses', async (c) => {
+  const t = tFor(c);
+  const stories = (await storyRows()).filter((s) => s.told);
+  const parts = STORY_PARTS.map((part) => ({ id: part.key, name: storyCat(t, part.key), rows: stories.filter((s) => s.category === part.key) })).filter(({ rows }) => rows.length > 0);
+
+  return c.html(
+    <Layout {...layoutProps(c)}
+      {...banded({ book: PAGE_BOOK.stories, title: t('walk.canSee'), sub: t('stories.count', { n: stories.length }), back: { href: '/historier', label: t('nav.stories') } })}
+      wide title={`${t('walk.canSee')} — FLOGVIT.bible`} description={t('walk.canSeeMeta', { n: stories.length })} styles={[FELLES_CSS, PEOPLE_CSS, SCENES_CSS, WATCH_CSS]} scripts={[FELLES_JS]}>
+      <div class="fl-page">
+        <GroupChips label={t('stories.allParts')} all={t('common.all')} groups={parts.map(({ id, name, rows }) => ({ id, name, count: rows.length }))} />
+        {parts.map(({ id, name, rows }) => (
+          <Section title={name} group={id}>
+            <StoryTiles stories={rows} book watch />
+          </Section>
+        ))}
+      </div>
+    </Layout>,
+  );
+});
+
 /** One part of the stories, book by book. */
 r.get('/historier/kategori/:part', async (c) => {
   const t = tFor(c);
@@ -240,7 +268,7 @@ r.get('/historier/kategori/:part', async (c) => {
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({ book: part.cover, title: name, sub: `${partBooks(part)} · ${t('stories.count', { n: stories.length })}`, back: { href: '/historier', label: t('nav.stories') } })}
-      wide title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS, PEOPLE_CSS, SCENES_CSS]} scripts={[FELLES_JS]}>
+      wide title={`${name} — ${t('stories.title')} — FLOGVIT.bible`} description={`${t('stories.title')}: ${name}. ${partBooks(part)}.`} styles={[FELLES_CSS, PEOPLE_CSS, SCENES_CSS, WATCH_CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
         {books.length > 1 && (
           <GroupChips label={t('st.book')} all={t('stories.allBooks')} groups={books.map((b) => ({ id: b.id, name: b.name, count: b.rows.length }))} />
@@ -296,6 +324,12 @@ r.get('/historier/:slug', async (c) => {
   const part = STORY_PARTS.find((p) => p.key === data.category);
   const words = told.flatMap((x) => x.verses).reduce((n, v) => n + v.text.split(/\s+/).length, 0);
   const refName = (ref: StoryReference) => `${bookNameById(ref.bookId)} ${verseSpan(ref)}`;
+  const tales = talesOf(data.references);
+  const scenes = tales.length ? (await walkWords(t, tales)).stops.filter((stop) => stop.beats.length > 0) : [];
+  // One story is this one, whatever it is called on the walk, unless the page is about a part of it.
+  const same = scenes.length === 1 && isHeartOf(data.references, scenes[0]!);
+  const watch = same ? scenes.map((stop) => ({ ...stop, title: data.title })) : scenes;
+  const band = storyBand(story.slug, whole[0]?.ref.bookId ?? part?.cover ?? PAGE_BOOK.stories);
 
   return c.html(
     <Layout {...layoutProps(c)}
@@ -304,9 +338,11 @@ r.get('/historier/:slug', async (c) => {
         sub: whole[0] && `${refName(whole[0].ref)} · ${minutesLabel(readingMinutes(words), t)}`,
         open: true,
         back: { href: `/historier/kategori/${data.category}`, label: storyCat(t, data.category) },
-        ...storyBand(story.slug, whole[0]?.ref.bookId ?? part?.cover ?? PAGE_BOOK.stories),
+        ...band,
+        children: [<WatchStory stops={watch} named={!same} />, band.children],
       })}
-      wide title={`${data.title} — FLOGVIT.bible`} description={data.description && metaText(data.description)} styles={[...DETAIL_STYLES, PEOPLE_CSS, SCENES_CSS]} scripts={DETAIL_SCRIPTS}>
+      wide title={`${data.title} — FLOGVIT.bible`} description={data.description && metaText(data.description)} styles={[...DETAIL_STYLES, PEOPLE_CSS, SCENES_CSS, ...(watch.length ? [WATCH_CSS] : [])]} scripts={[...DETAIL_SCRIPTS, ...(watch.length ? [WATCH_JS] : [])]}>
+      <StoryWindow stops={watch} />
       <div class="dt-page">
         <div class="dt-main">
           {data.description && (

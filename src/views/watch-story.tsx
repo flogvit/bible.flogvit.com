@@ -1,0 +1,112 @@
+// «Watch the story»: what the walk through time tells (docs/claude/vandring.md), on the pages
+// about it. The story itself is a walk of one stop or a few, which public/js/watch-story.js opens.
+
+// @ts-expect-error — shared client module without types
+import { PACE } from '../../public/js/walk-world.js';
+import { lhref, tCtx } from '../lib/i18n.ts';
+import { assetUrl } from '../lib/static-cache.ts';
+import { taleSeconds } from '../lib/tale-links.ts';
+import { eventOf, type StopWords } from '../lib/walk-words.ts';
+import { Icon } from './icons.tsx';
+import { minutesLabel } from './minutes.ts';
+import { ScenePicture } from './story.tsx';
+import { Story, Ways } from './walk.tsx';
+
+export const WATCH_CSS = 'watch-story.css';
+export const WATCH_JS = 'watch-story.js';
+
+/** On the picture of a story in a list: it can be watched on its page. */
+export const WatchMark = () => <span class="watch-mark"><Icon name="play" size={15} /></span>;
+
+const says = (stops: readonly StopWords[]) => tCtx()(stops.length > 1 ? 'walk.seeAll' : 'walk.see');
+
+const minutes = (stops: readonly StopWords[]) => minutesLabel(Math.max(1, Math.round(taleSeconds(stops) / 60)), tCtx());
+/** Without JavaScript the way in is a link to the walk, where the story is too. */
+const onTheWalk = ({ id }: StopWords) => lhref(`/tidslinje/vandring#${id}`);
+
+/** The way into it on the page of a story: in the band, over the picture it opens from. `named`: the page has another name than what is told. */
+export function WatchStory({ stops, named }: { stops: StopWords[]; named?: boolean }) {
+  const [first] = stops;
+  if (!first) return null;
+  return (
+    <div class="band-watch">
+      <a class="watch" id="se" href={onTheWalk(first)} data-watch>
+        <span class="watch-mark"><Icon name="play" size={18} /></span>
+        <span>
+          {named && stops.length === 1 && <b>{first.title}</b>}
+          <span>{says(stops)} <span class="watch-long">· {minutes(stops)}</span></span>
+        </span>
+      </a>
+    </div>
+  );
+}
+
+/** On the page of all the stories: the way to those that can be watched. */
+export const WatchAll = ({ n }: { n: number }) => (
+  <div class="band-watch">
+    <a class="watch" href={lhref('/historier/kategori/kan-ses')}>
+      <span class="watch-mark"><Icon name="play" size={18} /></span>
+      <span>{tCtx()('walk.canSee')} <span class="watch-long">· {n}</span></span>
+    </a>
+  </div>
+);
+
+/** The way into it from a chapter, beside the faces of those who are in it: it takes no room from the text. A wide screen has it in the band (`WatchStory`), where there is nothing beside the title. */
+export function WatchPicture({ stops, book, chapter }: { stops: StopWords[]; book: number; chapter: number }) {
+  const [first] = stops;
+  if (!first) return null;
+  return (
+    <a class="watch-picture" href={onTheWalk(first)} data-watch>
+      <span class="watch-says">{says(stops)}</span>
+      <span class="watch-over" data-watch-from>
+        <ScenePicture kind="events" id={eventOf(first.id)} book={book} chapter={chapter} cls="watch-scene" alone />
+        <WatchMark />
+      </span>
+      <span class="watch-name">{stops.length > 1 ? minutes(stops) : first.title}</span>
+    </a>
+  );
+}
+
+/** The story, folded up in the page: nothing is shown, and no drawing is fetched, before somebody asks for it. */
+export function StoryWindow({ stops }: { stops: StopWords[] }) {
+  const [first] = stops;
+  if (!first) return null;
+  const t = tCtx();
+  return (
+    <template data-watch-window data-css={assetUrl('/css/walk.css')}>
+      <dialog class="watch-window" aria-label={`${says(stops)}: ${stops.map((stop) => stop.title).join(', ')}`}>
+        <div class="watch-road">
+          <div class="walk is-walking is-alone" style={`--walk-length:${(stops.length - 1) * PACE}px`}>
+            <div class="walk-stage">
+              <canvas class="walk-sky" aria-hidden="true"></canvas>
+              <canvas class="walk-land" aria-hidden="true"></canvas>
+              <ol class="walk-stops">
+                {stops.map((stop) => (
+                  <li
+                    class="walk-stop"
+                    data-sky={stop.sky}
+                    data-land={stop.land}
+                    data-also={stop.also.join(' ') || undefined}
+                    data-tale={assetUrl(`/js/tales/${stop.id}.js`)}
+                    data-drawings={assetUrl(`/img/tales/${stop.id}.svg`)}
+                  >
+                    <svg class="walk-art" aria-hidden="true"></svg>
+                    <h2 class="watch-title">{stop.title}</h2>
+                    <div class="walk-words"></div>
+                    <Story beats={stop.beats} />
+                  </li>
+                ))}
+              </ol>
+              <canvas class="walk-air" aria-hidden="true"></canvas>
+              <div class="walk-ground">
+                <Ways />
+                <p class="sr-only" role="status" data-walk-says></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="watch-close" data-watch-close aria-label={t('common.close')}><Icon name="close" size={22} /></button>
+      </dialog>
+    </template>
+  );
+}

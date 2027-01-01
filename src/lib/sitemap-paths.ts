@@ -48,6 +48,7 @@ export const STATIC_PATHS: readonly string[] = [
   // aldri ble skrevet. Alle rendrer det samme innholdet på alle åtte språk
   // (tysk faller til engelsk, som er terminalt).
   '/historier',
+  '/historier/kategori/kan-ses',
   '/tall',
   '/dager',
   '/paralleller',

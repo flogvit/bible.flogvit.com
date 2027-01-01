@@ -51,6 +51,7 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/personer/rolle/profet', name: 'persons: one role, with more pages' },
   { path: '/personer?q=david', name: 'persons: a search' },
   { path: '/historier/kategori/landnaam', name: 'stories: one part' },
+  { path: '/historier/kategori/kan-ses', name: 'stories to watch' },
   { path: '/tidslinje/exile', name: 'timeline: one period' },
   { path: '/tidslinje?q=david', name: 'timeline: a search' },
   { path: '/tidslinje/vandring', name: 'timeline: the walk' },
