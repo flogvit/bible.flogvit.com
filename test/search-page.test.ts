@@ -59,7 +59,8 @@ describe('what the query names comes first', () => {
     expect((await top('joh 3 16'))[0]).toMatchObject({ kind: 'passage', title: 'Johannes 3,16', url: '/joh/3#v16' });
     expect((await top('joh 3 16'))[0]!.line).toContain('For så høyt');
     expect((await top('nikodemus'))[0]).toMatchObject({ kind: 'person', url: '/personer/nikodemus' });
-    expect(await top('kjærlighet')).toMatchObject([{ kind: 'theme' }]);
+    // The dictionary may have an article of the same name (#614): it comes after the theme.
+    expect((await top('kjærlighet'))[0]).toMatchObject({ kind: 'theme' });
     expect(await top('xqzz')).toEqual([]);
   });
 });

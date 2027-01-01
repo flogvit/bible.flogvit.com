@@ -1010,7 +1010,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       qp('book', 'Only those with a reference to this book of the Bible, 1–66.', { type: 'integer' }),
       qp('language', 'Only those written in this language.'),
     ],
-    responses: { 200: '`{ items: [{ slug, title, author: { key, name }, publishedAt, language, books }], page, pageCount, total }`. `language` is null when the text does not say it, and `books` are the numbers of those it refers to.', 400: 'Not a page number, or not a book.' },
+    responses: { 200: '`{ items: [{ slug, title, author: { key, name }, publishedAt, language, books }], page, pageCount, total, choices: { books, languages } }`. `language` is null when the text does not say it, and `books` are the numbers of those it refers to. `choices` is what there is something for in the whole catalogue, whatever was asked for.', 400: 'Not a page number, or not a book.' },
     prove: { url: '/api/publications/catalog', forventet: [200] },
   },
   {
