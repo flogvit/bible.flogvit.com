@@ -71,6 +71,10 @@
 @media (hover: hover) and (pointer: fine) {
   .fl-list > .fl-link-row:hover .fl-row-name { color: var(--accent); }
 }
+/* A picture beside several lines of text stands at the first of them, and above them where the text is too large for both. */
+.fl-row.fl-link-row:has(> .person-day) { flex-wrap: wrap; align-items: start; }
+.fl-link-row > .person-day { width: 88px; margin-top: 4px; }
+.fl-link-row > .person-day + .fl-link-text { min-width: min(9.5rem, 100%); }
 .fl-link-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .fl-row-end { flex: none; max-width: 45%; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-2); text-align: right; }
 

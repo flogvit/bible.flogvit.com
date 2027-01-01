@@ -7,7 +7,7 @@
 
 import { beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { createApp } from '../src/app.ts';
-import { getAllPersonsData, getAllStories, getAllThemes, getGospelParallels, getProphecies, getReadingTextsByDate, getReadingTextsWithSlots, getTimelineEventsWhere, getVerse, getVerses, initBooks, type StoryData, type ThemeData } from '../src/lib/bible.ts';
+import { getAllPersonsData, getAllStories, getAllThemes, getDictionaryList, getGospelParallels, getProphecies, getReadingTextsByDate, getReadingTextsWithSlots, getTimelineEventsWhere, getVerse, getVerses, initBooks, type StoryData, type ThemeData } from '../src/lib/bible.ts';
 import { booksData } from '../src/lib/books-data.ts';
 import { churchDayOn, comingChurchDays, pictureOf } from '../src/lib/church-year.ts';
 import { coverVerse } from '../src/lib/covers.ts';
@@ -98,6 +98,8 @@ async function others(): Promise<{ kind: SceneKind; id: string; about: Passage[]
     ...events.map(({ id, references = [] }) => ({ kind: 'events' as const, id, about: references })),
     ...(await getProphecies('nb')).map((p) => ({ kind: 'prophecies' as const, id: p.id, about: [p.prophecy, ...p.fulfillments] })),
     ...(await getGospelParallels('nb')).map((p) => ({ kind: 'parallels' as const, id: p.id, about: Object.values(p.passages ?? {}) })),
+    // An important word is in many verses, and its picture leads to none of them.
+    ...(await getDictionaryList('nb')).map(({ id }) => ({ kind: 'words' as const, id, about: [] })),
     ...lives.flat().filter((picture) => picture?.kind === 'moments').map((picture) => ({ ...picture!, about: [] })),
     ...[...dates, ...(await comingChurchDays('2026-01-01', 'nb'))].map(({ day, readings }) => ({
       ...pictureOf({ day, readings }),
@@ -110,7 +112,7 @@ async function others(): Promise<{ kind: SceneKind; id: string; about: Passage[]
 }
 interface Passage { book_id: number; chapter: number; verse_start: number; verse_end: number | null }
 
-test('the days, the events, the prophecies and the parallels have pictures, drawn from verses they are about', async () => {
+test('the days, the events, the prophecies, the parallels and the important words have pictures, drawn from verses they are about', async () => {
   const wrong: string[] = [];
   const there = Map.groupBy(await others(), ({ kind, id }) => `${kind}/${id}`);
   for (const [name, all] of there) {

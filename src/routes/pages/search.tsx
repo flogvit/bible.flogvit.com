@@ -35,6 +35,7 @@ import { placeIn, readText } from '../../lib/publication-search.ts';
 import { scenePicture, storyPicture, type SceneKind } from '../../lib/story-pictures.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
+import { WORDS_PATH } from '../../lib/words-path.ts';
 
 const r = new Hono<AppEnv>();
 
@@ -302,6 +303,7 @@ function Tiles({ theme, article, creed, word }: { theme: NamedHit | null; articl
       )}
       {article && (
         <a class="sr-tile" href={lhref(article.url)}>
+          <ScenePicture kind="words" id={article.url.slice(WORDS_PATH.length + 1)} cls="person-theme" alone />
           <span class="sr-line">{t('ins.word')}</span> <span class="sr-tile-name">{article.title}</span>
         </a>
       )}
@@ -358,7 +360,7 @@ const PERSON = '/personer/';
 const THEME = '/temaer/';
 const STORY = '/historier/';
 const SCENES: [RegExp, SceneKind][] = [
-  [/^\/historier\/(.+)/, 'stories'], [/^\/dager\/(.+)/, 'days'], [/^\/tidslinje\/.+#(.+)/, 'events'], [/^\/profetier#(.+)/, 'prophecies'], [/^\/paralleller\/(.+)/, 'parallels'],
+  [/^\/historier\/(.+)/, 'stories'], [/^\/viktige-ord\/(.+)/, 'words'], [/^\/dager\/(.+)/, 'days'], [/^\/tidslinje\/.+#(.+)/, 'events'], [/^\/profetier#(.+)/, 'prophecies'], [/^\/paralleller\/(.+)/, 'parallels'],
 ];
 
 function OtherRows({ rows }: { rows: Row[] }) {

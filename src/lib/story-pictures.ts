@@ -5,10 +5,12 @@
 // where a head or a hand goes on each: scene-parts.json.
 //
 // scene-pictures.json has the same for the days of the church year, the events on the
-// timeline, the prophecies and what the Gospels tell together.
+// timeline, the prophecies and what the Gospels tell together, and word-pictures.json for
+// the important words: `book|part part …`, with the book that gives the colours and no verse.
 
 import stories from './story-pictures.json' with { type: 'json' };
 import others from './scene-pictures.json' with { type: 'json' };
+import words from './word-pictures.json' with { type: 'json' };
 import partsFile from './scene-parts.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { drawn } from './chapter-pictures.ts';
@@ -18,8 +20,8 @@ import { LOOKS } from './scene-looks.ts';
 import { THINGS } from './scene-things.ts';
 
 /** What has such a picture. `readings`: a Sunday without a day of its own, by where its gospel begins (`43.10.11`). */
-export type SceneKind = 'stories' | keyof typeof others;
-export const sceneLines: Record<SceneKind, Record<string, string>> = { stories, ...others };
+export type SceneKind = 'stories' | 'words' | keyof typeof others;
+export const sceneLines: Record<SceneKind, Record<string, string>> = { stories, words, ...others };
 
 interface Pose { v: 'f' | 's' | 'b'; head: [number, number, number]; size?: number; hand?: [number, number, number]; hand2?: [number, number, number]; waves?: 1; front?: 1 }
 interface Part { moves?: 1; foot?: 1; width?: number; back?: [number, number]; lying?: [number, number] }
@@ -137,7 +139,7 @@ function figure(poseName: string, look: Look, held: string[], moves: number): No
   return { cls: `sc-${'abc'[moves % 3]}${held.length && pose.waves ? ' sc-still' : ''} ${look.classes}`, inside };
 }
 
-/** The verse a line is drawn from: `9.17.49|…`, `40.25.14-17|…`. */
+/** The verse a line is drawn from: `9.17.49|…`, `40.25.14-17|…`. Of a word there is only the book: `16|…`. */
 export function sceneVerse(line: string): StoryVerse {
   const [ref, end] = line.split('|')[0]!.split('-');
   return [...ref!.split('.').map(Number), ...(end ? [Number(end)] : [])] as StoryVerse;

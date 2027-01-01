@@ -1,6 +1,6 @@
-// The pictures of the stories, and of the days, the events, the prophecies, the parallels
-// and the lives: each has a scene and the verse it shows, the page of a story has both in its
-// band, and the words stay off the motif. How a scene is written: docs/claude/historiebilder.md.
+// The pictures of the stories, and of the days, the events, the prophecies, the parallels,
+// the lives and the important words: each has a scene and the verse it shows, the page of a
+// story has both in its band, and the words stay off the motif. How a scene is written: docs/claude/historiebilder.md.
 // That everything in free-bible has one is asked in scripts/check-drawings.ts: what is new is
 // shown without, and must not stop anything.
 
@@ -10,6 +10,7 @@ import { createApp } from '../src/app.ts';
 import { getReadingTextsWithSlots, initBooks } from '../src/lib/bible.ts';
 import { churchDayOn, pictureOf } from '../src/lib/church-year.ts';
 import { chapterPicture, drawn, pictureSvg } from '../src/lib/chapter-pictures.ts';
+import { PAGE_BOOK } from '../src/lib/covers.ts';
 import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { lifePictures } from '../src/lib/life-pictures.ts';
@@ -74,8 +75,8 @@ describe('the pictures', () => {
   test('the verse is in the Bible', () => {
     const wrong = own.filter(({ kind, id }) => {
       const [book, chapter, verse, end = verse] = scenePicture(kind, id)!.verse;
-      // Susanna is not in our Bible: her picture has the colour of the book, and no verse.
-      if (id === 'susanna-frikjennes-av-daniel') return chapter !== undefined;
+      // Susanna is not in our Bible, and an important word is in many verses: the picture has the colour of the book, and no verse.
+      if (kind === 'words' || id === 'susanna-frikjennes-av-daniel') return chapter !== undefined || !verseCounts[book];
       return !(verse >= 1 && verse <= end && end <= (verseCounts[book]?.[chapter - 1] ?? 0));
     });
     expect(wrong.map(({ name }) => name)).toEqual([]);
@@ -109,6 +110,7 @@ describe('the pictures', () => {
         expect(sceneBand('events', id, 7), id).toEqual({ book: 7 });
         expect(String(ScenePicture({ kind: 'events', id, book: 7 })), id).toContain('#cover-7"');
       }
+      expect(String(ScenePicture({ kind: 'words', id: 'not-drawn-yet' }))).toContain(`#cover-${PAGE_BOOK.words}"`);
       for (const slug of ['not-drawn-yet', 'with-a-mistake', 'constructor']) {
         expect(storyPicture(slug), slug).toBeNull();
         expect(storyBand(slug, 7), slug).toEqual({ book: 7 });

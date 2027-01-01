@@ -14,7 +14,7 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { getAllDays, getAllStories, getAllThemes, getGospelParallels, getProphecies, getTimelineEventsWhere, themeTitle } from '../src/lib/bible.ts';
+import { getAllDays, getAllStories, getAllThemes, getDictionaryList, getGospelParallels, getProphecies, getTimelineEventsWhere, themeTitle } from '../src/lib/bible.ts';
 import { bookName, booksData } from '../src/lib/books-data.ts';
 import { chapterPicture, pictureSvg } from '../src/lib/chapter-pictures.ts';
 import { coverVerse } from '../src/lib/covers.ts';
@@ -40,7 +40,7 @@ const SOURCES = [
   'public/css/covers.css', 'public/css/people.css', 'public/css/sky.css', 'public/js/chapter-lines.js',
   'src/lib/person-pictures.json', 'src/lib/cover-verses.json', 'src/lib/theme-pictures.json', 'src/views/tribe-signs.ts', 'src/views/person.tsx', 'scripts/export-graphics.ts',
   'src/views/icons.tsx', 'src/views/chapter-figures.tsx', 'public/css/figures.css', 'scripts/export-figures.ts',
-  'public/img/scenes.svg', 'public/css/scenes.css', 'src/lib/story-pictures.json', 'src/lib/scene-pictures.json', 'src/lib/story-pictures.ts', 'src/lib/scene-parts.json', 'src/lib/scene-looks.ts', 'src/lib/scene-things.ts',
+  'public/img/scenes.svg', 'public/css/scenes.css', 'src/lib/story-pictures.json', 'src/lib/scene-pictures.json', 'src/lib/word-pictures.json', 'src/lib/story-pictures.ts', 'src/lib/scene-parts.json', 'src/lib/scene-looks.ts', 'src/lib/scene-things.ts',
   'src/lib/walk-stops.ts', 'src/lib/walk.ts', 'src/views/walk-gates.ts', 'public/js/walk-world.js', 'public/js/walk-scenery.js', 'scripts/export-walk.ts',
   'src/lib/walk-tales.ts', ...Object.keys(TALES).flatMap((id) => [`public/img/tales/${id}.svg`, `public/js/tales/${id}.js`]),
 ];
@@ -263,6 +263,8 @@ export async function drawings(): Promise<(Drawn & { svg: string })[]> {
     ['prophecies', 'prophecy', new Map((await getProphecies('en')).map((prophecy) => [prophecy.id, prophecy.title]))],
     ['parallels', 'parallel', new Map((await getGospelParallels('en')).map((parallel) => [parallel.id, parallel.title]))],
     ['moments', 'moment', new Map()],
+    // The dictionary is in Norwegian only so far.
+    ['words', 'word', new Map((await getDictionaryList('nb')).map((word) => [word.id, word.title]))],
   ];
   for (const [kind, one, title] of titles) {
     for (const [id, line] of Object.entries(sceneLines[kind])) {

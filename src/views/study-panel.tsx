@@ -157,6 +157,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
           <DrillRow id="viktige-ord" title={t('rd.keyWords')} count={data.importantWords.length} line={names(data.importantWords.map((w) => w.word))}>
             {data.importantWords.map((w) => (
               <div class="fl-item">
+                {w.article ? <ScenePicture kind="words" id={w.article.id} cls="person-day" later /> : w.person && <PersonFace id={w.person.id} />}
                 <h3 class="rd-sub">{w.word}</h3>
                 {w.explanation && (
                   <p class="fl-item-note">

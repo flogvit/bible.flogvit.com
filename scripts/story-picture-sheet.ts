@@ -3,6 +3,7 @@
 //
 //   bun scripts/story-picture-sheet.ts parts > sheet.html                      every part, with its name
 //   bun scripts/story-picture-sheet.ts jesu-fodsel david-og-goliat > sheet.html   the stories as they are
+//   bun scripts/story-picture-sheet.ts words/pakt events/pentecost > sheet.html   and the others, by their kind
 //   bun scripts/story-picture-sheet.ts '9.17.40-49|haze /tents david.sling:young@52 goliat.guard+spear@104*1.2' > sheet.html
 //   bun scripts/story-picture-sheet.ts figure jesus.bless                      one figure for a drawing of its own (themes.svg):
 //                                                                              60 high, the foot in 0 0, its colours written in
@@ -15,7 +16,7 @@ import { join } from 'node:path';
 import { heads, hand, over, parts, poses } from '../src/lib/scene-parts.json' with { type: 'json' };
 import { LOOKS } from '../src/lib/scene-looks.ts';
 import { THINGS } from '../src/lib/scene-things.ts';
-import { scene, sceneSvg, storyLines } from '../src/lib/story-pictures.ts';
+import { scene, sceneLine, sceneLines, sceneSvg, storyLines, type SceneKind } from '../src/lib/story-pictures.ts';
 
 const asked = process.argv.slice(2);
 if (asked.length === 0) {
@@ -41,6 +42,13 @@ function picture(line: string, name: string): string {
   }
 }
 
+/** What is asked for: a line, a story, something of another kind, or a part alone. */
+function lineOf(it: string): string {
+  const [kind, id] = it.split('/') as [SceneKind, string?];
+  if (it.includes('|')) return it;
+  return id && Object.hasOwn(sceneLines, kind) ? sceneLine(kind, id) : (storyLines[it] ?? `1.1.1|${it}`);
+}
+
 const of = (kind: string) => Object.keys(parts).filter((id) => id.startsWith(kind)).map((id) => id.slice(2));
 const LYING = Object.entries(parts).filter(([, part]) => 'back' in part || 'lying' in part).map(([id]) => id.slice(2));
 /** Heading, names, and the line that shows one of them. */
@@ -61,7 +69,7 @@ const PARTS: [string, string[], (name: string) => string][] = [
 
 const body = asked[0] === 'parts'
   ? PARTS.map(([heading, names, line]) => `<h2>${escaped(heading)}</h2><main>${names.map((name) => picture(`1.1.1|${line(name)}`, name)).join('')}</main>`).join('')
-  : `<main>${asked.map((it) => picture(it.includes('|') ? it : (storyLines[it] ?? `1.1.1|${it}`), it)).join('')}</main>`;
+  : `<main>${asked.map((it) => picture(lineOf(it), it)).join('')}</main>`;
 const css = ['covers', 'people', 'scenes'].map((file) => readFileSync(join(import.meta.dir, `../public/css/${file}.css`), 'utf8')).join('\n');
 const width = asked[0] === 'parts' ? 120 : 480;
 process.stdout.write(`<!doctype html><html lang="en"><meta charset="utf-8"><title>Pictures of stories</title><style>${css}
