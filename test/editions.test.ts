@@ -20,7 +20,8 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 // CC BY 4.0, og kravet forplanter seg til oversettelsene som bygger på den).
 
 const app = createApp();
-const editions = await getBibleEditions();
+// The files run at the same time, in one database: edition-import.test.ts has two of its own there for a moment.
+const editions = (await getBibleEditions()).filter((e) => !e.id.endsWith('-test'));
 const strip = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 
 describe('/oversettelser', () => {
