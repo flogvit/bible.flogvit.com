@@ -24,7 +24,7 @@ const r = new Hono<AppEnv>();
 function inSentence({ title, introduction, sections }: DictionaryData): string {
   const small = title.charAt(0).toLocaleLowerCase(currentIntlTag()) + title.slice(1);
   const text = ` ${[introduction, ...sections.map((s) => s.description)].join(' ')}`;
-  return new RegExp(`(?<!\\p{L})${small.split(' ')[0]!.replace(/[^\p{L}]/gu, '.')}(?!\\p{L})`, 'u').test(text) ? small : title;
+  return new RegExp(`(?<!\\p{L})${small.split(' ')[0]!.replace(/[^\p{L}]/gu, '.')}(en|et|ene|n|t)?(?!\\p{L})`, 'u').test(text) ? small : title;
 }
 
 /** How many stand on the first page, before a letter or a search is chosen. */
