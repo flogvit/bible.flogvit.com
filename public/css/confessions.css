@@ -6,6 +6,17 @@
 /* One confession: the sentences are the page, and the verses are there for the one who asks. */
 .cf-part { margin-top: 18px; scroll-margin-top: calc(var(--header-h, 3.5rem) + 12px); }
 .cf-text { margin: 0; font-family: var(--font-serif); font-size: 1.3125rem; line-height: 1.5; overflow-wrap: anywhere; hyphens: auto; }
+.cf-heading { margin: 26px 0 0; font-size: 1.1875rem; line-height: 1.3; overflow-wrap: anywhere; }
+.cf-question { margin: 10px 0 2px; font-weight: 600; font-size: 1.0625rem; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+.cf-heading + .cf-text { margin-top: 6px; }
+/* The answer belongs to what stands above it: «What does this mean?» */
+.cf-part.is-answer { margin-top: 4px; }
+.cf-part.is-answer .cf-text { font-size: 1.1875rem; }
+.cf-under { margin: 6px 0 0; line-height: 1.5; color: var(--ink-2); }
+.cf-contents { margin-top: 18px; }
+.cf-preface { margin-top: 18px; }
+.cf-preface .cf-part { margin-top: 14px; }
+.cf-preface .cf-text { font-size: 1.125rem; }
 .cf-west { margin: 6px 0 0; padding-left: 12px; border-left: 3px solid var(--line); font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
 .cf-verses > summary { display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; line-height: 1.4; font-weight: 600; color: var(--accent); cursor: pointer; }
 .cf-verses[open] { margin-bottom: 20px; }
@@ -13,16 +24,25 @@
 
 /* Side by side: one column each where there is room, and below each other on a phone. */
 .cf-choose { margin-top: 14px; }
+.cf-choose > p { margin: 0; line-height: 1.5; color: var(--ink-2); }
+.cf-choose h2 { margin: 14px 0 0; font-family: var(--font-ui); font-size: 0.9375rem; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
+.fl-chip.is-full { border-style: dashed; color: var(--ink-2); cursor: default; }
 .cf-row { padding-top: 30px; scroll-margin-top: var(--header-h, 3.5rem); }
 .cf-row > h2 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 1.4375rem; line-height: 1.2; overflow-wrap: anywhere; }
 .cf-cell { min-width: 0; padding-top: 14px; }
-.cf-cell h3 { margin: 0; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
-.cf-cell h3 a { display: inline-block; padding: 4px 0; color: var(--accent); text-decoration: none; }
+.cf-cell .cf-heading { margin-top: 18px; font-size: 1.0625rem; }
+.cf-cell p.cf-question { margin-top: 8px; font-size: 1rem; }
+.cf-of { margin: 0; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; line-height: 1.35; letter-spacing: 0; }
+.cf-of a { display: inline-block; padding: 4px 0; color: var(--accent); text-decoration: none; }
 .cf-cell p { margin: 4px 0 0; font-size: 1.0625rem; line-height: 1.55; overflow-wrap: anywhere; hyphens: auto; }
 .cf-cell .cf-west { font-size: 0.9375rem; }
 .cf-cell.is-silent p { font-size: 0.9375rem; color: var(--ink-2); }
 @media (max-width: 59.99em) { .cf-cell.is-silent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .cf-cell.is-silent p { margin: 0; } }
 @media (min-width: 60em) {
   .cf-cells { display: grid; grid-template-columns: repeat(var(--cf-n), minmax(0, 1fr)); column-gap: 40px; }
-  .cf-choose { flex-wrap: wrap; overflow: visible; }
+  .cf-choose .fl-chips, .cf-contents { flex-wrap: wrap; overflow: visible; }
+  /* What only one of them speaks of gets the room of a page, and not one narrow column. */
+  .cf-row.is-alone .cf-cells { grid-template-columns: minmax(0, 44rem); }
+  .cf-row.is-alone .is-silent { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .cf-row.is-alone .is-silent p { margin: 0; }
 }

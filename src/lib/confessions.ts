@@ -5,11 +5,20 @@ import { getSql } from './db.ts';
 import { contentLanguageChain, currentContentLanguage } from './lang.ts';
 
 /** What a sentence is about, in the order the confessions are put side by side. */
-export const SUBJECTS = ['gud', 'jesus', 'fodsel', 'dod', 'dodsriket', 'oppstandelse', 'himmelfart', 'gjenkomst', 'anden', 'kirken', 'tilgivelse', 'de-dodes-oppstandelse', 'evig-liv', 'treenigheten', 'troen'] as const;
+export const SUBJECTS = ['gud', 'jesus', 'fodsel', 'dod', 'dodsriket', 'oppstandelse', 'himmelfart', 'gjenkomst', 'anden', 'kirken', 'tilgivelse', 'de-dodes-oppstandelse', 'evig-liv', 'budene', 'bonnen', 'dapen', 'skriftemal', 'nattverden', 'hverdagen', 'dagen', 'treenigheten', 'troen'] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
+/** The churches the confessions belong to, in the order they are listed. */
+export const TRADITIONS = ['felles', 'luthersk'] as const;
+export type Tradition = (typeof TRADITIONS)[number];
+
 export interface ConfessionPart {
-  subject: Subject;
+  /** None in a preface, which is not put side by side with anything. */
+  subject?: Subject;
+  /** What stands above it: «The first commandment». */
+  heading?: string;
+  /** The question it answers, in a catechism. */
+  question?: string;
   text: string;
   /** What is said in the West, where east and west differ. */
   west?: string;
@@ -23,13 +32,14 @@ export interface Confession {
   language: string;
   title: string;
   alsoCalled: string[];
-  tradition: 'felles';
+  tradition: Tradition;
   /** What they are in order by. `when` is what the reader sees. */
   year: number;
   when: string;
-  original: { language: 'la' | 'el'; edition: string };
+  original: { language: 'la' | 'el' | 'de'; edition: string };
   introduction: string;
-  sections: { title: string; parts: ConfessionPart[] }[];
+  /** `lead` stands under the title. A preface is folded, so the page opens with the text itself. */
+  sections: { title: string; lead?: string; preface?: true; parts: ConfessionPart[] }[];
 }
 
 /** Every confession, the oldest first, each in the nearest language it is written in. */
