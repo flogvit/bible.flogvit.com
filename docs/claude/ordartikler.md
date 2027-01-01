@@ -20,3 +20,4 @@ Test: `test/dictionary.test.ts`.
 - The list (#639) is made for about 2,000: the 40 most used, a search (`?q=`) and one page per letter
   (`/viktige-ord/bokstav/P`). `getDictionaryList()` reads every article, about 70 ms at 1,000: a page that
   needs a few passes their ids.
+- A word that is a person with a page has no article: `important_words.person` leads to `/personer/<id>`.

@@ -87,6 +87,14 @@ describe('the ways to an article', () => {
     }
   });
 
+  test('a word that is a person leads to the page of that person, in every language', async () => {
+    const [row] = (await getSql()`SELECT book_id, chapter, person FROM important_words WHERE language = 'nb' AND person = 'david' ORDER BY book_id, chapter LIMIT 1`) as { book_id: number; chapter: number; person: string }[];
+    const names = await Promise.all(LOCALES.map(async (l) => (await getImportantWords(row!.book_id, row!.chapter, l)).find((w) => w.person?.id === 'david')?.person?.name));
+    expect(names.filter(Boolean).length).toBeGreaterThanOrEqual(3);
+    const gone = (await getSql()`SELECT DISTINCT w.person FROM important_words w LEFT JOIN persons p ON p.name = w.person WHERE w.person IS NOT NULL AND p.name IS NULL`) as unknown[];
+    expect(gone).toEqual([]);
+  });
+
   test('a search for the word has it at the top, on the page and while one types', async () => {
     const found = await html('/nb/sok?q=pakt');
     expect(found.slice(found.indexOf('sr-tiles'), found.indexOf('sr-row'))).toContain(`${WORDS_PATH}/pakt`);

@@ -480,15 +480,17 @@ export async function getImportantWords(
 ): Promise<ImportantWord[]> {
   const sql = getSql();
   const words = await inLanguage(lang, (language) => sql`
-    SELECT word, explanation, article FROM important_words
+    SELECT word, explanation, article, person FROM important_words
     WHERE book_id = ${bookId} AND chapter = ${chapter} AND language = ${language}
     ORDER BY id
-  ` as Promise<{ word: string; explanation: string; article: string | null }[]>);
+  ` as Promise<{ word: string; explanation: string; article: string | null; person: string | null }[]>);
   const articles = await getDictionaryList(lang, words.flatMap((w) => w.article ?? []));
   // An article the reader's language does not have is not promised.
-  return words.map(({ article, ...word }) => {
+  const people = await Promise.all([...new Set(words.flatMap((w) => w.person ?? []))].map((id) => getPersonData(id, lang)));
+  return words.map(({ article, person, ...word }) => {
     const found = articles.find((a) => a.id === article);
-    return found ? { ...word, article: { id: found.id, title: found.title } } : word;
+    const who = people.find((p) => p && p.id === person);
+    return { ...word, ...(found && { article: { id: found.id, title: found.title } }), ...(who && { person: { id: who.id, name: who.name } }) };
   });
 }
 
@@ -497,6 +499,8 @@ export interface ImportantWord {
   explanation: string;
   /** The article that says more about it (#614). */
   article?: { id: string; title: string };
+  /** The person the word is (#639). */
+  person?: { id: string; name: string };
 }
 
 /** An article about an important word (#614): free-bible's `generate/dictionary/<language>/<id>.json`. */

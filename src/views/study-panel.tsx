@@ -164,6 +164,7 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
                   </p>
                 )}
                 {w.article && <a class="fl-link" href={lhref(`/viktige-ord/${w.article.id}`)}>{t('words.more', { word: w.article.title })}</a>}
+                {w.person && <a class="fl-link" href={lhref(`/personer/${w.person.id}`)}>{t('words.more', { word: w.person.name })}</a>}
               </div>
             ))}
             {data.importantWords.some((w) => w.article) && <AllLink href="/viktige-ord">{allOf(t, t('rd.keyWords'))}</AllLink>}

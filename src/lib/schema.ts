@@ -153,6 +153,7 @@ export const TABLES: string[] = [
     word VARCHAR(255) NOT NULL,
     explanation TEXT NOT NULL,
     article VARCHAR(100) NULL,
+    person VARCHAR(100) NULL,
     ${LANG},
     INDEX idx_important_words_chapter (book_id, chapter, language)
   ) ENGINE=InnoDB ${CS}`,
@@ -1101,6 +1102,10 @@ async function runMigrations(sql: SQL): Promise<void> {
   // The article that says more about a word in the list beside a chapter (#614).
   if (!(await columnExists(sql, 'important_words', 'article'))) {
     await sql.unsafe('ALTER TABLE important_words ADD COLUMN article VARCHAR(100) NULL').simple();
+  }
+  // The person the word is, when it is one (#639).
+  if (!(await columnExists(sql, 'important_words', 'person'))) {
+    await sql.unsafe('ALTER TABLE important_words ADD COLUMN person VARCHAR(100) NULL').simple();
   }
   // Where an edition is read aloud, chapter by chapter (#587).
   if (!(await columnExists(sql, 'bible_editions', 'audio'))) {
