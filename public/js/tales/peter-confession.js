@@ -22,12 +22,12 @@ export const first = {
 
 export const beats = [
   // «Who do people say the Son of Man is?» They said: «Some say John the Baptist, others Elijah, others again Jeremiah.»
-  { verse: '40.16.13-14', lasts: 13.4, cues: [
+  { verse: '40.16.13-14 41.8.27-28 42.9.18-19', lasts: 13.4, cues: [
     [`jesus peter ${NAMES.join(' ')}`, 0, 0, { up: 1 }], ['jesus', 0, 2.2, { dx: 38 }, 'even'], ['peter', 0, 2.4, { dx: -44 }, 'even'], ...NAMES.map((name) => [name, 0, 2.3, { dx: WITH[name][1] }, 'even']), [`jesus peter ${NAMES.join(' ')}`, 2.4, 0, { pose: 'stands' }], ['jesus', 2.8, 0, { pose: 'asks', face: -1 }], ['philip thomas', 2.8, 0, { face: -1 }],
     ...GUESSES.flatMap(([bubble, who, at]) => [[who, at, 0, { pose: 'says' }], [bubble, at + 0.2, 0, { up: 1, show: 1 }], [bubble, at + 0.2, 0.5, { size: 1 }, 'pop'], [bubble, at + 2, 1.8, { y: -330 }], [bubble, at + 2.4, 1.2, { show: 0 }], [who, at + 2, 0, { pose: 'stands' }]]), ['jesus', 5, 0, { pose: 'stands' }],
   ] },
   // «But you, who do you say that I am?» Then Simon Peter answered: «You are the Messiah, the Son of the living God!»
-  { verse: '40.16.15-16', lasts: 13.6, cues: [
+  { verse: '40.16.15-16 41.8.29 42.9.20', lasts: 13.6, cues: [
     ['guess-1 guess-2 guess-3', 0.4, 0, { up: 0 }], ['jesus', 0.4, 0, { pose: 'asks' }], [NAMES.join(' '), 1.4, 0, { pose: 'still' }, 'smooth', 0.24], ['peter', 1.8, 0, { pose: 'thinks' }], ['jesus', 2.4, 0, { pose: 'stands' }], ['world', 1.4, 1.6, { night: 0.12 }], ['peter', 4.8, 0, { pose: 'stands', face: 1 }], ['peter', 4.8, 0.7, { dx: -30, z: 0.2 }], ['peter', 5.8, 0, { pose: 'answers' }], ['peter', 5.8, 0.16, { y: -8 }, 'out'], ['peter', 5.96, 0.2, { y: 0 }, 'fall'],
     ['answer', 6.2, 0, { up: 1, show: 1 }], ['answer', 6.2, 0.7, { size: 1.26 }, 'pop'], ['glow', 6.4, 0, { up: 1 }], ['glow', 6.4, 1.8, { size: 1.5, show: 0.9 }], ['world', 6.2, 1.2, { night: -0.05 }], [NAMES.join(' '), 7, 0, { pose: 'stands' }, 'smooth', 0.16], [NAMES.join(' '), 7, 0.2, { y: -6 }, 'smooth', 0.16], [NAMES.join(' '), 7.2, 0.2, { y: 0 }, 'fall', 0.16], ['jesus', 9, 0, { pose: 'blesses' }], ['jesus', 9, 0.8, { dx: 46, z: 0.22 }], ['peter', 9.4, 0, { pose: 'stands' }], ['answer', 11.4, 0.8, { show: 0, size: 0.6 }], ['glow', 11.4, 1.2, { show: 0 }],
   ] },

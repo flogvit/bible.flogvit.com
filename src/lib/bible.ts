@@ -2626,6 +2626,18 @@ export async function getAllStories(lang = currentContentLanguage()): Promise<St
   ` as Promise<Story[]>);
 }
 
+/** What a few stories are called, each in the nearest language it is written in. The list of all of them is ten megabytes to keep (#616). */
+export async function getStoryTitles(slugs: readonly string[], lang = currentContentLanguage()): Promise<Map<string, string>> {
+  if (slugs.length === 0) return new Map();
+  const chain = contentLanguageChain(lang);
+  const marks = (of: readonly string[]) => of.map(() => '?').join(', ');
+  const rows = (await getSql().unsafe(
+    `SELECT slug, title, language FROM stories WHERE slug IN (${marks(slugs)}) AND language IN (${marks(chain)})`, [...slugs, ...chain],
+  )) as { slug: string; title: string; language: string }[];
+  const nearest = rows.sort((a, b) => chain.indexOf(a.language) - chain.indexOf(b.language));
+  return new Map(nearest.toReversed().map(({ slug, title }) => [slug, title]));
+}
+
 /** Whether the stories are translated to exactly this language, not only to one it falls back to. */
 export async function hasStoriesIn(language: string): Promise<boolean> {
   return (await getSql()`SELECT 1 FROM stories WHERE language = ${language} LIMIT 1`).length > 0;

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- The empty ring round him. bun scripts/tale-drawings.ts leper puts it with the rest. -->
+<g id="ring">
+  <g data-part="all" data-at="0 0"><ellipse cx="0" cy="0" rx="112" ry="21" fill="#3b3440" opacity=".26"/><ellipse cx="0" cy="0" rx="92" ry="16" fill="#3b3440" opacity=".18"/><ellipse cx="0" cy="0" rx="112" ry="21" fill="none" stroke="#4d4352" stroke-width="2.4" stroke-dasharray="9 8" opacity=".55"/></g></g>
+</svg>

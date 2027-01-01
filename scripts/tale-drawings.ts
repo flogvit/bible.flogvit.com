@@ -10,6 +10,11 @@
 //     'arkcovenant@80,96 priest.walk@40'          several of them as one: 80,110 is the foot
 //     'david-goliath/lion'                        a drawing from another story
 //
+// What somebody says or thinks is a bubble, with its tip at 0 0 and a limb for each thing in it (`m1`, `m2` …):
+//
+//     says: 'farmer.walk #coin !#house'           `!` has a line through it, and `>` is an arrow
+//     thinks: 'king@40&man.kneel@90'              `&` puts several in one. `tail` is `left`, `right` or `middle`
+//
 // One without `is` is drawn for this story alone, in assets/tales/<stop>.svg: `<g id="wall">` with
 // a `<g data-part="tower" data-at="0 -90">` for each limb that moves by itself, and where that turns.
 // 0 0 is the foot on the ground, 200 is half the width of the picture, and a grown man is 156 high.
@@ -26,7 +31,8 @@ const ROOT = join(import.meta.dir, '..');
 /** A picture of a story is 160 wide. As large as this, a grown man is a third of the height of the screen. */
 const UNIT = 2;
 
-type Cast = Record<string, { is?: string | Record<string, string>; like?: string }>;
+interface Bubble { says?: string; thinks?: string; tail?: 'left' | 'right' | 'middle' }
+type Cast = Record<string, { is?: string | Record<string, string>; like?: string } & Bubble>;
 interface Limb { part: string; pose?: string; at?: [number, number]; svg: string }
 
 export const taleOf = async (id: string) => (await import(join(ROOT, `public/js/tales/${id}.js`))) as { cast: Cast; beats: { verse?: string }[] };
@@ -74,6 +80,31 @@ function limbsOfLine(line: string, name: string): Limb[] {
   return limbs;
 }
 
+const PAPER = ['#fff6dc', '#efdfb8'] as const;
+/** So wide and high is the place of each thing in a bubble, and it is made as large as it can be there. */
+const ROOM = { wide: 54, high: 70 };
+function bubble({ says, thinks, tail = 'left' }: Bubble, painted: (svg: string) => string): string {
+  const words = (says ?? thinks)!.split(' ');
+  const [w, h, lift] = [words.length * (ROOM.wide + 6) + 24, ROOM.high + 22, thinks ? 46 : 24];
+  const [x, y] = [tail === 'left' ? -38 : tail === 'right' ? 38 - w : -w / 2, -lift - h];
+  const box = (from: number, fill: string) => `<path d="M${from} ${y}H${x + w - 20}a20 20 0 0 1 20 20V${y + h - 20}a20 20 0 0 1 -20 20H${from}${from > x + 20 ? `a26 26 0 0 0 14 -24V${y + 24}a26 26 0 0 0 -14 -24` : `a20 20 0 0 1 -20 -20V${y + 20}a20 20 0 0 1 20 -20`}Z" fill="${fill}"/>`;
+  const tip = thinks
+    ? `<circle cx="0" cy="-6" r="5" fill="${PAPER[0]}"/><circle cx="${tail === 'right' ? -7 : 7}" cy="-25" r="9" fill="${PAPER[0]}"/>`
+    : `<path d="M-9 ${y + h - 3}L0 0L${tail === 'right' ? '-26' : '26'} ${y + h - 3}Z" fill="${PAPER[0]}"/>`;
+  const things = words.map((word, i) => {
+    const middle = Math.round(x + 12 + (ROOM.wide + 6) * (i + 0.5));
+    const not = word.startsWith('!');
+    const line = word.replace(/^!/, '').replaceAll('&', ' ');
+    const fit = `${middle - ROOM.wide / 2} ${y + 11} ${ROOM.wide} ${ROOM.high}`;
+    const inside = line === '>'
+      ? `<path d="M${middle - 20} ${y + h / 2 - 7}h20v-12l24 19l-24 19v-12h-20z" fill="#e0862a"/>`
+      : `<g data-fit="${fit}"><g transform="${FOOT}">${painted(sceneSvg(scene(`1.1.1|${line}`).parts))}</g></g>`;
+    const through = not ? `<path d="M${middle - 24} ${y + h - 15}L${middle + 24} ${y + 15}" stroke="#b3372b" stroke-width="8" stroke-linecap="round" fill="none"/>` : '';
+    return `<g data-part="m${i + 1}" data-at="${middle} ${y + h / 2}">${inside}${through}</g>`;
+  });
+  return `<g data-part="bubble" data-at="0 0">${tip}${box(x + 20, PAPER[0])}${box(x + w - 26, PAPER[1])}</g>${things.join('')}`;
+}
+
 const attribute = (name: string, value: string | undefined) => (value ? ` ${name}="${value}"` : '');
 /** A flat that another story has, as it stands in its file. */
 function borrowed(from: string, name: string): string {
@@ -90,7 +121,11 @@ export async function markup(id: string): Promise<{ made: string; ready: Map<str
   const vars = { ...book(Number(beats[0]!.verse?.split('.')[0] ?? 39)), ...CLASSES.get('scene') };
   const ready = new Map<string, string>();
   const made: string[] = existsSync(own(id)) ? [readFileSync(own(id), 'utf8').replace(/<\/?svg[^>]*>|<!--[^]*?-->/g, '').trim()] : [];
-  for (const [name, { is }] of Object.entries(cast)) {
+  for (const [name, { is, ...its }] of Object.entries(cast)) {
+    if (its.says || its.thinks) {
+      made.push(`<g id="${name}">${bubble(its, (svg) => still(withSymbols(svg, 'things'), vars))}</g>`);
+      continue;
+    }
     if (!is) continue;
     if (typeof is === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(is)) {
       ready.set(name, borrowed(is, name));
@@ -117,6 +152,13 @@ export const byHand = async (id: string) => !existsSync(own(id)) && !Object.valu
 function measured(markup: string): [id: string, flat: string][] {
   document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" style="overflow:visible">${markup}</svg>`;
   const round = (v: number) => Math.round(v * 10) / 10;
+  for (const one of document.querySelectorAll<SVGGElement>('[data-fit]')) {
+    const [x, y, w, h] = one.dataset.fit!.split(' ').map(Number) as [number, number, number, number];
+    const is = one.getBBox();
+    const k = Math.min(w / is.width, h / is.height);
+    one.setAttribute('transform', `translate(${round(x + w / 2 - (is.x + is.width / 2) * k)} ${round(y + h / 2 - (is.y + is.height / 2) * k)}) scale(${Math.round(k * 1000) / 1000})`);
+    one.removeAttribute('data-fit');
+  }
   return [...document.querySelectorAll('body > svg > g')].map((flat) => {
     const limbs = [...flat.children].some((child) => child.hasAttribute('data-part')) ? ([...flat.children] as SVGGElement[]) : null;
     if (limbs?.some((limb) => !limb.hasAttribute('data-part'))) throw new Error(`${flat.id}: something is outside the limbs`);

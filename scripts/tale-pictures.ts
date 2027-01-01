@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
+import { TALES } from '../src/lib/walk-tales.ts';
 import { Chrome, type Page } from '../test/chrome-cdp.ts';
 import { startServer } from '../test/test-server.ts';
 
@@ -94,7 +95,10 @@ const server = startServer({ idleTimeout: 60, fetch: (req) => app.fetch(req) });
 async function shots(size: typeof PHONE, wanted: (lasts: number[]) => string[]): Promise<Shot[]> {
   const page: Page = await chrome.open('about:blank');
   await page.setViewport(size);
-  await page.navigate(`${server.url.origin}/nb/tidslinje/vandring#${id}`);
+  // One without a stop is told on the page about it.
+  const { beside } = TALES[id!] ?? {};
+  await page.navigate(`${server.url.origin}/nb/${beside ? `historier/${beside.story}#se` : `tidslinje/vandring#${id}`}`);
+  for (let i = 0; i < 80 && !(await page.evaluate(() => 'tellAt' in (document.querySelector('.watch-window .walk, [data-walk]') ?? {}))); i++) await Bun.sleep(100);
   // A mistake in the story is told here: the road goes on without it.
   await page.evaluate(() => {
     const wrong = ((window as unknown as { wrong: string[] }).wrong = [] as string[]);
@@ -102,7 +106,7 @@ async function shots(size: typeof PHONE, wanted: (lasts: number[]) => string[]):
     console.error = (...what: unknown[]) => (wrong.push(what.map((it) => (it instanceof Error ? it.stack : String(it))).join(' ')), said(...what));
     addEventListener('unhandledrejection', (e) => wrong.push(String((e as unknown as { reason: Error }).reason?.stack)));
   });
-  const tell = (second: number) => page.evaluate((id: string, second: number) => (document.querySelector('[data-walk]') as unknown as { tellAt(id: string, second: number): Promise<{ starts: number[]; end: number }> }).tellAt(id, second), id!, second);
+  const tell = (second: number) => page.evaluate((id: string, second: number) => (document.querySelector('.watch-window .walk, [data-walk]') as unknown as { tellAt(id: string, second: number): Promise<{ starts: number[]; end: number }> }).tellAt(id, second), id!, second);
   const { starts, end } = await tell(0);
   const lasts = starts.map((from, i) => (starts[i + 1] ?? end) - from);
   await Bun.sleep(900);

@@ -1,6 +1,6 @@
 ---
 name: vandringshistorie
-description: Hvordan ett stopp på vandringen gjennom tiden (/tidslinje/vandring) får historien det folder seg ut til, fra bibelteksten til ferdig PR. Les når Vegard sier «lag neste historie på vandringen» eller «lag historien om <stopp>», og før du endrer en historie som finnes.
+description: Hvordan ett stopp på vandringen gjennom tiden (/tidslinje/vandring) får historien det folder seg ut til, eller en lignelse eller et mirakel uten stopp blir til en historie som kan ses på siden om det, fra bibelteksten til ferdig PR. Les når Vegard sier «lag neste historie på vandringen» eller «lag historien om <stopp>», og før du endrer en historie som finnes.
 ---
 
 # Ett stopp blir en historie
@@ -28,6 +28,11 @@ Linja der sier hvor stor historien er, hva den handler om, og hva du må passe p
 | stor | 6–9 | 45–70 |
 | kort | 3–5 | 20–40 |
 | øyeblikk | 1–2 | 8–15 |
+
+**En historie uten stopp** (en lignelse, et mirakel som ikke er på tidslinja) lages på samme måte. Fila
+sier selv hvor den hører til: `export const beside = { story, verse, sky, land }`, se «A story beside the road»
+i `docs/claude/vandring.md`. Står den i flere evangelier, har hvert bilde verset i hvert av dem. Linja
+om den skrives nederst i `docs/claude/vandring-historier.md`.
 
 ## 2. Les teksten
 
@@ -69,7 +74,8 @@ I `cast` sier `is` hva hver figur er laget av. Se etter i denne rekkefølgen:
    Josef i fengselet, og `josef-gt.stand:linen/saffron,royal` er han som farao setter over landet.
 2. **Det andre historier har**: tabellen øverst i `docs/claude/vandring-historier.md`, og
    `bun scripts/tale-pictures.ts drawings` for å se alt. Lån med `is: 'jericho/house'`. Hele
-   byen med mur og hus ligger i `walk-kit.js`.
+   byen med mur og hus ligger i `walk-kit.js`. Skriv folk med `acts('peter', 'stands walks begs')` derfra framfor å
+   føre opp hver stilling.
 3. **Tegn selv**, i `assets/tales/<stopp>.svg`, bare det historien handler om: muren,
    fisken, kjempen. Det er der den blir sin egen.
 
@@ -90,8 +96,8 @@ de egne tegningene er endret.
 - La ting begynne litt etter hverandre (det siste tallet i en linje). Ingenting reiser seg
   samtidig.
 - `moves()` er for det som går hele tiden og det som er for raskt for en liste.
-- **Det noen sier, er en boble med to–tre små tegninger i** (`resurrection/tell`,
-  `joseph-pharaoh-dreams/asks`). Husker noen noe, går kameraet inn i bobla, og så er vi der.
+- **Det noen sier, er en boble med to–tre små tegninger i.** Den tegnes ikke: skriv den i `cast`, som
+  `says: '#bread > !#bread'` (se `docs/claude/vandring.md`), og åpne den med `says()` fra `walk-kit.js`. Husker noen noe, går kameraet inn i bobla, og så er vi der.
 - **Tid som går, må synes**: sola går én gang over himmelen for hvert år (`joseph-pharaoh-dreams`),
   og dagen blir kveld mens de roper (`elijah-baal`).
 - Sier teksten sju, så tegn sju, og la dem kunne telles. Er det for mange til det, så la det synes at de
@@ -118,6 +124,8 @@ runder, og se i stort på alt som faller, åpner seg eller bytter sted.
 - **Ligner noe på noe det ikke er?** Se bare på omrisset. Hårlokker ble til biller, et bart tre
   bak et hode ble til gevir, rød vin i et sår ble til blod, og et tau som skulle hjelpe Josef opp,
   ble en løkke rundt halsen hans.
+- Når bakken helt ned til knappene på en telefon? `ridge` og `groves` fra `prodigal-son` gjør ikke
+  det alene: ta med `track` (`z: 0.66`), og løft og legg ned alle tre sammen.
 - Er bakken bred nok når telefonen ligger på siden? Der ser leseren mest til hver kant. Verktøyet sier
   fra om det meste, men ikke om en bakke som er smalere enn husene i samme tegning. Se på høyre kant.
 - Ligger noe viktig under knappen med navnet på perioden, øverst til venstre? Se på den lille telefonen.
@@ -155,9 +163,10 @@ tegningene må være laget av `cast` slik den er nå, og den varer høyst 75 sek
 
 PR-en heter `<English title> unfolds into its story on the walk`. I teksten: bildene fra
 punkt 3, hva som er egne tegninger, valg du er i tvil om, og adressen den kan spilles på
-(`/nb/tidslinje/vandring#<stopp>`). **Vegard godkjenner ved å spille den.** Slå den ikke
-sammen før han har gjort det. Når den er inne, kjøres `scripts/export-graphics.ts`, så de nye
-tegningene kommer til free-bible.
+(`/nb/tidslinje/vandring#<stopp>`). Du godkjenner den selv når du har sett den
+bilde for bilde på telefon, bred skjerm og telefon på siden, og så legges den ut; Vegard retter i
+ettertid (2027-01-01). Kjør `scripts/export-graphics.ts` etter den siste endringen, og få tegningene
+inn i free-bible før utrullingen: testen der ser om de er like.
 
 Lærte du noe neste historie trenger, så rett oppskriften i samme PR. Laget du noe andre kan
 bruke, så legg det i `public/js/walk-kit.js` eller si fra hva tegningen heter.

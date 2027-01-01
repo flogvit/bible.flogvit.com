@@ -23,11 +23,11 @@ export const first = {
 
 export const beats = [
   // He was there alone. The boat was already far from land, and hard pressed by the waves, for the wind was against them.
-  { verse: '40.14.23-24', lasts: 11, cues: [
+  { verse: '40.14.23-24 41.6.46-48', lasts: 11, cues: [
     ['peak prays', 0, 0.5, { up: 1 }], ['wave-3 wave-1 wave-2', 0, 0.4, { up: 1 }], [`${BOAT} ${MEN.join(' ')}`, 0.2, 0.5, { up: 1 }], ['sky', 1, 1.6, 'storm'], ['world', 1, 1.6, { night: 0.32 }], ...[1.6, 3.6, 5.6, 7.6].flatMap((at) => [['boat mast', at, 0.9, { dx: 78 }, 'out'], ['boat mast', at + 0.9, 1.1, { dx: 52 }]]), ['peak', 7.6, 2.4, { y: 30, show: 0.4 }], ['prays', 7.6, 1.6, { show: 0 }], ['peak prays', 10.4, 0, { up: 0 }],
   ] },
   // They cried out in fear. But at once he said to them: «Take heart! It is I. Do not be afraid!»
-  { verse: '40.14.26-27', lasts: 12.4, cues: [
+  { verse: '40.14.26-27 41.6.49-50', lasts: 12.4, cues: [
     ['jesus path', 0.2, 0, { up: 1 }], ['jesus', 0.2, 1, { show: 1 }], ['path', 0.2, 1, { show: 0.8 }], ['jesus', 0.2, 5.6, { dx: -128, z: 0.66, y: 30 }, 'even'], ['path', 0.2, 5.6, { dx: -128, z: 0.62, y: 34 }, 'even'], ['boat mast', 0.4, 2, { dx: 78 }], ['john', 2, 0, { pose: 'sits' }], ['james', 2.6, 0, { pose: 'cries' }], ['andrew', 2.9, 0, { pose: 'cries' }], ['john', 3.1, 0, { pose: 'asks' }], ['peter', 3.3, 0, { pose: 'cries' }], ['world', 0, 0, { at: 'boat', up: 110 }], ['world', 2, 4, { zoom: 1.2 }], ['jesus', 5.8, 0, { pose: 'stands' }], ['jesus', 6.4, 0, { pose: 'calms' }], ['world', 6, 1.6, { night: 0.2 }], ['james andrew', 8, 0, { pose: 'sits' }, 'smooth', 0.3], ['john', 8.6, 0, { pose: 'sits' }], ['peter', 9, 0, { pose: 'stands' }], ['world', 9.4, 1.6, { zoom: 1 }],
   ] },
   // Peter climbed out of the boat and walked on the water towards Jesus. But when he saw the wind, he was afraid, and began to sink.
@@ -40,7 +40,7 @@ export const beats = [
     ['world', 0, 0, { zoom: 1 }], ['grip', 1, 0, { up: 1, y: -160 }], ['grip', 1, 0.7, { show: 1 }], ['grip', 1, 1.6, { size: 1.24, y: -250 }], ['air', 0, 0.8, { rain: 0 }], ['grip', 3.6, 3, { y: -330 }], ['grip', 6.8, 0.8, { show: 0 }], ['billow', 0, 0, { up: 0 }], ['deep', 7.2, 1.2, { show: 0 }], ['peter', 6, 0, { dx: -34, y: 34, pose: 'stands', face: -1 }], ['jesus', 6, 0, { dx: -88, pose: 'stands' }],
   ] },
   // When they had climbed into the boat, the wind died down. Those in the boat fell down before him.
-  { verse: '40.14.32-33', lasts: 13.4, cues: [
+  { verse: '40.14.32-33 41.6.51', lasts: 13.4, cues: [
     ['deep grip', 0, 0, { up: 0 }], ['jesus peter', 0.2, 0, { pose: 'walks', face: 1 }], ['jesus', 0.2, 1.8, { dx: 6, z: 0.46 }, 'even'], ['peter', 0.2, 1.8, { dx: 58, z: 0.46 }, 'even'], ['path', 0.4, 1.6, { show: 0 }], ['jesus peter', 2, 1, { y: -30, z: 0.605, size: 0.76 }], ['peter', 2, 1, { dx: 112 }], ['jesus', 2, 1, { dx: 50 }], ['jesus', 3, 0, { pose: 'stands' }], ['peter', 3, 0, { pose: 'sits', face: -1 }], ['wave-1', 1.4, 3, { y: 240 }], ['wave-2', 1.4, 3, { y: 330 }], ['wave-3', 1.4, 3, { y: 210 }], ['mirror', 1.6, 0, { up: 1 }], ['mirror', 1.6, 2.4, { show: 1 }], ['sky', 1.6, 2.2, 'starry'], ['world', 1.6, 2, { night: 0.1 }], ['james john andrew peter', 5.6, 0, { pose: 'kneels' }, 'smooth', 0.36], ['world', 0, 0, { at: 'boat', up: 90 }], ['world', 6, 4, { zoom: 1.24 }],
   ] },
 ];

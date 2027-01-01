@@ -1,7 +1,7 @@
 // What is seen on the walk through time (#442, docs/claude/vandring.md), for
 // free-bible/graphics: the picture of each stop in its own sky and land, the gates
 // the periods begin with, what stands beside the road and far off, and the figures of
-// the stories that stops unfold into, one file for each way a figure stands. The road
+// the stories, one file for each way a figure stands. The road
 // itself is drawn while the reader walks (public/js/walk.js) and is no picture.
 
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { ART, LANDS, SKIES } from '../public/js/walk-world.js';
 import { bookName, booksData } from '../src/lib/books-data.ts';
 import { PERIOD_BOOK } from '../src/lib/covers.ts';
 import { makeT } from '../src/lib/i18n.ts';
-import { PICTURE, stopPicture } from '../src/lib/walk.ts';
+import { BESIDE, PICTURE, STOPS, stopPicture } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
 import { walkWords } from '../src/lib/walk-words.ts';
 import { gateSvg } from '../src/views/walk-gates.ts';
@@ -54,7 +54,7 @@ function figuresOf(id: string, title: string, file: (title: string, viewBox: str
   const drawings = readFileSync(new URL(`../public/img/tales/${id}.svg`, import.meta.url), 'utf8');
   return drawings.split(/(?=<g id=")/).slice(1).flatMap((flat) => {
     const name = /^<g id="([^"]+)"/.exec(flat)![1]!;
-    if (cast[name]?.is) return [];
+    if (cast[name]?.is || cast[name]?.says || cast[name]?.thinks) return [];
     // A limb is an <svg> with nothing of its kind inside.
     const limbs = [...flat.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)].map(([, tag, inside]) => ({
       poses: /data-pose="([^"]*)"/.exec(tag!)?.[1]?.split(' '), box: /viewBox="([^"]+)"/.exec(tag!)![1]!.split(' ').map(Number) as [number, number, number, number], // They stand upright, as they do until something bends them.
@@ -82,11 +82,16 @@ export async function walk(tools: {
   const { file, still, withSymbols, classOf } = tools;
   const out: (Drawn & { svg: string })[] = [];
   // Outside a request the words are English, as in the rest of the list.
-  const { stops } = await walkWords(makeT('en'));
+  const { stops } = await walkWords(makeT('en'), [...STOPS, ...BESIDE]);
   for (const stop of stops) {
     const { verse, title } = stop;
     const from = verse && `${bookName(booksData[verse.book - 1]!, 'en')} ${verse.chapter}:${verse.from}${verse.to > verse.from ? `-${verse.to}` : ''}`;
     const about = { title, ...(from && { verse: from }) };
+    // A story beside the road has no stop, and its picture is that of the page about it.
+    if (stop.story) {
+      out.push(...figuresOf(stop.id, title, file));
+      continue;
+    }
     if (stop.gate) {
       const book = PERIOD_BOOK[stop.period];
       const box = [-30, -20, 260, 200];

@@ -20,14 +20,17 @@ for (const button of buttons) {
       const [{ start, isRoad }] = await fetchAll();
       // A screen with no room for the picture: the story is on the walk as a list.
       if (isRoad(0)) open(start, button);
-      else location.assign(button.href);
+      else leave(button);
     } catch {
-      location.assign(button.href);
+      leave(button);
     } finally {
       button.classList.remove('is-coming');
     }
   });
 }
+/** To where it is told in words, unless the reader is there. */
+const leave = ({ href }) => new URL(href).pathname !== location.pathname && location.assign(href);
+
 // From the list of them: the reader has asked for it already, and is not asked again on the way back.
 if (location.hash === '#se') {
   history.replaceState(history.state, '', location.pathname + location.search);
@@ -62,7 +65,10 @@ function open(start, button) {
   box.addEventListener('cancel', (e) => {
     if (e.target !== box) return;
     e.preventDefault();
-    close();
+    // The list of the stories goes first.
+    const list = box.querySelector('details[open]');
+    if (list) list.open = false;
+    else close();
   });
   // Also when the browser closes it by itself.
   box.addEventListener('close', () => {

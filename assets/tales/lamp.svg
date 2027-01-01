@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- The measure that goes over a lamp, and the stand it belongs on. bun scripts/tale-drawings.ts lamp puts it with the rest. -->
+<g id="bushel">
+  <g data-part="all" data-at="0 0"><path d="M-44 2L-34 -64H34L44 2Z" fill="#b98a4e"/><path d="M12 2L10 -64H34L44 2Z" fill="#96703b"/><rect x="-37" y="-68" width="74" height="7" rx="3" fill="#8a6434"/><rect x="-46" y="-4" width="92" height="7" rx="3" fill="#8a6434"/><path d="M-42 -18H42" fill="none" stroke="#8a6434" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-39 -33H39" fill="none" stroke="#8a6434" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-36 -48H36" fill="none" stroke="#8a6434" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-24 -60L-30 -4" fill="none" stroke="#a57c42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12 -60L-15 -4" fill="none" stroke="#a57c42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -60L0 -4" fill="none" stroke="#a57c42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="leak" data-at="0 5"><path d="M-44 5H44" fill="none" stroke="#ffe39a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="stand">
+  <g data-part="all" data-at="0 0"><rect x="-4" y="-112" width="8" height="112" fill="#8a6434"/><path d="M-26 2L-5 -12H5L26 2Z" fill="#a57c42"/><rect x="-22" y="-118" width="44" height="7" rx="3" fill="#a57c42"/></g></g>
+<g id="dark-room">
+  <g data-part="all" data-at="0 0"><rect x="-148" y="-132" width="72" height="6" rx="2" fill="#8a643c"/><path d="M-136 -132C-144 -146 -140 -156 -132 -160H-122C-114 -156 -110 -146 -118 -132Z" fill="#a8633a"/><path d="M-104 -132C-110 -142 -108 -150 -100 -152H-94C-86 -150 -84 -142 -90 -132Z" fill="#3f7f8f"/><rect x="92" y="-40" width="58" height="42" rx="3" fill="#8a643c"/><rect x="92" y="-42" width="58" height="8" rx="2" fill="#a57c42"/></g></g>
+</svg>

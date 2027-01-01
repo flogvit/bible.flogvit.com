@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for what they carry him in, and the seal alone. bun scripts/tale-drawings.ts jesus-burial puts it with the rest. -->
+<g id="shroud">
+  <g data-part="light" data-at="-60 -14"><circle cx="-60" cy="-14" r="52" fill="#ffedb8" opacity=".1"/><circle cx="-60" cy="-14" r="34" fill="#ffedb8" opacity=".14"/></g>
+  <g data-part="body" data-at="0 0"><path d="M-86 -8C-84 -24 -66 -30 -48 -28C-10 -32 40 -30 84 -18C92 -14 92 0 84 2C40 8 -30 10 -70 6C-82 4 -88 0 -86 -8Z" fill="#f7f0de"/><path d="M20 -30C44 -29 66 -24 84 -18C92 -14 92 0 84 2C60 6 36 7 14 8C40 0 44 -18 20 -30Z" fill="#dfd4ba"/><path d="M-52 -26C-44 -12 -46 0 -54 7" fill="none" stroke="#d0c5a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-30 -28C-22 -12 -24 0 -32 7" fill="none" stroke="#d0c5a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-8 -29C0 -12 -2 0 -10 7" fill="none" stroke="#d0c5a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 -28C22 -12 20 0 12 7" fill="none" stroke="#d0c5a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 -27C44 -12 42 0 34 7" fill="none" stroke="#d0c5a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 -26C66 -12 64 0 56 7" fill="none" stroke="#d0c5a8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="poles" data-at="0 6"><path d="M-112 6H112" fill="none" stroke="#6b4a30" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="linen">
+  <g data-part="all" data-at="0 0"><path d="M-90 -70C-50 -60 50 -60 90 -70C84 -30 88 10 80 40C40 30 -40 30 -80 40C-88 10 -84 -30 -90 -70Z" fill="#f7f0de"/><path d="M20 -63C44 -62 70 -66 90 -70C84 -30 88 10 80 40C60 36 44 34 26 33C38 0 36 -34 20 -63Z" fill="#dfd4ba"/><path d="M-60 -58C-56 -20 -58 10 -54 32M-10 -62V32" fill="none" stroke="#e2d8c0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="seal">
+  <g data-part="cord" data-at="0 -50"><path d="M-62 -58C-30 -46 30 -46 62 -58" fill="none" stroke="#8f7f5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="wax" data-at="0 -49"><circle cx="0" cy="-49" r="12" fill="#a8322a"/><circle cx="0" cy="-49" r="7" fill="#c9493c"/><circle cx="-62" cy="-58" r="8" fill="#a8322a"/><circle cx="62" cy="-58" r="8" fill="#a8322a"/></g>
+</g>
+</svg>

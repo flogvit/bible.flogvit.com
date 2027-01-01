@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- Ten silver coins on a string, what she sweeps with, and who lives under the bench. bun scripts/tale-drawings.ts lost-coin puts it with the rest. -->
+<g id="string">
+  <g data-part="cord" data-at="0 0"><path d="M-112 -52C-96 8 96 8 112 -52" fill="none" stroke="#a5482f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="c1" data-at="-102.7 -38.8"><g transform="translate(-102.7 -38.8)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c2" data-at="-92.7 -25.1"><g transform="translate(-92.7 -25.1)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c3" data-at="-73.5 -13.5"><g transform="translate(-73.5 -13.5)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c4" data-at="-47.2 -5.0"><g transform="translate(-47.2 -5.0)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c5" data-at="-16.3 -0.6"><g transform="translate(-16.3 -0.6)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c6" data-at="16.3 -0.6"><g transform="translate(16.3 -0.6)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c7" data-at="47.2 -5.0"><g transform="translate(47.2 -5.0)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c8" data-at="73.5 -13.5"><g transform="translate(73.5 -13.5)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c9" data-at="92.7 -25.1"><g transform="translate(92.7 -25.1)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="c10" data-at="102.7 -38.8"><g transform="translate(102.7 -38.8)"><circle cx="0" cy="0" r="15" fill="#b9bfc6"/><path d="M0 -15A15 15 0 0 1 0 15A7.5 15 0 0 0 0 -15Z" fill="#8d96a1"/><circle cx="0" cy="0" r="9.9" fill="#dfe3e6"/><path d="M-3.0 5.1000000000000005V-4.5L0 -6.6L3.0 -4.5V5.1000000000000005Z" fill="#8d96a1"/></g></g>
+  <g data-part="gap" data-at="47.2 -5.0"><circle cx="47.2" cy="-5.0" r="15" fill="none" stroke="#ffe08a" stroke-width="3" stroke-dasharray="5 4"/></g></g>
+<g id="coin">
+  <g data-part="all" data-at="0 0"><circle cx="0" cy="0" r="17" fill="#b9bfc6"/><path d="M0 -17A17 17 0 0 1 0 17A8.5 17 0 0 0 0 -17Z" fill="#8d96a1"/><circle cx="0" cy="0" r="11.22" fill="#dfe3e6"/><path d="M-3.4000000000000004 5.78V-5.1L0 -7.48L3.4000000000000004 -5.1V5.78Z" fill="#8d96a1"/></g></g>
+<g id="glint">
+  <g data-part="all" data-at="0 0"><path d="M0 -26C2 -7 7 -2 26 0C7 2 2 7 0 26C-2 7 -7 2 -26 0C-7 -2 -2 -7 0 -26Z" fill="#fff6cf"/></g></g>
+<g id="broom">
+  <g data-part="all" data-at="0 0"><path d="M0 -150L6 -30" fill="none" stroke="#8a5f3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-4 -36L16 -36L30 6H-22Z" fill="#d9a94a"/><path d="M6 -36H16L30 6H8Z" fill="#b98430"/><path d="M-8 -22H22" fill="none" stroke="#a5482f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="bench">
+  <g data-part="all" data-at="0 0"><rect x="-64" y="-46" width="128" height="12" rx="3" fill="#8a5f3a"/><rect x="-54" y="-36" width="12" height="36" fill="#6f4a2c"/><rect x="42" y="-36" width="12" height="36" fill="#6f4a2c"/><rect x="20" y="-46" width="44" height="12" rx="3" fill="#754f30"/></g></g>
+<g id="mouse">
+  <g data-part="tail" data-at="-14 -5"><path d="M-14 -5C-26 -2 -28 -14 -38 -10" fill="none" stroke="#8b7f78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="all" data-at="0 0"><path d="M-16 0C-18 -14 2 -20 14 -12C20 -9 24 -4 24 -1L18 0Z" fill="#8b7f78"/><circle cx="8" cy="-14" r="4.5" fill="#a7988f"/><circle cx="17" cy="-6" r="1.6" fill="#2b221c"/></g></g>
+</svg>

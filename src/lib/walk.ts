@@ -29,11 +29,33 @@ export interface Stop {
   left: boolean;
   /** The verses its story is told with, one for each beat, where it unfolds into one. Null is a beat without a verse. */
   told: (Place | null)[];
+  /** The same for each gospel that has it, the first first. */
+  tellings: (Place | null)[][];
+  /** The page that names it, where the story is told without a stop. */
+  story: string | null;
 }
 
 function place(ref: string): Place | null {
   const [, book, chapter, from, to] = /^(\d+)\.(\d+)\.(\d+)(?:-(\d+))?$/.exec(ref) ?? [];
   return book ? { book: Number(book), chapter: Number(chapter), from: Number(from), to: Number(to ?? from) } : null;
+}
+
+const places = (refs: string) => refs.split(' ').flatMap((ref) => place(ref) ?? []);
+/** In this book, or where it is told first. */
+const inBook = (its: Place[], book?: number) => its.find((p) => p.book === book) ?? its[0] ?? null;
+
+/** The book a telling is from. What only another gospel has is borrowed from it, so it is the one most of the beats are in. */
+export function bookOf(told: (Place | null)[]): number | undefined {
+  const beats = new Map<number, number>();
+  for (const at of told) if (at) beats.set(at.book, (beats.get(at.book) ?? 0) + 1);
+  return [...beats].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+function toldOf(id: string): Pick<Stop, 'told' | 'tellings'> {
+  const beats = TALES[id]?.beats.map(({ verse }) => places(verse ?? '')) ?? [];
+  const books = new Set(beats.flatMap((its) => (its.length > 1 ? its.map((p) => p.book) : [])));
+  const tellings = [...(books.size ? books : [undefined])].map((book) => beats.map((its) => inBook(its, book)));
+  return { told: tellings[0]!, tellings };
 }
 
 function read(text: string): Stop[] {
@@ -53,13 +75,22 @@ function read(text: string): Stop[] {
       id: name === 'gate' ? period : name, period, gate, verse: place(ref), picture, sky, land, left,
       also: rest.filter((word) => !word.startsWith('@')),
       world: rest.find((word) => word.startsWith('@'))?.replace('@', 'world.') ?? null,
-      told: TALES[name]?.beats.map(({ verse }) => (verse ? place(verse) : null)) ?? [],
+      ...toldOf(name), story: null,
     });
   }
   return stops;
 }
 
 export const STOPS = read(WALK);
+
+/** The stories that are told without a stop, as if each were one of its own. */
+export const BESIDE: Stop[] = Object.entries(TALES).flatMap(([id, { beside }]) =>
+  beside ? [{ id, period: '', gate: false, verse: place(beside.verse.split(' ')[0]!), picture: '', sky: beside.sky, land: beside.land, also: [], world: null, left: false, ...toldOf(id), story: beside.story }] : []);
+/** What one is about, in this book. */
+export const heartIn = ({ id, verse }: Pick<Stop, 'id' | 'verse'>, book?: number): Place | null => {
+  const { beside } = TALES[id] ?? {};
+  return beside ? inBook(places(beside.verse), book) : verse;
+};
 
 // ── The pictures ──
 

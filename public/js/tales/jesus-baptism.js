@@ -32,7 +32,7 @@ const baptised = (name, when, murk) => [
 
 export const beats = [
   // The whole people were baptised.
-  { verse: '42.3.21', lasts: 12.6, cues: [
+  { verse: '40.3.5-6 41.1.5 42.3.21', lasts: 12.6, cues: [
     ['river stream reeds', 0, 0.4, { up: 1 }], ['john', 0.2, 0.4, { up: 1 }], [LINE.join(' '), 0.3, 0.4, { up: 1 }, 'pop', 0.08], ['air', 0, 1, { birds: 0.4 }], ...baptised('next-1', 1.4, 'murk-1'),
     ['next-2 jesus next-4 next-5 next-6', 3, 0, { pose: 'walks' }], ...LINE.slice(1).map((name, i) => [name, 3, 0.8, { dx: at(i) }, 'even']), ['next-2 jesus next-4 next-5 next-6', 3.8, 0, { pose: 'stands' }], ...baptised('next-2', 6, 'murk-2'),
     ['jesus next-4 next-5 next-6', 7.6, 0, { pose: 'walks' }], ...LINE.slice(2).map((name, i) => [name, 7.6, 0.8, { dx: at(i) }, 'even']), ['jesus next-4 next-5 next-6', 8.4, 0, { pose: 'stands' }], ['next-1', 9.6, 1.2, { dx: 150 }],
@@ -42,13 +42,13 @@ export const beats = [
     ['jesus', 0.3, 0, { pose: 'walks' }], ['jesus', 0.3, 1.3, { dx: -14, z: DEEP, y: WAIST }, 'even'], ['jesus', 1.6, 0, { pose: 'stands' }], ['john', 1.2, 0, { pose: 'stands' }], ['john', 2, 0.6, { dx: 90 }], ['john', 2.4, 0, { pose: 'asks' }], ['john', 3.6, 0, { pose: 'shows' }], ['john', 4.6, 0, { pose: 'begs' }], ['jesus', 5.6, 0, { pose: 'speaks' }], ['john', 6.6, 0, { pose: 'stands' }], ['john', 6.8, 0.7, { dx: 60 }], ['jesus', 7.4, 0, { pose: 'bows' }], ['john', 8, 0, { pose: 'blesses' }], [REST.join(' '), 5, 0, { pose: 'looks' }, 'smooth', 0.2],
   ] },
   // When Jesus had been baptised, the heavens opened, and he saw the Spirit of God coming down like a dove.
-  { verse: '40.3.16', lasts: 12.4, cues: [
+  { verse: '40.3.16 41.1.10 42.3.21-22', lasts: 12.4, cues: [
     ['air', 0, 0.8, { birds: 0 }], ['jesus', 0.3, 0.6, { y: 230 }], [REST.join(' '), 0.4, 0, { pose: 'stands' }], ['ring', 0.7, 0, { show: 0.9, size: 0.3, dx: -14 }], ['ring', 0.71, 2.4, { size: 2.6, show: 0 }, 'out'], ['world', 0.6, 1, { night: 0.1 }], ['world', 0, 0, { at: 'john', up: 100 }], ['world', 0.4, 1.8, { zoom: 1.2 }],
     ['jesus', 3, 0.5, { y: WAIST - 16 }, 'out'], ['jesus', 3, 0, { pose: 'stands' }], ['drops', 3.1, 0, { show: 1, dx: -14, y: 60, size: 0.8 }], ['drops', 3.1, 0.8, { y: 96, size: 1.3, show: 0 }, 'fall'], ['jesus', 3.5, 0.3, { y: WAIST }], ['world', 3, 1.4, { zoom: 1, night: 0 }], ['jesus', 4.2, 0, { pose: 'prays' }], ['john', 4, 0, { pose: 'stands' }],
     ['rift', 4.8, 0, { up: 1 }], ['rift', 4.8, 1.2, { size: 1.24, show: 1 }], ['sky', 4.8, 1.6, 'thirdday'], ['rift/rays', 5.6, 1.2, { show: 1 }], ['dove', 6.4, 0, { up: 1 }], ['dove', 6.4, 0.4, { show: 1 }], ['dove', 6.4, 3.4, { dx: -14, y: -128, z: 0.24, size: 1 }], ['shine', 7.4, 0, { up: 1, dx: -14 }], ['shine', 7.4, 2.2, { size: 0.9, show: 0.8 }], [REST.join(' '), 6.4, 0, { pose: 'looks' }, 'smooth', 0.2], ['john', 7, 0, { pose: 'shows' }],
   ] },
   // A voice from heaven said: «This is my Son, whom I love. He is my joy.»
-  { verse: '40.3.17', lasts: 11, cues: [
+  { verse: '40.3.17 41.1.11 42.3.22', lasts: 11, cues: [
     ...sound(0.5, { dx: -4, y: -420, z: 0.8, size: 1.3 }), ...sound(2.6, { dx: -4, y: -420, z: 0.8, size: 1.3 }), ['shine', 0.6, 2.4, { size: 1.7, show: 0.95 }], ['ring', 1.4, 0, { show: 1, size: 0.4 }], ['ring', 1.41, 3.4, { size: 5, show: 0 }, 'out'], ['world', 0.6, 2, { night: -0.12 }], ['jesus', 4.4, 0, { pose: 'stands' }], ['next-4', 2.6, 0, { pose: 'kneels' }], ['next-5', 3, 0, { pose: 'lifts' }], ['next-6', 3.4, 0, { pose: 'kneels' }], ['next-1 next-2', 2.8, 0, { pose: 'kneels', face: -1 }, 'smooth', 0.3], ['john', 3.6, 0, { pose: 'begs' }], ['air', 3, 2, { birds: 0.5 }],
   ] },
 ];

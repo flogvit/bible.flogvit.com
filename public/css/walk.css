@@ -192,8 +192,9 @@
 .walk-periods > summary::-webkit-details-marker { display: none; }
 .walk-periods[open] > summary .icon { transform: rotate(180deg); }
 .walk-periods ol { box-sizing: border-box; width: min(23rem, calc(100vw - 24px)); max-height: calc(100svh - var(--header-h, 3.5rem) - 76px); margin: 6px 0 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; border-radius: 14px; background: #10131b; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45); list-style: none; }
-.walk-periods a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; box-sizing: border-box; min-height: 46px; padding: 5px 10px; border-radius: 9px; color: #fffaf0; line-height: 1.25; text-decoration: none; }
-.walk-periods a[aria-current] { background: rgba(255, 250, 240, 0.13); font-weight: 600; }
+.walk-periods :is(a, button) { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; box-sizing: border-box; min-height: 46px; padding: 5px 10px; border-radius: 9px; color: #fffaf0; line-height: 1.25; text-decoration: none; }
+.walk-periods button { width: 100%; grid-template-columns: 1fr; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+.walk-periods [aria-current] { background: rgba(255, 250, 240, 0.13); font-weight: 600; }
 .walk-mark { width: 14px; height: 14px; border-radius: 4px; background: var(--a); box-shadow: inset 0 0 0 1px rgba(255, 250, 240, 0.3); }
 .walk-mark.is-between { --a: #6b6985; }
 .walk-years { font-family: var(--font-mono); font-size: 0.78125rem; opacity: 0.8; }
@@ -203,7 +204,7 @@
   .walk-end .is-first:hover { background: #ffe9ad; }
   .walk-up:hover { text-decoration: underline; text-underline-offset: 4px; }
   .is-playing .walk-way.is-play:hover { background: #fff; }
-  .walk-periods a:hover { background: rgba(255, 250, 240, 0.1); }
+  .walk-periods :is(a, button):hover { background: rgba(255, 250, 240, 0.1); }
 }
 
 /* How far the reader has come: a line for each period, as long as there are stops in it. */

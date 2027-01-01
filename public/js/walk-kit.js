@@ -3,9 +3,9 @@
 // between each of them].
 
 /** Drawings a story borrows from another one. They stand in its cast: `{ ...DUST, … }`. */
-const from = (story, names, more) => Object.fromEntries(names.map((name) => [name, { is: `${story}/${name}`, ...more }]));
-export const DUST = from('david-goliath', ['dust-1', 'dust-2', 'dust-3', 'dust-4'], { over: 12 });
-export const VOICE = from('david-goliath', ['voice'], { over: 3 });
+export const lent = (story, names, more) => Object.fromEntries(names.map((name) => [name, { is: `${story}/${name}`, ...more }]));
+export const DUST = lent('david-goliath', ['dust-1', 'dust-2', 'dust-3', 'dust-4'], { over: 12 });
+export const VOICE = lent('david-goliath', ['voice'], { over: 3 });
 
 /** Dust where something meets the ground: `n` is which of the four drawings. */
 export const puff = (n, at, x, z, size, over = 1.1) => [
@@ -35,6 +35,90 @@ export function aboard(of, ship, name, x, y) {
   it.y += on.y + (x * Math.sin(turn) + y * Math.cos(turn)) * on.size;
   it.turn += on.turn;
 }
+
+/** Thrown from one place to another, in an arc: a seed, a coin, a net. */
+export const toss = (who, at, [dx, y], [to, down], over = 0.7, high = 44) => [
+  [who, at, 0, { up: 1, show: 1, dx, y }],
+  [who, at, over, { dx: to }, 'even'],
+  [who, at, over * 0.4, { y: Math.min(y, down) - high }, 'out'],
+  [who, at + over * 0.4, over * 0.6, { y: down }, 'fall'],
+];
+
+/** A bubble opens, shows the `n` things in it one by one, and closes. It is written in the cast as `says` or `thinks`. */
+export const says = (name, at, over, n = 1, gap = 0.5) => [
+  [name, at, 0, { up: 1, size: 0.1, show: 1 }],
+  [name, at + 0.01, 0.35, { size: 1 }, 'pop'],
+  ...Array.from({ length: n }, (_, i) => `${name}/m${i + 1}`).flatMap((thing, i) => [
+    [thing, at, 0, { size: 0.2, show: 0 }],
+    [thing, at + 0.3 + i * gap, 0.1, { show: 1 }],
+    [thing, at + 0.3 + i * gap, 0.3, { size: 1 }, 'pop'],
+  ]),
+  [name, at + over - 0.25, 0.25, { size: 0.1, show: 0 }],
+];
+
+/** Somebody comes in from the side, and somebody goes out of the picture: to the left (-1) or to the right (1). */
+export const comes = (who, at, over, to, then = 'stands', from = -1, how = 'walks') => [
+  [who, at, 0, { up: 1, show: 1, dx: from * 250, x: from * 90, pose: how, face: -from }],
+  [who, at, over, { dx: to, x: 0 }, 'even'],
+  [who, at + over, 0, { pose: then }],
+];
+export const leaves = (who, at, over, to = 1, how = 'walks') => [
+  [who, at, 0, { pose: how, face: to }],
+  [who, at, over, { dx: to * 260, x: to * 130 }, 'even'],
+  [who, at + over, 0, { up: 0 }],
+];
+
+/** What they do, and how it is drawn in the library (`scene-parts.json`). */
+const WAYS = {
+  stands: 'stand', walks: 'walk', runs: 'run', speaks: 'talk', points: 'point', reaches: 'reach', blesses: 'bless', gives: 'give', holds: 'hold', carries: 'carry', bears: 'headload', pulls: 'pull', leans: 'staff',
+  kneels: 'kneel', begs: 'plead', falls: 'kneelsad', bows: 'bow', tends: 'tend', bends: 'bend', weeps: 'weep', wonders: 'heart', cheers: 'raise', shields: 'guard', turns: 'back', waits: 'fold', grieves: 'sad', calls: 'preach', strikes: 'strike',
+  sits: 'sit', slumps: 'sitsad', tells: 'sittalk', lifts: 'sitraise', lies: 'lie', sleeps: 'sleep',
+};
+/**
+ * Somebody who does several things: `acts('jesus', 'walks stands reaches')`. A word can say what they have in the hand
+ * (`walks+lamp`) or another way it is drawn (`looks=back`), and the name what they wear (`man7:linen/linen`).
+ */
+export function acts(who, ways, more) {
+  const [name, wears = ''] = who.split(/(?=:)/);
+  const is = ways.split(' ').map((word) => {
+    const [, way, pose = WAYS[way], item = ''] = /^(\w+)(?:=(\w+))?(\+\w+)?$/.exec(word);
+    return [way, `${name}.${pose}${item}${wears}`];
+  });
+  return { is: Object.fromEntries(is), over: 5, shadow: 28, ...more };
+}
+
+/** So many of a kind, by name (`row('sheep', 3)` is sheep-1, sheep-2 and sheep-3), and something for each of some names. */
+export const row = (name, n) => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`);
+/** The limbs of one drawing, by name: `limbs('heap/h', 6)` is heap/h1 to heap/h6. */
+export const limbs = (name, n) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
+export const each = (names, is) => Object.fromEntries(names.map((name, i) => [name, is(i, name)]));
+/** What goes back and forth all the time. */
+export const swing = (time, speed, from = 0) => Math.sin(time * speed + from);
+/** They are glad, and not in step. */
+export const hops = (of, names, time, high = 13) => names.forEach((name, i) => { of(name).y -= high * Math.abs(swing(time, 5.4, i * 0.8)); });
+/** A drawing that somebody has with them: the light of a lamp, a sheep on the shoulders. `dx` is in front of them. */
+export function holds(of, who, what, dx = 0, y = 0, z = 0.02) {
+  const [it, on] = [of(what), of(who)];
+  Object.assign(it, { x: on.x, dx: on.dx + dx * on.face, y: on.y + y, z: on.z + z, face: on.face });
+}
+/** The round light of a lamp, which stands behind the one who has it. `halo` in the cast, and `glows` in `moves`. */
+export const HALO = { halo: { is: 'jesus-birth/glow', over: 3, lit: true, sharp: 0.5 } };
+export function glows(of, who, time, size = 0.36, dx = 30) {
+  holds(of, who, 'halo', dx, -84);
+  of('halo').size = size * (1 + 0.05 * swing(time, 3.1));
+}
+
+/** Heaven is opened over the picture, and the angels are there. */
+export const HEAVEN = {
+  cast: { rift: { is: 'jesus-baptism/rift', over: 1, lit: true }, host: { is: 'shepherds-visit/host-1', over: 2, lit: true, sharp: 0.7 } },
+  first: { rift: { y: -520, z: 1 }, 'rift/rays': { show: 0 }, 'rift/open': { show: 0 }, host: { y: -330, z: 1.1, show: 0 } },
+  opens: (at) => [['rift host', at, 0, { up: 1 }], ['rift/rays', at + 0.2, 1.6, { show: 0.8 }], ['rift/open', at + 0.2, 1, { show: 1 }], ['host', at + 0.8, 1.6, { show: 1 }]],
+  moves(of, time) {
+    of('host/odd').y -= 8 * Math.abs(swing(time, 2.6));
+    of('host/even').y -= 8 * Math.abs(swing(time, 2.6, 1.4));
+    of('rift/rays').turn = 1.6 * swing(time, 0.8);
+  },
+};
 
 /** A voice or a horn goes out in rings, to the left of where it is. */
 export const sound = (at, where) => [

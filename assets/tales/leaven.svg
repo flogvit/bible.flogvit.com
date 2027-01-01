@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- A little lump in a trough of flour for a hundred, and what it does in the night. bun scripts/tale-drawings.ts leaven puts it with the rest. -->
+<g id="trough">
+  <g data-part="inside" data-at="0 -74"><path d="M-118 -74C-118 -92 118 -92 118 -74C118 -58 -118 -58 -118 -74Z" fill="#6d4725"/></g>
+  <g data-part="flour" data-at="0 -66"><path d="M-106 -70C-92 -96 -40 -106 0 -112C44 -106 92 -96 106 -70C70 -60 -70 -60 -106 -70Z" fill="#fbf3de"/><path d="M10 -111C50 -104 92 -96 106 -70C84 -64 40 -62 20 -62C40 -76 30 -98 10 -111Z" fill="#e7dabb"/></g></g>
+<g id="dough">
+  <g data-part="all" data-at="0 0"><path d="M-108 -66C-128 -104 -96 -138 -56 -142C-30 -160 34 -160 58 -142C98 -138 128 -104 108 -66C70 -54 -70 -54 -108 -66Z" fill="#f3dfb4"/><path d="M58 -142C98 -138 128 -104 108 -66C84 -58 40 -56 20 -57C66 -74 82 -112 58 -142Z" fill="#dcc08a"/><path d="M-70 -112C-54 -126 -36 -130 -20 -130M26 -134C40 -132 50 -126 58 -116" fill="none" stroke="#fff6dc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-38" cy="-96" rx="6" ry="4" fill="#dcc08a"/><ellipse cx="18" cy="-110" rx="5" ry="3.4" fill="#dcc08a"/><ellipse cx="60" cy="-88" rx="6" ry="4" fill="#c9aa72"/><ellipse cx="-76" cy="-84" rx="4.5" ry="3" fill="#dcc08a"/></g></g>
+<g id="front">
+  <g data-part="all" data-at="0 0"><path d="M-120 -74C-118 -24 -84 0 -56 2H56C84 0 118 -24 120 -74C90 -56 -90 -56 -120 -74Z" fill="#a9743f"/><path d="M30 2H56C84 0 118 -24 120 -74C100 -62 70 -60 48 -59C64 -38 54 -14 30 2Z" fill="#865a2f"/><path d="M-104 -46C-60 -32 60 -32 104 -46M-90 -26C-50 -14 50 -14 90 -26" fill="none" stroke="#865a2f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="cloth">
+  <g data-part="all" data-at="0 0"><path d="M-128 -72C-90 -92 90 -92 128 -72C132 -60 126 -48 118 -42C104 -52 96 -40 84 -46C70 -54 62 -42 48 -46C34 -52 24 -42 8 -46C-8 -52 -18 -42 -34 -46C-50 -52 -60 -42 -74 -46C-88 -50 -98 -40 -116 -42C-126 -48 -132 -60 -128 -72Z" fill="#8fb0b4"/><path d="M60 -84C90 -84 112 -80 128 -72C132 -60 126 -48 118 -42C104 -52 96 -40 84 -46C78 -49 74 -48 70 -46C80 -60 76 -74 60 -84Z" fill="#73969b"/><path d="M-118 -60C-60 -76 60 -76 118 -60" fill="none" stroke="#f3ead2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="lump">
+  <g data-part="all" data-at="0 0"><ellipse cx="0" cy="-7" rx="9" ry="7.5" fill="#d9b36c"/><ellipse cx="-3" cy="-9" rx="3" ry="2" fill="#eccb8c"/></g></g>
+<g id="bread-1">
+  <g data-part="all" data-at="0 0"><g transform="translate(0 0)"><path d="M-26 0C-32 -18 -14 -28 0 -28C14 -28 32 -18 26 0Z" fill="#c98542"/><path d="M4 -28C18 -27 32 -18 26 0H12C18 -12 14 -22 4 -28Z" fill="#a96a31"/><path d="M-12 -20L-6 -10M0 -23L6 -12M11 -20L16 -11" fill="none" stroke="#f0d9a6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>
+<g id="board">
+  <g data-part="all" data-at="0 0"><rect x="-170" y="-56" width="340" height="10" rx="3" fill="#a9743f"/><rect x="-170" y="-48" width="340" height="5" fill="#865a2f"/><rect x="-150" y="-46" width="12" height="48" fill="#865a2f"/><rect x="138" y="-46" width="12" height="48" fill="#865a2f"/></g></g>
+<g id="pour">
+  <g data-part="all" data-at="0 0"><path d="M-8 -70C-12 -40 -14 -20 -18 0H18C14 -20 10 -40 6 -70Z" fill="#fbf3de" opacity=".9"/></g></g>
+</svg>

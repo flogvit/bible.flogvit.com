@@ -96,6 +96,7 @@ Les `docs/claude/funksjoner.md` før du endrer noen av dem, og
 `docs/claude/vandring.md` før du endrer vandringen gjennom tiden (`/tidslinje/vandring`)
 eller «Se historien» på historiesidene og i kapitlene,
 skill `vandringshistorie` og `docs/claude/vandring-historier.md` når et stopp der skal få en historie,
+eller en lignelse eller et mirakel skal kunne ses,
 og `docs/claude/samtidige.md` før du endrer `/tidslinje/samtidige`,
 `docs/claude/manuskript-editor.md` før du endrer editoren for manuskripter (#581),
 `docs/claude/ordartikler.md` før du endrer ordartiklene (`/viktige-ord`, #614),

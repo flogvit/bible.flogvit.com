@@ -40,13 +40,34 @@ and what its story is about, is in `vandring-historier.md`.
 - **`public/js/walk-tale.js`**: plays it. Everything follows from the story's own time, so
   it can stand still, go back and be photographed. A mistake in a story ends that story, and
   the road goes on.
-- **`public/js/walk-kit.js`**: cues that are written again and again: dust, a thump, going somewhere, standing on board.
+- **`public/js/walk-kit.js`**: cues that are written again and again: dust, a thump, going somewhere, standing on board,
+  coming in and going out (`comes`, `leaves`), something thrown (`toss`), what somebody says (`says`), many of a kind
+  (`row`, `each`), those who are glad (`hops`), a lamp and its light (`holds`, `glows`), heaven opened (`HEAVEN`).
+  `acts('peter', 'stands walks asks=plead+jar')` is somebody with his poses: the words are what the cues say, each has
+  the pose it is drawn with unless one follows `=`, and `+` puts something in his hand. `limbs('heap/h', 6)` is
+  `heap/h1` to `heap/h6`.
   It also has what several stories share: the city of Jericho, and for the days of creation the thread with a bead for
   each day (`days`), the world the third day left (`made`), and the animals and the two (`living`).
 - `bun scripts/tale-pictures.ts <stop>` shows it as pictures, on a phone, a wide screen and a phone on its side, and with
   `4+0.8` one moment large. `document.querySelector('[data-walk]').tellAt('jericho', 41.5)` in the console is the
   story at that second, standing still. It also says how many MB of drawings a phone keeps when most
   of them stand: under 130, and which of them end inside the picture on a phone on its side.
+
+### A story beside the road
+
+What Jesus told has no year, and so no stop. Such a story is a file in the same folder that says so itself:
+
+```js
+export const beside = { story: 'lignelsen-om-samannen', verse: '41.4.8 40.13.8 42.8.8', sky: 'morning', land: 'field' };
+```
+
+`story` is the page under `/historier` that has its name and its picture, `verse` is what it is about, and `sky` and
+`land` are what they are at a stop. It is on that page, in the chapter, in the list of what can be watched, and not on
+the walk. `BESIDE` in `walk.ts` has them as stops, and `bun scripts/tale-pictures.ts` photographs them on their page.
+
+**One that several gospels have** is told once, and each beat says where it is in each of them: `verse: '41.4.3 40.13.3
+42.8.5'`. The reader of Luke has Luke's verses. One that lacks a beat borrows the first one's, and a telling has more than half
+of its beats in its own book (`bookOf`). This is the same for a story at a stop.
 
 The figures drawn for it go to `free-bible/graphics/walk/tales/<stop>/` with `scripts/export-graphics.ts`, so a new story
 needs a new export. `bun test test/walk-tales.test.ts` says what is missing, in every story there is.
@@ -84,6 +105,12 @@ those at the same distance, `shadow` how wide its shadow is, and `sharp` more th
 A drawing with `data-wide` (ground, a hall, the sea) is kept no wider than it is seen: say with `travels` how far to each
 side it goes, where it does. In the night everyone who stands `behind` darkens with the rest, and a negative `world.night`
 gives them their colours back: that is how a light is seen in a dark room.
+
+**What somebody says or thinks** is a bubble, and it is written in the cast like the rest:
+`says: 'king@40&man.kneel@90 !#coin'` or `thinks: '#barn > !#barn'`. Each word is a picture from the same library as
+`is`; `&` puts several in one, `!` has a line through it, and `>` is an arrow. `tail` is where its tip is (`left`,
+`right`, `middle`), and the tip is at 0 0. Each picture is a limb (`m1`, `m2` …), and `says(name, at, over, n)` in the
+kit opens it, shows them one by one and closes it.
 
 **How much is seen, and in what order.** 200 is half the picture on paper. Of what is at size 1 a phone shows 152 to
 each side, a wide screen 350, and a phone on its side 765. What stands further off is smaller, and more of it is seen:
@@ -129,11 +156,12 @@ window as large as the screen.
 
 - **The verses say which stories a page has** (`src/lib/tale-links.ts`), nobody chooses: a page has
   a story when half of its beats are among the page's verses, or a third where that is the heart of
-  it. So a new story on the walk is on its pages and in `/historier/kategori/kan-ses` at once.
+  it. So a new story is on its pages and in `/historier/kategori/kan-ses` at once.
 - **Nothing starts by itself, and nothing is fetched before the reader is on the way to the
   button.** The one exception is asked for: a picture in `/historier/kategori/kan-ses` leads to `#se`.
 - **It opens from the picture that was pressed, and closes into it again** when it has been told.
-  Several stories (the seven days, the nativity) follow each other, with a bit of road between.
+  Several stories (the seven days, the nativity) follow each other, with a bit of road between. Then the name of the one
+  that is told opens into a list of them, and the story waits while the list is open.
 - **It takes no room from the Bible text.** On a phone it is as high as the row of faces, and the
   faces have less of the width. A wide screen breaks that row into lines, so there it is in the band.
 - **The text behind it is not being read**: `bibel:page-covered` stops the clock in `reading.js`.
