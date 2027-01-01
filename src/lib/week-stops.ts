@@ -9,8 +9,8 @@
 // Thursday goes on after midnight, so 25 is one o'clock.
 // `!note` is where the gospels do not tell it the same way, or only one of them tells it.
 //
-// A stop with a story is named as its file in public/js/tales/. `>crucifixion:2-3` is the second and
-// third part of that one: where the long walk has one stop, the week has one for each hour.
+// A stop with a story is named as its file in public/js/tales/. `>last-supper:2-4` is the second to
+// the fourth part of that one: where the long walk has one stop, the week has one for each hour.
 // The land is the place they are at.
 
 export const WEEK = `
@@ -63,16 +63,16 @@ rooster 41.14.72 rooster+campfire moonset yard 4:rooster !rooster
 pilate 43.18.38 pillars+basin dawn pavement 6:early
 thorns 43.19.5 thorncrown+purplecloth morning pavement 8
 simon-cross 41.15.21 cross+sandals morning street walls 8.5 >crucifixion:1 !cross
-crucifixion 41.15.25 crosses day golgotha alone 9:third >crucifixion:2-3 !hour
-word-forgive 42.23.34 robesmall+lots day golgotha crosses 10 !words
+crucifixion 41.15.25 crosses day golgotha alone 9:third >crucifixion:2 !hour
+word-forgive 42.23.34 robesmall+lots day golgotha crosses 10 >crucifixion:3 !words
 word-paradise 42.23.43 fruittree+gate noon golgotha crosses 11 >crucifixion:4 !robbers
-word-mother 43.19.27 embrace+house noon golgotha crosses 11.5
-darkness 41.15.33 darksun eclipse golgotha alone 12:sixth >crucifixion:5
+word-mother 43.19.27 embrace+house noon golgotha crosses 11.5 >crucifixion:5
+darkness 41.15.33 darksun eclipse golgotha alone 12:sixth >crucifixion:6
 word-forsaken 41.15.34 hands eclipse golgotha alone 15:ninth
 word-thirst 43.19.28 jar+hyssop eclipse golgotha alone 15.1:ninth
-word-finished 43.19.30 cross eclipse golgotha alone 15.2:ninth >crucifixion:6
+word-finished 43.19.30 cross eclipse golgotha alone 15.2:ninth >crucifixion:7
 word-father 42.23.46 openhand eclipse golgotha alone 15.3:ninth
-curtain-torn 41.15.38-39 curtaintorn storm golgotha herod 15.4:ninth >crucifixion:7
+curtain-torn 41.15.38-39 curtaintorn storm golgotha herod 15.4:ninth >crucifixion:8
 jesus-burial 40.27.60 tombclosed+oilflask dusk garden 18:evening >jesus-burial:1-2
 
 # saturday

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the eight days and the breath alone. bun scripts/tale-drawings.ts behind-doors puts it with the rest. -->
+<g id="days">
+  <g data-part="s1" data-at="-43 0"><path d="M-44 -1L-42 26" fill="none" stroke="#f2e6d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="s2" data-at="-31 0"><path d="M-32 1L-31 26" fill="none" stroke="#f2e6d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="s3" data-at="-19 0"><path d="M-20 -1L-20 26" fill="none" stroke="#f2e6d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="s4" data-at="-7 0"><path d="M-8 1L-6 26" fill="none" stroke="#f2e6d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="s5" data-at="5 0"><path d="M4 -1L5 26" fill="none" stroke="#f2e6d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="s6" data-at="17 0"><path d="M16 1L16 26" fill="none" stroke="#f2e6d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="s7" data-at="29 0"><path d="M28 -1L30 26" fill="none" stroke="#f2e6d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="s8" data-at="41 0"><path d="M40 1L41 26" fill="none" stroke="#f2e6d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="breath">
+  <g data-part="all" data-at="0 0"><path d="M-10 0C-50 -14 -80 10 -130 -6C-150 -12 -152 -30 -138 -32C-126 -34 -124 -20 -134 -18" fill="none" stroke="#fff4d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-10 12C-60 6 -90 26 -150 14" fill="none" stroke="#fff4d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 0C50 -14 80 10 130 -6C150 -12 152 -30 138 -32C126 -34 124 -20 134 -18" fill="none" stroke="#fff4d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 12C60 6 90 26 150 14" fill="none" stroke="#fff4d8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="mark-1">
+  <g data-part="all" data-at="0 0"><circle cx="0" cy="0" r="3.6" fill="#9c4a3c"/><circle cx="0" cy="0" r="9" fill="#ffe6ac" opacity=".45"/></g></g>
+</svg>

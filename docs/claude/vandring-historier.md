@@ -463,6 +463,28 @@ er en mørk krøll av vind (`empty-house/vind-1`), og den som har den er et menn
 - **gennesaret** · øyeblikk · En kjenner ham igjen, og så er veiene fulle av folk som bærer noen.
 - **great-catch** · stor · Sjøen er skåret gjennom, så vi ser det de ikke ser: ingenting en hel natt, og så all fisken som er.
 
+## Ved siden av veien: påskeuka
+
+`/paaskeuka` har de samme historiene som den lange veien, og disse. Mange av stoppene der forteller **en del** av en
+historie som finnes: `>crucifixion:4` i `week-stops.ts` er det fjerde bildet i den, og ikke noe mer.
+
+- **city-wept** · kort · En due med et blad flyr fra ham til byen, og hvert vindu blir stengt for den. Så ser han byen falle, og så er det fortsatt den samme dagen.
+- **temple-cleansing** · stor · En kvinne er kommet langveisfra for å be, og det er ikke plass til henne mellom bordene. Når bordene er borte, kommer de fra alle folk.
+- **caesars-coin** · kort · To partier som ikke liker hverandre, bukker mens de holder opp et garn bak ham. Mynten har et bilde på seg, og det har de også.
+- **great-commandment** · kort · Han har flere ruller enn han kan bære, og til slutt henger alle på to snorer.
+- **widows-coins** · kort · Haugene bak de rike er like høye som før, og hånda hennes er tom. Vekten tipper.
+- **temple-stones** · kort · Steinene er større enn bildet. Så faller de én for én, og det gror der de sto.
+- **bethany-anointing** · kort · Duften fra krukka fyller huset, går ut av vinduet og kommer til hus der det blir fortalt, helt til vår tid.
+- **thirty-silver** · kort · For hver mynt slukner et lys i byen. Det står tretti der, og de kan telles.
+- **vine** · kort · Et lys går fra stammen ut i hver gren som sitter på, og blir til druer. Gud er lyset som renser.
+- **arrest** · stor · Faklene kommer i en lang rekke, og alle går i bakken for en som ikke har noen. Ikke noe blod: det blir mørkt når Peter slår. Til slutt ligger kledet, sverdet og én fakkel igjen.
+- **council** · stor · Ingen av dem sier det samme, han sier ingenting, og så sier han én ting, og taket åpner seg. Slagene er mørke.
+- **rooster** · stor · Peter går til bålet fordi han fryser, og hver gang lyset viser hvem han er, går han et steg lenger ut av det. Så snur Jesus seg.
+- **pilate** · stor · Pilatus går ut til mengden og inn til fangen, og er redd for begge. Den som går fri, blir stående og se etter den som ikke gjør det.
+- **thorns** · kort · De leker at han er konge, og skyggen på veggen leker ikke.
+- **stone-rolled** · stor · Tre krukker blir båret til en død, og står igjen i sola der ingen trenger dem.
+- **behind-doors** · stor · Bommen er på døra hele tiden, og han står der likevel. Åtte streker på veggen før Tomas får se.
+
 ## Ved siden av veien: synene
 
 Det de så, er ikke noe som har hendt, og har derfor ikke noe årstall. Reglene for dem er strengere enn
