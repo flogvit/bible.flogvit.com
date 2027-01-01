@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — The Westminster Confession
+
+**New features**
+- The Westminster Confession of 1646, the chief confession of the Presbyterian churches: all 33 chapters in the language of today, in Bokmål, Nynorsk and English, with the numbers people use when they refer to it, Bible verses at each paragraph, the English of the 1640s at the foot, and the story of how it came to be, with what some churches have since stepped back from.
+
 ## 2027-01-01 — The Heidelberg Catechism
 
 **New features**
