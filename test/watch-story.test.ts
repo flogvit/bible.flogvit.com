@@ -10,7 +10,7 @@ import { booksData, getBookInfoById } from '../src/lib/books-data.ts';
 import { storyRows } from '../src/lib/study-lists.ts';
 import { CHAPTERS_WITH_TALES, talesInChapter, talesOf } from '../src/lib/tale-links.ts';
 import { toUrlSlug } from '../src/lib/url-utils.ts';
-import { BESIDE, STOPS } from '../src/lib/walk.ts';
+import { BESIDE, bookOf, STOPS } from '../src/lib/walk.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer, withRootSize } from './test-server.ts';
 
@@ -44,7 +44,8 @@ describe('which stories a page has', () => {
     expect(several.length).toBeGreaterThan(5);
     for (const { id, tellings } of several) {
       for (const told of tellings) {
-        const [{ book, chapter }] = told.filter((place) => place !== null) as [NonNullable<(typeof told)[number]>];
+        const book = bookOf(told)!;
+        const { chapter } = told.find((place) => place?.book === book)!;
         expect([id, book, talesInChapter(book, chapter).find((stop) => stop.id === id)?.told]).toEqual([id, book, told]);
       }
     }
