@@ -14,7 +14,7 @@ export const cast = {
 };
 
 export const first = {
-  ridge: { z: 1.5 }, groves: { z: 1.05 }, track: { z: 0.66 }, gape: { dx: 20, z: 0.42, size: 0.2, show: 0 }, mild: { dx: 20, y: 190, z: 0.4, size: 0.1, show: 0 }, shadow: { dx: -36, y: -4, z: 0.62, size: 0.5, show: 0 }, firefall: { dx: -96, z: 0.44, show: 0 }, 'firefall/all': { tall: 0.02 }, 'firefall/blaze': { show: 0, size: 0.3 }, image: { dx: -6, z: 0.46, size: 1.3 }, 'image/breath': { show: 0 }, ...each(FOLK, (i) => ({ dx: [-132, -98, 112, 146, -62][i], z: [0.3, 0.24, 0.28, 0.34, 0.2][i], face: i === 2 || i === 3 ? -1 : 1 })),
+  ridge: { z: 1.5 }, groves: { z: 1.05 }, track: { z: 0.66 }, gape: { dx: 20, z: 0.42, size: 0.2, show: 0 }, mild: { dx: 20, y: 190, z: 0.4, size: 0.1, show: 0 }, shadow: { dx: -36, y: -4, z: 0.62, size: 0.5, show: 0 }, firefall: { dx: -46, z: 0.44, show: 0 }, 'firefall/all': { tall: 0.02 }, 'firefall/blaze': { show: 0, size: 0.3 }, image: { dx: -6, z: 0.46, size: 1.3 }, 'image/breath': { show: 0 }, ...each(FOLK, (i) => ({ dx: [-132, -98, 112, 146, -62][i], z: [0.3, 0.24, 0.28, 0.34, 0.2][i], face: i === 2 || i === 3 ? -1 : 1 })),
   stall: { dx: 44, z: 0.42 }, seller: { dx: 52, z: 0.45, face: -1 }, street: { dx: 20, z: 0.8 }, town: { dx: -60, z: 1.3 }, buyer: { dx: -250, x: -60, z: 0.27, pose: 'walks' }, buyer2: { dx: -250, x: -60, z: 0.27, pose: 'walks' }, father: { dx: -250, x: -60, z: 0.27, pose: 'walks' }, mother: { dx: -290, x: -60, z: 0.3, pose: 'walks' }, child: { dx: -270, x: -60, z: 0.23 }, ...each(TOKENS, () => ({ dx: -6, y: -88, z: 0.255, size: 0.9, show: 0 })), ...each(LIGHTS, (i) => ({ dx: [-96, -134, -112][i], y: [-132, -128, -92][i], z: 0.22, size: 0.18, show: 0 })), world: { far: 0 }, sky: { is: 'evening' },
 };
 const LAND = 'ridge groves track';
