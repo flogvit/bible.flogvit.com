@@ -7,7 +7,7 @@
 //
 // Requires the local DB (DBngin :3326) with imported content.
 
-import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { afterAll, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
@@ -184,6 +184,14 @@ describe('the scripts follow the same links', () => {
     chrome = await Chrome.launch();
     tab = await chrome.open('about:blank');
   }, 60_000);
+  // An edition in the address is the reader's from then on (#634), and then no link names it.
+  beforeEach(async () => {
+    await tab.navigate(`${server.url.origin}/robots.txt`);
+    await tab.evaluate(() => {
+      document.cookie = 'fv-prefs=;path=/;max-age=0';
+      localStorage.clear();
+    });
+  });
   afterAll(async () => {
     await tab?.close();
     await chrome?.close();

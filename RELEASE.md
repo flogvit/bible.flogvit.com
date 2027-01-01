@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-01 — The translation you choose stays
+
+**Bug fixes**
+- Open a chapter by a link with a translation in it, or choose one in the menu above the chapter, and the whole site keeps to it until you choose another. Before, only the settings page was remembered.
+- `?bible=Bibel2026` is understood whatever the letters' case, and the menu says Bibel2026 instead of "Translation".
+
 ## 2027-01-01 — What the important words mean
 
 **New features**

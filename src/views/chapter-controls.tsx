@@ -228,7 +228,6 @@ export interface EditionSheetProps {
   bible: string;
   secondary: string | undefined;
   /** The edition the address does not name. */
-  defaultBible: string;
   /** This chapter, and the choices that stand when the edition, or the text under the verses, is changed. */
   path: string;
   keepWithEdition: Choices;
@@ -236,7 +235,7 @@ export interface EditionSheetProps {
   t: Translator;
 }
 
-export function EditionSheet({ editions, locale, bible, secondary, defaultBible, path, keepWithEdition, keepWithSecondary, t }: EditionSheetProps) {
+export function EditionSheet({ editions, locale, bible, secondary, path, keepWithEdition, keepWithSecondary, t }: EditionSheetProps) {
   // Ours first, whatever the reader's language is; then every language, with everything there is in it.
   const ours = ourEditions(editions, locale);
   const languages = editionGroups(editions, locale, t);
@@ -254,8 +253,8 @@ export function EditionSheet({ editions, locale, bible, secondary, defaultBible,
     const label = editionLabel(e);
     return (
       <li data-edition={e.id} data-again={again || undefined} data-search={`${label} ${editionShortName(e)} ${langName(t, editionLanguage(e))}`.toLowerCase()}>
-        {/* A button without a name adds nothing to the address: the default needs no parameter. */}
-        <button name={e.id === defaultBible ? undefined : 'bible'} value={e.id} class="rd-edition" aria-current={e.id === bible ? 'true' : undefined} data-own-choice>
+        {/* The standard one is named too: what is pressed here is the reader's choice from then on (#634). */}
+        <button name="bible" value={e.id} class="rd-edition" aria-current={e.id === bible ? 'true' : undefined}>
           <span class="rd-radio" aria-hidden="true"></span>
           <span class="rd-edition-label" data-proper-names lang={originalScriptLang(label)}>
             {OWN_NAMES[e.id] && <span class="rd-edition-title">{OWN_NAMES[e.id]}</span>}
@@ -312,13 +311,13 @@ export function EditionSheet({ editions, locale, bible, secondary, defaultBible,
       <ChoiceForm path={path} keep={keepWithSecondary}>
         <div class="rd-segment" role="group" aria-labelledby="rd-under">
           {choices.map((c) => (
-            <button name={c.id && 'secondary'} value={c.id} data-secondary={c.id ?? ''} data-own-choice aria-current={secondary === c.id ? 'true' : undefined}>
+            <button name={c.id && 'secondary'} value={c.id} data-secondary={c.id ?? ''} aria-current={secondary === c.id ? 'true' : undefined}>
               <span data-proper-names={c.proper || undefined}>{c.name}</span>
             </button>
           ))}
         </div>
         {/* Without a name it is not sent; studium.js opens the address. */}
-        <select class="rd-select" data-secondary-select data-own-choice hidden aria-label={t('rd.alsoUnder')} data-proper-names>
+        <select class="rd-select" data-secondary-select hidden aria-label={t('rd.alsoUnder')} data-proper-names>
           <option value="" selected={!chosenElsewhere}>
             {t('rd.otherEdition')}
           </option>
@@ -363,7 +362,7 @@ export function TextSheet({ mapping, mappings, t }: { mapping: string | undefine
       {mappings.length > 0 && (
         <label class="rd-toggle rd-mapping">
           <span>{t('u.versification')}</span>
-          <select class="rd-select" data-mapping-select data-own-choice data-proper-names>
+          <select class="rd-select" data-mapping-select data-proper-names>
             {mappings.map((m) => (
               <option value={m.id} selected={(mapping || 'osnb') === m.id}>
                 {m.displayName}
