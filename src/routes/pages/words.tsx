@@ -21,7 +21,9 @@ import { ChipRow, FELLES_CSS, FELLES_JS, Hits, LinkRow, ListResult } from '../..
 import { FIGURES_CSS, FIGURES_JS } from '../../views/figures.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { Layout } from '../../views/layout.tsx';
+import { PEOPLE_CSS } from '../../views/person.tsx';
 import { SearchField } from '../../views/search-field.tsx';
+import { sceneBand, ScenePicture, SCENES_CSS } from '../../views/story.tsx';
 
 const r = new Hono<AppEnv>();
 
@@ -54,8 +56,8 @@ async function wordList(c: Context<AppEnv>, letter?: string) {
   return c.html(
     <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.words, title: t('rd.keyWords'), sub: t('words.count', { n: words.length }) })}
       locales={(await languageScopedPaths()).get(WORDS_PATH)} noindex={query.length > 0}
-      wide title={`${letter ? `${letter} — ${t('rd.keyWords')}` : t('words.title')} — FLOGVIT.bible`} description={t('words.meta')} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
-      <div class="fl-page">
+      wide title={`${letter ? `${letter} — ${t('rd.keyWords')}` : t('words.title')} — FLOGVIT.bible`} description={t('words.meta')} styles={[FELLES_CSS, PEOPLE_CSS, SCENES_CSS]} scripts={[FELLES_JS]}>
+      <div class="fl-page" data-live-list>
         <SearchField action={WORDS_PATH} query={query} placeholder={t('words.searchAmong', { n: words.length })} />
         <ListResult>
           <ChipRow label={t('words.letters')} chips={letters.map((l) => ({ name: l, path: `${WORDS_PATH}/bokstav/${encodeURIComponent(l)}`, on: l === letter }))} />
@@ -63,7 +65,7 @@ async function wordList(c: Context<AppEnv>, letter?: string) {
             <div class="fl-head"><h2 class="fl-count" data-list-count>{letter ?? t('words.most')}</h2></div>
           )}
           <div class="fl-list">
-            {rows.map((w) => <LinkRow path={`${WORDS_PATH}/${w.id}`} name={w.title} line={metaText(w.introduction)} />)}
+            {rows.map((w) => <LinkRow path={`${WORDS_PATH}/${w.id}`} name={w.title} line={metaText(w.introduction)} cover={<ScenePicture kind="words" id={w.id} cls="person-day" />} />)}
           </div>
         </ListResult>
       </div>
@@ -81,7 +83,7 @@ r.get(`${WORDS_PATH}/:id`, async (c) => {
   const { data } = article;
   const read = await chapterReader();
   const sections = await Promise.all(data.sections.map(async (s, i) => ({ ...s, id: `del-${i + 1}`, texts: await passages(s.verses, read) })));
-  const book = mostIn(data.sections.flatMap((s) => s.verses.map((v) => v.bookId))) ?? PAGE_BOOK.words;
+  const picture = sceneBand('words', article.id, mostIn(data.sections.flatMap((s) => s.verses.map((v) => v.bookId))) ?? PAGE_BOOK.words);
   const theme = data.theme && (await getThemeByName(data.theme));
   const related = await getDictionaryList(undefined, data.related);
   const place = placeOfWord(article.id, data.title, article.language as Locale, data.sections.flatMap((s) => s.verses));
@@ -89,10 +91,10 @@ r.get(`${WORDS_PATH}/:id`, async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book, title: data.title, open: true, back: { href: WORDS_PATH, label: t('rd.keyWords') } })}
+      {...banded({ ...picture, title: data.title, open: true, back: { href: WORDS_PATH, label: t('rd.keyWords') } })}
       locales={(await languageScopedPaths()).get(`${WORDS_PATH}/${article.id}`)}
       wide title={`${article.language === currentContentLanguage() ? t('words.question', { word: inSentence(data) }) : data.title} — FLOGVIT.bible`}
-      description={metaText(data.introduction)} styles={map ? [...DETAIL_STYLES, FIGURES_CSS] : DETAIL_STYLES} scripts={map ? [...DETAIL_SCRIPTS, FIGURES_JS] : DETAIL_SCRIPTS}>
+      description={metaText(data.introduction)} styles={[...DETAIL_STYLES, PEOPLE_CSS, SCENES_CSS, ...(map ? [FIGURES_CSS] : [])]} scripts={map ? [...DETAIL_SCRIPTS, FIGURES_JS] : DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-head">
           <p class="dt-intro"><InlineRefs text={data.introduction} /></p>
@@ -107,7 +109,7 @@ r.get(`${WORDS_PATH}/:id`, async (c) => {
         </nav>
         <div class="dt-main">
           {map && (
-            <figure class={`fig book-${book}`} data-figure>
+            <figure class={`fig book-${picture.book}`} data-figure>
               <div class="fig-art">{raw(map.svg)}<OpenAtlas /></div>
               <figcaption>{!map.sure && `${t('fig.unsure')} `}{t('fig.mapFrom')}</figcaption>
             </figure>
@@ -136,10 +138,16 @@ r.get(`${WORDS_PATH}/:id`, async (c) => {
         {(theme || related.length > 0) && (
           <div class="dt-foot">
             <h2 class="dt-title">{t('words.seeAlso')}</h2>
-            <div class="dt-refs">
-              {theme && <a class="fl-chip" href={lhref(`/temaer/${theme.name}`)}>{t('words.theme')}: {themeTitle(theme)}</a>}
-              {related.map((w) => <a class="fl-chip" href={lhref(`${WORDS_PATH}/${w.id}`)}>{w.title}</a>)}
-            </div>
+            {related.length > 0 && (
+              <div class="person-tiles person-groups story-tiles" data-live-list>
+                {related.map((w) => <a href={lhref(`${WORDS_PATH}/${w.id}`)}><ScenePicture kind="words" id={w.id} alone /><b>{w.title}</b></a>)}
+              </div>
+            )}
+            {theme && (
+              <div class="dt-refs">
+                <a class="fl-chip" href={lhref(`/temaer/${theme.name}`)}>{t('words.theme')}: {themeTitle(theme)}</a>
+              </div>
+            )}
           </div>
         )}
       </div>

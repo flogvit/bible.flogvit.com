@@ -4,8 +4,8 @@ Every story on `/historier` has a picture of its own: a scene from one of its ve
 together from parts. The book of that verse gives the land and the page their colour
 (`farge-og-omslag.md`). It stands in the lists, on the parts of the Bible, in the band of
 the story, on the card in the search and in the study panel. The days of the church year,
-the events on the timeline, the prophecies, what the Gospels tell together and the events
-in a life have theirs in the same way (below).
+the events on the timeline, the prophecies, what the Gospels tell together, the events
+in a life and the important words have theirs in the same way (below).
 
 ## Where things live
 
@@ -91,6 +91,26 @@ and what is held needs a larger number to be seen (`openscroll@122,44*3.6`).
 - **An event without one has the picture of its chapter.** Ten are without on purpose:
   killing and abuse. Nobody's portrait stands there: no victim has the face of the one who did it.
 
+## The important words
+
+**`src/lib/word-pictures.json`** has a line for each article of the dictionary (#631,
+`ordartikler.md`): `"tillit": "19|day /road man4.reach@62 child.child@96"`. Before the `|` is only the book
+that gives the colours, the one the article has most verses from: a word is in many verses,
+and its picture leads to none of them.
+
+- **It stands** in the list and in the band of the article, below it with the words it points
+  to, beside the word in the study panel, and at the top of the search.
+- **A new article** has the cover of its book until it has a line. Write one, look at it
+  (`bun scripts/story-picture-sheet.ts words/<id>`), and run `bun test ./scripts/check-drawings.ts`,
+  which says which words have none.
+- **Show what the word is**, not the word: the thing itself, large, or the moment it is known
+  from. A word for something inside us is what somebody does: *tillit* is a father and a child
+  on the road. One large thing is best at `*1.8` to `*2.6`, a city or a temple at `*1` to `*1.3`.
+- **Something moves in every one.** A thing that stands still has a sun, a moon, a cloud or a
+  lamp beside it (`haze sun@130,22 /ground jarbig@80*1.5`). The tests say where nothing does.
+- **No two are the same**, and no word has the picture of a story. Where the article tells of
+  somebody who takes his own life, the picture is from another part of it.
+
 ## What a picture shows
 
 - What must be seen is inside 12 to 148 and 12 to 114, and is understood at 110 px, the width
@@ -123,7 +143,7 @@ is. It comes by itself with the name (`light` in `scene-looks.ts`), and it is al
 
 ## How it reaches the reader
 
-- **Where there are many** the parts come from `scenes.svg` and `things.svg` (95 and 76 kB on
+- **Where there are many** the parts come from `scenes.svg` and `things.svg` (100 and 76 kB on
   the way, once), and a picture is 0.7 kB in the page. In the study panel they are fetched
   when the reader opens the list (`later`).
 - **Each picture in a list is a layer of its own** (`will-change` in `people.css`). Without it

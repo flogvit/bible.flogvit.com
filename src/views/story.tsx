@@ -29,7 +29,7 @@ interface Shown { ids?: string[]; book?: number; chapter?: number; cls?: string;
  * in a list that is closed, and the files are fetched when the reader opens the list
  * (public/js/live.js).
  */
-export function ScenePicture({ kind, id, ids = [], book = PAGE_BOOK.stories, chapter = 0, cls = 'person-wide', alone, later }: { kind: SceneKind; id: string } & Shown) {
+export function ScenePicture({ kind, id, ids = [], book = PAGE_BOOK[kind === 'words' ? 'words' : 'stories'], chapter = 0, cls = 'person-wide', alone, later }: { kind: SceneKind; id: string } & Shown) {
   const own = scenePicture(kind, id);
   if (!own && ids.some(recipe)) return <GroupPicture ids={ids} book={book} cls={cls} />;
   if (!own) {

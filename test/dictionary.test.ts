@@ -80,6 +80,29 @@ describe('the pages', () => {
     expect(await Bun.file('public/js/cmdk.js').text()).toContain(`to: '${WORDS_PATH}', group: 'menu.lookUp', langs: ['${WORDS_LOCALES.join("', '")}']`);
   });
 
+  test('a word has its picture in the list, and the article has it in the band, in the same colours (#631)', async () => {
+    const list = await html(`/nb${WORDS_PATH}`);
+    const rows = [...list.matchAll(/<a class="fl-row fl-link-row" href="[^"]*\/viktige-ord\/([^"]+)">(.{0,120})/gs)];
+    expect(rows.length).toBeGreaterThan(20);
+    const inList = new Map(rows.map(([, id, inside]) => [id!, /^<span class="person-frame scene-frame (book-\d+)[^"]* person-day"/.exec(inside!)?.[1]]));
+    expect([...inList].filter(([, book]) => !book)).toEqual([]);
+    for (const id of [...inList.keys()].slice(0, 5)) {
+      const one = await html(`/nb${WORDS_PATH}/${id}`);
+      expect(/<html[^>]* class="([^"]*)"/.exec(one)?.[1]?.split(' '), id).toContain(inList.get(id)!);
+      expect(one, id).toContain('<svg class="art scene band-art band-wide"');
+      // No verse is promised: the word is in many.
+      expect(one, id).not.toContain('class="band-drawn"');
+    }
+  });
+
+  test('the words an article points to have their pictures in the page itself, without fetching the files with every part', async () => {
+    const foot = (await html(`/nb${WORDS_PATH}/pakt`)).split('class="dt-foot"')[1]!;
+    const tiles = foot.match(/ scene-frame /g)?.length;
+    expect(tiles).toBeGreaterThan(0);
+    expect(tiles).toBe(foot.match(/<a href="\/nb\/viktige-ord\//g)?.length);
+    expect(foot).not.toContain('scenes.svg');
+  });
+
   test('the list is short until a letter or a search is chosen', async () => {
     const rows = async (path: string) => (await html(path)).split('class="fl-row ').length - 1;
     expect(await rows(`/nb${WORDS_PATH}`)).toBeLessThanOrEqual(40);
@@ -103,7 +126,12 @@ describe('the ways to an article', () => {
   });
 
   test('the word in the chapter has the link, and no language is promised an article it does not have', async () => {
-    expect(await html('/nb/1mos/15')).toContain(`href="/nb${WORDS_PATH}/pakt"`);
+    const chapter = await html('/nb/1mos/15');
+    expect(chapter).toContain(`href="/nb${WORDS_PATH}/pakt"`);
+    // Each has its picture, and the files it is made of are fetched when the reader opens the list.
+    const words = chapter.slice(chapter.indexOf('data-block-id="viktige-ord"')).split('</details>')[0]!;
+    expect(words.match(/<div class="fl-item"><span class="person-frame scene-frame /g)?.length).toBe(words.match(/href="\/nb\/viktige-ord\//g)?.length);
+    expect(words).not.toMatch(/ href="[^"]*scenes\.svg/);
     for (const locale of LOCALES) {
       const has = new Set((await getDictionaryList(locale)).map((a) => a.id));
       const words = await getImportantWords(1, 15, locale);
@@ -123,7 +151,9 @@ describe('the ways to an article', () => {
 
   test('a search for the word has it at the top, on the page and while one types', async () => {
     const found = await html('/nb/sok?q=pakt');
-    expect(found.slice(found.indexOf('sr-tiles'), found.indexOf('sr-row'))).toContain(`${WORDS_PATH}/pakt`);
+    const tiles = found.slice(found.indexOf('sr-tiles'), found.indexOf('sr-row'));
+    expect(tiles).toContain(`${WORDS_PATH}/pakt`);
+    expect(tiles).toContain(' scene-frame ');
     const { hits } = JSON.parse(await html('/api/search/top?q=brennoffer&lang=nb')) as { hits: TopHit[] };
     expect(hits.find((h) => h.kind === 'word')?.url).toBe(`${WORDS_PATH}/brennoffer`);
   });

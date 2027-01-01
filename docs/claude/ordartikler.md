@@ -18,6 +18,8 @@ free-bible (`generate/dictionary/`, how to write one: `docs/dictionary.md` there
   «Viktige ord». API: `/api/dictionary`. MCP: `get_topic` with the kind `word`.
 
 Test: `test/dictionary.test.ts`.
+- **Each word has a picture** (#631): one line in `src/lib/word-pictures.json`, written as
+  `historiebilder.md` says. An article that is newer than the pictures has the cover of its book until it has one.
 - An article about a place (#656) has a small map, and the large one opens from it. `placeOfWord()` finds the
   place by the title and by the chapters the article shows; what the title gets wrong stands in `WORD_PLACE`.
 - The list (#639) is made for about 2,000: the 40 most used, a search (`?q=`) and one page per letter

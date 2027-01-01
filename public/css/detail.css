@@ -61,6 +61,8 @@
 
 
 .dt-foot { margin-top: 24px; }
+/* An article points to four others at the most. */
+@media (min-width: 60em) { .dt-foot > .story-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .dt-songs { border-top: 1px solid var(--line); }
 .dt-topic { margin-top: 4px; }
 .dt-topic > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; font-size: 1rem; cursor: pointer; list-style: none; }
