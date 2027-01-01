@@ -20,3 +20,5 @@ about the same subject (`?med=<id>,<id>` chooses; an address with it is `noindex
   title. A section with `preface: true` is folded, has no subjects, and is not put side by side.
 - The reader chooses among all of them side by side, four at a time (`AT_MOST`). A subject only one of the
   chosen speaks of gets the width of a page (`is-alone`).
+- Short sentences on one subject are read as one text there, and a paragraph longer than `PARAGRAPH` stands by
+  itself. What a column holds beyond `AT_ONCE` letters is folded under `conf.more`.

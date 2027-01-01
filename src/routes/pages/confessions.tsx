@@ -52,16 +52,32 @@ function Above({ part }: { part: ConfessionPart }) {
   return <>{part.heading && <h3 class="cf-heading">{part.heading}</h3>}{part.question && <p class="cf-question">{part.question}</p>}</>;
 }
 
-/** The sentences that follow each other, as one text each. What has a heading or a question stands by itself. */
+/** Longer than this is a paragraph of its own, and not a sentence among others. */
+const PARAGRAPH = 300;
+
+/** The sentences that follow each other, as one text each. What has a heading or a question stands by itself, and so does a whole paragraph. */
 const texts = (one: Confession, subject: string) => {
   const all = partsOf(one), runs: ConfessionPart[][] = [];
   all.forEach((part, i) => {
     if (part.subject !== subject) return;
-    if (all[i - 1]?.subject === subject && !part.heading && !part.question) runs.at(-1)!.push(part);
+    const before = all[i - 1];
+    if (before?.subject === subject && !part.heading && !part.question && Math.max(before.text.length, part.text.length) <= PARAGRAPH) runs.at(-1)!.push(part);
     else runs.push([part]);
   });
   return runs;
 };
+
+/** What is read at once in a column. The rest of a long answer is there for the one who opens it. */
+const AT_ONCE = 1500;
+const atOnce = (runs: ConfessionPart[][]) => {
+  let length = 0;
+  const n = runs.findIndex((run, i) => { length += run.reduce((sum, p) => sum + p.text.length, 0); return i > 0 && length > AT_ONCE; });
+  return n < 0 ? runs.length : n;
+};
+
+function Said({ runs }: { runs: ConfessionPart[][] }) {
+  return <>{runs.map((run) => <><Above part={run[0]!} /><p>{run.map((p) => p.text).join(' ')}</p>{run.map((p) => <West part={p} />)}</>)}</>;
+}
 
 /** How many stand beside each other at first. */
 const AT_FIRST = 3;
@@ -109,8 +125,11 @@ r.get(SIDE_BY_SIDE_PATH, async (c) => {
                   <h3 class="cf-of"><a href={lhref(`${CONFESSIONS_PATH}/${one.id}#${subject}`)}>{one.title}</a></h3>
                   {said[i]!.length === 0 && <p>{t('conf.silent')}</p>}
                   <div lang={foreign ? one.language : undefined}>
-                    {said[i]!.map((run) => <><Above part={run[0]!} /><p>{run.map((p) => p.text).join(' ')}</p>{run.map((p) => <West part={p} />)}</>)}
+                    <Said runs={said[i]!.slice(0, atOnce(said[i]!))} />
                   </div>
+                  {said[i]!.length > atOnce(said[i]!) && (
+                    <details class="cf-more"><summary>{t('conf.more')}</summary><div lang={foreign ? one.language : undefined}><Said runs={said[i]!.slice(atOnce(said[i]!))} /></div></details>
+                  )}
                 </div>
               ))}
             </div>
@@ -191,7 +210,7 @@ r.get(`${CONFESSIONS_PATH}/:id`, async (c) => {
               <span class="fl-row-line">{t(`conf.${one.original.language}`)}. {t('conf.originalNote')}</span>
             </summary>
             <div class="fl-expand-body cf-original" lang={one.original.language}>
-              {one.sections.map((s) => s.preface || s.parts.some((p) => p.question) ? s.parts.map((p) => <p>{p.original}</p>) : <p>{s.parts.map((p) => p.original).join(' ')}</p>)}
+              {one.sections.map((s) => s.preface || s.parts.some((p) => p.question || p.original.length > PARAGRAPH) ? s.parts.map((p) => <p>{p.original}</p>) : <p>{s.parts.map((p) => p.original).join(' ')}</p>)}
             </div>
           </details>
         </div>
