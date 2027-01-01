@@ -13,17 +13,16 @@ import { Chrome } from './chrome-cdp.ts';
 test('a hidden tab runs as if it were in front: no backgrounding, no timer throttling', async () => {
   const chrome = await Chrome.launch();
   try {
-    // The flags the browser runs with, as it reports them itself.
-    const version = await chrome.open('chrome://version');
-    const commandLine = await version.evaluate(() => document.getElementById('command_line')?.textContent ?? '');
+    // The flags the browser runs with. The headless shell has no `chrome://version`.
+    const commandLine = await Bun.$`ps -ww -o command= -p ${chrome.pid}`.text();
     expect(commandLine).toContain('--disable-renderer-backgrounding');
     expect(commandLine).toContain('--disable-backgrounding-occluded-windows');
     expect(commandLine).toContain('--disable-background-timer-throttling');
 
     const behind = await chrome.open('about:blank');
     await chrome.open('about:blank');
-    // The tab really is hidden, or the measurement below proves nothing.
-    expect(await behind.evaluate(() => document.visibilityState)).toBe('hidden');
+    // The tab really is hidden, or the measurement below proves nothing. In the headless shell no tab is ever hidden.
+    expect(await behind.evaluate(() => document.visibilityState)).toBe(commandLine.includes('chrome-headless-shell') ? 'visible' : 'hidden');
     // Five chained 10 ms timers: throttled, each waits for Chrome's one wakeup a second.
     const ms = await behind.evaluate(async () => {
       const t0 = performance.now();

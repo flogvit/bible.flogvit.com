@@ -1,5 +1,13 @@
 # Release notes
 
+## 2027-01-01 — Articles and themes open faster
+
+**Polish**
+- Pages that show Bible passages in full, such as the articles, themes and people, fetch them from the database in a third of the time.
+
+**Behind the scenes**
+- The browser tests no longer open windows on a Mac, and no browser stays behind when a test is stopped.
+
 ## 2027-01-01 — The important words are in the menu
 
 **Polish**
