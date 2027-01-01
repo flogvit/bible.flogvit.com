@@ -153,10 +153,13 @@ test('what is taken back is gone from the main search at once, also for one who 
 });
 
 test('the open API asks the same', async () => {
-  const ask = async (query: string) => (await app.request(`/api/publications/catalog?${query}`)).json() as Promise<{ items: { title: string; language: string; books: number[] }[]; total: number }>;
-  const { items, total } = await ask('q=zukvarn&book=42');
+  const ask = async (query: string) => (await app.request(`/api/publications/catalog?${query}`)).json() as Promise<{ items: { title: string; language: string; books: number[] }[]; total: number; choices: { books: number[]; languages: string[] } }>;
+  const { items, total, choices } = await ask('q=zukvarn&book=42');
   expect(total).toBe(1);
   expect(items[0]).toMatchObject({ title: TEXTS.norsk.title, language: 'nb', books: [1, 42] });
+  // Of everything there is, not only of what was found.
+  expect(choices.books).toEqual(expect.arrayContaining([1, 22, 42, 43]));
+  expect(choices.languages).toEqual(expect.arrayContaining(['en', 'nb']));
   expect((await ask('q=zukvarn&language=en')).total).toBe(1);
   expect((await app.request('/api/publications/catalog?book=67')).status).toBe(400);
 });
