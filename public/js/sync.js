@@ -134,7 +134,7 @@ function buildChanges(pendingKeys) {
         dataType: spec.type,
         itemId: '_singleton',
         data,
-        updatedAt: now,
+        updatedAt: now - (now % 2), // even: the odd numbers are the server's own (#635)
         deleted: data == null,
         baseUpdatedAt: seen.updatedAt,
         base: seen.data,
