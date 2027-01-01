@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-02 — Devotional series, and the first one: when you cannot sleep
+
+**New features**
+- Devotional series have a shelf of their own among the reading plans. Each day has a word from the Bible, a short devotion and a prayer, on a page of its own that can be shared. Miss some days, and you go on where you stopped.
+- The first series is written by us: seven short devotions for the nights you cannot sleep, in Bokmål, Nynorsk and English.
+
 ## 2027-01-02 — What the confessions build on a verse, and what they say about one subject
 
 **New features**

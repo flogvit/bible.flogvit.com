@@ -86,8 +86,10 @@ followed.then((data) => {
   if (!data) return;
   const parts = [nameOf(data)];
   if (progress?.startDate) {
-    parts.push(t('home.dayOf', { day: Math.min(plan.currentDay(progress.startDate), data.days), total: data.days }));
-    parts.push((plan.todaysReading(data, progress)?.chapters ?? []).map(placeName).join(', '));
+    const next = plan.todaysReading(data, progress);
+    const byCalendar = progress.pacing !== 'openended';
+    if (byCalendar || next) parts.push(t('home.dayOf', { day: byCalendar ? Math.min(plan.currentDay(progress.startDate), data.days) : next.nr, total: data.days }));
+    parts.push(next?.title ?? (next?.chapters ?? []).map(placeName).join(', '));
   }
   const row = document.getElementById('home-plan');
   row.textContent = parts.filter(Boolean).join(' · ');

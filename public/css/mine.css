@@ -290,3 +290,12 @@ textarea.mv-field { resize: vertical; }
 .co-line.is-heading { font-weight: 700; }
 [data-collection-editor] .pl-nr { min-width: 1.5rem; }
 [data-collection-editor] .fl-section-title { position: static; }
+
+/* A day of a devotional series (#677): the word first, large, and the prayer set apart. */
+.mv-page.sd { max-width: 40rem; }
+.sd .dt-text { margin-top: 16px; font-family: var(--font-serif); font-size: 1.1875rem; line-height: 1.6; }
+.sd .dt-passage { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.sd-prayer { margin: 26px 0 22px; padding: 14px 16px 16px; border-radius: var(--radius-lg); background: var(--paper-2); }
+.sd-prayer h2 { margin: 0; font-family: var(--font-ui); font-size: 0.90625rem; font-weight: 600; letter-spacing: 0; color: var(--accent); }
+.sd-prayer .dt-text { margin-top: 6px; font-style: italic; }
+.sd .fl-prevnext { margin-top: 22px; }

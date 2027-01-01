@@ -164,7 +164,8 @@ export function ChipRow({ label, chips }: { label: string; chips: { name: string
   );
 }
 
-interface Neighbour { path: string; name: string; cover?: Child }
+/** `what`: what stands above the name, when it is not a story. */
+interface Neighbour { path: string; name: string; cover?: Child; what?: string }
 /** The way to the story before and the one after, in the order of the Bible. */
 export function PrevNext({ label, prev, next }: { label: string; prev?: Neighbour; next?: Neighbour }) {
   const t = tCtx();
@@ -181,8 +182,8 @@ export function PrevNext({ label, prev, next }: { label: string; prev?: Neighbou
   if (!prev && !next) return null;
   return (
     <nav class="fl-list fl-prevnext" aria-label={label}>
-      {to(prev, t('stories.prev'))}
-      {to(next, t('stories.next'))}
+      {to(prev, prev?.what ?? t('stories.prev'))}
+      {to(next, next?.what ?? t('stories.next'))}
     </nav>
   );
 }
