@@ -1,0 +1,18 @@
+# The Bible dictionary (#614)
+
+`/viktige-ord` has every article and `/viktige-ord/<id>` one. The articles and the links come from
+free-bible (`generate/dictionary/`, how to write one: `docs/dictionary.md` there).
+
+- **Tables:** `dictionary_articles` (`name` is the id, `content` the JSON), and the column
+  `important_words.article`, the article a word beside a chapter leads to.
+- **An article is never promised where it is not.** `getImportantWords()` gives `article` only when the
+  reader's chain of languages has it, so the link in the study panel comes by itself when a language is
+  translated. The list answers 404 in a language with no article, and `languageScopedPaths()` tells the
+  sitemap, `hreflang` and the chosen language which ones there are.
+- It is not in the menu, which is the same in all eight languages.
+- **The MCP server reads `dictionary_articles` whenever it reads a chapter's words,** so its database user
+  needs SELECT on the table before the release.
+- Search: the article with the query as its title is a tile at the top, and the others stand first under
+  «Viktige ord». API: `/api/dictionary`. MCP: `get_topic` with the kind `word`.
+
+Test: `test/dictionary.test.ts`.

@@ -9,6 +9,7 @@ import home from './pages/home.tsx';
 import search from './pages/search.tsx';
 import persons from './pages/persons.tsx';
 import themes from './pages/themes.tsx';
+import words from './pages/words.tsx';
 import churchYear from './pages/church-year.tsx';
 import overview from './pages/overview.tsx';
 import catalog from './pages/catalog.tsx';
@@ -33,6 +34,7 @@ pages.route('/', home);
 pages.route('/', search);
 pages.route('/', persons);
 pages.route('/', themes);
+pages.route('/', words);
 pages.route('/', churchYear);
 pages.route('/', overview);
 // FØR user: /manuskripter/:slug i user.tsx ville ellers slukt

@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-01 — What the important words mean
+
+**New features**
+- The first ten articles of a Bible dictionary, in Norwegian: covenant, atonement, grace, burnt offering, Levite, Sabbath, flesh, rest, Zion and talent. Each says what the word means, shows the Hebrew and Greek behind it, and follows it through the Bible to Christ, with the passages in full.
+- "Viktige ord" beside a chapter has a link to the article, and a search for the word shows it first.
+
 ## 2027-01-01 — Watch a story where you read it
 
 **New features**

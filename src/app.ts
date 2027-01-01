@@ -43,6 +43,7 @@ import search from './routes/api/search.ts';
 import statistics from './routes/api/statistics.ts';
 import stories from './routes/api/stories.ts';
 import themes from './routes/api/themes.ts';
+import dictionary from './routes/api/dictionary.ts';
 import timeline from './routes/api/timeline.ts';
 import verseExtras from './routes/api/verse-extras.ts';
 import verses from './routes/api/verses.ts';
@@ -173,6 +174,7 @@ export function createApp() {
   app.route('/api/search', search);
   app.route('/api/version', version);
   app.route('/api/themes', themes);
+  app.route('/api/dictionary', dictionary);
   app.route('/api/favorites', favorites);
   app.route('/api/word4word', word4word);
   app.route('/api/references', references);

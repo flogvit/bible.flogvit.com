@@ -357,6 +357,14 @@ const en = {
   "rel.children": "Children",
   "common.all": "All",
   "common.home": "Home",
+  "words.title": "Key words in the Bible",
+  "words.meta": "What the words of the Bible mean: the Hebrew and Greek behind them, how they are used, and how they are fulfilled in Christ.",
+  "words.count": "{n} words",
+  "words.question": "What does {word} mean in the Bible?",
+  "words.more": "Read more: {word}",
+  "words.original": "In Hebrew and Greek",
+  "words.seeAlso": "See also",
+  "words.theme": "Theme",
   "themes.title": "Thematic Bible studies",
   "themes.meta": "Thematic overviews with the relevant verses.",
   "themes.studyFallback": "Thematic Bible study",
@@ -867,6 +875,7 @@ const en = {
 
   // Statistikk-faner (#23)
   "lang.greek": "Greek",
+  "lang.aramaic": "Aramaic",
   "lang.hebrew": "Hebrew",
   "st.wordSource": "Word source",
 
@@ -1600,6 +1609,14 @@ const nb: Dict = {
   "rel.children": "Barn",
   "common.all": "Alle",
   "common.home": "Hjem",
+  "words.title": "Viktige ord i Bibelen",
+  "words.meta": "Hva ordene i Bibelen betyr: det hebraiske og greske bak dem, hvordan de brukes, og hvordan de blir oppfylt i Kristus.",
+  "words.count": "{n} ord",
+  "words.question": "Hva betyr {word} i Bibelen?",
+  "words.more": "Les mer: {word}",
+  "words.original": "På hebraisk og gresk",
+  "words.seeAlso": "Se også",
+  "words.theme": "Tema",
   "themes.title": "Tematiske bibelstudier",
   "themes.meta": "Tematiske oversikter med relevante bibelvers.",
   "themes.studyFallback": "Tematisk bibelstudie",
@@ -2110,6 +2127,7 @@ const nb: Dict = {
 
   // Statistikk-faner (#23)
   "lang.greek": "Gresk",
+  "lang.aramaic": "Arameisk",
   "lang.hebrew": "Hebraisk",
   "st.wordSource": "Ordkilde",
 
@@ -2839,6 +2857,14 @@ const nn: Dict = {
   "rel.children": "Barn",
   "common.all": "Alle",
   "common.home": "Heim",
+  "words.title": "Viktige ord i Bibelen",
+  "words.meta": "Kva orda i Bibelen tyder: det hebraiske og greske bak dei, korleis dei blir brukte, og korleis dei blir oppfylte i Kristus.",
+  "words.count": "{n} ord",
+  "words.question": "Kva tyder {word} i Bibelen?",
+  "words.more": "Les meir: {word}",
+  "words.original": "På hebraisk og gresk",
+  "words.seeAlso": "Sjå òg",
+  "words.theme": "Tema",
   "themes.title": "Tematiske bibelstudium",
   "themes.meta": "Tematiske oversikter med relevante bibelvers.",
   "themes.studyFallback": "Tematisk bibelstudium",
@@ -3349,6 +3375,7 @@ const nn: Dict = {
 
   // Statistikk-faner (#23)
   "lang.greek": "Gresk",
+  "lang.aramaic": "Arameisk",
   "lang.hebrew": "Hebraisk",
   "st.wordSource": "Ordkjelde",
 
@@ -4078,6 +4105,14 @@ const sv: Dict = {
   "rel.children": "Barn",
   "common.all": "Alla",
   "common.home": "Hem",
+  "words.title": "Nyckelord i Bibeln",
+  "words.meta": "Vad orden i Bibeln betyder: det hebreiska och grekiska bakom dem, hur de används och hur de uppfylls i Kristus.",
+  "words.count": "{n} ord",
+  "words.question": "Vad betyder {word} i Bibeln?",
+  "words.more": "Läs mer: {word}",
+  "words.original": "På hebreiska och grekiska",
+  "words.seeAlso": "Se även",
+  "words.theme": "Tema",
   "themes.title": "Tematiska bibelstudier",
   "themes.meta": "Tematiska översikter med relevanta verser.",
   "themes.studyFallback": "Tematisk bibelstudium",
@@ -4588,6 +4623,7 @@ const sv: Dict = {
 
   // Statistikk-faner (#23)
   "lang.greek": "Grekiska",
+  "lang.aramaic": "Arameiska",
   "lang.hebrew": "Hebreiska",
   "st.wordSource": "Ordkälla",
 
@@ -5317,6 +5353,14 @@ const fr: Dict = {
   "rel.children": "Enfants",
   "common.all": "Tous",
   "common.home": "Accueil",
+  "words.title": "Mots-clés de la Bible",
+  "words.meta": "Ce que signifient les mots de la Bible : l'hébreu et le grec d'origine, leur emploi et leur accomplissement en Christ.",
+  "words.count": "{n} mots",
+  "words.question": "Que signifie {word} dans la Bible ?",
+  "words.more": "En savoir plus : {word}",
+  "words.original": "En hébreu et en grec",
+  "words.seeAlso": "Voir aussi",
+  "words.theme": "Thème",
   "themes.title": "Études bibliques thématiques",
   "themes.meta": "Panoramas thématiques avec les versets correspondants.",
   "themes.studyFallback": "Étude biblique thématique",
@@ -5827,6 +5871,7 @@ const fr: Dict = {
 
   // Statistikk-faner (#23)
   "lang.greek": "Grec",
+  "lang.aramaic": "Araméen",
   "lang.hebrew": "Hébreu",
   "st.wordSource": "Source des mots",
 
@@ -6556,6 +6601,14 @@ const es: Dict = {
   "rel.children": "Hijos",
   "common.all": "Todos",
   "common.home": "Inicio",
+  "words.title": "Palabras clave de la Biblia",
+  "words.meta": "Qué significan las palabras de la Biblia: el hebreo y el griego que hay detrás, cómo se usan y cómo se cumplen en Cristo.",
+  "words.count": "{n} palabras",
+  "words.question": "¿Qué significa {word} en la Biblia?",
+  "words.more": "Leer más: {word}",
+  "words.original": "En hebreo y griego",
+  "words.seeAlso": "Ver también",
+  "words.theme": "Tema",
   "themes.title": "Estudios bíblicos temáticos",
   "themes.meta": "Panorámicas temáticas con los versículos relevantes.",
   "themes.studyFallback": "Estudio bíblico temático",
@@ -7066,6 +7119,7 @@ const es: Dict = {
 
   // Statistikk-faner (#23)
   "lang.greek": "Griego",
+  "lang.aramaic": "Arameo",
   "lang.hebrew": "Hebreo",
   "st.wordSource": "Fuente de palabras",
 
@@ -7795,6 +7849,14 @@ const fi: Dict = {
   "rel.children": "Lapset",
   "common.all": "Kaikki",
   "common.home": "Etusivu",
+  "words.title": "Raamatun avainsanat",
+  "words.meta": "Mitä Raamatun sanat tarkoittavat: niiden heprea ja kreikka, miten niitä käytetään ja miten ne täyttyvät Kristuksessa.",
+  "words.count": "{n} sanaa",
+  "words.question": "Mitä {word} tarkoittaa Raamatussa?",
+  "words.more": "Lue lisää: {word}",
+  "words.original": "Hepreaksi ja kreikaksi",
+  "words.seeAlso": "Katso myös",
+  "words.theme": "Teema",
   "themes.title": "Teemalliset raamattuopinnot",
   "themes.meta": "Teemakohtaisia katsauksia asiaankuuluvine jakeineen.",
   "themes.studyFallback": "Aiheenmukainen raamattututkistelu",
@@ -8305,6 +8367,7 @@ const fi: Dict = {
 
   // Statistikk-faner (#23)
   "lang.greek": "Kreikka",
+  "lang.aramaic": "Aramea",
   "lang.hebrew": "Heprea",
   "st.wordSource": "Sanalähde",
 
@@ -9036,6 +9099,14 @@ const de: Dict = {
   "rel.children": "Kinder",
   "common.all": "Alle",
   "common.home": "Start",
+  "words.title": "Schlüsselwörter der Bibel",
+  "words.meta": "Was die Wörter der Bibel bedeuten: das Hebräische und Griechische dahinter, wie sie gebraucht werden und wie sie sich in Christus erfüllen.",
+  "words.count": "{n} Wörter",
+  "words.question": "Was bedeutet {word} in der Bibel?",
+  "words.more": "Mehr lesen: {word}",
+  "words.original": "Auf Hebräisch und Griechisch",
+  "words.seeAlso": "Siehe auch",
+  "words.theme": "Thema",
   "themes.title": "Thematische Bibelstudien",
   "themes.meta": "Thematische Übersichten mit den passenden Versen.",
   "themes.studyFallback": "Thematisches Bibelstudium",
@@ -9546,6 +9617,7 @@ const de: Dict = {
 
   // Statistikk-faner (#23)
   "lang.greek": "Griechisch",
+  "lang.aramaic": "Aramäisch",
   "lang.hebrew": "Hebräisch",
   "st.wordSource": "Wortquelle",
 

@@ -4,7 +4,7 @@
 // on a wide screen, and a sheet from the bottom bar under 1100 px (a popover, so
 // it opens without JavaScript too). A row without content is not rendered.
 
-import type { GospelParallel, Prophecy, TimelineEvent } from '../lib/bible.ts';
+import type { GospelParallel, ImportantWord, Prophecy, TimelineEvent } from '../lib/bible.ts';
 import { bookName, GOSPELS, gospelName, type BookInfo } from '../lib/books-data.ts';
 import type { CommentaryForChapter } from '../lib/commentary-data.ts';
 import { fmtDate, lhref, tEnum, type Translator } from '../lib/i18n.ts';
@@ -32,7 +32,7 @@ export interface StudyData {
   bookSummary: string | null;
   summary: string | null;
   context: string | null;
-  importantWords: { word: string; explanation: string }[];
+  importantWords: ImportantWord[];
   timelineEvents: TimelineEvent[];
   persons: { id: string; name: string; verses: number[] }[];
   themes: { id: number; name: string; title: string; verses: number[] }[];
@@ -163,8 +163,10 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
                     <InlineRefs text={w.explanation} />
                   </p>
                 )}
+                {w.article && <a class="fl-link" href={lhref(`/viktige-ord/${w.article.id}`)}>{t('words.more', { word: w.article.title })}</a>}
               </div>
             ))}
+            {data.importantWords.some((w) => w.article) && <AllLink href="/viktige-ord">{allOf(t, t('rd.keyWords'))}</AllLink>}
           </DrillRow>
         )}
 
