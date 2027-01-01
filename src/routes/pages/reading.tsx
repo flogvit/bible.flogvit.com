@@ -31,6 +31,7 @@ import { PEOPLE_CSS, PersonFace, WhoIsHere } from '../../views/person.tsx';
 import { SCENES_CSS } from '../../views/story.tsx';
 import { FigureButtons, FIGURES_CSS } from '../../views/figures.tsx';
 import { StoryWindow, WATCH_CSS, WATCH_JS, WatchPicture, WatchStory } from '../../views/watch-story.tsx';
+import { citedPlaces } from '../../views/cited.tsx';
 import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-panel.tsx';
 import { StudyPanel, chapterTheme, summaryParagraphs, type StudyData } from '../../views/study-panel.tsx';
 import {
@@ -90,6 +91,7 @@ import { verseHash } from '../../../public/js/verse-hash.js';
 import { getWorksForChapter } from '../../lib/works.ts';
 import { filmIndex, filmsForPassage } from '../../lib/films.ts';
 import { songIndex, songsForPassage } from '../../lib/songs.ts';
+import { citedOn } from '../../lib/confessions.ts';
 import { getCommentaryForChapter } from '../../lib/commentary-data.ts';
 import { CommentaryParts, CommentaryReader, commentaryAnchor, commentaryPath, sectionCovers, sectionRange } from '../../views/commentary.tsx';
 import { encode as encodeKvn } from '@free-bible/kvn/types';
@@ -184,13 +186,14 @@ const loadStudy = (bookId: number, chapter: number, lang: string) =>
       getGospelParallelsForChapter(bookId, chapter, lang),
     ]);
     // Same calls as /api/search/chapter-resources.
-    const [persons, themes, stories, numbers, readingTexts, ownLanguage] = await Promise.all([
+    const [persons, themes, stories, numbers, readingTexts, ownLanguage, cited] = await Promise.all([
       getPersonsByChapter(bookId, chapter, lang),
       getThemesByChapter(bookId, chapter, lang),
       getStoriesByChapter(bookId, chapter, lang),
       getNumberSymbolismByChapter(bookId, chapter, lang),
       getReadingTextsByChapter(bookId, chapter, lang),
       hasStoriesIn(lang),
+      citedOn(bookId, chapter, lang),
     ]);
     return {
       summary,
@@ -212,6 +215,7 @@ const loadStudy = (bookId: number, chapter: number, lang: string) =>
       // For the title of the page: only in the reader's own language, not a neighbour's (#502).
       headlines: stories.filter((s) => s.language === lang && s.startsHere).sort((a, b) => a.verses[0]! - b.verses[0]!).map((s) => s.title),
       ownLanguage,
+      confessions: citedPlaces(cited),
       numbers: numbers.map((n) => ({ number: n.number, meaning: n.meaning })),
       readingTexts: readingTexts.map((rt) => ({ id: rt.id, name: rt.name, date: rt.date })),
     };
@@ -297,7 +301,7 @@ async function loadVerse(
   const shown = (await displayedVerses(bookId, chapter, bible, mapping))?.find((v) => v.verse.verse === verse);
   if (!shown) return null;
   const { osnbChapter, osnbVerse } = shown;
-  const [original, words, references, prophecies, works, music, video, commentary, persons, cast] = await Promise.all([
+  const [original, words, references, prophecies, works, music, video, commentary, persons, cast, confessions] = await Promise.all([
     getOriginalVerse(bookId, osnbChapter, osnbVerse),
     getOriginalWord4Word(bookId, osnbChapter, osnbVerse, lang),
     getReferences(bookId, osnbChapter, osnbVerse, lang),
@@ -308,6 +312,7 @@ async function loadVerse(
     getCommentaryForChapter(bookId, osnbChapter, lang),
     getPersonsByChapter(bookId, osnbChapter, lang),
     chapterCast(bookId, osnbChapter),
+    citedOn(bookId, osnbChapter, lang, osnbVerse),
   ]);
   const place = (id: string) => (cast.includes(id) ? cast.indexOf(id) : cast.length);
   const texts = new Map<string, Verse[]>();
@@ -337,6 +342,7 @@ async function loadVerse(
     works: works.filter((w) => (w.level === 'verse' || w.level === 'passage') && w.kvn_from <= kvn + 15 && w.kvn_to >= kvn),
     songs: songsForPassage(music, bookId, osnbChapter, osnbVerse),
     films: filmsForPassage(video, currentLocale(), bookId, [osnbChapter], osnbVerse),
+    confessions,
     commentary: commentary.flatMap((c) =>
       c.sections
         .filter((s) => sectionCovers(s, osnbChapter, osnbVerse))

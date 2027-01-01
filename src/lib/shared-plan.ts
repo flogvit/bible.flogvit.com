@@ -5,7 +5,8 @@ import { getBookInfoById } from './books-data.ts';
 import { getChapterVerseCount } from './verse-counts.ts';
 
 export interface PlanPlace { bookId: number; chapter: number; start?: number; end?: number }
-export interface PlanDay { day: number; chapters?: PlanPlace[]; text?: string }
+/** `title` and `prayer`: in a devotional series from us (#677). */
+export interface PlanDay { day: number; chapters?: PlanPlace[]; title?: string; text?: string; prayer?: string }
 export interface SharedPlan { name: string; description: string; readings: PlanDay[] }
 
 const MOST_DAYS = 1500; // As own-plans.js.

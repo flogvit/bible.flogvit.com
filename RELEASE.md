@@ -1,5 +1,35 @@
 # Release notes
 
+## 2027-01-02 — Twelve psalms you can watch
+
+**New features**
+- Twelve psalms can be watched: your own translation in large type, a line at a time, over quiet pictures that follow it. They are 1, 8, 19, 23, 27, 42, 46, 91, 103, 121, 130 and 139. It goes at the pace of calm reading, and you can stop it, go back a line or on to the next one.
+- You find them on the page of the psalm, among everything that can be watched, in "How are you?", and on the front page when you have five minutes.
+- If you want no movement, the pictures stand still, and the psalm can still be read through.
+
+**Bug fixes**
+- Easter night and the day of prayer have their own pictures in the church year.
+- A reading plan begun just after midnight starts at day 1, and keeps its day when the clocks change.
+
+## 2027-01-02 — Devotional series: when you cannot sleep, in grief, and to Easter
+
+**New features**
+- Devotional series have a shelf of their own among the reading plans. Each day has a word from the Bible, a short devotion and a prayer, on a page of its own that can be shared. Miss some days, and you go on where you stopped.
+- The first three are written by us: seven short devotions for the nights you cannot sleep, ten days for the one who has lost someone, and forty days to Easter, in Bokmål, Nynorsk and English. The themes about it lead to them.
+
+## 2027-01-02 — What the confessions build on a verse, and what they say about one subject
+
+**New features**
+- At a verse, and in the panel beside a chapter, is a row with the confessions that refer to it: what they say there, and the way to the very sentence. At Matthew 28:19 they stand one after another, from the Nicene Creed to the Pentecostals.
+- One subject at a time, from baptism and the Lord's Supper to the Ten Commandments and free will: what each confession says about it in its own words, the oldest first, with the verses it builds on. The subjects are on the page of the confessions, and the themes lead to them.
+
+## 2027-01-02 — The Catholic and Orthodox confessions
+
+**New features**
+- The Tridentine Profession of Faith of 1564, in which the Catholic Church summed up its answer to the Reformation, in the language of today, in Bokmål, Nynorsk and English, translated by us from the Latin: the Nicene Creed, and after it tradition, the seven sacraments, the Mass, purgatory, the saints and the pope.
+- The Confession of Dositheus of 1672, the answer of the Orthodox Church to the Reformed, translated by us from the Greek as the Synod of Jerusalem adopted it: eighteen decrees, from the Trinity to the departed, and four questions on Scripture and the holy images.
+- Side by side now reaches from the Orthodox and the Catholic to the Pentecostal: pick the churches, and see what each says about the same thing.
+
 ## 2027-01-02 — The Baptist, Mennonite and Pentecostal confessions
 
 **New features**

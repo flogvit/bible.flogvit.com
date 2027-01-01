@@ -28,8 +28,9 @@ export function planProgress(planId) {
   return allProgress()[planId] ?? null;
 }
 
-export function today() {
-  return new Date().toISOString().slice(0, 10);
+/** The day it is where the reader is, as `currentDay` counts. `toISOString` has another one around midnight. */
+export function today(now = new Date()) {
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
 }
 
 /**
@@ -78,7 +79,8 @@ export function currentDay(startDate, now = new Date()) {
   const day = new Date(now);
   day.setHours(0, 0, 0, 0);
   start.setHours(0, 0, 0, 0);
-  return Math.floor((day.getTime() - start.getTime()) / 86400000) + 1;
+  // Rounded: the day the clocks go forward has 23 hours.
+  return Math.round((day.getTime() - start.getTime()) / 86400000) + 1;
 }
 
 /** How much of the plan is read. Days that are no longer in it do not count. */

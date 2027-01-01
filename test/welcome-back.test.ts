@@ -110,10 +110,12 @@ test('five minutes: on from the verse, or from the next chapter when it is read;
   expect(await choose(5)).toStartWith('/nb/joh/4#v10-');
   await home({ 'bible-reading-position': stopped(1), 'bible-reading-progress': { '43-4': { count: 1, opens: 1, firstAt: daysAgo(1), lastAt: daysAgo(1) } } });
   expect(await choose(5)).toStartWith('/nb/joh/5');
+  // The day it is for the page: the tests run in UTC, and Chrome where the machine is.
+  const startDate = await run<string>(`return new Date().toLocaleDateString('sv-SE');`);
   await home({
     'bible-reading-position': stopped(1),
     activeReadingPlan: 'romerbrevet',
-    readingPlanProgress: { romerbrevet: { planId: 'romerbrevet', startDate: new Date().toISOString().slice(0, 10), completedDays: [], pacing: 'scheduled' } },
+    readingPlanProgress: { romerbrevet: { planId: 'romerbrevet', startDate, completedDays: [], pacing: 'scheduled' } },
   });
   expect(await choose(5)).toStartWith('/nb/rom/1 Romerne 1');
 });

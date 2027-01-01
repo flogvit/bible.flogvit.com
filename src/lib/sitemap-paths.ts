@@ -17,7 +17,8 @@ import { HOW_ARE_YOU_LOCALES, HOW_ARE_YOU_PATH } from './how-are-you.ts';
 import { LOCALES, type Locale } from './i18n.ts';
 import { localesWithContent, localeToContentLanguage } from './lang.ts';
 import { ROLE_KEYS, STORY_PARTS } from './study-lists.ts';
-import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH } from './confessions-path.ts';
+import { SUBJECTS } from './confessions.ts';
+import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, subjectPath } from './confessions-path.ts';
 import { WORDS_PATH } from './words-path.ts';
 
 /**
@@ -115,6 +116,7 @@ export async function languageScopedPaths(): Promise<Map<string, readonly Locale
     [HOW_ARE_YOU_PATH, HOW_ARE_YOU_LOCALES],
     [CONFESSIONS_PATH, CONFESSIONS_LOCALES],
     [SIDE_BY_SIDE_PATH, CONFESSIONS_LOCALES],
+    ...SUBJECTS.map((subject) => [subjectPath(subject), CONFESSIONS_LOCALES] as const),
   ]);
 }
 
