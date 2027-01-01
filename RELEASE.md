@@ -1,10 +1,33 @@
 # Release notes
 
-## 2026-12-31 — Your own pictures in a manuscript
+## 2027-01-01 — Your own pictures in a manuscript
 
 **New features**
 - Put your own pictures into a manuscript: choose them, paste them, or drop them where you write. They are kept on your FLOGVIT.plus account and are there the next time, and whoever you give the manuscript to sees them too.
 - You see how much room your account has used. The place and time from the camera are taken out before a picture is sent.
+
+## 2026-12-31 — The first Christians on the walk, all the way to the river
+
+**New features**
+- The first Christians now unfold into their stories on the walk through time: a table that keeps growing, a cloth that comes down three times, a girl who is so glad that she forgets to open the door, a song through a prison wall, an altar with nothing written on it, a letter in a bag, an open door in Rome, seven lights across the sea, a city where every tear is taken away, and a cup of water held out to whoever is looking.
+
+**Polish**
+- On a wide screen, people who walk into a story from the side fade in.
+
+## 2026-12-31 — More of the life of Jesus on the walk
+
+**New features**
+- Ten more stops on the walk through time unfold into their stories: the shepherd in the gap of the wall, the stone at Bethany, a small man in a tree, the children who would not be quiet, the room upstairs, the basin nobody would touch, a road walked slowly out and run all the way back, a fire on the beach, the roads down from a mountain, and eleven men who looked up a little too long.
+
+## 2026-12-31 — Jesus on the walk, from the angel to the mountain
+
+**New features**
+- Thirteen more stops on the walk through time unfold into their stories, from the angel who came to Mary to the mountain where He shone: the shepherds, the river, the forty days, the wedding at Cana, a talk on a roof by night, the woman at the well, the nets that were left, the sermon on the mount, a boy's packed lunch, and a hand in the dark sea.
+
+## 2026-12-31 — From Babylon to Rome on the walk
+
+**New features**
+- Seventeen more stops on the walk through time unfold into their stories: the fall of Jerusalem and the years in Babylon, the way home and the wall that was built in fifty-two days, and the time between the testaments, from Alexander to the roads of Rome. With them, every stop before the New Testament has its story.
 
 ## 2026-12-31 — A better place to write your manuscripts
 

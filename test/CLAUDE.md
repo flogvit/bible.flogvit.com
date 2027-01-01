@@ -24,6 +24,14 @@ testfil slapp ellers gjennom til main og stoppet deployen i typesjekken. Den dek
    ingen side er bredere enn skjermen. Krever Chrome installert (`CHROME_BIN`
    overstyrer); den HOPPER IKKE stille over seg selv om den mangler.
 
+**Hele settet: `bun run test`** (#591). Den deler filene på fem prosesser og starter de
+tregeste først etter `test/timings.json`; `bun test` alene tar dem én for én, tre ganger så
+lenge. Filene kjører altså samtidig mot samme base: en test som skriver, bruker egne id-er
+og rydder bare dem. Start ikke flere `bun test` ved siden av hverandre uten
+`bun scripts/ensure-kvn.ts` først, ellers installerer alle samme pakke midt i kjøringen.
+Nye tider: `bun run test --update-timings`. Den (`scripts/test.ts`) gir testene en egen midlertidig
+mappe: Mac-ens felles hadde 1,3 millioner oppføringer, og hver `bun` startet der brukte over 100 s (#600).
+
 `PAGES` bor i `test/pages.ts` og deles av nivå 2 og 4 — én oppføring gir en ny
 side dekning under begge sveipene.
 

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for feet, before and after alone. bun scripts/tale-drawings.ts foot-washing puts it with the rest. -->
+<g id="feet-1">
+  <g data-part="skin" data-at="0 -90"><g transform="translate(-20 0)"><path d="M-13 -96H13L12 -26C16 -14 34 -10 40 0C40 8 34 10 24 10H-10C-16 4 -14 -10 -12 -26Z" fill="#d9a37a"/><path d="M2 -96H13L12 -26C16 -14 34 -10 40 0C40 8 34 10 24 10H14C22 2 14 -8 4 -14C2 -40 4 -70 2 -96Z" fill="#b98159"/><path d="M30 2v5M23 1v6" fill="none" stroke="#b98159" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(16 4)"><path d="M-13 -96H13L12 -26C16 -14 34 -10 40 0C40 8 34 10 24 10H-10C-16 4 -14 -10 -12 -26Z" fill="#d9a37a"/><path d="M2 -96H13L12 -26C16 -14 34 -10 40 0C40 8 34 10 24 10H14C22 2 14 -8 4 -14C2 -40 4 -70 2 -96Z" fill="#b98159"/><path d="M30 2v5M23 1v6" fill="none" stroke="#b98159" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <g data-part="dirt" data-at="0 0"><g transform="translate(-20 0)"><path d="M-13 -44C-6 -40 6 -42 12 -40V-26C16 -14 34 -10 40 0C40 8 34 10 24 10H-10C-16 4 -14 -10 -12 -26Z" fill="#8a6a48" opacity=".86"/><circle cx="-4" cy="-50" r="4" fill="#8a6a48" opacity=".8"/><circle cx="6" cy="-56" r="3" fill="#8a6a48" opacity=".8"/><circle cx="-7" cy="-62" r="2.6" fill="#8a6a48" opacity=".7"/></g><g transform="translate(16 4)"><path d="M-13 -44C-6 -40 6 -42 12 -40V-26C16 -14 34 -10 40 0C40 8 34 10 24 10H-10C-16 4 -14 -10 -12 -26Z" fill="#8a6a48" opacity=".86"/><circle cx="-4" cy="-50" r="4" fill="#8a6a48" opacity=".8"/><circle cx="6" cy="-56" r="3" fill="#8a6a48" opacity=".8"/><circle cx="-7" cy="-62" r="2.6" fill="#8a6a48" opacity=".7"/></g></g>
+  <g data-part="shine" data-at="0 -30"><path d="M-34 -34l-9 -7M62 -20l10 -6M10 -56l2 -11" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="basin">
+  <g data-part="bowl" data-at="0 0"><ellipse cx="0" cy="10" rx="70" ry="20" fill="#8f5a35"/><path d="M-74 -10C-70 16 -40 28 0 28C40 28 70 16 74 -10Z" fill="#b5764a"/><path d="M20 -10H74C70 16 40 28 6 28C30 20 34 4 20 -10Z" fill="#8f5a35"/><ellipse cx="0" cy="-10" rx="74" ry="20" fill="#c98a5a"/></g>
+  <g data-part="clear" data-at="0 -8"><ellipse cx="0" cy="-8" rx="64" ry="15" fill="#7cc3d3"/><path d="M-34 -9q10 -5 20 0M8 -5q12 -5 24 0" fill="none" stroke="#d6f0f3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="murky" data-at="0 -8"><ellipse cx="0" cy="-8" rx="64" ry="15" fill="#a08a68"/><path d="M-34 -9q10 -5 20 0M8 -5q12 -5 24 0" fill="none" stroke="#c9b795" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="track">
+  <g data-part="t1" data-at="150 0"><ellipse transform="translate(150 0)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+  <g data-part="t2" data-at="126 0"><ellipse transform="translate(126 12)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+  <g data-part="t3" data-at="102 0"><ellipse transform="translate(102 0)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+  <g data-part="t4" data-at="78 0"><ellipse transform="translate(78 12)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+  <g data-part="t5" data-at="54 0"><ellipse transform="translate(54 0)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+  <g data-part="t6" data-at="30 0"><ellipse transform="translate(30 12)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+  <g data-part="t7" data-at="6 0"><ellipse transform="translate(6 0)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+  <g data-part="t8" data-at="-18 0"><ellipse transform="translate(-18 12)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+  <g data-part="t9" data-at="-42 0"><ellipse transform="translate(-42 0)" cx="-8" cy="0" rx="8" ry="4" fill="#6b4a30" opacity=".6"/></g>
+</g>
+<g id="towel">
+  <g data-part="all" data-at="0 0"><path d="M-30 -20C-10 -26 10 -26 30 -20L34 26C12 32 -12 32 -34 26Z" fill="#ffffff"/><path d="M8 -24C18 -24 26 -22 30 -20L34 26C24 29 16 30 8 30C16 10 16 -8 8 -24Z" fill="#e2dccb"/><path d="M-31 16C-12 21 12 21 32 16" fill="none" stroke="#7f9fb5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+</svg>

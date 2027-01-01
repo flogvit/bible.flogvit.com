@@ -29,7 +29,7 @@ const UNIT = 2;
 type Cast = Record<string, { is?: string | Record<string, string>; like?: string }>;
 interface Limb { part: string; pose?: string; at?: [number, number]; svg: string }
 
-export const taleOf = async (id: string) => (await import(join(ROOT, `public/js/tales/${id}.js`))) as { cast: Cast; beats: { verse: string }[] };
+export const taleOf = async (id: string) => (await import(join(ROOT, `public/js/tales/${id}.js`))) as { cast: Cast; beats: { verse?: string }[] };
 const drawn = (id: string) => join(ROOT, `public/img/tales/${id}.svg`);
 const own = (id: string) => join(ROOT, `assets/tales/${id}.svg`);
 
@@ -86,7 +86,8 @@ function borrowed(from: string, name: string): string {
 /** The drawings before they are measured: what is made from the library, and what is borrowed as it is. */
 export async function markup(id: string): Promise<{ made: string; ready: Map<string, string>; order: string[] }> {
   const { cast, beats } = await taleOf(id);
-  const vars = { ...book(Number(beats[0]!.verse.split('.')[0])), ...CLASSES.get('scene') };
+  // Between the testaments there is no verse: they have the colours of the last book before it.
+  const vars = { ...book(Number(beats[0]!.verse?.split('.')[0] ?? 39)), ...CLASSES.get('scene') };
   const ready = new Map<string, string>();
   const made: string[] = existsSync(own(id)) ? [readFileSync(own(id), 'utf8').replace(/<\/?svg[^>]*>|<!--[^]*?-->/g, '').trim()] : [];
   for (const [name, { is }] of Object.entries(cast)) {

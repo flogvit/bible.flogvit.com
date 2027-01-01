@@ -45,7 +45,7 @@ const Reference = ({ verse }: { verse: Place }) => (
   </a>
 );
 
-function Verse({ verse, text, lang }: Beat) {
+function Verse({ verse, text, lang }: Pick<Beat, 'text' | 'lang'> & { verse: Place }) {
   return (
     <>
       <p class="walk-verse" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>
@@ -57,7 +57,7 @@ function Verse({ verse, text, lang }: Beat) {
 /**
  * A story is told without words (public/js/walk-tale.js). Under the pictures is a line that
  * says how far it has come, and where in the Bible this is; the verse itself is for one who
- * does not see the pictures.
+ * does not see the pictures. Between the testaments there is no verse, and no line about where.
  */
 function Story({ beats }: { beats: Beat[] }) {
   return (
@@ -65,8 +65,8 @@ function Story({ beats }: { beats: Beat[] }) {
       <span class="walk-beats" aria-hidden="true">{beats.map(() => <i></i>)}</span>
       {beats.map(({ verse, text, lang }) => (
         <div data-beat>
-          <p class="sr-only" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>
-          <Reference verse={verse} />
+          {text && <p class="sr-only" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>}
+          {verse && <Reference verse={verse} />}
         </div>
       ))}
     </div>

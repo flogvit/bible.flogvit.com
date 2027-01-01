@@ -21,8 +21,8 @@ mur med fakler. Unntaket er det som viser hvordan noen kan ta sitt eget liv, ell
 ## Rekkefølgen
 
 **Alle de store er laget.** Igjen er de korte og øyeblikkene, og de lages slik de står på veien,
-altså slik de står her. Det som hører sammen, lages i én jobb: Elia, paulusreisene. De seks mellom testamentene lages
-uten vers.
+altså slik de står her. Det som hører sammen, lages i én jobb: Elia, paulusreisene. De seks mellom testamentene er laget
+uten vers: et bilde uten `verse` har ingen lenke under seg, og den som ikke ser bildene, får høre det tidslinja sier om stoppet.
 
 ## Det som kan lånes
 
@@ -75,6 +75,78 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | en bokrull | `hezekiah-deliverance/scroll` (bredt ut på gulvet), `josiah-reform` (`book`, og `unrolled`, som blir så bred at alle ser den) |
 | det sterkeste lyset, og det svakeste | `elijah-horeb` (`wildfire`, og `hush`, som er lyden av nesten ingenting), `isaiah-called` (`hem`, `seraph-1`, `smoke-1`, `coal`) |
 | Guds hånd eller ord | alltid lys: `jeremiah-called/touch`, `hezekiah-deliverance/passes` (en engel som går gjennom natten) |
+| ruiner, og aske | `jerusalem-falls` (`wreck`, og `reek`, som er røyk). Aske er `air: { manna: 0.5 }`. Gress over ruinene: `temple-foundation/tufts` |
+| høyden der tempelet sto | `temple-foundation/mound` (med mur foran, og flatt på toppen: sett huset på `y: -142` ved `z: 0.9`) |
+| bymuren | sett innenfra: `jerusalem-falls/bulwark` (med hullet i `hole`). Stykke for stykke: `nehemiah-walls/rampart` (`s1` til `s8`, `ends`, `rubble`) med `port` (`burnt`, `door-l`, `door-r`, `bar`) |
+| øyne som lukkes | `jerusalem-falls/lids` (`top` og `bottom`), foran alt |
+| hus som brenner og blir svarte | `jerusalem-falls` (`quarter` med `homes`, `char` og ild, og `pyre`) |
+| folk av lys, som er borte | `like` med lyse `tones` og `lit: true` (`lamentations`) |
+| graver som åpner seg | `ezekiel-dry-bones/tomb-1` (`lid`, `light`) |
+| en hånd som skriver | `belshazzar-feast/hand`. Fingertuppen er i 0 0, så den settes der streken er |
+| vekt, dager som slukner, noe som deles | `belshazzar-feast` (`weighed`, `counted`, `divided`) |
+| lysestaken fra tempelet | `haggai-zechariah` (`candle`, og `light-1` til `light-7`, som tennes hver for seg) |
+| streker som teller dager | `nehemiah-walls/marks` (sju og sju) |
+| det noen forklarer | `law-read/means-1` til `means-3` (et tegn som blir et bilde) |
+| løvhytter, hus med noe på taket | `law-read` (`arbor-1`, `roofs`) |
+| kalver, og et fjøs | `malachi` (`calf-1` til `calf-3`, `stall`) |
+| **kartet over Middelhavet** | `alexander-conquers/chart` (landene er `f1` til `f6`), og veiene over det: `roman-roads/net`. Et sted ligger i `x = -210 + (lengde + 10) * 6` og `y = -120 + (50 - bredde) * 9`: Roma er -75, -47 og Jerusalem 61, 44 |
+| en hær som kommer mot deg | makedonere: `alexander-conquers/phalanx`. Romere: `pompey-jerusalem/legion`, med ørnen i `aquila` |
+| tempelet slik det er i evangeliene | `herod-king/temple` (`wings`, `front`, `steps`, `glow`), med søylegangen `porch` |
+| et tomt rom av stein med lys i | `pompey-jerusalem/bare` (`shaft`) |
+| et vanlig rom, med en stripe sol | `annunciation/room` (`beam`), og kverna `annunciation/quern` |
+| himmelen full av engler | `shepherds-visit` (`host-1`, og `glory`, som er strålene rundt én engel) |
+| Betlehem på et høydedrag, med lys i en hule | `shepherds-visit/town` (`open`) |
+| ei elv folk står i til livet | `jesus-baptism` (`river` bak dem, `stream` foran), med `drops` og siv (`reeds`) |
+| himmelen som åpner seg | `jesus-baptism/rift` (`open`, `rays`), og duen `jesus-baptism/dove` (`wing-l`, `wing-r`) |
+| fristeren | `jesus-temptation` (`shade` med `arm`, og `shade-low` på bakken) |
+| stein som ligner brød | `jesus-temptation` (`forty` med `s1` til `s5` og `b1` til `b5`, og `loaf-1` i stort) |
+| toppen av et fjell | `jesus-temptation/peak` og `transfiguration/summit` |
+| et bord med begre, steinkar, ei øse | `water-wine` (`cups`, `kar-1` med `water` og `wine`, `ladle`), og blomster på snor (`garland`) |
+| et flatt tak, og klesvask i vinden | `nicodemus` (`rooftop`, `wash`), og løv som blåser forbi (`blown-1`) |
+| **jorda sett utenfra** | `nicodemus/earth` (`l1` til `l4` er lys over landene) |
+| en kilde som springer opp | `samaritan-woman/springs` (`s1` til `s3`) |
+| en bymur med åpen port, en hvit åker | `samaritan-woman` (`gate`, `harvest`) |
+| stranda ved Galileasjøen | `disciples-called/shore` (`sea`, `foam`, `sand`), fotspor (`steps-1`) og garn (`net-1`, `mending`) |
+| en grønn høyde de sitter på | `sermon-mount/slope`, og byen på fjellet: `sermon-mount/uptown` (`lights`) |
+| en liljeblomst, et kar over en lampe, to hus og en flom | `sermon-mount` (`lily-1`, `stand`, `bushel`, `on-rock`, `on-sand`, `torrent`) |
+| tusenvis av folk i gresset | `feeding-5000/plot-1` (`folk`, `bread`), og kurver (`korg-1` med `full`) |
+| en hånd som tar tak i en annen | `walking-water/grip`, foran `day-1/dark` |
+| et hus som bygges på en stein, og en mørk port | `peter-confession` (`stone` med `c1` til `c3`, `gates`) |
+| et lys som blir sterkere | `transfiguration/radiance` (`r1` til `r3`, `beams`), og ei sky som dekker alt (`bright`) |
+| en kve med åpning, og en ulv med øyne i mørket | `good-shepherd` (`kve` med `back`, `left` og `right`, `wolf-1` med `eye`), og gress med blomster (`meadow`) |
+| en som er svøpt i tøy, og strimlene som faller av | `lazarus-raised` (`wrapped`, `strip-1`) |
+| et tre å klatre i | `zacchaeus/tree` (`trunk`, `limb`, `crown`), med løv foran (`leaves`) og blad som faller (`leaf-1`) |
+| ei kiste med gull, et rikt hus | `zacchaeus` (`chest-1` med `lid` og `gold`, `house` med `rich`) |
+| kapper på veien | `triumphal-entry/carpet` (`c1` til `c8`) |
+| et bord med penger, og penger som triller, et bur med duer | `triumphal-entry` (`stall-1`, `spill-1`, `cage-1` med `bars` og `birds`) |
+| **rommet ovenpå, og bordet** | `last-supper` (`loft` med `window` og `door`, `table` med `dishes`) |
+| et brød som brytes, og et beger som lyser | `last-supper` (`loaf` med `left` og `right`, `bits` med `b1` til `b12`, `cup` med `glow`) |
+| føtter i et fat, et håndkle, spor over gulvet | `foot-washing` (`feet-1` med `dirt`, `basin` med `clear` og `murky`, `towel`, `track`) |
+| et hjerte som brenner | `emmaus-road/burns-1` |
+| det profetene sa, i fire bilder | `emmaus-road` (`told-1` til `told-4`) |
+| et bål av glør med fisk på, et garn fullt av fisk | `peter-restored` (`coals` med `embers` og `food`, `haul`) |
+| en som svømmer | `peter-restored/swim` foran ham |
+| et minne i ei boble | `peter-restored/memory` (`fire`, `peter`, `maid`, `rooster`) |
+| veier ut fra ett sted | `great-commission/ways` (`w1` til `w7`), og `near`, som er et lys til ved siden av hvert på `nicodemus/earth` |
+| et langt bord ute, sett fra enden | `early-church-life` (`table` med `t1` til `t7`, som vokser mot leseren, `lamps`, `place`, `board`) |
+| himmelen som åpner seg | `stephen-martyred` (`open` med `rays` og `light`, `bank-l`, `bank-r`) |
+| klær i en haug | `stephen-martyred/heap` (`c1` til `c6`) |
+| en vogn, en oase, vann midt i ørkenen | `ethiopian-eunuch` (`wagon` med `back` og `hood`, `panel` med hjulene, `oasis`, `pool`). Det han leser: `reads` med `lamb`, `cross` og `dawn` |
+| et hus med flatt tak, sett utenfra, en duk full av dyr | `peter-vision` (`house`, `sheet`) |
+| lenker, en jernport, noen som banker | `peter-prison-escape` (`links-1`, `irongate` med `left` og `right`, `knock-1`), `philippi-prison/irons` |
+| et kart med en rute | `paul-journey-1` (`chart`, `route` med `r1` til `r7`, `towns`, `lights`) |
+| land under føttene der stoppet er sjø | `paul-journey-1/soil`, `john-patmos/crag` (en øy av stein) |
+| land på den andre siden av havet | `macedonian-call/beyond`, `john-patmos/coast` med sju byer (`c1` til `c7`) |
+| et fengsel innenfra, stokken, noter | `philippi-prison` (`jail`, `grille-1`, `stocks`, `note-1`, `note-2`) |
+| støtter av guder, et alter med en plate, et tempel på en høyde | `paul-athens` (`idol-1` til `idol-3`, `altar`, `heights`) |
+| et brev | rullet med segl: `romans-written/roll-1`. Brettet ut: `corinthians-written/sheet`. I en veske: `romans-written/satchel` |
+| en kropp i deler, et øye, et øre, et speil | `corinthians-written` (`body`, `eye`, `ear`, `mirror` med `dim` og `clear`, `three`) |
+| Roma, om dagen og om natten | `romans-written/rome` (`l1` til `l4` er lysene) |
+| en stue med dør ut mot gata | `paul-rome` (`rental`, `leaf-l`, `leaf-r`, og `outside` med `street` og `night`) |
+| ei høne, kyllinger | `jerusalem-destroyed` (`hen` med `head`, `wing-l` og `wing-r`, `chick-1`) |
+| lysestaker, stjerner i en hånd | `john-patmos` (`stand-1`, `stars` med `s1` til `s7`) |
+| den hellige byen, en perle | `revelation-written` (`city` med `gates` og steinene `g1` til `g12`, `pearl-1`) |
+| ei elv som kommer mot leseren, frukt, et blad, en kopp vann | `river-of-life` (`river`, `fruits` med `f1` til `f12` som passer i `fall/life`, `leaf-1`, `cup-1`) |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -175,86 +247,86 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 
 ## Eksilet
 
-- **jerusalem-falls** · kort · Muren, ilden, og det som blir båret bort. Så stillheten. *Pass på:* Ingen blir skadet. 25,7 er ikke med.
-- **lamentations** · øyeblikk · Én som sitter i ruinene en hel natt, og så blir det morgen.
-- **ezekiel-dry-bones** · kort · En dal med tørre bein. En lyd, og de finner hverandre. Vinden fra fire kanter, og et helt folk som står der. *Pass på:* Rolig og undrende, ikke skummelt.
+- **jerusalem-falls** · kort · Det siste brødet deles på to. Tårnene vokser bak muren, og huset på høyden lyser over alt sammen. Muren brister, kongen flykter, og alle løper fra ham. I Ribla ser han sønnene sine for siste gang. Så brenner huset. *Pass på:* Soldatene stiller seg foran sønnene, og så er de borte. Vi ser med øynene hans, og de lukkes (25,7). Han går siden med et bind for øynene.
+- **lamentations** · øyeblikk · Én sitter i ruinene en hel natt. De som pleide å gå der, går forbi som lys. Så blir det morgen, tre ganger, og noe vokser mellom steinene.
+- **ezekiel-dry-bones** · kort · En dal med tørre bein. En lyd, og de finner hverandre; én arm prøver seg først som bein. De får kropp og ligger grå. Vinden fra fire kanter, og et helt folk som står der. Gravene åpner seg, og de går hjem. *Pass på:* Rolig og undrende, ikke skummelt.
 - **fiery-furnace** · stor · Støtten av gull, hornene, og alle som bøyer seg, unntatt tre. Ovnen. Kongen teller: tre gikk inn, og fire går omkring. *Pass på:* Mennene ved ovnen (3,22) er ikke med.
-- **belshazzar-feast** · kort · Begrene fra tempelet på et festbord. En hånd av lys skriver på veggen, og musikken stopper. *Pass på:* Skriften er tegn, ikke lesbare ord.
+- **belshazzar-feast** · kort · Begrene fra tempelet på et festbord. En hånd av lys skriver på veggen, og sangen faller i gulvet. Vismennene snur på hodet. Daniel vil ikke ha gavene, og viser hva ordene er: telt, veid, delt. Samme natt slukner lampene. *Pass på:* Skriften er tegn ingen kan lese. Kongens krone triller, og det er slutten hans.
 - **daniel-lions** · stor · Det åpne vinduet, tre ganger om dagen, og de som spionerer. Steinen, seglet. Natten med løvene og engelen, og en konge som ikke får sove. *Pass på:* 6,25 er ikke med.
 
 ## Hjemkomsten
 
-- **cyrus-decree** · øyeblikk · Et brev går ut til alle kanter, og karene bæres hjem.
-- **temple-foundation** · øyeblikk · De unge jubler og de gamle gråter, og ingen kan høre forskjell.
-- **haggai-zechariah** · øyeblikk · Lysestaken, de to oliventrærne, og oljen som renner av seg selv.
-- **second-temple** · øyeblikk · Huset står igjen.
+- **cyrus-decree** · øyeblikk · Et brev går ut til alle kanter, og ved elvene i Babel løfter noen hodet. Karene telles opp igjen. De som gikk bort i rep, går hjem uten.
+- **temple-foundation** · øyeblikk · De unge jubler, og de gamle ser huset som sto der. Gleden og gråten er to bånd som tvinner seg til ett, og ingen kan høre forskjell.
+- **haggai-zechariah** · øyeblikk · En pung med hull i foran et panelt hus. Lysestaken, de to oliventrærne, og oljen som renner av seg selv. Fjellet som blir en slette foran Serubabel.
+- **second-temple** · øyeblikk · Huset vokser mens stattholderen spør hvem som har gitt dem lov. En gammel mann sitter på en stein og ser på. Så går døra opp, og to som ikke er herfra, får plass ved bordet.
 - **esther** · stor · En foreldreløs jente blir dronning. Loddet, brevet, og et valg. Hun går inn uten å være kalt, og septeret løftes. *Pass på:* Galgen og kampene er ikke med. Slutt med festen i 8,16–17.
-- **nehemiah-walls** · kort · En rytter rundt ruinene om natten. Så bygger hver familie foran sitt eget hus, med murskje i den ene hånden.
-- **law-read** · kort · Fra det blir lyst til midt på dagen leses det høyt. De gråter, og får beskjed om å gå hjem og feste. Løvhytter på alle tak.
-- **malachi** · øyeblikk · En sol som går opp med legedom under vingene, og kalver som hopper ut av fjøset.
+- **nehemiah-walls** · kort · Porten som brenner, sett i vinen til kongen. En rytter rundt ruinene om natten. Så bygger hver familie foran sitt eget hus, og en rev prøver muren. Murskje i den ene hånden og sverd i den andre. Femtito streker, og porten lukkes.
+- **law-read** · kort · Fra det blir lyst til midt på dagen leses det høyt. Et tegn ingen skjønner, blir et bilde når noen forklarer det. De gråter, og får beskjed om å gå hjem og feste. Løvhytter på alle tak, og lys i dem.
+- **malachi** · øyeblikk · Noen snakker sammen i natten, og navnene deres blir skrevet opp. En sol som går opp med vinger, og kalver som hopper ut av fjøset. En far og et barn som snur seg mot hverandre.
 
 ## Mellom testamentene
 
-- **alexander-conquers** · øyeblikk · Rytteren og hæren som ikke stanser, og et kart som blir fylt. *Uten vers.*
-- **septuagint** · øyeblikk · Lærde ved lamper, og bokstaver som skifter fra hebraisk til gresk mens de skriver. *Uten vers.*
-- **temple-rededication** · øyeblikk · Et tempel som er skjendet, blir ryddet, og lysene tennes ett for ett. *Uten vers.* Joh 10,22 nevner festen.
-- **pompey-jerusalem** · øyeblikk · Legionene rundt byen, og en hærfører som går rett inn bak forhenget og finner et tomt rom. *Uten vers.*
-- **herod-king** · øyeblikk · En konge som får krona av Roma, og som bygger. *Uten vers.*
-- **roman-roads** · øyeblikk · Stein for stein ut fra Roma, til veiene når helt fram. *Uten vers.*
+- **alexander-conquers** · øyeblikk · Rytteren som ikke stanser, og landene som går forbi bak ham. Et kart som fylles. Så kommer hesten alene, og fire generaler river kartet i stykker. Igjen er et språk alle forstår. *Uten vers.*
+- **septuagint** · øyeblikk · Det første ordet i Bibelen, fra høyre. Tegn etter tegn flytter seg til en ny rull og leses fra venstre. Så ut med skip, og hjem til dem som ikke lenger kunne hebraisk. *Uten vers.* Bokstavene er de ekte: «I begynnelsen» på hebraisk og på gresk.
+- **temple-rededication** · øyeblikk · Et bilde som ikke hører hjemme der, og en lysestake i mørket bak det. Én liten krukke er nok, og de feirer i åtte dager. *Uten vers.* Joh 10,22 nevner festen.
+- **pompey-jerusalem** · øyeblikk · Steinene flyr, og presten går ikke fra alteret. Så drar Pompeius forhenget til side, og rommet er tomt. *Uten vers.*
+- **herod-king** · øyeblikk · Krona han får av Roma, er for stor. Han bygger høyere og høyere, skyggen av krona vokser, og de som står ved siden av ham, blir borte én etter én. Til slutt en stjerne han ikke har bestilt. *Uten vers.*
+- **roman-roads** · øyeblikk · Sand, grus, og stein på stein. Fra Roma til alle kanter. Soldater går på dem, og en dag kommer en mann med en stav. *Uten vers.*
 
 ## Jesus
 
-- **annunciation** · kort · Et vanlig rom, et lys som ikke er vanlig, og en jente som svarer ja.
+- **annunciation** · kort · Hun maler korn i en stripe av sol fra vinduet. Så kommer det et lys som ikke er fra vinduet. Kongene fra David tenner hverandre, én etter én, og lyset havner i en vugge og slukner ikke. Hun svarer ja, og et lite lys er igjen hos henne når rommet er vanlig igjen.
 - **jesus-birth** · stor · Keiserens bud, veien, og hus etter hus uten plass. Stallen. Så ligger han i krybben, og alle bøyer seg inn i lyset rundt ham. *Pass på:* Han er et barn som alle andre, og lyset er svakt. Slik er det i alle stoppene etter.
-- **shepherds-visit** · kort · Nattevakt. Ett lys, og så er hele himmelen full. De løper til de finner stallen, og forteller det til alle de møter.
+- **shepherds-visit** · kort · Gutten teller sauene ved bålet. Én engel, og så hele himmelen full. De løper, og lammet løper etter. Når de har vært i stallen, forteller de det i hver gate, og det blir lys i vindu etter vindu.
 - **magi-visit** · stor · En stjerne ingen har sett før. Kamelene, ørkenen, Herodes i palasset. Stjernen stanser over et lite hus. De drar hjem en annen vei. *Pass på:* Barnemordet er ikke med.
-- **jesus-baptism** · kort · Elva, køen, og han som går ned i vannet med de andre. Himmelen åpner seg, og duen kommer.
-- **jesus-temptation** · kort · Førti dager. Steiner som ligner brød, og alle verdens riker fra et fjell. Han blir stående, og englene kommer. *Pass på:* Tempelmuren (4,5–7) er ikke med.
-- **water-wine** · kort · Festen, og de tomme karene. Vann helles i, og fargen skifter på vei opp av øsa.
-- **nicodemus** · øyeblikk · En lampe gjennom gatene om natten, og vinden ingen vet hvor kommer fra.
-- **samaritan-woman** · kort · Hun kommer når ingen andre er der. Krukka blir stående igjen, og hele byen kommer.
-- **disciples-called** · kort · Garn, båter, en far. Garnet slippes, og fotsporene fortsetter langs vannet.
-- **sermon-mount** · kort · Fuglene, liljene, lampen på staken. Huset på fjell og huset på sand, fortalt inne i historien, når regnet kommer.
+- **jesus-baptism** · kort · En kø bak elva. De går ned én etter én, og det vannet tar av dem, driver bort. Han står i køen som de andre. Johannes vil ikke først. Så er det helt stille, og himmelen åpner seg.
+- **jesus-temptation** · kort · Han legger én stein for hver dag, førti i alt. En skygge kommer over dem, og de ligner brød. Alle rikene lyser i gull fra et fjell, og krona henger rett over hodet hans, om han bare kneler. Så kommer englene med mat. *Pass på:* Fristeren er en skygge og ikke noe mer. Tempelmuren (4,5–7) er ikke med.
+- **water-wine** · kort · Tre begre blir fulle, og krukka er tom. Tjenerne fyller seks kar til randen. Øsa kommer opp av karet med vann og får farge på vei opp. Bare tjenerne vet det, og de ser på ham midt i festen.
+- **nicodemus** · øyeblikk · En lampe gjennom gatene, og han gjemmer den når noen går forbi. På taket: hvordan kan en gammel mann bli født, og vinden som tar i klesvasken og flammen. Et lys faller mot jorda, og det brer seg over alle landene. Han går hjem i soloppgangen uten lampe.
+- **samaritan-woman** · kort · De andre kommer sammen før det blir varmt, og hun kommer alene midt på dagen. En kilde springer opp i henne. Bak henne står de fem hun har hatt, og den sjette med ryggen til, og Jesus går ikke. Hun glemmer krukka og løper, og til slutt sitter hun midt blant alle de andre.
+- **disciples-called** · kort · Et garn som kastes. Så et garn med mennesker i. Peter lar sitt gli ned i vannet. To brødre går i land, og faren står igjen i båten med garnet i armene. Fem rekker med fotspor går videre.
+- **sermon-mount** · kort · Den fattige, hun som sørger, og han ingen spør: de får hvert sitt lys. Byen på fjellet, og et barn som løfter karet av lampa. Kong Salomo ved siden av en lilje, med en fugl på krona. To hus i storm. Om kvelden går alle hjem med hver sin lampe.
 - **storm-calmed** · stor · Kveld, og de legger ut. Bølgene blir høyere enn båten, og han sover i akterenden. Så reiser han seg, og havet blir et speil med stjerner i.
-- **feeding-5000** · kort · Fem tusen, og en gutt med matpakke. Kurvene går rad for rad og blir ikke tomme.
-- **walking-water** · kort · Mørke og motvind, og en som kommer gående på vannet. Peter går ut, ser bølgene, og en hånd griper ham.
-- **peter-confession** · øyeblikk · Hva sier folk? Og så: hva sier du?
-- **transfiguration** · øyeblikk · Opp på fjellet, og lyset blir så sterkt at skyggene forsvinner. To til står i det.
+- **feeding-5000** · kort · Matpakka til en gutt, talt: fem brød og to fisker. Hver halvdel er et helt brød. Folket sitter i grupper som blomsterbed, og alle får. Tolv kurver, og gutten foran dem med et brød i hånden.
+- **walking-water** · kort · Han ber alene på fjellet, og båten får vinden mot seg. Et lys kommer over vannet, og de skriker. Peter går, til han ser på bølgen. Alt blir svart, og en hånd tar tak. *Pass på:* Han synker, men vi ser bare hånden.
+- **peter-confession** · øyeblikk · Tre svar andre har gitt: døperen, vognen av ild, mandelgreinen. Så blir det stille, og Peter sier sitt. På steinen blir det et hus, og porten til dødsriket åpner seg og må lukkes igjen.
+- **transfiguration** · øyeblikk · De sovner mens han ber. Lyset blir sterkere og sterkere, og to til står i det. Peter vil bygge tre hytter. En sky gjør alt hvitt. Så er det en hånd på skulderen, og han er alene, som han alltid var.
 - **good-samaritan** · stor · Veien ned. Én ligger igjen. Prest og levitt går i en bue. Så olje, forbinding, esel, vertshus og to denarer. *Pass på:* Overfallet er skygger som løper bort.
-- **good-shepherd** · kort · Døra i kveen, ulven i mørket, den leide som løper, og gjeteren som blir.
+- **good-shepherd** · kort · En åpning i en mur, og ingen dør i den. Sauene følger stemmen og ikke den fremmede. Om natten legger han seg i åpningen. Den leide løper, og ulvene kommer. Staven ligger igjen på bakken, og sauene er der alle sammen. Så er han der i soloppgangen, og andre sauer kommer til.
 - **prodigal-son** · stor · Halvparten av alt i en sekk. Festen, regningen, grisene. Han øver på hva han skal si hele veien hjem, og faren løper. Den eldste står utenfor.
-- **lazarus-raised** · kort · To søstre på veien, og alle gråter. Steinen rulles bort, og han kommer ut. *Pass på:* Vi ser ham først når han går.
-- **zacchaeus** · kort · For kort til å se noe. Treet, løvet, og han som stanser rett under og ser opp. Middag. Halvparten av alt går ut igjen av døra.
-- **triumphal-entry** · kort · Et esel med føll, kapper på veien, greiner fra trærne, og barna som ikke vil være stille.
-- **last-supper** · kort · Rommet ovenpå, brødet, begeret. Én reiser seg og går ut, og det er natt.
-- **foot-washing** · kort · Skitne føtter, et håndkle, et fat. Peter trekker føttene til seg.
+- **lazarus-raised** · kort · Martha møter ham på veien, og så Maria, og han gråter med dem. Steinen rulles bort, og kald luft siger ut, så de rygger. Han roper, og Lasarus kommer ut med tøyet rundt seg. De løser det av ham. *Pass på:* Vi ser ham først når han går.
+- **zacchaeus** · kort · Han hopper bak ryggene deres og ser ingenting. Han løper foran og klatrer opp i et tre, og blir den som blir sett. Middag hos ham. Kista åpnes, og halvparten går ut igjen til dem som mumlet.
+- **triumphal-entry** · kort · Et esel med føll, kapper på veien og greiner fra trærne. I tempelet velter han bordene, pengene triller, og duene slipper ut. De blinde og de lamme kommer inn der bordene sto. Barna roper fortsatt når noen ber dem slutte.
+- **last-supper** · kort · De følger en mann med en vannkrukke til et rom ovenpå. Et brød blir til tolv biter. Én får sin, reiser seg og går ut i natten, og plassen hans er tom. Så går begeret rundt.
+- **foot-washing** · kort · Skitne spor over gulvet, og et fat ingen vil røre. Han tar det. Vannet blir brunt og føttene rene. Peter trekker føttene til seg, og så vil han ha hender og hode vasket også. Han vasker Judas som de andre. Til slutt tar de fatet selv.
 - **gethsemane** · kort · Oliventrærne, tre som sover, og han på kne. Faklene kommer mellom stammene.
 - **crucifixion** · kort · Slik den står i evangeliene, og Jesus henger på korset. Midt på dagen blir det mørkt. De som står der. Forhenget revner fra øverst til nederst. *Pass på:* Ingen sår å se. Vegard justerer den etterpå.
 - **jesus-burial** · øyeblikk · En hage, en stein som rulles, og kvinner som ser hvor.
 - **resurrection** · stor · Før det lysner, med velluktende salver. Hvem skal rulle steinen bort? Tomt, og kledet lagt sammen. Maria i hagen, og navnet hennes.
-- **emmaus-road** · kort · To på vei bort, og en tredje går sammen med dem. Kveld, et bord, et brød som brytes. De løper hele veien tilbake.
-- **peter-restored** · kort · En hel natt uten fisk, så 153. Et bål på stranda. Tre spørsmål, og sauer.
-- **great-commission** · øyeblikk · Elleve på et fjell, og veier ut til alle kanter.
-- **ascension** · øyeblikk · Skyen, og alle som står og ser opp litt for lenge.
+- **emmaus-road** · kort · To går bort fra byen, og en tredje med hette går sammen med dem. Det profetene sa, reiser seg langs veien, og et hjerte begynner å brenne i dem. Et brød brytes, og de kjenner ham, og han er borte. De løper hele veien tilbake.
+- **peter-restored** · kort · En hel natt uten fisk, og så et garn som ikke revner. Peter hopper i sjøen med kappen på. På stranda brenner et bål som ligner det han sto ved da han nektet. Tre spørsmål, og for hvert svar blir minnet mindre og sauene flere. Så får han staven.
+- **great-commission** · øyeblikk · Elleve kneler på et fjell, og to av dem nøler. Sju veier går ut. Hver tar sin, med hver sin lampe, og ved siden av hver av dem går det en av lys. Til slutt er det to lys på hvert sted på jorda, gjennom kveld og natt og morgen.
+- **ascension** · øyeblikk · Han løftes mens de ser på, og ei sky tar ham. De står og ser opp litt for lenge. Sola flytter seg, og en sau ser opp den også. To i hvitt må si fra. Så går de hjem med glede, og en av dem må dras med.
 
 ## De første kristne
 
 - **pentecost** · stor · Et stengt rom. Vinden, og en liten flamme over hver av dem. Dørene opp, og hver på torget hører sitt eget språk. *Pass på:* Språkene er farger, ikke bokstaver.
-- **early-church-life** · øyeblikk · Et bord som blir lengre og lengre.
-- **stephen-martyred** · øyeblikk · Han ser opp, og himmelen er åpen. Kapper ved føttene til en ung mann. *Pass på:* Steiningen vises ikke.
-- **ethiopian-eunuch** · kort · En vogn i ørkenen, en bokrull, og en mann som løper ved siden av. Vann ved veien, og han reiser videre glad.
+- **early-church-life** · kort · Et bord som vokser mot leseren for hver som kommer med det de har. Lys i vindu etter vindu. Til slutt er det en tom plass ytterst, og den er til leseren.
+- **stephen-martyred** · kort · Himmelen åpner seg over rådet, og han ser Jesus stå der. Kappene kastes i en haug ved føttene til en ung mann. *Pass på:* Steinene vises ikke. Det som vises, er kappene, og Saulus som passer på dem. Stefanus kneler i lyset og ber for dem, og så sovner han.
+- **ethiopian-eunuch** · stor · En vogn på en øde vei, og et lam som er stumt, i det han leser. Filip løper ved siden av og kommer opp. Lammet blir til et kors og til en morgen. Så er det vann, og Filip er borte i et vindkast.
 - **saul-conversion** · stor · Brevene, veien, lyset. Han ledes ved hånden inn i byen, og i tre dager er bildet mørkt. Ananias. Ut over muren i en kurv. *Pass på:* Muren og vinduet kan lånes fra Jeriko.
-- **peter-vision** · kort · Sulten på et tak. Duken med alle dyrene kommer ned tre ganger, og så banker det på.
-- **peter-prison-escape** · kort · Lenker, vakter, porter som går opp av seg selv. Rode blir så glad at hun glemmer å lukke opp.
-- **paul-journey-1** · kort · Et skip, en øy, og en vei fra by til by.
-- **macedonian-call** · øyeblikk · En mann på den andre siden av havet, i en drøm.
-- **philippi-prison** · kort · Sang ved midnatt. Jordskjelvet, lenkene og dørene. Et måltid hjemme hos fangevokteren. *Pass på:* Fangevokterens sverd (16,27) er ikke med.
-- **paul-athens** · kort · En by full av statuer, og ett alter uten navn. Noen ler, og noen vil høre mer.
-- **corinthians-written** · øyeblikk · Et brev som blir til en kropp med mange lemmer.
-- **romans-written** · øyeblikk · Et brev i en veske, over havet.
+- **peter-vision** · stor · Lukten av mat, og en duk som kommer ned fra himmelen tre ganger. Tre banker på døra mens han undrer seg. Duken ender som et bord der alle sitter sammen.
+- **peter-prison-escape** · stor · De som ber i et hus, og han som sover mellom to soldater. Lenkene faller, porten går opp av seg selv, og Rode blir så glad at hun glemmer å åpne.
+- **paul-journey-1** · stor · En strek på et kart, og et lys i hver by de har vært i. Trollmannen som blir blind, okser med kranser, og steinene som ligger igjen da de fant ham. *Pass på:* Ingen ser steinene treffe. De står rundt ham, og han reiser seg og går inn igjen i byen.
+- **macedonian-call** · kort · Vinden stenger to veier. Om natten står en mann på den andre siden av havet og ber. Det er en kvinne som er der når de kommer.
+- **philippi-prison** · stor · To i stokken som synger midt på natten, og sangen går gjennom veggene. Dørene går opp, og ingen går. Fangevokteren vasker sårene, og alle spiser hjemme hos ham. *Pass på:* Sverdet (16,27) er ikke med, og heller ikke noe som peker mot det. Det som vises, er at Paulus roper, og at alle er der.
+- **paul-athens** · kort · Støtter av guder på rad og rekke, og et alter det ikke står noe på. Folk som famler i mørket, og et lys like bak hver av dem. Noen ler, noen går, og to blir med.
+- **corinthians-written** · øyeblikk · En kropp i mange biter som ikke vil høre sammen, til det er et hjerte midt i den. Når én fot har vondt, blir alle svake. Så et speil som blir klart, og tre som blir stående.
+- **romans-written** · øyeblikk · Et brev i en veske. Føbe bærer det over land og hav, og da det blir lest, blir det lys i hus etter hus i Roma.
 - **paul-shipwreck** · stor · Fjorten døgn uten sol og stjerner. Lasten over bord, engelen, brødet han bryter. Skipet går i stykker, og alle 276 kommer i land på planker. *Pass på:* Alle kommer i land. Det er hele poenget.
-- **paul-rome** · øyeblikk · Et leid hus med åpen dør.
-- **jerusalem-destroyed** · øyeblikk · Jesus ser ut over byen og gråter. *Pass på:* Byen står. Det som kommer, vises ikke.
-- **john-patmos** · øyeblikk · En øy, en søndag, og en stemme bak ham som en basun.
-- **revelation-written** · kort · Byen kommer ned fra himmelen med tolv porter som aldri stenges.
-- **river-of-life** · øyeblikk · Elva, trærne og bladene som gir legedom.
+- **paul-rome** · øyeblikk · En lenke og en åpen dør. Han kan ikke gå ut, men alle kan komme inn. Vaktene skifter, og en av dem blir sittende og høre.
+- **jerusalem-destroyed** · øyeblikk · Han ser ut over byen og gråter. En høne roper, og kyllingene løper sin vei. *Pass på:* Det som kommer, vises bare som det han ser gjennom tårene: en ring av bål, og hus som synker. Ingen mennesker er i det. Byen står når historien er slutt, og han går ned i den.
+- **john-patmos** · øyeblikk · Sju lys på den andre siden av havet, og han er alene med et brød. Stemmen bak ham, og en som står mellom sju lysestaker. Han faller, og en hånd blir lagt på ham. *Pass på:* Sverdet (1,16) er ikke med.
+- **revelation-written** · stor · De som har grått på denne veien, kommer én etter én, og hver tåre blir tatt bort fra dem og satt som en perle i muren. Tolv steiner, porter som aldri stenges, og et lam som er lyset. *Pass på:* 21,8 er ikke med.
+- **river-of-life** · øyeblikk · Elva renner fra lyset, forbi alle som er såret, helt fram til leseren. Tolv slags frukt, blader som faller på dem som har vondt, og to som legger fra seg sverdene. Et barn rekker fram en kopp vann.

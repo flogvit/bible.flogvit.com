@@ -29,6 +29,7 @@
 //   selve forelder-id-en nå bare er unik sammen med språket.
 
 import type { SQL } from 'bun';
+import { isDeadlock, retryDeadlock } from './db.ts';
 import { DEFAULT_CONTENT_LANGUAGE } from './lang.ts';
 import {
   pruneDanglingRefs,
@@ -1107,11 +1108,17 @@ async function runMigrations(sql: SQL): Promise<void> {
 }
 
 /** Oppretter alle tabeller og kjører migreringene (idempotent). */
-export async function ensureSchema(sql: SQL): Promise<void> {
-  for (const stmt of TABLES) {
-    await sql.unsafe(stmt).simple();
-  }
-  await runMigrations(sql);
+/** Another process did the same at the same moment: the table, column or key is there already, or gone already. */
+const DONE_BY_ANOTHER = [1050, 1051, 1060, 1061, 1091];
+
+/** Every step looks before it changes, so all of it can be run again when two processes meet (#600). */
+export function ensureSchema(sql: SQL): Promise<void> {
+  return retryDeadlock(async () => {
+    for (const stmt of TABLES) {
+      await sql.unsafe(stmt).simple();
+    }
+    await runMigrations(sql);
+  }, (err) => isDeadlock(err) || DONE_BY_ANOTHER.includes(Number((err as { errno?: unknown } | null)?.errno)));
 }
 
 export const TABLE_COUNT = TABLES.length;

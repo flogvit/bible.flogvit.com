@@ -7,7 +7,7 @@
     "oppsett": "bun scripts/stage-kvn.ts && bun install",
     "dev": "bun scripts/ensure-kvn.ts && bun --watch src/index.ts",
     "start": "bun src/index.ts",
-    "test": "bun scripts/ensure-kvn.ts && bun test",
+    "test": "bun scripts/test.ts",
     "typecheck": "bun scripts/ensure-kvn.ts && tsc --noEmit"
   },
   "dependencies": {
