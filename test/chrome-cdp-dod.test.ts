@@ -43,3 +43,21 @@ test('et kall som SENDES etter at Chrome er drept, avvises med samme forklaring'
     await chrome.close();
   }
 });
+
+test('the browser ends with the process that started it, also when that one is killed', async () => {
+  const owner = Bun.spawn(
+    [process.execPath, '-e', `import { Chrome } from ${JSON.stringify(`${import.meta.dir}/chrome-cdp.ts`)}; console.log((await Chrome.launch()).pid); setInterval(() => {}, 1000);`],
+    { stdout: 'pipe', stderr: 'ignore' },
+  );
+  let pid = 0;
+  for await (const chunk of owner.stdout) { pid = Number(new TextDecoder().decode(chunk)); break; }
+  const lives = () => { try { return process.kill(pid, 0); } catch { return false; } };
+  expect(pid).toBeGreaterThan(0);
+  expect(lives()).toBe(true);
+  owner.kill('SIGKILL');
+  await owner.exited;
+  for (let i = 0; i < 50 && lives(); i++) await Bun.sleep(100);
+  const left = lives();
+  if (left) process.kill(pid, 'SIGKILL');
+  expect(left).toBe(false);
+});

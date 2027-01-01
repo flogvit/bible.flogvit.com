@@ -48,6 +48,11 @@ og det er merge-porten: en fiks som ellers er grønn blir ikke merget.
 
 - **Porten må skille «layouten er brutt» fra «nettleseren fikk ikke starte».**
   Begge var rødt, og et menneske måtte lese stacktracen for å vite hvilket.
+- **På en Mac brukes Playwrights `chrome-headless-shell` når den finnes** (#665):
+  hver fane i hele Chrome er et vindu for macOS, også med `--headless=new`, og
+  Mac-en til den som sitter der henger mens testene går. `CHROME_BIN` går foran.
+  Nettleseren avsluttes sammen med prosessen som startet den, også når den blir
+  drept; `chrome-cdp-dod.test.ts` holder det.
 - **`test/chrome-cdp.ts` leser stderr HELE veien**, ikke bare til
   DevTools-adressen. Linja om sandkassen står FØR adressen, i den samme
   strømmen — den gamle lesingen slapp taket ett hakk for tidlig og kastet det

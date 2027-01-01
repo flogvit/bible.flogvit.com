@@ -25,8 +25,26 @@
 // Alt ANNET som feiler er fortsatt en ekte feil. Ser du «CDP-tidsavbrudd» nå,
 // er det ikke sandkassen: den navngir seg selv.
 
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+
+/**
+ * Chrome's headless shell, as Playwright installs it: the newest one. To macOS every tab
+ * of the whole Chrome is a window, also a headless one, and the Mac of whoever sits
+ * there hangs while the tests open and close them. The shell makes none.
+ */
+function headlessShell(): string | undefined {
+  if (process.platform !== 'darwin') return undefined;
+  const dir = `${homedir()}/Library/Caches/ms-playwright`;
+  const number = (path: string) => Number(/shell-(\d+)/.exec(path)![1]);
+  return existsSync(dir)
+    ? [...new Bun.Glob('chromium_headless_shell-*/*/chrome-headless-shell').scanSync({ cwd: dir, absolute: true })].sort((a, b) => number(b) - number(a))[0]
+    : undefined;
+}
+
 const candidates = () => [
   process.env.CHROME_BIN,
+  headlessShell(),
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome',
@@ -266,6 +284,16 @@ export class Chrome {
       { stdout: 'ignore', stderr: 'pipe' },
     );
 
+    // The browser ends with this process, also when it is killed and no `close()` runs: the
+    // pipe closes then. 34 browsers from killed runs once stood for 20 hours, 10 GB.
+    // It looks for the profile in the command first: the number may be another program's by then.
+    const watcher = Bun.spawn(
+      ['/bin/sh', '-c', 'cat; case "$(ps -o command= -p "$0")" in *"$1"*) kill -9 "$0"; sleep 1; rm -rf "$1";; esac', String(proc.pid), userDataDir],
+      { stdin: 'pipe', stdout: 'ignore', stderr: 'ignore' },
+    );
+    watcher.unref();
+    void proc.exited.then(() => watcher.kill('SIGKILL'));
+
     const stderr = new StderrWatcher(proc);
     const wsUrl = await stderr.devToolsUrl(silentMs).catch(async (err) => {
       proc.kill('SIGKILL');
@@ -340,8 +368,11 @@ export class Chrome {
       this.pending.set(id, {
         settle: (msg) => {
           clearTimeout(timer);
-          if (msg.error) rej(new Error(`CDP ${method}: ${msg.error.message}`));
-          else res(msg.result);
+          if (!msg.error) return res(msg.result);
+          const err = new Error(`CDP ${method}: ${msg.error.message}`);
+          if (!/Session with given id not found/.test(msg.error.message)) return rej(err);
+          // The headless shell closes its tabs first when it is ended: is it the tab that is gone, or the browser?
+          void Promise.race([this.proc.exited, Bun.sleep(1000)]).then(() => rej(this.isGone() ? new Error(this.gone!) : err));
         },
         fail: (err) => {
           clearTimeout(timer);
@@ -373,6 +404,7 @@ export class Chrome {
     // verdt en flaky test: venter vi i det uendelige, er det teardown-en som
     // ryker, ikke noe som betyr noe.
     await Promise.race([this.proc.exited, Bun.sleep(3000)]);
+    if (this.proc.exitCode === null && !this.proc.signalCode) this.proc.kill('SIGKILL');
     await Bun.$`rm -rf ${this.userDataDir}`.quiet().nothrow();
   }
 }

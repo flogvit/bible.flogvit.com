@@ -27,7 +27,8 @@ export async function chapterReader(): Promise<(bookId: number, chapter: number)
     if (!read.has(key)) {
       read.set(
         key,
-        getSql()`SELECT chapter, verse, text FROM verses WHERE book_id = ${bookId} AND chapter = ${chapter} AND bible = ${bible} ORDER BY verse` as Promise<PassageVerse[]>,
+        // The hint: without it MySQL reads the whole edition (#332, CHAPTER_VERSES_SQL).
+        getSql()`SELECT /*+ INDEX(verses uq_verses) */ chapter, verse, text FROM verses WHERE book_id = ${bookId} AND chapter = ${chapter} AND bible = ${bible} ORDER BY verse` as Promise<PassageVerse[]>,
       );
     }
     return read.get(key)!;
