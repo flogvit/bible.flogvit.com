@@ -21,6 +21,8 @@ import { isFavorite, pressFavorite } from './favorites.js';
 import { addDays, ownPlan, ownPlans, savePlan } from './own-plans.js';
 import { verseHash } from './verse-hash.js';
 import { withRef } from './verse-list.js';
+import { initVerseCut } from './verse-cut.js';
+import { initVerseDrag } from './verse-drag.js';
 
 const t = readStrings(document.body);
 
@@ -124,7 +126,7 @@ function applySavedVersions() {
 // ── The panel ──────────────────────────────────────────────────────
 
 /**
- * @param {{ isRead: (n: number) => boolean, markRead: (n: number) => void }} tracking
+ * @param {{ isRead: (n: number) => boolean, markRead: (nums: number[]) => void }} tracking
  */
 export function initVersePanel(tracking) {
   const panel = document.querySelector('[data-verse-panel]');
@@ -136,6 +138,7 @@ export function initVersePanel(tracking) {
   const drills = panel.querySelector('[data-verse-drills]');
   const actions = Object.fromEntries([...panel.querySelectorAll('[data-verse-action]')].map((b) => [b.dataset.verseAction, b]));
   const labels = new Map(Object.values(actions).map((b) => [b, b.querySelector('[data-action-label]').textContent]));
+  const cut = initVerseCut(panel.querySelector('[data-cut]'), paintCut);
   const label = (button, text) => (button.querySelector('[data-action-label]').textContent = text ?? labels.get(button));
   const wide = window.matchMedia(WIDE);
   let current = null;
@@ -152,16 +155,25 @@ export function initVersePanel(tracking) {
     const [a, b] = [keyOf(verse), keyOf(other)];
     return a.bookId === b.bookId && a.chapter === b.chapter && (b.verse - a.verse) * step > 0 ? other : null;
   }
-  function chosen() {
-    const out = [current];
-    while (out.at(-1) !== last) out.push(beside(out.at(-1), 1));
-    return out;
+  /** The verses from one to another, in the order they stand, as far as they follow each other. */
+  function span(from, to) {
+    const all = [...verses.querySelectorAll('.verse')];
+    const step = all.indexOf(to) < all.indexOf(from) ? -1 : 1;
+    const out = [from];
+    while (out.at(-1) !== to) {
+      const next = beside(out.at(-1), step);
+      if (!next) break;
+      out.push(next);
+    }
+    return step < 0 ? out.reverse() : out;
   }
+  const chosen = () => (current ? span(current, last) : []);
   const placeNow = () => {
     const { bookId, chapter, verse } = keyOf(current);
     return { bookId, chapter, start: verse, end: keyOf(last).verse };
   };
-  const named = (name) => (last === current ? name : `${name}${panel.dataset.dash}${keyOf(last).verse}`);
+  /** The name of some verses after the name of the first, «Johannes 3,16» or «Joh 3,16». */
+  const named = (name, from = current, to = last) => (to === from ? name : `${name}${panel.dataset.dash}${keyOf(to).verse}`);
   /** «joh-3-16», «joh-3-16-17»: how lists and manuscripts name what is chosen. */
   const savedRef = () => {
     const { chapter, start, end } = placeNow();
@@ -180,17 +192,24 @@ export function initVersePanel(tracking) {
   };
   wide.addEventListener('change', place);
 
-  function mark(verse, on) {
-    for (const it of chosen()) it.classList.toggle('is-open', on);
-    verse.querySelector('[data-verse-open]').setAttribute('aria-expanded', String(on));
+  /** The marked verses are these, and no others. */
+  function paint(some) {
+    for (const it of verses.querySelectorAll('.verse.is-open')) if (!some.includes(it)) it.classList.remove('is-open');
+    for (const it of some) it.classList.add('is-open');
+  }
+  function mark() {
+    paint(chosen());
+    for (const it of verses.querySelectorAll('[data-verse-open][aria-expanded="true"]')) it.setAttribute('aria-expanded', 'false');
+    current?.querySelector('[data-verse-open]').setAttribute('aria-expanded', 'true');
+    drag.place();
   }
 
   function close() {
     if (!current) return;
     const verse = current;
     const hadFocus = panel.contains(document.activeElement);
-    mark(verse, false);
     current = last = null;
+    mark();
     if (panel.hidePopover && panel.matches(':popover-open')) panel.hidePopover();
     panel.hidden = true;
     if (hadFocus) verse.querySelector('[data-verse-open]').focus({ preventScroll: true });
@@ -202,13 +221,40 @@ export function initVersePanel(tracking) {
     const { top, bottom } = verse.getBoundingClientRect();
     const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
     // offsetTop is where the sheet ends up; its box is still on the way there.
-    const covered = bottom + 12 - panel.offsetTop;
+    const covered = bottom + 30 - panel.offsetTop; // With room for the handle at the end.
     if (covered > 0) window.scrollBy({ top: Math.max(0, Math.min(covered, top - header - 8)) });
   }
   // The sheet grows when its rows arrive and when one is opened.
   new ResizeObserver(() => current && uncover(last)).observe(panel);
 
   // ---- several verses together (#564) ----
+
+  /** What will be copied: the text as it was cut, and where it stands. */
+  function quoted() {
+    const { text, first, last: end } = cut.left();
+    if (first === null) return null;
+    const some = chosen();
+    const [from, to] = [some[first], some[end]];
+    const ref = named(from.dataset.ref, from, to);
+    return { ref, text: `${text} (${ref})`, place: { ...placeNow(), start: keyOf(from).verse, end: keyOf(to).verse } };
+  }
+  function paintCut() {
+    const now = quoted();
+    panel.querySelector('[data-cut-ref]').textContent = now ? `(${now.ref})` : '';
+    panel.querySelector('[data-cut-all]').hidden = !cut.isCut();
+    actions.copy.disabled = actions.share.disabled = !now;
+    label(actions.copy);
+    status.textContent = '';
+    paintManuscripts();
+  }
+  panel.querySelector('[data-cut-all]').addEventListener('click', () => {
+    cut.restore();
+    actions.copy.focus({ preventScroll: true }); // The button that was pressed is gone.
+  });
+  const showCut = () => {
+    cut.show(chosen().map((v) => ({ id: v.dataset.verseId, text: textOf(v) })));
+    paintCut();
+  };
 
   /** The name of what is chosen, and the buttons that take the next verse with or leave the last one out. */
   function paintChosen() {
@@ -219,12 +265,12 @@ export function initVersePanel(tracking) {
     fewer.hidden = last === current;
     if (next) more.querySelector('span').textContent = t('rd.withVerse', { n: keyOf(next).verse });
     fewer.querySelector('span').textContent = t('rd.withoutVerse', { n: keyOf(last).verse });
+    showCut(); // First: a new manuscript begins with what is left of it.
     paintOwn();
   }
   function choose(verse) {
-    mark(current, false);
     last = verse;
-    mark(current, true);
+    mark();
     paintChosen();
     // The button that was pressed can be gone: at the end of the chapter, and back at one verse.
     if (document.activeElement?.hidden) (more.hidden ? fewer : more).focus({ preventScroll: true });
@@ -233,10 +279,18 @@ export function initVersePanel(tracking) {
   more.addEventListener('click', () => choose(beside(last, 1)));
   fewer.addEventListener('click', () => choose(beside(last, -1)));
 
-  function open(verse, byKeyboard) {
-    if (current) mark(current, false);
-    current = last = verse;
-    mark(verse, true);
+  /** Dragged over, or pressed with shift: these verses, and no others. */
+  function chooseAll(some) {
+    if (some[0] === current) choose(some.at(-1));
+    else open(some[0], false, some.at(-1));
+  }
+
+  function open(verse, byKeyboard, to = verse) {
+    // What was taken away stays away while the same choice grows or shrinks.
+    if (!chosen().some((v) => span(verse, to).includes(v))) cut.forget();
+    current = verse;
+    last = to;
+    mark();
     const title = panel.querySelector('[data-verse-title]');
     status.textContent = '';
     panel.querySelectorAll('[data-fetched]').forEach((n) => n.remove());
@@ -246,7 +300,7 @@ export function initVersePanel(tracking) {
     place();
     drills.scrollTop = 0;
     if (byKeyboard) title.focus({ preventScroll: true });
-    uncover(verse);
+    uncover(last);
 
     const waiting = setTimeout(() => current === verse && (status.textContent = t('common.loading')), 400);
     rowsOf(verse)
@@ -284,6 +338,8 @@ export function initVersePanel(tracking) {
           return;
         }
         showVersion(verse, radio.value === '' ? null : texts[Number(radio.value)]);
+        cut.forget(); // Other words.
+        showCut();
         const all = readJSON(KEYS.verseVersions, {}) || {};
         if (radio.value === '') delete all[key];
         else all[key] = radio.value;
@@ -307,13 +363,22 @@ export function initVersePanel(tracking) {
     if (!number && (e.target.closest('a, button, input, audio') || !getSelection().isCollapsed)) return;
     e.preventDefault();
     if (settings().showVerseDetails === false) return;
-    if (verse === current) close();
+    if (verse === current && last === current) close();
     else open(verse, number !== null && e.detail === 0);
   });
   // The rows are on their way before the finger is lifted.
   verses.addEventListener('pointerdown', (e) => {
     const verse = verseAt(e);
     if (verse && settings().showVerseDetails !== false) rowsOf(verse).catch(() => {});
+  });
+
+  const drag = initVerseDrag(verses, {
+    on: () => settings().showVerseDetails !== false,
+    chosen,
+    span,
+    paint,
+    choose: chooseAll,
+    floor: () => (current && !wide.matches ? panel.offsetTop : innerHeight),
   });
 
   // ---- copy and share: free ----
@@ -327,10 +392,20 @@ export function initVersePanel(tracking) {
       status.textContent = t('fl.copyFailed');
     }
   }
-  const quoted = () => `${chosen().map(textOf).join(' ')} (${named(current.dataset.ref)})`;
-  actions.copy.addEventListener('click', () => copy(actions.copy, quoted()));
-  actions.share.addEventListener('click', () =>
-    shareOrCopy({ title: named(current.dataset.ref), text: quoted(), url: addressOf(placeNow()) }, (url) => copy(actions.share, url)));
+  actions.copy.addEventListener('click', () => copy(actions.copy, quoted().text));
+  actions.share.addEventListener('click', () => {
+    const { ref, text, place: where } = quoted();
+    shareOrCopy({ title: ref, text, url: addressOf(where) }, (url) => copy(actions.share, url));
+  });
+  // Ctrl/Cmd and C takes what is chosen, when nothing else is marked.
+  document.addEventListener('copy', (e) => {
+    const now = current && quoted();
+    if (!now || !getSelection().isCollapsed || document.activeElement?.matches('input, textarea, [contenteditable]')) return;
+    e.clipboardData.setData('text/plain', now.text);
+    e.preventDefault();
+    label(actions.copy, t('fl.copied'));
+    status.textContent = t('fl.copied');
+  });
 
   // ---- the reader's own: plus ----
 
@@ -478,7 +553,9 @@ export function initVersePanel(tracking) {
     const ref = savedRef();
     const found = readJSON(KEYS.devotionals, []).filter((d) => (d.verses || []).includes(ref));
     own('manuscripts').hidden = !hasPlus() && found.length === 0;
-    panel.querySelector('[data-manuscript-new]').href = localeHref(`/manuskripter/ny?vers=${ref}`);
+    // A part of the text goes along after #, where no server sees it.
+    const words = cut.isCut() ? quoted()?.text : null;
+    panel.querySelector('[data-manuscript-new]').href = localeHref(`/manuskripter/ny?vers=${ref}${words ? `#tekst=${encodeURIComponent(words)}` : ''}`);
     panel.querySelector('[data-devotionals-list]').replaceChildren(
       ...found.map((d) => {
         const link = el('a', 'fl-link', d.title || t('is.untitled'));
@@ -490,13 +567,13 @@ export function initVersePanel(tracking) {
 
   const read = panel.querySelector('[data-verse-read-toggle]');
   function paintRead() {
-    const on = tracking.isRead(keyOf(current).verse);
+    const on = chosen().every((v) => tracking.isRead(keyOf(v).verse));
     read.hidden = !hasPlus();
     read.setAttribute('aria-pressed', String(on));
     read.textContent = t(on ? 'rd.read' : 'rd.markRead');
   }
   read.addEventListener('click', () => {
-    tracking.markRead(keyOf(current).verse);
+    tracking.markRead(chosen().map((v) => keyOf(v).verse));
     paintRead();
   });
 }

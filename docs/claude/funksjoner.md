@@ -220,6 +220,25 @@ Et vers inne i et avsnitt har fullt hjerte, og et trykk der tar bort hele avsnit
 I verspanelet tar leseren neste vers med. Kopier, del, favoritt, liste og manuskript gjelder da
 alle; det som handler om ett vers (notat, emner, rader fra serveren), er skjult så lenge.
 
+## Choosing verses by dragging, and the text that is copied (#615)
+
+`public/js/verse-drag.js` chooses, `public/js/verse-cut.js` is the text in the panel, and
+`verse-panel.js` owns what is chosen. Guard: `test/verse-drag.test.ts`, with real presses.
+
+- **A drag always gives whole verses.** A part of a verse is made in the panel, where words are
+  dragged over or pressed to leave them out. It is no text field: under a reference there are only
+  words that stand there. What is left out in the middle becomes « … », and a verse that is gone at
+  an end is not in the reference.
+- **With a finger a drag scrolls**, so a finger has a handle at each end of what is chosen
+  (`.rd-grip`, shown where `any-pointer: coarse`). Shift and a press, and the two buttons, do the
+  same for the others.
+- **Copy, share and a new manuscript take the text as it was cut** (the manuscript gets it after `#`,
+  so no server sees it). Heart, lists and plans are about whole verses: a part of a verse is words in
+  one edition, and is not kept.
+- Alt and a drag, and a double press, give the browser's own selection, with the reference when it is
+  copied (`copyVerseNumbers`). With «verse details» off in the settings every drag is the browser's.
+- `public/js/drag.js` follows the pointer for every drag here, and for the rows of a reading plan.
+
 ## Reading plans of the reader's own (#569)
 
 `public/js/own-plans.js` keeps them (`bible-reading-plans`, sync type `readingPlans`) in the shape the

@@ -122,7 +122,7 @@ const CHAPTER_DOM = (verses: number) => `
         </div>`).join('')}
     </section>
     <form id="verse-details" action="/nb/vers"></form>
-    ${VersePanel({ t: makeT('nb') })}
+    ${VersePanel({ t: makeT('nb'), lang: 'nb' })}
   </div>`;
 
 function withBodyData(bookId = 1, chapter = 1, totalVerses = 10) {

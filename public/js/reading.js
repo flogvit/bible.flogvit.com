@@ -276,7 +276,7 @@ if (rootPage) {
 
   initVersePanel({
     isRead: (n) => (progressEntry().count ?? 0) > 0 || rangesToVerses(progressEntry().verses).includes(n),
-    markRead: (n) => markVersesRead([n]),
+    markRead: markVersesRead,
   });
 
   // Marker et tekstUTVALG som lest — «jeg leste Matt 5:1-20 i dag».
