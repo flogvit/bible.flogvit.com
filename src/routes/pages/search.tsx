@@ -30,8 +30,8 @@ import {
 import { likeParts, named, searchIndexStamp, thingsLike, versesLike, type LikeVerses, type ThingKind } from '../../lib/search-index.ts';
 import { NEAR } from '../../lib/search-words.ts';
 import { currentContentLanguage } from '../../lib/lang.ts';
-import { CATALOG_PATHS, listCatalog, type Published } from '../../lib/publications.ts';
-import { placeIn, readText } from '../../lib/publication-search.ts';
+import { CATALOG_PATHS, listCatalog, type Shelf } from '../../lib/publications.ts';
+import { foundIn } from '../../lib/publication-search.ts';
 import { scenePicture, storyPicture, type SceneKind } from '../../lib/story-pictures.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
@@ -160,14 +160,17 @@ async function otherKinds(query: string): Promise<Kind[]> {
  */
 async function sharedKinds(query: string): Promise<Kind[]> {
   const t = tCtx();
-  const shelves: [Published, Kind['key'], string][] = [['devotionals', 'manuscripts', t('nav.manuscripts')], ['readingPlans', 'sharedPlans', t('op.catalog')]];
+  const shelves: [Shelf, Kind['key'], string][] = [['devotionals', 'manuscripts', t('nav.manuscripts')], ['readingPlans', 'sharedPlans', t('op.catalog')]];
   const kinds: Kind[] = [];
   for (const [shelf, key, name] of shelves) {
     const { items } = await listCatalog(1, undefined, shelf, { q: query });
     kinds.push({
       key,
       name,
-      rows: items.map((p) => ({ href: `${CATALOG_PATHS[shelf]}/${p.slug}`, title: p.title, line: line(p.authorName, placeIn(readText(p.dataType, p.content), query)) })),
+      rows: items.map((p) => {
+        const { text, part } = foundIn(p, query);
+        return { href: `${CATALOG_PATHS[shelf]}/${p.slug}${part ? `/${part}` : ''}`, title: p.title, line: line(p.authorName, text) };
+      }),
     });
   }
   return kinds.filter((k) => k.rows.length > 0);

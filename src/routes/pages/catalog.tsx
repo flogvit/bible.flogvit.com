@@ -21,17 +21,19 @@ import { banded } from '../../views/cover.tsx';
 import { FELLES_CSS, FELLES_JS, Hits, ListResult } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { Markdown } from '../../views/markdown.tsx';
-import { layoutProps, tFor, tCtx, lhref, currentIntlTag, currentLocale, isLocale, LOCALE_NAMES } from '../../lib/i18n.ts';
+import { layoutProps, makeT, tFor, tCtx, lhref, currentIntlTag, currentLocale, isLocale, LOCALE_NAMES } from '../../lib/i18n.ts';
+import { KIND_NAME } from '../../lib/shared-collection.ts';
+import { SharedCollectionPage } from '../../views/shared-collection.tsx';
 import { SharedPlanPage } from '../../views/shared-plan.tsx';
 import { PlanDays } from '../../views/plan.tsx';
 import type { Locale, MessageKey } from '../../lib/i18n.ts';
 import { bookNameById, getBookInfoById } from '../../lib/books-data.ts';
 import { relFor } from '../../lib/crawl.ts';
 import { bookBySlug } from '../../lib/search.ts';
-import { placeIn, readText } from '../../lib/publication-search.ts';
+import { foundIn } from '../../lib/publication-search.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import {
-  catalogChoices, catalogPagePath, CATALOG_PATHS, changesIn, getPublication, listCatalog, listPendingPublications, listReportedPublications, planIn, readWith, type CatalogChoices, type PendingPublication, type Publication, type Published,
+  catalogChoices, catalogPagePath, CATALOG_PATHS, changesIn, collectionIn, getPublication, listCatalog, listPendingPublications, listReportedPublications, planIn, readWith, type CatalogChoices, type PendingPublication, type Publication, type PublicationWithContent, type Shelf,
 } from '../../lib/publications.ts';
 
 /** Known to server/smoke-notify.sh too, which sends the owner here by e-mail. */
@@ -40,11 +42,11 @@ const REVIEW_PATH = '/manuskripter/gjennomgang';
 const r = new Hono<AppEnv>();
 
 /** What differs between the two shelves. */
-const SHELVES: Record<Published, { title: MessageKey; intro: MessageKey; empty: MessageKey; search: MessageKey; none: MessageKey; hint: MessageKey; own: string; ownName: MessageKey; book: number }> = {
+const SHELVES: Record<Shelf, { title: MessageKey; intro: MessageKey; empty: MessageKey; search: MessageKey; none: MessageKey; hint: MessageKey; own: string; ownName: MessageKey; book: number }> = {
   devotionals: { title: 'pub.catalog', intro: 'pub.intro', empty: 'pub.empty', search: 'pub.search', none: 'pub.none', hint: 'pub.ownHint', own: '/manuskripter', ownName: 'nav.manuscripts', book: PAGE_BOOK.catalog },
   readingPlans: { title: 'op.catalog', intro: 'op.catalogIntro', empty: 'op.catalogEmpty', search: 'pub.searchPlans', none: 'pub.noPlans', hint: 'op.catalogOwn', own: '/leseplan', ownName: 'home.readingPlans', book: PAGE_BOOK.plans },
 };
-const OTHER: Record<Published, Published> = { devotionals: 'readingPlans', readingPlans: 'devotionals' };
+const OTHER: Record<Shelf, Shelf> = { devotionals: 'readingPlans', readingPlans: 'devotionals' };
 
 const fmtDate = (ms: number) =>
   new Intl.DateTimeFormat(currentIntlTag(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -62,7 +64,7 @@ r.get('/manuskripter/katalog/leseplaner', (c) => renderCatalog(c, 1, 'readingPla
 r.get('/manuskripter/katalog/side/:page', (c) => numbered(c, c.req.param('page'), 'devotionals'));
 r.get('/manuskripter/katalog/leseplaner/side/:page', (c) => numbered(c, c.req.param('page'), 'readingPlans'));
 
-function numbered(c: Context<AppEnv>, raw: string, shelf: Published) {
+function numbered(c: Context<AppEnv>, raw: string, shelf: Shelf) {
   // Alt annet enn et ekte sidetall er 404: en side som ikke finnes skal ikke
   // svare 200 med en tom liste — det er en uendelig flate for en crawler.
   if (!/^[1-9][0-9]*$/.test(raw)) return c.notFound();
@@ -113,7 +115,7 @@ function Choose({ name, label, chosen = '', options }: { name: string; label: st
 
 const slugOf = (book: number) => toUrlSlug(getBookInfoById(book)!.short_name);
 
-async function renderCatalog(c: Context<AppEnv>, asPath: number, shelf: Published) {
+async function renderCatalog(c: Context<AppEnv>, asPath: number, shelf: Shelf) {
   const t = tFor(c);
   const about = SHELVES[shelf];
   const choices = await catalogChoices(shelf);
@@ -173,18 +175,21 @@ async function renderCatalog(c: Context<AppEnv>, asPath: number, shelf: Publishe
             <div class="user-list">
               {items.map((p) => {
                 const plan = planIn(p);
-                const text = asked.q ? placeIn(readText(p.dataType, p.content), asked.q) : plan?.description;
+                const collection = collectionIn(p);
+                const found = asked.q ? foundIn(p, asked.q) : { text: (plan ?? collection)?.description, part: 0 };
                 const what = aboutEntry(p);
                 return (
-                  <a class="user-card" href={lhref(`${CATALOG_PATHS[shelf]}/${p.slug}`)}>
+                  <a class="user-card" href={lhref(`${CATALOG_PATHS[shelf]}/${p.slug}${found.part ? `/${found.part}` : ''}`)}>
                     <span class="user-card-title" data-proper-names>{p.title}</span>
                     <span class="user-card-meta">
                       {p.authorName ? t('pub.by', { name: p.authorName }) : t('pub.byAnonymous')}
                       {p.decidedAt != null ? ` · ${fmtDate(p.decidedAt)}` : ''}
                       {plan && ` · ${t('u.planDays', { n: plan.readings.length })}`}
+                      {collection && ` · ${t(KIND_NAME[collection.kind])} · ${t('co.result', { n: collection.parts.length })}`}
                     </span>
+                    {found.part > 0 && <span class="user-card-meta" data-proper-names>{collection!.parts[found.part - 1]!.title}</span>}
                     {what && <span class="user-card-meta cat-about" data-proper-names>{what}</span>}
-                    {text && <span class="user-card-about" data-proper-names>{text}</span>}
+                    {found.text && <span class="user-card-about" data-proper-names>{found.text}</span>}
                   </a>
                 );
               })}
@@ -235,6 +240,7 @@ r.get(REVIEW_PATH, async (c) => {
 
   const entry = (p: PendingPublication, isOut: boolean) => {
     const plan = planIn(p);
+    const collection = collectionIn(p);
     const changes = changesIn(p);
     return (
     <article class="review-entry" data-slug={p.slug} data-seen={String(p.submittedAt)}>
@@ -243,6 +249,7 @@ r.get(REVIEW_PATH, async (c) => {
         {p.authorName ? t('pub.by', { name: p.authorName }) : t('pub.byAnonymous')} · {fmtDate(p.submittedAt)}
         {p.reports > 0 && ` · ${t('pub.reportsN', { n: String(p.reports) })}`}
         {plan && ` · ${t('nav.readingPlan')} · ${t('u.planDays', { n: plan.readings.length })}`}
+        {collection && ` · ${t(KIND_NAME[collection.kind])} · ${t('co.result', { n: collection.parts.length })}`}
       </p>
       {changes && (
         <details class="review-changes" open>
@@ -253,7 +260,14 @@ r.get(REVIEW_PATH, async (c) => {
       )}
       {plan
         ? <><p>{plan.description}</p><PlanDays readings={plan.readings} open /></>
-        : <div class="devotional-article"><Markdown quotes text={p.content} /></div>}
+        : collection
+          ? <>
+              <p>{collection.description}</p>
+              {collection.parts.map((part, i) => (
+                <details><summary>{i + 1}. {part.title}</summary><div class="devotional-article"><Markdown quotes text={part.content} /></div></details>
+              ))}
+            </>
+          : <div class="devotional-article"><Markdown quotes text={p.content} /></div>}
       <label class="review-note">
         <span>{t('pub.reason')}</span>
         <textarea class="user-input" rows={2} />
@@ -288,6 +302,16 @@ r.get(REVIEW_PATH, async (c) => {
   );
 });
 
+/** Nobody needs an account to report: who sees something wrong is seldom signed in. It counts, and hides nothing by itself. */
+function Report({ slug }: { slug: string }) {
+  return (
+    <p class="user-note">
+      <button type="button" class="user-btn-ghost" data-report-publication={slug}>{tCtx()('pub.report')}</button>
+      <span data-report-status />
+    </p>
+  );
+}
+
 /** A plan in the catalogue (#571): the same page as a plan shared by a link, and starting it gives a copy. */
 r.get('/manuskripter/katalog/leseplaner/:slug', async (c) => {
   const t = tFor(c);
@@ -313,6 +337,7 @@ r.get('/manuskripter/katalog/:slug', async (c) => {
   const pub = await getPublication(c.req.param('slug'));
   // Ukjent, ikke godkjent, trukket og slettet gir samme svar: 404.
   if (!pub) return c.notFound();
+  if (pub.dataType === 'collections') return c.html(<CollectionEntry {...layoutProps(c)} pub={pub} />);
 
   return c.html(
     <Layout {...layoutProps(c)}
@@ -333,15 +358,7 @@ r.get('/manuskripter/katalog/:slug', async (c) => {
             <Markdown quotes text={pub.content} />
           </article>
 
-          {/* Rapportering krever ingen konto: den som ser noe galt er som regel
-              ikke innlogget. Knappen teller opp et signal til den som reviewer
-              og skjuler ingenting av seg selv. */}
-          <p class="user-note">
-            <button type="button" class="user-btn-ghost" data-report-publication={pub.slug}>
-              {t('pub.report')}
-            </button>
-            <span data-report-status />
-          </p>
+          <Report slug={pub.slug} />
           <p class="user-note">
             <a href={lhref('/manuskripter/katalog')}>{t('pub.backToCatalog')}</a>
           </p>
@@ -350,5 +367,19 @@ r.get('/manuskripter/katalog/:slug', async (c) => {
     </Layout>,
   );
 });
+
+/** One part of a book or a series in the catalogue (#688). */
+r.get('/manuskripter/katalog/:slug/:at{[1-9][0-9]*}', async (c) => {
+  const pub = await getPublication(c.req.param('slug'));
+  const at = Number(c.req.param('at'));
+  if (!pub || at > (collectionIn(pub)?.parts.length ?? 0)) return c.notFound();
+  return c.html(<CollectionEntry {...layoutProps(c)} pub={pub} at={at} />);
+});
+
+function CollectionEntry({ pub, at, ...props }: { pub: PublicationWithContent; at?: number; locale: Locale; path: string }) {
+  const t = makeT(props.locale);
+  const by = [pub.authorName ? t('pub.by', { name: pub.authorName }) : t('pub.byAnonymous'), pub.decidedAt != null && fmtDate(pub.decidedAt)].filter(Boolean).join(' · ');
+  return <SharedCollectionPage {...props} collection={collectionIn(pub)!} base={`${CATALOG_PATHS.devotionals}/${pub.slug}`} at={at} by={by} foot={<Report slug={pub.slug} />} />;
+}
 
 export default r;

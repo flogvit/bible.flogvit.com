@@ -50,7 +50,7 @@ export function ManuscriptEditor(props: { slug?: string; bible: string; user: Se
         <div class="ms" data-manuscript-editor data-slug={props.slug || ''} data-bible={props.bible} {...refData()} data-show="write">
           <div class="ms-bar">
             <a class="fl-link" href={lhref('/manuskripter')} data-ms-leave>
-              <Icon name="back" size={16} /> {t('nav.manuscripts')}
+              <Icon name="back" size={16} /> <span>{t('nav.manuscripts')}</span>
             </a>
             <div class="ms-tabs" role="group" aria-label={t('fl.show')}>
               <button type="button" data-ms-show="write" aria-pressed="true">{t('ms.write')}</button>

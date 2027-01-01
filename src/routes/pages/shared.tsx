@@ -21,11 +21,14 @@ import { Layout } from '../../views/layout.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { banded } from '../../views/cover.tsx';
 import { Markdown } from '../../views/markdown.tsx';
-import { layoutProps, tFor, lhref } from '../../lib/i18n.ts';
+import { layoutProps, tCtx, tFor, lhref } from '../../lib/i18n.ts';
+import { SharedCollectionPage } from '../../views/shared-collection.tsx';
 import { SharedPlanPage } from '../../views/shared-plan.tsx';
 import { resolveShare, sharedContent } from '../../lib/shares.ts';
 
 const r = new Hono<AppEnv>();
+
+const Explore = () => <p class="user-note"><a href={lhref('/')}>{tCtx()('sh.exploreBible')}</a></p>;
 
 r.get('/delt/:token', async (c) => {
   const t = tFor(c);
@@ -42,6 +45,8 @@ r.get('/delt/:token', async (c) => {
   c.header('cache-control', 'private, no-store');
   if ('plan' in shared) return c.html(<SharedPlanPage {...layoutProps(c)} plan={shared.plan} from={token} />);
 
+  if ('collection' in shared) return c.html(<SharedCollectionPage {...layoutProps(c)} collection={shared.collection} base={`/delt/${token}`} foot={<Explore />} />);
+
   const title = shared.manuscript.title?.trim() || t('is.untitled');
   return c.html(
     <Layout {...layoutProps(c)}
@@ -56,13 +61,21 @@ r.get('/delt/:token', async (c) => {
           <article class="devotional-article">
             <Markdown quotes text={sharedContent(shared.manuscript)} />
           </article>
-          <p class="user-note">
-            <a href={lhref('/')}>{t('sh.exploreBible')}</a>
-          </p>
+          <Explore />
         </div>
       </div>
     </Layout>,
   );
+});
+
+/** One part of a book or a series (#688). */
+r.get('/delt/:token/:at{[1-9][0-9]*}', async (c) => {
+  const token = c.req.param('token');
+  const shared = await resolveShare(token);
+  const at = Number(c.req.param('at'));
+  if (!shared || !('collection' in shared) || at > shared.collection.parts.length) return c.notFound();
+  c.header('cache-control', 'private, no-store');
+  return c.html(<SharedCollectionPage {...layoutProps(c)} collection={shared.collection} base={`/delt/${token}`} at={at} foot={<Explore />} />);
 });
 
 export default r;

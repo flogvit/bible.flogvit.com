@@ -2,6 +2,8 @@
 // buttons do with the text is in writing.js, what the text becomes in ref-text.js, and what can be
 // put in is found by insert-content.js. Every change is kept at once.
 
+import { addPart, findCollection } from './collections.js';
+import { collectionHere, collectionPath, nameOf, partPath } from './collection-views.js';
 import { el } from './dom.js';
 import { openSheet } from './felles.js';
 import { insertContent } from './insert-content.js';
@@ -33,6 +35,18 @@ const wide = matchMedia('(min-width: 60em)');
 const { slug } = root.dataset;
 const find = () => slug && readJSON(DEVOTIONALS, []).find((d) => d.slug === slug || d.id === slug);
 let current = find() || null;
+
+/** The collection it is written for, until it is in it. */
+let newIn = slug ? null : new URLSearchParams(location.search).get('samling');
+/** The way out of a part is to the others. */
+{
+  const collection = current ? collectionHere(current) : findCollection(newIn);
+  const leave = $('[data-ms-leave]');
+  if (collection) {
+    leave.href = collectionPath(collection);
+    leave.lastElementChild.textContent = nameOf(collection);
+  }
+}
 
 // ---- what is there from before ----
 
@@ -112,7 +126,10 @@ function save() {
   writeJSON(DEVOTIONALS, [...all.filter((d) => d.id !== dev.id), dev]);
   markSaved([title, field]);
   current = dev;
-  if (!slug) history.replaceState(null, '', localeHref(`/manuskripter/${dev.slug}/rediger`));
+  // A new one that is written for a collection (#688) is put last in it, the first time it is kept.
+  if (newIn) addPart(newIn, dev.id);
+  newIn = null;
+  if (!slug) history.replaceState(null, '', localeHref(`/manuskripter/${dev.slug}/rediger${location.search.includes('samling=') ? location.search : ''}`));
   saved.textContent = t('ms.saved');
 }
 
@@ -145,7 +162,8 @@ $('[data-editor-save]').addEventListener('click', () => {
   if (!window.fvPlus?.gate(t('nav.manuscripts'))) return;
   isDone = true;
   saveNow();
-  location.href = localeHref(current ? `/manuskripter/${current.slug}` : '/manuskripter');
+  const collection = current && collectionHere(current);
+  location.href = collection ? partPath(collection, current) : localeHref(current ? `/manuskripter/${current.slug}` : '/manuskripter');
 });
 
 // ---- the text and its buttons ----

@@ -13,6 +13,7 @@ import confessions from './pages/confessions.tsx';
 import words from './pages/words.tsx';
 import churchYear from './pages/church-year.tsx';
 import overview from './pages/overview.tsx';
+import collections from './pages/collections.tsx';
 import catalog from './pages/catalog.tsx';
 import mine from './pages/mine.tsx';
 import ownPlans from './pages/own-plans.tsx';
@@ -42,6 +43,7 @@ pages.route('/', overview);
 // FØR user: /manuskripter/:slug i user.tsx ville ellers slukt
 // /manuskripter/katalog. test/publications.test.ts pinner rekkefølgen.
 pages.route('/', catalog);
+pages.route('/', collections);
 pages.route('/', mine);
 pages.route('/', ownPlans); // /leseplan/ny before /leseplan/:planId in user.tsx
 pages.route('/', user);

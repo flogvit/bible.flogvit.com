@@ -16,6 +16,7 @@
 
 import { getSql } from './db.ts';
 import { sharedPlan, type SharedPlan } from './shared-plan.ts';
+import { sharedCollection, type SharedCollection } from './shared-collection.ts';
 import { parseData } from './user-data.ts';
 // @ts-expect-error — shared client module without types
 import { contentOf } from '../../public/js/manuscript-versions.js';
@@ -106,27 +107,31 @@ export async function revokeShare(userId: number, itemId: string): Promise<boole
 async function mayShare(userId: number, itemId: string): Promise<boolean> {
   const [row] = (await getSql()`
     SELECT data_type, data FROM sync_items
-    WHERE user_id = ${userId} AND data_type IN ('devotionals', 'readingPlans') AND item_id = ${itemId} AND deleted = 0
+    WHERE user_id = ${userId} AND data_type IN ('devotionals', 'readingPlans', 'collections') AND item_id = ${itemId} AND deleted = 0
   `) as { data_type: string; data: unknown }[];
-  return row !== undefined && (row.data_type === 'devotionals' || !parseData<{ from?: string }>(row.data)?.from);
+  return row !== undefined && (row.data_type !== 'readingPlans' || !parseData<{ from?: string }>(row.data)?.from);
 }
 
 /**
- * Slår opp et token og gir manuskriptet eller planen.
+ * Slår opp et token og gir manuskriptet, planen eller samlingen (#688).
  *
  * Sletter eieren manuskriptet, blir raden i sync_items `deleted = 1` — og da
  * skal lenken være død. Filteret er derfor en del av tilgangskontrollen, ikke
  * en opprydding.
  */
-export async function resolveShare(token: string): Promise<{ manuscript: SharedDevotional } | { plan: SharedPlan } | null> {
+export async function resolveShare(token: string): Promise<{ manuscript: SharedDevotional } | { plan: SharedPlan } | { collection: SharedCollection } | null> {
   if (!token) return null;
   const rows = (await getSql()`
-    SELECT i.data_type, i.data FROM devotional_shares s
+    SELECT i.user_id, i.data_type, i.data FROM devotional_shares s
     JOIN sync_items i
-      ON i.user_id = s.user_id AND i.item_id = s.item_id AND i.data_type IN ('devotionals', 'readingPlans')
+      ON i.user_id = s.user_id AND i.item_id = s.item_id AND i.data_type IN ('devotionals', 'readingPlans', 'collections')
     WHERE s.token = ${token} AND i.deleted = 0
-  `) as { data_type: string; data: unknown }[];
+  `) as { user_id: number; data_type: string; data: unknown }[];
   if (!rows[0]) return null;
+  if (rows[0].data_type === 'collections') {
+    const collection = await sharedCollection(rows[0].user_id, parseData<unknown>(rows[0].data));
+    return collection && { collection };
+  }
   if (rows[0].data_type === 'readingPlans') {
     const plan = sharedPlan(parseData<unknown>(rows[0].data));
     return plan && { plan };
