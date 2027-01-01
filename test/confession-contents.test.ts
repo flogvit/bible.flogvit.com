@@ -107,6 +107,36 @@ test('on a wide screen the list stands beside the text, and follows', async () =
   })).toEqual(['none', true]);
 });
 
+test('the last of the list can be reached without moving the text, from the top of the page too', async () => {
+  for (const [width, height, root] of [[1280, 800, 16], [1280, 600, 24]] as const) {
+    await open(`${CONFESSIONS_PATH}/den-augsburgske-bekjennelse`, width, root);
+    await page.setViewport({ width, height, mobile: false });
+    for (const y of [0, 3000]) {
+      expect(await page.evaluate(async (to: number) => {
+        const wait = () => new Promise((r) => setTimeout(r, 120));
+        scrollTo(0, to);
+        await wait();
+        const box = document.querySelector('[data-contents-aside]')!;
+        const more = box.classList.contains('has-more');
+        box.scrollTop = 1e6;
+        await wait();
+        const last = [...box.querySelectorAll('a')].at(-1)!.getBoundingClientRect();
+        return { more, stood: scrollY === to, seen: last.bottom <= innerHeight && last.top > 0, left: box.classList.contains('has-more') };
+      }, y)).toEqual({ more: true, stood: true, seen: true, left: false });
+    }
+  }
+  // On a phone the bar may be far down when it is pressed.
+  await open(LONG, 390);
+  expect(await page.evaluate(async () => {
+    const bar = document.querySelector('[data-contents]')!;
+    scrollTo(0, bar.getBoundingClientRect().top + scrollY - innerHeight + 90);
+    await new Promise((r) => setTimeout(r, 120));
+    bar.querySelector('summary')!.click();
+    await new Promise((r) => setTimeout(r, 200));
+    return bar.querySelector('ol')!.getBoundingClientRect().bottom <= innerHeight;
+  })).toBe(true);
+});
+
 test('side by side has its subjects in the same bar; a short confession needs none', async () => {
   for (const width of [390, 1280]) {
     await open(SIDE_BY_SIDE_PATH, width);

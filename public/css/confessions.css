@@ -14,6 +14,10 @@
 .cf-part.is-answer { margin-top: 4px; }
 .cf-part.is-answer .cf-text { font-size: 1.1875rem; }
 .cf-under { margin: 6px 0 0; line-height: 1.5; color: var(--ink-2); }
+/* What can be folded says so. */
+.fl-expand > summary { position: relative; padding-right: 40px; }
+.fl-expand > summary::after { content: ''; position: absolute; top: 1.25rem; right: 16px; width: 8px; height: 8px; margin-top: -4px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.fl-expand[open] > summary::after { margin-top: 0; transform: rotate(-135deg); }
 .cf-preface { margin-top: 18px; }
 .cf-preface .fl-row-name { color: var(--accent); }
 .cf-preface .cf-part { margin-top: 14px; }

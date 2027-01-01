@@ -23,7 +23,7 @@ about the same subject (`?med=<id>,<id>` chooses; an address with it is `noindex
 - Short sentences on one subject are read as one text there, and a paragraph longer than `PARAGRAPH` stands by
   itself. What a column holds beyond `AT_ONCE` letters is folded under `conf.more`.
 - **The contents of a long one** (more than `MANY` sections, #694) are in a bar that stays at the top while one
-  reads, and beside the text on a wide screen; how it came to be is then folded above the text. Side by side has its
+  reads, and beside the text on a wide screen; how it came to be then stands above the text, open, and can be folded. Side by side has its
   subjects in the same bar. `src/views/contents-bar.tsx` and `public/js/contents-bar.js` know nothing of confessions:
   another long page can use them. A part's `heading` is listed under its section when it has letters in it («3.1» has not).
   A jump lands below the bar by `scroll-padding-top` in `felles.css`; give the targets no `scroll-margin-top` too.

@@ -142,7 +142,7 @@ r.get(SIDE_BY_SIDE_PATH, async (c) => {
   );
 });
 
-/** A confession with more sections than this has its contents at hand, and how it came to be is folded above the text. */
+/** A confession with more sections than this has its contents at hand, and how it came to be stands above the text, and can be folded. */
 const MANY = 6;
 
 /** The verses a sentence builds on: where they are, and in full when it is opened. */
@@ -187,7 +187,7 @@ r.get(`${CONFESSIONS_PATH}/:id`, async (c) => {
         <div class="dt-main">
           {long && (
             <>
-              <details class="fl-expand"><summary class="fl-row"><span class="fl-row-name">{t('conf.history')}</span></summary><div class="fl-expand-body" lang={lang}><Paragraphs text={one.introduction} /></div></details>
+              <details class="fl-expand" open><summary class="fl-row"><span class="fl-row-name">{t('conf.history')}</span></summary><div class="fl-expand-body" lang={lang}><Paragraphs text={one.introduction} /></div></details>
               <ContentsBar name={one.title} entries={entries} lang={lang} aside />
             </>
           )}
