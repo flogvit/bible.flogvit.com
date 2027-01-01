@@ -3,8 +3,8 @@
 import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
-import { getConfessions, SUBJECTS } from '../src/lib/confessions.ts';
-import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH } from '../src/lib/confessions-path.ts';
+import { citedOn, getConfessions, SUBJECTS } from '../src/lib/confessions.ts';
+import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, subjectPath } from '../src/lib/confessions-path.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { languageScopedPaths, studyPaths } from '../src/lib/sitemap-paths.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
@@ -72,7 +72,7 @@ describe('the pages', () => {
     const one = (await getConfessions('nb')).find((c) => c.id === 'luthers-lille-katekisme')!;
     const text = await html(`/nb${CONFESSIONS_PATH}/${one.id}`);
     expect(text).toMatch(/Det første budet<\/h3><p class="cf-text">Du skal ikke ha andre guder\.<\/p>/);
-    expect(text).toMatch(/<p class="cf-question">Hva betyr det\?<\/p><p class="cf-text">Vi skal frykte, elske og stole på Gud/);
+    expect(text).toMatch(/<p class="cf-question">Hva betyr det\?<\/p><p class="cf-text"(?: id="[^"]+")?>Vi skal frykte, elske og stole på Gud/);
     expect(text).toContain('<details class="fl-expand cf-preface" id="del-1">');
     one.sections.forEach((s, i) => { if (!s.preface) expect(text).toContain(`href="#del-${i + 1}">${s.title}</a>`); });
     expect(await html(`/nb${CONFESSIONS_PATH}/nikensk`)).not.toContain('data-contents');
@@ -81,7 +81,7 @@ describe('the pages', () => {
   test('every church has its own heading, and the reader chooses from all of them, four at a time', async () => {
     const all = await getConfessions('nb');
     const list = await html(`/nb${CONFESSIONS_PATH}`);
-    expect(['Felles for mange kirker', 'Den lutherske kirken', 'De reformerte kirkene'].filter((h) => !list.includes(h))).toEqual([]);
+    expect(['Felles for mange kirker', 'Den katolske kirken', 'Den ortodokse kirken', 'Den lutherske kirken', 'De reformerte kirkene', 'De anglikanske kirkene', 'Metodistkirkene', 'Baptistmenighetene', 'Mennonittene', 'Pinsebevegelsen'].filter((h) => !list.includes(h))).toEqual([]);
     const text = await html(`/nb${SIDE_BY_SIDE_PATH}?med=${all.map((c) => c.id).join(',')}`);
     expect(text.split(/class="fl-chip"[^>]* aria-current="true"/).length - 1).toBe(4);
     expect(text.split('class="fl-chip is-full"').length - 1).toBe(all.length - 4);
@@ -110,6 +110,60 @@ describe('the pages', () => {
   });
 });
 
+describe('beside the Bible (#675)', () => {
+  const MATTHEW = 40;
+  const row = (text: string, id: string) => text.split(`data-block-id="${id}"`)[1]?.split('</details>')[0];
+
+  test('a verse has every confession that refers to it, and each link leads to a sentence that does', async () => {
+    const cited = await citedOn(MATTHEW, 28, 'nb', 19);
+    const expected = (await getConfessions('nb')).filter((c) => c.sections.some((s) => s.parts.some((p) => p.verses.some((v) => v.bookId === MATTHEW && v.chapter === 28 && (v.verses ?? [v.verse]).includes(19)))));
+    expect(new Set(cited.map((c) => c.confession))).toEqual(new Set(expected.map((c) => c.id)));
+    const text = row(await html('/nb/vers/matt-28-19'), 'confessions')!;
+    for (const c of expected) expect(text).toContain(`>${escape(c.title)}</h4>`);
+    const links = [...text.matchAll(/href="([^"#]+)#([^"]+)"/g)];
+    expect(links.length).toBeGreaterThanOrEqual(expected.length);
+    for (const [, path, id] of links) {
+      const own = (await html(path!)).split(`id="${id}"`);
+      expect(`${path}#${id}: ${own.length - 1}`).toBe(`${path}#${id}: 1`);
+      expect(own[1]!.split('<div class="cf-part')[0]).toContain('Matt');
+    }
+  });
+
+  test('a chapter has them too, one without any has no row, and neither has a language they are not written in', async () => {
+    const cited = await citedOn(MATTHEW, 28, 'nb');
+    const text = row(await html('/nb/matt/28'), 'bekjennelser')!;
+    for (const c of cited) expect(text).toContain(`${CONFESSIONS_PATH}/${c.confession}#`);
+    const used = new Set((await getConfessions('nb')).flatMap((c) => c.sections.flatMap((s) => s.parts.flatMap((p) => p.verses.filter((v) => v.bookId === 1).map((v) => v.chapter)))));
+    const none = Array.from({ length: 50 }, (_, i) => i + 1).find((n) => !used.has(n))!;
+    expect(row(await html(`/nb/1mos/${none}`), 'bekjennelser')).toBeUndefined();
+    expect(row(await html('/de/matt/28'), 'bekjennelser')).toBeUndefined();
+    expect(row(await html('/de/vers/matt-28-19'), 'confessions')).toBeUndefined();
+  });
+
+  test('a theme leads to what they say about it, and one they do not speak of does not', async () => {
+    expect(await html('/nb/temaer/dapen')).toContain(`href="/nb${subjectPath('dapen')}"`);
+    expect(await html('/nb/temaer/sinne')).not.toContain(CONFESSIONS_PATH + '/om/');
+  });
+});
+
+describe('one subject (#676)', () => {
+  test('every subject has every sentence of every confession about it, and nothing of another', async () => {
+    const all = await getConfessions('nb');
+    const list = await html(`/nb${CONFESSIONS_PATH}`);
+    for (const subject of SUBJECTS) {
+      const text = await html(`/nb${subjectPath(subject)}`);
+      expect(list).toContain(`href="/nb${subjectPath(subject)}"`);
+      for (const c of all) {
+        const own = c.sections.flatMap((s) => s.parts).filter((p) => p.subject === subject);
+        const section = text.split(`<section class="dt-part cf-cell" id="${c.id}">`)[1]?.split('</section>')[0];
+        expect(`${subject} ${c.id} ${section !== undefined}`).toBe(`${subject} ${c.id} ${own.length > 0}`);
+        expect(own.filter((p) => !section!.includes(escape(p.text)))).toEqual([]);
+      }
+    }
+    expect((await app.request(`/nb${CONFESSIONS_PATH}/om/finnes-ikke`)).status).toBe(404);
+  });
+});
+
 describe('the ways to them', () => {
   test('the menu, the front page and the quick search lead there in every language that has them, and in no other', async () => {
     for (const locale of LOCALES) {
@@ -121,7 +175,7 @@ describe('the ways to them', () => {
 
   test('the sitemaps have each of them in the languages it is written in', async () => {
     const scoped = new Map([...(await languageScopedPaths()), ...(await studyPaths())]);
-    for (const path of [CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, ...(await getConfessions('nb')).map((c) => `${CONFESSIONS_PATH}/${c.id}`)]) {
+    for (const path of [CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, subjectPath('dapen'), ...(await getConfessions('nb')).map((c) => `${CONFESSIONS_PATH}/${c.id}`)]) {
       expect(`${path} ${[...(scoped.get(path) ?? [])].sort()}`).toBe(`${path} ${[...CONFESSIONS_LOCALES].sort()}`);
     }
   });
@@ -138,7 +192,7 @@ describe('the ways to them', () => {
 
 describe('on a phone, with large text', () => {
   test.each([[320, 16], [320, 24], [390, 16], [390, 24]])('%i px wide with %i px text: nothing is wider than the screen', async (width, size) => {
-    for (const path of [CONFESSIONS_PATH, `${CONFESSIONS_PATH}/nikensk`, `${CONFESSIONS_PATH}/luthers-lille-katekisme`, SIDE_BY_SIDE_PATH, `${SIDE_BY_SIDE_PATH}?med=apostolisk,luthers-lille-katekisme`]) {
+    for (const path of [CONFESSIONS_PATH, subjectPath('dapen'), `${CONFESSIONS_PATH}/nikensk`, `${CONFESSIONS_PATH}/luthers-lille-katekisme`, SIDE_BY_SIDE_PATH, `${SIDE_BY_SIDE_PATH}?med=apostolisk,luthers-lille-katekisme`]) {
       await page.setViewport({ width, height: 844 });
       await page.navigate(`${server.url.origin}/nb${path}`);
       await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);

@@ -18,7 +18,7 @@ import { PEOPLE_CSS } from '../../views/person.tsx';
 import { SCENES_CSS, storyBand, StoryPicture } from '../../views/story.tsx';
 import { PsalmTiles, StoryWindow, WATCH_CSS, WATCH_JS, WatchAll, WatchMark, WatchStory } from '../../views/watch-story.tsx';
 import { themeBand, ThemePicture } from '../../views/theme.tsx';
-import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
+import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { filmIndex, filmsForStory } from '../../lib/films.ts';
@@ -36,6 +36,8 @@ import {
   themeTitle,
 } from '../../lib/bible.ts';
 import { getBookInfoById, bookNameById } from '../../lib/books-data.ts';
+import { speakOf, subjectOfTheme } from '../../lib/confessions.ts';
+import { subjectPath } from '../../lib/confessions-path.ts';
 import { mostIn, PAGE_BOOK, readingMinutes } from '../../lib/covers.ts';
 import { isHeartOf, PSALMS_TOLD, talesOf } from '../../lib/tale-links.ts';
 import { themeBook } from '../../lib/theme-pictures.ts';
@@ -110,6 +112,8 @@ r.get('/temaer/:tema', async (c) => {
 
   const title = themeTitle(theme);
   const songs = songsTagged(await songIndex(), 'themes', theme.name);
+  const subject = subjectOfTheme(theme.name);
+  const speaking = subject ? await speakOf(subject) : [];
   const read = await chapterReader();
   // A theme in the old text format has a line per part: «title: description».
   const parts = json?.sections ?? theme.content.split('\n').filter((l) => l.trim()).map((line) => {
@@ -152,6 +156,9 @@ r.get('/temaer/:tema', async (c) => {
           ))}
         </div>
         <div class="dt-foot">
+          {subject && speaking.length > 0 && (
+            <div class="fl-list"><LinkRow path={subjectPath(subject)} name={t('conf.onTheme')} line={speaking.map((one) => one.title).join(' · ')} /></div>
+          )}
           <SongsRow songs={songs} />
           <TopicRow itemType="theme" itemId={tema} />
         </div>

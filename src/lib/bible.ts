@@ -2653,6 +2653,10 @@ export async function getStudyAddresses(): Promise<{ path: string; languages: st
     ...((await sql`SELECT '/personer' AS list, name AS id, language FROM persons`) as { list: string; id: string; language: string }[]),
     ...((await sql`SELECT '/historier' AS list, slug AS id, language FROM stories`) as { list: string; id: string; language: string }[]),
   ];
+  // A devotional series, and each of its days (#677).
+  for (const { id, days, language } of (await sql`SELECT id, days, language FROM reading_plans WHERE category = 'andakter'`) as { id: string; days: number; language: string }[]) {
+    rows.push({ list: '/leseplan', id, language }, ...Array.from({ length: days }, (_, i) => ({ list: `/leseplan/${id}/dag`, id: String(i + 1), language })));
+  }
   const languages = new Map<string, string[]>();
   for (const { list, id, language } of rows) languages.set(`${list}/${id}`, [...(languages.get(`${list}/${id}`) ?? []), language]);
   return [...languages].map(([path, langs]) => ({ path, languages: langs }));
@@ -2832,6 +2836,9 @@ export interface ReadingPlanSearchResult {
   days: number;
 }
 
+/** A plan from us with a devotion for each day (#677). */
+export const isSeries = (plan: { category: string | null }) => plan.category === 'andakter';
+
 export async function searchReadingPlans(
   query: string,
   lang = currentContentLanguage(),
@@ -2869,12 +2876,12 @@ export async function getAllReadingPlansList(lang = currentContentLanguage()): P
 export async function getReadingPlanById(
   id: string,
   lang = currentContentLanguage(),
-): Promise<(ReadingPlanSearchResult & { readings: unknown[] }) | null> {
+): Promise<(ReadingPlanSearchResult & { language: string; readings: unknown[] }) | null> {
   const sql = getSql();
   const [plan] = await inLanguage(lang, (language) => sql`
-    SELECT id, name, description, category, days, content
+    SELECT id, name, description, category, days, language, content
     FROM reading_plans WHERE id = ${id} AND language = ${language}
-  ` as Promise<(ReadingPlanSearchResult & { content: string })[]>);
+  ` as Promise<(ReadingPlanSearchResult & { language: string; content: string })[]>);
   if (!plan) return null;
 
   let readings: unknown[] = [];
@@ -2920,10 +2927,11 @@ export async function getReadingPlanChapterSets(
     const seen = new Set<string>();
     try {
       const parsed = JSON.parse(row.content) as {
-        readings?: { chapters?: { bookId: number; chapter: number }[] }[];
+        readings?: { chapters?: { bookId: number; chapter: number; start?: number }[] }[];
       };
       for (const day of parsed.readings ?? []) {
         for (const ch of day.chapters ?? []) {
+          if (ch.start) continue; // Some verses are not the chapter (#677).
           const key = `${ch.bookId}-${ch.chapter}`;
           if (seen.has(key)) continue;
           seen.add(key);

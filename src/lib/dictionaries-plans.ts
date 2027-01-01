@@ -5,6 +5,10 @@
 
 export const PLANS_EN = {
   "op.new": "Make your own plan",
+  "series.title": "Devotional series",
+  "series.lead": "A word from the Bible, a few thoughts and a prayer for each day. Miss a day, and you go on where you stopped.",
+  "series.prayer": "A prayer",
+  "series.start": "Start the series",
   "op.mine": "Your own plans",
   "op.edit": "Change the plan",
   "op.lead": "Choose what to read each day: whole books, chapters or just some verses.",
@@ -80,6 +84,10 @@ type PlansDict = Record<keyof typeof PLANS_EN, string>;
 
 const nb: PlansDict = {
   "op.new": "Lag en egen plan",
+  "series.title": "Andaktsserier",
+  "series.lead": "Et ord fra Bibelen, noen tanker og en bønn for hver dag. Mister du en dag, fortsetter du der du slapp.",
+  "series.prayer": "En bønn",
+  "series.start": "Start serien",
   "op.mine": "Dine egne planer",
   "op.edit": "Endre planen",
   "op.lead": "Velg hva du vil lese hver dag: hele bøker, kapitler eller bare noen vers.",
@@ -153,6 +161,10 @@ const nb: PlansDict = {
 
 const nn: PlansDict = {
   "op.new": "Lag ein eigen plan",
+  "series.title": "Andaktsseriar",
+  "series.lead": "Eit ord frå Bibelen, nokre tankar og ei bøn for kvar dag. Mistar du ein dag, held du fram der du slapp.",
+  "series.prayer": "Ei bøn",
+  "series.start": "Start serien",
   "op.mine": "Dine eigne planar",
   "op.edit": "Endre planen",
   "op.lead": "Vel kva du vil lese kvar dag: heile bøker, kapittel eller berre nokre vers.",
@@ -226,6 +238,10 @@ const nn: PlansDict = {
 
 const sv: PlansDict = {
   "op.new": "Gör en egen plan",
+  "series.title": "Andaktsserier",
+  "series.lead": "Ett ord ur Bibeln, några tankar och en bön för varje dag. Missar du en dag fortsätter du där du slutade.",
+  "series.prayer": "En bön",
+  "series.start": "Starta serien",
   "op.mine": "Dina egna planer",
   "op.edit": "Ändra planen",
   "op.lead": "Välj vad du vill läsa varje dag: hela böcker, kapitel eller bara några verser.",
@@ -299,6 +315,10 @@ const sv: PlansDict = {
 
 const fr: PlansDict = {
   "op.new": "Créer votre plan",
+  "series.title": "Séries de méditations",
+  "series.lead": "Une parole de la Bible, quelques pensées et une prière pour chaque jour. Si tu manques un jour, tu reprends là où tu t’étais arrêté.",
+  "series.prayer": "Une prière",
+  "series.start": "Commencer la série",
   "op.mine": "Vos plans",
   "op.edit": "Modifier le plan",
   "op.lead": "Choisissez quoi lire chaque jour : des livres entiers, des chapitres ou seulement quelques versets.",
@@ -372,6 +392,10 @@ const fr: PlansDict = {
 
 const es: PlansDict = {
   "op.new": "Crear un plan propio",
+  "series.title": "Series devocionales",
+  "series.lead": "Una palabra de la Biblia, unos pensamientos y una oración para cada día. Si te pierdes un día, sigues donde lo dejaste.",
+  "series.prayer": "Una oración",
+  "series.start": "Empezar la serie",
   "op.mine": "Tus planes",
   "op.edit": "Cambiar el plan",
   "op.lead": "Elige qué leer cada día: libros enteros, capítulos o solo algunos versículos.",
@@ -445,6 +469,10 @@ const es: PlansDict = {
 
 const fi: PlansDict = {
   "op.new": "Tee oma suunnitelma",
+  "series.title": "Hartaussarjat",
+  "series.lead": "Sana Raamatusta, muutama ajatus ja rukous jokaiselle päivälle. Jos päivä jää väliin, jatkat siitä mihin jäit.",
+  "series.prayer": "Rukous",
+  "series.start": "Aloita sarja",
   "op.mine": "Omat suunnitelmasi",
   "op.edit": "Muokkaa suunnitelmaa",
   "op.lead": "Valitse, mitä luet joka päivä: kokonaisia kirjoja, lukuja tai vain muutamia jakeita.",
@@ -518,6 +546,10 @@ const fi: PlansDict = {
 
 const de: PlansDict = {
   "op.new": "Eigenen Plan erstellen",
+  "series.title": "Andachtsreihen",
+  "series.lead": "Ein Wort aus der Bibel, ein paar Gedanken und ein Gebet für jeden Tag. Fehlt dir ein Tag, machst du dort weiter, wo du aufgehört hast.",
+  "series.prayer": "Ein Gebet",
+  "series.start": "Die Reihe beginnen",
   "op.mine": "Deine eigenen Pläne",
   "op.edit": "Plan ändern",
   "op.lead": "Wähle, was du jeden Tag lesen willst: ganze Bücher, Kapitel oder nur einige Verse.",

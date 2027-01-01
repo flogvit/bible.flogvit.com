@@ -1,5 +1,45 @@
 # Release notes
 
+## 2027-01-02 — Devotional series, and the first one: when you cannot sleep
+
+**New features**
+- Devotional series have a shelf of their own among the reading plans. Each day has a word from the Bible, a short devotion and a prayer, on a page of its own that can be shared. Miss some days, and you go on where you stopped.
+- The first series is written by us: seven short devotions for the nights you cannot sleep, in Bokmål, Nynorsk and English.
+
+## 2027-01-02 — What the confessions build on a verse, and what they say about one subject
+
+**New features**
+- At a verse, and in the panel beside a chapter, is a row with the confessions that refer to it: what they say there, and the way to the very sentence. At Matthew 28:19 they stand one after another, from the Nicene Creed to the Pentecostals.
+- One subject at a time, from baptism and the Lord's Supper to the Ten Commandments and free will: what each confession says about it in its own words, the oldest first, with the verses it builds on. The subjects are on the page of the confessions, and the themes lead to them.
+
+## 2027-01-02 — The Catholic and Orthodox confessions
+
+**New features**
+- The Tridentine Profession of Faith of 1564, in which the Catholic Church summed up its answer to the Reformation, in the language of today, in Bokmål, Nynorsk and English, translated by us from the Latin: the Nicene Creed, and after it tradition, the seven sacraments, the Mass, purgatory, the saints and the pope.
+- The Confession of Dositheus of 1672, the answer of the Orthodox Church to the Reformed, translated by us from the Greek as the Synod of Jerusalem adopted it: eighteen decrees, from the Trinity to the departed, and four questions on Scripture and the holy images.
+- Side by side now reaches from the Orthodox and the Catholic to the Pentecostal: pick the churches, and see what each says about the same thing.
+
+## 2027-01-02 — The Baptist, Mennonite and Pentecostal confessions
+
+**New features**
+- The Baptist Confession of 1689, all 32 chapters in the language of today, in Bokmål, Nynorsk and English, with the numbers people use when they refer to it, the Bible verses the confession itself gives, the old English at the foot, and the story of how it came to be. It is built on the Westminster Confession, and where the two are alike our wording is the same, so side by side shows what the Baptists changed.
+- The Dordrecht Confession of 1632, which Mennonites and Amish still hold to, translated by us from the Dutch: eighteen articles, among them those on not taking revenge, not swearing oaths and washing one another's feet.
+- The Statement of Fundamental Truths of the Assemblies of God, from 1916, the first common statement of faith in the Pentecostal movement, with the story of why it was written.
+
+## 2027-01-01 — The Anglican and Methodist articles
+
+**New features**
+- The Thirty-Nine Articles of the Church of England, from 1571, in the language of today, in Bokmål, Nynorsk and English, with Bible verses at each article, the old English at the foot, and the story of how they came to be.
+- The twenty-five articles John Wesley made from them for the Methodists in America in 1784. At each article it says which of the thirty-nine it comes from, and what was changed or left out.
+
+## 2027-01-01 — Luther's Large Catechism
+
+**New features**
+- Luther's Large Catechism of 1529, the whole book, in the language of today, in Bokmål, Nynorsk and English, translated by us from the German: the Ten Commandments, the Creed, the Lord's Prayer, baptism, the Lord's Supper and confession, as Luther explained them to people who wanted more than to learn them by heart. With Bible verses at each part, the German text at the foot, and the story of how it came to be.
+
+**Bug fixes**
+- Side by side no longer says that a confession is silent on a subject when it only has no part of its own about it. Luther's catechisms, for one, tell of the death of Jesus inside the creed.
+
 ## 2027-01-01 — The Westminster Confession
 
 **New features**

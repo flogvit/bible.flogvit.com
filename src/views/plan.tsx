@@ -9,6 +9,22 @@ import { verseUrl } from './verse-display.tsx';
 // @ts-expect-error — shared client module without types
 import { placeRuns } from '../../public/js/own-plans.js';
 
+/** The days of a devotional series from us (#677): each has a page of its own. */
+export function SeriesDays({ id, readings, lang }: { id: string; readings: PlanDay[]; lang?: string }) {
+  const t = tCtx();
+  return (
+    <ol class="pl-days">
+      {readings.map((d) => (
+        <li data-day={d.day}>
+          <span class="pl-nr">{t('is.offlineDay', { n: d.day })}</span>
+          <span class="pl-chapters"><a href={lhref(seriesDayPath(id, d.day))} lang={lang}>{d.title}</a></span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+export const seriesDayPath = (id: string, day: number) => `/leseplan/${id}/dag/${day}`;
+
 /** What is read each day, with the text of the day when there is one, unfolded with `open`. As user.js makes the reader's own. */
 export function PlanDays({ readings, open }: { readings: PlanDay[]; open?: boolean }) {
   const t = tCtx();
@@ -58,11 +74,11 @@ export function PlanToday() {
   );
 }
 
-export function PlanStart() {
+export function PlanStart({ series }: { series?: boolean }) {
   const t = tCtx();
   return (
     <div data-plan-start hidden>
-      <button type="button" class="fl-action is-main pl-start">{t('plan.start')}</button>
+      <button type="button" class="fl-action is-main pl-start">{t(series ? 'series.start' : 'plan.start')}</button>
       <p class="mv-under" data-plan-pause hidden></p>
     </div>
   );
