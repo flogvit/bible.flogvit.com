@@ -120,6 +120,26 @@ their colours back. Nobody is seen hurt: the stone is gone in a light before it 
 those on the wall of Jericho are gone before it falls. Nothing flashes: the sky changes at most twice in a second. It
 lasts 75 seconds at most, and ends where the stop's own picture stands up again.
 
+## The stories where people read
+
+«Watch the story» opens the same story from the page of a story (in the band) and from a chapter
+(a picture beside the faces of those who are in it; on a wide screen, in the band). It is no copy:
+`watch-story.js` opens a walk of the stops the page is about, `start(walk, { alone: true })`, in a
+window as large as the screen.
+
+- **The verses say which stories a page has** (`src/lib/tale-links.ts`), nobody chooses: a page has
+  a story when half of its beats are among the page's verses, or a third where that is the heart of
+  it. So a new story on the walk is on its pages and in `/historier/kategori/kan-ses` at once.
+- **Nothing starts by itself, and nothing is fetched before the reader is on the way to the
+  button.** The one exception is asked for: a picture in `/historier/kategori/kan-ses` leads to `#se`.
+- **It opens from the picture that was pressed, and closes into it again** when it has been told.
+  Several stories (the seven days, the nativity) follow each other, with a bit of road between.
+- **It takes no room from the Bible text.** On a phone it is as high as the row of faces, and the
+  faces have less of the width. A wide screen breaks that row into lines, so there it is in the band.
+- **The text behind it is not being read**: `bibel:page-covered` stops the clock in `reading.js`.
+- Without JavaScript the button is a link to the stop on the walk. A reader who wants no movement
+  is not offered any, in the lists either.
+
 ## The share card
 
 A shared link shows the Red Sea with the title, `public/img/share/walk-red-sea-<lang>.jpg`

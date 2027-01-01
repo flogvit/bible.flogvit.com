@@ -13,7 +13,7 @@ import themeCasts from '../src/lib/theme-casts.json' with { type: 'json' };
 import dayCasts from '../src/lib/day-casts.json' with { type: 'json' };
 import { LINK_KINDS, personLinks, personLinksKey, syncPersonLinks, type LinkedPerson, type PersonLinks } from '../src/lib/person-links.ts';
 import { dayBook } from '../src/lib/church-year.ts';
-import { chapterCast, familyOf, faceName, KNOWN_STORIES, storyRows } from '../src/lib/study-lists.ts';
+import { chapterCast, familyOf, faceName, KNOWN_STORIES, STORY_PARTS, storyRows } from '../src/lib/study-lists.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { StoryPicture } from '../src/views/story.tsx';
 import { Chrome, type Page } from './chrome-cdp.ts';
@@ -143,7 +143,8 @@ describe('on the pages', () => {
     const stories = new Set((await storyRows()).map((s) => s.slug));
     expect(KNOWN_STORIES.filter((slug) => !stories.has(slug))).toEqual([]);
     const page = await html('/nb/historier');
-    for (const slug of KNOWN_STORIES) expect(page.indexOf(`/historier/${slug}"`), slug).toBeLessThan(page.indexOf('/historier/kategori/'));
+    // The parts of the Bible come after them. The band has the way to those that can be watched.
+    for (const slug of KNOWN_STORIES) expect(page.indexOf(`/historier/${slug}"`), slug).toBeLessThan(page.indexOf(`/historier/kategori/${STORY_PARTS[0]!.key}`));
   });
 
   test('every theme and every day of the year has its people', async () => {

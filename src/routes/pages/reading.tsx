@@ -30,6 +30,7 @@ import { chapterCast, people } from '../../lib/study-lists.ts';
 import { PEOPLE_CSS, PersonFace, WhoIsHere } from '../../views/person.tsx';
 import { SCENES_CSS } from '../../views/story.tsx';
 import { FigureButtons, FIGURES_CSS } from '../../views/figures.tsx';
+import { StoryWindow, WATCH_CSS, WATCH_JS, WatchPicture, WatchStory } from '../../views/watch-story.tsx';
 import { VersePanel, VerseRows, type VerseDetails } from '../../views/verse-panel.tsx';
 import { StudyPanel, chapterTheme, summaryParagraphs, type StudyData } from '../../views/study-panel.tsx';
 import {
@@ -96,6 +97,8 @@ import { currentLocale, layoutProps, tCtx, tFor, type Translator, lhref } from '
 import { localeToContentLanguage } from '../../lib/lang.ts';
 import { relFor } from '../../lib/crawl.ts';
 import { remembered } from '../../lib/content-cache.ts';
+import { talesInChapter } from '../../lib/tale-links.ts';
+import { walkWords } from '../../lib/walk-words.ts';
 import { chapterHeadline, metaText } from '../../lib/meta-text.ts';
 import { chapterShareCard } from '../../lib/share-card.ts';
 import { absoluteUrl } from '../../lib/site-url.ts';
@@ -933,7 +936,8 @@ r.get('/:book/:chapter', async (c) => {
   // The sheet offers only editions that have this chapter (#221, #238): Tyndale
   // on Isaiah, or JPS on John 3, led to a 404. `next` is a chapter of this book
   // or the first of another, so it is among the links already.
-  const [inOrder, queryTo, nextSummary, audio] = await Promise.all([
+  const tales = talesInChapter(book.id, chapter);
+  const [inOrder, queryTo, nextSummary, audio, scenes] = await Promise.all([
     offlineEditions(contentLang),
     choice.queryForLinks([
       ...booksData.map((b) => ({ book: b, chapter: 1 })),
@@ -943,7 +947,9 @@ r.get('/:book/:chapter', async (c) => {
     next ? getChapterSummary(next.book.id, next.chapter, contentLang) : null,
     // Of the edition shown, and of no other (#587).
     userBible ? null : getChapterAudio(bible, book.id, chapter),
+    tales.length ? walkWords(t, tales) : null,
   ]);
+  const watch = scenes?.stops.filter((stop) => stop.beats.length > 0) ?? [];
   // The Spotify app on a computer opens only addresses of its own kind (#595).
   const audioApp = audio?.replace(/^https:\/\/open\.spotify\.com\/(episode|show)\/(\w+).*$/, 'spotify:$1:$2');
   const editions = inOrder.flatMap((e) => (withChapter.has(e.id) ? (editionById.get(e.id) ?? []) : []));
@@ -986,8 +992,8 @@ r.get('/:book/:chapter', async (c) => {
       // kapittellenkene folk deler, og det generiske kortet gjorde en delt
       // `/en/matt/5` umulig å skille fra en delt forside.
       shareCard={chapterShareCard(book.id, chapter, props.locale)}
-      styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS, SCENES_CSS, FIGURES_CSS]}
-      scripts={['reading.js', 'studium.js', 'ref-preview.js', 'tagging.js', 'user-bibles.js']}
+      styles={[FELLES_CSS, 'reading.css', 'chapter.css', 'read-chapters.css', PEOPLE_CSS, SCENES_CSS, FIGURES_CSS, ...(watch.length ? [WATCH_CSS] : [])]}
+      scripts={['reading.js', 'studium.js', 'ref-preview.js', 'tagging.js', 'user-bibles.js', ...(watch.length ? [WATCH_JS] : [])]}
       book={book.id}
       band={
         <Band
@@ -999,6 +1005,7 @@ r.get('/:book/:chapter', async (c) => {
           sub={first ? bookSize : hint}
           now={first ? undefined : chapterNow(book.id, data.verses)}
         >
+          <WatchStory stops={watch} named />
           {first && (
             <p class="band-from">
               {t('cover.from')}{' '}
@@ -1022,7 +1029,8 @@ r.get('/:book/:chapter', async (c) => {
         </div>
 
         <article class="rd-main" data-reading-column>
-          <WhoIsHere people={data.cast} />
+          <WhoIsHere people={data.cast} story={watch.length > 0 && <WatchPicture stops={watch} book={book.id} chapter={chapter} />} />
+          <StoryWindow stops={watch} />
           <FigureButtons book={book} chapter={chapter} place="text" />
           <div class="rd-tools">
             <ChapterInsights t={t} insight={data.insight} />

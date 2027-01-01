@@ -124,17 +124,25 @@ describe('a chapter with a new pair of translations', () => {
   });
 
   test('is the same page from the pack as from the database', async () => {
+    const editions = async () => JSON.stringify(await getSql()`SELECT id FROM bible_editions ORDER BY id`);
     // A gospel with parallels, a psalm, Genesis 1 (insights, book summary), and a
     // numbering where one shown chapter spans two (amharic2000, Ps 51).
     for (const path of ['/en/matt/5?bible=kjv', '/nb/sal/94?secondary=original', '/de/1mos/1', '/en/sal/51?mapping=amharic2000']) {
-      clearPageCache();
-      const cold = await page(path);
-      const known = contentCacheStats().entries;
-      expect(known).toBeGreaterThan(0);
-      const warm = await page(`${path}${path.includes('?') ? '&' : '?'}again=1`);
-      // The log-in link carries the address it returns to.
-      expect(warm.replace(/%(?:3F|26)again%3D1/g, '') === cold, path).toBe(true);
-      expect(contentCacheStats().entries).toBe(known);
+      // The menu of editions is not from the pack, and other test files have one of their own
+      // in the same database for a moment: then it is made once more.
+      for (let tries = 1; ; tries++) {
+        clearPageCache();
+        const before = await editions();
+        const cold = await page(path);
+        const known = contentCacheStats().entries;
+        expect(known).toBeGreaterThan(0);
+        const warm = await page(`${path}${path.includes('?') ? '&' : '?'}again=1`);
+        if ((await editions()) !== before && tries < 10) continue;
+        // The log-in link carries the address it returns to.
+        expect(warm.replace(/%(?:3F|26)again%3D1/g, '') === cold, path).toBe(true);
+        expect(contentCacheStats().entries).toBe(known);
+        break;
+      }
     }
   });
 

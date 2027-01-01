@@ -58,7 +58,7 @@
   .face:hover > .person-round, .fig-king:hover > .person-round { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
   .fig-ancestors a:hover > .person-round { box-shadow: 0 0 0 3px currentColor; }
   .face:hover > span:last-child { text-decoration: underline 2px; text-underline-offset: 3px; }
-  .rd-next:hover .rd-next-name, .tile:hover :is(.tile-name, .tile-digits), .band-from a:hover, .tl-walk:hover { text-decoration: underline 2px; text-underline-offset: 4px; }
+  .rd-next:hover .rd-next-name, .tile:hover :is(.tile-name, .tile-digits), .band-from a:hover, .tl-walk:hover, .watch:hover, .watch-picture:hover > .watch-name { text-decoration: underline 2px; text-underline-offset: 4px; }
   .rd-page .rd-cell.is-near:hover, .rm-book:hover, .rd-page .rd-cell[aria-current='page']:hover, .band-now:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
   .home-evening a:hover .cover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
   .lt-life > a:hover .lt-name { color: var(--accent); text-decoration: underline 2px; text-underline-offset: 3px; }
@@ -67,7 +67,7 @@
 
 /* ── With the focus (2.4.7, 1.4.11) ──
    On a picture no single colour is always seen: a light ring, and a dark one round it. */
-:is(.fig-open, .fig-king, .fig-ancestors a, .fig-hours button, .fig-hours a, .tl-walk, .band .person-from a, .band .band-now):focus-visible {
+:is(.fig-open, .fig-king, .fig-ancestors a, .fig-hours button, .fig-hours a, .tl-walk, .watch, .band .person-from a, .band .band-now):focus-visible {
   outline: 2px solid #fff;
   outline-offset: 0;
   box-shadow: 0 0 0 4px #1b1b18;

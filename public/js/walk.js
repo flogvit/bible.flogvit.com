@@ -5,6 +5,9 @@
 // and the land are drawn on canvases from the names each stop carries; the
 // drawings are the page's own. Nothing moves for more than 4.5 seconds after the
 // reader has stopped, and a reader who wants no movement keeps the list.
+//
+// watch-story.js has a short one on another page: the stops a story or a chapter is about, `alone`
+// in a box of their own. It goes by itself from story to story, and says when it has `ended`.
 
 import { PACE, bend, blend, chance, css, landBetween, lightOn, rise, sizeAt, skyBetween, skyInto, smooth, standing, underWords } from './walk-world.js';
 import { FAR_OFF, GROWS } from './walk-scenery.js';
@@ -18,14 +21,19 @@ const SAND = [206, 178, 120];
 const SEA = [31, 116, 132];
 const NIGHT = [52, 72, 148];
 
-const walk = document.querySelector('[data-walk]');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const header = () => document.querySelector('.site-header')?.offsetHeight ?? 0;
 /** Is there a road? Not for a reader who wants no movement, and not where the picture and the words have no room: a page made four times larger. */
-const isRoad = () => !still.matches && document.documentElement.dataset.motion !== 'off' && innerHeight - header() > (innerWidth > 620 ? 250 : 370);
-if (walk) start();
+export const isRoad = (over = header()) => !still.matches && document.documentElement.dataset.motion !== 'off' && innerHeight - over > (innerWidth > 620 ? 250 : 370);
+const whole = document.querySelector('[data-walk]');
+if (whole) start(whole);
 
-function start() {
+export function start(walk, { alone = false, ended } = {}) {
+  /** What is scrolled: the page, or the box a walk alone stands in. */
+  const page = alone ? walk.parentElement : document.scrollingElement;
+  /** Everything that listens, so that a walk alone can be put away. */
+  const life = new AbortController();
+  const on = (where, what, then, how) => where.addEventListener(what, then, { ...how, signal: life.signal });
   const stage = walk.querySelector('.walk-stage');
   const [skyCanvas, landCanvas, airCanvas] = stage.querySelectorAll('canvas');
   const [skyInk, land, air] = [skyCanvas, landCanvas, airCanvas].map((c) => c.getContext('2d'));
@@ -53,11 +61,11 @@ function start() {
   let road = false;
   stops[0].el.classList.remove('is-here');
   /** The stops that unfold into a story. */
-  const tales = teller(stage, stops, { wake: () => wake(), say: (words) => (said.textContent = words) });
+  const tales = teller(stage, stops, { wake: () => wake(), say: (words) => (said.textContent = words), from: () => page.scrollTop, wait: alone ? 0.1 : 2 });
 
   /** The road, or the list it is made from. */
   function choose() {
-    if (road === isRoad()) return;
+    if (road === (alone || isRoad())) return;
     road = !road;
     walk.classList.toggle('is-walking', road);
     cancelAnimationFrame(frame);
@@ -95,8 +103,8 @@ function start() {
     // Large words on a small screen leave a low sky: the mountains would stand in front of the
     // year. It is above the title too.
     walk.classList.remove('is-crowded');
-    const year = getComputedStyle(yearBox);
-    walk.classList.toggle('is-crowded', !low && parseFloat(year.paddingTop) + parseFloat(year.fontSize) * 0.75 > horizon);
+    const year = yearBox && getComputedStyle(yearBox);
+    if (year) walk.classList.toggle('is-crowded', !low && parseFloat(year.paddingTop) + parseFloat(year.fontSize) * 0.75 > horizon);
     unit = Math.min(Math.max(wide * 0.44, 165), foot * 0.72);
     artWidth = Math.min(wide * 0.6, foot * 0.62, 400);
     aside = Math.min(wide * 0.185, 300);
@@ -122,12 +130,12 @@ function start() {
 
   // ── Where the reader stands ──
 
-  const from = () => walk.getBoundingClientRect().top + scrollY - header();
+  const from = () => (alone ? 0 : walk.getBoundingClientRect().top + scrollY - header());
   const placeOf = (stop) => from() + stop * PACE;
   function look() {
     if (!road) return;
     tales.scrolled();
-    target = standing(Math.min(Math.max((scrollY - from()) / PACE, 0), last));
+    target = standing(Math.min(Math.max((page.scrollTop - from()) / PACE, 0), last));
     if (Math.abs(target - camera) > 6) camera = target + (target > camera ? -1.2 : 1.2);
     wake();
   }
@@ -211,7 +219,7 @@ function start() {
   const down = (size) => horizon + (foot - horizon) * size;
 
   /** While the world is being made nothing is seen before it is there. */
-  const made = (i) => (i <= 7 ? smooth((camera - i + 0.8) / 0.45) : smooth((camera - 6.1) / 0.7));
+  const made = (i) => (alone ? 1 : i <= 7 ? smooth((camera - i + 0.8) / 0.45) : smooth((camera - 6.1) / 0.7));
   /** How much of something is in the air here, when a stop says it. */
   function much(name) {
     const at = Math.min(Math.floor(camera), last);
@@ -258,6 +266,7 @@ function start() {
     camera = stood;
     const nearest = Math.round(camera);
     if (nearest !== here) arrive(nearest);
+    if (!yearBox) return;
     drawYear(sky, at, next);
     const left = smooth(camera / 0.55);
     opening.style.opacity = 1 - left;
@@ -738,7 +747,9 @@ function start() {
         p.link.setAttribute('aria-current', 'true');
       }
     }
-    name(stops[i]);
+    // From story to story, until there are no more.
+    if (alone) tales.will(i, () => (i < last ? goTo(i + 1, 2600) : ended?.()), true);
+    else name(stops[i]);
   }
 
   // The address is that of the stop: coming back from a chapter leads to where the reader left the road.
@@ -750,7 +761,7 @@ function start() {
 
   // ── The year in the sky ──
 
-  const [yearNumber, yearSays] = yearBox.children;
+  const [yearNumber, yearSays] = yearBox?.children ?? [];
   let shownYear = '';
   function drawYear(sky, at, next) {
     const [a, b] = [stops[at], stops[next]];
@@ -902,10 +913,10 @@ function start() {
   let walking = 0;
   function goTo(i, ms) {
     const to = placeOf(Math.min(Math.max(i, 0), last));
-    const begin = scrollY;
+    const begin = page.scrollTop;
     const long = ms ?? Math.min(2600, 700 + Math.abs(to - begin) * 0.9);
     if (Math.abs(to - begin) > PACE * 4) {
-      scrollTo({ top: to, behavior: 'instant' });
+      page.scrollTo({ top: to, behavior: 'instant' });
       return Promise.resolve(true);
     }
     const id = ++walking;
@@ -914,7 +925,7 @@ function start() {
       const go = (t) => {
         if (id !== walking) return done(false);
         const part = Math.min((t - t0) / long, 1);
-        scrollTo({ top: begin + (to - begin) * part, behavior: 'instant' });
+        page.scrollTo({ top: begin + (to - begin) * part, behavior: 'instant' });
         if (part < 1) requestAnimationFrame(go);
         else done(true);
       };
@@ -954,11 +965,11 @@ function start() {
     if (!tales.will(here, () => playing && later(1600))) later(readingTime(here));
   }
 
-  const close = () => chooser.removeAttribute('open');
-  addEventListener('pointerdown', (e) => {
-    if (chooser.open && !chooser.contains(e.target)) close();
+  const close = () => chooser?.removeAttribute('open');
+  on(window, 'pointerdown', (e) => {
+    if (chooser?.open && !chooser.contains(e.target)) close();
   });
-  chooser.addEventListener('keydown', (e) => {
+  chooser?.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !chooser.open) return;
     close();
     chooser.querySelector('summary').focus();
@@ -996,6 +1007,8 @@ function start() {
       if (!by || tales.go(by)) return;
     }
     if (button === player) {
+      // Alone it is the story that goes on, also where it was put away.
+      if (alone) return tales.press(here);
       const on = !playing;
       walking += 1;
       play(on);
@@ -1005,20 +1018,20 @@ function start() {
     stopWalking();
     goTo(here + by).then(tell);
   });
-  for (const name of ['wheel', 'touchstart', 'pointerdown']) {
-    addEventListener(name, (e) => {
+  for (const name of alone ? [] : ['wheel', 'touchstart', 'pointerdown']) {
+    on(window, name, (e) => {
       if (name === 'wheel' || !e.target.closest?.('button')) stopWalking();
     }, { passive: true });
   }
-  addEventListener('keydown', (e) => {
-    if (!road || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, textarea, select, [contenteditable], dialog')) return;
+  on(alone ? walk.closest('dialog') : window, 'keydown', (e) => {
+    if (!road || e.altKey || e.ctrlKey || e.metaKey || (!alone && e.target.closest('input, textarea, select, [contenteditable], dialog'))) return;
     const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (by) {
       e.preventDefault();
       if (tales.go(by)) return;
       stopWalking();
       goTo(here + by).then(tell);
-    } else if (e.key === 'Escape' && tales.telling) {
+    } else if (e.key === 'Escape' && tales.telling && !alone) {
       stopWalking();
       tales.fold();
     } else if (/^(Arrow|Page|Home|End| )/.test(e.key) && !e.target.closest('button')) stopWalking();
@@ -1026,7 +1039,7 @@ function start() {
   // A link to a stop, from here or from another page.
   function byAddress() {
     const i = stops.findIndex((s) => s.el.id === decodeURIComponent(location.hash.slice(1)));
-    if (i < 0 || !road) return;
+    if (i < 0 || !road || alone) return;
     stopWalking();
     scrollTo({ top: placeOf(i), behavior: 'instant' });
     camera = target = i;
@@ -1034,6 +1047,8 @@ function start() {
   }
   /** The screen or the text has another size, or the reader another wish for movement: they stay at the same stop. */
   function fit() {
+    // Not shown just now: it is measured when it is again.
+    if (road && !stage.clientWidth) return;
     const [was, stood] = [road, here];
     choose();
     if (!road) {
@@ -1041,7 +1056,7 @@ function start() {
       return;
     }
     measure();
-    if (stood >= 0 && Math.abs(scrollY - placeOf(stood)) > PACE) scrollTo({ top: placeOf(stood), behavior: 'instant' });
+    if (stood >= 0 && Math.abs(page.scrollTop - placeOf(stood)) > PACE) page.scrollTo({ top: placeOf(stood), behavior: 'instant' });
     look();
   }
   stage.addEventListener('animationend', (e) => e.target.classList.remove('art'));
@@ -1049,20 +1064,27 @@ function start() {
   sizes.observe(stage);
   sizes.observe(stops[0].words);
   document.fonts?.ready.then(fit);
-  addEventListener('resize', () => road !== isRoad() && fit());
-  still.addEventListener('change', fit);
-  addEventListener('scroll', look, { passive: true });
-  addEventListener('hashchange', byAddress);
+  on(window, 'resize', () => road !== (alone || isRoad()) && fit());
+  on(still, 'change', fit);
+  on(alone ? page : window, 'scroll', look, { passive: true });
+  on(window, 'hashchange', byAddress);
   fit();
   byAddress();
   // The browser goes to the address by itself when all is loaded, and does not know where on the road it is.
-  addEventListener('load', byAddress);
+  on(window, 'load', byAddress);
   walk.classList.add('is-ready');
   // For the pictures and the tests.
   walk.walkTo = (i) => {
-    scrollTo({ top: placeOf(i), behavior: 'instant' });
+    page.scrollTo({ top: placeOf(i), behavior: 'instant' });
     camera = target = i;
     wake();
   };
   walk.tellAt = (id, second, how) => tales.at(stops.findIndex((s) => s.el.id === id), second, how);
+  /** Put away, with all that listens and all that is drawn. */
+  return () => {
+    life.abort();
+    sizes.disconnect();
+    cancelAnimationFrame(frame);
+    road = false;
+  };
 }

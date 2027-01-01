@@ -13,6 +13,7 @@ import { booksData } from './books-data.ts';
 import { getSql } from './db.ts';
 import { contentLanguageChain, currentContentLanguage } from './lang.ts';
 import { registrerMinnekilde } from './minne-regnskap.ts';
+import { talesOf } from './tale-links.ts';
 import { personBook } from './person-pictures.ts';
 import { personLinksKey, type Family, type PersonLinks } from './person-links.ts';
 
@@ -97,6 +98,8 @@ export interface StoryRow {
   category: string;
   /** Where the story begins; one story (Susanna) is not in our books. */
   ref: StoryReference | null;
+  /** It is told on the walk through time, and can be watched on its page. */
+  told: boolean;
   search: string;
 }
 
@@ -227,13 +230,17 @@ export const planRows = () =>
 export const storyRows = () =>
   keptPerLanguage<StoryRow>('stories', async (lang) =>
     (await getAllStories(lang))
-      .map((s) => ({
-        slug: s.slug,
-        title: s.title,
-        category: s.category,
-        ref: (JSON.parse(s.content) as StoryData).references[0] ?? null,
-        search: `${s.keywords} ${s.description ?? ''}`.toLowerCase(),
-      }))
+      .map((s) => {
+        const { references } = JSON.parse(s.content) as StoryData;
+        return {
+          slug: s.slug,
+          title: s.title,
+          category: s.category,
+          ref: references[0] ?? null,
+          told: talesOf(references).length > 0,
+          search: `${s.keywords} ${s.description ?? ''}`.toLowerCase(),
+        };
+      })
       .sort((a, b) => place(a) - place(b) || (a.slug < b.slug ? -1 : 1)));
 
 const place = ({ ref }: StoryRow) => (ref ? ref.bookId * 1e6 + ref.startChapter * 1e3 + ref.startVerse : Infinity);

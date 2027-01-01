@@ -1,5 +1,14 @@
 # Release notes
 
+## 2027-01-01 — Watch a story where you read it
+
+**New features**
+- Watch a story where you read it. The stories from the walk through time open from the page of each story, and from a picture beside the faces at the top of a chapter: press it, and it grows to the whole screen and is told without words in about a minute. Press the verse while it is told, and you are at that verse in the text.
+- All the stories you can watch are in one list, in the order of the Bible. A yellow mark shows them in the other lists too.
+
+**Behind the scenes**
+- The verses decide which pages a story is on, so a new story on the walk is on its pages at once.
+
 ## 2027-01-01 — Your own pictures in a manuscript
 
 **New features**

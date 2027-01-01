@@ -377,8 +377,8 @@ if (rootPage) {
     verseEls.forEach((v) => dwellObserver.observe(v));
 
     // Bakgrunnstid teller ikke: fryser ved skjult fane, starter på nytt etterpå.
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
+    const away = (gone) => {
+      if (gone) {
         settleAll();
         checkComplete();
       } else {
@@ -388,7 +388,10 @@ if (rootPage) {
           if (rect.top < window.innerHeight && rect.bottom > 0) since.set(parseInt(v.dataset.verseNum, 10), now);
         });
       }
-    });
+    };
+    document.addEventListener('visibilitychange', () => away(document.hidden));
+    // Det samme når noe dekker hele teksten (watch-story.js).
+    document.addEventListener('bibel:page-covered', (e) => away(e.detail));
     window.addEventListener('pagehide', () => {
       settleAll();
       const partial = versesToRanges([...readVerses]);

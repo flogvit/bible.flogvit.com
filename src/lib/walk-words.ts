@@ -38,7 +38,7 @@ export interface WalkPeriod {
 /** They are not on the timeline: nobody has the year. */
 const NO_YEAR = ['river-of-life', 'come'];
 /** The seven days are one event there. */
-const eventOf = (id: string) => (/^day-\d$/.test(id) ? 'creation' : id);
+export const eventOf = (id: string) => (/^day-\d$/.test(id) ? 'creation' : id);
 
 const versesOf = ({ book, chapter, from, to }: Place) =>
   Array.from({ length: to - from + 1 }, (_, i): [number, number, number] => [book, chapter, from + i]);
@@ -55,10 +55,10 @@ async function reader(places: Place[], bible: string): Promise<Reader> {
   };
 }
 
-/** The stops we have words for, in order, and the periods they are in. */
-export async function walkWords(t: Translator): Promise<{ stops: StopWords[]; periods: WalkPeriod[] }> {
-  const places = STOPS.flatMap((stop) => [...(stop.verse ? [stop.verse] : []), ...stop.told.filter((place) => place !== null)]);
-  const wanted = new Set(STOPS.map((stop) => stop.world));
+/** The stops we have words for, in order, and the periods they are in: all of them, or `which` of them a page is about. */
+export async function walkWords(t: Translator, which: readonly Stop[] = STOPS): Promise<{ stops: StopWords[]; periods: WalkPeriod[] }> {
+  const places = which.flatMap((stop) => [...(stop.verse ? [stop.verse] : []), ...stop.told.filter((place) => place !== null)]);
+  const wanted = new Set(which.map((stop) => stop.world));
   const [periods, { matched: events }, { matched: world }, own] = await Promise.all([
     getTimelinePeriods(),
     getTimelineEventsWhere('bible', () => true, 0),
@@ -74,7 +74,7 @@ export async function walkWords(t: Translator): Promise<{ stops: StopWords[]; pe
   const elsewhere = new Map(world.map((e) => [e.id, [e.title, e.year_display?.replaceAll(' ', '\u00a0')].filter(Boolean).join(' · ')]));
   const eventsIn = (period: string) => events.filter((e) => e.period_id === period);
 
-  const stops = STOPS.flatMap((stop): StopWords[] => {
+  const stops = which.flatMap((stop): StopWords[] => {
     const { id, verse } = stop;
     const period = periods.find((p) => p.id === stop.period);
     const event = eventById.get(eventOf(id));

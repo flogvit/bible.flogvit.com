@@ -149,12 +149,13 @@ export function DrawnFrom({ id }: { id: string }) {
   return <a href={lhref(verseUrl(getBookInfoById(from[0])!.short_name, from[1], from[2]))}>{tCtx()('pe.onDrawing')} {verseRefLabel(...from)}</a>;
 }
 
-/** Who is in a chapter: a row of faces, and a card for each that reading.js opens. */
-export function WhoIsHere({ people: cast }: { people: PersonRow[] }) {
+/** Who is in a chapter: a row of faces, and a card for each that reading.js opens. `story`: what stands beside them, and alone where there is nobody. */
+export function WhoIsHere({ people: cast, story }: { people: PersonRow[]; story?: Child }) {
   const t = tCtx();
-  if (cast.length === 0) return null;
+  if (cast.length === 0) return story ? <div class="who has-story">{story}</div> : null;
   return (
-    <section class="who" aria-labelledby="who" data-who>
+    <section class={story ? 'who has-story' : 'who'} aria-labelledby="who" data-who>
+      {story}
       <h2 id="who">{t('rd.whoIsHere')}</h2>
       <div class="who-row">{cast.map((p) => <Face person={p} />)}</div>
       {cast.map((p) => (
