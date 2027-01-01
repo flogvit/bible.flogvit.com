@@ -113,7 +113,7 @@ describe('on a phone, with large text', () => {
       await Bun.sleep(200);
       const wide = await page.measure(() => [
         document.documentElement.scrollWidth > innerWidth ? 'the page' : '',
-        ...[...document.querySelectorAll<HTMLElement>('.cf-part, .cf-text, .cf-west, .cf-cell, .cf-cell p, .cf-row > h2, .cf-compare, .dt-aside p')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.className || e.tagName),
+        ...[...document.querySelectorAll<HTMLElement>('.cf-part, .cf-text, .cf-west, .cf-cell, .cf-cell p, .cf-row > h2, .cf-compare a, .dt-aside p')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.className || e.tagName),
       ].filter(Boolean));
       expect({ path, wide }).toEqual({ path, wide: [] });
     }

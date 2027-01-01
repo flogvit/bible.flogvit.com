@@ -27,10 +27,7 @@ r.get(CONFESSIONS_PATH, async (c) => {
       wide title={`${t('conf.title')} — FLOGVIT.bible`} description={t('conf.meta')} styles={[FELLES_CSS, CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
         <p class="cf-lead">{t('conf.lead')}</p>
-        <a class="cf-compare" href={lhref(SIDE_BY_SIDE_PATH)}>
-          <b>{t('conf.side')}</b>
-          <span>{t('conf.sideLead')}</span>
-        </a>
+        <div class="fl-list cf-compare"><LinkRow path={SIDE_BY_SIDE_PATH} name={t('conf.side')} line={t('conf.sideLead')} /></div>
         <section class="fl-section">
           <h2 class="fl-section-title">{t('conf.early')}</h2>
           <div class="fl-list">
@@ -158,10 +155,7 @@ r.get(`${CONFESSIONS_PATH}/:id`, async (c) => {
           </section>
         </aside>
         <div class="dt-foot">
-          <a class="cf-compare" href={lhref(SIDE_BY_SIDE_PATH)}>
-            <b>{t('conf.side')}</b>
-            <span>{t('conf.sideLead')}</span>
-          </a>
+          <div class="fl-list cf-compare"><LinkRow path={SIDE_BY_SIDE_PATH} name={t('conf.side')} line={t('conf.sideLead')} /></div>
           <details class="fl-expand">
             <summary class="fl-row">
               <span class="fl-row-name">{t('conf.original')}</span>
