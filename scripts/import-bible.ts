@@ -145,6 +145,7 @@ const STAT_ROWS = [
   ['versePrayers', 'Vers-bønn', 'vers-bønn'],
   ['verseSermons', 'Vers-andakt', 'vers-andakt'],
   ['themes', 'Temaer', 'temaer'],
+  ['dictionary', 'Ordartikler', 'ordartikler'],
   ['timeline', 'Tidslinje', 'tidslinje'],
   ['prophecies', 'Profetier', 'profetier'],
   ['persons', 'Personer', 'personer'],
@@ -922,8 +923,8 @@ for (const lang of contentLanguages('important_words')) {
           continue;
         }
         await tx`
-          INSERT INTO important_words (book_id, chapter, word, explanation, language)
-          VALUES (${bookId}, ${chapter}, ${word}, ${explanation}, ${lang})
+          INSERT INTO important_words (book_id, chapter, word, explanation, article, language)
+          VALUES (${bookId}, ${chapter}, ${word}, ${explanation}, ${typeof entry.article === 'string' ? entry.article : null}, ${lang})
         `;
       }
       if (dropped > 0) {
@@ -1013,6 +1014,27 @@ for (const lang of contentLanguages('themes')) {
     await cleanupRemovedEntries(tx, 'themes', 'name', themeKeysOnDisk, 'theme', 'temaer', lang);
   });
   console.log(`${forLang(lang)} ${stats.themes.updated - before} oppdatert`);
+}
+
+// The articles that say more about the important words (#614).
+console.log('Importerer ordartikler...');
+for (const lang of contentLanguages('dictionary')) {
+  const dictionaryPath = path.join(GENERATE_PATH, 'dictionary', lang);
+  const before = stats.dictionary.updated;
+  await sql.begin(async (tx) => {
+    const names = filled(dictionaryPath, '.json').map((f) => f.slice(0, -5));
+    for (const name of names) {
+      const content = fs.readFileSync(fileIn(dictionaryPath, `${name}.json`), 'utf-8');
+      const contentHash = computeHash(content);
+      if (unchanged(stats.dictionary, 'dictionary', name, contentHash, lang)) continue;
+      JSON.parse(content);
+      await tx`REPLACE INTO dictionary_articles (name, content, language) VALUES (${name}, ${content}, ${lang})`;
+      await setContentHash(tx, 'dictionary', name, contentHash, lang);
+      stats.dictionary.updated++;
+    }
+    await cleanupRemovedEntries(tx, 'dictionary_articles', 'name', new Set(names), 'dictionary', 'ordartikler', lang);
+  });
+  console.log(`${forLang(lang)} ${stats.dictionary.updated - before} oppdatert`);
 }
 
 // Importer tidslinje (bible, world, books)

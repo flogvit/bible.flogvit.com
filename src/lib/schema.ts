@@ -152,6 +152,7 @@ export const TABLES: string[] = [
     chapter INT NOT NULL,
     word VARCHAR(255) NOT NULL,
     explanation TEXT NOT NULL,
+    article VARCHAR(100) NULL,
     ${LANG},
     INDEX idx_important_words_chapter (book_id, chapter, language)
   ) ENGINE=InnoDB ${CS}`,
@@ -182,6 +183,14 @@ export const TABLES: string[] = [
     content MEDIUMTEXT NOT NULL,
     ${LANG},
     UNIQUE KEY uq_themes (name, language)
+  ) ENGINE=InnoDB ${CS}`,
+
+  `CREATE TABLE IF NOT EXISTS dictionary_articles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    content MEDIUMTEXT NOT NULL,
+    ${LANG},
+    UNIQUE KEY uq_dictionary_articles (name, language)
   ) ENGINE=InnoDB ${CS}`,
 
   `CREATE TABLE IF NOT EXISTS timeline_periods (
@@ -712,6 +721,7 @@ const LANGUAGE_MIGRATIONS: {
   { table: 'important_words', keys: [{ name: 'idx_important_words_chapter', columns: ['book_id', 'chapter', 'language'], kind: 'index' }] },
   { table: 'verse_prayers', keys: [{ name: 'uq_verse_prayers', columns: ['book_id', 'chapter', 'verse', 'language'], kind: 'unique' }] },
   { table: 'verse_sermons', keys: [{ name: 'uq_verse_sermons', columns: ['book_id', 'chapter', 'verse', 'language'], kind: 'unique' }] },
+  { table: 'dictionary_articles', keys: [{ name: 'uq_dictionary_articles', columns: ['name', 'language'], kind: 'unique' }] },
   { table: 'themes', keys: [{ name: 'uq_themes', columns: ['name', 'language'], kind: 'unique' }], dropLegacy: ['name'] },
   { table: 'timeline_periods', keys: [{ name: 'PRIMARY', columns: ['id', 'timeline_type', 'language'], kind: 'primary' }] },
   {
@@ -1087,6 +1097,10 @@ async function runMigrations(sql: SQL): Promise<void> {
   // Reading plans are in the open catalogue too (#571); what was there before is manuscripts.
   if (!(await columnExists(sql, 'devotional_publications', 'data_type'))) {
     await sql.unsafe("ALTER TABLE devotional_publications ADD COLUMN data_type VARCHAR(50) NOT NULL DEFAULT 'devotionals'").simple();
+  }
+  // The article that says more about a word in the list beside a chapter (#614).
+  if (!(await columnExists(sql, 'important_words', 'article'))) {
+    await sql.unsafe('ALTER TABLE important_words ADD COLUMN article VARCHAR(100) NULL').simple();
   }
   // Where an edition is read aloud, chapter by chapter (#587).
   if (!(await columnExists(sql, 'bible_editions', 'audio'))) {

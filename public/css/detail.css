@@ -44,6 +44,14 @@
 .dt-part .dt-text { margin-top: 10px; line-height: 1.6; }
 .dt-passage { margin-top: 14px; }
 
+/* The Hebrew and Greek words behind a word, each with what it says. */
+.dt-original { margin: 10px 0 0; }
+.dt-original > div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.dt-original dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.dt-original bdi { font-family: var(--font-serif); font-size: 1.5rem; line-height: 1.4; }
+.dt-original small { font-size: 0.875rem; color: var(--ink-2); }
+.dt-original dd { margin: 2px 0 0; font-size: 1rem; line-height: 1.5; }
+
 .dt-story > h2 { margin: 10px 0 0; font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .dt-story { margin-bottom: 18px; }
 .dt-intro + .dt-story { margin-top: 14px; }

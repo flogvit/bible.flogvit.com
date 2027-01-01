@@ -20,6 +20,7 @@ import {
   getDailyVerse,
   getGospelParallelById,
   getGospelParallelsForChapter,
+  getDictionaryArticle,
   getImportantWords,
   getOriginalVerses,
   getOriginalWord4WordByVerse,
@@ -462,7 +463,7 @@ export function registerTools(server: McpServer): void {
       const s: string[] = [`# ${heading}${numbering.id && asked.chapter !== chapter ? ` (chapter ${chapter} in osnb, the numbering the notes are written for)` : ''}\n${chapterUrl(book, chapter, lang)}`];
       if (summary) s.push(`## Summary\n${summary}`);
       if (context) s.push(`## Context\n${context}`);
-      if (words.length) s.push(`## Key words\n${words.map((w) => `- **${w.word}**: ${w.explanation}`).join('\n')}`);
+      if (words.length) s.push(`## Key words\n${words.map((w) => `- **${w.word}**: ${w.explanation}${w.article ? ` [word id: ${w.article.id}]` : ''}`).join('\n')}`);
       if (persons.length) {
         s.push(`## People (details: get_person with the id)\n${persons.map((x) => `- ${x.name} — ${x.title} [id: ${x.id}]`).join('\n')}`);
       }
@@ -637,8 +638,8 @@ export function registerTools(server: McpServer): void {
       description: 'The full entry for an id from search_topics or get_chapter_study, with the passages it is built on.',
       inputSchema: {
         kind: z
-          .enum(['story', 'theme', 'prophecy', 'parallel'])
-          .describe('What the id names: story (a Bible story), theme, prophecy (with its fulfilment) or parallel (a gospel parallel). search_topics gives it next to each id.'),
+          .enum(['story', 'theme', 'prophecy', 'parallel', 'word'])
+          .describe('What the id names: story (a Bible story), theme, prophecy (with its fulfilment) parallel (a gospel parallel) or word (an article of the Bible dictionary, so far in Norwegian only). search_topics gives it next to each id, and get_chapter_study the word ids.'),
         id: z.string().describe('The id search_topics or get_chapter_study gives, e.g. "den-fortapte-sonn" for a story or "david" for a theme.'),
         mapping: labelMapping,
         language,
@@ -658,6 +659,14 @@ export function registerTools(server: McpServer): void {
           return at ? passageLabel(inMapping(at, numbering.id), language) : '';
         });
         return text(`# ${data.title}\n${pageUrl(language, `/historier/${row.slug}`)}\n\n${data.description}\n\nPassages: ${refs.join('; ')}${numberedAs(numbering.id)}`);
+      }
+      if (kind === 'word') {
+        const article = await getDictionaryArticle(id, language);
+        if (!article) return missing;
+        const { data } = article;
+        const original = data.original.map((o) => `- ${o.word} (${o.sound}, ${o.language}, ${o.strongs}): ${o.meaning}`);
+        const parts = data.sections.map((s) => `## ${s.title}\n${s.description ?? ''}\nPassages: ${s.verses.map((v) => refLabel(v.bookId, v.chapter, Math.min(...v.verses!), Math.max(...v.verses!), language, numbering.id)).join('; ')}`);
+        return text(`# ${data.title}\n${pageUrl(language, `/viktige-ord/${id}`)}\n\n${data.introduction}\n\n${original.join('\n')}\n\n${parts.join('\n\n')}${numberedAs(numbering.id)}`);
       }
       if (kind === 'theme') {
         const row = await getThemeByName(id, language);

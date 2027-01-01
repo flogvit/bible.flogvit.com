@@ -23,7 +23,7 @@ import { wordList, type WordList } from './word-list.ts';
 
 export type Place = [book: number, chapter: number, verse: number];
 
-export type ThingKind = 'passage' | 'story' | 'person' | 'theme' | 'parallel' | 'prophecy' | 'timeline' | 'day' | 'plan';
+export type ThingKind = 'passage' | 'story' | 'person' | 'theme' | 'word' | 'parallel' | 'prophecy' | 'timeline' | 'day' | 'plan';
 
 export interface Thing {
   kind: ThingKind;
@@ -143,6 +143,7 @@ const THINGS_SQL: [ThingKind, string][] = [
   ['person', `SELECT content->>'$.id' AS id, content->>'$.name' AS title, content->>'$.title' AS more, content->>'$.summary' AS line, content->'$.aliases' AS aliases, JSON_LENGTH(content->'$.references') AS mentions
      FROM persons WHERE language = ? AND JSON_VALID(content) ORDER BY persons.id`],
   ['theme', `SELECT name AS id, content AS more, IF(JSON_VALID(content), content->'$.alsoCalled', NULL) AS aliases FROM themes WHERE language = ? ORDER BY name`],
+  ['word', `SELECT name AS id, content->>'$.title' AS title, content->>'$.introduction' AS line FROM dictionary_articles WHERE language = ? ORDER BY name`],
   ['parallel', `SELECT p.id, p.title, p.notes AS more, s.name AS line FROM gospel_parallels p
      LEFT JOIN gospel_parallel_sections s ON p.section_id = s.id AND s.language = p.language WHERE p.language = ? ORDER BY p.sort_order`],
   ['prophecy', 'SELECT id, title, explanation AS line FROM prophecies WHERE language = ? ORDER BY title'],
@@ -158,6 +159,7 @@ const THING: Record<Exclude<ThingKind, 'passage'>, (row: ThingRow) => { url: str
   story: (r) => ({ url: `/historier/${r.id}`, line: r.line ?? '' }),
   person: (r) => ({ url: `/personer/${r.id}`, line: joined(r.more, r.line) }),
   theme: (r) => ({ url: `/temaer/${encodeURIComponent(r.id)}`, line: '', title: themeTitle({ name: String(r.id), content: r.more ?? '' }) }),
+  word: (r) => ({ url: `/viktige-ord/${r.id}`, line: r.line ?? '' }),
   parallel: (r) => ({ url: `/paralleller/${r.id}`, line: r.line ?? '' }),
   prophecy: (r) => ({ url: `/profetier#${r.id}`, line: r.line ?? '' }),
   timeline: (r) => ({ url: r.period ? `/tidslinje/${r.period}#${r.id}` : '/tidslinje', line: joined(r.more, r.line) }),

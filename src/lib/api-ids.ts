@@ -58,6 +58,7 @@ export const API_COLLECTIONS: ApiCollection[] = [
   { path: '/api/persons', listKey: null, addressKey: 'id' },
   { path: '/api/stories', listKey: 'stories', addressKey: 'slug' },
   { path: '/api/themes', listKey: 'themes', addressKey: 'name' },
+  { path: '/api/dictionary', listKey: 'articles', addressKey: 'id' },
   { path: '/api/number-symbolism', listKey: 'symbolisms', addressKey: 'number' },
   { path: '/api/days', listKey: 'days', addressKey: 'id' },
   { path: '/api/reading-plans', listKey: null, addressKey: 'id' },

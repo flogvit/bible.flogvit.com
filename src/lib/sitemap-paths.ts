@@ -75,6 +75,9 @@ export const STATIC_PATHS: readonly string[] = [
   '/oversettelser',
 ];
 
+/** The Bible dictionary (#614); the articles are below it. */
+export const WORDS_PATH = '/viktige-ord';
+
 /**
  * Én adresse per utgave som HAR en infoside: radene i `bible_editions`, samme
  * kilde som `/oversettelser/:id` og lista på `/oversettelser` (#229).
@@ -90,8 +93,8 @@ export async function editionPaths(): Promise<string[]> {
 
 /**
  * The addresses that are not in all eight languages, with the languages they are
- * in (#77): the coming dates of the lectionary, which only Norwegian has, and
- * «How are you?». The dates are read from the database, so a language that is
+ * in (#77): the coming dates of the lectionary, which only Norwegian has, the
+ * dictionary (#614) and «How are you?». The dates are read from the database, so a language that is
  * imported is there at once.
  * The themes, people and stories are in `studyPaths()`.
  * Every address that is not in the map is in all eight.
@@ -104,7 +107,10 @@ export async function languageScopedPaths(): Promise<Map<string, readonly Locale
       if (date >= today) languages.set(date, (languages.get(date) ?? new Set()).add(language));
     }
   }
+  const words = (await getStudyAddresses()).filter(({ path }) => path.startsWith(`${WORDS_PATH}/`));
   return new Map<string, readonly Locale[]>([
+    ...(words.length ? [[WORDS_PATH, localesWithContent(words.flatMap((w) => w.languages))] as const] : []),
+    ...words.map((w) => [w.path, localesWithContent(w.languages)] as const),
     ...[...languages].map(([date, langs]) => [`/lesetekster/${date}`, localesWithContent([...langs])] as const),
     [HOW_ARE_YOU_PATH, HOW_ARE_YOU_LOCALES],
   ]);

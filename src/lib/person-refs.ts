@@ -111,6 +111,7 @@ export interface ContentSource {
  */
 export const CONTENT_SOURCES: ContentSource[] = [
   { table: 'themes', column: 'content' },
+  { table: 'dictionary_articles', column: 'content' },
   { table: 'persons', column: 'content' },
   { table: 'chapter_insights', column: 'content' },
   { table: 'reading_plans', column: 'content' },

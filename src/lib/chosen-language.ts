@@ -7,7 +7,7 @@ import { getCookie } from 'hono/cookie';
 import { HOW_ARE_YOU_PATH } from './how-are-you.ts';
 import { chosenLocale, href, isLocale, negotiateLocale, type Locale } from './i18n.ts';
 import { SESSION_COOKIE, type AppEnv } from './session.ts';
-import { languageScopedPaths, localesForPath } from './sitemap-paths.ts';
+import { languageScopedPaths, localesForPath, WORDS_PATH } from './sitemap-paths.ts';
 
 /** The language chosen, by the account for a signed-in reader and else by the cookie. */
 function chosenBy(c: Context<AppEnv>): Locale | null {
@@ -47,7 +47,7 @@ export const followChosenLanguage = (who: 'anonymous' | 'signed-in'): Middleware
   const chosen = chosenBy(c);
   if (!chosen || chosen === inAddress) return next();
   // A page that is not in the chosen language is shown in the one it has.
-  if ((rest?.startsWith('/lesetekster/') || rest === HOW_ARE_YOU_PATH) && !localesForPath(rest, await languageScopedPaths()).includes(chosen)) return next();
+  if ((rest?.startsWith('/lesetekster/') || rest?.startsWith(WORDS_PATH) || rest === HOW_ARE_YOU_PATH) && !localesForPath(rest, await languageScopedPaths()).includes(chosen)) return next();
   c.header('Cache-Control', 'private, no-store');
   c.header('Vary', 'Cookie');
   return c.redirect(href(chosen, rest && rest !== '/' ? rest : '/') + url.search, 302);
