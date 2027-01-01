@@ -9,7 +9,7 @@ export const SUBJECTS = ['gud', 'utvelgelsen', 'jesus', 'fodsel', 'dod', 'dodsri
 export type Subject = (typeof SUBJECTS)[number];
 
 /** The churches the confessions belong to, in the order they are listed. */
-export const TRADITIONS = ['felles', 'luthersk', 'reformert'] as const;
+export const TRADITIONS = ['felles', 'luthersk', 'reformert', 'anglikansk', 'metodistisk'] as const;
 export type Tradition = (typeof TRADITIONS)[number];
 
 export interface ConfessionPart {
