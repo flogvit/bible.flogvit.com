@@ -151,6 +151,15 @@ describe('on a phone, with large text', () => {
     }
   });
 
+  test.each([[320, 16], [320, 24], [390, 16]])('%i px wide with %i px text: every confession to choose among is on the screen', async (width, size) => {
+    await page.setViewport({ width, height: 844 });
+    await page.navigate(`${server.url.origin}/nb${SIDE_BY_SIDE_PATH}`);
+    await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
+    await Bun.sleep(200);
+    const outside = await page.measure(() => [...document.querySelectorAll('.cf-choose .fl-chip')].filter((e) => { const box = e.getBoundingClientRect(); return box.left < 0 || box.right > innerWidth || box.width === 0; }).map((e) => e.textContent));
+    expect(outside).toEqual([]);
+  });
+
   test('side by side is one column on a phone, and one for each on a wide screen', async () => {
     const columns = async (width: number) => {
       await page.setViewport({ width, height: 844, mobile: width < 600 });
