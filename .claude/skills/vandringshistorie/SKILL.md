@@ -74,7 +74,8 @@ I `cast` sier `is` hva hver figur er laget av. Se etter i denne rekkefølgen:
    Josef i fengselet, og `josef-gt.stand:linen/saffron,royal` er han som farao setter over landet.
 2. **Det andre historier har**: tabellen øverst i `docs/claude/vandring-historier.md`, og
    `bun scripts/tale-pictures.ts drawings` for å se alt. Lån med `is: 'jericho/house'`. Hele
-   byen med mur og hus ligger i `walk-kit.js`.
+   byen med mur og hus ligger i `walk-kit.js`. Skriv folk med `acts('peter', 'stands walks begs')` derfra framfor å
+   føre opp hver stilling.
 3. **Tegn selv**, i `assets/tales/<stopp>.svg`, bare det historien handler om: muren,
    fisken, kjempen. Det er der den blir sin egen.
 

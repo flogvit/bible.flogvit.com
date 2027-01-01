@@ -1,7 +1,7 @@
 // Which of the stories told on the walk, and beside it (docs/claude/vandring.md), belongs to a
 // page: the verses say it. Nobody chooses, so a new story is on its pages at once.
 
-import { BESIDE, heartIn, STOPS, type Place, type Stop } from './walk.ts';
+import { BESIDE, bookOf, heartIn, STOPS, type Place, type Stop } from './walk.ts';
 import { TALES } from './walk-tales.ts';
 
 /** A passage as the stories on `/historier` have it. */
@@ -10,7 +10,7 @@ export interface Span { bookId: number; startChapter: number; startVerse: number
 /** Every telling of every story: one that is in three gospels is here three times, with the verses of each. */
 const TOLD = [...STOPS, ...BESIDE].flatMap((stop) => stop.tellings.map((told) => {
   const places = told.filter((place) => place !== null);
-  return { stop: { ...stop, told, verse: heartIn(stop, places[0]?.book) }, places };
+  return { stop: { ...stop, told, verse: heartIn(stop, bookOf(told)) }, places };
 })).filter(({ places }) => places.length > 0);
 
 /** Which of these a verse is in, and how far into it; nothing where it is in none. */

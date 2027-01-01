@@ -44,6 +44,13 @@ const places = (refs: string) => refs.split(' ').flatMap((ref) => place(ref) ?? 
 /** In this book, or where it is told first. */
 const inBook = (its: Place[], book?: number) => its.find((p) => p.book === book) ?? its[0] ?? null;
 
+/** The book a telling is from. What only another gospel has is borrowed from it, so it is the one most of the beats are in. */
+export function bookOf(told: (Place | null)[]): number | undefined {
+  const beats = new Map<number, number>();
+  for (const at of told) if (at) beats.set(at.book, (beats.get(at.book) ?? 0) + 1);
+  return [...beats].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
 function toldOf(id: string): Pick<Stop, 'told' | 'tellings'> {
   const beats = TALES[id]?.beats.map(({ verse }) => places(verse ?? '')) ?? [];
   const books = new Set(beats.flatMap((its) => (its.length > 1 ? its.map((p) => p.book) : [])));

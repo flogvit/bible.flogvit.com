@@ -13,7 +13,7 @@ import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { assetUrl } from '../src/lib/static-cache.ts';
-import { BESIDE, STOPS } from '../src/lib/walk.ts';
+import { BESIDE, bookOf, STOPS } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
 import { byHand, mark } from '../scripts/tale-drawings.ts';
 // @ts-expect-error — shared client module without types
@@ -73,7 +73,7 @@ describe('what a story names', () => {
       expect(books.filter((its) => new Set(its).size < its.length), id).toEqual([]);
       // The reader of a gospel is not sent to another one for most of the story.
       const { tellings } = [...STOPS, ...BESIDE].find((stop) => stop.id === id)!;
-      const own = tellings.map((told) => { const book = told.find(Boolean)?.book; return told.filter((place) => place?.book === book).length / told.length; });
+      const own = tellings.map((told) => { const book = bookOf(told); return told.filter((place) => place?.book === book).length / told.length; });
       if (tellings.length > 1) expect(own.filter((part) => part <= 1 / 2), id).toEqual([]);
     }
   });

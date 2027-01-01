@@ -51,7 +51,7 @@ const bails = (at) => [['jar', at, 0, { up: 1, show: 1 }], ['jar', at + 0.75, 0.
 
 export const beats = [
   // Let us go across to the other side.
-  { verse: '41.4.35', lasts: 8.4, cues: [
+  { verse: '41.4.35 40.8.23 42.8.22', lasts: 8.4, cues: [
     ['hills', 0, 0.6, { up: 1 }], ['beach', 0.1, 0.6, { up: 1 }, 'pop'], [BOAT, 0.3, 0.7, { up: 1 }, 'pop'], ['small small-2', 0.5, 0.5, { up: 1 }, 'pop', 0.15], [CROWD.join(' '), 0.6, 0.4, { up: 1 }, 'pop', 0.08],
     ['jesus', 1, 0.6, { up: 1 }, 'pop'], ['shine', 1, 0, { up: 1, x: -34, y: -80 }], ['shine', 1.1, 0.8, { show: 0.8 }],
     [FOUR.join(' '), 1.6, 0.3, { up: 1 }, 'pop', 0.12], ['pillow', 0.9, 0, { up: 1 }],
@@ -62,7 +62,7 @@ export const beats = [
     [CROWD.join(' '), 6.4, 0.5, { up: 0 }, 'smooth', 0.08], ['beach', 7, 0.8, { up: 0 }],
   ] },
   // While they sailed, he fell asleep.
-  { verse: '42.8.23', lasts: 7.2, cues: [
+  { verse: '41.4.38 40.8.24 42.8.23', lasts: 7.2, cues: [
     ['sky', 0, 1.6, 'starry'], ['beach', 0, 0.1, { show: 0 }], [`${BOAT} ${FOUR.join(' ')} jesus pillow shine`, 0, 0.3, { show: 0 }], [BOAT, 0.32, 0, { x: 24, z: 0.36 }], [`${BOAT} ${FOUR.join(' ')} jesus pillow`, 0.34, 0.5, { show: 1 }], ['shine', 0.34, 0.5, { show: 0.6 }],
     ['small', 0.32, 0, { x: 150, z: 1 }], ['small-2', 0.32, 0, { x: -160, z: 1.3 }], ['small-3', 0.32, 0, { up: 1 }], ['small/lamp small-2/lamp small-3/lamp', 0.6, 1, { show: 1 }],
     ['world', 0, 0, { at: 'jesus', up: 60 }], ['wave-1 wave-2', 5.6, 1.2, { up: 1 }],
@@ -72,7 +72,7 @@ export const beats = [
     [BOAT, 1.2, 2.4, { x: 96 }], ['world', 1.2, 2.4, { zoom: 1.7 }], ['world', 5, 1.8, { zoom: 1 }], [BOAT, 5, 1.8, { x: 24 }],
   ] },
   // The waves are higher than the boat.
-  { verse: '41.4.37', lasts: 8.8, cues: [
+  { verse: '41.4.37 40.8.24 42.8.23', lasts: 8.8, cues: [
     ['sky', 0, 1.6, 'storm'], ['world', 0.4, 1.4, { night: 0.12 }], ['hills', 0.3, 1.2, { show: 0 }], ['air', 0.8, 1, { rain: 1 }], ['world', 0, 0, { at: 'boat', up: 120 }],
     ['wave-1', 0.4, 2, { y: 6 }], ['wave-2', 0.4, 2.4, { y: 52 }], ['small small-2 small-3', 1.2, 1.4, { y: 260 }, 'fall', 0.3], ['small small-2 small-3', 3, 0, { show: 0 }],
     ['mast/sail', 2, 0.25, { size: 0 }], ['mast/furled', 2.05, 0.2, { show: 1 }], ['james', 1.6, 0, { pose: 'pulls' }], ['james', 2.4, 0, { pose: 'cries' }],
@@ -83,7 +83,7 @@ export const beats = [
     ['john', 6.4, 0, { pose: 'cries' }], ['world', 6.6, 2, { zoom: 1.24 }],
   ] },
   // Teacher, do you not care?
-  { verse: '41.4.38', lasts: 6.4, cues: [
+  { verse: '41.4.38 40.8.25 42.8.24', lasts: 6.4, cues: [
     ['billow', 0, 1.2, { y: 620 }, 'fall'], ['world', 0, 0, { at: 'jesus', up: 40 }], ['world', 0.1, 1.2, { zoom: 2.1 }], [BOAT, 0.1, 1.2, { x: 96 }],
     ['john', 1.2, 0, { pose: 'asks', face: -1 }], ['andrew', 1.8, 0, { pose: 'asks', face: -1 }], ...[2.2, 2.6, 3].flatMap((at) => [['jesus blanket', at, 0.12, { x: 5 }], ['jesus blanket', at + 0.16, 0.14, { x: 0 }]]),
     ['john', 3.4, 0, { pose: 'cries' }],
@@ -91,7 +91,7 @@ export const beats = [
     ['billow', 2.4, 0, { face: 1, x: -170, size: 1.3 }], ['billow', 2.6, 2.6, { y: 70, x: -92 }], ['world', 3.6, 1.6, { zoom: 1 }], [BOAT, 3.6, 1.6, { x: 24 }], ['peter james andrew', 4.6, 0, { pose: 'cries' }, 'smooth', 0.15],
   ] },
   // Peace! Be still!
-  { verse: '41.4.39', lasts: 7.2, cues: [
+  { verse: '41.4.39 40.8.26 42.8.24', lasts: 7.2, cues: [
     ['blanket', 0.5, 0.4, { show: 0, y: 30 }], ['jesus', 0.5, 0, { pose: 'sits', face: 1 }], ['jesus', 0.9, 0, { pose: 'stands' }], ['jesus', 1.35, 0, { pose: 'speaks' }], ['jesus', 0.9, 0.8, { size: 0.68 }], ['jesus/light', 0.8, 0.6, { show: 1 }], ['jesus', 4.6, 0, { pose: 'stands' }], ['shine', 0.8, 1, { show: 1, size: 0.7 }], ['world', 0.8, 1.2, { night: -0.5 }],
     ...[1.5, 1.8, 2.1].flatMap((at, i) => [[`ring/r${i + 1}`, at, 0, { size: 0.2, show: 1 }], [`ring/r${i + 1}`, at + 0.01, 2, { size: 9, show: 0 }, 'out']]), ['ring', 1.4, 0, { up: 1, show: 1, size: 1 }],
     // It hangs in the air, and lies down.
@@ -101,14 +101,14 @@ export const beats = [
     ['mast-m boat-m jesus-m', 3.4, 0, { up: 1 }], ['mast-m boat-m', 4, 1.6, { show: 0.34 }], ['jesus-m', 4, 1.6, { show: 0.34 }],
   ] },
   // A great calm.
-  { verse: '41.4.39', lasts: 8.6, cues: [
+  { verse: '41.4.39 40.8.26 42.8.24', lasts: 8.6, cues: [
     // The lake is so large, and they are so small.
     ['world', 0, 1.4, { zoom: 1 }], [BOAT, 0.2, 5, { z: 1.12, x: 4 }], ['shine', 0.2, 5, { size: 1 }], ['world', 0.4, 2, { night: -0.24 }], ['billow wave-1 wave-2', 0, 0, { up: 0 }],
     ['ripple', 1.4, 0, { up: 1, show: 1, size: 1 }], ...[1.6, 4.4].flatMap((at) => [1, 2, 3].flatMap((n) => [[`ripple/r${n}`, at + n * 0.3, 0, { size: 0.03, show: 1 }], [`ripple/r${n}`, at + n * 0.3 + 0.01, 2.4, { size: 0.7, show: 0 }, 'out']])),
     ['small small-2 small-3', 3.4, 0, { y: 0 }], ['small', 3.4, 0, { x: 156, z: 1.5 }], ['small-2', 3.4, 0, { x: -160, z: 1.7 }], ['small small-2 small-3', 3.6, 1.6, { show: 1 }], ['mast/furled', 6.4, 0.3, { show: 0 }], ['mast/sail', 6.45, 0.7, { size: 1 }, 'pop'],
   ] },
   // Who then is this?
-  { verse: '41.4.41', lasts: 7.4, cues: [
+  { verse: '41.4.41 40.8.27 42.8.25', lasts: 7.4, cues: [
     ['john', 0.8, 0, { pose: 'kneels', face: -1 }], ['andrew', 1.5, 0, { pose: 'kneels', face: -1 }], ['peter', 2.2, 0, { pose: 'kneels', face: -1 }], ['james', 2.9, 0, { pose: 'kneels', face: -1 }],
     ['jesus', 0.5, 0, { pose: 'asks' }], ['small', 0.4, 6, { x: 134, z: 1.15 }], ['small-2', 0.4, 6, { x: -132, z: 1.35 }],
     [BOAT, 0.4, 5.6, { z: 0.56, x: 16 }], ['shine', 1, 3, { size: 0.85 }],

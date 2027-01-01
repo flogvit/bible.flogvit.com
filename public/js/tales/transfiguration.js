@@ -21,17 +21,17 @@ export const first = {
 
 export const beats = [
   // He was changed before their eyes. His face shone like the sun, and his clothes became white as light. Moses and Elijah appeared to them.
-  { verse: '40.17.2-3', lasts: 17.4, cues: [
+  { verse: '40.17.2-3 41.9.2-4 42.9.29-31', lasts: 17.4, cues: [
     ['sky', 0, 0.8, 'dusk'], [`jesus ${NAMES.join(' ')}`, 0, 0, { up: 1, steps: 1 }], ['summit', 0, 0, { up: 1 }], ['summit', 0, 2.6, { y: 0 }], ['puff-1 puff-2', 0.6, 1, { up: 1 }], ['jesus', 0, 2.6, { dx: 0, y: TOP }], ...NAMES.map((name) => [name, 0, 2.6, { dx: THREE[name][1], y: 2 }]), [`jesus ${NAMES.join(' ')}`, 2.6, 0, { steps: 0 }], ['jesus', 2.7, 0, { pose: 'prays' }], [NAMES.join(' '), 3, 0, { pose: 'sleeps' }, 'smooth', 0.2],
     ['world', 3.4, 1.6, { night: 0.2 }], ['white radiance', 4.6, 0, { up: 1 }], ['white', 4.6, 2, { show: 1 }], ['jesus', 6.4, 0.3, { show: 0 }], ['radiance/r1', 4.6, 1.4, { show: 1 }], ['radiance', 4.6, 4, { size: 1 }], ['radiance/r2', 5.6, 1.4, { show: 1 }], ['radiance/r3', 6.8, 1.6, { show: 1 }], ['radiance/beams', 7.2, 1.6, { show: 0.8 }], ['world', 5, 2.6, { night: -0.2 }], ['sky', 6, 2.4, 'blinding'], ['puff-1 puff-2', 6, 1.6, { show: 0 }], ['peter', 6.4, 0, { pose: 'looks' }], ['james', 6.8, 0, { pose: 'looks' }], ['john', 7, 0, { pose: 'looks' }], [NAMES.join(' '), 6.5, 0.16, { y: -8 }, 'smooth', 0.2], [NAMES.join(' '), 6.7, 0.2, { y: 2 }, 'fall', 0.2],
     ['moses', 8.6, 0, { up: 1 }], ['moses', 8.6, 1.2, { show: 1 }], ['elijah', 9.4, 0, { up: 1 }], ['elijah', 9.4, 1.2, { show: 1 }], ['white', 10, 0, { pose: 'speaks' }], ['peter', 11.4, 0, { pose: 'offers' }], ['booths', 11.8, 0, { up: 1, show: 1 }], ['booths', 11.8, 0.5, { size: 1 }, 'pop'], ...['b2', 'b1', 'b3'].flatMap((name, i) => [[`booths/${name}`, 11.8, 0, { size: 0 }], [`booths/${name}`, 12.4 + i * 0.4, 0.4, { size: 1 }, 'pop']]), ['white', 14, 0, { pose: 'stands' }],
   ] },
   // A shining cloud overshadowed them, and a voice said from the cloud: «This is my Son, whom I love. Listen to him!»
-  { verse: '40.17.5', lasts: 8.6, cues: [
+  { verse: '40.17.5 41.9.7 42.9.34-35', lasts: 8.6, cues: [
     ['booths', 0.4, 0.5, { show: 0, size: 0.6 }], ['bright bright-2', 0.6, 0, { up: 1, show: 1 }], ['bright', 0.6, 2.6, { dx: -60, size: 3.5 }], ['bright-2', 0.9, 2.6, { dx: 90, size: 3.6 }], ['peter', 1.6, 0, { pose: 'shields' }], ['booths', 1, 0, { up: 0 }], ...[3.4, 5.2].flatMap((at) => [['pulse', at, 0, { up: 1, size: 0.1, show: 0 }], ['pulse', at + 0.01, 0.5, { show: 0.6, size: 0.7 }, 'out'], ['pulse', at + 0.52, 1.3, { show: 0, size: 2 }, 'out']]), [NAMES.join(' '), 4.4, 0, { pose: 'falls' }, 'smooth', 0.2], ['moses elijah white radiance', 5, 0, { up: 0 }], ['jesus', 5, 0, { show: 1, pose: 'stands' }], ['world', 4, 1.6, { night: 0 }], ['sky', 5, 1.4, 'noon'], ['puff-1 puff-2', 5, 0, { show: 0.9 }],
   ] },
   // Jesus came and touched them and said: «Get up, and do not be afraid!» When they looked up, they saw no one but Jesus alone.
-  { verse: '40.17.7-8', lasts: 14.4, cues: [
+  { verse: '40.17.7-8 41.9.8 42.9.36', lasts: 14.4, cues: [
     ['pulse', 0, 0, { up: 0 }], ['bright', 0.2, 2.4, { dx: -1500 }], ['bright-2', 0.2, 2.4, { dx: 1500 }], ['bright bright-2', 2.8, 0, { up: 0 }], ['jesus', 3.4, 0, { pose: 'walks', face: -1 }], ['jesus', 3.4, 0.9, { dx: -44, z: 0.25 }, 'even'], ['jesus', 4.3, 0, { pose: 'bends' }], ['peter', 5, 0, { pose: 'lifts' }], ['jesus', 5.8, 0, { pose: 'walks', face: 1 }], ['jesus', 5.8, 0.6, { dx: -8, z: 0.24 }, 'even'], ['jesus', 6.4, 0, { pose: 'touches' }], ['john', 6.8, 0, { pose: 'lifts', face: -1 }], ['james', 7.4, 0, { pose: 'lifts', face: -1 }], ['jesus', 7.8, 0, { pose: 'stands' }], [NAMES.join(' '), 8.8, 0, { pose: 'stands' }, 'smooth', 0.24], ['air', 6, 2, { birds: 0.5 }],
     [`jesus ${NAMES.join(' ')}`, 11, 0, { pose: 'walks', face: 1, steps: 1 }], [`jesus ${NAMES.join(' ')}`, 11, 0, { face: 1 }], ['summit', 11, 3.2, { y: -90 }], ['jesus', 11, 3.2, { dx: 60, y: 20 }, 'even'], ...NAMES.map((name) => [name, 11.2, 3, { dx: THREE[name][1] * 0.6 - 30, y: 24 }, 'even']),
   ] },

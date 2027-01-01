@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- People, and they look like trees that walk. bun scripts/tale-drawings.ts blind-bethsaida puts it with the rest. -->
+<g id="tree-1">
+  <g data-part="left" data-at="-10 -72"><path d="M-19 -74C-20 -40 -18 -14 -23 0H-1C-3 -14 -1 -40 -2 -74Z" fill="#8d7a62"/></g>
+  <g data-part="right" data-at="11 -72"><path d="M2 -74C1 -40 3 -14 -2 0H20C18 -14 20 -40 19 -74Z" fill="#7b6a55"/></g>
+  <g data-part="crown" data-at="0 -74"><path d="M-66 -92C-88 -132 -58 -174 -32 -170C-22 -202 34 -202 38 -170C70 -174 88 -126 64 -92C44 -66 -44 -64 -66 -92Z" fill="#93a683" opacity=".35"/><path d="M-20 -84H22L16 -44H-14Z" fill="#8d7a62" opacity=".35"/><path d="M-52 -96C-70 -128 -46 -160 -26 -156C-20 -184 26 -186 30 -156C56 -160 70 -124 50 -98C34 -78 -34 -76 -52 -96Z" fill="#7f9a70" opacity=".9"/><path d="M8 -176C30 -172 30 -156 30 -156C56 -160 70 -124 50 -98C40 -86 24 -82 6 -80C26 -110 26 -146 8 -176Z" fill="#68855d" opacity=".9"/><path d="M-13 -92H13L10 -62H-10Z" fill="#8d7a62" opacity=".9"/></g></g>
+</svg>

@@ -25,11 +25,11 @@ export const first = {
 
 export const beats = [
   // «You will meet a man carrying a jar of water. Follow him to the house he goes into. He will show you a large room upstairs.»
-  { verse: '42.22.10-12', lasts: 9.6, cues: [
+  { verse: '42.22.10-12 41.14.13-15', lasts: 9.6, cues: [
     ['street homes', 0, 0.5, { up: 1 }], ['world', 0, 0.6, { night: 0.1 }], ['bearer', 0.3, 0.3, { up: 1 }], ['bearer', 0.3, 0, { steps: 1 }], ['bearer', 0.6, 4, { dx: 84, z: 0.5 }, 'even'], ['peter john', 1.2, 0, { up: 1, pose: 'walks', face: 1 }], ['peter', 1.2, 0, { dx: -230, z: 0.26 }], ['john', 1.2, 0, { dx: -280, z: 0.34 }], ['peter', 1.2, 4, { dx: 18, z: 0.34 }, 'even'], ['john', 1.4, 4, { dx: -34, z: 0.4 }, 'even'], ['street/open', 4.4, 0.3, { show: 1 }], ['street/door', 4.4, 0.3, { show: 0 }], ['bearer', 4.6, 0.6, { show: 0, dx: 92, z: 0.56 }], ['peter', 5.4, 1, { dx: 88, z: 0.56 }, 'even'], ['john', 5.6, 1.2, { dx: 84, z: 0.56 }, 'even'], ['peter', 6.2, 0.4, { show: 0 }], ['john', 6.6, 0.4, { show: 0 }], ['street/w2l street/w2r', 7.2, 0.4, { show: 1 }, 'pop', 0.2], ['world', 0, 0, { at: 'street', up: 170 }], ['world', 7.2, 2.2, { zoom: 1.5 }],
   ] },
   // He took bread, gave thanks, broke it and gave it to them. «This is my body, which is given for you. Do this in memory of me.»
-  { verse: '42.22.19', lasts: 16.4, cues: [
+  { verse: '42.22.19 41.14.22', lasts: 16.4, cues: [
     ['street homes bearer', 0, 0.3, { up: 0 }], ['world', 0, 0.2, { zoom: 1 }], ['loft', 0, 0.3, { up: 1 }], ['table', 0.2, 0.4, { up: 1 }, 'pop'], ['glow lamp-1 lamp-2', 0.4, 0.4, { up: 1 }], ['peter', 0, 0, { dx: ROUND.peter[1], z: ROUND.peter[2], pose: 'sits', show: 1, up: 0 }], ['john', 0, 0, { dx: ROUND.john[1], z: ROUND.john[2], pose: 'sits', face: -1, show: 1, up: 0 }], ['jesus', 0.4, 0.4, { up: 1 }], [NAMES.join(' '), 0.5, 0.4, { up: 1 }, 'smooth', 0.05], ['world', 0.2, 0.8, { night: 0.04 }], ['world', 0, 0, { at: 'table', up: 100 }], ['world', 6, 1.6, { zoom: 1.16 }], ['world', 14.6, 1.6, { zoom: 1 }],
     ['loaf', 2, 0, { up: 1 }], ['loaf', 2, 0.4, { show: 1 }], ['jesus', 2.4, 0, { pose: 'thanks' }], ['loaf', 2.6, 1, { y: -150, z: 0.4, size: 1.3 }], ['glow', 2.8, 1.6, { size: 1.3, show: 0.9 }], ['loaf/left', 5, 0.5, { x: -16, turn: -16 }, 'out'], ['loaf/right', 5, 0.5, { x: 16, turn: 16 }, 'out'], ['jesus', 6, 0, { pose: 'speaks' }], ['loaf', 6, 0.7, { y: -30, z: 0.28, size: 0.9 }], ['bits', 6.4, 0, { up: 1 }], ...ORDER.flatMap((name, i) => [[`bits/b${BITS[i]}`, 6.8 + i * 0.62, 0, { size: 0.2 }], [`bits/b${BITS[i]}`, 6.8 + i * 0.62, 0.35, { show: 1, size: 1 }, 'pop'], [name, 6.8 + i * 0.62, 0.2, { y: -5 }], [name, 7 + i * 0.62, 0.2, { y: 0 }]]), ['loaf', 13.8, 0.8, { show: 0 }], ['jesus', 14.4, 0, { pose: 'sits' }],
   ] },
@@ -39,7 +39,7 @@ export const beats = [
     ['judas', 8, 0, { pose: 'stands' }], ['judas', 8.8, 0, { pose: 'walks', face: 1 }], ['judas', 8.8, 1.4, { dx: 152, z: 0.6 }, 'even'], ['loft/door', 9.8, 0.6, { wide: 0.12 }], ['world', 9.8, 1, { night: 0.4 }], ['lamp-1/flame lamp-2/flame', 10, 0.2, { size: 0.5, turn: -24 }], ['lamp-1/flame lamp-2/flame', 11, 0.6, { size: 1, turn: 0 }], ['judas', 10.4, 0, { pose: 'stands' }], ['judas', 10.6, 1, { z: 0.72, show: 0 }], ['bits/b7', 10.4, 0.5, { show: 0 }], ['judas', 11.8, 0, { up: 0 }], [NAMES.filter((name) => !ROUND[name][3]).join(' '), 11.6, 0, { pose: 'sits' }, 'smooth', 0.12], ['peter', 11.6, 0, { face: 1 }], ['james', 11.6, 0, { face: -1 }], ['philip', 11.6, 0, { face: 1 }], ['world', 0, 0, { at: 'loft', up: 130 }],
   ] },
   // He took the cup in the same way: «This cup is the new covenant in my blood, which is poured out for you.»
-  { verse: '42.22.20', lasts: 15.6, cues: [
+  { verse: '42.22.20 41.14.23-24', lasts: 15.6, cues: [
     ['loft/door', 0.4, 0.8, { wide: 1 }], ['world', 0.6, 1.4, { night: 0.04 }], ['bits', 0.6, 1, { show: 1 }], ['cup', 1, 0, { up: 1 }], ['cup', 1, 0.5, { show: 1 }], ['jesus', 1.2, 0, { pose: 'thanks' }], ['cup', 1.4, 0.9, { y: -160, z: 0.4, size: 1.2 }], ['glow', 1.4, 1.4, { size: 1.3, show: 0.9 }], ['jesus', 3.6, 0, { pose: 'speaks' }], ...PLACES.flatMap(([dx, z], i) => [['cup', 3.8 + i * 0.66, 0.5, { dx, z, y: -56, size: 0.95 }], ...(ORDER[i] === 'judas' ? [] : [[ORDER[i], 4 + i * 0.66, 0.2, { y: -5 }], [ORDER[i], 4.2 + i * 0.66, 0.2, { y: 0 }]])]), ['cup', 11.8, 0.7, { dx: 0, z: 0.28, y: -34, size: 1 }], ['jesus', 12, 0, { pose: 'sits' }], [NAMES.filter((name) => !ROUND[name][3]).join(' '), 12.8, 0, { pose: 'sings' }, 'smooth', 0.14],
   ] },
 ];

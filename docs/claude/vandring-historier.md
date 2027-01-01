@@ -164,6 +164,18 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | ei lita mynt, mynter på snor, en kost | `lost-coin` (`coin`, `string` med `c1` til `c10`, `broom`) |
 | et fjell med en avsats, en sau over skuldrene | `lost-sheep` (`cliff`, `bush`, `carried`) |
 | mange folk i ruter: de som var sultne, syke, i fengsel | `sheep-goats` (`stage`, `cell`, `grid`) |
+| en synagoge innenfra | `synagogue-capernaum` (`sal` med `flame` og `rays`, `pult`), og landet rundt om natten med sju vinduer som kan tennes: `villages` med `l1` til `l7` |
+| et tak som blir åpnet, en båre, et tau | `through-the-roof` (`hus` med `r1` til `r4`, `mat`, `rope-1`, `bit-1`) |
+| det de får når noen blir frisk | lys fra hånd til hånd: `woman-hem/thread`. En stemme med farge: `deaf-mute` (`say-1` til `say-5`, og den grå: `dull-1`, noter: `note-1` til `note-3`). Ei hånd som får fargene igjen: `withered-hand/hand` |
+| det en blind hører, og det han ser først | ringer i mørket: `born-blind/sound-1` oppå `jerusalem-falls/lids`. Øyelokkene åpner seg på et menneske, aldri på et øye |
+| en dam med trapper, ei søylegang | `bethesda/dam`, `born-blind/siloa` |
+| vann sett gjennom | `great-catch` (`deep` og `lip`, med båten høyt oppe), og garnet med fisk i: `bag` med `f1` til `f8` |
+| en fisk som åpner munnen, en krok | `coin-in-fish` (`fish` med `jaw`, `line`, `bub-1`) |
+| et hus med gitter som blir åpnet, en by som deler seg | `strong-man` (`keep` med `l`, `r`, `inside` og `bars`, `hill` med `left` og `right`) |
+| brostein sett rett ned, sko, blad som faller | `bent-woman` (`floor`, `own`, `shoes-1`, `petal-1` til `petal-3`, `leaf-1` til `leaf-3`), og en okse i stallen: `stall`, `trough` |
+| et tre som visner fra rota, et fjell som løftes | `withered-fig` (`tree` med `grey1` til `grey3`, `l1` til `l5` og `b1` til `b5`, `mount`, `sea`) |
+| små hunder, et lavt bord, kysten ved Tyros | `canaanite-woman` (`pup-1`, `pup-2`, `board`, `coast`) |
+| palmer, ei kappe på bakken | `bartimaeus` (`palm-1` med `crown`, `cloak`, `thrown`) |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -389,3 +401,41 @@ handler om. Sier teksten et tall, så står det så mange der.
 - **house-rock** · kort · To hus, ett vær.
 - **new-wine** · stor · Hvorfor de ikke faster, lappen på den gamle kappa, og vinsekken som sprekker.
 - **empty-house** · kort · Huset er feid og pyntet, og ingen bor der. Ånden er en mørk krøll av vind, og aldri et vesen.
+
+## Ved siden av veien: det Jesus gjorde
+
+Undrene som ikke har noe stopp. Et under har tre ledd, og alle tre må ses: **hvordan det var, hva han
+gjør, og hva den som ble frisk gjør etterpå.** Det første er det som tar tid, for det er det som gjør at
+en skjønner det andre. Det som ikke går over skjermen: sykdom som noe stygt, et øye, et ansikt. En ånd
+er en mørk krøll av vind (`empty-house/vind-1`), og den som har den er et menneske hele tiden.
+
+- **leper** · kort · Ingen har rørt ved ham på årevis. Ringen rundt ham er så vid som de holder seg unna, og Jesus går inn i den.
+- **synagogue-capernaum** · kort · En stemme de ikke har hørt maken til, en som skriker, og to ord. Ryktet tenner vinduene i landsbyene.
+- **peters-mother-in-law** · øyeblikk · Feberen er damp over senga. Hun reiser seg og setter bordet.
+- **sunset-healings** · kort · Sola går ned, og hele byen er ved døra. En for en, til det er ei haug med sammenrullede bårer igjen.
+- **through-the-roof** · stor · Fire venner, et fullt hus og et tak. Han blir sagt fri for noe annet enn det de kom med.
+- **withered-hand** · kort · Hånda er hele bildet: grå og lukket, og så finger for finger.
+- **gerasene** · stor · Lenkene holder ham ikke, og det gjør ikke han selv heller. Til slutt sitter han påkledd. Matteus har to, og er ikke med.
+- **nain** · kort · To følger møtes i porten, ett med liv og ett uten. Han får sønnen igjen, og gir ham til moren.
+- **woman-hem** · stor · Tolv år og pengene som går ut. En tråd av lys fra dusken på kappa, og han som vil vite hvem.
+- **jairus** · stor · Faren går med ham, og blir stanset. To som kommer imot sier at det er for sent.
+- **centurion** · kort · Ordet går alene gjennom landet og kommer fram før ham. Lukas sender andre, og er ikke med.
+- **officials-son** · kort · Det samme, og han må gå hele veien hjem før han vet det. Timen stemmer.
+- **bethesda** · stor · Streker på veggen for årene, og noen som alltid er før ham i vannet.
+- **deaf-mute** · stor · Alt de sier er grått og tomt. Så ett ord, og det er farge i hver lyd.
+- **born-blind** · stor · Mørkt for oss også, med ringer av lyd. Leire, vann, og et ansikt i vannet. De andre krangler om det han ser.
+- **blind-bethsaida** · kort · Han ser folk som trær som går. Det må to ganger til.
+- **boy-spirit** · stor · Faren har fått tak i ham hver gang, ut av ilden og ut av vannet. Hjertet hans og det samme hjertet med strek over.
+- **coin-in-fish** · stor · Mynten har vært på vei hele tiden. Den rekker til to.
+- **strong-man** · stor · Mørket som skal ha drevet ut mørket, byen som raser mot seg selv, og huset med gitter som en sterkere åpner.
+- **canaanite-woman** · stor · Han svarer ikke. Så er det smulene under bordet, og én er nok.
+- **feeding-4000** · stor · Tre dager, sju brød, og brødet som går fra hånd til hånd nedover fjellet. De fem tusen har sitt eget stopp.
+- **dropsy** · kort · Alle lener seg fram når han rører på seg. Så spør han om en brønn, og ingen har noe svar.
+- **bent-woman** · stor · Atten år sett rett ned. Det første hun ser er et ansikt. Båndet hennes og oksens er det samme.
+- **ten-lepers** · stor · De går før noe har skjedd, og det skjer på veien. Ni blir til prikker i horisonten.
+- **bartimaeus** · stor · Kappa er alt han eier. Han kaster den før han har fått noe, og den blir liggende.
+- **two-blind** · kort · De holder i hverandre og i en stemme. Det eneste de ikke klarer er å tie med det.
+- **two-blind-jericho** · øyeblikk · De har delt matte og stav, og har aldri sett hverandre.
+- **withered-fig** · kort · Det grå kommer opp fra rota. Så løftes et fjell.
+- **gennesaret** · øyeblikk · En kjenner ham igjen, og så er veiene fulle av folk som bærer noen.
+- **great-catch** · stor · Sjøen er skåret gjennom, så vi ser det de ikke ser: ingenting en hel natt, og så all fisken som er.

@@ -43,6 +43,9 @@ and what its story is about, is in `vandring-historier.md`.
 - **`public/js/walk-kit.js`**: cues that are written again and again: dust, a thump, going somewhere, standing on board,
   coming in and going out (`comes`, `leaves`), something thrown (`toss`), what somebody says (`says`), many of a kind
   (`row`, `each`), those who are glad (`hops`), a lamp and its light (`holds`, `glows`), heaven opened (`HEAVEN`).
+  `acts('peter', 'stands walks asks=plead+jar')` is somebody with his poses: the words are what the cues say, each has
+  the pose it is drawn with unless one follows `=`, and `+` puts something in his hand. `limbs('heap/h', 6)` is
+  `heap/h1` to `heap/h6`.
   It also has what several stories share: the city of Jericho, and for the days of creation the thread with a bead for
   each day (`days`), the world the third day left (`made`), and the animals and the two (`living`).
 - `bun scripts/tale-pictures.ts <stop>` shows it as pictures, on a phone, a wide screen and a phone on its side, and with
@@ -63,8 +66,8 @@ export const beside = { story: 'lignelsen-om-samannen', verse: '41.4.8 40.13.8 4
 the walk. `BESIDE` in `walk.ts` has them as stops, and `bun scripts/tale-pictures.ts` photographs them on their page.
 
 **One that several gospels have** is told once, and each beat says where it is in each of them: `verse: '41.4.3 40.13.3
-42.8.5'`. The reader of Luke has Luke's verses. One that lacks a beat borrows the first one's. This is the same for a
-story at a stop.
+42.8.5'`. The reader of Luke has Luke's verses. One that lacks a beat borrows the first one's, and a telling has more than half
+of its beats in its own book (`bookOf`). This is the same for a story at a stop.
 
 The figures drawn for it go to `free-bible/graphics/walk/tales/<stop>/` with `scripts/export-graphics.ts`, so a new story
 needs a new export. `bun test test/walk-tales.test.ts` says what is missing, in every story there is.

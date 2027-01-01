@@ -68,8 +68,29 @@ export const leaves = (who, at, over, to = 1, how = 'walks') => [
   [who, at + over, 0, { up: 0 }],
 ];
 
+/** What they do, and how it is drawn in the library (`scene-parts.json`). */
+const WAYS = {
+  stands: 'stand', walks: 'walk', runs: 'run', speaks: 'talk', points: 'point', reaches: 'reach', blesses: 'bless', gives: 'give', holds: 'hold', carries: 'carry', bears: 'headload', pulls: 'pull', leans: 'staff',
+  kneels: 'kneel', begs: 'plead', falls: 'kneelsad', bows: 'bow', tends: 'tend', bends: 'bend', weeps: 'weep', wonders: 'heart', cheers: 'raise', shields: 'guard', turns: 'back', waits: 'fold', grieves: 'sad', calls: 'preach', strikes: 'strike',
+  sits: 'sit', slumps: 'sitsad', tells: 'sittalk', lifts: 'sitraise', lies: 'lie', sleeps: 'sleep',
+};
+/**
+ * Somebody who does several things: `acts('jesus', 'walks stands reaches')`. A word can say what they have in the hand
+ * (`walks+lamp`) or another way it is drawn (`looks=back`), and the name what they wear (`man7:linen/linen`).
+ */
+export function acts(who, ways, more) {
+  const [name, wears = ''] = who.split(/(?=:)/);
+  const is = ways.split(' ').map((word) => {
+    const [, way, pose = WAYS[way], item = ''] = /^(\w+)(?:=(\w+))?(\+\w+)?$/.exec(word);
+    return [way, `${name}.${pose}${item}${wears}`];
+  });
+  return { is: Object.fromEntries(is), over: 5, shadow: 28, ...more };
+}
+
 /** So many of a kind, by name (`row('sheep', 3)` is sheep-1, sheep-2 and sheep-3), and something for each of some names. */
 export const row = (name, n) => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`);
+/** The limbs of one drawing, by name: `limbs('heap/h', 6)` is heap/h1 to heap/h6. */
+export const limbs = (name, n) => Array.from({ length: n }, (_, i) => `${name}${i + 1}`);
 export const each = (names, is) => Object.fromEntries(names.map((name, i) => [name, is(i, name)]));
 /** What goes back and forth all the time. */
 export const swing = (time, speed, from = 0) => Math.sin(time * speed + from);
