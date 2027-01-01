@@ -7,7 +7,7 @@
   /* Words: a line under them, and a thicker one when they had a line. */
   :is(main, footer, .doc-page) a:not([class]):hover,
   :is(.fl-link, .inline-ref, .ins-footer-link, .fig-where, .stat-word, .band-back, .walk-up, .song-link, .footnotes-toggle, .hy-tel, .set-reset, .rd-contribute, .rd-all-books, .fvmenu-product, .fv-brand, .fv-product, .fvmenu-summary, .contrib-ref-remove, .fl-passage-ref, .fl-verse-num, .fl-more, .film-play, .fl-item-ref, .walk-ref, .sr-browse, .text-context-link, .plus-cta-link, .plus-cta-close):hover,
-  :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar, .cf-verses) > summary:hover,
+  :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar, .cf-verses, .cf-more, .fl-bar, .fl-contents > *) > summary:hover,
   .home-verse-ref button:hover,
   .rd-choose-one:hover,
   .fl-page-list a:hover {

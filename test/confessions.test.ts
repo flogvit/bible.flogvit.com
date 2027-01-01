@@ -48,7 +48,8 @@ describe('the pages', () => {
         const text = await html(`/${locale}${CONFESSIONS_PATH}/${one.id}`);
         const parts = one.sections.flatMap((s) => s.parts);
         expect(parts.filter((p) => !text.includes(escape(p.text)) || !text.includes(escape(p.original)))).toEqual([]);
-        expect(text.split('class="dt-passage"').length - 1).toBeGreaterThanOrEqual(parts.length);
+        expect(text.split('class="dt-passage"').length - 1).toBeGreaterThanOrEqual(parts.filter((p) => p.verses.length).length);
+        for (const said of parts.flatMap((p) => [p.heading ?? '', p.question ?? ''])) expect(text).toContain(escape(said));
       }
     }
     expect((await app.request(`/nb${CONFESSIONS_PATH}/finnes-ikke`)).status).toBe(404);
@@ -65,6 +66,37 @@ describe('the pages', () => {
     expect(text).not.toContain(`${CONFESSIONS_PATH}/${left!.id}#`);
     expect(text).toContain('content="noindex,follow"');
     expect(await html(`/nb${SIDE_BY_SIDE_PATH}`)).not.toContain('noindex');
+  });
+
+  test('a catechism has its questions above the answers, its parts at the top, and its preface folded', async () => {
+    const one = (await getConfessions('nb')).find((c) => c.id === 'luthers-lille-katekisme')!;
+    const text = await html(`/nb${CONFESSIONS_PATH}/${one.id}`);
+    expect(text).toMatch(/Det første budet<\/h3><p class="cf-text">Du skal ikke ha andre guder\.<\/p>/);
+    expect(text).toMatch(/<p class="cf-question">Hva betyr det\?<\/p><p class="cf-text">Vi skal frykte, elske og stole på Gud/);
+    expect(text).toContain('<details class="fl-expand cf-preface" id="del-1">');
+    one.sections.forEach((s, i) => { if (!s.preface) expect(text).toContain(`href="#del-${i + 1}">${s.title}</a>`); });
+    expect(await html(`/nb${CONFESSIONS_PATH}/nikensk`)).not.toContain('data-contents');
+  });
+
+  test('every church has its own heading, and the reader chooses from all of them, four at a time', async () => {
+    const all = await getConfessions('nb');
+    const list = await html(`/nb${CONFESSIONS_PATH}`);
+    expect(['Felles for mange kirker', 'Den lutherske kirken', 'De reformerte kirkene'].filter((h) => !list.includes(h))).toEqual([]);
+    const text = await html(`/nb${SIDE_BY_SIDE_PATH}?med=${all.map((c) => c.id).join(',')}`);
+    expect(text.split(/class="fl-chip"[^>]* aria-current="true"/).length - 1).toBe(4);
+    expect(text.split('class="fl-chip is-full"').length - 1).toBe(all.length - 4);
+    const first = await html(`/nb${SIDE_BY_SIDE_PATH}`);
+    for (const c of all) expect(first).toContain(`>${escape(c.title)}</a>`);
+  });
+
+  test('a long answer side by side opens with what can be read at once, and folds the rest', async () => {
+    const one = (await getConfessions('nb')).find((c) => c.id === 'den-augsburgske-bekjennelse')!;
+    const row = (await html(`/nb${SIDE_BY_SIDE_PATH}?med=${one.id},nikensk`)).split('id="skikker"')[1]!.split('</section>')[0]!;
+    const [open, folded] = row.split('<details class="cf-more">') as [string, string];
+    const said = one.sections.flatMap((s) => s.parts).filter((p) => p.subject === 'skikker');
+    expect(open).toContain(`<p>${escape(said[0]!.text)}</p>`);
+    expect(folded).toContain(`<p>${escape(said.at(-1)!.text)}</p>`);
+    expect(await html(`/nb${SIDE_BY_SIDE_PATH}?med=nikensk,apostolisk`)).not.toContain('cf-more');
   });
 
   test('the first subject side by side is one they all speak of', async () => {
@@ -94,7 +126,7 @@ describe('the ways to them', () => {
     }
   });
 
-  test.each([['trosbekjennelsen', 'apostolisk'], ['apostolisk trosbekjennelse', 'apostolisk'], ['nikensk', 'nikensk'], ['credo', 'apostolisk'], ['Athanasius', 'athanasiansk']])('a search for «%s» finds it', async (q, id) => {
+  test.each([['trosbekjennelsen', 'apostolisk'], ['apostolisk trosbekjennelse', 'apostolisk'], ['nikensk', 'nikensk'], ['credo', 'apostolisk'], ['Athanasius', 'athanasiansk'], ['katekismen', 'luthers-lille-katekisme'], ['Luthers lille katekisme', 'luthers-lille-katekisme']])('a search for «%s» finds it', async (q, id) => {
     expect(await html(`/nb/sok?q=${encodeURIComponent(q)}`)).toContain(`href="/nb${CONFESSIONS_PATH}/${id}"`);
     expect(await html(`/api/search/top?lang=nb&q=${encodeURIComponent(q)}`)).toContain(`"url":"${CONFESSIONS_PATH}/${id}"`);
   });
@@ -106,17 +138,26 @@ describe('the ways to them', () => {
 
 describe('on a phone, with large text', () => {
   test.each([[320, 16], [320, 24], [390, 16], [390, 24]])('%i px wide with %i px text: nothing is wider than the screen', async (width, size) => {
-    for (const path of [CONFESSIONS_PATH, `${CONFESSIONS_PATH}/nikensk`, SIDE_BY_SIDE_PATH]) {
+    for (const path of [CONFESSIONS_PATH, `${CONFESSIONS_PATH}/nikensk`, `${CONFESSIONS_PATH}/luthers-lille-katekisme`, SIDE_BY_SIDE_PATH, `${SIDE_BY_SIDE_PATH}?med=apostolisk,luthers-lille-katekisme`]) {
       await page.setViewport({ width, height: 844 });
       await page.navigate(`${server.url.origin}/nb${path}`);
       await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
       await Bun.sleep(200);
       const wide = await page.measure(() => [
         document.documentElement.scrollWidth > innerWidth ? 'the page' : '',
-        ...[...document.querySelectorAll<HTMLElement>('.cf-part, .cf-text, .cf-west, .cf-cell, .cf-cell p, .cf-row > h2, .cf-compare a, .dt-aside p')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.className || e.tagName),
+        ...[...document.querySelectorAll<HTMLElement>('.cf-part, .cf-text, .cf-west, .cf-cell, .cf-cell p, .cf-heading, .cf-question, .cf-under, .cf-choose h2, .cf-row > h2, .cf-compare a, .dt-aside p')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.className || e.tagName),
       ].filter(Boolean));
       expect({ path, wide }).toEqual({ path, wide: [] });
     }
+  });
+
+  test.each([[320, 16], [320, 24], [390, 16]])('%i px wide with %i px text: every confession to choose among is on the screen', async (width, size) => {
+    await page.setViewport({ width, height: 844 });
+    await page.navigate(`${server.url.origin}/nb${SIDE_BY_SIDE_PATH}`);
+    await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
+    await Bun.sleep(200);
+    const outside = await page.measure(() => [...document.querySelectorAll('.cf-choose .fl-chip')].filter((e) => { const box = e.getBoundingClientRect(); return box.left < 0 || box.right > innerWidth || box.width === 0; }).map((e) => e.textContent));
+    expect(outside).toEqual([]);
   });
 
   test('side by side is one column on a phone, and one for each on a wide screen', async () => {

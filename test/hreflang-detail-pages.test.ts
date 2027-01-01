@@ -171,6 +171,10 @@ const IKKE_MÅLT: Record<string, string> = {
   // samme på alle åtte språk.
   '/manuskripter/katalog/side/:page': 'paginering av katalogen (#75) — ingen språkakse',
   // Capability-URL: lenken ER tilgangen, sida er `noindex` og utenfor sitemapen.
+  '/manuskripter/katalog/:slug/:at{[1-9][0-9]*}': 'a part of a published collection — as the entry it belongs to',
+  '/manuskripter/samling/:id{col-[^/]+}': 'a collection of the reader, filled in by the browser — noindex (#688)',
+  '/manuskripter/samling/:id{col-.+}/rediger': 'the same, to change it — noindex (#688)',
+  '/delt/:token/:at{[1-9][0-9]*}': 'a part of a shared collection — noindex, as the link it belongs to',
   '/delt/:token': 'delt manuskript (#15) — noindex, capability-URL uten token å teste med',
   '/figur/:name/:book/:chapter': 'one figure of a chapter as the chapter opens it (#409) — noindex, canonical is the chapter',
   '/vers/:ref': 'one verse as the panel shows it (#337) — noindex, canonical is the chapter',

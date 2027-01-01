@@ -14,5 +14,16 @@ about the same subject (`?med=<id>,<id>` chooses; an address with it is `noindex
 - Written in nb, nn and en (`CONFESSIONS_LOCALES`): in the menu there only, and in the sitemaps there only.
   The other languages answer with the English text, and the page says so.
 - **A new confession:** the three files in free-bible, `bun test tests/confessions.test.ts` there, and the
-  import here. Nothing in the code names the single confession. Tradition other than `felles` needs a
-  heading of its own on the list.
+  import here. Nothing in the code names the single confession. A new church is one word in `TRADITIONS`
+  (`confessions.ts` and free-bible's test) and its heading, `conf.of.<tradition>`.
+- A part may have a `heading` and the `question` it answers (the catechisms), a section a `lead` under its
+  title. A section with `preface: true` is folded, has no subjects, and is not put side by side.
+- The reader chooses among all of them side by side, four at a time (`AT_MOST`). A subject only one of the
+  chosen speaks of gets the width of a page (`is-alone`).
+- Short sentences on one subject are read as one text there, and a paragraph longer than `PARAGRAPH` stands by
+  itself. What a column holds beyond `AT_ONCE` letters is folded under `conf.more`.
+- **The contents of a long one** (more than `MANY` sections, #694) are in a bar that stays at the top while one
+  reads, and beside the text on a wide screen; how it came to be then stands above the text, open, and can be folded. Side by side has its
+  subjects in the same bar. `src/views/contents-bar.tsx` and `public/js/contents-bar.js` know nothing of confessions:
+  another long page can use them. A part's `heading` is listed under its section when it has letters in it («3.1» has not).
+  A jump lands below the bar by `scroll-padding-top` in `felles.css`; give the targets no `scroll-margin-top` too.

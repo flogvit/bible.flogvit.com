@@ -69,6 +69,23 @@ const CHROME_ISLAND_KEYS = [
  */
 /** What a card in a text says it is: content-refs.js. */
 const SHEET_KEYS = ['common.close', 'fl.readInChapter', 'fl.copy', 'fl.copied', 'fl.copyFailed', 'fl.share'] as const satisfies readonly MessageKey[];
+/** Sharing and publishing: share-blocks.js. */
+const SHARE_KEYS = [
+  // Deling av manuskripter (#15). Glemmer du en nøkkel her, viser øya NØKKELEN.
+  'u.share', 'u.shareCreate', 'u.shareCopy', 'u.shareCopied',
+  'u.shareNew', 'u.shareRevoke', 'u.shareRevoked', 'u.shareError',
+  // Åpen katalog (#15, del 2). Glemmer du en nøkkel her, viser øya NØKKELEN.
+  'pub.publish', 'pub.republish', 'pub.withdraw', 'pub.withdrawn',
+  'pub.viewInCatalog', 'pub.stillOut', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
+  'pub.error',
+] as const satisfies readonly MessageKey[];
+/** The versions of a manuscript (#657): version-views.js. */
+const VERSION_KEYS = [
+  'ms.vTitle', 'ms.vAbout', 'ms.vKeep', 'ms.vName', 'ms.vOne', 'ms.vWriteOn', 'ms.vCopy', 'ms.vCopyOf', 'ms.vHold', 'ms.vHeld', 'ms.vAddHeld',
+  'ms.vDate', 'ms.vPlace', 'ms.vOccasion', 'ms.vNotes', 'ms.vRemove',
+] as const satisfies readonly MessageKey[];
+/** A part of a book or a series, and the way to the others: collection-views.js. */
+const COLLECTION_KEYS = ['co.book', 'co.series', 'co.study', 'co.bookPart', 'co.seriesPart', 'co.studyPart', 'co.contents', 'is.untitled'] as const satisfies readonly MessageKey[];
 const CONTENT_KEYS = ['s.story', 's.theme', 's.person', 'ins.word', 'ins.prophecy', 'ins.parallel', 'ins.number', 'nav.days', 'ins.manuscript', 'fig.map', 'nav.timeline', 'walk.title', 'nav.readingPlan', 'ins.book'] as const satisfies readonly MessageKey[];
 
 export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
@@ -85,27 +102,27 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   ],
   'felles.js': SHEET_KEYS,
   'user.js': [
+    'co.result', ...COLLECTION_KEYS,
     // My verses, the reading map, the plans and the manuscripts (#351).
     'rd.isFavorite', 'common.edit', 'common.save', 'common.cancel', 'rd.note', 'my.removeFromList', 'my.none', 'my.onePlace',
     'my.places', 'my.empty', 'my.topicEmpty', 'fl.hits', 'u.noLists', 'u.listEmpty', 'u.noTopics', 'u.favEmpty', 'u.noNotes',
     'map.bookOf', 'map.bookAria', 'map.chapterRead', 'map.wholeBook', 'map.missingOne', 'map.missingChapters',
     'plan.pause', 'u.planDays', 'op.text', 'op.shareHint', 'op.publishHint', 'is.offlineDay', 'rd.read', 'ms.saved', 'nav.readingPlan',
     'nav.verseLists', 'nav.manuscripts', 'is.readingMap', 'is.delete', 'is.untitled',
-    // Deling av manuskripter (#15). Glemmer du en nøkkel her, viser øya NØKKELEN.
-    'u.share', 'u.shareHint', 'u.shareCreate', 'u.shareCopy', 'u.shareCopied',
-    'u.shareNew', 'u.shareRevoke', 'u.shareRevoked', 'u.shareError',
-    // Åpen katalog (#15, del 2). Glemmer du en nøkkel her, viser øya NØKKELEN.
-    'pub.publish', 'pub.publishHint', 'pub.republish', 'pub.withdraw', 'pub.withdrawn',
-    'pub.viewInCatalog', 'pub.stillOut', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
-    'pub.error',
+    'u.shareHint', 'pub.publishHint', ...SHARE_KEYS,
     'is.untitledDoc', ...CONTENT_KEYS,
-    // The versions of a manuscript (#657).
-    'ms.vTitle', 'ms.vAbout', 'ms.vKeep', 'ms.vName', 'ms.vOne', 'ms.vWriteOn', 'ms.vCopy', 'ms.vCopyOf', 'ms.vHold', 'ms.vHeld', 'ms.vAddHeld',
-    'ms.vDate', 'ms.vPlace', 'ms.vOccasion', 'ms.vNotes', 'ms.vRemove', ...SHEET_KEYS,
+    ...VERSION_KEYS, ...SHEET_KEYS,
   ],
   'manuscript-editor.js': [
+    ...COLLECTION_KEYS,
     'is.untitled', 'is.untitledDoc', 'ms.saved', 'nav.manuscripts', 'op.noNet', 'ins.isIn', 'ins.none', 'ins.wordHint', 'ins.verses', 'ins.word', 'ms.put', 'ms.putChosen',
     'ms.link', 'ms.linkAddress', 'ms.linkText', 'pic.title', 'ms.pictureAddress', 'ms.pictureText', 'ms.noPicture', 'ms.httpsOnly', 'pic.put', 'pic.remove', 'pic.sure', 'pic.used', 'pic.sending', 'pic.full', 'pic.notPicture', 'pic.failed', ...SHEET_KEYS, ...CONTENT_KEYS,
+  ],
+  'shared-collection.js': ['co.goOn'],
+  'collection.js': ['co.begin', 'co.goOn', 'co.shareHint', 'co.publishHint', 'nav.manuscripts', 'common.save', 'common.edit', ...COLLECTION_KEYS, ...SHARE_KEYS, ...VERSION_KEYS, ...SHEET_KEYS],
+  'collection-editor.js': [
+    'co.bookAdd', 'co.seriesAdd', 'co.studyAdd', 'co.takeOut', 'co.noRoom', 'co.full', 'co.result', 'co.lines', 'co.level', 'co.whole', 'co.words', 'co.join', 'co.split', 'co.splitAt',
+    'is.untitled', 'common.edit', 'op.earlier', 'op.later', 'ms.saved', 'nav.manuscripts', 'u.titleLabel', ...COLLECTION_KEYS, ...SHEET_KEYS,
   ],
   'plan-editor.js': [
     'is.offlineDay', 'is.untitled', 'ms.saved', 'nav.readingPlan', 'op.result', 'op.emptyDay', 'op.notPlace', 'op.noNet', 'op.removePlace', 'op.changeDay',

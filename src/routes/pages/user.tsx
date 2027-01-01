@@ -16,6 +16,7 @@ import { planRows, type PlanRow } from '../../lib/study-lists.ts';
 import { banded, CoverArt, Covers } from '../../views/cover.tsx';
 import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
 import { CATALOG_PATHS } from '../../lib/publications.ts';
+import { KIND_NAME, type CollectionKind } from '../../lib/shared-collection.ts';
 import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
 // @ts-expect-error — shared client module without types
 import { heldLine, heldOf } from '../../../public/js/manuscript-versions.js';
@@ -279,6 +280,7 @@ r.get('/leseplan/:planId', async (c) => {
 
 // ---------- /manuskripter ----------
 interface Held { date: string; location?: string; event?: string }
+interface CollectionItem { id: string; name: string; kind: CollectionKind; parts: string[]; updatedAt: number }
 interface DevotionalItem { id: string; slug: string; title?: string; type?: string; updatedAt: number }
 
 /** When it was last held, as user.js writes it too. */
@@ -291,7 +293,11 @@ function lastHeld(t: Translator, dev: DevotionalItem): string | undefined {
 r.get('/manuskripter', async (c) => {
   const t = tFor(c);
   const user = c.var.user;
-  const devs = user?.plus ? (await getUserItems<DevotionalItem>(user.id, 'devotionals')).sort((a, b) => b.updatedAt - a.updatedAt) : [];
+  const newest = (a: { updatedAt: number }, b: { updatedAt: number }) => b.updatedAt - a.updatedAt;
+  const collections = user?.plus ? (await getUserItems<CollectionItem>(user.id, 'collections')).sort(newest) : [];
+  const inside = new Set(collections.flatMap((c) => c.parts));
+  const all = user?.plus ? (await getUserItems<DevotionalItem>(user.id, 'devotionals')).sort(newest) : [];
+  const devs = all.filter((d) => !inside.has(d.id));
   return c.html(
     <Layout {...layoutProps(c)} wide {...banded({ book: PAGE_BOOK.manuscripts, title: t('nav.manuscripts') })}
       title={`${t('nav.manuscripts')} — FLOGVIT.bible`} description={t('my.out.manuscripts')}
@@ -299,12 +305,23 @@ r.get('/manuskripter', async (c) => {
       {/* What others have shared is for everybody, with an account or without (#647). */}
       <p class="mv-page mv-shared"><a href={lhref(CATALOG_PATHS.devotionals)} class="fl-action">{t('pub.catalog')}</a></p>
       <Mine user={user}>
-        <p><a href={lhref('/manuskripter/ny')} class="fl-action is-main">{t('u.newManuscript')}</a></p>
+        <p class="pe-do">
+          <a href={lhref('/manuskripter/ny')} class="fl-action is-main">{t('u.newManuscript')}</a>
+          <a href={lhref('/manuskripter/samling/ny')} class="fl-action">{t('co.new')}</a>
+        </p>
         <div data-user-page="devotionals">
+          {/* A book or a series, and under it those that are in none (#688). */}
+          <div data-collections hidden={collections.length === 0}>
+            <h2 class="fl-section-title">{t('co.title')}</h2>
+            <div class="fl-list">
+              {collections.map((c) => <LinkRow path={`/manuskripter/samling/${c.id}`} name={c.name || t('is.untitled')} line={`${t(KIND_NAME[c.kind] ?? KIND_NAME.book)} · ${t('co.result', { n: c.parts.length })}`} />)}
+            </div>
+            <h2 class="fl-section-title">{t('nav.manuscripts')}</h2>
+          </div>
           <div class="fl-list" data-list>
             {devs.map((d) => <LinkRow path={`/manuskripter/${d.slug}`} name={d.title || t('is.untitled')} line={lastHeld(t, d)} />)}
           </div>
-          <p class="mv-empty" data-empty hidden={devs.length > 0}>{t('u.noManuscripts')}</p>
+          <p class="mv-empty" data-empty hidden={all.length + collections.length > 0}>{t('u.noManuscripts')}</p>
         </div>
       </Mine>
     </Layout>,
@@ -321,8 +338,8 @@ function manuscriptPage(c: Context<AppEnv>) {
   return c.html(
     <Layout {...layoutProps(c)} wide book={PAGE_BOOK.manuscripts} title={`${t('nav.manuscripts')} — FLOGVIT.bible`} description={t('u.manuscriptOne')} styles={[FELLES_CSS, 'user.css', 'mine.css']} scripts={['user.js']}>
       <div class="mv-page">
-        <a class="fl-link" href={lhref(version ? `/manuskripter/${slug}` : '/manuskripter')}>
-          <Icon name="back" size={16} /> {version ? t('ins.manuscript') : t('nav.manuscripts')}
+        <a class="fl-link" data-ms-back href={lhref(version ? `/manuskripter/${slug}` : '/manuskripter')}>
+          <Icon name="back" size={16} /> <span>{version ? t('ins.manuscript') : t('nav.manuscripts')}</span>
         </a>
         <div data-user-page="devotional-view" data-slug={slug} data-version={version} {...refData()}>
           <article class="devotional-article" data-article>

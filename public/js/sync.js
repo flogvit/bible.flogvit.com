@@ -27,6 +27,8 @@ const SHADOW_KEY = 'bible-sync-shadow';
 //   applying). Bare de sendes som sletting — fravær alene sier ingenting.
 const BASE_KEY = 'bible-sync-base';
 const DELETED_KEY = 'bible-sync-deleted';
+/** The versions of the large ones the server had at the last answer: `{ type: { id: updatedAt } }`. */
+const HAVE_KEY = 'bible-sync-have';
 
 import { mergeProgress } from './reading-progress.js';
 import { replayChange, same } from './replay-change.js';
@@ -37,6 +39,10 @@ import { readJSON } from './store.js';
 
 const t = readStrings(document.body);
 
+// `large`: whole texts, and with a book there are many (#688). Each goes alone: one the server has in the
+// same version is not sent when another is changed, and not sent back when everything is read. Every
+// change of one must therefore move its `updatedAt`.
+//
 // `merge` settes på typer der nyeste-vinner er feil: framdrift skal aldri
 // kunne slettes av en enhet som lå bakpå. Serveren bruker samme funksjon.
 const MAP = {
@@ -51,7 +57,8 @@ const MAP = {
   'bible-notes': { type: 'notes', kind: 'items', id: (n) => n.id, at: (n) => n.updatedAt },
   'bible-verse-lists': { type: 'verseLists', kind: 'items', id: (l) => l.id, at: (l) => l.updatedAt },
   'bible-reading-plans': { type: 'readingPlans', kind: 'items', id: (p) => p.id, at: (p) => p.updatedAt },
-  'bible-devotionals': { type: 'devotionals', kind: 'items', id: (d) => d.id, at: (d) => d.updatedAt },
+  'bible-devotionals': { type: 'devotionals', kind: 'items', id: (d) => d.id, at: (d) => d.updatedAt, large: true },
+  'bible-collections': { type: 'collections', kind: 'items', id: (c) => c.id, at: (c) => c.updatedAt },
 };
 const TYPE_TO_KEY = Object.fromEntries(Object.entries(MAP).map(([k, v]) => [v.type, k]));
 
@@ -115,6 +122,8 @@ function applySingleton(key, type, ch) {
 function buildChanges(pendingKeys) {
   const changes = [];
   const shadow = readJSON(SHADOW_KEY, {});
+  // Never synced, as after another account: the server may have none of it.
+  const have = readJSON(LAST_SYNC_KEY, 0) ? readJSON(HAVE_KEY, {}) : {};
   const deleted = new Set(readJSON(DELETED_KEY, []));
   const now = Date.now();
   for (const key of pendingKeys) {
@@ -151,6 +160,7 @@ function buildChanges(pendingKeys) {
         const id = spec.id(item);
         if (id == null) continue;
         seen.add(String(id));
+        if (spec.large && spec.at(item) && have[spec.type]?.[id] === spec.at(item)) continue;
         changes.push({ dataType: spec.type, itemId: String(id), data: item, updatedAt: spec.at(item) || now });
       }
       for (const oldId of shadow[spec.type] || []) {
@@ -165,12 +175,15 @@ function buildChanges(pendingKeys) {
 
 function updateShadow() {
   const shadow = {};
+  const have = {};
   for (const [key, spec] of Object.entries(MAP)) {
     if (spec.kind !== 'items') continue;
     const items = readJSON(key, []);
     shadow[spec.type] = (Array.isArray(items) ? items : []).map((i) => String(spec.id(i))).filter((x) => x !== 'undefined');
+    if (spec.large && Array.isArray(items)) have[spec.type] = Object.fromEntries(items.filter(spec.at).map((i) => [spec.id(i), spec.at(i)]));
   }
   writeRaw(SHADOW_KEY, shadow);
+  writeRaw(HAVE_KEY, have);
 }
 
 // ── Anvend serverendringer ─────────────────────────────────────────
@@ -259,7 +272,7 @@ async function syncNow(full) {
     const res = await fetch('/api/sync', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ deviceId, lastSyncAt, changes }),
+      body: JSON.stringify({ deviceId, lastSyncAt, changes, ...(full && { have: readJSON(HAVE_KEY, {}) }) }),
     });
     if (res.status === 401 || res.status === 402) {
       loggedOut = true;
@@ -406,8 +419,13 @@ function rebuildFromServer(serverChanges, pushedChanges) {
       } else {
         const cur = readJSON(key, []);
         const arr = (Array.isArray(cur) ? cur : []).filter((i) => pushedIds.has(`${spec.type}:${spec.id(i)}`));
+        const own = new Map((Array.isArray(cur) ? cur : []).map((i) => [String(spec.id(i)), i]));
         for (const [id, ch] of serverItems) {
           if (ch.deleted) continue;
+          if (ch.same) {
+            if (own.has(id) && !pushedIds.has(`${spec.type}:${id}`)) arr.push(own.get(id));
+            continue;
+          }
           const idx = arr.findIndex((i) => String(spec.id(i)) === id);
           if (idx >= 0) arr[idx] = ch.data;
           else arr.push(ch.data);

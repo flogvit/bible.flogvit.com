@@ -1,5 +1,49 @@
 # Release notes
 
+## 2027-01-01 — The Westminster Confession
+
+**New features**
+- The Westminster Confession of 1646, the chief confession of the Presbyterian churches: all 33 chapters in the language of today, in Bokmål, Nynorsk and English, with the numbers people use when they refer to it, Bible verses at each paragraph, the English of the 1640s at the foot, and the story of how it came to be, with what some churches have since stepped back from.
+
+## 2027-01-01 — The contents of a long confession are always at hand
+
+**Polish**
+- While you read a long confession, a line at the top says which article you are in. Press it for the whole list, or go to the one before or after. On a wide screen the list stands beside the text. Side by side has the same for its subjects. On a phone, all you can choose among there is seen at once.
+
+## 2027-01-01 — Books, series of sermons and Bible studies
+
+**New features**
+- Manuscripts can be gathered in a book, a series of sermons or Bible studies over several days. Each part is still a manuscript of its own, with its versions and its list of when it was held.
+- Paste a whole book from Word or Google Docs: it is divided at the headings, and you see the chapters, rename, join and divide them before they are kept.
+- Every part says which one it is, opens the list of all of them, and leads on to the next. The next time you begin where you stopped.
+- Share the whole collection with one link, or publish it: one entry in the catalogue, where a search opens the right chapter.
+
+**Behind the scenes**
+- The sync sends only the manuscripts that are changed, and does not fetch again those the browser already has.
+
+## 2027-01-01 — The Heidelberg Catechism
+
+**New features**
+- The Heidelberg Catechism of 1563, with its opening question about our only comfort in life and in death: all 129 questions and answers in the language of today, in Bokmål, Nynorsk and English, translated by us from the German, with Bible verses at each answer, the German text at the foot, and the story of how it came to be.
+
+## 2027-01-01 — The Westminster Shorter Catechism
+
+**New features**
+- The first confession of the Reformed churches: the Westminster Shorter Catechism of 1647, all 107 questions and answers in the language of today, in Bokmål, Nynorsk and English, with Bible verses at each answer, the English of the 1640s at the foot, and the story of how it came to be.
+- Side by side has two new subjects: God's plan and choice, and Scripture.
+
+## 2027-01-01 — The Augsburg Confession
+
+**New features**
+- The Augsburg Confession of 1530 is among the confessions, in Bokmål, Nynorsk and English, translated by us from the Latin: the preface to the emperor, all 28 articles and the conclusion, with the Bible verses at each part, the Latin text at the foot, and the story of how it came to be.
+- Side by side has eleven new subjects, such as sin, free will, how we are made right with God, good works, the sacraments and marriage. A long answer opens with the start of it, and the rest can be opened.
+
+## 2027-01-01 — Luther's Small Catechism
+
+**New features**
+- Luther's Small Catechism is among the confessions, in Bokmål, Nynorsk and English, translated by us from the German: the commandments, the creed, the Lord's Prayer, baptism, confession, the Lord's Supper, prayers for the day and the table of duties, with the Bible verses at each part, the German text at the foot, and the story of how it came to be.
+- Side by side, you choose among all the confessions, up to four at a time, sorted by church.
+
 ## 2027-01-01 — The manuscript catalogue in your language
 
 **Polish**
