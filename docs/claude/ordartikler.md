@@ -9,7 +9,8 @@ free-bible (`generate/dictionary/`, how to write one: `docs/dictionary.md` there
   reader's chain of languages has it, so the link in the study panel comes by itself when a language is
   translated. The list answers 404 in a language with no article, and `languageScopedPaths()` tells the
   sitemap, `hreflang` and the chosen language which ones there are.
-- It is not in the menu, which is the same in all eight languages.
+- It is in the menu, on the front page and in the quick search (#662) in the languages of `WORDS_LOCALES`. When a
+  new language has articles, the test is red until the language is added there and in `public/js/cmdk.js`.
 - **The MCP server reads `dictionary_articles` whenever it reads a chapter's words,** so its database user
   needs SELECT on the table. For a new content table the owner says yes to the grants, and the release is
   started with `GRANTS=1` (`server/deploy-bibel-mcp.sh`).
