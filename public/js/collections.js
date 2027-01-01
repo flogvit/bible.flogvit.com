@@ -13,7 +13,6 @@ const KEY = 'bible-collections';
 const MANUSCRIPTS = 'bible-devotionals';
 const PLACES = 'bible-collection-places';
 export const MOST_PARTS = 500;
-export const KINDS = ['book', 'series', 'study'];
 
 const listOf = (key) => {
   const all = readJSON(key, []);

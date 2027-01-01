@@ -11,6 +11,12 @@
 **Behind the scenes**
 - The sync sends only the manuscripts that are changed, and does not fetch again those the browser already has.
 
+## 2027-01-01 — Luther's Small Catechism
+
+**New features**
+- Luther's Small Catechism is among the confessions, in Bokmål, Nynorsk and English, translated by us from the German: the commandments, the creed, the Lord's Prayer, baptism, confession, the Lord's Supper, prayers for the day and the table of duties, with the Bible verses at each part, the German text at the foot, and the story of how it came to be.
+- Side by side, you choose among all the confessions, up to four at a time, sorted by church.
+
 ## 2027-01-01 — The manuscript catalogue in your language
 
 **Polish**
