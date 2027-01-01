@@ -16,6 +16,7 @@ import {
 import { readStrings, intlLocale } from './locale.js';
 import { parseVerseHash } from './verse-hash.js';
 import { readJSON, writeJSON } from './store.js';
+import { keepEditionOfAddress } from './edition-pref.js';
 import { hideCommentariesTurnedOff } from './commentary-render.js';
 import { hideMediaTurnedOff } from './media.js';
 import './side-room.js';
@@ -108,24 +109,9 @@ if (rootPage) {
 
   // ── Innstillinger som standardvalg for lesesiden ─────────────────
   // bible/secondaryBible/verseMapping fra /innstillinger brukes når URL-en
-  // ikke sier noe annet. Valgene på siden (utgavearket) setter
-  // et sesjonsflagg så de vinner for resten av økten.
-  const OVERRIDE_FLAG = 'bibel-url-override';
-  const overridden = () => {
-    try {
-      return sessionStorage.getItem(OVERRIDE_FLAG) === '1';
-    } catch {
-      return false;
-    }
-  };
-  document.querySelectorAll('[data-own-choice]').forEach((elm) => {
-    elm.addEventListener(elm.tagName === 'SELECT' ? 'change' : 'click', () => {
-      try {
-        sessionStorage.setItem(OVERRIDE_FLAG, '1');
-      } catch {}
-    });
-  });
-  if (!overridden()) {
+  // ikke sier noe annet. Valgene på siden lagres (her og i studium.js).
+  if (document.body.dataset.askedEdition) keepEditionOfAddress(document.body.dataset.askedEdition);
+  {
     const s = settings();
     const url = new URL(location.href);
     let changed = false;

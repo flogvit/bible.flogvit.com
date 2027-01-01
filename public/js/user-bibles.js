@@ -8,6 +8,7 @@ import { getUserBibles } from './offline-db.js';
 import { ownChapter } from './own-chapter.js';
 import { readStrings } from './locale.js';
 import { readJSON } from './store.js';
+import { keepEditionOfAddress } from './edition-pref.js';
 import { markSaved } from './saved-fields.js';
 import { hasPlus } from './fv-auth.js';
 import { syncUserBibles } from './user-bibles-sync.js';
@@ -125,7 +126,10 @@ function extendSwitcher(bibles, userBibleId) {
       list.append(row);
     }
     const shown = bibles.find((b) => b.id === userBibleId);
-    if (shown) document.querySelectorAll('[data-edition-name]').forEach((n) => (n.textContent = shown.name));
+    if (shown) {
+      document.querySelectorAll('[data-edition-name]').forEach((n) => (n.textContent = shown.name));
+      keepEditionOfAddress(shown.id);
+    }
   }
   const select = document.querySelector('[data-secondary-select]');
   if (select) {

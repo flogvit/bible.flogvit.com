@@ -762,7 +762,7 @@ async function readingChoice(c: Context<AppEnv>, bookId: number, chapter: number
   const userBible = requestedBible.startsWith('user:') ? requestedBible : undefined;
   const mappingParam = normalizeBibleId(c.req.query('mapping'));
   const mapping = (mappingParam && mappingParam !== 'osnb' ? resolveMappingId(mappingParam) : null) ?? null;
-  const requestedSecondary = c.req.query('secondary') || undefined;
+  const requestedSecondary = normalizeBibleId(c.req.query('secondary')) || undefined;
   // The edition asked for, when it is one of ours and lacks this chapter. An id
   // we do not know stays the only candidate, and so a 404.
   const requested = explicitBible ?? chosen;
@@ -803,7 +803,7 @@ async function readingChoice(c: Context<AppEnv>, bookId: number, chapter: number
   };
   return {
     contentLang, explicitBible, chosen, userBible, mapping, requestedSecondary, ssrCandidates, textLang, choices,
-    query: queryOf(choices), defaultBible: localeDefault.id, queryForLinks, editionById, withChapter, missing,
+    query: queryOf(choices), queryForLinks, editionById, withChapter, missing,
     hebrew: getOriginalLanguage(bookId) === 'hebrew',
   };
 }
@@ -968,7 +968,8 @@ r.get('/:book/:chapter', async (c) => {
   const bodyData = `(function(d){d.bookSlug=${JSON.stringify(canonicalSlug)};d.chapter='${chapter}';d.maxChapter='${book.chapters}';${
     nextBook ? `d.nextBookSlug=${JSON.stringify(toUrlSlug(nextBook.short_name))};` : ''
   }d.prevQuery=${JSON.stringify(prev ? queryTo(prev) : '')};d.nextQuery=${JSON.stringify(next ? queryTo(next) : '')};d.bookId='${book.id}';d.bookName=${JSON.stringify(bookName(book))};d.bibleName=${JSON.stringify(bible.toUpperCase())};d.totalVerses='${data.verses.length}';${
-    userBible ? `d.userBible=${JSON.stringify(userBible)};` : ''
+    userBible ? `d.userBible=${JSON.stringify(userBible)};`
+    : explicitBible && editionById.has(explicitBible) ? `d.askedEdition=${JSON.stringify(explicitBible)};` : ''
   }${userSecondary ? `d.userSecondary=${JSON.stringify(userSecondary)};` : ''}})(document.body.dataset);`;
 
   const props = layoutProps(c);
@@ -1123,7 +1124,6 @@ r.get('/:book/:chapter', async (c) => {
           locale={locale}
           bible={userBible ?? bible}
           secondary={requestedSecondary}
-          defaultBible={choice.defaultBible}
           path={path}
           keepWithEdition={choices.filter(([name]) => name !== 'bible')}
           keepWithSecondary={choices.filter(([name]) => name !== 'secondary')}

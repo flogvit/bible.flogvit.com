@@ -194,7 +194,10 @@ const LEGACY_BIBLE_IDS: Record<string, string> = { osnb2: 'osnb', osnn1: 'osnn' 
 export function normalizeBibleId(id: string): string;
 export function normalizeBibleId(id: string | undefined): string | undefined;
 export function normalizeBibleId(id?: string): string | undefined {
-  return id === undefined ? undefined : (LEGACY_BIBLE_IDS[id] ?? id);
+  // `?bible=Bibel2026` is how people write it: the database finds the text either way, the
+  // list of editions does not (#634). A reader's own edition (`user:<id>`) is left as it is.
+  const ours = id === undefined || id.startsWith('user:') ? id : id.toLowerCase();
+  return ours === undefined ? undefined : (LEGACY_BIBLE_IDS[ours] ?? ours);
 }
 
 /**

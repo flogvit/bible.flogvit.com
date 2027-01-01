@@ -283,9 +283,6 @@ sheet.addEventListener('close', () => (search.value = ''));
 
 // ── A choice ───────────────────────────────────────────────────────
 
-/** The reading page lets a choice in its address win over the settings for the session; this choice is newer. */
-const IN_THE_ADDRESS = new Set(['bible', 'secondaryBible', 'verseMapping']);
-
 function changed(name, group) {
   const s = settings();
   takeEffect(s);
@@ -304,7 +301,6 @@ root.addEventListener('change', (e) => {
       // The same text twice is no second text.
       store((s) => value && s.secondaryBible === value && (s.secondaryBible = ''));
     } else store((s) => setPath(s, name, value));
-    if (IN_THE_ADDRESS.has(name)) sessionStorage.removeItem('bibel-url-override');
     changed(name, f.closest('[data-group]')?.dataset.group ?? 'reading');
   } else if (f.dataset.editionShown || 'languageShown' in f.dataset) {
     const editions = f.dataset.editionShown ? [f] : [...f.closest('[data-shown-language]').querySelectorAll('[data-edition-shown]')];
@@ -325,7 +321,6 @@ siteLanguage.addEventListener('change', async (e) => {
   e.stopPropagation();
   await chooseLanguage(siteLanguage.value);
   const lang = siteLanguage.value || readPrefs().lang || document.documentElement.lang;
-  sessionStorage.removeItem('bibel-url-override');
   location.assign(`/${lang}/innstillinger`);
 });
 
