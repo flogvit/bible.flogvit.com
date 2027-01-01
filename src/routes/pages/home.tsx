@@ -24,7 +24,7 @@ import { churchDayPath, comingChurchDays, type ChurchDay } from '../../lib/churc
 import { readingPlace, readingTypeKey } from '../../lib/reading-text-enrich.ts';
 import { bookName, bookSpine, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
 import { verseRefLabel, verseRefMarks, verseRefName } from '../../lib/verse-ref-label.ts';
-import { WORDS_LOCALES, WORDS_PATH } from '../../lib/sitemap-paths.ts';
+import { WORDS_LOCALES, WORDS_PATH } from '../../lib/words-path.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { howAreYouTexts } from '../../lib/how-are-you.ts';
 import { AskRow, HOW_ARE_YOU_CSS } from '../../views/how-are-you.tsx';

@@ -6,7 +6,8 @@ import { getDictionaryList, getImportantWords, initBooks } from '../src/lib/bibl
 import { getSql } from '../src/lib/db.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import type { TopHit } from '../src/lib/search.ts';
-import { languageScopedPaths, WORDS_LOCALES, WORDS_PATH } from '../src/lib/sitemap-paths.ts';
+import { languageScopedPaths } from '../src/lib/sitemap-paths.ts';
+import { WORDS_LOCALES, WORDS_PATH } from '../src/lib/words-path.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { startServer } from './test-server.ts';

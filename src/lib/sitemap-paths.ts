@@ -17,6 +17,7 @@ import { HOW_ARE_YOU_LOCALES, HOW_ARE_YOU_PATH } from './how-are-you.ts';
 import { LOCALES, type Locale } from './i18n.ts';
 import { localesWithContent, localeToContentLanguage } from './lang.ts';
 import { ROLE_KEYS, STORY_PARTS } from './study-lists.ts';
+import { WORDS_PATH } from './words-path.ts';
 
 /**
  * Sider utenom kapitlene. Uprefiksede — seo.ts legger på språket.
@@ -74,11 +75,6 @@ export const STATIC_PATHS: readonly string[] = [
   // her; de enkelte utgavene kommer fra basen — se `editionPaths()`.
   '/oversettelser',
 ];
-
-/** The Bible dictionary (#614); the articles are below it. */
-export const WORDS_PATH = '/viktige-ord';
-/** The languages that have the dictionary in the menu. The list answers 404 in the others; `test/dictionary.test.ts` says when one is missing here. */
-export const WORDS_LOCALES: readonly Locale[] = ['nb', 'nn'];
 
 /**
  * Én adresse per utgave som HAR en infoside: radene i `bible_editions`, samme

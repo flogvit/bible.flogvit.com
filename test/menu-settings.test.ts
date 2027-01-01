@@ -12,6 +12,7 @@ import { LOCALES } from '../src/lib/i18n.ts';
 // @ts-expect-error — shared client module without types
 import { settingOn } from '../public/js/store.js';
 import { startServer } from './test-server.ts';
+import { WORDS_LOCALES } from '../src/lib/words-path.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -57,7 +58,7 @@ describe('the menu on a phone', () => {
           low: Math.min(...links.map((r) => Math.round(r.height))),
         };
       });
-      expect(m.links).toBe(23);
+      expect(m.links).toBe(WORDS_LOCALES.includes(locale) ? 24 : 23);
       expect(m.below).toBeLessThanOrEqual(0);
       expect(m.lowest).toBeLessThanOrEqual(844);
       expect(m.low).toBeGreaterThanOrEqual(44);
