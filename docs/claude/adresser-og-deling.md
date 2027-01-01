@@ -31,6 +31,10 @@ Runbooken for review er `REVIEW.md`.
   `data_type` says which. A plan is kept as the JSON of `sharedPlan()`
   and read with `planIn()`; the review API gives it in words (`planAsText`). The open API is
   manuscripts only. A copy of somebody else's plan cannot be published.
+- **The catalogue opens in the language of the reader (#686).** `?sprak=en` is another, `?sprak=alle` all
+  of them. Bokmål and Nynorsk are one (`readWith()`), a text that does not say its language is always with,
+  and with nothing in the reader's language all of it is there. So each entry has a page that is indexed
+  under its own language. A search says how many there are beyond the language, and leads there.
 - **The catalogue can be searched (#647)**: `?q=&bok=&sprak=&side=`, never indexed. What an entry
   is found by (`language`, `books`, `words`) is worked out from the text by `foundBy()` in
   `src/lib/publication-search.ts` when it is approved; change that function ⇒ set `words = NULL` in

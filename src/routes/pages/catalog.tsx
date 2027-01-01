@@ -21,17 +21,17 @@ import { banded } from '../../views/cover.tsx';
 import { FELLES_CSS, FELLES_JS, Hits, ListResult } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 import { Markdown } from '../../views/markdown.tsx';
-import { layoutProps, tFor, tCtx, lhref, currentIntlTag, isLocale, LOCALE_NAMES } from '../../lib/i18n.ts';
+import { layoutProps, tFor, tCtx, lhref, currentIntlTag, currentLocale, isLocale, LOCALE_NAMES } from '../../lib/i18n.ts';
 import { SharedPlanPage } from '../../views/shared-plan.tsx';
 import { PlanDays } from '../../views/plan.tsx';
-import type { MessageKey } from '../../lib/i18n.ts';
+import type { Locale, MessageKey } from '../../lib/i18n.ts';
 import { bookNameById, getBookInfoById } from '../../lib/books-data.ts';
 import { relFor } from '../../lib/crawl.ts';
 import { bookBySlug } from '../../lib/search.ts';
 import { placeIn, readText } from '../../lib/publication-search.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import {
-  catalogChoices, catalogPagePath, CATALOG_PATHS, changesIn, getPublication, listCatalog, listPendingPublications, listReportedPublications, planIn, type PendingPublication, type Publication, type Published,
+  catalogChoices, catalogPagePath, CATALOG_PATHS, changesIn, getPublication, listCatalog, listPendingPublications, listReportedPublications, planIn, readWith, type CatalogChoices, type PendingPublication, type Publication, type Published,
 } from '../../lib/publications.ts';
 
 /** Known to server/smoke-notify.sh too, which sends the owner here by e-mail. */
@@ -82,21 +82,30 @@ function aboutEntry({ language, books }: Publication): string {
   return [isLocale(language) && LOCALE_NAMES[language], named && named + more].filter(Boolean).join(' · ');
 }
 
+/** `?sprak=alle`: every language. Without a choice the reader has those in their own (#686). */
+const ALL = 'alle' as const;
+/** What a choice is called in the address, and in the list: one name for the two Norwegian ones. */
+const languageKey = (language: Locale) => readWith(language)[0] as Locale;
+const languageName = (language: Locale) => (readWith(language).length > 1 ? 'Norsk' : LOCALE_NAMES[language]);
+
 /** What the list is narrowed to, at `?q=…&bok=…&sprak=…&side=…` (#647). A page of its own only without it. */
-function askedFor(c: Context<AppEnv>) {
+function askedFor(c: Context<AppEnv>, { languages }: CatalogChoices) {
   const q = (c.req.query('q') ?? '').trim().replace(/\s+/g, ' ').slice(0, 200);
-  const language = c.req.query('sprak');
-  return { q: q || undefined, book: bookBySlug(c.req.query('bok'))?.id, language: isLocale(language) ? language : undefined };
+  const own = languageKey(currentLocale());
+  // With nothing in the language of the reader, all of it is there from the start.
+  const usual: Locale | typeof ALL = languages.some((l) => readWith(own).includes(l)) ? own : ALL;
+  const raw = c.req.query('sprak');
+  const wanted: Locale | typeof ALL = raw === ALL ? ALL : isLocale(raw) ? languageKey(raw) : usual;
+  return { q: q || undefined, book: bookBySlug(c.req.query('bok'))?.id, language: wanted === usual ? undefined : wanted, usual };
 }
 
 const SEARCH_FORM = 'catalog-search';
 
-/** One choice, of what there is something for. It belongs to the search form, so both are asked at once. */
-function Choose({ name, all, chosen, options }: { name: string; all: string; chosen?: string; options: [string, string][] }) {
-  if (options.length < 2 && !chosen) return null;
+/** One choice, of what there is something for. It belongs to the search form, so both are asked at once. The first is what stands without a choice. */
+function Choose({ name, label, chosen = '', options }: { name: string; label: string; chosen?: string; options: [string, string][] }) {
+  if (options.length < 3 && !chosen) return null;
   return (
-    <select class="fl-select" form={SEARCH_FORM} name={name} aria-label={all} data-list-choose data-proper-names>
-      <option value="" selected={!chosen}>{all}</option>
+    <select class="fl-select" form={SEARCH_FORM} name={name} aria-label={label} data-list-choose data-proper-names>
       {options.map(([value, text]) => <option value={value} selected={value === chosen}>{text}</option>)}
     </select>
   );
@@ -107,19 +116,28 @@ const slugOf = (book: number) => toUrlSlug(getBookInfoById(book)!.short_name);
 async function renderCatalog(c: Context<AppEnv>, asPath: number, shelf: Published) {
   const t = tFor(c);
   const about = SHELVES[shelf];
-  const asked = askedFor(c);
+  const choices = await catalogChoices(shelf);
+  const { usual, ...asked } = askedFor(c, choices);
   const isAsked = Object.values(asked).some(Boolean);
+  const language = asked.language ?? usual;
+  const inAll = { q: asked.q, book: asked.book };
   const page = isAsked ? Math.max(1, parseInt(c.req.query('side') ?? '1', 10) || 1) : asPath;
-  const [{ items, pageCount, page: current, total }, choices] = await Promise.all([listCatalog(page, undefined, shelf, asked), catalogChoices(shelf)]);
+  const { items, pageCount, page: current, total } = await listCatalog(page, undefined, shelf, { ...inAll, language: language === ALL ? undefined : language });
+  // A search that stops at a language says what there is beyond it.
+  const beyond = isAsked && language !== ALL ? (await listCatalog(1, 1, shelf, inAll)).total - total : 0;
   // Et sidetall forbi siste side er 404, ikke en tom side med 200.
   if (page > pageCount) return c.notFound();
-  const pagePath = (n: number) => {
+  const pagePath = (n: number, sprak = asked.language) => {
     if (!isAsked) return catalogPagePath(n, shelf);
     const params = new URLSearchParams();
-    const now = { q: asked.q, bok: asked.book && slugOf(asked.book), sprak: asked.language, side: n > 1 && String(n) };
+    const now = { q: asked.q, bok: asked.book && slugOf(asked.book), sprak, side: n > 1 && String(n) };
     for (const [key, value] of Object.entries(now)) if (value) params.set(key, value);
     return `${CATALOG_PATHS[shelf]}?${params}`;
   };
+
+  // Their own first, then the others, and all of them at the end.
+  const written = [...new Set(choices.languages.filter(isLocale).map(languageKey))];
+  const languages = [...new Set<Locale | typeof ALL>([usual, ...written, ALL])];
 
   return c.html(
     <Layout {...layoutProps(c)}
@@ -142,14 +160,16 @@ async function renderCatalog(c: Context<AppEnv>, asPath: number, shelf: Publishe
             <div class="cat-search">
               <SearchField id={SEARCH_FORM} action={CATALOG_PATHS[shelf]} query={asked.q} placeholder={t(about.search)} />
               <div class="cat-choose">
-                <Choose name="bok" all={t('s.allBooks')} chosen={asked.book ? slugOf(asked.book) : undefined} options={choices.books.map((id) => [slugOf(id), bookNameById(id)])} />
-                <Choose name="sprak" all={t('pub.allLanguages')} chosen={asked.language} options={choices.languages.filter(isLocale).map((l) => [l, LOCALE_NAMES[l]])} />
+                <Choose name="bok" label={t('s.allBooks')} chosen={asked.book ? slugOf(asked.book) : undefined} options={[['', t('s.allBooks')], ...choices.books.map((id): [string, string] => [slugOf(id), bookNameById(id)])]} />
+                <Choose name="sprak" label={t('pub.language')} chosen={asked.language} options={languages.map((l) => [l === usual ? '' : l, l === ALL ? t('pub.allLanguages') : languageName(l)])} />
               </div>
             </div>
           )}
 
           <ListResult>
             {isAsked && <Hits n={total} none={t(about.none)} query={asked.q ?? ''} />}
+            {beyond > 0 && <p class="user-note cat-beyond"><a rel={relFor(pagePath(1, ALL))} href={lhref(pagePath(1, ALL))}>{t('pub.beyond', { n: beyond })}</a></p>}
+            {usual === ALL && !isAsked && total > 0 && <p class="user-note cat-beyond">{t('pub.noneInYours')}</p>}
             <div class="user-list">
               {items.map((p) => {
                 const plan = planIn(p);

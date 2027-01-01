@@ -100,11 +100,11 @@ test('the line on a card is the place in the text that has the word', () => {
 });
 
 test('a search finds the title, the author and the text, and only where a word begins', async () => {
-  expect(await found(`${CATALOG}?q=zukvarn`)).toEqual(['norsk', 'english']);
-  expect(await found(`${CATALOG}?q=zorblad+zukvarn`)).toEqual(['norsk', 'english']);
-  expect(await found(`${CATALOG}?q=zukvarn+SAUEN`)).toEqual(['norsk']);
-  expect(await found(`${CATALOG}?q=zukvarn+skjultl`)).toEqual(['english']);
-  expect(await found(`${CATALOG}?q=zukvarn+ultlampe`)).toEqual([]);
+  expect(await found(`${CATALOG}?sprak=alle&q=zukvarn`)).toEqual(['norsk', 'english']);
+  expect(await found(`${CATALOG}?sprak=alle&q=zorblad+zukvarn`)).toEqual(['norsk', 'english']);
+  expect(await found(`${CATALOG}?sprak=alle&q=zukvarn+SAUEN`)).toEqual(['norsk']);
+  expect(await found(`${CATALOG}?sprak=alle&q=zukvarn+skjultl`)).toEqual(['english']);
+  expect(await found(`${CATALOG}?sprak=alle&q=zukvarn+ultlampe`)).toEqual([]);
   expect(await found(`${CATALOG}?q=%25`)).toEqual([]);
   expect(await found(`${CATALOG}/leseplaner?q=zukvarn`)).toEqual(['plan']);
 });
@@ -116,7 +116,7 @@ test('a book and a language leave only what has them, together with the search',
   expect(await found(`${CATALOG}/leseplaner?bok=mark`)).toEqual(['plan']);
   const body = await html(CATALOG);
   const choices = [...body.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]!);
-  for (const there of ['luk', 'joh', 'nb', 'en']) expect(choices).toContain(there);
+  for (const there of ['luk', 'joh', 'en', 'alle']) expect(choices).toContain(there);
   expect(choices).not.toContain('fi');
 });
 
@@ -177,13 +177,13 @@ const until = async (fn: () => boolean) => {
 
 test('the list answers while the reader types and chooses, and the address follows', async () => {
   await page.setViewport({ width: 390, height: 844, mobile: true });
-  await page.navigate(`${server.url}nb/manuskripter/katalog`);
+  await page.navigate(`${server.url}nb/manuskripter/katalog?sprak=alle`);
   await page.evaluate(() => {
     const field = document.querySelector<HTMLInputElement>('#catalog-search input')!;
     field.value = 'zukvarn';
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await until(() => document.querySelectorAll('.user-card').length === 2 && location.search === '?q=zukvarn');
+  await until(() => document.querySelectorAll('.user-card').length === 2 && location.search === '?q=zukvarn&sprak=alle');
   await page.evaluate(() => {
     const choice = document.querySelector<HTMLSelectElement>('[name=sprak]')!;
     choice.value = 'en';

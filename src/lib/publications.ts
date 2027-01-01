@@ -260,8 +260,13 @@ export interface CatalogSearch {
   q?: string;
   /** The number of a book of the Bible the entry has a reference to. */
   book?: number;
+  /** Bokmål and Nynorsk are one, and what does not say its language is always with (#686). */
   language?: string;
 }
+
+/** Who reads one of these reads the other. */
+const NORWEGIAN = ['nb', 'nn'];
+export const readWith = (language: string): string[] => (NORWEGIAN.includes(language) ? NORWEGIAN : [language]);
 
 /** `%` and `_` as they stand, in a LIKE. */
 const anything = (text: string) => text.replace(/[\\%_]/g, '\\$&');
@@ -274,7 +279,7 @@ function onlyAsked(sql: SQL, { q, book, language }: CatalogSearch) {
     ...(q?.trim() && words.length === 0 ? [sql`AND FALSE`] : []),
     ...words.map((word) => sql`AND p.words LIKE ${`% ${word}%`}`),
     ...(book ? [sql`AND p.books LIKE ${`%,${book},%`}`] : []),
-    ...(language ? [sql`AND p.language = ${language}`] : []),
+    ...(language ? [sql`AND (p.language IN ${sql(readWith(language))} OR p.language IS NULL)`] : []),
   ].reduce((all, one) => sql`${all} ${one}`, sql``);
 }
 
