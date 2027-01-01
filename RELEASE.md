@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — The choices of the catalogue in the open API
+
+**Behind the scenes**
+- The open API for the catalogue says which books and languages there is something for, so the apps can offer the same choices as the site.
+
 ## 2027-01-01 — Search the manuscripts and reading plans others have shared
 
 **New features**

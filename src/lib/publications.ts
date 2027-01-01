@@ -269,7 +269,9 @@ function onlyAsked(sql: SQL, { q, book, language }: CatalogSearch) {
 }
 
 /** The books and the languages there is something for, in the whole shelf. */
-export async function catalogChoices(dataType: Published): Promise<{ books: number[]; languages: string[] }> {
+export interface CatalogChoices { books: number[]; languages: string[] }
+
+export async function catalogChoices(dataType: Published): Promise<CatalogChoices> {
   const rows = (await getSql()`
     SELECT DISTINCT p.language, p.books FROM devotional_publications p
     JOIN sync_items i
@@ -377,9 +379,9 @@ async function openRows(publications: Publication[]): Promise<OpenPublication[]>
   }));
 }
 
-export async function openCatalog(page: number, asked: CatalogSearch = {}): Promise<{ items: OpenPublication[]; page: number; pageCount: number; total: number }> {
-  const catalog = await listCatalog(page, undefined, undefined, asked);
-  return { ...catalog, items: await openRows(catalog.items) };
+export async function openCatalog(page: number, asked: CatalogSearch = {}): Promise<{ items: OpenPublication[]; page: number; pageCount: number; total: number; choices: CatalogChoices }> {
+  const [catalog, choices] = await Promise.all([listCatalog(page, undefined, undefined, asked), catalogChoices('devotionals')]);
+  return { ...catalog, items: await openRows(catalog.items), choices };
 }
 
 export async function openPublication(slug: string): Promise<(OpenPublication & { content: string }) | null> {
