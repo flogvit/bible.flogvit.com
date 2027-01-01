@@ -5,6 +5,9 @@
 **New features**
 - Luther's Large Catechism of 1529, the whole book, in the language of today, in Bokmål, Nynorsk and English, translated by us from the German: the Ten Commandments, the Creed, the Lord's Prayer, baptism, the Lord's Supper and confession, as Luther explained them to people who wanted more than to learn them by heart. With Bible verses at each part, the German text at the foot, and the story of how it came to be.
 
+**Bug fixes**
+- Side by side no longer says that a confession is silent on a subject when it only has no part of its own about it. Luther's catechisms, for one, tell of the death of Jesus inside the creed.
+
 ## 2027-01-01 — The Westminster Confession
 
 **New features**
