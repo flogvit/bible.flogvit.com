@@ -18,10 +18,10 @@ const PUT = [[-176, -330, 0.5], [-96, -404, 0.42], [-20, -318, 0.34], [70, -430,
 const BEASTS = { lamb: [250, 74, 0.2, 0.6, 7], sheep: [-260, -122, 0.3, 0.78, 6], cow: [270, 98, 0.44, 0.94, 4, 50], goat: [-290, -112, 0.5, 0.86, 7, -150], lion: [-300, -92, 0.1, 0.72, 4], deer: [360, 54, 0.74, 1, 8, 50], giraffe: [-390, -86, 1, 1.3, 4, -90], elephant: [440, 130, 1, 1.3, 3, 120], bear: [-360, -140, 0.4, 0.9, 4, -200], fox: [440, 124, 0.08, 0.6, 7] };
 const ALL = Object.keys(BEASTS);
 const FISHES = row('fish', 9);
-const LAND = ['ridge-1', 'ridge-2', 'hill', 'deep', 'david', 'child', 'kid-s', ...ALL, 'asleep-1', 'asleep-2', 'asleep-3', ...row('bird', 4)];
+const LAND = ['ridge-1', 'ridge-2', 'foot', 'hill', 'deep', 'david', 'child', 'kid-s', ...ALL, 'asleep-1', 'asleep-2', 'asleep-3', ...row('bird', 4)];
 
 export const cast = {
-  'ridge-1': { is: 'psalm-23/ridge-1', behind: true, over: -2, sharp: 0.4, travels: 350 }, 'ridge-2': { is: 'psalm-23/ridge-2', behind: true, over: -1, sharp: 0.5, travels: 350 }, hill: { behind: true, over: 1, sharp: 0.7, travels: 350 }, deep: { behind: true, over: 7, sharp: 0.5, travels: 430 },
+  'ridge-1': { is: 'psalm-23/ridge-1', behind: true, over: -2, sharp: 0.4, travels: 350 }, 'ridge-2': { is: 'psalm-23/ridge-2', behind: true, over: -1, sharp: 0.5, travels: 350 }, foot: { behind: true, over: -2, sharp: 0.3, travels: 350 }, hill: { behind: true, over: 1, sharp: 0.7, travels: 350 }, deep: { behind: true, over: 7, sharp: 0.5, travels: 430 },
   space: { behind: true, over: -210, lit: true, sharp: 0.5 }, band: { behind: true, over: -200, lit: true, sharp: 0.4, travels: 680 }, ...each(SKY, (i) => (i ? { like: 'st-1', limbs: true, behind: true, over: -7, lit: true } : { is: 'day-4/star-1', behind: true, over: -7, lit: true })), moon: { is: 'day-4/moon', behind: true, over: -6, lit: true },
   david: { is: { plays: 'david.sit+harp:curls,bare', rests: 'david.sit:curls,bare' }, over: 5, shadow: 46 }, notes: { is: '#notes', over: 6, lit: true }, child: { is: { runs: 'child2.childrun', stands: 'child2.child', lifts: 'child2.childup', holds: 'child2.childhold' }, over: 6, shadow: 20, sharp: 1.2 }, crown: { over: 8, lit: true, sharp: 1.3 },
   mother: { is: { walks: 'woman3.hold+baby', sits: 'woman3.sit+baby' }, over: 4, shadow: 28 }, ...each(KIDS, (i) => ({ is: { runs: ['girl.childrun', 'child.childrun', 'girl2.childrun'][i], lifts: ['girl.childup', 'child.childup', 'girl2.childup'][i] }, over: 5, shadow: 18 })), dome: { over: 3, lit: true, sharp: 0.9 }, ...each(SPARKS, (i) => (i ? { like: 'spark-1', over: 9, lit: true } : { over: 9, lit: true })),
@@ -32,7 +32,7 @@ export const cast = {
 };
 
 export const first = {
-  'ridge-1': { dx: -40, z: 2.3 }, 'ridge-2': { z: 1 }, hill: { y: HILL, z: 0.26 }, deep: { y: 128, z: 0.16 }, space: { z: 0.95, show: 0 }, band: { y: -330, z: 0.9, show: 0 }, ...each(SKY, (i) => ({ dx: PUT[i][0], y: PUT[i][1], z: 0.86, size: 0.02, show: 0 })), moon: { dx: 118, y: -470, z: 0.85, size: 0.8, show: 0 },
+  'ridge-1': { dx: -40, z: 2.3 }, 'ridge-2': { z: 1 }, foot: { z: 1 }, hill: { y: HILL, z: 0.26 }, deep: { y: 128, z: 0.16 }, space: { z: 0.95, show: 0 }, band: { y: -330, z: 0.9, show: 0 }, ...each(SKY, (i) => ({ dx: PUT[i][0], y: PUT[i][1], z: 0.86, size: 0.02, show: 0 })), moon: { dx: 118, y: -470, z: 0.85, size: 0.8, show: 0 },
   david: { dx: -46, y: HILL + 6, z: 0.25, pose: 'plays' }, notes: { dx: -20, y: -130, z: 0.24, size: 0.4, show: 0 }, child: { dx: 250, z: 0.24, face: -1, pose: 'runs' }, crown: { show: 0 }, 'crown/shine': { show: 0 }, ...each(CROWNS, (i) => ({ y: -330 - 20 * (i % 3), show: 0 })),
   mother: { dx: -250, z: 0.34, pose: 'walks' }, ...each(KIDS, (i) => ({ dx: [290, 330, -300][i], z: [0.27, 0.3, 0.32][i], face: [-1, -1, 1][i], pose: 'runs' })), dome: { y: HILL + 16, z: 0.29, size: 1, tall: 1.28 }, 'dome/fill': { show: 0 }, ...each(BRICKS, () => ({ size: 0.2, show: 0 })), ...each(SPARKS, () => ({ z: 0.22, size: 0.4, show: 0 })),
   ...each(FOES, (i) => ({ dx: [-270, 280, -330, 340][i], z: [0.27, 0.27, 0.34, 0.34][i], face: [1, -1, 1, -1][i], pose: 'comes' })), globe: { z: 0.24, show: 0 }, he: { z: 0.23, show: 0 },
@@ -44,7 +44,7 @@ export const first = {
 export const beats = [
   // «Lord, our Lord, how majestic is your name in all the earth! You have set your glory in the heavens.»
   { verse: '19.8.1-2', lasts: 17, cues: [
-    ['ridge-1 ridge-2 hill', 0, 0.5, { up: 1 }], ['david child', 0, 0, { up: 1 }], ['notes', 0, 0, { up: 1 }], ['child', 1, 3.6, { dx: 30 }, 'even'], ['child', 4.6, 0, { pose: 'stands' }], ['sky', 1.6, 4, 'evening'], ['band', 0, 0, { up: 1 }], ['sky', 6.6, 4, 'starry'], ['band', 10.4, 3.4, { show: 1 }], ['child', 11, 0, { pose: 'lifts' }], ['child', 15.4, 0, { pose: 'stands' }], ['notes', 15, 0, { up: 0 }],
+    ['ridge-1 ridge-2 foot hill', 0, 0.5, { up: 1 }], ['david child', 0, 0, { up: 1 }], ['notes', 0, 0, { up: 1 }], ['child', 1, 3.6, { dx: 30 }, 'even'], ['child', 4.6, 0, { pose: 'stands' }], ['sky', 1.6, 4, 'evening'], ['band', 0, 0, { up: 1 }], ['sky', 6.6, 4, 'starry'], ['band', 10.4, 3.4, { show: 1 }], ['child', 11, 0, { pose: 'lifts' }], ['child', 15.4, 0, { pose: 'stands' }], ['notes', 15, 0, { up: 0 }],
   ] },
   // «Through the praise of children and infants you have established a stronghold against your enemies, to silence the foe and the avenger.»
   { verse: '19.8.3', lasts: 15.4, cues: [
@@ -109,7 +109,7 @@ export function moves({ time, beat, since, of, during }) {
   const e = out(beat, since);
   if (e > 0) {
     const size = Math.exp(Math.log(9) + e * Math.log(0.86 / 9)); const top = HILL * (1 - e) - 226 * e;
-    for (const name of ['hill', 'david', 'child', 'ridge-2', 'ridge-1']) { const it = of(name); const k = size / 9; it.size *= k; it.dx *= k; it.y = top + (it.y - HILL) * k + 260 * (name.startsWith('ridge') ? e : 0); it.show *= Math.max(0, 1 - e * 2.6); }
+    for (const name of ['hill', 'david', 'child', 'foot', 'ridge-2', 'ridge-1']) { const it = of(name); const k = size / 9; it.size *= k; it.dx *= k; it.y = top + (it.y - HILL) * k + 260 * (/^(ridge|foot)/.test(name) ? e : 0); it.show *= Math.max(0, 1 - e * 2.6); }
     of('space').show = Math.min(1, e * 3); Object.assign(of('globe'), { y: top + 120 * size, size, show: Math.min(1, e * 3.2) }); of('globe/ball').turn = 7 * e;
     Object.assign(of('he'), { y: top - 2, size: 0.5 + 0.1 * swing(time, 2.6), show: Math.min(1, Math.max(0, e * 3 - 1)) });
   } else for (const name of ['globe', 'he', 'space']) of(name).show = 0;
