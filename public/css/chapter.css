@@ -145,9 +145,11 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 /* The words stand beside the picture, and go on below it. */
 .rd-panel .fl-item:has(> .person-frame) { display: flow-root; }
 .rd-panel .fl-item > .person-frame { float: left; margin: 2px 12px 6px 0; }
+.rd-places li { border: 0; }
+.rd-places a { padding: 8px 0; font-weight: 400; overflow-wrap: anywhere; min-width: 0; }
 .rd-list a:hover { color: var(--accent); }
 .rd-list-note { margin: 0; font-size: 0.875rem; color: var(--ink-2); }
-.rd-refs { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; }
+.rd-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 0; }
 .rd-refs a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--accent); }
 .rd-contribute { margin-top: 6px; }
 

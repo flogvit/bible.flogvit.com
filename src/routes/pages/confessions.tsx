@@ -3,8 +3,8 @@
 
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
-import { getConfessions, SUBJECTS, TRADITIONS, type Confession, type ConfessionPart } from '../../lib/confessions.ts';
-import { CONFESSIONS_PATH, SIDE_BY_SIDE_PATH } from '../../lib/confessions-path.ts';
+import { getConfessions, isNamed, partId, SUBJECTS, TRADITIONS, type Confession, type ConfessionPart } from '../../lib/confessions.ts';
+import { CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, subjectPath } from '../../lib/confessions-path.ts';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { relFor } from '../../lib/crawl.ts';
 import { layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
@@ -19,6 +19,7 @@ import { Layout } from '../../views/layout.tsx';
 const r = new Hono<AppEnv>();
 const CSS = 'confessions.css';
 const partsOf = (c: Confession) => c.sections.flatMap((s) => s.parts);
+const subjectsIn = (all: Confession[]) => SUBJECTS.filter((subject) => all.some((c) => partsOf(c).some((p) => p.subject === subject)));
 const byTradition = (all: Confession[]) => TRADITIONS.map((tradition) => ({ tradition, own: all.filter((one) => one.tradition === tradition) })).filter(({ own }) => own.length);
 
 r.get(CONFESSIONS_PATH, async (c) => {
@@ -38,6 +39,12 @@ r.get(CONFESSIONS_PATH, async (c) => {
             </div>
           </section>
         ))}
+        <section class="fl-section">
+          <h2 class="fl-section-title">{t('conf.subjects')}</h2>
+          <div class="fl-chips cf-subjects">
+            {subjectsIn(all).map((subject) => <a class="fl-chip" href={lhref(subjectPath(subject))}>{t(`conf.about.${subject}`)}</a>)}
+          </div>
+        </section>
       </div>
     </Layout>,
   );
@@ -76,8 +83,9 @@ const atOnce = (runs: ConfessionPart[][]) => {
   return n < 0 ? runs.length : n;
 };
 
-function Said({ runs }: { runs: ConfessionPart[][] }) {
-  return <>{runs.map((run) => <><Above part={run[0]!} /><p>{run.map((p) => p.text).join(' ')}</p>{run.map((p) => <West part={p} />)}</>)}</>;
+/** `verses`: those of each run, where the page has them. */
+function Said({ runs, verses }: { runs: ConfessionPart[][]; verses?: Passage[][] }) {
+  return <>{runs.map((run, i) => <><Above part={run[0]!} /><p>{run.map((p) => p.text).join(' ')}</p>{run.map((p) => <West part={p} />)}{verses && <Verses texts={verses[i]!} />}</>)}</>;
 }
 
 /** How many stand beside each other at first. */
@@ -142,6 +150,50 @@ r.get(SIDE_BY_SIDE_PATH, async (c) => {
   );
 });
 
+/** One subject, and what each of them says about it, the oldest first (#676). */
+r.get(subjectPath(':emne'), async (c) => {
+  const t = tFor(c);
+  const all = await getConfessions();
+  const subjects = subjectsIn(all);
+  const subject = subjects.find((s) => s === c.req.param('emne'));
+  if (!subject) return c.notFound();
+  const read = await chapterReader();
+  const said = await Promise.all(all.map((one) => ({ one, runs: texts(one, subject) })).filter(({ runs }) => runs.length).map(async ({ one, runs }) => ({
+    one, runs, verses: await Promise.all(runs.map((run) => passages(run.flatMap((p) => p.verses), read))), open: atOnce(runs),
+  })));
+  const name = t(`conf.about.${subject}`);
+  const lang = all[0]!.language === layoutProps(c).locale ? undefined : all[0]!.language;
+  const entries = said.map(({ one }) => ({ id: one.id, title: one.title }));
+  const next = subjects[(subjects.indexOf(subject) + 1) % subjects.length]!;
+
+  return c.html(
+    <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.confessions, title: name, back: { href: CONFESSIONS_PATH, label: t('conf.name') } })}
+      wide title={`${t('conf.aboutTitle', { subject: name })} — FLOGVIT.bible`} description={t('conf.aboutMeta', { subject: name, n: said.length })} styles={[...DETAIL_STYLES, CSS]} scripts={[...DETAIL_SCRIPTS, CONTENTS_JS]}>
+      <div class="dt-page cf-page cf-subject">
+        <div class="dt-head"><p class="dt-facts">{t('conf.aboutLead')}{lang && ` ${t('conf.notOwn')}`}</p></div>
+        <div class="dt-main">
+          <ContentsBar name={name} entries={entries} lang={lang} aside />
+          {said.map(({ one, runs, verses, open }) => (
+            <section class="dt-part cf-cell" id={one.id}>
+              <h2 lang={lang}><a href={lhref(`${CONFESSIONS_PATH}/${one.id}#${subject}`)}>{one.title}</a></h2>
+              <p class="cf-when" lang={lang}>{one.when}</p>
+              <div lang={lang}><Said runs={runs.slice(0, open)} verses={verses.slice(0, open)} /></div>
+              {runs.length > open && <details class="cf-more"><summary>{t('conf.more')}</summary><div lang={lang}><Said runs={runs.slice(open)} verses={verses.slice(open)} /></div></details>}
+            </section>
+          ))}
+        </div>
+        <aside class="dt-aside"><ContentsAside entries={entries} lang={lang} /></aside>
+        <div class="dt-foot">
+          <div class="fl-list cf-compare">
+            <LinkRow path={SIDE_BY_SIDE_PATH} name={t('conf.side')} line={t('conf.sideLead')} />
+            <LinkRow path={subjectPath(next)} name={t(`conf.about.${next}`)} line={t('conf.nextSubject')} />
+          </div>
+        </div>
+      </div>
+    </Layout>,
+  );
+});
+
 /** A confession with more sections than this has its contents at hand, and how it came to be stands above the text, and can be folded. */
 const MANY = 6;
 
@@ -169,10 +221,8 @@ r.get(`${CONFESSIONS_PATH}/:id`, async (c) => {
   const first = new Map(partsOf(one).toReversed().map((p) => [p.subject, p.text]));
   const lang = one.language === layoutProps(c).locale ? undefined : one.language;
   const long = sections.length > MANY;
-  /** A number alone, as «3.1», is no name to find anything by. */
-  const named = (heading?: string) => heading !== undefined && /\p{L}/u.test(heading);
-  const entries: Entry[] = sections.map((s) => ({
-    id: s.id, title: s.title, within: s.parts.flatMap((p, i) => (named(p.heading) ? [{ id: `${s.id}-${i + 1}`, title: p.heading! }] : [])),
+  const entries: Entry[] = sections.map((s, i) => ({
+    id: s.id, title: s.title, within: s.parts.flatMap((p, j) => (isNamed(p.heading) ? [{ id: partId(i, j), title: p.heading! }] : [])),
   }));
 
   return c.html(
@@ -191,11 +241,11 @@ r.get(`${CONFESSIONS_PATH}/:id`, async (c) => {
               <ContentsBar name={one.title} entries={entries} lang={lang} aside />
             </>
           )}
-          {sections.map((s) => {
-            const parts = s.parts.map((p, i) => (
+          {sections.map((s, i) => {
+            const parts = s.parts.map((p, j) => (
               <div class={p.question && !p.heading ? 'cf-part is-answer' : 'cf-part'} id={p.subject && first.get(p.subject) === p.text ? p.subject : undefined}>
-                <Above part={p} id={named(p.heading) ? `${s.id}-${i + 1}` : undefined} />
-                <p class="cf-text">{p.text}</p>
+                <Above part={p} id={p.heading ? partId(i, j) : undefined} />
+                <p class="cf-text" id={p.heading ? undefined : partId(i, j)}>{p.text}</p>
                 <West part={p} />
                 <Verses texts={p.texts} />
               </div>

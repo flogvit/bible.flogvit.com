@@ -22,6 +22,11 @@ about the same subject (`?med=<id>,<id>` chooses; an address with it is `noindex
   chosen speaks of gets the width of a page (`is-alone`).
 - Short sentences on one subject are read as one text there, and a paragraph longer than `PARAGRAPH` stands by
   itself. What a column holds beyond `AT_ONCE` letters is folded under `conf.more`.
+- **Beside the Bible** (#675): a verse and a chapter have a row with the sentences that refer to them (`citedOn()`,
+  `src/views/cited.tsx`), and a theme a link to its subject (`THEME_SUBJECT`). Only in the language itself: no English
+  sentences in a German chapter. Each sentence has an address, `partId()`: `#del-2-1`.
+- **One subject** (#676): `/bekjennelser/om/<subject>` has what each says, the oldest first, with its verses. No summary
+  of ours, and no verdict. A new subject gets its page, its place in the list and in the sitemaps by itself.
 - **The contents of a long one** (more than `MANY` sections, #694) are in a bar that stays at the top while one
   reads, and beside the text on a wide screen; how it came to be then stands above the text, open, and can be folded. Side by side has its
   subjects in the same bar. `src/views/contents-bar.tsx` and `public/js/contents-bar.js` know nothing of confessions:
