@@ -6,6 +6,11 @@
 - The list of important words has a search and a row of letters, and begins with the words most used in the chapters.
 - An important word that is a person leads to the page of that person.
 
+## 2027-01-01 — Every chapter says which verse its drawing is from
+
+**Polish**
+- The drawing at the top of a chapter now says which verse it is from, in the same small button as on the pages of the stories and topics. Press it to go to the verse.
+
 ## 2027-01-01 — Topics kept when you leave a page at once
 
 **Bug fixes**

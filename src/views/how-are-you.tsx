@@ -12,7 +12,7 @@ import { HOW_ARE_YOU_PATH, withoutHeading, withoutLooseMarks, type Answer, type 
 import { lhref } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { Cover, titleLength, type BandProps, type DrawnBand } from './cover.tsx';
+import { Cover, Drawn, titleLength, type BandProps, type DrawnBand } from './cover.tsx';
 import { Icon } from './icons.tsx';
 import { sceneBand, storyBand, StoryPicture } from './story.tsx';
 import { themeBand, ThemePicture } from './theme.tsx';
@@ -105,24 +105,18 @@ function View({ id, book, band, first, children }: { id: string; book: number; b
   );
 }
 
-function OnDrawing({ from: [book, chapter, start, end], label }: { from: [number, number, number?, number?]; label: string }) {
-  return (
-    <p class="band-drawn">
-      <a href={lhref(verseUrl(getBookInfoById(book)!.short_name, chapter, start, end))}>
-        {label} {verseRefLabel(book, chapter, start, end)}
-      </a>
-    </p>
-  );
-}
+const OnDrawing = ({ from: [book, chapter, start, end] }: { from: [number, number, number?, number?] }) => (
+  <Drawn href={lhref(verseUrl(getBookInfoById(book)!.short_name, chapter, start, end))} verse={verseRefLabel(book, chapter, start, end)} />
+);
 
-function answerBand(answer: Answer, onDrawing: string): DrawnBand {
+function answerBand(answer: Answer): DrawnBand {
   const [kind, id] = answer.picture.split(':') as [string, string];
   if (kind === 'story') return storyBand(id, answer.verse[0]);
   if (kind === 'moment') return sceneBand('moments', id, answer.verse[0]);
   if (kind === 'theme') return themeBand(id, answer.verse[0]);
   if (kind === 'weather') {
     return id === 'light'
-      ? { book: LIGHT, art: weatherBand(id), children: <OnDrawing from={[HOUSE, 7, 24, 25]} label={onDrawing} /> }
+      ? { book: LIGHT, art: weatherBand(id), children: <OnDrawing from={[HOUSE, 7, 24, 25]} /> }
       : { book: 58, art: weatherBand(id) };
   }
   const from = answer.drawnFrom!;
@@ -130,7 +124,7 @@ function answerBand(answer: Answer, onDrawing: string): DrawnBand {
     book: from[0],
     night: answer.night,
     art: wide(' scene', raw(symbolsIn('answers').get(`answer-${id}`)?.inside ?? '')),
-    children: <OnDrawing from={from} label={onDrawing} />,
+    children: <OnDrawing from={from} />,
   };
 }
 
@@ -251,9 +245,9 @@ function MoreRow({ row, words }: { row: Row; words: Texts['words'] }) {
   );
 }
 
-function AnswerView({ answer, texts, onDrawing }: { answer: Answer; texts: Texts; onDrawing: string }) {
+function AnswerView({ answer, texts }: { answer: Answer; texts: Texts }) {
   const { words } = texts;
-  const { book, ...band } = answerBand(answer, onDrawing);
+  const { book, ...band } = answerBand(answer);
   const sky = texts.skies[answer.sky]!;
   const alone = Object.values(texts.answers).filter((a) => a.sky === answer.sky).length === 1;
   const verse = withoutLooseMarks(withoutHeading(answer.quote.verses.map((v) => v.text).join(' ')));
@@ -300,7 +294,7 @@ function AnswerView({ answer, texts, onDrawing }: { answer: Answer; texts: Texts
 }
 
 /** Every part of the page, of which one is shown. */
-export function HowAreYou({ texts, answers, onDrawing }: { texts: Texts; answers: Answer[]; onDrawing: string }) {
+export function HowAreYou({ texts, answers }: { texts: Texts; answers: Answer[] }) {
   const { words, skies } = texts;
   const under = (id: string) => answers.filter((a) => a.sky === id);
   /** A sky with one answer leads straight to it. */
@@ -369,7 +363,7 @@ export function HowAreYou({ texts, answers, onDrawing }: { texts: Texts; answers
           </View>
         ))}
       {answers.map((answer) => (
-        <AnswerView answer={answer} texts={texts} onDrawing={onDrawing} />
+        <AnswerView answer={answer} texts={texts} />
       ))}
       <View id="today" book={LIGHT} band={<HyBand title={words.today} back={{ to: lhref('/'), label: words.frontPage }} art={weatherBand('light')} />}>
         <div class="hy-page">

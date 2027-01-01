@@ -73,7 +73,7 @@ describe('on the pages', () => {
       expect(page, locale).toMatch(/<html[^>]* book-29"/);
       const band = page.slice(page.indexOf('<header class="band'), page.indexOf('</header>', page.indexOf('<header class="band')));
       expect(band, locale).toContain(themeDrawing('omvendelse'));
-      expect(band, locale).toMatch(new RegExp(`<a href="/${locale}/[^"/]+/2#v12-13">[^<]+ 2[:,.]12.13</a>`));
+      expect(band, locale).toMatch(new RegExp(`<a href="/${locale}/[^"/]+/2#v12-13">[^<]+\\s2[:,.]12.13</a>`));
       expect(band, locale).toContain(DICTIONARIES[locale]['pe.onDrawing']);
     }
   });

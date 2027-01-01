@@ -6,12 +6,12 @@ import { raw } from 'hono/html';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { chapterPicture, pictureBox, pictureSvg } from '../lib/chapter-pictures.ts';
 import { PAGE_BOOK } from '../lib/covers.ts';
-import { lhref, tCtx } from '../lib/i18n.ts';
+import { lhref } from '../lib/i18n.ts';
 import { recipe } from '../lib/person-pictures.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { scenePicture, sceneSvg, type SceneKind } from '../lib/story-pictures.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { CoverArt, type DrawnBand } from './cover.tsx';
+import { CoverArt, Drawn, type DrawnBand } from './cover.tsx';
 import { GroupPicture } from './person.tsx';
 import { verseUrl } from './verse-display.tsx';
 
@@ -67,11 +67,7 @@ export function sceneBand(kind: SceneKind, id: string, book: number): DrawnBand 
     ),
     // One story (Susanna) is in no book we have: a picture, and no verse to go to.
     children: chapter && verse && (
-      <p class="band-drawn">
-        <a href={lhref(verseUrl(getBookInfoById(from)!.short_name, chapter, verse, end))}>
-          {tCtx()('pe.onDrawing')} {verseRefLabel(from, chapter, verse, end)}
-        </a>
-      </p>
+      <Drawn href={lhref(verseUrl(getBookInfoById(from)!.short_name, chapter, verse, end))} verse={verseRefLabel(from, chapter, verse, end)} />
     ),
   };
 }
