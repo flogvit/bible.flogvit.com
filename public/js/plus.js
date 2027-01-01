@@ -39,6 +39,8 @@ const GATED_KEYS = [
   'bible-topics',
   'bible-verse-lists',
   'bible-devotionals',
+  'bible-collections',
+  'bible-collection-places',
   'bible-reading-plans',
   'bible-verse-versions',
   'bible-reading-position',
