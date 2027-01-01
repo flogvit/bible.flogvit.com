@@ -17,7 +17,7 @@ import { BESIDE, bookOf, STOPS } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
 import { byHand, mark } from '../scripts/tale-drawings.ts';
 // @ts-expect-error — shared client module without types
-import { lanesOf, valueAt } from '../public/js/walk-tale.js';
+import { awayOf, lanesOf, valueAt } from '../public/js/walk-tale.js';
 // @ts-expect-error — shared client module without types
 import { PACE, SKIES } from '../public/js/walk-world.js';
 import { Chrome, type Page } from './chrome-cdp.ts';
@@ -276,6 +276,18 @@ describe('the clock', () => {
   });
   test('a name changes at once', () => {
     expect([4.9, 5].map((time) => at('sky', time))).toEqual([0, 'night']);
+  });
+
+  // On a phone they are out of the picture. A wide screen shows where they stand.
+  test('who has gone out of a phone is gone on a wide screen, and who is to come is not there yet', () => {
+    const told = { cast: {}, first: { guest: { dx: 320 }, tree: { dx: 320 } }, beats: [{ verse: '1.1.1', lasts: 20, cues: [['guest', 2, 3, { dx: 0 }, 'even'], ['guest', 10, 3, { dx: -320 }, 'even']] }] };
+    const made = lanesOf(told) as { lanes: Lane[] };
+    const away = (name: string, time: number) => { const lane = awayOf({ ...made, tale: told }, name, 30); return lane && valueAt(lane, time); };
+    expect([0, 1.9, 2.5, 6, 9.9, 13.5, 20].map((time) => away('guest', time))).toEqual([1, 1, 0, 0, 0, 1, 1]);
+    // It fades once it is out of a phone's picture, and not before: at 11.5 it is half way there.
+    expect(away('guest', 11.5)).toBe(0);
+    // What stands at the side all the time, and never moves, is part of the place.
+    expect(away('tree', 5)).toBeNull();
   });
 });
 

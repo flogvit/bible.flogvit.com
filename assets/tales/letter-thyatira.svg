@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- The morning star. bun scripts/tale-drawings.ts letter-thyatira puts it with the rest. -->
+<g id="morningstar">
+  <g data-part="glow" data-at="0 0"><circle cx="0" cy="0" r="120" fill="#fff6d0" opacity="0.12"/><circle cx="0" cy="0" r="80" fill="#fff6d0" opacity="0.18"/><circle cx="0" cy="0" r="46" fill="#fff6d0" opacity="0.3"/></g>
+  <g data-part="star" data-at="0 0"><path d="M0 -62L9 -12L58 0L9 12L0 62L-9 12L-58 0L-9 -12Z" fill="#fff6d0"/><path d="M0 -30L20 -20L30 0L20 20L0 30L-20 20L-30 0L-20 -20Z" fill="#ffe49a" opacity=".8"/><circle cx="0" cy="0" r="11" fill="#ffffff"/></g></g>
+</svg>

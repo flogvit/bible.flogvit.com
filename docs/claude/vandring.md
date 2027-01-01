@@ -46,6 +46,10 @@ and what its story is about, is in `vandring-historier.md`.
   `acts('peter', 'stands walks asks=plead+jar')` is somebody with his poses: the words are what the cues say, each has
   the pose it is drawn with unless one follows `=`, and `+` puts something in his hand. `limbs('heap/h', 6)` is
   `heap/h1` to `heap/h6`.
+  The visions share more than that. `throneCast(drawn)`, `throneFirst(dark)` and `throneMoves(of, time)` are the throne
+  room of Revelation with the elders, the four beings and the torches, and `bowDown(at, down)` has them all fall down and
+  get up. `chariotMoves(of, time)` moves the chariot of `ezekiel-wheels`, and `trots(of, time, 'steed-red')` a horse.
+  `beats.map((beat) => brisk(0.85, beat))` tells a whole story faster, when there is more in it than 75 seconds hold.
   It also has what several stories share: the city of Jericho, and for the days of creation the thread with a bead for
   each day (`days`), the world the third day left (`made`), and the animals and the two (`living`).
 - `bun scripts/tale-pictures.ts <stop>` shows it as pictures, on a phone, a wide screen and a phone on its side, and with
@@ -123,6 +127,12 @@ given, a cow that is eaten) has the same `x` as it and another `dx`: `x` is wide
 miss each other. All drawings lie in one order, 1000 less a hundred times `z`, plus `over`. A wall at .34 with someone
 at .4 in front of it needs `over: -20`, and who is seen through a hole in a wall stands behind it. Every name in
 `first` stands alone, and everyone in `cast` has an `up` somewhere.
+
+**Who leaves, and who comes.** A phone shows 152 to each side, so one who goes to `dx: 300` has left it, and on a wide
+screen stands there with one foot in the air. With `export const clears = true;` the engine lets everyone who has
+gone out of a phone's picture fade away on a wide screen too, and shows nobody who waits there to come in (`awayOf` in
+`walk-tale.js`). Every new story has it. Those without were made before it, and it is not to be given to one of them
+without looking at it on a wide screen: what fades may have been meant to stand there.
 
 **Where the eye is.** The land meets the sky 260 above the ground, near and far, and a grown man at `z` 0 is 150 high.
 What is lower than the eye climbs towards that line the further off it stands, and what is higher sinks towards it. To

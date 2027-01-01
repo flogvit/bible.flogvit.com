@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- A hot spring, a cold one, the basin between them, and a mirror. bun scripts/tale-drawings.ts letter-laodicea puts it with the rest. -->
+<g id="hotspring">
+  <g data-part="all" data-at="0 0"><path d="M-70 0C-80 -30 -60 -60 -30 -74C0 -84 40 -76 56 -50C70 -28 70 -10 64 0Z" fill="#e9e2d4"/><path d="M10 -80C36 -76 56 -56 62 -34C68 -18 68 -8 64 0H24C40 -30 36 -62 10 -80Z" fill="#cfc6b4"/><ellipse cx="-4" cy="-72" rx="30" ry="8" fill="#7fd0d0"/><path d="M-20 -68C-24 -40 -16 -20 -22 0H6C2 -20 6 -44 8 -68Z" fill="#8fd8d6"/></g>
+  <g data-part="steam" data-at="0 -80"><circle cx="-16" cy="-92" r="14" fill="#ffffff" opacity=".7"/><circle cx="4" cy="-106" r="18" fill="#ffffff" opacity=".7"/><circle cx="-8" cy="-130" r="22" fill="#ffffff" opacity=".7"/><circle cx="14" cy="-152" r="26" fill="#ffffff" opacity=".7"/><circle cx="-4" cy="-184" r="30" fill="#ffffff" opacity=".7"/></g></g>
+<g id="coldspring">
+  <g data-part="all" data-at="0 0"><path d="M-64 0C-70 -40 -40 -90 0 -128C30 -96 66 -44 70 0Z" fill="#8b9aa5"/><path d="M0 -128C30 -96 66 -44 70 0H26C34 -40 24 -90 0 -128Z" fill="#71808b"/><path d="M0 -128L-26 -98L-12 -102L0 -92L14 -104L24 -99Z" fill="#f4f8fa"/><path d="M-16 -60C-20 -36 -10 -20 -18 0H12C8 -20 10 -40 10 -60Z" fill="#bfe3ee"/><ellipse cx="-3" cy="-60" rx="14" ry="4" fill="#d9f0f6"/></g>
+  <g data-part="ice" data-at="0 -90"><path d="M-52 -110h16M-44 -118v16M-50 -116l12 12M-38 -116l-12 12" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 -126h16M44 -134v16M38 -132l12 12M50 -132l-12 12" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 -74h16M62 -82v16M56 -80l12 12M68 -80l-12 12" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-70 -66h16M-62 -74v16M-68 -72l12 12M-56 -72l-12 12" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="basin">
+  <g data-part="all" data-at="0 0"><path d="M-60 -34L-46 0H46L60 -34Z" fill="#c8bba1"/><path d="M4 -34L2 0H46L60 -34Z" fill="#a9997c"/><ellipse cx="0" cy="-34" rx="60" ry="12" fill="#d9cdb4"/><ellipse cx="0" cy="-33" rx="50" ry="8.6" fill="#9fb0a0"/></g></g>
+<g id="mirror">
+  <g data-part="all" data-at="0 0"><rect x="-36" y="-168" width="72" height="150" rx="34" fill="#b8863c"/><rect x="-29" y="-161" width="58" height="136" rx="27" fill="#cfe0e6"/><path d="M-20 -140L6 -158M-22 -116L18 -148" fill="#ffffff"/><path d="M-18 -130L4 -150M-20 -108L14 -142" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-26 -18H26L34 0H-34Z" fill="#8a5f2c"/></g></g>
+</svg>

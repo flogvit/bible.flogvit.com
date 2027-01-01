@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- The bronze altar, and what the man in linen has at his side. bun scripts/tale-drawings.ts man-in-linen puts it with the rest. -->
+<g id="inkcase">
+  <g data-part="all" data-at="0 0"><rect x="-16" y="-10" width="32" height="20" rx="4" fill="#7a4f2c"/><rect x="0" y="-10" width="16" height="20" rx="4" fill="#5f3c20"/><rect x="-12" y="-18" width="5" height="14" fill="#e9d9b0"/><rect x="-3" y="-22" width="5" height="18" fill="#f3e6c2"/><circle cx="9" cy="-3" r="4.5" fill="#1f1a22"/></g></g>
+<g id="bronzealtar">
+  <g data-part="all" data-at="0 0"><path d="M-62 0L-56 -66H56L62 0Z" fill="#b27a3a"/><path d="M0 -66H56L62 0H0Z" fill="#965f28"/><rect x="-64" y="-76" width="128" height="12" fill="#c88f4a"/><rect x="0" y="-76" width="64" height="12" fill="#a9743a"/><path d="M-62 -76L-54 -96L-46 -76Z" fill="#c88f4a"/><path d="M46 -76L54 -96L62 -76Z" fill="#c88f4a"/><path d="M-50 -44H50M-54 -22H54" fill="none" stroke="#8a5624" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="fire" data-at="0 -76"><path d="M-26 -76C-34 -100 -14 -106 -12 -124C0 -114 0 -102 8 -98C12 -110 20 -116 18 -130C38 -112 38 -88 28 -76Z" fill="#ee7b2e"/><path d="M-12 -76C-16 -90 -4 -96 -2 -106C8 -96 16 -88 14 -76Z" fill="#ffd978"/></g></g>
+</svg>

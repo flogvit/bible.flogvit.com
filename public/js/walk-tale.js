@@ -39,7 +39,7 @@ const EASE = {
  * `steps` is one who walks (1), `jumps` how high one goes up and down who is glad, and `sways`
  * how many degrees the wind moves it.
  */
-const LIES = { x: 0, dx: 0, y: 0, z: 0, up: 0, fall: 0, turn: 0, size: 1, wide: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0 };
+const LIES = { x: 0, dx: 0, y: 0, z: 0, up: 0, fall: 0, turn: 0, size: 1, wide: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0, away: 0 };
 /** `lean` is a step along the road. `zoom` comes closer to the one it looks `at`, so many points `up` from the ground. `far` is what stands far off along the road, `bare` a ground with nothing on it all the way out, and `parted` how far the sea has opened, where it does. */
 const WORLD = { lean: 0, shake: 0, night: 0, zoom: 1, at: '', up: 60, far: 1, bare: 0, parted: 1 };
 /** What is far away in little light: every colour becomes one of these, by how light it is. */
@@ -85,6 +85,49 @@ export function valueAt({ first, cues }, time) {
     else value = cue.over ? cue.from + (cue.to - cue.from) * cue.ease(Math.min((time - cue.at) / cue.over, 1)) : cue.to;
   }
   return value;
+}
+
+/**
+ * For a story that `clears`: whoever has gone out of the picture of a phone is gone on a wide screen as well,
+ * and whoever waits there to come in is not there yet. Without this they stand at the sides of a wide screen
+ * with one foot in the air. It is a lane like the others, from 0 (here) to 1 (away). `half` is half of how
+ * wide it is drawn.
+ */
+export function awayOf({ lanes, tale }, name, half) {
+  const lane = (key) => lanes.find((it) => it.name === name && it.key === key);
+  const [x, dx, z, size] = ['x', 'dx', 'z', 'size'].map(lane);
+  const cues = [...(x?.cues ?? []), ...(dx?.cues ?? [])];
+  if (!cues.some((cue) => cue.over)) return null;
+  const is = (it, key, time) => (it ? valueAt(it, time) : (tale.first?.[name]?.[key] ?? LIES[key]));
+  const out = (time) => {
+    const seen = sizeAt(is(z, 'z', time) + FLOOR);
+    return (Math.abs((is(x, 'x', time) * LEAST) / HALF + is(dx, 'dx', time)) - half * is(size, 'size', time)) * seen > LEAST;
+  };
+  const moves = [];
+  for (const { at, over } of cues.filter((cue) => cue.over).sort((a, b) => a.at - b.at)) {
+    const last = moves.at(-1);
+    if (last && at <= last[1]) last[1] = Math.max(last[1], at + over);
+    else moves.push([at, at + over]);
+  }
+  const away = { first: Number(out(0)), cues: [] };
+  const turns = (at, over, to) => {
+    const from = away.cues.at(-1)?.to ?? away.first;
+    if (from !== to) away.cues.push({ at, over, from, to, ease: EASE.even });
+  };
+  // Put somewhere else while nobody moves it.
+  const jumps = cues.filter((cue) => !cue.over && !moves.some(([from, to]) => cue.at > from && cue.at < to)).map((cue) => [cue.at, null]);
+  for (const [at, end] of [...moves, ...jumps].sort((a, b) => a[0] - b[0] || (a[1] === null ? -1 : 1))) {
+    if (end === null) turns(at, 0, Number(out(at)));
+    else {
+      turns(at, 0.35, 0);
+      if (!out(end)) continue;
+      // While it still moves, but not before a phone has lost sight of it.
+      let gone = end;
+      while (gone - 0.05 > Math.max(at, end - 0.5) && out(gone - 0.05)) gone -= 0.05;
+      turns(gone, 0.5, 1);
+    }
+  }
+  return away.first || away.cues.length ? away : null;
 }
 
 // ── The flats ──
@@ -267,6 +310,13 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
     // The drawings of a story far back are not kept: there may be many of them along the road.
     for (const other of stories.values()) if (Math.abs(other.stop.i - it.stop.i) > 3 && other.tale) Object.assign(other, { coming: null, tale: null, drawings: null, flats: null });
     it.flats = flatsOf(it.drawings, it.tale, far, near);
+    it.lanes = it.lanes.filter(({ key }) => key !== 'away');
+    for (const [name, flat] of it.tale.clears ? it.flats : []) {
+      if (flat.wide) continue;
+      const boxes = [...flat.parts.values()].flatMap(({ sheets }) => sheets.map(({ box }) => box));
+      const away = awayOf(it, name, (Math.max(...boxes.map(([x, , w]) => x + w)) - Math.min(...boxes.map(([x]) => x))) / 2);
+      if (away) it.lanes.push({ name, key: 'away', ...away });
+    }
     for (const { name, key, cues } of it.lanes) {
       const flat = it.flats.get(name);
       if (key !== 'up' || !flat) continue;
@@ -434,7 +484,8 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
       const lies = (1 - up) * 90 - now.fall * 90;
       const paper = Math.abs(lies) > 0.2 ? ` perspective(${Math.round(1500 * k)}px) rotateX(${turned(lies)})` : '';
       style(el, 'transform', `translate3d(${flat.x.toFixed(1)}px,${flat.y.toFixed(1)}px,0)${now.turn ? ` rotate(${turned(now.turn)})` : ''} scale(${(scale * now.wide * now.face).toFixed(4)},${scale.toFixed(4)})${paper}`);
-      const show = now.show * (1 - past) * (Math.abs(flat.x) > LEAST * k ? entered(flat) : 1);
+      flat.away = Math.max(now.away, on?.away ?? 0);
+      const show = now.show * (1 - past) * (1 - flat.away) * (Math.abs(flat.x) > LEAST * k ? entered(flat) : 1);
       style(el, 'opacity', show >= 0.995 ? '1' : show.toFixed(3));
       style(el, 'zIndex', String(Math.round(1000 - flat.z * 100) + (on ? 1 : 0) + flat.over));
       for (const { sheets, now: is } of flat.parts.values()) {
@@ -479,7 +530,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
     for (const flat of story.flats.values()) {
       const wide = story.tale.cast[flat.name]?.shadow;
       if (!wide || !flat.shown) continue;
-      const seen = Math.min(flat.up, 1) * flat.now.show * (1 - flat.now.fall) * Math.max(0, 1 + flat.now.y / 60);
+      const seen = Math.min(flat.up, 1) * flat.now.show * (1 - (flat.away ?? 0)) * (1 - flat.now.fall) * Math.max(0, 1 + flat.now.y / 60);
       ink.fillStyle = `rgba(10,8,16,${(0.26 * Math.min(1, light + 0.25) * seen).toFixed(3)})`;
       ink.beginPath();
       ink.ellipse(flat.x, flat.y - flat.now.y * size.k * flat.scale + 1, wide * size.k * flat.scale * flat.now.size, wide * 0.13 * size.k * flat.scale * flat.now.size, 0, 0, 7);
