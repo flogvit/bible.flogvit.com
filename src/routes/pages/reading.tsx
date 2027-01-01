@@ -21,8 +21,8 @@ import { StrongsText } from '../../views/strongs-text.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { OriginalVerseStrip, VerseView, verseUrl } from '../../views/verse-display.tsx';
 import { FELLES_CSS } from '../../views/felles.tsx';
-import { Band, CoverArt, banded } from '../../views/cover.tsx';
-import { ChapterArt, chapterNow } from '../../views/chapter-picture.tsx';
+import { Band, CoverArt, Drawn, banded } from '../../views/cover.tsx';
+import { ChapterArt, chapterDrawing } from '../../views/chapter-picture.tsx';
 import { bookMinutes, coverVerse, PAGE_BOOK } from '../../lib/covers.ts';
 import { minutesLabel } from '../../views/minutes.ts';
 import { Icon } from '../../views/icons.tsx';
@@ -975,6 +975,8 @@ r.get('/:book/:chapter', async (c) => {
   const props = layoutProps(c);
   const first = chapter === 1;
   const cover = coverVerse(book.id);
+  // The first chapter is the book, and has its cover.
+  const drawing = first ? null : chapterDrawing(book.id, data.verses);
   // Of a long book the minutes say nothing: nobody reads it in one go.
   const minutes = bookMinutes(book.id);
   const bookSize = [
@@ -1004,15 +1006,12 @@ r.get('/:book/:chapter', async (c) => {
           title={first ? bookName(book) : chapterName}
           heard={first ? '1' : undefined}
           sub={first ? bookSize : hint}
-          now={first ? undefined : chapterNow(book.id, data.verses)}
+          now={drawing?.now}
         >
-          <WatchStory stops={watch} named />
-          {first && (
-            <p class="band-from">
-              {t('cover.from')}{' '}
-              <a href={lhref(verseUrl(book.short_name, cover.chapter, cover.verse))}>{verseRefName(book.id, cover.chapter, cover.verse)}</a>
-            </p>
-          )}
+          <div class="band-side">
+            <WatchStory stops={watch} named />
+            {drawing ? drawing.drawn : <Drawn href={lhref(verseUrl(book.short_name, cover.chapter, cover.verse))} verse={verseRefLabel(book.id, cover.chapter, cover.verse)} />}
+          </div>
           <button type="button" class="rd-mode" data-reading-mode aria-pressed="false" aria-label={t('u.readingMode')} title={t('u.readingMode')}>
             <Icon name="book" size={21} />
             <Icon name="close" size={18} />

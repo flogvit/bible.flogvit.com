@@ -156,7 +156,7 @@ describe('on the pages', () => {
       expect(page, locale).toMatch(/<html[^>]* book-9"/);
       const band = page.slice(page.indexOf('<header class="band'), page.indexOf('</header>', page.indexOf('<header class="band')));
       expect(band, locale).toContain(inBand);
-      expect(band, locale).toMatch(new RegExp(`<a href="/${locale}/[^"/]+/17#v40-49">[^<]+ 17[:,.]40.49</a>`));
+      expect(band, locale).toMatch(new RegExp(`<a href="/${locale}/[^"/]+/17#v40-49">[^<]+\\s17[:,.]40.49</a>`));
       expect(band, locale).toContain(DICTIONARIES[locale]['pe.onDrawing']);
     }
     // A night in a gold book has colours of its own, and the words on it are light.

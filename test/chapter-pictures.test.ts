@@ -53,9 +53,9 @@ describe('the pictures', () => {
 describe('on the pages', () => {
   test('the picture says which verse it is from and leads there, in every language', async () => {
     for (const locale of LOCALES) {
-      const link = /<a class="band-now"[^>]*>/.exec(await html(`/${locale}/1mos/22`))?.[0];
-      expect(link, locale).toContain('href="#v13"');
-      expect(link, locale).toMatch(/aria-label="[^"]+ 22[,:]13"/);
+      const page = await html(`/${locale}/1mos/22`);
+      expect(/<a class="band-now"[^>]*>/.exec(page)?.[0], locale).toContain('href="#v13"');
+      expect(/<p class="band-drawn">([\s\S]*?)<\/p>/.exec(page)?.[1], locale).toMatch(/^<a href="#v13">[^<]+\s22[,:]13<\/a>$/);
     }
   });
 
@@ -71,6 +71,12 @@ describe('on the pages', () => {
       const page = await html(path);
       expect(page, path).toContain('class="art band-art"');
       expect(page, path).not.toContain('band-now');
+    }
+  });
+
+  test('the first chapter says where the cover is drawn from, and so does the chapter it is from (#642)', async () => {
+    for (const [path, href] of [['/nb/luk/1', '/nb/luk/15#v4'], ['/nb/luk/15', '#v4'], ['/nb/2mos/14', '#v']] as const) {
+      expect(/<p class="band-drawn"><a href="([^"]+)"/.exec(await html(path))?.[1], path).toStartWith(href);
     }
   });
 
@@ -106,6 +112,7 @@ describe('on the pages', () => {
         const right = (el) => { const r = document.createRange(); r.selectNodeContents(el); return Math.max(...[...r.getClientRects()].map((q) => q.right)); };
         const wrong = [];
         band.querySelector('p')?.remove();
+        band.querySelector('.band-side').remove();
         const line = document.createElement('p');
         line.textContent = 'David beskriver Kristi lidelse 1000 år før korset';
         for (const under of [false, true]) {
@@ -124,6 +131,38 @@ describe('on the pages', () => {
           }
         }
         return wrong.map((w) => '${width} px ${scale}: ' + w);`)));
+    }
+    expect(out).toEqual([]);
+  });
+
+  test('on a wide screen the line stands clear of the title, the button and the picture, and the text begins where it did (#642)', async () => {
+    const out: string[] = [];
+    const longest = booksData.flatMap((b) => LOCALES.map((lang) => `${bookNameById(b.id, lang)} ${b.chapters}`)).sort((a, b) => b.length - a.length)[0]!;
+    for (const width of [1100, 1280, 1600]) {
+      await page.setViewport({ width, height: 800, mobile: false });
+      for (const path of ['/nb/luk/15', '/nb/1mos/22', '/nb/apg/16', '/nb/sal/23']) {
+        await go(path);
+        out.push(...(await run<string[]>(`
+          const band = document.querySelector('.band'), line = band.querySelector('.band-drawn a'), wrong = [];
+          const box = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+          const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const at = line.getBoundingClientRect(), edge = band.getBoundingClientRect();
+          if (line.getClientRects().length !== 1 || at.height > 40) wrong.push('the line is broken');
+          if (at.top < edge.top || at.bottom > edge.bottom) wrong.push('the line is outside the band');
+          for (const s of ['h1', '.band-in > p', '.watch', '.band-now']) {
+            const other = band.querySelector(s);
+            if (other && meet(at, s === 'h1' || s.endsWith('p') ? box(other) : other.getBoundingClientRect())) wrong.push('it lies on ' + s);
+          }
+          const height = band.offsetHeight;
+          band.querySelector('.band-side').hidden = true; band.querySelector('.band-side').style.display = 'none';
+          if (band.offsetHeight !== height) wrong.push('the band is taller for it');
+          return wrong.map((w) => '${width} ${path}: ' + w);`)));
+      }
+      await go('/nb/sal/23');
+      out.push(...(await run<string[]>(`
+        const h1 = document.querySelector('.band h1'); h1.textContent = ${JSON.stringify(longest)}; h1.closest('.band').dataset.len = 3;
+        const r = document.createRange(); r.selectNodeContents(h1);
+        return Math.max(...[...r.getClientRects()].map((q) => q.right)) > document.querySelector('.band-drawn a').getBoundingClientRect().left ? ['${width}: «' + h1.textContent + '» reaches the line'] : [];`)));
     }
     expect(out).toEqual([]);
   });
