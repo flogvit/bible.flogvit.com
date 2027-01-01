@@ -3,13 +3,12 @@
 
 import { raw } from 'hono/html';
 // @ts-expect-error — shared client module without types
-import { PACE, paced } from '../../public/js/walk-world.js';
+import { PACE } from '../../public/js/walk-world.js';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { lhref, tCtx } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { type SceneKind } from '../lib/story-pictures.ts';
-import { TALES } from '../lib/walk-tales.ts';
-import { eventOf, type StopWords } from '../lib/walk-words.ts';
+import { eventOf, minutesToWatch, psalmsToWatch, type StopWords } from '../lib/walk-words.ts';
 import { Icon } from './icons.tsx';
 import { minutesLabel } from './minutes.ts';
 import { ScenePicture } from './story.tsx';
@@ -24,15 +23,12 @@ export const WatchMark = () => <span class="watch-mark"><Icon name="play" size={
 
 const says = (stops: readonly StopWords[]) => tCtx()(stops.length > 1 ? 'walk.seeAll' : stops[0]!.psalm ? 'walk.seePsalm' : 'walk.see');
 
-/** How long it takes to see one. A psalm takes as long as it does to read it, in the edition the reader has. */
-const seconds = ({ id, beats }: StopWords): number => {
-  const lines = beats.flatMap(({ lines = [] }, beat) => lines.map(({ length }) => ({ beat, long: length })));
-  const its = TALES[id]!.beats;
-  return (lines.length ? (paced(its, lines).beats as typeof its) : its).reduce((sum, { lasts }) => sum + lasts, 0);
-};
-const minutes = (stops: readonly StopWords[]) => minutesLabel(Math.max(1, Math.round(stops.reduce((sum, stop) => sum + seconds(stop), 0) / 60)), tCtx());
+const minutes = (stops: readonly StopWords[]) => minutesLabel(minutesToWatch(stops), tCtx());
+const psalmUrl = (psalm: number) => verseUrl(getBookInfoById(19)!.short_name, psalm);
+/** Where a psalm is read, and begins when the reader comes. */
+export const seePsalm = (psalm: number) => `${psalmUrl(psalm)}#se`;
 /** Without JavaScript the way in is a link to the walk, where the story is too. What is told beside the walk has the page about it. */
-const elsewhere = ({ id, story, psalm }: StopWords) => lhref(psalm ? verseUrl(getBookInfoById(19)!.short_name, psalm) : story ? `/historier/${story}` : `/tidslinje/vandring#${id}`);
+const elsewhere = ({ id, story, psalm }: StopWords) => lhref(psalm ? psalmUrl(psalm) : story ? `/historier/${story}` : `/tidslinje/vandring#${id}`);
 /** What the picture of it is listed as. */
 const pictureOf = ({ id, story, psalm }: StopWords) => (psalm ? { kind: 'psalms', id: `${psalm}` } : story ? { kind: 'stories', id: story } : { kind: 'events', id: eventOf(id) }) as { kind: SceneKind; id: string };
 /** One who wants no movement can read a psalm with pictures that stand still, and is not offered the rest. */
@@ -65,6 +61,25 @@ export const WatchAll = ({ n }: { n: number }) => (
     </a>
   </div>
 );
+
+/** The psalms that can be watched, each with its picture and the words it is known by. */
+export async function PsalmTiles() {
+  const t = tCtx();
+  return (
+    <div class="person-tiles person-groups story-tiles psalm-tiles">
+      {(await psalmsToWatch()).map(({ psalm, words, lang }) => (
+        <a class="is-psalm" href={lhref(seePsalm(psalm))}>
+          <span class="watch-over">
+            <ScenePicture kind="psalms" id={`${psalm}`} book={19} />
+            <WatchMark />
+          </span>
+          <b>{t('walk.psalm', { n: psalm })}</b>
+          <small lang={lang}>{words}</small>
+        </a>
+      ))}
+    </div>
+  );
+}
 
 /** The way into it from a chapter, beside the faces of those who are in it: it takes no room from the text. A wide screen has it in the band (`WatchStory`), where there is nothing beside the title. */
 export function WatchPicture({ stops, book, chapter }: { stops: StopWords[]; book: number; chapter: number }) {

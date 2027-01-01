@@ -19,14 +19,13 @@ const BEASTS = { lamb: [250, 74, 0.2, 0.6, 7], sheep: [-260, -122, 0.3, 0.78, 6]
 const ALL = Object.keys(BEASTS);
 const FISHES = row('fish', 9);
 const LAND = ['ridge-1', 'ridge-2', 'hill', 'deep', 'david', 'child', 'kid-s', ...ALL, 'asleep-1', 'asleep-2', 'asleep-3', ...row('bird', 4)];
-const DARK = ['#14121c', '#1d1a29', '#282436', '#332e44', '#3f3953'];
 
 export const cast = {
   'ridge-1': { is: 'psalm-23/ridge-1', behind: true, over: -2, sharp: 0.4, travels: 350 }, 'ridge-2': { is: 'psalm-23/ridge-2', behind: true, over: -1, sharp: 0.5, travels: 350 }, hill: { behind: true, over: 1, sharp: 0.7, travels: 350 }, deep: { behind: true, over: 7, sharp: 0.5, travels: 430 },
   space: { behind: true, over: -210, lit: true, sharp: 0.5 }, band: { behind: true, over: -200, lit: true, sharp: 0.4, travels: 680 }, ...each(SKY, (i) => (i ? { like: 'st-1', limbs: true, behind: true, over: -7, lit: true } : { is: 'day-4/star-1', behind: true, over: -7, lit: true })), moon: { is: 'day-4/moon', behind: true, over: -6, lit: true },
   david: { is: { plays: 'david.sit+harp:curls,bare', rests: 'david.sit:curls,bare' }, over: 5, shadow: 46 }, notes: { is: '#notes', over: 6, lit: true }, child: { is: { runs: 'child2.childrun', stands: 'child2.child', lifts: 'child2.childup', holds: 'child2.childhold' }, over: 6, shadow: 20, sharp: 1.2 }, crown: { over: 8, lit: true, sharp: 1.3 },
   mother: { is: { walks: 'woman3.hold+baby', sits: 'woman3.sit+baby' }, over: 4, shadow: 28 }, ...each(KIDS, (i) => ({ is: { runs: ['girl.childrun', 'child.childrun', 'girl2.childrun'][i], lifts: ['girl.childup', 'child.childup', 'girl2.childup'][i] }, over: 5, shadow: 18 })), dome: { over: 3, lit: true, sharp: 0.9 }, ...each(SPARKS, (i) => (i ? { like: 'spark-1', over: 9, lit: true } : { over: 9, lit: true })),
-  foe: { is: { comes: 'soldier.walk+spear', stops: 'soldier.guard+spear', bows: 'soldier.kneelsad' } }, ...each(FOES, () => ({ like: 'foe', tones: DARK, over: 4 })),
+  foe: { is: { comes: 'soldier.walk+spear', stops: 'soldier.guard+spear', bows: 'soldier.kneelsad' } }, ...each(FOES, () => ({ like: 'foe', limbs: true, over: 4 })),
   globe: { over: 10, lit: true, sharp: 0.8 }, he: { like: 'spark-1', over: 11, lit: true },
   ...each(ALL, (i) => ({ is: `day-6/${ALL[i]}${ALL[i] === 'elephant' ? '-1' : ''}`, limbs: false, over: 4, shadow: 30 })), 'asleep-1': { is: 'day-7/lamb', over: 7 }, 'asleep-2': { is: 'day-7/sheep', over: 5 }, 'asleep-3': { is: 'day-7/lion', over: 7 }, 'kid-s': { is: 'child2.sleep', over: 6, shadow: 24 },
   ...each(row('bird', 4), (i) => ({ is: `day-5/bird-${i + 1}`, over: 9 })), ...each(FISHES, (i) => (i < 3 ? { is: `day-5/fish-${i + 1}`, limbs: false, over: 8 } : { like: `fish-${(i % 3) + 1}`, over: 8 })), whale: { is: 'day-5/whale', over: 7 }, turtle: { is: 'day-5/turtle', over: 9 },

@@ -5,11 +5,14 @@ import { bookName, booksData, getBookInfoById } from './books-data.ts';
 import { getAllStories, hasStoriesIn, type StoryData, type StoryReference } from './bible.ts';
 import { remembered } from './content-cache.ts';
 import { readingMinutes, WORDS_A_MINUTE } from './covers.ts';
+import { tCtx } from './i18n.ts';
 import { currentContentLanguage } from './lang.ts';
+import { PSALMS_TOLD, talesInChapter } from './tale-links.ts';
 import { toUrlSlug } from './url-utils.ts';
 import { verseCounts } from './verse-counts.ts';
 import { verseRefMarks, verseRefName } from './verse-ref-label.ts';
 import { VERSE_WORDS } from './verse-words.ts';
+import { minutesToWatch, walkWords } from './walk-words.ts';
 
 /** What the reader can choose between. */
 export const TIMES = [5, 10, 20, 30] as const;
@@ -134,3 +137,13 @@ export async function readWhole(minutes: number, nr: number): Promise<Reading> {
   return { label: chosen.label, path: chosen.path, minutes: readingMinutes(chosen.words) };
 }
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+
+const PSALMS = [...PSALMS_TOLD].sort((a, b) => a - b);
+
+/** A psalm to watch, which takes less than five minutes. The next `nr` gives another one, and all of them come before one comes again. */
+export async function psalmToWatch(nr: number): Promise<Reading> {
+  const t = tCtx();
+  const psalm = PSALMS[(nr * 5) % PSALMS.length]!;
+  const { stops } = await walkWords(t, talesInChapter(19, psalm));
+  return { label: t('walk.psalm', { n: psalm }), path: `${pathOf({ bookId: 19, chapter: psalm })}#se`, minutes: minutesToWatch(stops) };
+}

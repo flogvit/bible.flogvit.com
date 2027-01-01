@@ -13,6 +13,7 @@ import { howAreYouKey } from './how-are-you-key.ts';
 import type { Locale } from './i18n.ts';
 import { chapterReader, passageSpan, type PassageVerse } from './passages.ts';
 import { songIndex, songPageUrl } from './songs.ts';
+import { PSALMS_TOLD } from './tale-links.ts';
 import { themeBook } from './theme-pictures.ts';
 import { verseRefName } from './verse-ref-label.ts';
 import { verseUrl } from '../views/verse-display.tsx';
@@ -73,7 +74,8 @@ export function withoutLooseMarks(text: string): string {
   return text;
 }
 
-export interface Row { kind: 'theme' | 'story' | 'chapter' | 'song'; id: string; name: string; path: string; book: number }
+/** `psalm`: the chapter is a psalm that can be watched while it is read. */
+export interface Row { kind: 'theme' | 'story' | 'chapter' | 'song'; id: string; name: string; path: string; book: number; psalm?: number }
 export interface Quote { ref: string; path: string; verses: PassageVerse[] }
 
 const pathOf = ([book, chapter, from, to]: Ref) => verseUrl(getBookInfoById(book)!.short_name, chapter, from, to);
@@ -100,7 +102,8 @@ export async function howAreYouContent(texts: Texts, locale: Locale) {
       return song ? { kind: 'song', id: song.id, name: song.title, path: songPageUrl(song, locale), book: 0 } : null;
     }
     const [book, chapter] = more.chapter;
-    return { kind: 'chapter', id: `${book}-${chapter}`, name: verseRefName(book, chapter), path: pathOf(more.chapter), book };
+    const told = book === 19 && PSALMS_TOLD.has(chapter);
+    return { kind: 'chapter', id: `${book}-${chapter}`, name: verseRefName(book, chapter), path: `${pathOf(more.chapter)}${told ? '#se' : ''}`, book, ...(told && { psalm: chapter }) };
   };
   const [answers, weeks] = await Promise.all([
     Promise.all(Object.entries(texts.answers).map(async ([id, answer]) => ({ id, ...answer, quote: await quote(answer.verse), rows: (await Promise.all(answer.more.map(row))).filter((r) => r !== null) }))),

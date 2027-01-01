@@ -145,6 +145,12 @@ if (time) {
       ask(minutes).then(() => place.querySelector('button')?.focus()).catch(() => {});
     });
     place.replaceChildren(el('p', '', why), link, again);
+    if (answer.watch) {
+      const watch = el('a', 'home-time-link is-watch');
+      watch.href = localeHref(answer.watch.path);
+      watch.append(el('strong', '', answer.watch.label), el('span', '', minutesText(answer.watch.minutes)));
+      place.append(el('p', '', t('time.psalm')), watch);
+    }
   };
   for (const button of time.querySelectorAll('[data-minutes]')) {
     button.addEventListener('click', () => {

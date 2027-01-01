@@ -727,7 +727,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     description:
       'Goes on from a place, or finds something that is whole: a short book, a psalm or a story. The reading ' +
       'is never longer than the time, at 200 words a minute. `kind` is `on`, `whole`, or `plan` when what ' +
-      'was sent in `plan` fits; then only its `minutes` come back.',
+      'was sent in `plan` fits; then only its `minutes` come back. For 5 minutes there is a psalm to watch too, in `watch`.',
     params: [
       qp('minutes', '5, 10, 20 or 30.', { required: true, type: 'integer', example: '5' }),
       qp('from', 'Where to go on from: `book-chapter` or `book-chapter-verse`.', { example: '43-3-16' }),
@@ -735,7 +735,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       qp('nr', 'Another number gives another whole reading.', { type: 'integer', example: '1' }),
     ],
     lang: true,
-    responses: { 200: '`{kind, label, path, minutes}`. `path` is without the language.', 400: 'Another number of minutes.', 500: SERVER_ERROR },
+    responses: { 200: '`{kind, label, path, minutes, watch}`, where `watch` is `{label, path, minutes}`. `path` is without the language.', 400: 'Another number of minutes.', 500: SERVER_ERROR },
     prove: { url: '/api/time-to-read?minutes=5', forventet: [200] },
   },
   {

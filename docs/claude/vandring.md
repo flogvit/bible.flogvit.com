@@ -76,6 +76,26 @@ of its beats in its own book (`bookOf`). This is the same for a story at a stop.
 The figures drawn for it go to `free-bible/graphics/walk/tales/<stop>/` with `scripts/export-graphics.ts`, so a new story
 needs a new export. `bun test test/walk-tales.test.ts` says what is missing, in every story there is.
 
+### A psalm
+
+A psalm is a file in the same folder too, `psalm-27`, and the one story with words: the reader's own edition stands
+under the picture in large type, a line or two at a time, and the pictures follow it (#619).
+
+```js
+export const beside = { psalm: 27, verse: '19.27.1', sky: 'night', land: 'hills' };
+```
+
+- `verse` is the one it is known by (`knownBy()` takes away «A psalm of David.»). It is on the psalm's page, in
+  the list of what can be watched, on the front page for one who has five minutes, and in «How are you?».
+- **The text decides how long it takes.** `linesOf()` in `psalm-lines.ts` divides a beat where one takes a breath, and
+  `paced()` in `walk-world.js` gives each line the time it takes to read calmly. A beat lasts that long, or its `lasts`
+  where that is more, so a long translation is never cut. `lasts` is the time in Norwegian and two or three seconds.
+- **Every verse is there, in order, also the hard ones.** What stands over the psalm shares a beat with the first verse.
+- **One thing goes through all of it** and carries it: the lamp in 27, the eagle in 103, the light in 139.
+- **The land goes by**: `journey(legs, during)` in the kit is how far they have come, and `rolls()` moves a ground that
+  repeats itself after so many points (900, 1000, 800), with `travels` a little more than that.
+- One who wants no movement has it too, with a picture that stands still for each beat.
+
 ### The words of a story
 
 A story is `beats`: `verse`, `lasts` in seconds, and `cues`. A cue is `[who, at, over, to, how, apart]`:
@@ -177,7 +197,7 @@ window as large as the screen.
   faces have less of the width. A wide screen breaks that row into lines, so there it is in the band.
 - **The text behind it is not being read**: `bibel:page-covered` stops the clock in `reading.js`.
 - Without JavaScript the button is a link to the stop on the walk. A reader who wants no movement
-  is not offered any, in the lists either.
+  is not offered any, in the lists either, but for the psalms.
 
 ## The share card
 

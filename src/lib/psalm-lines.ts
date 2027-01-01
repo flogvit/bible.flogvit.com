@@ -44,3 +44,12 @@ export function linesOf(text: string): string[] {
   for (let to = its.length; to > 0; to = best[to]!.from) lines.unshift(its.slice(best[to]!.from, to).join('').trim());
   return lines;
 }
+
+/** How many sentences stand over these psalms, before the text in the first verse: «A psalm of David.». In the others it is a verse of its own, or there is none. */
+const OVER: Record<number, number> = { 23: 1, 27: 1, 103: 1, 121: 1, 130: 1, 139: 2 };
+
+/** The words a psalm is known by, «The Lord is my shepherd, I lack nothing.»: the first sentence after what stands over it. */
+export function knownBy(psalm: number, text: string): string {
+  const sentences = text.match(/[^.!?…]+(?:[.!?…]+[»”’"')\]]*\s*|$)/g) ?? [text];
+  return sentences[Math.min(OVER[psalm] ?? 0, sentences.length - 1)]!.trim();
+}

@@ -127,7 +127,8 @@ describe('what a story names', () => {
       const { starts, end } = lanesOf(tale) as { starts: number[]; end: number };
       const wrong = new Set<string>();
       for (const spread of [0.76, 1.75]) {
-        for (let time = 0; time < end; time += 0.1) {
+        // Ten times a second. A psalm takes minutes, and is looked at as many times as the longest story.
+        for (let time = 0; time < end; time += Math.max(0.1, end / 750)) {
           const beat = starts.findLastIndex((from) => from <= time);
           const asked = new Map<string, Record<string, number>>();
           const of = (name: string) => {
@@ -183,14 +184,16 @@ describe('what a story names', () => {
       const file = await drawingsOf(id);
       // Red here: bun scripts/tale-drawings.ts <stop>
       if (!(await byHand(id))) expect(/data-made="(\w+)"/.exec(file)?.[1], id).toBe(await mark(id));
-      expect(Bun.gzipSync(file).length / 1024, `${id}, in kB`).toBeLessThan(45);
+      // A psalm has three times as much to show.
+      expect(Bun.gzipSync(file).length / 1024, `${id}, in kB`).toBeLessThan(BESIDE.some((stop) => stop.id === id && stop.psalm) ? 50 : 45);
     }
   });
 
   test('it is short, and its light never flashes', () => {
     for (const [id, tale] of tales) {
       const { lanes, end } = lanesOf(tale) as { lanes: Lane[]; end: number };
-      expect(end, id).toBeLessThanOrEqual(75);
+      // A psalm takes the time it takes to read it (psalms.test.ts).
+      if (!BESIDE.some((stop) => stop.id === id && stop.psalm)) expect(end, id).toBeLessThanOrEqual(75);
       const light = (lanes.find(({ name }) => name === 'sky')?.cues ?? []).map(({ at }) => at);
       expect(light.filter((at, i) => i && at - light[i - 1]! < 0.5), id).toEqual([]);
     }
@@ -243,9 +246,9 @@ describe('what a story names', () => {
 
   test('one beside the road is on the page it names, with a verse for each beat, in every language', async () => {
     for (const locale of LOCALES) {
-      for (const { id, story } of BESIDE) {
-        const res = await app.request(`/${locale}/historier/${story}`);
-        expect([locale, story, res.status]).toEqual([locale, story, 200]);
+      for (const { id, story, psalm } of BESIDE) {
+        const res = await app.request(`/${locale}/${psalm ? `sal/${psalm}` : `historier/${story}`}`);
+        expect([locale, id, res.status]).toEqual([locale, id, 200]);
         const html = await res.text();
         const told = html.slice(html.lastIndexOf('<li', html.indexOf(`/img/tales/${id}.svg`))).split('</li>')[0]!;
         const said = [...told.matchAll(/data-beat[^>]*><p class="sr-only"[^>]*>([^<]+)<\/p><a class="walk-ref" href="([^"]+)"/g)];

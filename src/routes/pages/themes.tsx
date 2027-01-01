@@ -16,7 +16,7 @@ import { Footnotes } from '../../views/footnotes.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, Paragraphs, PassageText, Places, SongsRow, TopicRow } from '../../views/detail.tsx';
 import { PEOPLE_CSS } from '../../views/person.tsx';
 import { SCENES_CSS, storyBand, StoryPicture } from '../../views/story.tsx';
-import { StoryWindow, WATCH_CSS, WATCH_JS, WatchAll, WatchMark, WatchStory } from '../../views/watch-story.tsx';
+import { PsalmTiles, StoryWindow, WATCH_CSS, WATCH_JS, WatchAll, WatchMark, WatchStory } from '../../views/watch-story.tsx';
 import { themeBand, ThemePicture } from '../../views/theme.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
 import { SearchField } from '../../views/search-field.tsx';
@@ -37,7 +37,7 @@ import {
 } from '../../lib/bible.ts';
 import { getBookInfoById, bookNameById } from '../../lib/books-data.ts';
 import { mostIn, PAGE_BOOK, readingMinutes } from '../../lib/covers.ts';
-import { isHeartOf, talesOf } from '../../lib/tale-links.ts';
+import { isHeartOf, PSALMS_TOLD, talesOf } from '../../lib/tale-links.ts';
 import { themeBook } from '../../lib/theme-pictures.ts';
 import { walkWords } from '../../lib/walk-words.ts';
 import { chapterReader, passages, passageSpan } from '../../lib/passages.ts';
@@ -163,6 +163,10 @@ r.get('/temaer/:tema', async (c) => {
 // ---------- /historier ----------
 
 const STORY_HITS = 100;
+const PSALMS = 19;
+
+/** The stories that can be watched. What is told from a psalm is the psalm itself, and is with the psalms. */
+const storiesToWatch = (stories: StoryRow[]) => stories.filter((s) => s.told && s.ref?.bookId !== PSALMS);
 
 /** The books a part of the stories is about: «1. Mosebok 4–50», «Josva – Dommerne». */
 function partBooks({ books: [first, last], chapters }: (typeof STORY_PARTS)[number]): string {
@@ -199,7 +203,7 @@ r.get('/historier', async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book: PAGE_BOOK.stories, title: t('stories.title'), sub: t('stories.inParts', { n: stories.length, parts: STORY_PARTS.length }), children: <WatchAll n={stories.filter((s) => s.told).length} /> })}
+      {...banded({ book: PAGE_BOOK.stories, title: t('stories.title'), sub: t('stories.inParts', { n: stories.length, parts: STORY_PARTS.length }), children: <WatchAll n={storiesToWatch(stories).length + PSALMS_TOLD.size} /> })}
       wide title={`${t('stories.title')} — FLOGVIT.bible`} description={t('stories.meta')} noindex={query.length > 0} styles={[FELLES_CSS, 'tiles.css', PEOPLE_CSS, SCENES_CSS, WATCH_CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
         <SearchField action="/historier" query={query} placeholder={t('stories.searchAmong', { n: stories.length })} />
@@ -230,21 +234,28 @@ r.get('/historier', async (c) => {
   );
 });
 
-/** The stories that are told on the walk through time: those a reader can watch. */
+/** What can be watched: the stories that are told on the walk through time, or beside it, and the psalms. */
 r.get('/historier/kategori/kan-ses', async (c) => {
   const t = tFor(c);
-  const stories = (await storyRows()).filter((s) => s.told);
-  const parts = STORY_PARTS.map((part) => ({ id: part.key, name: storyCat(t, part.key), rows: stories.filter((s) => s.category === part.key) })).filter(({ rows }) => rows.length > 0);
+  const stories = storiesToWatch(await storyRows());
+  const parts = STORY_PARTS.flatMap(({ key }) => {
+    const rows = stories.filter((s) => s.category === key);
+    return [
+      // The psalms are where the other poetry is.
+      ...(key === 'visdomslitteratur' ? [{ id: 'psalms', name: bookNameById(PSALMS), count: PSALMS_TOLD.size, tiles: <PsalmTiles /> }] : []),
+      ...(rows.length > 0 ? [{ id: key, name: storyCat(t, key), count: rows.length, tiles: <StoryTiles stories={rows} book watch /> }] : []),
+    ];
+  });
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book: PAGE_BOOK.stories, title: t('walk.canSee'), sub: t('stories.count', { n: stories.length }), back: { href: '/historier', label: t('nav.stories') } })}
+      {...banded({ book: PAGE_BOOK.stories, title: t('walk.canSee'), sub: t('walk.canSeeN', { n: stories.length, m: PSALMS_TOLD.size }), back: { href: '/historier', label: t('nav.stories') } })}
       wide title={`${t('walk.canSee')} — FLOGVIT.bible`} description={t('walk.canSeeMeta', { n: stories.length })} styles={[FELLES_CSS, PEOPLE_CSS, SCENES_CSS, WATCH_CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
-        <GroupChips label={t('stories.allParts')} all={t('common.all')} groups={parts.map(({ id, name, rows }) => ({ id, name, count: rows.length }))} />
-        {parts.map(({ id, name, rows }) => (
+        <GroupChips label={t('stories.allParts')} all={t('common.all')} groups={parts} />
+        {parts.map(({ id, name, tiles }) => (
           <Section title={name} group={id}>
-            <StoryTiles stories={rows} book watch />
+            {tiles}
           </Section>
         ))}
       </div>

@@ -214,6 +214,10 @@
 .home-time-link { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding: 6px 0 10px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .home-time-link strong { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; min-width: 0; overflow-wrap: anywhere; color: var(--accent); }
 .home-time-link span { font-size: 0.90625rem; color: var(--ink-2); }
+/* The same mark as on the picture of what can be watched. */
+.home-time-link.is-watch { align-items: center; }
+.home-time-link.is-watch strong { display: flex; align-items: center; gap: 10px; }
+.home-time-link.is-watch strong::before { content: ''; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #ffe08a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M11.5 9l7 5-7 5z' fill='none' stroke='%2317120c' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .home-time-other { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; }
 
 /* ── Welcome back (#572) ── */
