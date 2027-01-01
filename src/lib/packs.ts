@@ -14,7 +14,7 @@ export const STUDY_TABLES: Record<string, { columns: string[]; order: string; in
   chapter_summaries: { columns: ['book_id', 'chapter', 'summary'], order: 'book_id, chapter', index: 'book_id, chapter' },
   chapter_context: { columns: ['book_id', 'chapter', 'context'], order: 'book_id, chapter', index: 'book_id, chapter' },
   chapter_insights: { columns: ['book_id', 'chapter', 'type', 'content'], order: 'book_id, chapter', index: 'book_id, chapter' },
-  important_words: { columns: ['book_id', 'chapter', 'word', 'explanation', 'article'], order: 'book_id, chapter, id', index: 'book_id, chapter' },
+  important_words: { columns: ['book_id', 'chapter', 'word', 'explanation', 'article', 'person'], order: 'book_id, chapter, id', index: 'book_id, chapter' },
   verse_prayers: { columns: ['book_id', 'chapter', 'verse', 'prayer'], order: 'book_id, chapter, verse', index: 'book_id, chapter' },
   verse_sermons: { columns: ['book_id', 'chapter', 'verse', 'sermon'], order: 'book_id, chapter, verse', index: 'book_id, chapter' },
   themes: { columns: ['name', 'content'], order: 'name', index: 'name' },

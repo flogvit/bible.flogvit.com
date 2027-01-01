@@ -1,49 +1,73 @@
-// The Bible dictionary (#614): /viktige-ord has every article, /viktige-ord/:id one.
+// The Bible dictionary (#614): /viktige-ord is the way to every article, by search and by letter (#639), /viktige-ord/:id one.
 // The short explanation stands beside the chapter (views/study-panel.tsx) and leads here.
 
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
-import { getDictionaryArticle, getDictionaryList, getThemeByName, themeTitle } from '../../lib/bible.ts';
+import { getDictionaryArticle, getDictionaryList, getMostUsedWords, getThemeByName, themeTitle, type DictionaryData } from '../../lib/bible.ts';
 import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
 import { currentIntlTag, layoutProps, lhref, tEnum, tFor } from '../../lib/i18n.ts';
 import { currentContentLanguage, originalScriptLang } from '../../lib/lang.ts';
 import { languageScopedPaths, WORDS_PATH } from '../../lib/sitemap-paths.ts';
+import { find } from '../../lib/study-lists.ts';
 import { metaText } from '../../lib/meta-text.ts';
 import { chapterReader, passages } from '../../lib/passages.ts';
 import { banded } from '../../views/cover.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, Paragraphs, PassageText } from '../../views/detail.tsx';
-import { FELLES_CSS, FELLES_JS, LinkRow, ListResult, Section } from '../../views/felles.tsx';
+import { ChipRow, FELLES_CSS, FELLES_JS, Hits, LinkRow, ListResult } from '../../views/felles.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { Layout } from '../../views/layout.tsx';
+import { SearchField } from '../../views/search-field.tsx';
 
 const r = new Hono<AppEnv>();
 
-r.get(WORDS_PATH, async (c) => {
+/** The title inside a sentence: «pakt», but «Sion». The article itself says which, by how it writes the word. */
+function inSentence({ title, introduction, sections }: DictionaryData): string {
+  const small = title.charAt(0).toLocaleLowerCase(currentIntlTag()) + title.slice(1);
+  const text = ` ${[introduction, ...sections.map((s) => s.description)].join(' ')}`;
+  return new RegExp(`(?<!\\p{L})${small.split(' ')[0]!.replace(/[^\p{L}]/gu, '.')}(en|et|ene|n|t)?(?!\\p{L})`, 'u').test(text) ? small : title;
+}
+
+/** How many stand on the first page, before a letter or a search is chosen. */
+const MOST_USED = 40;
+const initial = (title: string) => title.charAt(0).toLocaleUpperCase(currentIntlTag());
+
+/** The words used most, those with one letter, or those a search finds. */
+async function wordList(c: Context<AppEnv>, letter?: string) {
   const t = tFor(c);
   const order = new Intl.Collator(currentIntlTag());
   const words = (await getDictionaryList()).sort((a, b) => order.compare(a.title, b.title));
   // No language is promised a list that is empty there.
   if (words.length === 0) return c.notFound();
-  const letters = Map.groupBy(words, (w) => w.title.charAt(0).toLocaleUpperCase(currentIntlTag()));
+  const letters = [...new Set(words.map((w) => initial(w.title)))];
+  if (letter && !letters.includes(letter)) return c.notFound();
+  const query = c.req.query('q')?.trim() ?? '';
+  const most = query || letter ? [] : await getMostUsedWords(MOST_USED);
+  const rows = query
+    ? find(words, query, (w) => w.title, (w) => w.introduction)
+    : letter ? words.filter((w) => initial(w.title) === letter) : most.flatMap((id) => words.find((w) => w.id === id) ?? []);
 
   return c.html(
     <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.words, title: t('rd.keyWords'), sub: t('words.count', { n: words.length }) })}
-      locales={(await languageScopedPaths()).get(WORDS_PATH)}
-      wide title={`${t('words.title')} — FLOGVIT.bible`} description={t('words.meta')} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
-      <ListResult>
-        {[...letters].map(([letter, rows]) => (
-          <Section title={letter}>
-            <div class="fl-list">
-            {rows.map((w) => (
-              <LinkRow path={`${WORDS_PATH}/${w.id}`} name={w.title} line={metaText(w.introduction)} />
-            ))}
-            </div>
-          </Section>
-        ))}
-      </ListResult>
+      locales={(await languageScopedPaths()).get(WORDS_PATH)} noindex={query.length > 0}
+      wide title={`${letter ? `${letter} — ${t('rd.keyWords')}` : t('words.title')} — FLOGVIT.bible`} description={t('words.meta')} styles={[FELLES_CSS]} scripts={[FELLES_JS]}>
+      <div class="fl-page">
+        <SearchField action={WORDS_PATH} query={query} placeholder={t('words.searchAmong', { n: words.length })} />
+        <ListResult>
+          <ChipRow label={t('words.letters')} chips={letters.map((l) => ({ name: l, path: `${WORDS_PATH}/bokstav/${encodeURIComponent(l)}`, on: l === letter }))} />
+          {query ? <Hits n={rows.length} none={t('words.none')} query={query} /> : (
+            <div class="fl-head"><h2 class="fl-count" data-list-count>{letter ?? t('words.most')}</h2></div>
+          )}
+          <div class="fl-list">
+            {rows.map((w) => <LinkRow path={`${WORDS_PATH}/${w.id}`} name={w.title} line={metaText(w.introduction)} />)}
+          </div>
+        </ListResult>
+      </div>
     </Layout>,
   );
-});
+}
+
+r.get(WORDS_PATH, (c) => wordList(c));
+r.get(`${WORDS_PATH}/bokstav/:letter`, (c) => wordList(c, c.req.param('letter')));
 
 r.get(`${WORDS_PATH}/:id`, async (c) => {
   const t = tFor(c);
@@ -54,13 +78,13 @@ r.get(`${WORDS_PATH}/:id`, async (c) => {
   const sections = await Promise.all(data.sections.map(async (s, i) => ({ ...s, id: `del-${i + 1}`, texts: await passages(s.verses, read) })));
   const book = mostIn(data.sections.flatMap((s) => s.verses.map((v) => v.bookId))) ?? PAGE_BOOK.words;
   const theme = data.theme && (await getThemeByName(data.theme));
-  const related = (await getDictionaryList()).filter((w) => data.related.includes(w.id));
+  const related = await getDictionaryList(undefined, data.related);
 
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({ book, title: data.title, open: true, back: { href: WORDS_PATH, label: t('rd.keyWords') } })}
       locales={(await languageScopedPaths()).get(`${WORDS_PATH}/${article.id}`)}
-      wide title={`${article.language === currentContentLanguage() ? t('words.question', { word: data.title.toLocaleLowerCase(currentIntlTag()) }) : data.title} — FLOGVIT.bible`}
+      wide title={`${article.language === currentContentLanguage() ? t('words.question', { word: inSentence(data) }) : data.title} — FLOGVIT.bible`}
       description={metaText(data.introduction)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-head">
