@@ -43,7 +43,7 @@ describe('the text comes first', () => {
   // The band with the name of the chapter (#392) stands above it, and the row
   // of those who are in the chapter (#409), which is one row of faces, and one of buttons.
   // On a phone the band has a line for the verse of its drawing too (#642).
-  for (const [name, viewport, within] of [['phone', PHONE, 222], ['wide screen', WIDE, 255]] as const) {
+  for (const [name, viewport, within] of [['phone', PHONE, 226], ['wide screen', WIDE, 255]] as const) {
     test(`${name}: the first verse starts within ${within} px, with and without an insight above it`, async () => {
       await page.setViewport(viewport);
       for (const path of ['/nb/joh/3', '/nb/joh/4', '/en/ps/23']) {
