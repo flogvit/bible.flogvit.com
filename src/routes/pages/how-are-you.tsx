@@ -5,7 +5,7 @@ import { Hono } from 'hono';
 import { raw } from 'hono/html';
 import type { AppEnv } from '../../lib/session.ts';
 import { HOW_ARE_YOU_LOCALES, HOW_ARE_YOU_PATH, howAreYouContent, howAreYouTexts, withoutHeading } from '../../lib/how-are-you.ts';
-import { href, layoutProps, lhref, tFor } from '../../lib/i18n.ts';
+import { href, layoutProps, lhref } from '../../lib/i18n.ts';
 import { DETAIL_STYLES } from '../../views/detail.tsx';
 import { HOW_ARE_YOU_CSS, HowAreYou } from '../../views/how-are-you.tsx';
 import { Layout } from '../../views/layout.tsx';
@@ -42,7 +42,7 @@ r.get(HOW_ARE_YOU_PATH, async (c) => {
       wide
       band={
         <>
-          <HowAreYou texts={texts} answers={answers} onDrawing={tFor(c)('pe.onDrawing')} />
+          <HowAreYou texts={texts} answers={answers} />
           <script type="application/json" data-hy-data>{raw(JSON.stringify(data).replaceAll('<', '\\u003c'))}</script>
         </>
       }

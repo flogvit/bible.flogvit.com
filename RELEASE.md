@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — Every chapter says which verse its drawing is from
+
+**Polish**
+- The drawing at the top of a chapter now says which verse it is from, in the same small button as on the pages of the stories and topics. Press it to go to the verse.
+
 ## 2027-01-01 — Topics kept when you leave a page at once
 
 **Bug fixes**

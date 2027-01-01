@@ -20,11 +20,8 @@
 .band .rd-mode .icon { position: relative; }
 .rd-mode .icon + .icon, .rd-mode[aria-pressed='true'] .icon:first-child { display: none; }
 .rd-mode[aria-pressed='true'] .icon + .icon { display: block; }
-.band-open.band-chapter[data-len] .band-from { margin: auto 0 -14px; padding-top: 8px; font-size: 0.875rem; }
 /* The words stand on the cloth, not on the waves of the drawing. */
-.band .band-from { width: fit-content; margin-left: -10px; padding-inline: 10px; border-radius: 14px; background: var(--a); }
 .in-book.book-17 .band-open.band-chapter .band-in > p { width: fit-content; margin-left: -10px; padding-inline: 10px; border-radius: 14px; background: var(--a); }
-.band-from a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .rd-top-controls { display: none; }
 

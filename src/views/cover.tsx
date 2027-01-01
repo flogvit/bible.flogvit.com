@@ -5,7 +5,7 @@
 
 import type { Child } from 'hono/jsx';
 import type { Cloth } from '../lib/covers.ts';
-import { lhref } from '../lib/i18n.ts';
+import { lhref, tCtx } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { Icon } from './icons.tsx';
 
@@ -66,6 +66,13 @@ export interface BandProps {
 }
 /** What a band has when the page has a picture of its own: the picture, and the book it is drawn from. */
 export type DrawnBand = Pick<BandProps, 'night' | 'art' | 'children'> & { book: number };
+
+/** Which verse the drawing in the band is from, and the way to it. The reference is never divided. */
+export const Drawn = ({ href, verse }: { href: string; verse: string }) => (
+  <p class="band-drawn">
+    <a href={href}>{tCtx()('pe.onDrawing')} {verse.replaceAll(' ', '\u00a0')}</a>
+  </p>
+);
 
 /** What a page with a band gives `Layout`: `<Layout {...banded({ book, title })}>`. */
 export const banded = (band: BandProps) => ({ book: band.book, band: <Band {...band} /> });

@@ -152,6 +152,23 @@
 @media (max-width: 359px) { .has-now[data-len='2'] h1 { font-size: min(1.6rem, 7.5vw); } }
 .has-now:not([data-len='1']) p { max-width: calc(100% - 101px); }
 
+/* Which verse the drawing is from, and the way to it. */
+.band .band-drawn a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border-radius: 1rem; background: color-mix(in srgb, var(--d) 55%, transparent); font-size: 0.84375rem; font-weight: 600; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .band .band-drawn a:hover { text-decoration: underline; } }
+@media (min-width: 68.75em) { .band .band-drawn a { min-height: 36px; padding: 0 15px; border-radius: 1.2rem; font-size: 0.9375rem; } }
+/* In a chapter it stands below the words; on a wide screen beside them, under «Watch the story», so the text begins where it did. */
+.band-chapter .band-drawn { width: fit-content; margin: 7px 0 0; }
+.band-open.band-chapter .band-drawn { max-width: calc(100% - 84px); }
+.band-chapter .band-drawn a { background: color-mix(in srgb, var(--d0) 55%, var(--a)); }
+.band-open.band-chapter .band-side { margin-top: auto; }
+@media (min-width: 68.75em) {
+  .band-chapter:not(.band-open) .band-side { position: absolute; top: 50%; right: 412px; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; transform: translateY(-50%); }
+  .band-chapter[data-len] .band-drawn { max-width: none; }
+  .band-chapter:not(.band-open) .band-drawn { margin: 0; }
+  .band-open.band-chapter .band-side { margin-top: 0; }
+  .band-open.band-chapter .band-drawn { margin-top: 12px; }
+}
+
 /* ── Many chapters at once: the number first, then the picture (public/js/chapter-pictures.js) ── */
 .with-pictures { --tile: var(--a); }
 /* Light things on gold: the cloth is darker under them, and the number still stands out at 5 : 1. */
@@ -184,7 +201,6 @@
   .band-art, .band-chapter[data-len='1'] .band-art { right: -24px; width: 120px; height: 120px; }
   .band:not(.band-open) :is(h1, p) { max-width: calc(100% - 78px); }
   .band-open:not(.band-chapter) .band-art { right: -24px; width: 124px; height: 124px; }
-  .band-open.band-chapter[data-len] .band-from { max-width: calc(100% - 84px); }
   .band-now, .band-in:not(:has(p)) .band-now { right: 47px; width: 65px; height: 65px; }
   .has-now.band:not([data-len='1']) h1 { max-width: calc(100% - 88px); }
   .has-now.band p { max-width: calc(100% - 80px); }
@@ -214,5 +230,5 @@
 @media print {
   .band { background: none; color: #000; }
   .band-in, .band-open .band-in, .band-open.band-chapter .band-in { min-height: 0; padding: 0; }
-  .band-art, .band-now { display: none; }
+  .band-art, .band-now, .band .band-drawn { display: none; }
 }

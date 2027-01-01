@@ -37,10 +37,9 @@
 @media (min-width: 68.75em) {
   .has-story { display: block; }
   .has-story > .watch-picture { display: none; }
-  /* To the end of the text below it, and clear of the longest name of a book. */
-  .band-chapter:not(.band-open) .band-watch { position: absolute; top: 50%; right: 412px; margin: 0; transform: translateY(-50%); }
+  .band-chapter:not(.band-open) .band-watch { margin: 0; }
   .band-chapter:not(.band-open) .watch b { max-width: 20.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .band-chapter.band-open .band-watch { margin: 14px 0 12px; }
+  .band-chapter.band-open .band-watch { margin: 14px 0 0; }
 }
 @media (min-width: 68.75em) and (max-width: 79.99em) { .band-chapter:not(.band-open) .watch :is(b, .watch-long) { display: none; } }
 @media print { .band .band-watch, .has-story > .watch-picture, .watch-over > .watch-mark { display: none; } }
