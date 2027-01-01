@@ -325,7 +325,10 @@ function manuscriptPage(c: Context<AppEnv>) {
           <Icon name="back" size={16} /> {version ? t('ins.manuscript') : t('nav.manuscripts')}
         </a>
         <div data-user-page="devotional-view" data-slug={slug} data-version={version} {...refData()}>
-          <article class="devotional-article" data-article></article>
+          <article class="devotional-article" data-article>
+            {/* What the page is called until the browser has found the title, and when there is none. */}
+            <h1>{t('ins.manuscript')}</h1>
+          </article>
           <p class="mv-empty" data-empty hidden>{t(version ? 'ms.vGone' : 'u.manuscriptNotFound')}</p>
         </div>
       </div>

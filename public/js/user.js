@@ -378,9 +378,7 @@ if (root) {
       showList(root, false);
     } else {
       showList(root, true);
-      const h1 = el('h1', null, dev.title || t('is.untitled'));
-      article.appendChild(h1);
-      article.appendChild(renderMarkdown(contentOf(dev)));
+      article.replaceChildren(el('h1', null, dev.title || t('is.untitled')), renderMarkdown(contentOf(dev)));
       fillQuotes(article);
       const editLink = el('a', 'fl-action', t('common.edit'));
       editLink.href = localeHref(`/manuskripter/${dev.slug}/rediger`);
