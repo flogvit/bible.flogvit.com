@@ -25,7 +25,16 @@ if (bar) {
     if (top < 0 || top > box.clientHeight - link.offsetHeight) box.scrollTop += top - box.clientHeight / 2;
   };
 
+  /** The list beside the text ends where the screen does, also before it has come to the top: all of it can be reached there. */
+  function fit() {
+    if (!aside?.offsetParent) return;
+    aside.style.maxHeight = `${Math.max(200, innerHeight - aside.getBoundingClientRect().top - 16)}px`;
+    aside.classList.toggle('has-more', aside.scrollTop + aside.clientHeight < aside.scrollHeight - 4);
+  }
+  aside?.addEventListener('scroll', fit, { passive: true });
+
   function update() {
+    fit();
     const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 2;
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     const read = places.findLastIndex((place) => place.getBoundingClientRect().top <= line);
@@ -61,7 +70,14 @@ if (bar) {
       update();
     });
   }
-  details.addEventListener('toggle', () => { if (details.open && at >= 0) showIn(details.querySelector('ol'), lists[0][at]); });
+  details.addEventListener('toggle', () => {
+    if (!details.open) return;
+    const list = details.querySelector('ol');
+    // Opened far down on the screen, the page goes up until all of the list is there.
+    const below = list.getBoundingClientRect().bottom + 12 - innerHeight;
+    if (below > 0) scrollBy({ top: below, behavior: 'instant' });
+    if (at >= 0) showIn(list, lists[0][at]);
+  });
   foldsAway(details);
 
   let waiting = false;
