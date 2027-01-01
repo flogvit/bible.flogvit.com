@@ -1,5 +1,12 @@
 # Release notes
 
+## 2027-01-02 — The Catholic and Orthodox confessions
+
+**New features**
+- The Tridentine Profession of Faith of 1564, in which the Catholic Church summed up its answer to the Reformation, in the language of today, in Bokmål, Nynorsk and English, translated by us from the Latin: the Nicene Creed, and after it tradition, the seven sacraments, the Mass, purgatory, the saints and the pope.
+- The Confession of Dositheus of 1672, the answer of the Orthodox Church to the Reformed, translated by us from the Greek as the Synod of Jerusalem adopted it: eighteen decrees, from the Trinity to the departed, and four questions on Scripture and the holy images.
+- Side by side now reaches from the Orthodox and the Catholic to the Pentecostal: pick the churches, and see what each says about the same thing.
+
 ## 2027-01-02 — The Baptist, Mennonite and Pentecostal confessions
 
 **New features**
