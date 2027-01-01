@@ -8,7 +8,7 @@
 // note, lists, topics, manuscripts) lives in the browser: `OwnRows` is rendered
 // once in the chapter page and filled in by reading.js.
 
-import type { Prophecy, Reference, Verse, Word4Word } from '../lib/bible.ts';
+import { langDir, type Prophecy, type Reference, type Verse, type Word4Word } from '../lib/bible.ts';
 import { lhref, tEnum, type Translator } from '../lib/i18n.ts';
 import type { Film } from '../lib/films.ts';
 import type { Song } from '../lib/songs.ts';
@@ -241,7 +241,7 @@ function Action({ icon, label, name, pressed }: { icon: IconName; label: string;
  * The panel itself, once per chapter page. Copy and Share are free; what is
  * remembered requires plus, and says so before it is pressed.
  */
-export function VersePanel({ t }: { t: Translator }) {
+export function VersePanel({ t, lang }: { t: Translator; lang: string }) {
   return (
     <section class="rd-panel rd-verse" data-verse-panel data-dash={verseRefMarks()[1]} hidden popover="manual" aria-labelledby="rd-verse-title">
       <div class="rd-panel-head">
@@ -251,14 +251,15 @@ export function VersePanel({ t }: { t: Translator }) {
         </button>
       </div>
       <div class="fl-drills" data-verse-drills>
-        <div class="rd-choose">
-          <button type="button" class="rd-choose-one" data-verse-more hidden>
-            <Icon name="plus" size={18} /><span></span>
-          </button>
-          <button type="button" class="rd-choose-one" data-verse-fewer hidden>
-            <Icon name="minus" size={18} /><span></span>
-          </button>
+        {/* What is copied. The words are buttons: public/js/verse-cut.js (#615). */}
+        <div class="vc" lang={lang} dir={langDir(lang)}>
+          <div class="vc-text" role="group" aria-labelledby="rd-cut-hint" data-cut></div>
+          <span class="vc-ref" data-cut-ref></span>
         </div>
+        <p class="vc-hint">
+          <span id="rd-cut-hint">{t('rd.cutHint')}</span>
+          <button type="button" class="vc-all" data-cut-all hidden>{t('rd.cutAll')}</button>
+        </p>
         <div class="rd-actions">
           <div class="rd-actions-free">
             <Action icon="copy" label={t('fl.copy')} name="copy" />
@@ -270,6 +271,14 @@ export function VersePanel({ t }: { t: Translator }) {
             <Action icon="pen" label={t('rd.note')} name="note" />
             <Action icon="list" label={t('rd.list')} name="lists" />
           </fieldset>
+        </div>
+        <div class="rd-choose">
+          <button type="button" class="rd-choose-one" data-verse-more hidden>
+            <Icon name="plus" size={18} /><span></span>
+          </button>
+          <button type="button" class="rd-choose-one" data-verse-fewer hidden>
+            <Icon name="minus" size={18} /><span></span>
+          </button>
         </div>
         <p class="rd-verse-status" role="status" data-verse-status></p>
         <OwnRows t={t} />
