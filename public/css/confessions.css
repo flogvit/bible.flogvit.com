@@ -19,7 +19,7 @@
 .cf-preface .cf-part { margin-top: 14px; }
 .cf-preface .cf-text { font-size: 1.125rem; }
 .cf-west { margin: 6px 0 0; padding-left: 12px; border-left: 3px solid var(--line); font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
-.cf-verses > summary { display: flex; align-items: center; min-height: 44px; font-size: 0.9375rem; line-height: 1.4; font-weight: 600; color: var(--accent); cursor: pointer; }
+.cf-verses > summary { display: flex; align-items: center; min-height: 44px; padding-block: 10px; box-sizing: border-box; font-size: 0.9375rem; line-height: 1.4; font-weight: 600; color: var(--accent); cursor: pointer; }
 .cf-verses[open] { margin-bottom: 20px; }
 .cf-original { font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.6; }
 

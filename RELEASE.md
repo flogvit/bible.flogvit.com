@@ -11,6 +11,17 @@
 **Behind the scenes**
 - The sync sends only the manuscripts that are changed, and does not fetch again those the browser already has.
 
+## 2027-01-01 — The Heidelberg Catechism
+
+**New features**
+- The Heidelberg Catechism of 1563, with its opening question about our only comfort in life and in death: all 129 questions and answers in the language of today, in Bokmål, Nynorsk and English, translated by us from the German, with Bible verses at each answer, the German text at the foot, and the story of how it came to be.
+
+## 2027-01-01 — The Westminster Shorter Catechism
+
+**New features**
+- The first confession of the Reformed churches: the Westminster Shorter Catechism of 1647, all 107 questions and answers in the language of today, in Bokmål, Nynorsk and English, with Bible verses at each answer, the English of the 1640s at the foot, and the story of how it came to be.
+- Side by side has two new subjects: God's plan and choice, and Scripture.
+
 ## 2027-01-01 — The Augsburg Confession
 
 **New features**
