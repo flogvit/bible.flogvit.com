@@ -13,6 +13,13 @@ Runbooken for review er `REVIEW.md`.
   virker likevel (alle spørringer JOIN-er levende `sync_items`). Adressen er
   tittel-slug + seks tilfeldige tegn. Rapporter skjuler ingenting av seg selv.
   Hele katalogen er `NEVER_CACHED`. `catalog.tsx` monteres FØR `user.tsx`.
+- **What is out and what was sent in last are two tables (#658).** `published_texts` is the
+  catalogue, and everything a reader sees comes from it: the pages, the searches, the open API, the
+  reports. `devotional_publications` is what was sent in last, with its status. A new text of
+  something that is out waits beside it, takes its place when it is approved, and leaves it there when
+  it is turned down; `isOut` tells the author and the apps. `approved`/`rejected` are about what was
+  sent in, `kept`/`removed` about what is out. The review shows what is changed (`text-changes.ts`).
+  `smoke-notify.sh` in the server repository and `dashboard/` read both tables: change them too.
 - **Katalogen har et åpent API (#433)** som appene leser: `/api/publications/catalog`
   og `/catalog/:slug`. Forfatteren er en tilfeldig nøkkel (`publication_authors`),
   aldri bruker-ID-en. Eieren godkjenner på `/manuskripter/gjennomgang`
@@ -21,13 +28,13 @@ Runbooken for review er `REVIEW.md`.
   `not_found` betyr trukket tilbake; svar aldri det ved en feil.
 - **The catalogue has two shelves (#571):** manuscripts, and reading plans under
   `/manuskripter/katalog/leseplaner`, below the same address so that `NEVER_CACHED` covers both.
-  `data_type` in `devotional_publications` says which. A plan is kept as the JSON of `sharedPlan()`
+  `data_type` says which. A plan is kept as the JSON of `sharedPlan()`
   and read with `planIn()`; the review API gives it in words (`planAsText`). The open API is
   manuscripts only. A copy of somebody else's plan cannot be published.
 - **The catalogue can be searched (#647)**: `?q=&bok=&sprak=&side=`, never indexed. What an entry
-  is found by (`language`, `books`, `words`) is worked out from the frozen text by `foundBy()` in
-  `src/lib/publication-search.ts` when it is sent in; change that function ⇒ set `words = NULL` in a
-  migration, and `addFoundBy()` makes them again. The main search asks at every search and keeps
+  is found by (`language`, `books`, `words`) is worked out from the text by `foundBy()` in
+  `src/lib/publication-search.ts` when it is approved; change that function ⇒ set `words = NULL` in
+  `published_texts` in a migration, and `addFoundBy()` makes them again. The main search asks at every search and keeps
   nothing of it, and `clearPageCache()` runs when an entry is approved, taken down, withdrawn or
   deleted by its author (`sourceDeleted()` from the sync): what is gone is gone there too.
 - **Et tak på en liste er en oppføring ingen finner (#75, #81):** katalogen
