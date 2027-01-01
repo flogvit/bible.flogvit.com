@@ -5,7 +5,7 @@ import { getSql } from './db.ts';
 import { contentLanguageChain, currentContentLanguage } from './lang.ts';
 
 /** What a sentence is about, in the order the confessions are put side by side. */
-export const SUBJECTS = ['gud', 'jesus', 'fodsel', 'dod', 'dodsriket', 'oppstandelse', 'himmelfart', 'gjenkomst', 'anden', 'kirken', 'tilgivelse', 'de-dodes-oppstandelse', 'evig-liv', 'budene', 'bonnen', 'dapen', 'skriftemal', 'nattverden', 'hverdagen', 'dagen', 'treenigheten', 'troen'] as const;
+export const SUBJECTS = ['gud', 'jesus', 'fodsel', 'dod', 'dodsriket', 'oppstandelse', 'himmelfart', 'gjenkomst', 'anden', 'kirken', 'tilgivelse', 'de-dodes-oppstandelse', 'evig-liv', 'synden', 'frivilje', 'rettferdig', 'gjerninger', 'sakramentene', 'dapen', 'omvendelse', 'skriftemal', 'nattverden', 'budene', 'bonnen', 'embetet', 'skikker', 'helgener', 'hverdagen', 'ekteskapet', 'klosterliv', 'dagen', 'treenigheten', 'troen'] as const;
 export type Subject = (typeof SUBJECTS)[number];
 
 /** The churches the confessions belong to, in the order they are listed. */

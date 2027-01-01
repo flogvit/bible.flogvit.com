@@ -48,6 +48,18 @@ export const CONFESSIONS_EN = {
   "conf.about.nattverden": "The Lord's Supper",
   "conf.about.hverdagen": "Home, work and society",
   "conf.about.dagen": "Prayers for the day",
+  "conf.about.synden": "Sin",
+  "conf.about.frivilje": "Free will",
+  "conf.about.rettferdig": "How we are made right with God",
+  "conf.about.gjerninger": "Good works",
+  "conf.about.embetet": "Ministry and power in the church",
+  "conf.about.skikker": "Customs and holy days",
+  "conf.about.helgener": "The saints",
+  "conf.about.sakramentene": "The sacraments",
+  "conf.about.omvendelse": "Repentance",
+  "conf.about.ekteskapet": "Marriage",
+  "conf.about.klosterliv": "Monastic life",
+  "conf.more": "The rest of what it says",
 };
 
 type Dict = Record<keyof typeof CONFESSIONS_EN, string>;
@@ -99,6 +111,18 @@ const nb: Dict = {
   "conf.about.nattverden": "Nattverden",
   "conf.about.hverdagen": "Hjem, arbeid og samfunn",
   "conf.about.dagen": "Bønner for dagen",
+  "conf.about.synden": "Synden",
+  "conf.about.frivilje": "Den frie viljen",
+  "conf.about.rettferdig": "Hvordan vi blir rettferdige for Gud",
+  "conf.about.gjerninger": "De gode gjerningene",
+  "conf.about.embetet": "Tjenesten og makten i kirken",
+  "conf.about.skikker": "Skikker og helligdager",
+  "conf.about.helgener": "Helgenene",
+  "conf.about.sakramentene": "Sakramentene",
+  "conf.about.omvendelse": "Omvendelsen",
+  "conf.about.ekteskapet": "Ekteskapet",
+  "conf.about.klosterliv": "Klosterlivet",
+  "conf.more": "Resten av det den sier",
 };
 
 const nn: Dict = {
@@ -148,6 +172,18 @@ const nn: Dict = {
   "conf.about.nattverden": "Nattverden",
   "conf.about.hverdagen": "Heim, arbeid og samfunn",
   "conf.about.dagen": "Bøner for dagen",
+  "conf.about.synden": "Synda",
+  "conf.about.frivilje": "Den frie viljen",
+  "conf.about.rettferdig": "Korleis vi blir rettferdige for Gud",
+  "conf.about.gjerninger": "Dei gode gjerningane",
+  "conf.about.embetet": "Tenesta og makta i kyrkja",
+  "conf.about.skikker": "Skikkar og heilagdagar",
+  "conf.about.helgener": "Helgenane",
+  "conf.about.sakramentene": "Sakramenta",
+  "conf.about.omvendelse": "Omvendinga",
+  "conf.about.ekteskapet": "Ekteskapet",
+  "conf.about.klosterliv": "Klosterlivet",
+  "conf.more": "Resten av det ho seier",
 };
 
 const sv: Dict = {
@@ -197,6 +233,18 @@ const sv: Dict = {
   "conf.about.nattverden": "Nattvarden",
   "conf.about.hverdagen": "Hem, arbete och samhälle",
   "conf.about.dagen": "Böner för dagen",
+  "conf.about.synden": "Synden",
+  "conf.about.frivilje": "Den fria viljan",
+  "conf.about.rettferdig": "Hur vi blir rättfärdiga inför Gud",
+  "conf.about.gjerninger": "De goda gärningarna",
+  "conf.about.embetet": "Ämbetet och makten i kyrkan",
+  "conf.about.skikker": "Seder och helgdagar",
+  "conf.about.helgener": "Helgonen",
+  "conf.about.sakramentene": "Sakramenten",
+  "conf.about.omvendelse": "Omvändelsen",
+  "conf.about.ekteskapet": "Äktenskapet",
+  "conf.about.klosterliv": "Klosterlivet",
+  "conf.more": "Resten av vad den säger",
 };
 
 const fr: Dict = {
@@ -246,6 +294,18 @@ const fr: Dict = {
   "conf.about.nattverden": "La sainte Cène",
   "conf.about.hverdagen": "La maison, le travail et la société",
   "conf.about.dagen": "Prières pour la journée",
+  "conf.about.synden": "Le péché",
+  "conf.about.frivilje": "Le libre arbitre",
+  "conf.about.rettferdig": "Comment nous sommes justifiés devant Dieu",
+  "conf.about.gjerninger": "Les bonnes œuvres",
+  "conf.about.embetet": "Le ministère et le pouvoir dans l’Église",
+  "conf.about.skikker": "Les coutumes et les jours de fête",
+  "conf.about.helgener": "Les saints",
+  "conf.about.sakramentene": "Les sacrements",
+  "conf.about.omvendelse": "La repentance",
+  "conf.about.ekteskapet": "Le mariage",
+  "conf.about.klosterliv": "La vie monastique",
+  "conf.more": "La suite de ce qu’elle dit",
 };
 
 const es: Dict = {
@@ -295,6 +355,18 @@ const es: Dict = {
   "conf.about.nattverden": "La Cena del Señor",
   "conf.about.hverdagen": "Hogar, trabajo y sociedad",
   "conf.about.dagen": "Oraciones para el día",
+  "conf.about.synden": "El pecado",
+  "conf.about.frivilje": "El libre albedrío",
+  "conf.about.rettferdig": "Cómo somos justificados ante Dios",
+  "conf.about.gjerninger": "Las buenas obras",
+  "conf.about.embetet": "El ministerio y el poder en la iglesia",
+  "conf.about.skikker": "Las costumbres y los días festivos",
+  "conf.about.helgener": "Los santos",
+  "conf.about.sakramentene": "Los sacramentos",
+  "conf.about.omvendelse": "El arrepentimiento",
+  "conf.about.ekteskapet": "El matrimonio",
+  "conf.about.klosterliv": "La vida monástica",
+  "conf.more": "El resto de lo que dice",
 };
 
 const fi: Dict = {
@@ -344,6 +416,18 @@ const fi: Dict = {
   "conf.about.nattverden": "Ehtoollinen",
   "conf.about.hverdagen": "Koti, työ ja yhteiskunta",
   "conf.about.dagen": "Päivän rukoukset",
+  "conf.about.synden": "Synti",
+  "conf.about.frivilje": "Vapaa tahto",
+  "conf.about.rettferdig": "Miten meistä tulee vanhurskaita Jumalan edessä",
+  "conf.about.gjerninger": "Hyvät teot",
+  "conf.about.embetet": "Kirkon virka ja valta",
+  "conf.about.skikker": "Tavat ja pyhäpäivät",
+  "conf.about.helgener": "Pyhimykset",
+  "conf.about.sakramentene": "Sakramentit",
+  "conf.about.omvendelse": "Parannus",
+  "conf.about.ekteskapet": "Avioliitto",
+  "conf.about.klosterliv": "Luostarielämä",
+  "conf.more": "Loput siitä, mitä se sanoo",
 };
 
 const de: Dict = {
@@ -393,6 +477,18 @@ const de: Dict = {
   "conf.about.nattverden": "Das Abendmahl",
   "conf.about.hverdagen": "Haus, Arbeit und Gesellschaft",
   "conf.about.dagen": "Gebete für den Tag",
+  "conf.about.synden": "Die Sünde",
+  "conf.about.frivilje": "Der freie Wille",
+  "conf.about.rettferdig": "Wie wir vor Gott gerecht werden",
+  "conf.about.gjerninger": "Die guten Werke",
+  "conf.about.embetet": "Amt und Macht in der Kirche",
+  "conf.about.skikker": "Bräuche und Feiertage",
+  "conf.about.helgener": "Die Heiligen",
+  "conf.about.sakramentene": "Die Sakramente",
+  "conf.about.omvendelse": "Die Buße",
+  "conf.about.ekteskapet": "Die Ehe",
+  "conf.about.klosterliv": "Das Klosterleben",
+  "conf.more": "Der Rest dessen, was es sagt",
 };
 
 export const CONFESSIONS_DICTS = { nb, nn, sv, fr, es, fi, de };
