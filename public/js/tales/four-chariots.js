@@ -17,7 +17,7 @@ const PAIR = (i, dx, face, z, size) => [[STEEDS[i], { dx, face, z, size }], [CAR
 const team = (i, at, over, to, how) => [[STEEDS[i], at, over, to, how], [CARS[i], at, over, { ...to, ...(to.dx === undefined ? {} : { dx: to.dx - (to.face ?? 1) * 118 * (to.size ?? 1) }) }, how]];
 
 export const first = {
-  ridge: { z: 1.5 }, sand: { z: 1.02 }, 'bronze-l': { dx: -150, y: 320, z: 0.9, size: 1.15 }, 'bronze-r': { dx: 150, y: 320, z: 0.9, size: 1.15 }, shine: { dx: 0, y: -120, z: 1.1, size: 1.2, show: 0 }, ...Object.fromEntries([0, 1, 2, 3].flatMap((i) => PAIR(i, 10, i % 2 ? -1 : 1, 0.98, 0.34))), zechariah: { dx: -128, z: 0.26 }, angel: { dx: 124, z: 0.3, face: -1 }, ...each(SWIRLS, (i) => ({ dx: i % 2 ? 420 : -420, x: i % 2 ? 60 : -60, y: [-420, -330, -250, -380][i], z: 0.7, size: 1.2, face: i % 2 ? -1 : 1, show: 0.8 })), dove: { dx: 0, y: -620, z: 0.4, size: 1 }, halo: { dx: 0, y: -60, z: 0.94, size: 1.3, show: 0 }, world: { far: 0 }, sky: { is: 'dawn' },
+  ridge: { z: 1.5 }, sand: { z: 1.02, wide: 1.25 }, 'bronze-l': { dx: -150, y: 320, z: 0.9, size: 1.15 }, 'bronze-r': { dx: 150, y: 320, z: 0.9, size: 1.15 }, shine: { dx: 0, y: -120, z: 1.1, size: 1.2, show: 0 }, ...Object.fromEntries([0, 1, 2, 3].flatMap((i) => PAIR(i, 10, i % 2 ? -1 : 1, 0.98, 0.34))), zechariah: { dx: -128, z: 0.26 }, angel: { dx: 124, z: 0.3, face: -1 }, ...each(SWIRLS, (i) => ({ dx: i % 2 ? 420 : -420, x: i % 2 ? 60 : -60, y: [-420, -330, -250, -380][i], z: 0.7, size: 1.2, face: i % 2 ? -1 : 1, show: 0.8 })), dove: { dx: 0, y: -620, z: 0.4, size: 1 }, halo: { dx: 0, y: -60, z: 0.94, size: 1.3, show: 0 }, world: { far: 0 }, sky: { is: 'dawn' },
 };
 
 export const beats = [

@@ -121,7 +121,8 @@ each side, a wide screen 350, and a phone on its side 765. What stands further o
 it is .81 as large at `z` .2, .67 at .5, .5 at 1.1 and .32 at 2.4. So a ground at .6 goes 1600 to each side, one at
 1.3 2000 and one at 2.5 3500, or a phone on its side sees where it ends. The road bends too, so the middle of the picture
 can be 110 to one side of the stop: a ground, a wall or a hall has `travels: 90` to 120, and is drawn that much wider.
-What is wide costs nothing on a phone, which keeps only what it sees of it. What is repeated (stones, waves, houses)
+A lent ground that ends too soon gets `wide` in `first`: `pillar-cloud-fire/dunes`
+needs 1.25, and one that moves along with somebody who walks 1.4. What is wide costs nothing on a phone, which keeps only what it sees of it. What is repeated (stones, waves, houses)
 is drawn as the same piece moved along, and weighs next to nothing. What touches something else (a ring that is
 given, a cow that is eaten) has the same `x` as it and another `dx`: `x` is wider on a wide screen, and they would
 miss each other. All drawings lie in one order, 1000 less a hundred times `z`, plus `over`. A wall at .34 with someone

@@ -13,7 +13,7 @@ export const cast = {
 };
 
 export const first = {
-  room: { z: 0.54 }, board: { dx: 64, z: 0.34, size: 0.9 }, ridge: { z: 1.5 }, sand: { z: 1.02 }, tigris: { z: 0.6 }, 'tigris/bitter': { show: 0 }, palm: { dx: -178, z: 0.9, size: 1.2 }, shiningman: { dx: 50, y: -24, z: 0.56, size: 1.3, show: 0 }, 'shiningman/raised': { show: 0 }, 'shiningman/face': { size: 0.4, show: 0 }, daniel: { dx: -40, z: 0.3, pose: 'sits' }, ...each(MEN, (i) => ({ dx: [-142, 92, 138][i], z: [0.34, 0.3, 0.36][i] })), persia: { dx: 320, x: 60, y: -260, z: 0.8, size: 1.3, face: -1, show: 0.5 }, mikael: { dx: -320, x: -60, y: -280, z: 0.76, size: 1.1 }, lamp: { dx: 64, y: -60, z: 0.33, size: 0.8 }, world: { far: 0, bare: 1 }, sky: { is: 'evening' },
+  room: { z: 0.54 }, board: { dx: 64, z: 0.34, size: 0.9 }, ridge: { z: 1.5 }, sand: { z: 1.02, wide: 1.25 }, tigris: { z: 0.6 }, 'tigris/bitter': { show: 0 }, palm: { dx: -178, z: 0.9, size: 1.2 }, shiningman: { dx: 50, y: -24, z: 0.56, size: 1.3, show: 0 }, 'shiningman/raised': { show: 0 }, 'shiningman/face': { size: 0.4, show: 0 }, daniel: { dx: -40, z: 0.3, pose: 'sits' }, ...each(MEN, (i) => ({ dx: [-142, 92, 138][i], z: [0.34, 0.3, 0.36][i] })), persia: { dx: 320, x: 60, y: -260, z: 0.8, size: 1.3, face: -1, show: 0.5 }, mikael: { dx: -320, x: -60, y: -280, z: 0.76, size: 1.1 }, lamp: { dx: 64, y: -60, z: 0.33, size: 0.8 }, world: { far: 0, bare: 1 }, sky: { is: 'evening' },
 };
 
 export const beats = [

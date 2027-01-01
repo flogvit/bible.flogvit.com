@@ -14,7 +14,7 @@ export const cast = {
 
 export const first = {
   hall: { z: 0.5 }, bed: { dx: 0, z: 0.4 }, king: { dx: 2, y: -34, z: 0.38, pose: 'sleeps' }, ...each(WISE, (i) => ({ dx: [64, 106, 146][i], z: [0.32, 0.36, 0.3][i], face: -1 })), daniel: { dx: -24, z: 0.3, pose: 'kneels' }, ...each(FRIENDS, (i) => ({ dx: [40, 88, -84][i], z: [0.36, 0.33, 0.35][i], face: i < 2 ? -1 : 1, pose: 'kneels' })), room: { z: 0.54 }, shaft: { dx: -24, y: 0, z: 0.4, show: 0 },
-  ridge: { z: 1.5 }, sand: { z: 1.02 }, earthmount: { z: 0.9, size: 0.04, show: 0 }, colossus: { dx: 10, z: 0.56, size: 1.06 }, ...Object.fromEntries(PARTS.map((name) => [`colossus/${name}`, { show: 0 }])), cutstone: { dx: -260, x: -60, y: -330, z: 0.5, size: 0.7 }, chaff: { dx: 10, y: -30, z: 0.46, show: 0 }, 'chaff-2': { dx: 30, y: -150, z: 0.47, show: 0 }, gust: { dx: -330, x: -60, y: -60, z: 0.4 }, world: { far: 0, bare: 1 }, sky: { is: 'night' },
+  ridge: { z: 1.5 }, sand: { z: 1.02, wide: 1.25 }, earthmount: { z: 0.9, size: 0.04, show: 0 }, colossus: { dx: 10, z: 0.56, size: 1.06 }, ...Object.fromEntries(PARTS.map((name) => [`colossus/${name}`, { show: 0 }])), cutstone: { dx: -260, x: -60, y: -330, z: 0.5, size: 0.7 }, chaff: { dx: 10, y: -30, z: 0.46, show: 0 }, 'chaff-2': { dx: 30, y: -150, z: 0.47, show: 0 }, gust: { dx: -330, x: -60, y: -60, z: 0.4 }, world: { far: 0, bare: 1 }, sky: { is: 'night' },
 };
 
 export const beats = [

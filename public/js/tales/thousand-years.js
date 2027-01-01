@@ -14,7 +14,7 @@ export const cast = {
 };
 
 export const first = {
-  ridge: { z: 1.5 }, sand: { z: 1.02 }, track: { z: 0.66 }, groves: { z: 1.05 }, jailer: { dx: -40, y: -760, z: 0.42, size: 1.2, pose: 'holds' }, key: { dx: 18, y: -850, z: 0.41 }, chain: { dx: -10, y: -800, z: 0.4, size: 0.7 }, dragon: { dx: 76, z: 0.52, size: 1 }, bond: { dx: 76, y: -16, z: 0.51, size: 0.9, show: 0 }, 'deep-pit': { dx: 30, z: 0.36, size: 0.2, show: 0 }, pitlid: { dx: -230, x: -60, y: 2, z: 0.35, size: 1 }, 'pitlid/seal': { show: 0 },
+  ridge: { z: 1.5 }, sand: { z: 1.02, wide: 1.25 }, track: { z: 0.66 }, groves: { z: 1.05 }, jailer: { dx: -40, y: -760, z: 0.42, size: 1.2, pose: 'holds' }, key: { dx: 18, y: -850, z: 0.41 }, chain: { dx: -10, y: -800, z: 0.4, size: 0.7 }, dragon: { dx: 76, z: 0.52, size: 1 }, bond: { dx: 76, y: -16, z: 0.51, size: 0.9, show: 0 }, 'deep-pit': { dx: 30, z: 0.36, size: 0.2, show: 0 }, pitlid: { dx: -230, x: -60, y: 2, z: 0.35, size: 1 }, 'pitlid/seal': { show: 0 },
   ...each(SEATS, (i) => ({ dx: (i - 2) * 70, z: 0.5 - Math.abs(i - 2) * 0.05, size: i === 2 ? 1.16 : 0.96 })), christ: { dx: 0, z: 0.46, size: 1.04, show: 0, pose: 'sits' }, halo: { dx: 0, y: -90, z: 0.56, size: 1.4, show: 0 }, ...each(WITNESSES, (i) => ({ dx: [-140, -70, 70, 140][i], z: [0.3, 0.34, 0.34, 0.3][i], face: i < 2 ? 1 : -1 })), vine: { dx: -150, z: 0.78, size: 0.2, show: 0 }, 'vine-2': { dx: 150, z: 0.78, size: 0.2, show: 0 }, shaft: { dx: 0, y: 0, z: 0.6, show: 0 }, world: { far: 0 }, sky: { is: 'night' },
 };
 
