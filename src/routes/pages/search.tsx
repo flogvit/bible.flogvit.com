@@ -160,15 +160,15 @@ async function otherKinds(query: string): Promise<Kind[]> {
 async function sharedKinds(query: string): Promise<Kind[]> {
   const t = tCtx();
   const shelves: [Published, Kind['key'], string][] = [['devotionals', 'manuscripts', t('nav.manuscripts')], ['readingPlans', 'sharedPlans', t('op.catalog')]];
-  const kinds = await Promise.all(shelves.map(async ([shelf, key, name]) => ({
-    key,
-    name,
-    rows: (await listCatalog(1, undefined, shelf, { q: query })).items.map((p) => ({
-      href: `${CATALOG_PATHS[shelf]}/${p.slug}`,
-      title: p.title,
-      line: line(p.authorName, placeIn(readText(p.dataType, p.content), query)),
-    })),
-  })));
+  const kinds: Kind[] = [];
+  for (const [shelf, key, name] of shelves) {
+    const { items } = await listCatalog(1, undefined, shelf, { q: query });
+    kinds.push({
+      key,
+      name,
+      rows: items.map((p) => ({ href: `${CATALOG_PATHS[shelf]}/${p.slug}`, title: p.title, line: line(p.authorName, placeIn(readText(p.dataType, p.content), query)) })),
+    });
+  }
   return kinds.filter((k) => k.rows.length > 0);
 }
 
@@ -544,7 +544,7 @@ r.get('/sok', async (c) => {
   const found = await rememberedSearch(
     `${currentLocale()}/${bible}/${searchIndexStamp()}/${query}`, () => onSearchConnection(() => find(query, bible, Boolean(passage))),
   );
-  const kinds = [...found.kinds, ...(await sharedKinds(query))];
+  const kinds = [...found.kinds, ...(await onSearchConnection(() => sharedKinds(query)))];
   const { marks, word, person, theme, article, related, known, recalled, like } = found;
   // «jul» is three verses, and stands inside «skjult» in three hundred.
   const likes = like?.places ?? [];

@@ -96,7 +96,7 @@ function Choose({ name, all, chosen, options }: { name: string; all: string; cho
   if (options.length < 2 && !chosen) return null;
   return (
     <select class="fl-select" form={SEARCH_FORM} name={name} aria-label={all} data-list-choose data-proper-names>
-      <option value="">{all}</option>
+      <option value="" selected={!chosen}>{all}</option>
       {options.map(([value, text]) => <option value={value} selected={value === chosen}>{text}</option>)}
     </select>
   );
