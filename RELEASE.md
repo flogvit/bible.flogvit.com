@@ -8,7 +8,7 @@
 ## 2027-01-01 — The contents of a long confession are always at hand
 
 **Polish**
-- While you read a long confession, a line at the top says which article you are in. Press it for the whole list, or go to the one before or after. On a wide screen the list stands beside the text. Side by side has the same for its subjects.
+- While you read a long confession, a line at the top says which article you are in. Press it for the whole list, or go to the one before or after. On a wide screen the list stands beside the text. Side by side has the same for its subjects. On a phone, all you can choose among there is seen at once.
 
 ## 2027-01-01 — Books, series of sermons and Bible studies
 
