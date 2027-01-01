@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-01 — The Anglican and Methodist articles
+
+**New features**
+- The Thirty-Nine Articles of the Church of England, from 1571, in the language of today, in Bokmål, Nynorsk and English, with Bible verses at each article, the old English at the foot, and the story of how they came to be.
+- The twenty-five articles John Wesley made from them for the Methodists in America in 1784. At each article it says which of the thirty-nine it comes from, and what was changed or left out.
+
 ## 2027-01-01 — Luther's Large Catechism
 
 **New features**
