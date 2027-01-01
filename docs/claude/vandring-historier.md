@@ -182,6 +182,23 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | et tre som visner fra rota, et fjell som løftes | `withered-fig` (`tree` med `grey1` til `grey3`, `l1` til `l5` og `b1` til `b5`, `mount`, `sea`) |
 | små hunder, et lavt bord, kysten ved Tyros | `canaanite-woman` (`pup-1`, `pup-2`, `board`, `coast`) |
 | palmer, ei kappe på bakken | `bartimaeus` (`palm-1` med `crown`, `cloak`, `thrown`) |
+| tronen, de tjuefire og de fire skapningene | `throne-room` (`throne` med `rays`, `bow`, `seat`, `light` og lynene `b1` til `b3`). Hele salen settes opp av `throneCast()` og `throneFirst()` i `walk-kit.js`, se `vandring.md`. Andre troner: `white-throne/whitethrone`, `four-beasts/firethrone` med ei elv av ild, `letter-pergamon/highthrone` med røyk |
+| Lammet | `lamb-scroll/lamb` (`glow`, `legs`, `body`, `head`, `horns`, `mark`), og bokrullen med sju segl: `scroll` |
+| vogna med hjul og skapninger | `ezekiel-wheels/chariot`, og `chariotMoves()` i `walk-kit.js` får den til å gå. Skya den kommer i: `stormcloud` |
+| en drage, et dyr med mange hoder | `woman-dragon/dragon` (`h1` til `h7`), `beast-sea/beast`, `great-babylon/scarlet`, `four-beasts` (`lion4`, `bear4`, `leopard4`, `fourth` med ti horn og det lille) |
+| en vær og en geitebukk med horn som brekker | `ram-goat` (`ram8`, `goat8`) |
+| en hest som kan stå og trave | `myrtle-horses` (`steed-red`, `steed-sorrel`, `steed-white`), `four-chariots` (`steed-black`, `steed-dapple`, og vogna `car-1`), med `trots()` i `walk-kit.js` |
+| en by som står, og den samme i grus | `three-angels` (`babel` med `t1` til `t5`, `rubble`), i brann: `great-babylon/blazing`, `gog-magog/firerain`. En åpen by: `measuring-line/homes-1` |
+| ild foran og bak, et hav av ild | `measuring-line` (`fire-back`, `fire-front`), `white-horse/firelake`, `glass-sea/glassfire` |
+| ei bok som åpnes, ei bokrull som rulles ut | `white-throne/ledger-1`, `beast-sea/lifebook`, `ezekiel-scroll/wescroll`, `flying-scroll/bigscroll` |
+| ei hånd ovenfra | `ezekiel-scroll/godhand`, og den som skriver på veggen: `belshazzar-feast/hand` |
+| ei krone av blad, hvite klær, en turban | `letter-smyrna/lifecrown`, `lamb-wedding/gown`, `joshua-satan` (`festrobe`, `cleanturban`) |
+| et tempel som er målt før det finnes | `new-temple` (`plan`, `hightemple`, `rod`, `cord`) |
+| et hull i jorda med lokk, ei lenke | `thousand-years` (`deep-pit`, `pitlid`, `chain`), `seven-trumpets/pit` med røyk og `locust-1` |
+| et tre alle bor i, og stubben av det | `tree-dream/worldtree`. Myrter i blomst: `myrtle-horses/myrtle-1`. Trær som bærer hver måned: `river-temple/lifewood-1` |
+| en mann som lyser | `daniel-tigris/shiningman` (`face`, `raised`) |
+| vind som en kan se | `four-chariots/swirl-1`, og den fra de fire hjørnene: `sealed-144/gust-1` |
+| et hus som raser, stein for stein | `flying-scroll` (`thiefhouse` med `roof`, `beam-1` til `beam-5` og veggene, `heap`) |
 | Jesus | skrives som alle andre: `is: { stands: 'jesus.stand', calls: 'jesus.bless' }`. Barnet er `jesus-birth/child`. Lyset rundt ham (`jesus/light`) står i `vandring.md` |
 
 ## Skapelsen
@@ -445,3 +462,80 @@ er en mørk krøll av vind (`empty-house/vind-1`), og den som har den er et menn
 - **withered-fig** · kort · Det grå kommer opp fra rota. Så løftes et fjell.
 - **gennesaret** · øyeblikk · En kjenner ham igjen, og så er veiene fulle av folk som bærer noen.
 - **great-catch** · stor · Sjøen er skåret gjennom, så vi ser det de ikke ser: ingenting en hel natt, og så all fisken som er.
+
+## Ved siden av veien: synene
+
+Det de så, er ikke noe som har hendt, og har derfor ikke noe årstall. Reglene for dem er strengere enn
+for resten, for her er det lettest å tegne mer enn det står:
+
+- **Det tegnes som det står, og ingenting blir tydet.** Tallet på dyret er ikke et tall her. Ukene hos
+  Daniel blir vist, og ikke regnet ut. Hornene har ingen navn.
+- **Gud er lys, og aldri noen.** Han som sitter på tronen, er lys med fargene teksten gir ham: to
+  steiner i Åpenbaringen, safir og ild hos Esekiel, hvitt og ild hos Daniel. Ånden er en due. Jesus er et menneske.
+- **Det voldsomme ses på det som skjer etterpå**: himmelen som skifter, hva folk gjør, hva som er borte.
+  Aldri et sår, og aldri en som lider på nært hold. Setningen om dem som leter etter døden, blir ikke vist.
+- Ingenting blinker. Himmelen skifter to ganger i sekundet på det meste.
+
+### Esekiel
+
+- **ezekiel-wheels** · stor · Han er tatt langt fra tempelet, og dette kommer til ham der. Det har hjul: det kan dra dit de er.
+- **ezekiel-scroll** · kort · En bokrull full av klage, og den smaker honning. Så sitter han hos de bortførte i sju dager og sier ingenting.
+- **ezekiel-temple-idols** · kort · Fra det ene stedet til det neste, og hver gang: du skal få se noe som er verre. Det verste gjør de med ryggen til.
+- **man-in-linen** · stor · Før de seks slipper til, går en gjennom hele byen og finner dem som sørger over den. Han overser ingen.
+- **glory-leaves** · stor · Den drar ikke i ett. Den stanser på terskelen, i porten og på fjellet, som en som ser seg tilbake.
+- **new-temple** · kort · Det gamle har ligget i grus i fjorten år. Det nye blir målt, rom for rom, som om det alt sto der.
+- **glory-returns** · kort · De samme hjulene på den samme veien, andre veien.
+- **river-temple** · stor · Den begynner som noe en kan skritte over. Ingenting renner til, og den blir dypere og dypere.
+
+### Daniel
+
+- **statue-dream** · stor · Alt folk har laget i drømmen, er av noe som skinner. Det som gjør slutt på det, er en stein ingen har hogd.
+- **tree-dream** · stor · Det er plass til alle under treet. Det blir hogd, og rota står igjen. Det som får kongen tilbake, er at han ser opp.
+- **four-beasts** · stor · Rikene ser ut som dyr. Det siste blir gitt til en som ser ut som et menneske.
+- **ram-goat** · stor · Hver av dem gjør som den vil, til det kommer noe sterkere. Han blir syk av det. Så står han opp og går på arbeid.
+- **gabriel-weeks** · stor · Han ber ennå når svaret kommer: det ble sendt da han begynte.
+- **daniel-tigris** · stor · Tre uker uten mat, og ingen krefter igjen. Han blir rørt ved tre ganger, og klarer litt mer for hver gang.
+- **michael-stands** · stor · De som sover i støvet, våkner. Det siste Daniel får, er ikke et svar, men at han kan hvile, og at han skal stå opp.
+
+### Sakarja
+
+- **myrtle-horses** · stor · Hele jorda er rolig, og det er det som er galt. Så spør en: hvor lenge?
+- **four-horns** · kort · Det som har spredt dem, er fire horn. Det som blir sendt mot dem, er fire mann med hammer.
+- **measuring-line** · kort · Han skal finne ut hvor murene skal stå. Det blir for mange folk til det, så de får en mur av et annet slag.
+- **joshua-satan** · stor · Det anklageren sier om ham, er ikke feil. Han får rene klær likevel, og gjør ingenting selv.
+- **flying-scroll** · kort · Det som ble tatt i skjul, ble sett. Bokrullen dømmer ikke ovenfra: den går inn og blir der.
+- **woman-in-basket** · stor · Ondskapen får et lokk av bly og blir båret ut av landet, og de som bærer, har storkevinger.
+- **four-chariots** · stor · De fire vindene, ut mellom to fjell av bronse. Der de har vært, er det stille.
+
+### Åpenbaringen
+
+- **letter-ephesus** · kort · Sju lysestaker, og en som går mellom dem. Én flamme har blitt liten, og det er ikke fordi de har gjort for lite.
+- **letter-smyrna** · kort · Det korteste brevet, og det eneste ved siden av Filadelfia uten noe imot dem. Lyset fra luka kommer og går i ti dager.
+- **letter-pergamon** · kort · De bor under en trone som ikke er Guds. Det de blir lovet, er så lite at det får plass i ei hånd.
+- **letter-thyatira** · kort · En er flink til å gjøre mer og mer for andre, og en fører folk vill. De andre får én beskjed: hold fast på det dere har.
+- **letter-sardes** · kort · Det sies at de lever. Inne i huset har lampene sluknet én for én, og det står noen ved vinduet.
+- **letter-philadelphia** · kort · De har lite krefter, og døra er åpen likevel. Vinden prøver.
+- **letter-laodicea** · kort · Vann som verken er varmt eller kaldt, og en som ikke trenger noe. Så banker det. Håndtaket er på innsiden.
+- **throne-room** · stor · Ei dør er åpen. Det som er der inne, blir sett i den rekkefølgen teksten sier det.
+- **lamb-scroll** · stor · De får høre om en løve, og det som står der, er et lam. Alt som finnes, synger, og det slutter under havet.
+- **four-riders** · stor · Fire segl, fire hester, og landet etter hver av dem.
+- **fifth-sixth-seal** · stor · Først de som spør hvor lenge, og får noe å ha på seg mens de venter. Så flytter det seg som alltid har stått der.
+- **sealed-144** · kort · Ingenting rører seg, ikke et blad, før alle er talt.
+- **great-multitude** · stor · Fra hvert folk som finnes, i hvitt. En spør hvem de er, og svaret er hva de har vært gjennom.
+- **seven-trumpets** · stor · Først er det stille. Så basun på basun, og hver gang er en tredel borte, aldri alt.
+- **woman-dragon** · stor · To tegn på himmelen, og så den ene som blir kastet ned derfra. Alt han sender etter henne, blir stanset av noe, til sist av jorda selv.
+- **beast-sea** · kort · Alle ser etter det. Noen få har lampene sine, og ei bok der navnene deres står.
+- **beast-earth** · kort · Det ser ut som et lam. Skyggen gjør ikke det.
+- **lamb-zion** · kort · Etter de to dyrene står det noen annen på en høyde. De som er med ham, går dit han går.
+- **three-angels** · stor · En med godt nytt, en over en by som faller, en med en advarsel. Og så legger en seg til å hvile, og det hun har gjort, følger med.
+- **harvest-winepress** · kort · To høster. Kornet blir løftet opp, og druene blir kastet ned.
+- **glass-sea** · kort · De som kom gjennom, står ved vannet og synger sangen som ble sunget ved et annet hav.
+- **seven-bowls** · stor · Denne gangen er det ikke en tredel. Tre ganger får de se hva det dreier seg om, og tre ganger snur de seg bort.
+- **great-babylon** · stor · Hun er en by, og engelen sier det. Det som bærer henne, er også det som gjør slutt på henne.
+- **babylon-falls** · stor · De som ble rike av henne, står langt unna og gråter. Til slutt ei gate med musikk, lamper og bryllup, og én etter én er de ikke der lenger.
+- **lamb-wedding** · stor · Halleluja fire ganger. Kjolen hun får, er laget av det de hellige har gjort.
+- **white-horse** · kort · Sverdet hans går ut av munnen: det er det han sier. Ingen av dem som rir med ham, trenger å løfte ei hånd.
+- **thousand-years** · kort · Han som kastet ned en tredel av stjernene, blir tatt av én engel med en nøkkel og ei lenke.
+- **gog-magog** · kort · Så mange som sanden. Midt i dem noen få telt og en by som er elsket, og ingen der har våpen.
+- **white-throne** · kort · Himmel og jord er borte, og det er ingen steder å gjemme seg. Det første som blir kastet, er døden selv.
+- **come-soon** · kort · Ett ord går fra hus til hus om natten. I den andre enden er det vann, og det koster ingenting.

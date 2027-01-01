@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — The visions can be watched
+
+**New features**
+- The visions can be watched: fifty-two new stories without words, from Ezekiel, Daniel, Zechariah and Revelation. They are on the page of each story and in the chapters they come from.
+
 ## 2027-01-01 — Articles and themes open faster
 
 **Polish**

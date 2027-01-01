@@ -270,3 +270,51 @@ export function cityMoves(of, time) {
   });
   of('house/cord').turn += 3 * Math.sin(time * 1.7);
 }
+
+// ── Heaven, as Revelation has it ──
+
+export const TORCHES = row('torch', 7), ELDERS = row('elder', 24), BEINGS = ['lion', 'ox', 'human', 'eagle'];
+/** Three rows on each side of the throne, the ones at the back highest up. */
+const SEATS = ELDERS.map((_, i) => { const side = i % 2 ? 1 : -1, n = Math.floor(i / 2), back = 2 - Math.floor(n / 4); return { dx: side * (106 + (n % 4) * 47), y: -back * 40, z: 0.76 + back * 0.15, face: -side }; });
+/**
+ * The throne and those around it. He who sits on it is light (`throne/light`), and is never drawn as anybody. `drawn` is
+ * for the story that has the drawings in its own file.
+ */
+export const throneCast = (drawn = false) => {
+  const own = (name, more) => ({ ...(drawn ? {} : { is: `throne-room/${name}` }), lit: true, ...more });
+  return {
+    glass: own('glass', { behind: true, over: 0, sharp: 0.55, travels: 60 }), throne: own('throne', { over: 2, sharp: 1.1 }), ...each(TORCHES, (i) => (i ? { like: 'torch-1', limbs: true, over: 4, lit: true } : own('torch-1', { over: 4 }))), ...each(ELDERS, (i, name) => (i < 3 ? own(name, { over: 5 }) : { like: `elder-${(i % 3) + 1}`, limbs: true, over: 5, lit: true })), ...each(BEINGS, (_, name) => own(name, { over: 6 })),
+  };
+};
+/** `dark` is before anything there has been lit. */
+export const throneFirst = (dark = false) => ({
+  glass: { z: 1 }, throne: { y: 10, z: 0.96, size: 1.06 }, ...each(['throne/b1', 'throne/b2', 'throne/b3'], () => ({ show: 0 })), ...each(TORCHES, (i) => ({ dx: (i - 3) * 33, y: 4, z: 0.66 - Math.abs(i - 3) * 0.02, size: 0.66 })), ...each(ELDERS, (i) => SEATS[i]), ...each(ELDERS.map((name) => `${name}/bow`), () => ({ show: 0 })),
+  lion: { dx: -106, z: 0.46, size: 0.6 }, ox: { dx: 106, z: 0.46, size: 0.6 }, human: { dx: -158, y: -270, z: 0.86, size: 0.66 }, eagle: { dx: 158, y: -280, z: 0.86, size: 0.66 }, ...(dark ? each(['throne/rays', 'throne/bow', 'throne/light', ...TORCHES.flatMap((name) => [`${name}/flame`, `${name}/glow`])], () => ({ show: 0 })) : {}),
+});
+export const HALL = `glass throne ${TORCHES.join(' ')} ${ELDERS.join(' ')}`;
+/** They fall down, or get up again. */
+export const bowDown = (at, down = true) => ELDERS.flatMap((name, i) => { const t = at + Math.floor(i / 2) * 0.1; return [[`${name}/sit ${name}/crown`, t, 0.3, { show: down ? 0 : 1 }], [`${name}/bow`, t, 0.3, { show: down ? 1 : 0 }]]; });
+/** The flames, the wings and the light. */
+export function throneMoves(of, time) {
+  of('throne/rays').turn += 1.4 * swing(time, 0.5); of('throne/light').size *= 1 + 0.03 * swing(time, 1.8); of('throne/bow').show *= 0.92 + 0.08 * swing(time, 1.2); of('glass/glints').show = 0.7 + 0.3 * swing(time, 0.9);
+  TORCHES.forEach((name, i) => { of(`${name}/flame`).tall = 1 + 0.12 * swing(time, 7, i * 1.3); of(`${name}/flame`).turn = 4 * swing(time, 4.6, i); });
+  BEINGS.forEach((name, i) => { const s = swing(time, 1.7, i * 1.5); of(name).y += 5 * swing(time, 1.1, i); for (const [limb, turn] of [['up-l', 5], ['up-r', -5], ['out-l', 9], ['out-r', -9], ['down-l', -3], ['down-r', 3]]) of(`${name}/${limb}`).turn = turn * s; });
+}
+
+/**
+ * What Ezekiel saw by the river and in the temple (`ezekiel-wheels/chariot`): the wheels turn, the wheels inside them turn
+ * the other way, the wings lift, and the fire goes between them.
+ */
+export function chariotMoves(of, time, name = 'chariot', fast = 1) {
+  for (let i = 1; i <= 4; i += 1) { of(`${name}/u${i}`).tall = 1 + 0.07 * swing(time, 2.2 * fast, i * 0.8); of(`${name}/w${i}`).turn += (time * 34 * fast) % 360; of(`${name}/n${i}`).wide = Math.cos(time * 1.5 * fast + i); }
+  of(`${name}/coals`).tall = 1 + 0.12 * swing(time, 6); of(`${name}/flame`).tall = 1 + 0.1 * swing(time, 5); of(`${name}/light`).size *= 1 + 0.04 * swing(time, 2); of(`${name}/bow`).show *= 0.92 + 0.08 * swing(time, 1.2);
+}
+
+/** A horse of `myrtle-horses` or `four-chariots` that trots; `reach` is 0 when it stands still. */
+export function trots(of, time, name, reach = 20, rate = 9) {
+  ['la', 'lb', 'lc', 'ld'].forEach((leg, i) => { of(`${name}/${leg}`).turn = reach * swing(time, rate, i % 3 ? Math.PI : 0); });
+  of(`${name}/tail`).turn = (reach ? 10 : 5) * swing(time, reach ? 4 : 1.6); of(`${name}/head`).turn += (reach ? 3 : 1.4) * swing(time, reach ? rate : 1.1);
+}
+
+/** The same beat, told faster: for a story with much in it that would last more than 75 seconds. */
+export const brisk = (by, beat) => ({ ...beat, lasts: Math.round(beat.lasts * by * 100) / 100, cues: beat.cues.map(([who, at, over, ...rest]) => [who, at * by, over * by, ...rest]) });
