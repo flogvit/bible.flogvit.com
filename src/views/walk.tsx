@@ -58,11 +58,19 @@ function Verse({ verse, text, lang }: Pick<Beat, 'text' | 'lang'> & { verse: Pla
  * A story is told without words (public/js/walk-tale.js). Under the pictures is a line that
  * says how far it has come, and where in the Bible this is; the verse itself is for one who
  * does not see the pictures. Between the testaments there is no verse, and no line about where.
+ *
+ * A psalm is nothing without its words, so they stand there, a line at a time. One who hears
+ * them has the whole verse, as in a story.
  */
 export function Story({ beats }: { beats: Beat[] }) {
   return (
     <div class="walk-story">
       <span class="walk-beats" aria-hidden="true">{beats.map(() => <i></i>)}</span>
+      {beats.some(({ lines }) => lines) && (
+        <div class="walk-read" aria-hidden="true">
+          {beats.flatMap(({ lines = [], lang }, i) => lines.map((line) => <p data-line={i} lang={lang} dir={lang && langDir(lang)}>{line}</p>))}
+        </div>
+      )}
       {beats.map(({ verse, text, lang }) => (
         <div data-beat>
           {text && <p class="sr-only" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>}
@@ -116,17 +124,18 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
   );
 }
 
-/** One back, pause, and one on: along the road, and in a story while it is told. What they do there is `data-tells`. */
-export function Ways() {
+/** One back, pause, and one on: along the road, and in a story while it is told. What they do there is `data-tells`. In a psalm it is a line back and a line on. */
+export function Ways({ psalm }: { psalm?: boolean }) {
   const t = tCtx();
+  const tells = psalm ? (['walk.lineBack', 'walk.psalmPlay', 'walk.lineOn'] as const) : (['walk.tellBack', 'walk.tell', 'walk.tellOn'] as const);
   return (
     <div class="walk-ways">
-      <button type="button" class="walk-way" data-walk-by="-1" data-tells={t('walk.tellBack')} aria-label={t('walk.back')}><Icon name="up" size={22} /></button>
-      <button type="button" class="walk-way is-play" data-walk-play data-tells={t('walk.tell')} aria-pressed="false" aria-label={t('walk.play')}>
+      <button type="button" class="walk-way" data-walk-by="-1" data-tells={t(tells[0])} aria-label={t('walk.back')}><Icon name="up" size={22} /></button>
+      <button type="button" class="walk-way is-play" data-walk-play data-tells={t(tells[1])} aria-pressed="false" aria-label={t('walk.play')}>
         <Icon name="play" size={20} />
         <Icon name="pause" size={20} />
       </button>
-      <button type="button" class="walk-way" data-walk-by="1" data-tells={t('walk.tellOn')} aria-label={t('walk.on')}><Icon name="next" size={22} /></button>
+      <button type="button" class="walk-way" data-walk-by="1" data-tells={t(tells[2])} aria-label={t('walk.on')}><Icon name="next" size={22} /></button>
     </div>
   );
 }

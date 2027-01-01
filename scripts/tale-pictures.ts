@@ -97,7 +97,7 @@ async function shots(size: typeof PHONE, wanted: (lasts: number[]) => string[]):
   await page.setViewport(size);
   // One without a stop is told on the page about it.
   const { beside } = TALES[id!] ?? {};
-  await page.navigate(`${server.url.origin}/nb/${beside ? `historier/${beside.story}#se` : `tidslinje/vandring#${id}`}`);
+  await page.navigate(`${server.url.origin}/nb/${beside ? `${beside.psalm ? `sal/${beside.psalm}` : `historier/${beside.story}`}#se` : `tidslinje/vandring#${id}`}`);
   for (let i = 0; i < 80 && !(await page.evaluate(() => 'tellAt' in (document.querySelector('.watch-window .walk, [data-walk]') ?? {}))); i++) await Bun.sleep(100);
   // A mistake in the story is told here: the road goes on without it.
   await page.evaluate(() => {
@@ -115,7 +115,8 @@ async function shots(size: typeof PHONE, wanted: (lasts: number[]) => string[]):
     const [beat, second] = moment.split('+').map(Number) as [number, number];
     if (starts[beat] === undefined) throw new Error(`${id} has beats 0–${starts.length - 1}`);
     await tell(starts[beat]! + (second || 0));
-    await Bun.sleep(260);
+    // The words of a psalm come a little after the picture.
+    await Bun.sleep(beside?.psalm ? 1300 : 260);
     const wrong = await page.evaluate(() => (window as unknown as { wrong: string[] }).wrong);
     if (wrong.length) throw new Error(`At ${moment}: ${wrong[0]}`);
     found.push({ name: moment, picture: `data:image/jpeg;base64,${Buffer.from(await page.screenshot({ format: 'jpeg', quality: 88 })).toString('base64')}` });

@@ -51,5 +51,5 @@ for (const key of new Set(TOLD.flatMap(({ places }) => places.map(({ book, chapt
 export const talesInChapter = (book: number, chapter: number): Stop[] => byChapter.get(`${book}.${chapter}`) ?? [];
 export const CHAPTERS_WITH_TALES: ReadonlySet<string> = new Set(byChapter.keys());
 
-/** How long it takes to see them, in seconds. */
-export const taleSeconds = (stops: readonly Stop[]): number => stops.reduce((sum, { id }) => sum + TALES[id]!.beats.reduce((n, beat) => n + beat.lasts, 0), 0);
+/** The psalms that can be watched. */
+export const PSALMS_TOLD: ReadonlySet<number> = new Set(BESIDE.flatMap(({ psalm }) => psalm ?? []));

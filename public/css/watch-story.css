@@ -13,9 +13,11 @@
 /* On a picture: in a chapter, and in the lists of the stories. */
 .watch-over { position: relative; display: block; }
 .watch-over > .watch-mark { position: absolute; right: 6px; bottom: 6px; width: 28px; height: 28px; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
-/* A reader who wants no movement has the walk as a list, and nothing to watch. */
-@media (prefers-reduced-motion: reduce) { .band .band-watch, .has-story > .watch-picture, .watch-over > .watch-mark { display: none; } }
-:root[data-motion='off'] :is(.band .band-watch, .has-story > .watch-picture, .watch-over > .watch-mark) { display: none; }
+/* The words a psalm is known by: three lines of them at the most. */
+.psalm-tiles small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+/* A reader who wants no movement has the walk as a list, and nothing to watch but the psalms, which stand still for them. */
+@media (prefers-reduced-motion: reduce) { .band .band-watch:not(.is-psalm), .has-story > .watch-picture:not(.is-psalm), .watch-over > .watch-mark:not(.is-psalm *) { display: none; } }
+:root[data-motion='off'] :is(.band .band-watch:not(.is-psalm), .has-story > .watch-picture:not(.is-psalm), .watch-over > .watch-mark:not(.is-psalm *)) { display: none; }
 
 /* On the page of a story on a phone: below the words, over the picture. */
 .band-open:has(.band-wide) .band-in > .band-watch { order: 3; }

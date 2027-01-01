@@ -162,7 +162,7 @@ const longDate = (date: string, weekday = true) =>
 
 /** The strings home.js builds DOM with. The server translates, the island fills in. */
 const HOME_ISLAND_KEYS = ['home.continue', 'home.continueWith', 'home.dayOf', 'map.chapterRead', 'fl.share', 'fl.copied', 'fl.copyFailed', 'rd.isFavorite', 'nav.favorites',
-  'cover.minutes', 'cover.oneMinute', 'time.plan', 'time.on', 'time.whole', 'time.other', 'is.untitled',
+  'cover.minutes', 'cover.oneMinute', 'time.plan', 'time.on', 'time.whole', 'time.other', 'time.psalm', 'is.untitled',
   'back.title', 'back.last', 'back.on', 'back.plan', 'back.short', 'common.close'] as const;
 
 r.get('/', async (c) => {

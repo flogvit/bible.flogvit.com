@@ -138,7 +138,7 @@ if (time) {
     const link = el('a', 'home-time-link');
     // The text of a day is on the page of the plan.
     link.href = planned ? (today.text ? planPage() : placeHref(today.chapters[0])) : localeHref(answer.path);
-    link.append(el('strong', '', planned ? today.chapters.map(placeName).join(', ') : answer.label), el('span', '', minutesText(answer.minutes)));
+    link.append(el('strong', '', planned ? today.chapters.map(placeName).join(', ') : answer.label), ' ', el('span', '', minutesText(answer.minutes)));
     const why = planned ? t('time.plan', { name: nameOf(data) }) : answer.kind === 'on' ? t('time.on') : t('time.whole', { time: minutesText(minutes) });
     const again = el('button', 'home-time-other', t('time.other'));
     again.type = 'button';
@@ -147,6 +147,12 @@ if (time) {
       ask(minutes).then(() => place.querySelector('button')?.focus()).catch(() => {});
     });
     place.replaceChildren(el('p', '', why), link, again);
+    if (answer.watch) {
+      const watch = el('a', 'home-time-link is-watch');
+      watch.href = localeHref(answer.watch.path);
+      watch.append(el('strong', '', answer.watch.label), ' ', el('span', '', minutesText(answer.watch.minutes)));
+      place.append(el('p', '', t('time.psalm')), watch);
+    }
   };
   for (const button of time.querySelectorAll('[data-minutes]')) {
     button.addEventListener('click', () => {

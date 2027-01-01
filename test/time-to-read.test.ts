@@ -41,7 +41,7 @@ test('from every chapter, for every time: not longer than it, and it begins wher
 });
 
 test('on from a verse, over the end of a chapter, of a book and of the Bible', async () => {
-  expect((await ask('minutes=5&from=43-3-16')).body).toEqual({ kind: 'on', label: 'Johannes 3,16–36', path: '/joh/3#v16-36', minutes: 2 });
+  expect((await ask('minutes=5&from=43-3-16')).body).toMatchObject({ kind: 'on', label: 'Johannes 3,16–36', path: '/joh/3#v16-36', minutes: 2 });
   expect((await ask('minutes=20&from=43-3-16')).body.label).toBe('Johannes 3,16–36, 4–6');
   expect((await ask('minutes=5&from=43-3-35')).body.path).toMatch(/^\/joh\/4(#v1-\d+)?$/);
   expect((await ask('minutes=5&from=19-119')).body.path).toMatch(/^\/sal\/119#v1-\d+$/);
@@ -74,7 +74,9 @@ test('no story of a law, a list or a war is given, and no path twice before all 
 });
 
 test('today in the plan comes first when it fits, and only then', async () => {
-  expect((await ask('minutes=5&plan=43-3&from=1-1')).body).toEqual({ kind: 'plan', minutes: 4 } as never);
+  // The page has the day itself, so there is no path.
+  const { kind, minutes, path } = (await ask('minutes=5&plan=43-3&from=1-1')).body;
+  expect({ kind, minutes, path }).toEqual({ kind: 'plan', minutes: 4, path: undefined } as never);
   expect((await ask('minutes=5&plan=43-3,43-4,43-5&from=1-1')).body.kind).toBe('on');
   expect((await ask('minutes=5&plan=43-99')).body.kind).toBe('whole');
 });

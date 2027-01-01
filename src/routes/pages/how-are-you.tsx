@@ -11,6 +11,7 @@ import { HOW_ARE_YOU_CSS, HowAreYou } from '../../views/how-are-you.tsx';
 import { Layout } from '../../views/layout.tsx';
 import { PEOPLE_CSS } from '../../views/person.tsx';
 import { SCENES_CSS } from '../../views/story.tsx';
+import { WATCH_CSS } from '../../views/watch-story.tsx';
 
 const r = new Hono<AppEnv>();
 
@@ -37,7 +38,7 @@ r.get(HOW_ARE_YOU_PATH, async (c) => {
       title={`${texts.words.title} — FLOGVIT.bible`}
       description={texts.words.description}
       book={40}
-      styles={[...DETAIL_STYLES, PEOPLE_CSS, SCENES_CSS, HOW_ARE_YOU_CSS]}
+      styles={[...DETAIL_STYLES, PEOPLE_CSS, SCENES_CSS, WATCH_CSS, HOW_ARE_YOU_CSS]}
       scripts={['how-are-you.js']}
       wide
       band={

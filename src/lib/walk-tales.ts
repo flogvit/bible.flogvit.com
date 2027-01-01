@@ -7,10 +7,12 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** A story that is told without a stop on the walk: what Jesus told has no year. */
+/** A story that is told without a stop on the walk: what Jesus told has no year, and a psalm has none either. */
 export interface Beside {
   /** The page under /historier that has its name and its picture. */
-  story: string;
+  story?: string;
+  /** Or the psalm it is: that is read while it is shown, in its own chapter. */
+  psalm?: number;
   /** What it is about, in each gospel that has it. */
   verse: string;
   /** Where it is told, as at a stop. */

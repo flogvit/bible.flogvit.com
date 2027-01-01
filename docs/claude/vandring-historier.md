@@ -3,7 +3,7 @@
 Hvert stopp på `/tidslinje/vandring` kan folde seg ut til en historie. Her står alle
 149 stoppene med hvor stor historien er, hva den handler om, og hva den som lager den må
 passe på. Til slutt står historiene **ved siden av veien**: det som ikke har noe stopp, og som
-fortelles på siden om det (`beside`, se `vandring.md`). Oppskriften er skill `vandringshistorie`, og hvordan en historie virker, står i
+fortelles på siden om det (`beside`, se `vandring.md`), og salmene, som leses mens de vises. Oppskriften er skill `vandringshistorie`, og hvordan en historie virker, står i
 `vandring.md`.
 
 **Laget er de som har en fil i `public/js/tales/`.** Det føres ikke her, så to kan lages
@@ -539,3 +539,22 @@ for resten, for her er det lettest å tegne mer enn det står:
 - **gog-magog** · kort · Så mange som sanden. Midt i dem noen få telt og en by som er elsket, og ingen der har våpen.
 - **white-throne** · kort · Himmel og jord er borte, og det er ingen steder å gjemme seg. Det første som blir kastet, er døden selv.
 - **come-soon** · kort · Ett ord går fra hus til hus om natten. I den andre enden er det vann, og det koster ingenting.
+
+## Ved siden av veien: salmene
+
+Teksten leses mens den vises, så her er det teksten som sier hvor lenge det varer, se «A psalm» i `vandring.md`.
+Alle versene er med, også de som er vonde å lese. En salme har ingen handling. Den har én ting som går gjennom alt,
+og den må finnes før noe tegnes. Gud er lys her også, og det salmen sier om hånda, ansiktet og vingene hans, er lys.
+
+- **psalm-1** · stor · Han som ikke følger med på den brede veien, sitter ved bekken og leser. Treet får røtter ned til vannet, og vinden som tar agnene, rører det ikke.
+- **psalm-8** · stor · Én høyde, fra kveld til neste natt. Et barn står hos David mens stjernene blir satt på plass, og leseren drar så langt ut at barnet er ett lys på jorda.
+- **psalm-19** · stor · Himmelen forteller uten en lyd. Sola kommer ut av teltet sitt, og så blir en rull rullet ut og gir lys på samme måte.
+- **psalm-23** · stor · Et lam følger en stav av lys. Han som sang den, er der som gutt, ved bordet, og gammel på veien hjem.
+- **psalm-27** · stor · Ett lite lys gjennom en hel natt: ulvene, hæren, skyene som skjuler det han leter etter. Til slutt venter han på en høyde, og sola står opp.
+- **psalm-42** · stor · En hjort og en mann langt hjemmefra leter etter det samme, i et land der elva er tørr. Det han husker, er av gull.
+- **psalm-46** · stor · Byen på klippen står stille mens alt annet beveger seg. En rolig elv renner gjennom den.
+- **psalm-91** · stor · To vinger av lys legger seg om ei jente som går alene, og er der i alt som kommer. Til slutt er hun gammel, og vingene er over dem som er hennes.
+- **psalm-103** · stor · Ut av et vindu om morgenen og inn igjen om kvelden. En ørn som blir ung igjen, viser vei, så høyt som himmelen og så langt som øst er fra vest.
+- **psalm-121** · stor · En som reiser, ser mot fjellene, og en sky med lys i følger henne og er våken mens hun sover.
+- **psalm-130** · stor · Oppover, fra bunnen av dypet til toppen av bymuren. Han klatrer ikke: lyset løfter ham. Strekene på veggen blir visket ut.
+- **psalm-139** · stor · Et lys er med ham når han sitter og når han reiser seg, i himmelen, i dypet og i mørket. Det var der da han ble vevd, og til slutt går det foran ham. Det han hater, ryker av ham selv også, og da ber han om å bli gransket.

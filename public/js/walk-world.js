@@ -81,6 +81,37 @@ export function standing(scrolled) {
   return stop + smooth((scrolled - stop - REST) / (1 - 2 * REST));
 }
 
+// ── A psalm, which is read while it is shown ──
+
+/** As one reads in peace: so many letters in a second, and a moment for each line. */
+const LETTERS = 13;
+const MOMENT = 1.1;
+const SHORTEST = 2.4;
+/** The last line stands this much longer. */
+const AFTERWARDS = 3;
+/**
+ * Each beat lasts as long as its lines take to read, and no shorter than its pictures need. A line says which `beat`
+ * it is in and how `long` it is. Back come the beats, and `at`: when each of the lines is there.
+ */
+export function paced(beats, lines) {
+  const at = [];
+  let begin = 0;
+  const its = beats.map((beat, b) => {
+    const takes = lines.filter((line) => line.beat === b).map(({ long }) => Math.max(SHORTEST, long / LETTERS + MOMENT));
+    const reads = takes.reduce((sum, one) => sum + one, 0);
+    const lasts = Math.max(beat.lasts, reads);
+    let from = begin;
+    for (const one of takes) {
+      at.push(from);
+      from += (one * lasts) / reads;
+    }
+    const all = lasts + (b === beats.length - 1 ? AFTERWARDS : 0);
+    begin += all;
+    return { ...beat, lasts: all };
+  });
+  return { beats: its, at };
+}
+
 /** How far to the side the road has gone, at a place on it. */
 export const bend = (z) => 0.95 * Math.sin(z * 0.43) + 0.55 * Math.sin(z * 0.27 + 1.7);
 

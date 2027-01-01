@@ -1,7 +1,7 @@
 // A reading plan of the reader's own (#569): made from books or day by day, followed like one
 // of ours, and changed while it is followed without losing what is read.
 
-import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { afterAll, afterEach, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
@@ -9,7 +9,7 @@ import { closeSql } from '../src/lib/db.ts';
 // @ts-expect-error — shared client module without types
 import { addDays, chaptersOf, divide, placeRuns } from '../public/js/own-plans.js';
 // @ts-expect-error — shared client module without types
-import { completionPercentage, todaysReading } from '../public/js/reading-plan.js';
+import { completionPercentage, currentDay, today, todaysReading } from '../public/js/reading-plan.js';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { startServer, withRootSize } from './test-server.ts';
 
@@ -43,8 +43,23 @@ describe('dividing', () => {
   });
 });
 
+describe('the day of a plan is the one the reader has', () => {
+  // bun test runs in UTC, where there is nothing to see.
+  const before = process.env.TZ;
+  afterEach(() => void (process.env.TZ = before ?? 'UTC'));
+  test.each(['Europe/Oslo', 'America/New_York'])('begun just after midnight or just before, it is at its first day (%s)', (zone) => {
+    process.env.TZ = zone;
+    for (const now of [new Date(2027, 0, 2, 0, 10), new Date(2027, 0, 2, 23, 50), new Date(2027, 6, 2, 1, 50)]) expect(currentDay(today(now), now)).toBe(1);
+  });
+  test('the days go on through the night the clocks are changed', () => {
+    process.env.TZ = 'Europe/Oslo';
+    expect(currentDay('2027-03-27', new Date(2027, 2, 29, 12))).toBe(3);
+    expect(currentDay('2027-10-30', new Date(2027, 10, 1, 12))).toBe(3);
+  });
+});
+
 describe('a plan that is changed while it is followed', () => {
-  const progress = { startDate: new Date().toISOString().slice(0, 10), completedDays: [1, 2] };
+  const progress = { startDate: today(), completedDays: [1, 2] };
   test('a day that is read stays read when it is moved, and a new day never takes its name', () => {
     const [a, b, c] = addDays([], [[], [], []]);
     const changed = { readings: addDays([c, a, b], [[]]) };

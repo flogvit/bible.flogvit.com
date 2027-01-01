@@ -73,6 +73,7 @@ and what is held needs a larger number to be seen (`openscroll@122,44*3.6`).
 | `events` | the event (`pentecost`), or one on the timeline of a book (`40.matthew-gethsemane`) | on the timeline, in the search and the study panel |
 | `prophecies` | the prophecy | in its row, the search and the study panel |
 | `parallels` | the parallel | in its row and its band, the search and the study panel |
+| `psalms` | its number | on a psalm that can be watched (`vandring.md`), and in the lists of them |
 | `moments` | a name for it (`into-the-ark`) | in a life, where nothing else tells it |
 
 - **A line that begins with `=` borrows a picture**: `=david-og-goliat` is that of the story,

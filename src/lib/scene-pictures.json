@@ -58,6 +58,10 @@
   "43.2.1": "=bryllupet-i-kana",
   "42.13.10": "=helbredelsen-av-kvinnen-pa-sabbaten",
   "42.18.35": "=bartimeus",
+  "42.18.9": "=fariseeren-og-tolleren",
+  "42.13.22": "=den-trange-doren",
+  "42.15.11": "=den-fortapte-sonn",
+  "41.16.1": "=days/paaskenatt",
   "43.5.1": "=den-lamme-ved-betesda-dammen",
   "40.5.13": "=parallels/salt-light",
   "40.22.34": "=det-storste-budet",
@@ -2997,5 +3001,19 @@
   "a-plot-against-zechariah": "14.24.21|dusk /templecourt men@52,110 sakarja-jojadas-sonn.stand@130<",
   "jehoram-sits-firmly": "14.21.4|/hall joram-juda.throne@84,105",
   "home-because-of-a-rumour": "23.37.7|haze redsun@124,22 /road sankerib.walk@40 soldier.guard+spear@84 soldier2.guard+spear@122"
+ },
+ "psalms": {
+  "1": "19.1.1-6|haze sun@128,22 /river tree@52,113*1.45 young.sit+openscroll@104,112",
+  "8": "19.8.4-5|night stars moon@118,28*1.5 /hills david.back:beard,bare@64 child.back@94",
+  "19": "19.19.5-7|haze bigsun@80,46*1.5 /desert david.raise:curls,bare@80",
+  "23": "=salme-23",
+  "27": "19.27.1|night stars glow@74,78 /tents david.walk+lamp:beard,bare@66",
+  "42": "19.42.2|haze sun@28,22 /river deer@70,112*1.5",
+  "46": "19.46.5|haze goldrays@80,40 /mountains cityhill@80,98*1.25 lifestream@80,118*.8",
+  "91": "19.91.4|night stars #wings@80,74*5.4 /pasture girl.sit:rose/linen@80,113",
+  "103": "19.103.5|day sun@28,22 eagle2@84,50*1.7 /hills",
+  "121": "19.121.1-2|haze goldrays@104,36 /mountains woman.walk+staff:blue/linen,veil@56",
+  "130": "19.130.6|haze goldrays@52,86 /hills watchtower@112,112*1.3 man4.back:grey/sand@40,112",
+  "139": "19.139.9-10|haze #dawnwings@80,62*4.6 /sea young2.raise:purple/linen@80,104"
  }
 }

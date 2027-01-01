@@ -34,6 +34,9 @@ sier selv hvor den hører til: `export const beside = { story, verse, sky, land 
 i `docs/claude/vandring.md`. Står den i flere evangelier, har hvert bilde verset i hvert av dem. Linja
 om den skrives nederst i `docs/claude/vandring-historier.md`.
 
+**En salme** (`beside = { psalm, verse, sky, land }`) har ordene med: leserens egen utgave står under bildet. Les «A psalm» i
+`docs/claude/vandring.md` først. Tabellen over gjelder ikke: alle versene er med, og teksten sier hvor lenge det varer.
+
 ## 2. Les teksten
 
 Les hele avsnittet i `osnb`, og det som kommer før og etter. Skriv ned:

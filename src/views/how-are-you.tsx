@@ -9,14 +9,15 @@ import type { Child } from 'hono/jsx';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { symbolsIn } from '../lib/chapter-pictures.ts';
 import { HOW_ARE_YOU_PATH, withoutHeading, withoutLooseMarks, type Answer, type Helpline, type Row, type Texts } from '../lib/how-are-you.ts';
-import { lhref } from '../lib/i18n.ts';
+import { lhref, tCtx } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { Cover, Drawn, titleLength, type BandProps, type DrawnBand } from './cover.tsx';
 import { Icon } from './icons.tsx';
-import { sceneBand, storyBand, StoryPicture } from './story.tsx';
+import { sceneBand, ScenePicture, storyBand, StoryPicture } from './story.tsx';
 import { themeBand, ThemePicture } from './theme.tsx';
 import { verseUrl } from './verse-display.tsx';
+import { WatchMark } from './watch-story.tsx';
 
 export const HOW_ARE_YOU_CSS = 'how-are-you.css';
 /** The colour of the light: Revelation, a night with gold in it. */
@@ -227,10 +228,16 @@ function Prayer({ answer, words }: { answer: Answer; words: Texts['words'] }) {
 function MoreRow({ row, words }: { row: Row; words: Texts['words'] }) {
   return (
     <li>
-      <a href={row.kind === 'song' ? row.path : lhref(row.path)}>
+      <a class={row.psalm ? 'is-psalm' : undefined} href={row.kind === 'song' ? row.path : lhref(row.path)}>
         {row.kind === 'theme' && <ThemePicture id={row.id} book={row.book} cls="hy-thumb" alone />}
         {row.kind === 'story' && <StoryPicture slug={row.id} cls="hy-thumb" alone />}
-        {row.kind === 'chapter' && <Cover book={row.book} />}
+        {row.psalm && (
+          <span class="watch-over">
+            <ScenePicture kind="psalms" id={`${row.psalm}`} book={row.book} cls="hy-thumb" alone />
+            <WatchMark />
+          </span>
+        )}
+        {row.kind === 'chapter' && !row.psalm && <Cover book={row.book} />}
         {row.kind === 'song' && (
           <span class="hy-note" aria-hidden="true">
             <Icon name="play" size={22} />
@@ -238,7 +245,7 @@ function MoreRow({ row, words }: { row: Row; words: Texts['words'] }) {
         )}
         <span>
           <b lang={row.kind === 'song' ? 'en' : undefined}>{row.name}</b>
-          <small>{words[row.kind]}</small>
+          <small>{words[row.kind]}{row.psalm && ` · ${tCtx()('walk.seePsalm')}`}</small>
         </span>
       </a>
     </li>

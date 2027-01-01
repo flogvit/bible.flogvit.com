@@ -10,6 +10,8 @@
   :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar, .cf-verses, .cf-more, .fl-bar, .fl-contents > *) > summary:hover,
   .home-verse-ref button:hover,
   .rd-choose-one:hover,
+  .home-time-link:hover strong,
+  .home-time-other:hover,
   .fl-page-list a:hover {
     text-decoration-line: underline;
     text-decoration-thickness: 2px;
