@@ -11,7 +11,7 @@ import type { Child } from 'hono/jsx';
 import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
 import { refData } from '../../lib/ref-data.ts';
 import type { PlanDay } from '../../lib/shared-plan.ts';
-import { PlanDays, PlanStart, PlanToday } from '../../views/plan.tsx';
+import { PlanDays, PlanStart, PlanToday, SeriesDays, seriesDayPath } from '../../views/plan.tsx';
 import { planRows, type PlanRow } from '../../lib/study-lists.ts';
 import { banded, CoverArt, Covers } from '../../views/cover.tsx';
 import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
@@ -22,15 +22,18 @@ import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
 import { heldLine, heldOf } from '../../../public/js/manuscript-versions.js';
 import { summarizeProgress, fullHeat, nextUnread, planCoverage, type PlanCoverage } from '../../lib/reading-map.ts';
 import {
-  defaultBibleForLanguage, getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
+  defaultBibleForLanguage, getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets, isSeries,
 } from '../../lib/bible.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
 import { editionGroups, OWN_NAMES } from '../../lib/edition-groups.ts';
 import { fmtDate, layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, type Translator, lhref } from '../../lib/i18n.ts';
-import { originalScriptLang } from '../../lib/lang.ts';
+import { currentContentLanguage, originalScriptLang } from '../../lib/lang.ts';
+import { metaText } from '../../lib/meta-text.ts';
+import { passages } from '../../lib/passages.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefBook, verseRefLabel } from '../../lib/verse-ref-label.ts';
-import { FELLES_CSS, LinkRow, Section } from '../../views/felles.tsx';
+import { DETAIL_STYLES, Paragraphs, PassageText } from '../../views/detail.tsx';
+import { FELLES_CSS, FELLES_JS, LinkRow, PrevNext, Section } from '../../views/felles.tsx';
 import { Icon } from '../../views/icons.tsx';
 import { ManuscriptEditor } from '../../views/manuscript-editor.tsx';
 import { Mine } from '../../views/mine.tsx';
@@ -212,8 +215,9 @@ r.get('/leseplan', async (c) => {
   const covered = await plansCovered(c.var.user);
   const about = new Map((await planRows()).map((p) => [p.id, p]));
   let from = 0;
+  const series = plans.filter(isSeries);
   const groups = PLAN_GROUPS.map(({ name, to }) => {
-    const rows = plans.filter((p) => p.days >= from && p.days < to);
+    const rows = plans.filter((p) => !isSeries(p) && p.days >= from && p.days < to);
     from = to;
     return { name: t(name), rows };
   }).filter((g) => g.rows.length > 0);
@@ -233,6 +237,14 @@ r.get('/leseplan', async (c) => {
           <h2 class="fl-section-title">{t('op.mine')}</h2>
           <div class="fl-list" data-list></div>
         </section>
+        {series.length > 0 && (
+          <Section title={t('series.title')}>
+            <p class="mv-under">{t('series.lead')}</p>
+            <div class="fl-list">
+              {series.map((p) => <LinkRow path={`/leseplan/${p.id}`} name={p.name} line={`${t('u.planDays', { n: p.days })} · ${p.description}`} />)}
+            </div>
+          </Section>
+        )}
         {groups.map((g) => (
           <Section title={g.name}>
             <div class="fl-list">
@@ -257,6 +269,8 @@ r.get('/leseplan/:planId', async (c) => {
   const plan = await getReadingPlanById(c.req.param('planId'));
   if (!plan) return c.notFound();
   const cover = (await plansCovered(c.var.user)).get(plan.id);
+  const series = isSeries(plan);
+  const lang = plan.language === currentContentLanguage() ? undefined : plan.language;
   return c.html(
     <Layout {...layoutProps(c)} wide
       {...banded({
@@ -267,13 +281,43 @@ r.get('/leseplan/:planId', async (c) => {
       })}
       title={`${plan.name} — FLOGVIT.bible`} description={plan.description || plan.name}
       styles={[FELLES_CSS, 'mine.css']} scripts={['user.js']}>
-      <div class="mv-page" data-user-page="readingplan" data-plan-id={plan.id} data-plan-days={plan.days} data-plan-name={plan.name}>
-        {plan.description && <p class="mv-lead">{plan.description}</p>}
+      <div class="mv-page" data-user-page="readingplan" data-plan-id={plan.id} data-plan-days={plan.days} data-plan-name={plan.name} data-series={series}>
+        {plan.description && <p class="mv-lead" lang={lang}>{plan.description}</p>}
         {cover?.read ? <p class="mv-under">{t('plan.readOfTotal', { read: cover.read, total: cover.total })}</p> : null}
         <PlanToday />
-        <PlanStart />
-        <PlanDays readings={plan.readings as PlanDay[]} />
+        <PlanStart series={series} />
+        {series ? <SeriesDays id={plan.id} readings={plan.readings as PlanDay[]} lang={lang} /> : <PlanDays readings={plan.readings as PlanDay[]} />}
       </div>
+    </Layout>,
+  );
+});
+
+/** One day of a devotional series (#677): the word, the devotion and a prayer. */
+r.get('/leseplan/:planId/dag/:day{[0-9]+}', async (c) => {
+  const t = tFor(c);
+  const plan = await getReadingPlanById(c.req.param('planId'));
+  const readings = (plan?.readings ?? []) as PlanDay[];
+  const at = readings.findIndex((d) => String(d.day) === c.req.param('day'));
+  const day = readings[at];
+  if (!plan || !isSeries(plan) || !day) return c.notFound();
+  const lang = plan.language === currentContentLanguage() ? undefined : plan.language;
+  const word = await passages((day.chapters ?? []).map(({ bookId, chapter, start, end }) => ({ bookId, chapter, verses: Array.from({ length: end! - start! + 1 }, (_, i) => start! + i) })));
+  const beside = (d: PlanDay | undefined) => d && { path: seriesDayPath(plan.id, d.day), name: d.title!, what: t('is.offlineDay', { n: d.day }) };
+  return c.html(
+    <Layout {...layoutProps(c)} wide
+      {...banded({ book: day.chapters?.[0]?.bookId ?? PAGE_BOOK.plans, title: day.title!, sub: t('is.offlineDay', { n: `${at + 1}/${plan.days}` }), back: { href: `/leseplan/${plan.id}`, label: plan.name } })}
+      title={`${day.title} — ${plan.name} — FLOGVIT.bible`} description={metaText(day.text!)}
+      styles={[...DETAIL_STYLES, 'mine.css']} scripts={[FELLES_JS, 'user.js']}>
+      <article class="mv-page sd" data-user-page="seriesday" data-plan-id={plan.id} data-day={day.day}>
+        {word.map((passage) => <PassageText passage={passage} />)}
+        <div lang={lang}><Paragraphs text={day.text!} /></div>
+        <section class="sd-prayer" lang={lang}>
+          <h2>{t('series.prayer')}</h2>
+          <Paragraphs text={day.prayer!} />
+        </section>
+        <button type="button" class="fl-action is-main pl-start" data-day-done hidden>{t('rd.markRead')}</button>
+        <PrevNext label={plan.name} prev={beside(readings[at - 1])} next={beside(readings[at + 1])} />
+      </article>
     </Layout>,
   );
 });

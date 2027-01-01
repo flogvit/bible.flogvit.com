@@ -8,7 +8,9 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { kontoUser, startMockKonto } from './mock-konto.ts';
 import { testUserId } from './test-users.ts';
 import { createApp } from '../src/app.ts';
-import { getAllReadingPlansList } from '../src/lib/bible.ts';
+import { getAllReadingPlansList, getReadingPlanById, getStudyAddresses, isSeries } from '../src/lib/bible.ts';
+import { makeT } from '../src/lib/i18n.ts';
+import type { PlanDay } from '../src/lib/shared-plan.ts';
 import { closeSql, getSql } from '../src/lib/db.ts';
 import { nextUnread } from '../src/lib/reading-map.ts';
 import { ensureSchema } from '../src/lib/schema.ts';
@@ -17,6 +19,7 @@ import { collectMine, countMine, mineHtml } from '../public/js/mine.js';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
+const t = makeT('nb');
 const USER = testUserId(51);
 const PLUS = { cookie: 'fv-session=plus', 'content-type': 'application/json' };
 
@@ -152,6 +155,31 @@ describe('the reading plans', () => {
     expect(page.match(/data-day="/g)).toHaveLength(25);
     expect(page).toContain('href="/nb/joh/1">Johannes 1–2<');
   });
+  test('a devotional series has its own shelf, a page for each day, and every day in the sitemap', async () => {
+    const list = await html('/nb/leseplan', {});
+    const [shelf, rest] = list.split(t('plan.short')) as [string, string];
+    const addresses = new Map((await getStudyAddresses()).map((a) => [a.path, a.languages]));
+    const series = (await getAllReadingPlansList('nb')).filter(isSeries);
+    expect(series.length).toBeGreaterThan(0);
+    for (const { id, days } of series) {
+      expect(shelf).toContain(`href="/nb/leseplan/${id}"`);
+      expect(rest).not.toContain(`href="/nb/leseplan/${id}"`);
+      const page = await html(`/nb/leseplan/${id}`, {});
+      const { readings } = (await getReadingPlanById(id, 'nb'))! as unknown as { readings: PlanDay[] };
+      expect(readings).toHaveLength(days);
+      for (const day of readings) {
+        const path = `/leseplan/${id}/dag/${day.day}`;
+        expect(page).toContain(`href="/nb${path}"`);
+        expect(addresses.get(path)).toEqual(expect.arrayContaining(['nb', 'nn', 'en']));
+        const text = await html(`/nb${path}`, {});
+        for (const words of [...day.text!.split('\n\n'), day.prayer!]) expect(text).toContain(words.replaceAll("'", '&#39;'));
+        expect(text).toContain('class="dt-passage"');
+      }
+      expect((await app.request(`/nb/leseplan/${id}/dag/${days + 1}`)).status).toBe(404);
+    }
+    expect((await app.request('/nb/leseplan/romerbrevet/dag/1')).status).toBe(404);
+    expect(await html('/de/leseplan/nar-du-ikke-far-sove/dag/1', {})).toContain('<div lang="en"><p class="dt-text">The house is quiet');
+  });
   test('a plan that is not there is 404', async () => {
     expect((await app.request('/nb/leseplan/nope')).status).toBe(404);
   });
@@ -228,6 +256,25 @@ describe('the browser shows its own copy', () => {
     await settle();
     expect(stored('readingPlanProgress')[PLAN].completedDays).toEqual([1, 2]);
     expect($('[data-plan-what]').textContent).toBe('Romerne 3');
+  });
+
+  test('a day of a series read on its own page starts the series, which goes on where one stopped', async () => {
+    const SERIES = 'nar-du-ikke-far-sove';
+    await open(`/nb/leseplan/${SERIES}/dag/1`, {});
+    const button = $<HTMLButtonElement>('[data-day-done]');
+    expect(button.hidden).toBe(false);
+    button.click();
+    expect(button.disabled).toBe(true);
+    expect(stored('activeReadingPlan')).toBe(SERIES);
+    expect(stored('readingPlanProgress')[SERIES]).toMatchObject({ completedDays: [1], pacing: 'openended' });
+  });
+
+  test('a series started twelve days ago shows the next day one has not read, and leads to its page', async () => {
+    const SERIES = 'nar-du-ikke-far-sove';
+    const startDate = new Date(Date.now() - 12 * 86400000).toISOString().slice(0, 10);
+    await open(`/nb/leseplan/${SERIES}`, { activeReadingPlan: SERIES, readingPlanProgress: { [SERIES]: { planId: SERIES, startDate, completedDays: [1], pacing: 'openended' } } });
+    expect($('[data-plan-what]').textContent).toBe('Når tankene kverner');
+    expect($<HTMLAnchorElement>('[data-plan-read]').getAttribute('href')).toBe(`/nb/leseplan/${SERIES}/dag/2`);
   });
 
   test('a book opens in the map, and a second press closes it', async () => {

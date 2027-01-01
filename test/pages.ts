@@ -70,6 +70,8 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/mine-vers', name: 'my verses' },
   { path: '/leseplan', name: 'leseplan' },
   { path: '/leseplan/johannes-skrifter', name: 'one reading plan' },
+  { path: '/leseplan/nar-du-ikke-far-sove', name: 'a devotional series (#677)' },
+  { path: '/leseplan/nar-du-ikke-far-sove/dag/2', name: 'one day of it' },
   { path: '/leseplan/ny', name: 'making a reading plan (#569)' },
   { path: '/leseplan/egen/en-plan', name: 'a reading plan of one’s own' },
   { path: '/leseplan/egen/en-plan/rediger', name: 'changing a reading plan' },

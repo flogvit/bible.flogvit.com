@@ -368,7 +368,8 @@ if (root) {
     });
     root.querySelector('[data-plan-start] button')?.addEventListener('click', () => {
       if (!ownPlan(here)?.from && !window.fvPlus?.gate(t('nav.readingPlan'))) return;
-      plan.startPlan(here);
+      // A series goes on where the reader stopped, and not by the calendar (#677).
+      plan.startPlan(here, root.dataset.series !== undefined ? 'openended' : undefined);
       paint();
     });
     paint();
@@ -377,6 +378,27 @@ if (root) {
     if (mine && ownPlan(mine) && !ownPlan(mine).from) {
       root.append(shareBlock(mine, t('op.shareHint')), publishBlock(mine, t('op.publishHint'), '/manuskripter/katalog/leseplaner'));
     }
+  }
+
+  // ---- a day of a devotional series (#677) ----
+  // Nobody has to start the series first: to mark a day read is to follow it.
+  if (page === 'seriesday') {
+    const { planId, day } = root.dataset;
+    const button = root.querySelector('[data-day-done]');
+    const paint = () => {
+      const done = (plan.planProgress(planId)?.completedDays ?? []).includes(Number(day));
+      button.hidden = false;
+      button.disabled = done;
+      button.textContent = done ? `✓ ${t('rd.read')}` : t('rd.markRead');
+    };
+    button.addEventListener('click', () => {
+      if (!window.fvPlus?.gate(t('nav.readingPlan'))) return;
+      plan.startPlan(planId, 'openended');
+      plan.markDay(planId, Number(day));
+      paint();
+    });
+    paint();
+    document.addEventListener('bibel:sync-rebuilt', paint);
   }
 
   // ---- manuskript-visning ----

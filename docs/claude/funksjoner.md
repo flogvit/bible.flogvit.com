@@ -290,3 +290,12 @@ place and from the chapters that are read. It is not shown with `showContinueRea
 `readTracking: manual`, and it is closed for good for that break (`bible-welcome-closed` holds the
 time of the last reading). Going on with a plan moves its start date (`resumeAt`), so the first
 day not read is today and no day is missed. The sentence about the chapter is the first one of its summary.
+
+## Devotional series (#677)
+
+A series is a reading plan of ours with the category `andakter` (`isSeries()`), in free-bible's
+`generate/reading_plans/<language>/<id>.json`. Each reading has `title`, `chapters` with `start` and `end`, `text` and
+`prayer`. It has its own shelf on `/leseplan`, and a page for each day, `/leseplan/<id>/dag/<n>`, in the sitemaps
+of the languages it is written in. To mark a day read there is to follow the series, and a series goes on where the reader
+stopped (`openended`), not by the calendar. Some verses are not a chapter, so a series does not count in the reading map.
+**A new series:** the three files there, `bun test tests/devotions.test.ts tests/nynorsk.test.ts`, and the import. No code.

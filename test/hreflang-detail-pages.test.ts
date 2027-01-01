@@ -146,6 +146,7 @@ const FAST_ADRESSE: Record<string, string> = {
   '/tidslinje/samtidige/:era': '/tidslinje/samtidige/judges',
   '/personer/side/:page': '/personer/side/2',
   '/bekjennelser/om/:emne': '/bekjennelser/om/klosterliv',
+  '/leseplan/:planId/dag/:day{[0-9]+}': '/leseplan/nar-du-ikke-far-sove/dag/1',
   '/viktige-ord/bokstav/:letter': '/viktige-ord/bokstav/P',
   '/personer/rolle/:role': '/personer/rolle/dommer',
   '/personer/rolle/:role/side/:page': '/personer/rolle/konge/side/2',
