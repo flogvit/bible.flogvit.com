@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-02 — The Baptist and Mennonite confessions
+
+**New features**
+- The Baptist Confession of 1689, all 32 chapters in the language of today, in Bokmål, Nynorsk and English, with the numbers people use when they refer to it, the Bible verses the confession itself gives, the old English at the foot, and the story of how it came to be. It is built on the Westminster Confession, and where the two are alike our wording is the same, so side by side shows what the Baptists changed.
+- The Dordrecht Confession of 1632, which Mennonites and Amish still hold to, translated by us from the Dutch: eighteen articles, among them those on not taking revenge, not swearing oaths and washing one another's feet.
+
 ## 2027-01-01 — The Anglican and Methodist articles
 
 **New features**

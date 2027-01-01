@@ -9,7 +9,7 @@ export const SUBJECTS = ['gud', 'utvelgelsen', 'jesus', 'fodsel', 'dod', 'dodsri
 export type Subject = (typeof SUBJECTS)[number];
 
 /** The churches the confessions belong to, in the order they are listed. */
-export const TRADITIONS = ['felles', 'luthersk', 'reformert', 'anglikansk', 'metodistisk'] as const;
+export const TRADITIONS = ['felles', 'luthersk', 'reformert', 'anglikansk', 'metodistisk', 'baptistisk', 'mennonittisk'] as const;
 export type Tradition = (typeof TRADITIONS)[number];
 
 export interface ConfessionPart {
@@ -36,7 +36,7 @@ export interface Confession {
   /** What they are in order by. `when` is what the reader sees. */
   year: number;
   when: string;
-  original: { language: 'la' | 'el' | 'de' | 'en'; edition: string };
+  original: { language: 'la' | 'el' | 'de' | 'en' | 'nl'; edition: string };
   introduction: string;
   /** `lead` stands under the title. A preface is folded, so the page opens with the text itself. */
   sections: { title: string; lead?: string; preface?: true; parts: ConfessionPart[] }[];
