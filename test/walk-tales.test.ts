@@ -206,10 +206,12 @@ describe('what a story names', () => {
       const lost = new Set<string>();
       for (let time = 0; zoom && time < end; time += 0.1) {
         if (valueAt(zoom, time) <= 1.001) continue;
-        const who = at ? String(valueAt(at, time)) : '';
+        const who = String((at ? valueAt(at, time) : tale.first.world?.at) ?? '');
+        // Nobody is the middle of the picture, and that is always there.
+        if (!who) continue;
         const up = lane(who, 'up');
         const stood = up && (valueAt(up, time) > 0 || up.cues.some((cue) => cue.at < time + 0.2 && Number(cue.to) > 0));
-        if (!stood) lost.add(`${who || 'nothing'} at ${time.toFixed(1)}`);
+        if (!stood) lost.add(`${who} at ${time.toFixed(1)}`);
       }
       expect([...lost].slice(0, 5), id).toEqual([]);
     }

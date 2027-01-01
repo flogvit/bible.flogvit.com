@@ -5,7 +5,7 @@
 // time alone, so it can stand still, go back and be photographed. What happens, and
 // when, is a list in tales/<stop>.js; the drawings are img/tales/<stop>.svg.
 
-import { sizeAt, skyBetween, smooth } from './walk-world.js';
+import { paced, sizeAt, skyBetween, smooth } from './walk-world.js';
 // For the stories: what is imported here is on the page with its version (#375).
 import './walk-kit.js';
 
@@ -42,7 +42,7 @@ const EASE = {
 export const LIES = { x: 0, dx: 0, y: 0, z: 0, up: 0, fall: 0, turn: 0, size: 1, wide: 1, tall: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0, away: 0 };
 /** The words for a limb. It has no road to stand on: `x` and `dx` are the same step aside. */
 export const LIMB = { x: 0, dx: 0, y: 0, turn: 0, size: 1, wide: 1, tall: 1, show: 1, sways: 0 };
-/** `lean` is a step along the road. `zoom` comes closer to the one it looks `at`, so many points `up` from the ground. `far` is what stands far off along the road, `bare` a ground with nothing on it all the way out, and `parted` how far the sea has opened, where it does. */
+/** `lean` is a step along the road. `zoom` comes closer to the one it looks `at`, so many points `up` from the ground; to the middle of the picture when it is nobody. `far` is what stands far off along the road, `bare` a ground with nothing on it all the way out, and `parted` how far the sea has opened, where it does. */
 export const WORLD = { lean: 0, shake: 0, night: 0, zoom: 1, at: '', up: 60, far: 1, bare: 0, parted: 1 };
 /** What is far away in little light: every colour becomes one of these, by how light it is. */
 const NIGHT = ['#10183a', '#17224f', '#1f2d66', '#2f4183', '#5468b0'];
@@ -248,8 +248,12 @@ async function load({ tale, drawings }) {
  * The stories along the road. `walk.js` says where the reader is, and asks what
  * the world is to look like; everything else about a story is here. A story comes
  * when the reader has stood still for so many seconds (`wait`).
+ *
+ * A psalm is told with its words (`[data-line]`): one line at a time, and as long as they take to read.
+ * It is for one who wants no movement too. Then it is `quiet`: nothing unfolds, and the picture is as it
+ * is when the line has been read. It waits for the reader, who goes on line by line or lets it go by itself.
  */
-export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
+export function teller(stage, stops, { say, wake, from: scrolledTo, wait, quiet = false }) {
   const box = document.createElement('div');
   box.className = 'walk-tale';
   box.setAttribute('aria-hidden', 'true');
@@ -268,6 +272,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
       // A walk alone has no button for it: the story comes by itself.
       button: stop.words.querySelector('[data-walk-tell]') ?? document.createElement('button'),
       lines: [...stop.el.querySelectorAll('[data-beat]')],
+      read: [...stop.el.querySelectorAll('[data-line]')].map((el) => ({ el, beat: Number(el.dataset.line), long: el.textContent.length })),
       from: 0,
       bars: [...stop.el.querySelectorAll('.walk-beats > i')],
     });
@@ -294,8 +299,12 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
   const live = { world: { ...WORLD }, air: {}, sky: null, night: 0 };
 
   function fetchStory(it) {
-    it.coming ??= load(it.stop.el.dataset).then(({ tale, drawings }) => {
+    it.coming ??= load(it.stop.el.dataset).then(({ tale: its, drawings }) => {
+      const pace = it.read.length ? paced(its.beats, it.read) : null;
+      const tale = pace ? { ...its, beats: pace.beats } : its;
       Object.assign(it, lanesOf(tale), { tale, drawings });
+      /** Where the reader goes with «back» and «on»: from picture to picture, and in a psalm from line to line. */
+      it.steps = pace?.at ?? it.starts;
       it.bars.forEach((bar, i) => bar.style.setProperty('--long', tale.beats[i].lasts));
     }, () => {
       // Without its drawings the stop is what it was.
@@ -369,7 +378,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
   /** Everything the story says about this moment. A mistake in one story is the end of that story, and not of the road. */
   function read() {
     try {
-      return tell();
+      return tell(quiet ? (story.steps[stepAt(time) + 1] ?? story.end) - 0.3 : time);
     } catch (err) {
       console.error(`tales/${story.stop.el.id}:`, err);
       Object.assign(story, { failed: true });
@@ -378,7 +387,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
       return -1;
     }
   }
-  function tell() {
+  function tell(time) {
     const { lanes, tale, flats, starts } = story;
     for (const flat of flats.values()) {
       Object.assign(flat.now, LIES, { pose: flat.stands }, tale.first?.[flat.name]);
@@ -511,7 +520,8 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
       }
     }
     const { zoom, at, up, shake } = live.world;
-    const seen = story.flats.get(at);
+    // Closer to someone, or to the middle of the picture when nobody is named.
+    const seen = at ? story.flats.get(at) : { x: view.across(0, story.stop.i, 1), y: view.down(1), scale: 1 };
     camera(1 + (zoom - 1) * size.closer * open, seen?.x ?? 0, (seen?.y ?? 0) - up * k * (seen?.scale ?? 1), shake * open);
   }
 
@@ -549,6 +559,11 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
     story.lines.forEach((line, i) => line.classList.toggle('is-said', i === b));
     if (b >= 0 && aloud) say([...story.lines[b].children].map((el) => el.textContent.trim()).join('. '));
   }
+  /** The line of a psalm that is read at this time. On the way to another one it is that one already. */
+  function line(at) {
+    const now = at < 0 ? -1 : stepAt(at);
+    story.read.forEach(({ el }, i) => el.classList.toggle('is-now', i === now));
+  }
   function bars() {
     story.bars.forEach((bar, i) => bar.style.setProperty('--told', Math.min(Math.max((time - story.starts[i]) / story.tale.beats[i].lasts, 0), 1).toFixed(3)));
   }
@@ -567,7 +582,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
 
   function begin(it, from = 0) {
     raise(it);
-    [time, telling, running, goal, rested, stood] = [from, true, true, null, 0, scrolledTo()];
+    [time, telling, running, goal, rested, stood] = [from, true, !quiet, null, 0, scrolledTo()];
     mark(it);
     wake();
   }
@@ -579,6 +594,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
     [heard, story.from] = [story.stop.i, story.starts[beatAt(time)]];
     mark(story);
     show(-1);
+    line(-1);
     wake();
   }
   /** It has been told, and does not come by itself again: the button begins it anew. The walk that goes by itself goes on. */
@@ -590,16 +606,16 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
     }
     next?.();
   }
-  /** One beat on, or back. After the last one is the road, and before the first one too. */
+  /** One step on, or back. After the last one is the road, and before the first one too. */
   function go(by) {
     if (!telling) return false;
     const at = goal ?? time;
-    const now = beatAt(at);
-    // Back goes to the beginning of this beat first, when it has gone on for a while.
-    const to = by < 0 && goal === null && at - story.starts[now] > 2.5 ? now : now + by;
+    const now = stepAt(at);
+    // Back goes to the beginning of this picture first, when it has gone on for a while. A line has been read then.
+    const to = by < 0 && goal === null && !story.read.length && at - story.steps[now] > 2.5 ? now : now + by;
     if (to < 0) return false;
-    if (to >= story.starts.length) end();
-    else goal = story.starts[to] + 0.01;
+    if (to >= story.steps.length) end();
+    else goal = story.steps[to] + 0.01;
     wake();
     return true;
   }
@@ -619,7 +635,9 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
       begin(it, it.from);
     });
   }
-  const beatAt = (at) => Math.max(0, story.starts.findLastIndex((from) => from <= at + 0.05));
+  const last = (times, at) => Math.max(0, times.findLastIndex((from) => from <= at + 0.05));
+  const beatAt = (at) => last(story.starts, at);
+  const stepAt = (at) => last(story.steps, at);
 
   /** Once for each frame: the stop the reader is at, and whether the reader has stopped. True as long as there is something to see. */
   function step(passed, here, still) {
@@ -646,9 +664,9 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
       if (open > 0) read();
       return open > 0 || Boolean(waits);
     }
-    if (!held) open = Math.min(1, open + dt / 1.3);
+    if (!held) open = quiet ? 1 : Math.min(1, open + dt / 1.3);
     if (goal !== null) {
-      time += (goal - time) * (1 - Math.exp(-dt * 7));
+      time += (goal - time) * (quiet ? 1 : 1 - Math.exp(-dt * 7));
       if (Math.abs(goal - time) < 0.03) [time, goal] = [goal, null];
     } else if (running) time += dt;
     if (time >= story.end) {
@@ -657,6 +675,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
     }
     const b = read();
     show(b);
+    line(goal ?? time);
     bars();
     return running || goal !== null || (open < 1 && !held);
   }

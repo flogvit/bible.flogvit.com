@@ -33,6 +33,8 @@ export interface Stop {
   tellings: (Place | null)[][];
   /** The page that names it, where the story is told without a stop. */
   story: string | null;
+  /** Which psalm it is, where it is one: its words are read while it is shown. */
+  psalm: number | null;
 }
 
 function place(ref: string): Place | null {
@@ -75,7 +77,7 @@ function read(text: string): Stop[] {
       id: name === 'gate' ? period : name, period, gate, verse: place(ref), picture, sky, land, left,
       also: rest.filter((word) => !word.startsWith('@')),
       world: rest.find((word) => word.startsWith('@'))?.replace('@', 'world.') ?? null,
-      ...toldOf(name), story: null,
+      ...toldOf(name), story: null, psalm: null,
     });
   }
   return stops;
@@ -85,7 +87,7 @@ export const STOPS = read(WALK);
 
 /** The stories that are told without a stop, as if each were one of its own. */
 export const BESIDE: Stop[] = Object.entries(TALES).flatMap(([id, { beside }]) =>
-  beside ? [{ id, period: '', gate: false, verse: place(beside.verse.split(' ')[0]!), picture: '', sky: beside.sky, land: beside.land, also: [], world: null, left: false, ...toldOf(id), story: beside.story }] : []);
+  beside ? [{ id, period: '', gate: false, verse: place(beside.verse.split(' ')[0]!), picture: '', sky: beside.sky, land: beside.land, also: [], world: null, left: false, ...toldOf(id), story: beside.story ?? null, psalm: beside.psalm ?? null }] : []);
 /** What one is about, in this book. */
 export const heartIn = ({ id, verse }: Pick<Stop, 'id' | 'verse'>, book?: number): Place | null => {
   const { beside } = TALES[id] ?? {};

@@ -293,3 +293,34 @@
   .walk-beats { left: 24px; right: 24px; }
   .is-walking .walk-story .walk-ref { left: 24px; bottom: calc(var(--bar) + 13px); }
 }
+
+/* ── A psalm, which is read while it is shown ── */
+
+/* The picture over its words, as in a picture book. All the lines lie in one place: the picture is as
+   large as the longest of them leaves room for, and stands still while they change. walk.js asks how
+   high they are. */
+.walk-read { display: none; }
+.is-psalm .walk-story { height: auto; max-width: none; padding-bottom: calc(var(--bar) + 70px); }
+.is-psalm .walk-story::before { left: 0; width: 100%; height: 100%; transform: none; background: linear-gradient(to top, #0b0d11 calc(100% - 20px), rgb(11 13 17 / 0.7) calc(100% - 8px), rgb(11 13 17 / 0)); }
+.is-psalm .walk-read { display: grid; align-items: center; box-sizing: border-box; max-width: 46rem; margin: 0 auto; padding: 24px 20px 14px; }
+.walk-read > p { grid-area: 1 / 1; margin: 0; font-family: var(--font-serif); font-size: min(1.4375rem, 9.2vw); line-height: 1.32; letter-spacing: -0.008em; text-align: center; text-wrap: balance; visibility: hidden; opacity: 0; transition: opacity 0.4s, visibility 0s 0.4s; }
+.walk-read > .is-now { visibility: visible; opacity: 1; transition: opacity 0.8s 0.35s, visibility 0s 0.35s; }
+.is-psalm .walk-beats { top: auto; bottom: calc(var(--bar) + 64px); left: max(20px, 50% - 21.5rem); right: max(20px, 50% - 21.5rem); }
+.is-psalm .walk-story .walk-ref { left: max(20px, 50% - 21.5rem); }
+@media (min-width: 48em) {
+  .is-psalm .walk-read { padding: 26px 24px 18px; }
+  .walk-read > p { font-size: 1.875rem; line-height: 1.28; }
+}
+/* What is in the air stays in the picture, and the name is over both. */
+.is-psalm.is-walking .walk-stops { z-index: 4; }
+.is-psalm .watch-title { z-index: 401; }
+/* On a phone on its side the words are beside the picture, as a page in a book. */
+.is-low.is-psalm .walk-story { inset: 0 auto 0 0; display: grid; align-content: center; width: 47%; height: 100%; padding: 58px 0 calc(var(--bar) + 66px); }
+.is-low.is-psalm .walk-story::before { width: calc(100% + 24px); background: linear-gradient(to right, #0b0d11 calc(100% - 24px), rgb(11 13 17 / 0)); }
+.is-low.is-psalm .walk-read { padding: 0 20px; }
+.is-low .walk-read > p { font-size: min(1.375rem, 8svh); text-align: start; }
+.is-low.is-psalm .walk-beats { top: auto; left: 20px; right: 20px; bottom: calc(var(--bar) + 62px); }
+.is-low.is-psalm .walk-story .walk-ref { left: auto; right: 20px; }
+/* Nothing moves for one who wants it so. */
+@media (prefers-reduced-motion: reduce) { .is-psalm .walk-story, .walk-read > p { transition: none !important; } }
+:root[data-motion='off'] :is(.is-psalm .walk-story, .walk-read > p) { transition: none !important; }

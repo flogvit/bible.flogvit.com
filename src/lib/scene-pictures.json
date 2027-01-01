@@ -2997,5 +2997,19 @@
   "a-plot-against-zechariah": "14.24.21|dusk /templecourt men@52,110 sakarja-jojadas-sonn.stand@130<",
   "jehoram-sits-firmly": "14.21.4|/hall joram-juda.throne@84,105",
   "home-because-of-a-rumour": "23.37.7|haze redsun@124,22 /road sankerib.walk@40 soldier.guard+spear@84 soldier2.guard+spear@122"
+ },
+ "psalms": {
+  "1": "19.1.1-6|haze sun@128,22 /river tree@52,113*1.45 man7.sit+scroll@104,112",
+  "8": "19.8.4-5|night stars moon@118,28*1.5 /hills child.back@70*1.1",
+  "19": "19.19.5-7|haze bigsun@80,46*1.5 /desert david.raise:curls,bare@80",
+  "23": "=salme-23",
+  "27": "19.27.1|night stars glow@74,78 /tents man7.walk+lamp@66",
+  "42": "19.42.2|haze sun@28,22 /river deer@70,112*1.5",
+  "46": "19.46.5|haze goldrays@80,40 /mountains cityhill@80,98*1.25 lifestream@80,118*.8",
+  "91": "19.91.4|haze #wings@80,74*5.4 /pasture child.child@70,113 lambstand@98,113*.8",
+  "103": "19.103.5|day sun@28,22 eagle2@92,42*1.7 /peak",
+  "121": "19.121.1-2|haze goldrays@104,36 /mountains man7.walk+staff@56",
+  "130": "19.130.6|haze goldrays@52,86 /hills watchtower@112,112*1.3 man4.back@40,112",
+  "139": "19.139.9-10|haze #dawnwings@84,48*4 /shore man7.raise@62"
  }
 }

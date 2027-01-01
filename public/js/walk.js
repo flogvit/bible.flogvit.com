@@ -23,12 +23,16 @@ const NIGHT = [52, 72, 148];
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const header = () => document.querySelector('.site-header')?.offsetHeight ?? 0;
-/** Is there a road? Not for a reader who wants no movement, and not where the picture and the words have no room: a page made four times larger. */
-export const isRoad = (over = header()) => !still.matches && document.documentElement.dataset.motion !== 'off' && innerHeight - over > (innerWidth > 620 ? 250 : 370);
+/** A reader who wants no movement. */
+export const isStill = () => still.matches || document.documentElement.dataset.motion === 'off';
+/** The picture and the words have room: not on a page made four times larger. */
+export const hasRoom = (over = header()) => innerHeight - over > (innerWidth > 620 ? 250 : 370);
+/** Is there a road? */
+export const isRoad = (over) => !isStill() && hasRoom(over);
 const whole = document.querySelector('[data-walk]');
 if (whole) start(whole);
 
-export function start(walk, { alone = false, ended } = {}) {
+export function start(walk, { alone = false, quiet = false, ended } = {}) {
   /** What is scrolled: the page, or the box a walk alone stands in. */
   const page = alone ? walk.parentElement : document.scrollingElement;
   /** Everything that listens, so that a walk alone can be put away. */
@@ -43,6 +47,7 @@ export function start(walk, { alone = false, ended } = {}) {
     el, i,
     art: el.querySelector('.walk-art'),
     words: el.querySelector('.walk-words'),
+    read: el.querySelector('.walk-read'),
     sky: el.dataset.sky,
     land: el.dataset.land,
     year: el.dataset.year === undefined ? null : Number(el.dataset.year),
@@ -61,7 +66,7 @@ export function start(walk, { alone = false, ended } = {}) {
   let road = false;
   stops[0].el.classList.remove('is-here');
   /** The stops that unfold into a story. */
-  const tales = teller(stage, stops, { wake: () => wake(), say: (words) => (said.textContent = words), from: () => page.scrollTop, wait: alone ? 0.1 : 2 });
+  const tales = teller(stage, stops, { wake: () => wake(), say: (words) => (said.textContent = words), from: () => page.scrollTop, wait: alone ? 0.1 : 2, quiet });
 
   /** The road, or the list it is made from. */
   function choose() {
@@ -111,9 +116,13 @@ export function start(walk, { alone = false, ended } = {}) {
     stage.style.setProperty('--art', `${artWidth}px`);
     stage.style.setProperty('--gate', `${Math.min(wide * 1.16, foot * 1.18)}px`);
     walked = [middle, foot, horizon, ground];
-    const floor = H - bar - (low ? 58 : 76);
-    told = [W / 2, floor, Math.round(floor * (W < 700 ? 0.37 : 0.46)), bar + 92];
-    tales.fit({ foot: floor, wide: W });
+    // A psalm has its words under the picture, and beside it on a phone on its side.
+    const words = Math.max(...stops.map((s) => s.read?.offsetHeight ?? 0));
+    const beside = low && words > 0;
+    const shown = beside ? wide : W;
+    const floor = H - bar - (beside ? 14 : low ? 58 : 76 + words);
+    told = [W - shown / 2, floor, Math.round(floor * (W < 700 ? 0.37 : 0.46)), beside ? 0 : bar + 92 + words];
+    tales.fit({ foot: floor, wide: shown });
     frameIt();
     for (const [canvas, most] of [[skyCanvas, 1.5], [landCanvas, 2], [airCanvas, 1.5]]) {
       const sharp = Math.max(0.6, Math.min(devicePixelRatio || 1, most, Math.sqrt(3.6e6 / (W * H))) * fine);
@@ -169,7 +178,7 @@ export function start(walk, { alone = false, ended } = {}) {
     if (calms >= 0 && Math.abs(camera - calms) < 0.02 && t - arrived > 900) calm = Math.min(1, calm + dt * 0.6);
     // The air, the water and the stars slow down before they rest.
     const told = tales.step(Math.min(since, 0.12), here, camera === target);
-    time += dt * (tales.running ? 1 : 1 - smooth((t - moved - REST_AFTER + 1400) / 1400));
+    if (!quiet) time += dt * (tales.running ? 1 : 1 - smooth((t - moved - REST_AFTER + 1400) / 1400));
     draw();
     frame = told || camera !== target || t - moved < REST_AFTER ? requestAnimationFrame(step) : 0;
   }
@@ -1092,7 +1101,7 @@ export function start(walk, { alone = false, ended } = {}) {
   stage.addEventListener('animationend', (e) => e.target.classList.remove('art'));
   const sizes = new ResizeObserver(fit);
   sizes.observe(stage);
-  sizes.observe(stops[0].words);
+  for (const el of [stops[0].words, ...stops.flatMap((s) => s.read ?? [])]) sizes.observe(el);
   document.fonts?.ready.then(fit);
   on(window, 'resize', () => road !== (alone || isRoad()) && fit());
   on(still, 'change', fit);

@@ -318,3 +318,22 @@ export function trots(of, time, name, reach = 20, rate = 9) {
 
 /** The same beat, told faster: for a story with much in it that would last more than 75 seconds. */
 export const brisk = (by, beat) => ({ ...beat, lasts: Math.round(beat.lasts * by * 100) / 100, cues: beat.cues.map(([who, at, over, ...rest]) => [who, at * by, over * by, ...rest]) });
+
+// ── The psalms ──
+
+/**
+ * A psalm is one long road, and the land goes by while somebody walks: `legs` are [beat, at, over, how far]. Back comes how `far` they
+ * have come and how `fast` they go now, to put in `moves`: what stands at 900 along the road has `dx: 900 - far`, and the distance
+ * makes that go slower the further off it is. Steps that follow `far` and not the time never slide.
+ */
+export function journey(legs, during) {
+  let [far, fast] = [0, 0];
+  for (const [beat, at, over, on] of legs) {
+    const t = during(beat, at, over);
+    far += on * t * t * (3 - 2 * t);
+    fast += (6 * t * (1 - t) * on) / over;
+  }
+  return { far, fast };
+}
+/** A land that is the same again for every so many points: it rolls by as long as the road is. */
+export const rolls = (of, lands, far) => { for (const [name, again] of Object.entries(lands)) of(name).dx -= far % again; };

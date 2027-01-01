@@ -3,6 +3,7 @@
 
 import { defaultBibleForLanguage, editionLang, getStoryTitles, getTimelineEventsWhere, getTimelinePeriods, languageEdition } from './bible.ts';
 import { tEnum, type Translator } from './i18n.ts';
+import { linesOf } from './psalm-lines.ts';
 import { versesAt } from './search.ts';
 import { periodYears } from './timeline.ts';
 import { STOPS, type Place, type Stop } from './walk.ts';
@@ -27,6 +28,8 @@ export interface Beat {
   verse: Place | null;
   text: string;
   lang?: string;
+  /** A psalm is read while it is shown, a line at a time. */
+  lines?: string[];
 }
 
 export interface WalkPeriod {
@@ -77,7 +80,7 @@ export async function walkWords(t: Translator, which: readonly Stop[] = STOPS): 
 
   const stops = which.flatMap((stop): StopWords[] => {
     const { id, verse } = stop;
-    const named = titles.get(stop.story ?? '');
+    const named = stop.psalm ? t('walk.psalm', { n: stop.psalm }) : titles.get(stop.story ?? '');
     const period = periods.find((p) => p.id === stop.period);
     const event = eventById.get(eventOf(id));
     const said = verse ? (own(verse) ?? other(verse)) : event?.description ? { text: event.description } : null;
@@ -86,11 +89,11 @@ export async function walkWords(t: Translator, which: readonly Stop[] = STOPS): 
       // Without a verse, one who does not see the pictures hears what the timeline says, once.
       if (!place) return [{ verse: null, text: i ? '' : said.text }];
       const words = own(place) ?? other(place);
-      return words ? [{ verse: place, ...words }] : [];
+      return words ? [{ verse: place, ...words, ...(stop.psalm && { lines: linesOf(words.text) }) }] : [];
     });
     // A story that lacks a verse is not told.
     const words = { ...stop, ...said, beats: beats.length === stop.told.length ? beats : [], elsewhere: elsewhere.get(stop.world ?? '') ?? null };
-    // What Jesus told has no year, and the page about it has the name.
+    // What Jesus told has no year, and the page about it has the name. A psalm has its number.
     if (named) return [{ ...words, title: named, when: '', year: null }];
     if (!period) return [];
     if (NO_YEAR.includes(id)) return [{ ...words, title: tEnum(t, 'walk.at.', id), when: t('walk.atLast'), year: null }];

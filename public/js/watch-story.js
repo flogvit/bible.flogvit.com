@@ -7,6 +7,7 @@
 
 const buttons = document.querySelectorAll('[data-watch]');
 const folded = document.querySelector('template[data-watch-window]');
+const isPsalm = Boolean(folded?.content.querySelector('.walk-read'));
 let coming = null;
 const fetchAll = () => (coming ??= Promise.all([import('./walk.js'), sheet(folded.dataset.css)]));
 
@@ -17,9 +18,11 @@ for (const button of buttons) {
     e.preventDefault();
     button.classList.add('is-coming');
     try {
-      const [{ start, isRoad }] = await fetchAll();
-      // A screen with no room for the picture: the story is on the walk as a list.
-      if (isRoad(0)) open(start, button);
+      const [{ start, isStill, hasRoom }] = await fetchAll();
+      // A psalm can be read by one who wants no movement too. The stories are on the walk as a list, and
+      // that is where they are for a screen with no room for the picture.
+      const quiet = isStill();
+      if (hasRoom(0) && (!quiet || isPsalm)) open(start, button, quiet);
       else leave(button);
     } catch {
       leave(button);
@@ -34,7 +37,7 @@ const leave = ({ href }) => new URL(href).pathname !== location.pathname && loca
 // From the list of them: the reader has asked for it already, and is not asked again on the way back.
 if (location.hash === '#se') {
   history.replaceState(history.state, '', location.pathname + location.search);
-  // Not for a reader who wants no movement: there is no button then.
+  // Not for a reader who wants no movement: there is no button then, but in a psalm.
   const shown = [...buttons].find((button) => button.getClientRects().length > 0);
   shown?.click();
 }
@@ -46,7 +49,7 @@ function sheet(href) {
   });
 }
 
-function open(start, button) {
+function open(start, button, quiet) {
   const page = document.documentElement;
   const box = folded.content.firstElementChild.cloneNode(true);
   page.style.setProperty('--watch-bar', `${innerWidth - page.clientWidth}px`);
@@ -54,14 +57,14 @@ function open(start, button) {
   const byKeys = button.matches(':focus-visible');
   document.body.append(box);
   box.showModal();
-  const putAway = start(box.querySelector('.walk'), { alone: true, ended: () => setTimeout(close, 450) });
+  const putAway = start(box.querySelector('.walk'), { alone: true, quiet, ended: () => setTimeout(close, 450) });
   box.querySelector('[data-walk-play]').focus({ preventScroll: true, focusVisible: byKeys });
-  unfold(box, button, false);
+  unfold(box, button, false, quiet);
   // The text is behind the window, and nobody reads it (reading.js).
   document.dispatchEvent(new CustomEvent('bibel:page-covered', { detail: true }));
 
   let closing = null;
-  const close = () => (closing ??= unfold(box, button, true).then(() => box.close()));
+  const close = () => (closing ??= unfold(box, button, true, quiet).then(() => box.close()));
   box.addEventListener('cancel', (e) => {
     if (e.target !== box) return;
     e.preventDefault();
@@ -92,7 +95,8 @@ function open(start, button) {
 }
 
 /** From the picture in the band to the whole screen, and back into it. */
-function unfold(box, button, back) {
+function unfold(box, button, back, quiet) {
+  if (quiet) return box.animate({ opacity: back ? [1, 0] : [0, 1] }, { duration: 160, fill: back ? 'forwards' : 'none' }).finished;
   const from = button.querySelector('[data-watch-from]');
   const { top, left, right, bottom } = (from ?? button.closest('.band')).getBoundingClientRect();
   const [high, wide] = [box.offsetHeight, box.offsetWidth];
