@@ -10,7 +10,7 @@ const r = new Hono();
 r.get('/', async (c) => {
   const query = (c.req.query('q') ?? '').trim().slice(0, 100);
   const asked = c.req.query('kind') ?? '';
-  const kind = asked === 'ord' || Object.hasOwn(CONTENT_KINDS, asked) ? asked : undefined;
+  const kind = Object.hasOwn(CONTENT_KINDS, asked) ? asked : undefined;
   // One letter names too much, one digit is a number.
   if (query.length === 1 && !/^\d$/.test(query)) return c.json({ hits: [] }, 200, NO_CACHE);
   try {

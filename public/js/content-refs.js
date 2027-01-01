@@ -12,6 +12,7 @@ export const CONTENT_KINDS = {
   person: { path: (id) => `/personer/${id}`, label: 's.person', all: 'nav.persons' },
   historie: { path: (id) => `/historier/${id}`, label: 's.story', all: 'nav.stories' },
   tema: { path: (id) => `/temaer/${id}`, label: 's.theme', all: 'nav.themes' },
+  ord: { path: (id) => `/viktige-ord/${id}`, label: 'ins.word', all: 'ins.words' },
   kart: { path: mapPath, label: 'fig.map', all: 'fig.map' },
   tid: { path: (id) => `/tidslinje/${id.replace('/', '#')}`, label: 'nav.timeline', all: 'nav.timeline' },
   vandring: { path: (id) => `/tidslinje/vandring#${id}`, label: 'walk.title', all: 'walk.title' },

@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — The dictionary in your manuscripts
+
+**New features**
+- Put an article of the Bible dictionary into a manuscript or a reading plan: find the word under "Words", and it becomes a card that leads to the article.
+
 ## 2027-01-01 — The translation you choose stays
 
 **Bug fixes**

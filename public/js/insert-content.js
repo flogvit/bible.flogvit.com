@@ -69,7 +69,7 @@ export function insertContent(box, { t, texts: { readRef, readChapter, refTag, c
     if (only === VERSES || only === MANUSCRIPTS || (!only && q.length < 2 && !/^\d+$/.test(q))) return [];
     const { hits } = await ask(`/api/content?q=${encodeURIComponent(q)}${only && `&kind=${only}`}&${langParam()}`);
     return hits.map((h) =>
-      h.kind === WORDS
+      h.plain // A word with an explanation and no page.
         ? { ...h, kind: t('ins.word'), text: `**${h.title}**: ${h.line}` }
         : { ...h, kind: t(CONTENT_KINDS[h.kind].label), text: contentTag(h) });
   };
@@ -90,11 +90,6 @@ export function insertContent(box, { t, texts: { readRef, readChapter, refTag, c
     const { passage, mine } = here(q);
     paint([...passage, ...mine]);
     if (!q && !only) return;
-    // Names can be looked through; the words are too many.
-    if (!q && only === WORDS) {
-      said.textContent = t('ins.wordHint');
-      return;
-    }
     try {
       // A passage is what is meant: its book and chapter are not words to look for.
       const [names, found] = await Promise.all([named(q), passage.length ? [] : verses(q)]);
@@ -102,6 +97,8 @@ export function insertContent(box, { t, texts: { readRef, readChapter, refTag, c
       const all = [...passage, ...mine, ...names, ...found];
       paint(all);
       if (q && all.length === 0) said.textContent = t('ins.none', { q });
+      // The articles can be looked through; the words that are only explained are too many.
+      if (!q && only === WORDS) said.textContent = t('ins.wordHint');
     } catch {
       if (nr === asked) said.textContent = t('op.noNet');
     }
