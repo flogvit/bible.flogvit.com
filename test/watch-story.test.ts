@@ -225,6 +225,23 @@ describe('the window', () => {
     }
   });
 
+  test('beside the faces no heading is broken inside a word, on the smallest phone with large text', async () => {
+    for (const lang of ['nn', 'sv', 'fi', 'de']) {
+      await go(`/${lang}/1mos/1?root=24px`, 320, 640);
+      const broken = await page.evaluate(() =>
+        [...document.querySelectorAll('.has-story .watch-says, .has-story h2')].flatMap((el) => {
+          const text = el.firstChild as Text;
+          return [...text.data.matchAll(/\S+/g)].filter((word) => {
+            const range = document.createRange();
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            return range.getClientRects().length > 1;
+          }).map(([word]) => word);
+        }));
+      expect([lang, broken]).toEqual([lang, []]);
+    }
+  });
+
   test('a reader who wants no movement is not offered any', async () => {
     await page.emulateMedia({ 'prefers-reduced-motion': 'reduce' });
     for (const path of ['/nb/luk/15', '/nb/historier/den-fortapte-sonn', '/nb/historier']) {
