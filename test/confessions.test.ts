@@ -1,0 +1,131 @@
+// The confessions of the churches (#668): the pages, every way to them, and how they look on a phone.
+
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { createApp } from '../src/app.ts';
+import { initBooks } from '../src/lib/bible.ts';
+import { getConfessions, SUBJECTS } from '../src/lib/confessions.ts';
+import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH } from '../src/lib/confessions-path.ts';
+import { LOCALES } from '../src/lib/i18n.ts';
+import { languageScopedPaths, studyPaths } from '../src/lib/sitemap-paths.ts';
+import { Chrome, type Page } from './chrome-cdp.ts';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { startServer } from './test-server.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
+
+const app = createApp();
+let server: ReturnType<typeof Bun.serve>;
+let chrome: Chrome;
+let page: Page;
+beforeAll(async () => {
+  await initBooks();
+  server = startServer({ idleTimeout: 60, fetch: app.fetch });
+  chrome = await Chrome.launch();
+  page = await chrome.open('about:blank');
+}, 60_000);
+afterAll(async () => {
+  await page?.close();
+  await chrome?.close();
+  server?.stop(true);
+}, 30_000);
+
+const html = async (path: string) => {
+  const res = await app.request(path);
+  expect(`${path} ${res.status}`).toBe(`${path} 200`);
+  return res.text();
+};
+const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll("'", '&#39;').replaceAll('"', '&quot;');
+
+describe('the pages', () => {
+  test('every confession is in the list, and its page has every sentence, its verses and the original', async () => {
+    for (const locale of CONFESSIONS_LOCALES) {
+      const all = await getConfessions(locale);
+      expect(all.length).toBeGreaterThanOrEqual(3);
+      expect(all.map((c) => c.language)).toEqual(all.map(() => locale));
+      const list = await html(`/${locale}${CONFESSIONS_PATH}`);
+      for (const one of all) {
+        expect(list).toContain(`href="/${locale}${CONFESSIONS_PATH}/${one.id}"`);
+        const text = await html(`/${locale}${CONFESSIONS_PATH}/${one.id}`);
+        const parts = one.sections.flatMap((s) => s.parts);
+        expect(parts.filter((p) => !text.includes(escape(p.text)) || !text.includes(escape(p.original)))).toEqual([]);
+        expect(text.split('class="dt-passage"').length - 1).toBeGreaterThanOrEqual(parts.length);
+      }
+    }
+    expect((await app.request(`/nb${CONFESSIONS_PATH}/finnes-ikke`)).status).toBe(404);
+  });
+
+  test('side by side: every sentence of the chosen is there, under its subject, and nothing of the others', async () => {
+    const all = await getConfessions('nb');
+    const [one, other, left] = all;
+    const text = await html(`/nb${SIDE_BY_SIDE_PATH}?med=${one!.id},${other!.id}`);
+    for (const { sections } of [one!, other!]) for (const p of sections.flatMap((s) => s.parts)) {
+      const row = text.slice(text.indexOf(`id="${p.subject}"`)).split('</section>')[0];
+      expect(row).toContain(escape(p.text));
+    }
+    expect(text).not.toContain(`${CONFESSIONS_PATH}/${left!.id}#`);
+    expect(text).toContain('content="noindex,follow"');
+    expect(await html(`/nb${SIDE_BY_SIDE_PATH}`)).not.toContain('noindex');
+  });
+
+  test('the first subject side by side is one they all speak of', async () => {
+    for (const c of await getConfessions('nb')) expect(c.sections.some((s) => s.parts.some((p) => p.subject === SUBJECTS[0]))).toBeTrue();
+  });
+
+  test('a language without them has the English text, and says so', async () => {
+    const text = await html(`/de${CONFESSIONS_PATH}/nikensk`);
+    expect(text).toContain('Der Text ist auf Englisch.');
+    expect(text).toContain('<section class="dt-part" id="del-1" lang="en">');
+  });
+});
+
+describe('the ways to them', () => {
+  test('the menu, the front page and the quick search lead there in every language that has them, and in no other', async () => {
+    for (const locale of LOCALES) {
+      const links = (await html(`/${locale}`)).split(`href="/${locale}${CONFESSIONS_PATH}"`).length - 1;
+      expect(`${locale}: ${links}`).toBe(`${locale}: ${CONFESSIONS_LOCALES.includes(locale) ? 3 : 0}`);
+    }
+    expect(await Bun.file('public/js/cmdk.js').text()).toContain(`to: '${CONFESSIONS_PATH}', group: 'menu.lookUp', langs: ['${CONFESSIONS_LOCALES.join("', '")}']`);
+  });
+
+  test('the sitemaps have each of them in the languages it is written in', async () => {
+    const scoped = new Map([...(await languageScopedPaths()), ...(await studyPaths())]);
+    for (const path of [CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, ...(await getConfessions('nb')).map((c) => `${CONFESSIONS_PATH}/${c.id}`)]) {
+      expect(`${path} ${[...(scoped.get(path) ?? [])].sort()}`).toBe(`${path} ${[...CONFESSIONS_LOCALES].sort()}`);
+    }
+  });
+
+  test.each([['trosbekjennelsen', 'apostolisk'], ['apostolisk trosbekjennelse', 'apostolisk'], ['nikensk', 'nikensk'], ['credo', 'apostolisk'], ['Athanasius', 'athanasiansk']])('a search for «%s» finds it', async (q, id) => {
+    expect(await html(`/nb/sok?q=${encodeURIComponent(q)}`)).toContain(`href="/nb${CONFESSIONS_PATH}/${id}"`);
+    expect(await html(`/api/search/top?lang=nb&q=${encodeURIComponent(q)}`)).toContain(`"url":"${CONFESSIONS_PATH}/${id}"`);
+  });
+
+  test.each(['gud', 'troen', 'fader', 'den'])('a search for «%s» does not', async (q) => {
+    expect(await html(`/api/search/top?lang=nb&q=${q}`)).not.toContain(CONFESSIONS_PATH);
+  });
+});
+
+describe('on a phone, with large text', () => {
+  test.each([[320, 16], [320, 24], [390, 16], [390, 24]])('%i px wide with %i px text: nothing is wider than the screen', async (width, size) => {
+    for (const path of [CONFESSIONS_PATH, `${CONFESSIONS_PATH}/nikensk`, SIDE_BY_SIDE_PATH]) {
+      await page.setViewport({ width, height: 844 });
+      await page.navigate(`${server.url.origin}/nb${path}`);
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
+      await Bun.sleep(200);
+      const wide = await page.measure(() => [
+        document.documentElement.scrollWidth > innerWidth ? 'the page' : '',
+        ...[...document.querySelectorAll<HTMLElement>('.cf-part, .cf-text, .cf-west, .cf-cell, .cf-cell p, .cf-row > h2, .cf-compare a, .dt-aside p')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.className || e.tagName),
+      ].filter(Boolean));
+      expect({ path, wide }).toEqual({ path, wide: [] });
+    }
+  });
+
+  test('side by side is one column on a phone, and one for each on a wide screen', async () => {
+    const columns = async (width: number) => {
+      await page.setViewport({ width, height: 844, mobile: width < 600 });
+      await page.navigate(`${server.url.origin}/nb${SIDE_BY_SIDE_PATH}`);
+      return page.measure(() => new Set([...document.querySelector('.cf-cells')!.children].map((e) => e.getBoundingClientRect().left)).size);
+    };
+    expect(await columns(390)).toBe(1);
+    expect(await columns(1280)).toBe(3);
+  });
+});

@@ -16,6 +16,7 @@ export const PAGE_BOOK = {
   churchYear: 26, // the wheel within the wheel
   numbers: 4, // Numbers
   statistics: 14, // the four hundred pomegranates
+  confessions: 45, // «if you confess with your mouth», Rom 10:9
   words: 16, // the law read aloud and explained (Neh 8)
   search: 36, // searching Jerusalem with lamps
   translations: 44, // tongues of fire

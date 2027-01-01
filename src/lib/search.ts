@@ -7,6 +7,8 @@ import { bookName, booksData, getBookInfoById, type BookInfo } from './books-dat
 import {
   defaultBibleForLanguage, getVerse, getVerseCount, inLanguage, searchDictionary, themeTitle, type SearchResult, type Theme,
 } from './bible.ts';
+import { CONFESSIONS_PATH } from './confessions-path.ts';
+import { findConfession } from './confessions.ts';
 import { remembered } from './content-cache.ts';
 import { contentLanguageChain, currentContentLanguage } from './lang.ts';
 import { greekKey, hebrewKey, hebrewPattern, latinAsGreek, latinIsHebrew, plainGreek } from './original-letters.ts';
@@ -148,6 +150,12 @@ export async function findArticle(query: string): Promise<NamedHit | null> {
   return hit ? { title: hit.title, line: hit.introduction, url: `/viktige-ord/${hit.id}` } : null;
 }
 
+/** The confession that is called this (#668). */
+export async function findCreed(query: string): Promise<NamedHit | null> {
+  const hit = await findConfession(query);
+  return hit ? { title: hit.title, line: hit.when, url: `${CONFESSIONS_PATH}/${hit.id}` } : null;
+}
+
 // ---------- what people call it ----------
 
 export interface Called {
@@ -205,7 +213,7 @@ export async function recall(query: string, bible: string, lang = currentContent
 // ---------- the quick search ----------
 
 export interface TopHit {
-  kind: 'passage' | 'story' | 'person' | 'theme' | 'word' | OriginalWord['language'];
+  kind: 'passage' | 'story' | 'person' | 'theme' | 'word' | 'confession' | OriginalWord['language'];
   title: string;
   line?: string;
   /** How many verses an original word is in. */
@@ -227,13 +235,14 @@ export async function topHits(query: string, bible?: string): Promise<TopHit[]> 
   if (query.length < 2) return hits;
   const person = await findPerson(query);
   const theme = await findTheme(query);
-  const article = await findArticle(query);
+  const [article, creed] = [await findArticle(query), await findCreed(query)];
   const called = calledThat(query, person, theme);
   const known = called.known.map((k): TopHit => ({ kind: k.kind === 'story' ? 'story' : 'passage', title: k.title, line: k.line, url: k.url }));
   const names: TopHit[] = [
     ...(called.person ? [{ kind: 'person', ...called.person } as const] : []),
     ...(called.theme ? [{ kind: 'theme', ...called.theme } as const] : []),
     ...(article ? [{ kind: 'word', ...article } as const] : []),
+    ...(creed ? [{ kind: 'confession', ...creed } as const] : []),
   ];
   hits.push(...(called.exact ? [...known, ...names] : [...names, ...known]));
   if (!called.exact && !names.length) {

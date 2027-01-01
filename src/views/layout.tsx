@@ -21,6 +21,7 @@ import type { AppEnv } from '../lib/session.ts';
 import { ACCOUNT_URL, loginUrlHere } from '../lib/session.ts';
 import { DEFAULT_LOCALE, LOCALES, href, makeT, ogLocale, type Locale, type Translator, lhref } from '../lib/i18n.ts';
 import { currentLocale, tCtx, islandStrings, type MessageKey } from '../lib/i18n.ts';
+import { CONFESSIONS_LOCALES, CONFESSIONS_PATH } from '../lib/confessions-path.ts';
 import { WORDS_LOCALES, WORDS_PATH } from '../lib/words-path.ts';
 import { absoluteUrl } from '../lib/site-url.ts';
 import { assetUrl, importMap } from '../lib/static-cache.ts';
@@ -40,7 +41,7 @@ const CHROME_ISLAND_KEYS = [
   'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.downloadBible', 'cmdk.accountSync',
   'cmdk.searchGroup', 'cmdk.clear', 's.clear',
   's.person', 's.story', 's.theme', 'ins.word', 's.greek', 's.hebrew', 'nav.mine', 'menu.lookUp', 'menu.site', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
-  'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes', 'rd.keyWords',
+  'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes', 'rd.keyWords', 'conf.name',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
   'nav.timeline', 'nav.readingTexts', 'nav.statistics', 'nav.translations',
   'pub.catalog', 'op.catalog', 'fig.map',
@@ -341,6 +342,7 @@ const menuGroups = (t: Translator): { label: string; links: { href: string; labe
       { href: '/dager', book: PAGE_BOOK.churchYear, label: t('nav.days') },
       { href: '/tall', book: PAGE_BOOK.numbers, label: t('nav.numbers') },
       { href: '/statistikk', book: PAGE_BOOK.statistics, label: t('nav.statistics') },
+      ...(CONFESSIONS_LOCALES.includes(currentLocale()) ? [{ href: CONFESSIONS_PATH, book: PAGE_BOOK.confessions, label: t('conf.name') }] : []),
       { href: '/manuskripter/katalog', book: PAGE_BOOK.catalog, label: t('pub.catalog') },
     ],
   },
