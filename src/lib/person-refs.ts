@@ -133,6 +133,7 @@ export const UNSCANNED_TABLES: UnscannedTable[] = [
     table: 'devotional_publications',
     why: 'brukerskrevet tekst, frosset ved innsending (#15) — en rydding ville endret det review godkjente',
   },
+  { table: 'published_texts', why: 'the same text, as it was approved for the catalogue (#658)' },
 ];
 
 /**

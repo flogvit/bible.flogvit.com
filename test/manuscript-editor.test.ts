@@ -185,6 +185,69 @@ describe('the way back', () => {
   });
 });
 
+describe('the versions of a manuscript (#657)', () => {
+  const OWN = `localStorage.setItem('bible-devotionals', JSON.stringify([{ id: 'dev-1', slug: 'hyrden-1', title: 'Hyrden', date: '2027-01-01', tags: [], type: 'preken', createdAt: 1, updatedAt: 1,
+    versions: [{ id: 'v-1', name: '', content: 'Som den var.', createdAt: 1, locked: false, presentations: [] }] }]));`;
+  const SHEET = `
+    const press = (text) => [...document.querySelectorAll('button')].find((b) => b.textContent === text).click();
+    const fill = (values) => { $('dialog').querySelectorAll('input, textarea').forEach((f, i) => { if (values[i] !== undefined) f.value = values[i]; }); $('dialog form').requestSubmit(); };
+    const kept = () => JSON.parse(localStorage.getItem('bible-devotionals'));`;
+
+  test('held with a date and a place, found again in the list, and written on from', async () => {
+    await afresh('/nb/manuskripter');
+    await run(OWN);
+    await open('/nb/manuskripter/hyrden-1');
+    const row = await run<string[]>(`${SHEET}
+      press('Jeg har holdt denne');
+      fill(['2027-03-14', 'Bergen', 'Påske']);
+      const a = $('.ms-versions a');
+      return [a.textContent, String(document.activeElement === a), a.getAttribute('href'), kept()[0].versions.map((v) => v.locked).join()];`);
+    expect(row[0]).toContain('14. mars 2027');
+    expect(row[0]).toContain('Holdt 14. mars 2027, Bergen, Påske');
+    expect([row[1], row[3]]).toEqual(['true', 'true,false']);
+
+    await open('/nb/manuskripter');
+    expect(await run<string>(`return $('[data-list] a').textContent`)).toBe('HyrdenHoldt 14. mars 2027, Bergen, Påske');
+
+    // The manuscript has gone on since, and the version is as it was.
+    await run(`${SHEET} const devs = kept(); devs[0].versions[1].content = 'Ny tekst'; localStorage.setItem('bible-devotionals', JSON.stringify(devs));`);
+    await open(row[2]!);
+    const seen = await run<string[]>(`${SHEET}
+      const text = $('[data-article]').textContent;
+      $('[data-held]').click();
+      fill([undefined, 'Oslo']);
+      const changed = $('[data-held]').textContent;
+      const focused = document.activeElement === $('[data-held]');
+      await until(() => !$('dialog'));
+      $('[data-held]').click();
+      press('Fjern');
+      return [text, changed, String(focused), String(all('[data-held]').length), String(document.activeElement === $('[data-add-held]'))];`);
+    expect(seen[0]).toContain('Som den var.');
+    expect(seen[0]).not.toContain('Ny tekst');
+    expect(seen[1]).toContain('Oslo, Påske');
+    expect(seen.slice(2)).toEqual(['true', '0', 'true']);
+
+    const after = await run<string[]>(`${SHEET}
+      press('Skriv videre på denne');
+      const dev = kept()[0];
+      return [dev.versions.at(-1).content, dev.versions.filter((v) => v.locked).map((v) => v.content).join('|')];`);
+    expect(after).toEqual(['Som den var.', 'Som den var.|Ny tekst']);
+  });
+
+  test('a new manuscript of a version leaves the old one alone, and a version that is not there says so', async () => {
+    await afresh('/nb/manuskripter');
+    await run(OWN);
+    await open('/nb/manuskripter/hyrden-1');
+    await run(`${SHEET} press('Ta vare på denne versjonen'); fill(['Bergen']);`);
+    await open('/nb/manuskripter/hyrden-1/versjon/v-1');
+    const titles = await run<string[]>(`${SHEET} const line = $('[data-article]').textContent; press('Lag et nytt manuskript av den'); return [line, ...kept().map((d) => d.title)];`);
+    expect(titles[0]).toContain('Versjon: Bergen');
+    expect(titles.slice(1)).toEqual(['Hyrden', 'Hyrden (kopi)']);
+    await open('/nb/manuskripter/hyrden-1/versjon/v-0');
+    expect(await run<string>(`return $('[data-empty]').hidden ? '' : $('[data-empty]').textContent`)).toBe('Fant ikke versjonen.');
+  });
+});
+
 test('nothing is wider than the phone, with large text and in every language', async () => {
   for (const [width, root] of [[320, '150%'], [390, '100%']] as const) {
     await page.setViewport({ width, height: 780, mobile: true });
@@ -198,6 +261,17 @@ test('nothing is wider than the phone, with large text and in every language', a
         await until(() => !$('dialog'));
         $('[data-ms-do=link]').click(); seen.push(...inSheet('link')); $('dialog').close();
         return seen;`);
+      await run(`localStorage.setItem('bible-devotionals', JSON.stringify([{ id: 'd', slug: 'd', title: 'Hyrden', createdAt: 1, updatedAt: 1, versions: [
+        { id: 'v', name: 'Kristiansand domkirke', content: 'x', createdAt: 1, locked: true, presentations: [{ id: 'p', date: '2027-09-14', location: 'Kristiansand', event: 'Konfirmasjonsgudstjeneste', notes: 'x' }] },
+        { id: 'w', name: '', content: 'x', createdAt: 2, locked: false }] }]))`);
+      for (const at of ['', '/d', '/d/versjon/v']) {
+        await open(`/${lang}/manuskripter${at}?root=${encodeURIComponent(root)}`);
+        wide.push(...(await run<string[]>(`
+          const seen = document.documentElement.scrollWidth > innerWidth ? ['${at || 'list'}'] : [];
+          const ask = $('.ms-versions button, [data-add-held]');
+          if (ask) { ask.click(); const d = $('dialog'); if (d.scrollWidth > d.clientWidth) seen.push('sheet ${at}'); d.close(); }
+          return seen;`)));
+      }
       await open(`/${lang}/personer/david`);
       await run(`sessionStorage.setItem('bible-writing', JSON.stringify({ slug: 'x', title: 'X', at: 0, marks: [',', '–'] }))`);
       await open(`/${lang}/personer/david?root=${encodeURIComponent(root)}`);

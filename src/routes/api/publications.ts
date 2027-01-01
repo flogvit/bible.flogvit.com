@@ -17,21 +17,23 @@ import type { Context, Next } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { isReviewer, requirePlus } from '../../lib/session.ts';
 import {
+  changesIn,
   decidePublication,
+  DECISIONS,
   getPublicationForReview,
   listOwnPublications,
   listPendingPublications,
   listReportedPublications,
   openCatalog,
   openPublication,
-  planIn,
+  inWords,
   reportPublication,
   submitPublication,
   withdrawPublication,
+  type Decision,
   type PendingPublication,
 } from '../../lib/publications.ts';
 import { getBookInfoById } from '../../lib/books-data.ts';
-import { planAsText } from '../../lib/shared-plan.ts';
 import { NO_CACHE } from './util.ts';
 import { registrerMinnekilde } from '../../lib/minne-regnskap.ts';
 import { rateLimiter } from '../../lib/rate-limit.ts';
@@ -96,15 +98,12 @@ r.get('/catalog/:slug', async (c) => {
 // Begge køene er PAGINERT, og svaret bærer `total` (#81). Uten det kunne
 // CLI-en bare skrive antallet den fikk — «Til vurdering (50)» — og en
 // innsending bak sideskillet var usynlig for den eneste som kan slippe den ut.
-/** A plan is kept as JSON; the one who reviews it gets words. */
-const inWords = (p: PendingPublication): PendingPublication => {
-  const plan = planIn(p);
-  return plan ? { ...p, content: planAsText(plan) } : p;
-};
+/** As the script shows it: in words, and with what is changed since the text that is out. */
+const toRead = ({ out, ...p }: PendingPublication) => ({ ...p, content: inWords(p.dataType, p.content), changes: changesIn({ ...p, out }) });
 r.get('/pending', requireReviewToken, async (c) => {
   const page = Number(c.req.query('side') ?? '1');
   const [pending, reported] = await Promise.all([listPendingPublications(page), listReportedPublications(page)]);
-  const queue = (q: typeof pending) => ({ ...q, items: q.items.map(inWords) });
+  const queue = (q: typeof pending) => ({ ...q, items: q.items.map(toRead) });
   return c.json({ pending: queue(pending), reported: queue(reported) }, 200, NO_CACHE);
 });
 
@@ -115,7 +114,7 @@ r.get('/pending', requireReviewToken, async (c) => {
 r.get('/review/:slug', requireReviewToken, async (c) => {
   const publication = await getPublicationForReview(c.req.param('slug') ?? '');
   if (!publication) return c.json({ error: 'not_found' }, 404, NO_CACHE);
-  return c.json({ publication: inWords(publication) }, 200, NO_CACHE);
+  return c.json({ publication: toRead(publication) }, 200, NO_CACHE);
 });
 
 r.post('/decide', requireReviewer, async (c) => {
@@ -125,8 +124,8 @@ r.post('/decide', requireReviewer, async (c) => {
   const slug = body?.slug?.trim();
   const status = body?.status;
   if (!slug) return c.json({ error: 'slug_required' }, 400);
-  if (status !== 'approved' && status !== 'rejected') return c.json({ error: 'bad_status' }, 400);
-  const ok = await decidePublication(slug, status, body?.note?.trim() || null, typeof body?.seen === 'number' ? body.seen : null);
+  if (!DECISIONS.includes(status as Decision)) return c.json({ error: 'bad_status' }, 400);
+  const ok = await decidePublication(slug, status as Decision, body?.note?.trim() || null, typeof body?.seen === 'number' ? body.seen : null);
   if (ok === 'changed') return c.json({ error: 'changed' }, 409, NO_CACHE);
   return c.json({ decided: ok }, ok ? 200 : 404, NO_CACHE);
 });
@@ -144,8 +143,8 @@ r.get('/', async (c) => {
 /**
  * POST /api/publications — {itemId} → oppføringen, med status `pending`.
  *
- * Ny innsending av noe som alt er godkjent går tilbake til `pending` med den
- * nye teksten. Det er med vilje: reviewen godkjente en TEKST.
+ * Ny innsending av noe som alt er godkjent er også `pending`: reviewen godkjente en
+ * TEKST. Den teksten står i katalogen til den nye er godkjent (#658), og `isOut` sier det.
  */
 r.post('/', async (c) => {
   const user = c.var.user!;

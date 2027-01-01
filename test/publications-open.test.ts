@@ -28,6 +28,7 @@ let app: ReturnType<typeof createApp>;
 async function cleanup() {
   const sql = getSql();
   await sql`DELETE FROM devotional_publications WHERE user_id = ${AUTHOR}`;
+  await sql`DELETE FROM published_texts WHERE user_id = ${AUTHOR}`;
   await sql`DELETE FROM publication_authors WHERE user_id = ${AUTHOR}`;
   await sql`DELETE FROM sync_items WHERE user_id = ${AUTHOR}`;
 }

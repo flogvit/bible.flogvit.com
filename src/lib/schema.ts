@@ -681,16 +681,32 @@ export const TABLES: string[] = [
     author_name VARCHAR(120) NULL,
     title VARCHAR(255) NOT NULL,
     content MEDIUMTEXT NOT NULL,
-    language VARCHAR(10) NULL,
-    books VARCHAR(255) NULL,
-    words MEDIUMTEXT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'pending',
     review_note TEXT NULL,
-    reports INT NOT NULL DEFAULT 0,
     submitted_at BIGINT NOT NULL,
     decided_at BIGINT NULL,
     UNIQUE KEY uq_devotional_publications_item (user_id, item_id),
     INDEX idx_devotional_publications_status (status, submitted_at)
+  ) ENGINE=InnoDB ${CS}`,
+
+  // The texts that are in the catalogue (#658), as they were approved. The table above is what was
+  // sent in last: while a new text waits for an answer, and when it is turned down, the one here stays.
+  `CREATE TABLE IF NOT EXISTS published_texts (
+    slug VARCHAR(120) PRIMARY KEY,
+    user_id INT NOT NULL,
+    item_id VARCHAR(255) NOT NULL,
+    data_type VARCHAR(50) NOT NULL,
+    author_name VARCHAR(120) NULL,
+    title VARCHAR(255) NOT NULL,
+    content MEDIUMTEXT NOT NULL,
+    language VARCHAR(10) NULL,
+    books VARCHAR(255) NULL,
+    words MEDIUMTEXT NULL,
+    reports INT NOT NULL DEFAULT 0,
+    submitted_at BIGINT NOT NULL,
+    decided_at BIGINT NOT NULL,
+    INDEX idx_published_texts_item (user_id, item_id),
+    INDEX idx_published_texts_decided (data_type, decided_at)
   ) ENGINE=InnoDB ${CS}`,
 
   // What the open API calls an author (#433), so that a reader of the apps can leave one out.
@@ -1103,10 +1119,11 @@ async function runMigrations(sql: SQL): Promise<void> {
   if (!(await columnExists(sql, 'devotional_publications', 'data_type'))) {
     await sql.unsafe("ALTER TABLE devotional_publications ADD COLUMN data_type VARCHAR(50) NOT NULL DEFAULT 'devotionals'").simple();
   }
-  // What an entry in the catalogue is found by (#647).
-  for (const [column, type] of [['language', 'VARCHAR(10)'], ['books', 'VARCHAR(255)'], ['words', 'MEDIUMTEXT']] as const) {
-    if (!(await columnExists(sql, 'devotional_publications', column))) await sql.unsafe(`ALTER TABLE devotional_publications ADD COLUMN ${column} ${type} NULL`).simple();
-  }
+  // What was approved before the catalogue had a table of its own (#658).
+  const reports = (await columnExists(sql, 'devotional_publications', 'reports')) ? 'reports' : '0';
+  await sql.unsafe(`INSERT IGNORE INTO published_texts (slug, user_id, item_id, data_type, author_name, title, content, reports, submitted_at, decided_at)
+    SELECT slug, user_id, item_id, data_type, author_name, title, content, ${reports}, submitted_at, COALESCE(decided_at, submitted_at)
+    FROM devotional_publications WHERE status = 'approved'`).simple();
   await addFoundBy(sql);
   // The article that says more about a word in the list beside a chapter (#614).
   if (!(await columnExists(sql, 'important_words', 'article'))) {

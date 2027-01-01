@@ -15,8 +15,10 @@
 //   1. **Teksten fryses ved innsending.** Reviewen godkjenner en TEKST, ikke et
 //      løfte. Leses manuskriptet live fra sync_items, kan en godkjent forfatter
 //      bytte det ut med reklame i etterkant, og godkjenningen blir en vaskeri-
-//      tjeneste. Redigering endrer derfor ikke katalogen — ny innsending gjør,
-//      og den går tilbake til `pending`.
+//      tjeneste. Redigering endrer derfor ikke katalogen. En ny innsending går
+//      til `pending`, og den godkjente teksten blir stående til den nye er
+//      godkjent (#658): `devotional_publications` er det som sist ble sendt inn,
+//      `published_texts` er det som er ute, og alt leseren ser, kommer derfra.
 //   2. **Sletting virker likevel.** Katalogsidene sjekker at kilderaden i
 //      sync_items fortsatt finnes og ikke er slettet, akkurat som delingslenkene
 //      (#15 del 1). Sletter forfatteren manuskriptet, forsvinner oppføringen —
@@ -34,8 +36,9 @@ import { getSql } from './db.ts';
 import { clearPageCache } from './page-cache.ts';
 import { foundBy } from './publication-search.ts';
 import { searchFold } from './search-fold.ts';
-import { sharedPlan, type SharedPlan } from './shared-plan.ts';
+import { planAsText, sharedPlan, type SharedPlan } from './shared-plan.ts';
 import { sharedContent, type SharedDevotional } from './shares.ts';
+import { onlyChanged, textChanges, type Line } from './text-changes.ts';
 import { parseData } from './user-data.ts';
 
 export type PublicationStatus = 'pending' | 'approved' | 'rejected';
@@ -54,7 +57,9 @@ export interface Publication {
   reports: number;
   submittedAt: number;
   decidedAt: number | null;
-  /** The language it is written in, and the books of the Bible it refers to (#647). */
+  /** Is there a text of it in the catalogue? The one that waits, or was turned down, may be another (#658). */
+  isOut: boolean;
+  /** The language it is written in, and the books of the Bible it refers to (#647). Of what is in the catalogue. */
   language: string | null;
   books: number[];
 }
@@ -103,10 +108,17 @@ function toRow(r: Record<string, unknown>): Publication {
     reports: Number(r.reports ?? 0),
     submittedAt: Number(r.submitted_at),
     decidedAt: r.decided_at == null ? null : Number(r.decided_at),
+    isOut: Number(r.is_out) > 0,
     language: (r.language as string | null) ?? null,
     books: bookIds(r.books),
   };
 }
+
+/** A row of `published_texts`. */
+const toOut = (r: Record<string, unknown>): PublicationWithContent => ({ ...toRow({ ...r, status: 'approved', is_out: 1 }), content: String(r.content) });
+
+/** What was sent in last, and whether there is a text in the catalogue. After SELECT: Bun takes no query that begins with a part. */
+const sentIn = (sql: SQL) => sql`p.*, EXISTS (SELECT 1 FROM published_texts o WHERE o.slug = p.slug) AS is_out FROM devotional_publications p`;
 
 /** What is sent in, as it is with its author now: the source of the frozen copy. */
 async function owned(userId: number, itemId: string): Promise<{ dataType: Published; title: string; content: string } | null> {
@@ -132,8 +144,8 @@ export const planIn = (p: { dataType: Published; content: string }): SharedPlan 
 /**
  * Melder et manuskript inn til katalogen, eller sender det inn PÅ NYTT.
  *
- * Ny innsending av noe som alt er godkjent setter status tilbake til `pending`
- * med den nye teksten: det er nettopp bytte-etter-godkjenning vi ikke vil ha.
+ * Ny innsending av noe som alt er godkjent, venter på svar som den første. Den
+ * godkjente teksten står i katalogen imens, og blir stående om den nye avvises.
  * Slugen beholdes, så en adresse som har vært delt ikke dør av en retting.
  *
  * Returnerer null om manuskriptet ikke finnes hos brukeren — man publiserer
@@ -156,44 +168,43 @@ export async function submitPublication(
   if (!title || !content.trim()) return null;
 
   const now = Date.now();
-  const { language, books, words } = foundBy(dataType, title, content, authorName);
-  const existing = (await sql`
-    SELECT * FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
-  `) as Record<string, unknown>[];
-
-  if (existing[0]) {
-    const slug = String(existing[0].slug);
+  const [existing] = (await sql`
+    SELECT slug FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
+  `) as { slug: string }[];
+  const slug = existing?.slug ?? publicationSlug(title);
+  if (existing) {
     await sql`
       UPDATE devotional_publications
       SET data_type = ${dataType}, title = ${title}, content = ${content}, author_name = ${authorName},
-          language = ${language}, books = ${books}, words = ${words},
           status = 'pending', review_note = NULL, submitted_at = ${now}, decided_at = NULL
       WHERE slug = ${slug}
     `;
-    if (existing[0].status === 'approved') clearPageCache();
-    const [row] = (await sql`SELECT * FROM devotional_publications WHERE slug = ${slug}`) as Record<string, unknown>[];
-    return row ? toRow(row) : null;
+  } else {
+    await sql`
+      INSERT INTO devotional_publications (slug, user_id, item_id, data_type, author_name, title, content, status, submitted_at)
+      VALUES (${slug}, ${userId}, ${itemId}, ${dataType}, ${authorName}, ${title}, ${content}, 'pending', ${now})
+    `;
   }
-
-  const slug = publicationSlug(title);
-  await sql`
-    INSERT INTO devotional_publications (slug, user_id, item_id, data_type, author_name, title, content, language, books, words, status, submitted_at)
-    VALUES (${slug}, ${userId}, ${itemId}, ${dataType}, ${authorName}, ${title}, ${content}, ${language}, ${books}, ${words}, 'pending', ${now})
-  `;
-  const [row] = (await sql`SELECT * FROM devotional_publications WHERE slug = ${slug}`) as Record<string, unknown>[];
+  const [row] = (await sql`SELECT ${sentIn(sql)} WHERE p.slug = ${slug}`) as Record<string, unknown>[];
   return row ? toRow(row) : null;
 }
 
 /** Forfatteren trekker oppføringen. Adressen dør i samme øyeblikk. */
 export async function withdrawPublication(userId: number, itemId: string): Promise<boolean> {
   const sql = getSql();
-  const before = (await sql`
-    SELECT status FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
-  `) as { status: PublicationStatus }[];
-  if (before.length === 0) return false;
-  await sql`DELETE FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}`;
-  if (before[0]!.status === 'approved') clearPageCache();
+  const [before] = (await sql`
+    SELECT slug FROM devotional_publications WHERE user_id = ${userId} AND item_id = ${itemId}
+  `) as { slug: string }[];
+  if (!before) return false;
+  await takeDown(sql, before.slug);
+  await sql`DELETE FROM devotional_publications WHERE slug = ${before.slug}`;
   return true;
+}
+
+/** Out of the catalogue, and out of the searches that are kept (#647). */
+async function takeDown(sql: SQL, slug: string): Promise<void> {
+  await sql`DELETE FROM published_texts WHERE slug = ${slug}`;
+  clearPageCache();
 }
 
 /** The author has deleted the source of an entry, and it is gone with it: also from the searches that are kept (#647). */
@@ -201,16 +212,15 @@ export async function sourceDeleted(userId: number, itemIds: string[]): Promise<
   if (itemIds.length === 0) return;
   const sql = getSql();
   const [out] = (await sql`
-    SELECT 1 FROM devotional_publications WHERE user_id = ${userId} AND item_id IN ${sql(itemIds)} AND status = 'approved' LIMIT 1
+    SELECT 1 FROM published_texts WHERE user_id = ${userId} AND item_id IN ${sql(itemIds)} LIMIT 1
   `) as unknown[];
   if (out) clearPageCache();
 }
 
 /** Forfatterens egne oppføringer, uansett status — han skal se at noe venter. */
 export async function listOwnPublications(userId: number): Promise<Publication[]> {
-  const rows = (await getSql()`
-    SELECT * FROM devotional_publications WHERE user_id = ${userId} ORDER BY submitted_at DESC
-  `) as Record<string, unknown>[];
+  const sql = getSql();
+  const rows = (await sql`SELECT ${sentIn(sql)} WHERE p.user_id = ${userId} ORDER BY p.submitted_at DESC`) as Record<string, unknown>[];
   return rows.map(toRow);
 }
 
@@ -273,10 +283,10 @@ export interface CatalogChoices { books: number[]; languages: string[] }
 
 export async function catalogChoices(dataType: Published): Promise<CatalogChoices> {
   const rows = (await getSql()`
-    SELECT DISTINCT p.language, p.books FROM devotional_publications p
+    SELECT DISTINCT p.language, p.books FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0
+    WHERE p.data_type = ${dataType} AND i.deleted = 0
   `) as { language: string | null; books: string | null }[];
   return {
     books: [...new Set(rows.flatMap((r) => bookIds(r.books)))].sort((a, b) => a - b),
@@ -285,7 +295,7 @@ export async function catalogChoices(dataType: Published): Promise<CatalogChoice
 }
 
 /**
- * Katalogen, én side om gangen: godkjente oppføringer der kilderaden fortsatt
+ * Katalogen, én side om gangen: de godkjente tekstene der kilderaden fortsatt
  * finnes.
  *
  * JOIN-en mot sync_items er tilgangskontroll, ikke pynt: sletter forfatteren
@@ -302,20 +312,20 @@ export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataTy
   const only = onlyAsked(sql, asked);
   const q = asked.q?.trim();
   const [count] = (await sql`
-    SELECT COUNT(*) AS n FROM devotional_publications p
+    SELECT COUNT(*) AS n FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0 ${only}
+    WHERE p.data_type = ${dataType} AND i.deleted = 0 ${only}
   `) as { n: number | string }[];
   const total = Number(count?.n ?? 0);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, Math.trunc(page)), pageCount);
 
   const rows = (await sql`
-    SELECT p.* FROM devotional_publications p
+    SELECT p.* FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0 ${only}
+    WHERE p.data_type = ${dataType} AND i.deleted = 0 ${only}
     -- Slugen til slutt gjør sorteringen TOTAL. To oppføringer godkjent i samme
     -- millisekund har ellers ingen innbyrdes rekkefølge, og en rad kan da
     -- havne på begge sider av et sideskille — altså bli listet to ganger, eller
@@ -324,20 +334,20 @@ export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataTy
     ORDER BY ${q ? sql`p.title LIKE ${`%${anything(q)}%`} DESC,` : sql``} p.decided_at DESC, p.submitted_at DESC, p.slug ASC
     LIMIT ${pageSize} OFFSET ${(current - 1) * pageSize}
   `) as Record<string, unknown>[];
-  return { items: rows.map((r) => ({ ...toRow(r), content: String(r.content) })), page: current, pageCount, total };
+  return { items: rows.map((r) => toOut(r)), page: current, pageCount, total };
 }
 
 /** Én katalogoppføring med tekst. Ikke godkjent eller slettet kilde ⇒ null. */
 export async function getPublication(slug: string, dataType: Published = 'devotionals'): Promise<PublicationWithContent | null> {
   if (!slug) return null;
   const rows = (await getSql()`
-    SELECT p.* FROM devotional_publications p
+    SELECT p.* FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.slug = ${slug} AND p.data_type = ${dataType} AND p.status = 'approved' AND i.deleted = 0
+    WHERE p.slug = ${slug} AND p.data_type = ${dataType} AND i.deleted = 0
   `) as Record<string, unknown>[];
   const row = rows[0];
-  return row ? { ...toRow(row), content: String(row.content) } : null;
+  return row ? toOut(row) : null;
 }
 
 /**
@@ -347,7 +357,7 @@ export async function getPublication(slug: string, dataType: Published = 'devoti
  * til å kartlegge hva som finnes.
  */
 export async function reportPublication(slug: string): Promise<void> {
-  await getSql()`UPDATE devotional_publications SET reports = reports + 1 WHERE slug = ${slug}`;
+  await getSql()`UPDATE published_texts SET reports = reports + 1 WHERE slug = ${slug}`;
 }
 
 // ── The open API, for the apps (#433) ────────────────────────────────────
@@ -365,7 +375,7 @@ export interface OpenPublication {
 async function openRows(publications: Publication[]): Promise<OpenPublication[]> {
   if (publications.length === 0) return [];
   const rows = (await getSql()`
-    SELECT p.slug, a.author_key FROM devotional_publications p JOIN publication_authors a ON a.user_id = p.user_id
+    SELECT p.slug, a.author_key FROM published_texts p JOIN publication_authors a ON a.user_id = p.user_id
     WHERE p.slug IN ${getSql()(publications.map((p) => p.slug))}
   `) as { slug: string; author_key: string }[];
   const keys = new Map(rows.map((r) => [String(r.slug), String(r.author_key)]));
@@ -395,6 +405,8 @@ export async function openPublication(slug: string): Promise<(OpenPublication & 
 
 export interface PendingPublication extends PublicationWithContent {
   userId: number;
+  /** The text that is in the catalogue while this one waits, or when it was turned down (#658). */
+  out: { title: string; content: string } | null;
 }
 
 /**
@@ -422,7 +434,16 @@ const toPending = (r: Record<string, unknown>): PendingPublication => ({
   ...toRow(r),
   content: String(r.content),
   userId: Number(r.user_id),
+  out: r.out_content == null || r.status === 'approved' ? null : { title: String(r.out_title), content: String(r.out_content) },
 });
+
+/** What was sent in last, with what is in the catalogue beside it, while its author still has it. */
+const toReview = (sql: SQL) => sql`
+  p.*, o.slug IS NOT NULL AS is_out, COALESCE(o.reports, 0) AS reports, o.title AS out_title, o.content AS out_content
+  FROM devotional_publications p
+  JOIN sync_items i
+    ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
+  LEFT JOIN published_texts o ON o.slug = p.slug`;
 
 /** Køen, eldste først — den som har ventet lengst skal ses på først. */
 export async function listPendingPublications(page = 1, pageSize = REVIEW_PAGE_SIZE): Promise<ReviewQueue> {
@@ -438,9 +459,7 @@ export async function listPendingPublications(page = 1, pageSize = REVIEW_PAGE_S
   const current = Math.min(Math.max(1, Math.trunc(page) || 1), pageCount);
 
   const rows = (await sql`
-    SELECT p.* FROM devotional_publications p
-    JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
+    SELECT ${toReview(sql)}
     WHERE p.status = 'pending' AND i.deleted = 0
     -- Slugen til slutt gjør sorteringen TOTAL, av samme grunn som i katalogen
     -- (#75): to innsendinger i samme millisekund har ellers ingen innbyrdes
@@ -467,24 +486,24 @@ export async function listPendingPublications(page = 1, pageSize = REVIEW_PAGE_S
 export async function listReportedPublications(page = 1, pageSize = REVIEW_PAGE_SIZE): Promise<ReviewQueue> {
   const sql = getSql();
   const [count] = (await sql`
-    SELECT COUNT(*) AS n FROM devotional_publications p
+    SELECT COUNT(*) AS n FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.reports > 0 AND p.status = 'approved' AND i.deleted = 0
+    WHERE p.reports > 0 AND i.deleted = 0
   `) as { n: number | string }[];
   const total = Number(count?.n ?? 0);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(1, Math.trunc(page) || 1), pageCount);
 
   const rows = (await sql`
-    SELECT p.* FROM devotional_publications p
+    SELECT p.* FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.reports > 0 AND p.status = 'approved' AND i.deleted = 0
+    WHERE p.reports > 0 AND i.deleted = 0
     ORDER BY p.reports DESC, p.submitted_at ASC, p.slug ASC
     LIMIT ${pageSize} OFFSET ${(current - 1) * pageSize}
   `) as Record<string, unknown>[];
-  return { items: rows.map(toPending), page: current, pageCount, total };
+  return { items: rows.map((r) => toPending({ ...r, status: 'approved', is_out: 1 })), page: current, pageCount, total };
 }
 
 /**
@@ -500,46 +519,72 @@ export async function listReportedPublications(page = 1, pageSize = REVIEW_PAGE_
  */
 export async function getPublicationForReview(slug: string): Promise<PendingPublication | null> {
   if (!slug) return null;
-  const rows = (await getSql()`
-    SELECT p.* FROM devotional_publications p
-    JOIN sync_items i
-      ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.slug = ${slug} AND i.deleted = 0
-  `) as Record<string, unknown>[];
+  const sql = getSql();
+  const rows = (await sql`SELECT ${toReview(sql)} WHERE p.slug = ${slug} AND i.deleted = 0`) as Record<string, unknown>[];
   return rows[0] ? toPending(rows[0]) : null;
 }
 
+/** A plan is kept as JSON; the one who reviews it gets words. */
+export const inWords = (dataType: Published, content: string): string => {
+  const plan = planIn({ dataType, content });
+  return plan ? planAsText(plan) : content;
+};
+
+/** What is changed since the text that is in the catalogue, or null when this is not a new text of it (#658). */
+export const changesIn = ({ dataType, title, content, out }: PendingPublication): Line[] | null =>
+  out && onlyChanged(textChanges(...([out, { title, content }].map((text) => `${text.title}\n${inWords(dataType, text.content)}`) as [string, string])));
+
 /**
- * Avgjørelsen. `approved` legger ut, `rejected` holder tilbake — begge med en
- * valgfri begrunnelse forfatteren ser på sin egen side.
+ * What the reviewer can say. `approved` and `rejected` are about what was sent in last; `kept` and
+ * `removed` are about the text that is in the catalogue, which may be another (#658).
+ */
+export const DECISIONS = ['approved', 'rejected', 'kept', 'removed'] as const;
+export type Decision = (typeof DECISIONS)[number];
+
+/**
+ * The decision, with a reason the author sees on their own page.
  *
- * Rapport-telleren nullstilles ved en NY avgjørelse: den gjaldt teksten som ble
- * vurdert, og etter en gjennomgang skal ikke gamle rapporter ligge og se
- * ubehandlede ut.
+ * What is approved takes the place of the text that was in the catalogue. What is turned down leaves it
+ * there; has nothing new been sent in, the text that is turned down is the one that is out, and it goes.
+ * The reports are gone when somebody has looked: they were about the text that was read.
  *
  * `seen` is when the text the reviewer read was submitted (#433). With a newer
  * one in the table the answer is `changed`: nobody approves what they have not read.
  */
-export async function decidePublication(
-  slug: string,
-  status: Exclude<PublicationStatus, 'pending'>,
-  note: string | null = null,
-  seen: number | null = null,
-): Promise<boolean | 'changed'> {
+export async function decidePublication(slug: string, decision: Decision, note: string | null = null, seen: number | null = null): Promise<boolean | 'changed'> {
   const sql = getSql();
-  const [before] = (await sql`SELECT user_id, submitted_at FROM devotional_publications WHERE slug = ${slug}`) as { user_id: number; submitted_at: number | string }[];
-  if (!before) return false;
-  if (seen != null && Number(before.submitted_at) !== seen) return 'changed';
-  if (status === 'approved') {
-    const key = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
-    await sql`INSERT IGNORE INTO publication_authors (user_id, author_key) VALUES (${before.user_id}, ${key})`;
+  const isAboutOut = decision === 'kept' || decision === 'removed';
+  const [sent] = (await sql`SELECT * FROM devotional_publications WHERE slug = ${slug}`) as Record<string, unknown>[];
+  const [out] = (await sql`SELECT submitted_at FROM published_texts WHERE slug = ${slug}`) as Record<string, unknown>[];
+  const read = isAboutOut ? out : sent;
+  if (!sent || !read) return false;
+  const submittedAt = Number(read.submitted_at);
+  if (seen != null && submittedAt !== seen) return 'changed';
+
+  const now = Date.now();
+  const isSameText = sent.status === 'approved';
+  if (decision === 'kept') {
+    await sql`UPDATE published_texts SET reports = 0 WHERE slug = ${slug}`;
+    return true;
   }
+  if (decision === 'approved') {
+    const key = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await sql`INSERT IGNORE INTO publication_authors (user_id, author_key) VALUES (${sent.user_id}, ${key})`;
+    // The text that was read, whatever has come in since.
+    const [title, content] = [String(sent.title), String(sent.content)];
+    const { language, books, words } = foundBy(sent.data_type as Published, title, content, sent.author_name as string | null);
+    await sql`
+      REPLACE INTO published_texts (slug, user_id, item_id, data_type, author_name, title, content, language, books, words, reports, submitted_at, decided_at)
+      VALUES (${slug}, ${sent.user_id}, ${sent.item_id}, ${sent.data_type}, ${sent.author_name}, ${title}, ${content}, ${language}, ${books}, ${words}, 0, ${submittedAt}, ${now})
+    `;
+    clearPageCache();
+  } else if (decision === 'removed' || isSameText) await takeDown(sql, slug);
+
+  // A new text still waits when the one that was out is taken down, and its author is told why.
+  const status = decision === 'approved' ? 'approved' : decision === 'removed' && !isSameText ? sent.status : 'rejected';
   await sql`
-    UPDATE devotional_publications
-    SET status = ${status}, review_note = ${note}, decided_at = ${Date.now()}, reports = 0
-    WHERE slug = ${slug} AND submitted_at = ${before.submitted_at}
+    UPDATE devotional_publications SET status = ${status}, review_note = ${note}, decided_at = ${status === 'pending' ? null : now}
+    WHERE slug = ${slug} AND submitted_at = ${sent.submitted_at}
   `;
-  // The main search keeps its pages for an hour, and what is taken down is gone at once (#647).
-  clearPageCache();
   return true;
 }

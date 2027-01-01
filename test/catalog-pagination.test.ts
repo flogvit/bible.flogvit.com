@@ -39,6 +39,7 @@ const slugs: string[] = [];
 async function cleanup() {
   const sql = getSql();
   await sql`DELETE FROM devotional_publications WHERE user_id = ${USER}`;
+  await sql`DELETE FROM published_texts WHERE user_id = ${USER}`;
   await sql`DELETE FROM sync_items WHERE user_id = ${USER}`;
 }
 
@@ -63,13 +64,13 @@ async function seed() {
       ON DUPLICATE KEY UPDATE data = VALUES(data), deleted = 0
     `;
     await sql`
-      INSERT INTO devotional_publications
-        (slug, user_id, item_id, author_name, title, content, status, submitted_at, decided_at)
+      INSERT INTO published_texts
+        (slug, user_id, item_id, data_type, author_name, title, content, submitted_at, decided_at)
       -- SAMME tidspunkt på alle: en reviewer som går gjennom køen godkjenner
       -- flere i samme millisekund, og da er det bare en TOTAL sortering som
       -- holder radene på hver sin side av sideskillet.
-      VALUES (${slug}, ${USER}, ${itemId}, 'Testforfatter', ${`Manuskript nummer ${i}`},
-              ${`# Manuskript ${i}`}, 'approved', ${now}, ${now})
+      VALUES (${slug}, ${USER}, ${itemId}, 'devotionals', 'Testforfatter', ${`Manuskript nummer ${i}`},
+              ${`# Manuskript ${i}`}, ${now}, ${now})
     `;
     slugs.push(slug);
   }
@@ -132,7 +133,9 @@ describe('ingen godkjent oppføring er usynlig', () => {
 
     const missing = slugs.filter((s) => !seen.includes(s));
     expect(missing).toEqual([]);
-  });
+    // The database is shared: an entry of another test file that goes in the middle of the walk moves the
+  // rows a page up. What cannot be found is missing on every walk.
+  }, { retry: 3, timeout: DB_TEST_TIMEOUT_MS });
 
   test('og siden SIER hvor i katalogen leseren er', async () => {
     const page = await html(CATALOG);

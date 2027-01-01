@@ -8,13 +8,14 @@
 //   - Teksten som vises er ØYEBLIKKSBILDET som ble godkjent. Redigerer
 //     forfatteren manuskriptet etterpå, endres ikke katalogen — ellers ville
 //     godkjenningen vært en vaskeritjeneste for hva som helst.
-//   - Ny innsending går tilbake til `pending`, også for noe som var godkjent.
+//   - Ny innsending er `pending`, også for noe som var godkjent, og den godkjente
+//     teksten står i katalogen til den nye er godkjent (#658).
 //   - Å trekke tilbake virker umiddelbart, og sletting av manuskriptet fjerner
 //     oppføringen selv om teksten ligger frosset i tabellen.
 //   - Rapportering krever ingen konto og skjuler ingenting av seg selv.
 //   - Review-endepunktene FINNES IKKE uten REVIEW_TOKEN i env.
 
-import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { afterAll, beforeAll, beforeEach, describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { testUserId } from './test-users.ts';
 import { createApp } from '../src/app.ts';
@@ -53,6 +54,7 @@ async function cleanup() {
   const sql = getSql();
   for (const id of [PLUS_USER, FREE_USER]) {
     await sql`DELETE FROM devotional_publications WHERE user_id = ${id}`;
+    await sql`DELETE FROM published_texts WHERE user_id = ${id}`;
     await sql`DELETE FROM sync_items WHERE user_id = ${id}`;
   }
 }
@@ -84,7 +86,7 @@ async function submit(headers = PLUS): Promise<{ status: number; slug?: string; 
   return { status: res.status, slug: publication.slug, state: publication.status };
 }
 
-async function decide(slug: string, status: 'approved' | 'rejected', note?: string) {
+async function decide(slug: string, status: 'approved' | 'rejected' | 'kept' | 'removed', note?: string) {
   const res = await app.request('/api/publications/decide', {
     method: 'POST',
     headers: REVIEW,
@@ -163,6 +165,9 @@ describe('forfatterens side', () => {
 });
 
 describe('katalogen viser bare det som er godkjent', () => {
+  // What an earlier test had approved would stay there while the new one waits.
+  beforeEach(() => app.request(`/api/publications/${ITEM_ID}`, { method: 'DELETE', headers: PLUS }));
+
   test('ventende oppføring er 404 selv med riktig slug', async () => {
     const { slug } = await submit();
     const res = await app.request(L(`/manuskripter/katalog/${slug}`));
@@ -186,6 +191,7 @@ describe('katalogen viser bare det som er godkjent', () => {
   });
 
   test('og den står i lista', async () => {
+    await decide((await submit()).slug!, 'approved');
     const html = await (await app.request(L('/manuskripter/katalog'))).text();
     expect(html).toContain('Om håpet i Romerbrevet');
   });
@@ -211,11 +217,86 @@ describe('øyeblikksbildet', () => {
     expect(html).not.toContain('Kjøp billige klokker');
   });
 
-  test('ny innsending går tilbake til vurdering, og teksten forsvinner fra katalogen', async () => {
-    const { slug, state } = await submit();
-    expect(state).toBe('pending');
+});
+
+describe('en ny tekst av noe som er godkjent (#658)', () => {
+  const NEW = '# Om håpet\n\nEn andakt over [ref:Salme 130,7].\n\nVent på Herren, morgenvekter.';
+  const shown = async (slug: string) => (await app.request(L(`/manuskripter/katalog/${slug}`))).text();
+  const mine = async () => {
+    const { publications } = (await (await app.request('/api/publications', { headers: PLUS })).json()) as { publications: { status: string; isOut: boolean; reviewNote: string | null }[] };
+    const { status, isOut, reviewNote } = publications[0]!;
+    return { status, isOut, reviewNote };
+  };
+  const open = async (query: string) => ((await (await app.request(`/api/publications/catalog?q=${query}`)).json()) as { items: { slug: string }[] }).items.map((i) => i.slug);
+  let slug: string;
+  beforeEach(async () => {
+    await app.request(`/api/publications/${ITEM_ID}`, { method: 'DELETE', headers: PLUS });
+    await seedDevotional(PLUS_USER);
+    slug = (await submit()).slug!;
+    await decide(slug, 'approved');
+    await seedDevotional(PLUS_USER, NEW);
+    expect(await submit()).toMatchObject({ slug, state: 'pending' });
+  });
+  afterAll(() => seedDevotional(PLUS_USER));
+
+  test('den godkjente står på siden, i lista og i søket mens den nye venter', async () => {
+    expect(await shown(slug)).toContain('En andakt over');
+    expect(await shown(slug)).not.toContain('morgenvekter');
+    expect(await open('håpet')).toContain(slug);
+    expect(await open('morgenvekter')).not.toContain(slug);
+    expect(await mine()).toEqual({ status: 'pending', isOut: true, reviewNote: null });
+  });
+
+  test('godkjennes den nye, tar den plassen', async () => {
+    await decide(slug, 'approved');
+    expect(await shown(slug)).toContain('morgenvekter');
+    expect(await open('morgenvekter')).toContain(slug);
+    expect(await mine()).toEqual({ status: 'approved', isOut: true, reviewNote: null });
+  });
+
+  test('avvises den nye, står den gamle, og forfatteren får begrunnelsen', async () => {
+    await decide(slug, 'rejected', 'Mangler kilde.');
+    expect(await shown(slug)).toContain('En andakt over');
+    expect(await shown(slug)).not.toContain('morgenvekter');
+    expect(await mine()).toEqual({ status: 'rejected', isOut: true, reviewNote: 'Mangler kilde.' });
+  });
+
+  test('den som vurderer, ser hva som er endret', async () => {
+    const { publication } = (await (await app.request(`/api/publications/review/${slug}`, { headers: REVIEW })).json()) as { publication: { changes: { kind: string; text: string }[] } };
+    expect(publication.changes.map((l) => `${l.kind} ${l.text}`)).toEqual(['same # Om håpet', 'gone En andakt over [ref:Rom 5,1-5].', 'new En andakt over [ref:Salme 130,7].', 'new Vent på Herren, morgenvekter.']);
+  });
+
+  test('en rapport gjelder det som er ute, og det kan tas ned mens den nye venter', async () => {
+    const sender = { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.90' } };
+    await app.request(`/api/publications/report/${slug}`, sender);
+    const reported = async () => {
+      const q = (await (await app.request('/api/publications/pending', { headers: REVIEW })).json()) as { reported: { items: { slug: string; content: string }[] } };
+      return q.reported.items.find((i) => i.slug === slug)?.content;
+    };
+    expect(await reported()).toContain('Rom 5');
+    await decide(slug, 'kept');
+    expect([await reported(), (await mine()).status]).toEqual([undefined, 'pending']);
+
+    await decide(slug, 'removed', 'Tatt ned.');
     expect((await app.request(L(`/manuskripter/katalog/${slug}`))).status).toBe(404);
-    await seedDevotional(PLUS_USER); // tilbake til den ekte teksten
+    expect(await mine()).toEqual({ status: 'pending', isOut: false, reviewNote: 'Tatt ned.' });
+    await decide(slug, 'approved');
+    expect(await shown(slug)).toContain('morgenvekter');
+  });
+
+  test('trekkes den, er begge borte', async () => {
+    await app.request(`/api/publications/${ITEM_ID}`, { method: 'DELETE', headers: PLUS });
+    expect((await app.request(L(`/manuskripter/katalog/${slug}`))).status).toBe(404);
+    expect(await open('håpet')).not.toContain(slug);
+    expect((await app.request(`/api/publications/review/${slug}`, { headers: REVIEW })).status).toBe(404);
+  });
+
+  test('det som var godkjent før katalogen fikk sin egen tabell, blir med over', async () => {
+    await decide(slug, 'approved');
+    await getSql()`DELETE FROM published_texts WHERE slug = ${slug}`;
+    await ensureSchema(getSql());
+    expect(await shown(slug)).toContain('morgenvekter');
+    expect(await open('morgenvekter')).toContain(slug);
   });
 });
 

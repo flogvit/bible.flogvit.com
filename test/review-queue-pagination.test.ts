@@ -68,6 +68,7 @@ async function cli(...args: string[]): Promise<{ code: number; out: string; err:
 async function cleanup() {
   const sql = getSql();
   await sql`DELETE FROM devotional_publications WHERE user_id = ${USER}`;
+  await sql`DELETE FROM published_texts WHERE user_id = ${USER}`;
   await sql`DELETE FROM sync_items WHERE user_id = ${USER}`;
 }
 
@@ -209,9 +210,10 @@ describe('ingen innsending er uavgjørbar', () => {
 describe('den andre køen — rapportert, men fortsatt publisert', () => {
   test('en hale av rapporterte er like synlig som en hale av ventende', async () => {
     // Alle ut i katalogen, alle rapportert: samme lengde på den andre køen.
+    await getSql()`UPDATE devotional_publications SET status = 'approved', decided_at = submitted_at WHERE user_id = ${USER}`;
     await getSql()`
-      UPDATE devotional_publications SET status = 'approved', decided_at = submitted_at, reports = 1
-      WHERE user_id = ${USER}
+      REPLACE INTO published_texts (slug, user_id, item_id, data_type, author_name, title, content, reports, submitted_at, decided_at)
+      SELECT slug, user_id, item_id, data_type, author_name, title, content, 1, submitted_at, submitted_at FROM devotional_publications WHERE user_id = ${USER}
     `;
 
     const seen: string[] = [];

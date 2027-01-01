@@ -33,6 +33,7 @@ let page: Page;
 
 const cleanup = async () => {
   await getSql()`DELETE FROM devotional_publications WHERE user_id = ${OWNER}`;
+  await getSql()`DELETE FROM published_texts WHERE user_id = ${OWNER}`;
   await getSql()`DELETE FROM sync_items WHERE user_id = ${OWNER}`;
 };
 const keep = async (type: string, id: string, data: unknown) => {

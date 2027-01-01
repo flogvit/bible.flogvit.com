@@ -3,7 +3,7 @@
 // reader has kept is in the browser (localStorage/IndexedDB) and, with
 // FLOGVIT.plus, synced; the server shows the synced copy and user.js the browser's.
 
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import type { AppEnv, SessionUser } from '../../lib/session.ts';
 import { Layout } from '../../views/layout.tsx';
 import { Breadcrumbs } from '../../views/breadcrumbs.tsx';
@@ -17,13 +17,15 @@ import { banded, CoverArt, Covers } from '../../views/cover.tsx';
 import { bookName, booksData, getBookInfoById } from '../../lib/books-data.ts';
 import { CATALOG_PATHS } from '../../lib/publications.ts';
 import { getUserItems, getReadingProgress } from '../../lib/user-data.ts';
+// @ts-expect-error — shared client module without types
+import { heldLine, heldOf } from '../../../public/js/manuscript-versions.js';
 import { summarizeProgress, fullHeat, nextUnread, planCoverage, type PlanCoverage } from '../../lib/reading-map.ts';
 import {
   defaultBibleForLanguage, getBibleEditions, offlineEditions, getAllReadingPlansList, getReadingPlanById, getReadingPlanChapterSets,
 } from '../../lib/bible.ts';
 import { editionLabel } from '../../lib/edition-label.ts';
 import { editionGroups, OWN_NAMES } from '../../lib/edition-groups.ts';
-import { layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, type Translator, lhref } from '../../lib/i18n.ts';
+import { fmtDate, layoutProps, makeT, tCtx, tFor, type Locale, type MessageKey, type Translator, lhref } from '../../lib/i18n.ts';
 import { originalScriptLang } from '../../lib/lang.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefBook, verseRefLabel } from '../../lib/verse-ref-label.ts';
@@ -276,7 +278,15 @@ r.get('/leseplan/:planId', async (c) => {
 });
 
 // ---------- /manuskripter ----------
+interface Held { date: string; location?: string; event?: string }
 interface DevotionalItem { id: string; slug: string; title?: string; type?: string; updatedAt: number }
+
+/** When it was last held, as user.js writes it too. */
+function lastHeld(t: Translator, dev: DevotionalItem): string | undefined {
+  const held: Held | undefined = heldOf(dev)[0];
+  const day = (date: string) => (Date.parse(`${date}T00:00:00Z`) ? fmtDate(date, { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  return held && `${t('ms.vHeld')} ${heldLine(held, day)}`;
+}
 
 r.get('/manuskripter', async (c) => {
   const t = tFor(c);
@@ -292,7 +302,7 @@ r.get('/manuskripter', async (c) => {
         <p><a href={lhref('/manuskripter/ny')} class="fl-action is-main">{t('u.newManuscript')}</a></p>
         <div data-user-page="devotionals">
           <div class="fl-list" data-list>
-            {devs.map((d) => <LinkRow path={`/manuskripter/${d.slug}`} name={d.title || t('is.untitled')} />)}
+            {devs.map((d) => <LinkRow path={`/manuskripter/${d.slug}`} name={d.title || t('is.untitled')} line={lastHeld(t, d)} />)}
           </div>
           <p class="mv-empty" data-empty hidden={devs.length > 0}>{t('u.noManuscripts')}</p>
         </div>
@@ -304,22 +314,29 @@ r.get('/manuskripter', async (c) => {
 r.get('/manuskripter/ny', async (c) => c.html(<ManuscriptEditor {...layoutProps(c)} user={c.var.user} bible={await defaultBibleForLanguage()} />));
 r.get('/manuskripter/:slug/rediger', async (c) =>
   c.html(<ManuscriptEditor {...layoutProps(c)} user={c.var.user} bible={await defaultBibleForLanguage()} slug={c.req.param('slug')} />));
-r.get('/manuskripter/:slug', (c) => {
+/** A manuscript, or one version of it that is kept (#657). Both are drawn by user.js from what the browser has. */
+function manuscriptPage(c: Context<AppEnv>) {
   const t = tFor(c);
+  const { slug, version } = c.req.param() as { slug: string; version?: string };
   return c.html(
     <Layout {...layoutProps(c)} wide book={PAGE_BOOK.manuscripts} title={`${t('nav.manuscripts')} — FLOGVIT.bible`} description={t('u.manuscriptOne')} styles={[FELLES_CSS, 'user.css', 'mine.css']} scripts={['user.js']}>
       <div class="mv-page">
-        <a class="fl-link" href={lhref('/manuskripter')}>
-          <Icon name="back" size={16} /> {t('nav.manuscripts')}
+        <a class="fl-link" href={lhref(version ? `/manuskripter/${slug}` : '/manuskripter')}>
+          <Icon name="back" size={16} /> {version ? t('ins.manuscript') : t('nav.manuscripts')}
         </a>
-        <div data-user-page="devotional-view" data-slug={c.req.param('slug')} {...refData()}>
-          <article class="devotional-article" data-article></article>
-          <p class="mv-empty" data-empty hidden>{t('u.manuscriptNotFound')}</p>
+        <div data-user-page="devotional-view" data-slug={slug} data-version={version} {...refData()}>
+          <article class="devotional-article" data-article>
+            {/* What the page is called until the browser has found the title, and when there is none. */}
+            <h1>{t('ins.manuscript')}</h1>
+          </article>
+          <p class="mv-empty" data-empty hidden>{t(version ? 'ms.vGone' : 'u.manuscriptNotFound')}</p>
         </div>
       </div>
     </Layout>,
   );
-});
+}
+r.get('/manuskripter/:slug', manuscriptPage);
+r.get('/manuskripter/:slug/versjon/:version', manuscriptPage);
 
 // ---------- /offline ----------
 r.get('/offline', async (c) => {
