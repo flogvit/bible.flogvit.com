@@ -5,7 +5,7 @@ import { createApp } from '../src/app.ts';
 import { getDictionaryList, getImportantWords, initBooks } from '../src/lib/bible.ts';
 import { getSql } from '../src/lib/db.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
-import { topHits } from '../src/lib/search.ts';
+import type { TopHit } from '../src/lib/search.ts';
 import { languageScopedPaths, WORDS_PATH } from '../src/lib/sitemap-paths.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
@@ -77,7 +77,8 @@ describe('the ways to an article', () => {
   test('a search for the word has it at the top, on the page and while one types', async () => {
     const found = await html('/nb/sok?q=pakt');
     expect(found.slice(found.indexOf('sr-tiles'), found.indexOf('sr-row'))).toContain(`${WORDS_PATH}/pakt`);
-    expect((await topHits('brennoffer')).find((h) => h.kind === 'word')?.url).toBe(`${WORDS_PATH}/brennoffer`);
+    const { hits } = JSON.parse(await html('/api/search/top?q=brennoffer&lang=nb')) as { hits: TopHit[] };
+    expect(hits.find((h) => h.kind === 'word')?.url).toBe(`${WORDS_PATH}/brennoffer`);
   });
 });
 
