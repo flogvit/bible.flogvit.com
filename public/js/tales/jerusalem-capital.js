@@ -22,11 +22,11 @@ export const first = {
 export const beats = [
   // «You will not come in here.» But David said: «Go up through the water shaft.»
   { verse: '10.5.8', lasts: 11.4, cues: [
-    ['zion', 0, 0.5, { up: 1 }, 'pop'], ['david man-1 man-2', 0.4, 0.4, { up: 1 }], ['zion/mock', 0.8, 0, { jumps: 5 }], ['world', 0, 1, { night: 0.12 }], ['david', 2.4, 0, { pose: 'points', face: -1 }], ['man-1 man-2', 3, 0, { pose: 'goes', face: -1 }], ['man-1', 3, 1.2, { dx: -150, z: 0.44 }, 'even'], ['man-2', 3, 1.8, { dx: -140, z: 0.45 }, 'even'], ['man-1', 4.2, 0.3, { show: 0 }], ['man-2', 4.8, 0.3, { show: 0 }], ['david', 4.6, 0, { pose: 'looks' }], ['sky', 3.4, 1.6, 'starry'], ['world', 3.4, 1.6, { night: 0.3 }], [SPARKS.join(' '), 4, 0, { up: 1 }], ...SPARKS.map((name, i) => [name, 4.3 + i * 0.6, 0.2, { show: 1 }]), ['zion/mock', 7, 0, { jumps: 2 }],
+    ['zion', 0, 0.5, { up: 1 }, 'pop'], ['david man-1 man-2', 0.4, 0.4, { up: 1 }], ['world', 0, 1, { night: 0.12 }], ['david', 2.4, 0, { pose: 'points', face: -1 }], ['man-1 man-2', 3, 0, { pose: 'goes', face: -1 }], ['man-1', 3, 1.2, { dx: -150, z: 0.44 }, 'even'], ['man-2', 3, 1.8, { dx: -140, z: 0.45 }, 'even'], ['man-1', 4.2, 0.3, { show: 0 }], ['man-2', 4.8, 0.3, { show: 0 }], ['david', 4.6, 0, { pose: 'looks' }], ['sky', 3.4, 1.6, 'starry'], ['world', 3.4, 1.6, { night: 0.3 }], [SPARKS.join(' '), 4, 0, { up: 1 }], ...SPARKS.map((name, i) => [name, 4.3 + i * 0.6, 0.2, { show: 1 }]),
   ] },
   // David took the stronghold of Zion. He lived in it, and called it the City of David.
   { verse: '10.5.9', lasts: 9.6, cues: [
-    ['zion/mock', 0, 0, { jumps: 9 }], [SPARKS.join(' '), 0, 0.4, { show: 0 }], ['zion/lights-1', 0.2, 0.3, { show: 1 }], ['zion/mock', 0.7, 0.4, { show: 0 }], ['zion/lights-2', 0.9, 0.3, { show: 1 }], ['zion/lights-3', 1.6, 0.3, { show: 1 }], ['flag', 2.2, 0, { up: 1, show: 1 }], ['flag', 2.2, 0.6, { size: 1 }, 'pop'], ['sky', 2.6, 1.8, 'sunrise'], ['world', 2.6, 1.8, { night: 0 }], ['zion/shaft', 3, 1.4, { show: 0.35 }], ['david', 2.4, 0, { pose: 'walks', face: -1 }], ['david', 2.4, 1.5, { dx: -80, z: 0.42 }, 'even'], ['david', 3.7, 0.3, { show: 0 }], ['david', 4.2, 0, { dx: -34, y: -324, z: 0.488, size: 0.62, face: 1 }], ['david', 4.8, 0.4, { show: 1 }], ['david', 4.8, 1, { dx: -4 }, 'even'], ['david', 6, 0, { pose: 'king' }], ['zion/lights-1 zion/lights-2 zion/lights-3', 6, 1.6, { show: 0.35 }],
+    [SPARKS.join(' '), 0, 0.4, { show: 0 }], ['zion/lights-1', 0.2, 0.3, { show: 1 }], ['zion/mock', 0.7, 0.4, { show: 0 }], ['zion/lights-2', 0.9, 0.3, { show: 1 }], ['zion/lights-3', 1.6, 0.3, { show: 1 }], ['flag', 2.2, 0, { up: 1, show: 1 }], ['flag', 2.2, 0.6, { size: 1 }, 'pop'], ['sky', 2.6, 1.8, 'sunrise'], ['world', 2.6, 1.8, { night: 0 }], ['zion/shaft', 3, 1.4, { show: 0.35 }], ['david', 2.4, 0, { pose: 'walks', face: -1 }], ['david', 2.4, 1.5, { dx: -80, z: 0.42 }, 'even'], ['david', 3.7, 0.3, { show: 0 }], ['david', 4.2, 0, { dx: -34, y: -324, z: 0.488, size: 0.62, face: 1 }], ['david', 4.8, 0.4, { show: 1 }], ['david', 4.8, 1, { dx: -4 }, 'even'], ['david', 6, 0, { pose: 'king' }], ['zion/lights-1 zion/lights-2 zion/lights-3', 6, 1.6, { show: 0.35 }],
   ] },
 ];
 
@@ -36,5 +36,7 @@ const swing = (time, speed, from = 0) => Math.sin(time * speed + from);
 
 export function moves({ time, beat, since, of }) {
   SPARKS.forEach((name, i) => { if (beat === SHAFT) { const [dx, y] = along((since - 4.4 - i * 0.6) / (4.2 - i * 0.12)); Object.assign(of(name), { dx: dx + 3 * swing(time, 5, i), y: y + 8 }); } });
+  // They laugh on the wall, until the water is found.
+  if (beat === SHAFT) of('zion/mock').y -= (since < 7 ? 5 : 2) * Math.abs(swing(time, 5));
   if (beat === CITY) { of('flag').turn += 2 * swing(time, 2.6); of('flag').wide = 1 + 0.05 * swing(time, 3.4); }
 }

@@ -17,7 +17,7 @@ import { BESIDE, bookOf, STOPS } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
 import { byHand, mark } from '../scripts/tale-drawings.ts';
 // @ts-expect-error — shared client module without types
-import { awayOf, lanesOf, valueAt } from '../public/js/walk-tale.js';
+import { awayOf, lanesOf, LIES, LIMB, valueAt, WORLD } from '../public/js/walk-tale.js';
 // @ts-expect-error — shared client module without types
 import { PACE, SKIES } from '../public/js/walk-world.js';
 import { Chrome, type Page } from './chrome-cdp.ts';
@@ -54,6 +54,9 @@ async function flatsOf(id: string, tale: Tale): Promise<Map<string, Flat>> {
   }
   return flats;
 }
+
+/** The words the player acts on, for a flat, a limb (`josva/head`) or the world. */
+const wordsFor = (name: string) => new Set(name === 'world' ? Object.keys(WORLD) : name.includes('/') ? Object.keys(LIMB) : [...Object.keys(LIES), 'pose']);
 
 beforeAll(initBooks);
 
@@ -109,6 +112,15 @@ describe('what a story names', () => {
     }
   });
 
+  // The player passes over a word it does not know: `tall` was in thirty-eight stories, and nothing grew (#681).
+  test('it says nothing the player does not know', () => {
+    for (const [id, tale] of tales) {
+      const said = [...Object.entries(tale.first), ...tale.beats.flatMap((beat) => beat.cues.flatMap(([names, , , to]) => (typeof to === 'object' ? names.split(' ').map((name) => [name, to] as const) : [])))];
+      const wrong = said.flatMap(([name, to]) => (['sky', 'air'].includes(name) ? [] : Object.keys(to).filter((key) => !wordsFor(name).has(key)).map((key) => `${name} does not know ${key}`)));
+      expect([...new Set(wrong)], id).toEqual([]);
+    }
+  });
+
   test('what goes on all the time names what is there, and gives numbers, from the beginning to the end', async () => {
     for (const [id, tale] of tales) {
       const flats = await flatsOf(id, tale);
@@ -121,13 +133,14 @@ describe('what a story names', () => {
           const of = (name: string) => {
             const [flat, limb] = name.split('/') as [string, string?];
             if (!(limb ? flats.get(flat)?.limbs.has(limb) : flats.has(flat))) wrong.add(`there is no ${name}`);
-            if (!asked.has(name)) asked.set(name, { x: 0, dx: 0, y: 0, z: 0, up: 1, fall: 0, turn: 0, size: 1, wide: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0 });
+            if (!asked.has(name)) asked.set(name, { ...(limb ? LIMB : { ...LIES, up: 1 }) });
             return asked.get(name)!;
           };
           const world = { lean: 0, shake: 0, night: 0, zoom: 1 };
           tale.moves?.({ time, beat, since: time - starts[beat]!, spread, of, world, air: {}, during: (n: number, at: number, over: number) => Math.min(Math.max((time - starts[n]! - at) / over, 0), 1) });
           asked.set('world', world);
           for (const [name, { pose }] of asked) if (pose && !flats.get(name)?.poses.has(String(pose))) wrong.add(`${name} has no pose ${pose}`);
+          for (const [name, is] of asked) for (const key of Object.keys(is)) if (!wordsFor(name).has(key)) wrong.add(`${name} does not know ${key}`);
           for (const [name, is] of asked) for (const [key, value] of Object.entries(is)) if (typeof value === 'number' && !Number.isFinite(value)) wrong.add(`${name}.${key} is ${value} at ${time.toFixed(1)}`);
         }
       }

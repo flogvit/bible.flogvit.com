@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — What grows in the stories, grows
+
+**Bug fixes**
+- In thirty-nine of the stories without words, things that should grow, be rolled out or break apart stood still. Now the tree in Nebuchadnezzar's dream grows from the ground, the scroll is unrolled for Ezekiel, the divided kingdom falls apart, and the flames flicker.
+
 ## 2027-01-01 — The visions can be watched
 
 **New features**

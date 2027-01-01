@@ -39,9 +39,11 @@ const EASE = {
  * `steps` is one who walks (1), `jumps` how high one goes up and down who is glad, and `sways`
  * how many degrees the wind moves it.
  */
-const LIES = { x: 0, dx: 0, y: 0, z: 0, up: 0, fall: 0, turn: 0, size: 1, wide: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0, away: 0 };
+export const LIES = { x: 0, dx: 0, y: 0, z: 0, up: 0, fall: 0, turn: 0, size: 1, wide: 1, tall: 1, face: 1, show: 1, steps: 0, jumps: 0, sways: 0, away: 0 };
+/** The words for a limb. It has no road to stand on: `x` and `dx` are the same step aside. */
+export const LIMB = { x: 0, dx: 0, y: 0, turn: 0, size: 1, wide: 1, tall: 1, show: 1, sways: 0 };
 /** `lean` is a step along the road. `zoom` comes closer to the one it looks `at`, so many points `up` from the ground. `far` is what stands far off along the road, `bare` a ground with nothing on it all the way out, and `parted` how far the sea has opened, where it does. */
-const WORLD = { lean: 0, shake: 0, night: 0, zoom: 1, at: '', up: 60, far: 1, bare: 0, parted: 1 };
+export const WORLD = { lean: 0, shake: 0, night: 0, zoom: 1, at: '', up: 60, far: 1, bare: 0, parted: 1 };
 /** What is far away in little light: every colour becomes one of these, by how light it is. */
 const NIGHT = ['#10183a', '#17224f', '#1f2d66', '#2f4183', '#5468b0'];
 
@@ -380,7 +382,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
     const { lanes, tale, flats, starts } = story;
     for (const flat of flats.values()) {
       Object.assign(flat.now, LIES, { pose: flat.stands }, tale.first?.[flat.name]);
-      for (const [name, part] of flat.parts) part.now = { x: 0, y: 0, turn: 0, size: 1, wide: 1, show: 1, sways: 0, ...tale.first?.[`${flat.name}/${name}`] };
+      for (const [name, part] of flat.parts) part.now = { ...LIMB, ...tale.first?.[`${flat.name}/${name}`] };
     }
     Object.assign(live.world, WORLD, tale.first?.world);
     live.air = {};
@@ -483,14 +485,15 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait }) {
       const scale = (flat.scale * now.size) / flat.sharp;
       const lies = (1 - up) * 90 - now.fall * 90;
       const paper = Math.abs(lies) > 0.2 ? ` perspective(${Math.round(1500 * k)}px) rotateX(${turned(lies)})` : '';
-      style(el, 'transform', `translate3d(${flat.x.toFixed(1)}px,${flat.y.toFixed(1)}px,0)${now.turn ? ` rotate(${turned(now.turn)})` : ''} scale(${(scale * now.wide * now.face).toFixed(4)},${scale.toFixed(4)})${paper}`);
+      style(el, 'transform', `translate3d(${flat.x.toFixed(1)}px,${flat.y.toFixed(1)}px,0)${now.turn ? ` rotate(${turned(now.turn)})` : ''} scale(${(scale * now.wide * now.face).toFixed(4)},${(scale * now.tall).toFixed(4)})${paper}`);
       flat.away = Math.max(now.away, on?.away ?? 0);
       const show = now.show * (1 - past) * (1 - flat.away) * (Math.abs(flat.x) > LEAST * k ? entered(flat) : 1);
       style(el, 'opacity', show >= 0.995 ? '1' : show.toFixed(3));
       style(el, 'zIndex', String(Math.round(1000 - flat.z * 100) + (on ? 1 : 0) + flat.over));
       for (const { sheets, now: is } of flat.parts.values()) {
-        const moved = is.x || is.y ? `translate(${(is.x * k * flat.sharp).toFixed(1)}px,${(is.y * k * flat.sharp).toFixed(1)}px) ` : '';
-        const transform = moved || is.turn || is.size !== 1 || is.wide !== 1 ? `${moved}rotate(${turned(is.turn)}) scale(${(is.size * is.wide).toFixed(3)},${is.size.toFixed(3)})` : 'none';
+        const aside = is.x + is.dx;
+        const moved = aside || is.y ? `translate(${(aside * k * flat.sharp).toFixed(1)}px,${(is.y * k * flat.sharp).toFixed(1)}px) ` : '';
+        const transform = moved || is.turn || is.size !== 1 || is.wide !== 1 || is.tall !== 1 ? `${moved}rotate(${turned(is.turn)}) scale(${(is.size * is.wide).toFixed(3)},${(is.size * is.tall).toFixed(3)})` : 'none';
         // What is not to be seen yet, like the cracks in a wall, is not there.
         const there = is.show > 0.002 && is.size > 0.002;
         for (const { el: sheet, poses, night } of sheets) {
