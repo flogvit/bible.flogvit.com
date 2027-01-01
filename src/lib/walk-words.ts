@@ -92,7 +92,7 @@ export async function psalmsToWatch(): Promise<{ psalm: number; words: string; l
 }
 
 /** How long one takes, in seconds. A psalm takes as long as it does to read it, in the edition the reader has. */
-function seconds({ id, beats }: StopWords): number {
+function seconds({ tale: { id }, beats }: StopWords): number {
   const lines = beats.flatMap(({ lines = [] }, beat) => lines.map(({ length }) => ({ beat, long: length })));
   const its = TALES[id]!.beats;
   return (lines.length ? (paced(its, lines).beats as typeof its) : its).reduce((sum, { lasts }) => sum + lasts, 0);

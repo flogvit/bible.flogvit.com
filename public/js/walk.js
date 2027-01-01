@@ -1158,7 +1158,10 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     camera = target = i;
     wake();
   };
-  walk.tellAt = (id, second, how) => tales.at(stops.findIndex(({ el }) => el.id === id || el.dataset.tale?.includes(`/${id}.js`)), second, how);
+  walk.tellAt = (id, second, how) => {
+    const named = stops.findIndex(({ el }) => el.id === id);
+    return tales.at(named < 0 ? stops.findIndex(({ el }) => el.dataset.tale?.includes(`/${id}.js`)) : named, second, how);
+  };
   /** Put away, with all that listens and all that is drawn. */
   return () => {
     life.abort();

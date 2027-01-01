@@ -28,6 +28,8 @@ export interface Stop {
   /** What happened elsewhere about then: an event on the world's timeline, with the id it has in the database. */
   world: string | null;
   left: boolean;
+  /** The file its story is in, and the first beat that is told here. In Holy Week several stops tell a part each of the same one. */
+  tale: { id: string; from: number };
   /** The verses its story is told with, one for each beat, where it unfolds into one. Null is a beat without a verse. */
   told: (Place | null)[];
   /** The same for each gospel that has it, the first first. */
@@ -60,11 +62,11 @@ export function bookOf(told: (Place | null)[]): number | undefined {
   return [...beats].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
-function toldOf(id: string): Pick<Stop, 'told' | 'tellings'> {
-  const beats = TALES[id]?.beats.map(({ verse }) => places(verse ?? '')) ?? [];
+function toldOf(id: string, from = 0, to?: number): Pick<Stop, 'tale' | 'told' | 'tellings'> {
+  const beats = TALES[id]?.beats.slice(from, to).map(({ verse }) => places(verse ?? '')) ?? [];
   const books = new Set(beats.flatMap((its) => (its.length > 1 ? its.map((p) => p.book) : [])));
   const tellings = [...(books.size ? books : [undefined])].map((book) => beats.map((its) => inBook(its, book)));
-  return { told: tellings[0]!, tellings };
+  return { tale: { id, from }, told: tellings[0]!, tellings };
 }
 
 function read(text: string): Stop[] {
@@ -83,11 +85,13 @@ function read(text: string): Stop[] {
     const gate = picture === '=';
     if (!gate) left = !left;
     const [hour, called] = rest.find((word) => /^\d/.test(word))?.split(':') ?? [];
+    const [tale, part] = rest.find((word) => word.startsWith('>'))?.slice(1).split(':') ?? [name];
+    const [first, last] = part?.split('-').map(Number) ?? [];
     stops.push({
       id: name === 'gate' ? period : name, period, gate, verse: place(ref), picture, sky, land, left,
       also: rest.filter((word) => /^[a-z]/.test(word)),
       world: rest.find((word) => word.startsWith('@'))?.replace('@', 'world.') ?? null,
-      ...toldOf(name), story: null, psalm: null,
+      ...toldOf(tale!, first && first - 1, last ?? first), story: null, psalm: null,
       ...(hour && { hour: day * 24 + Number(hour), called }), note: rest.find((word) => word.startsWith('!'))?.slice(1),
     });
   }
@@ -97,7 +101,10 @@ function read(text: string): Stop[] {
 export const STOPS = read(WALK);
 
 /** Holy Week, hour by hour: the days are the periods of this one. */
-export const WEEK_STOPS = read(WEEK);
+export const WEEK_STOPS = read(WEEK).map((stop) => ({
+  // Told as in the gospel the stop is from, where that one has it.
+  ...stop, told: stop.tellings.find((told) => bookOf(told) === stop.verse?.book) ?? stop.told,
+}));
 
 /** The stories that are told without a stop, as if each were one of its own. */
 export const BESIDE: Stop[] = Object.entries(TALES).flatMap(([id, { beside }]) =>

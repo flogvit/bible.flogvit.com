@@ -97,8 +97,9 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
       data-year={stop.year ?? undefined}
       data-says={stop.year === null && stop.hour === undefined ? stop.when : undefined}
       data-hour={stop.hour}
-      data-tale={stop.beats.length ? assetUrl(`/js/tales/${stop.id}.js`) : undefined}
-      data-drawings={stop.beats.length ? assetUrl(`/img/tales/${stop.id}.svg`) : undefined}
+      data-tale={stop.beats.length ? assetUrl(`/js/tales/${stop.tale.id}.js`) : undefined}
+      data-from={stop.tale.from || undefined}
+      data-drawings={stop.beats.length ? assetUrl(`/img/tales/${stop.tale.id}.svg`) : undefined}
     >
       {stop.gate ? (
         <svg class={`walk-art walk-gate ${clothOf(stop.period)}`} viewBox="0 0 200 170" aria-hidden="true">
