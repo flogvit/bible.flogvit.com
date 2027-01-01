@@ -97,9 +97,11 @@ describe('sitemapen har en språkakse (#77)', () => {
   // …og adressen skal svare. Sveipen i `sitemap-coverage.test.ts` går på nb og
   // en; her er det stiene med en språkakse, altså de eneste der settet kan
   // være galt uten at noen av de to ser det.
-  test('hver språk-scopet URL som annonseres svarer 200', async () => {
+  // Delt i åtte: ordboka alene er over 2 000 sider, og hver del har sin egen tid.
+  const DELER = 8;
+  test.each(Array.from({ length: DELER }, (_, i) => i))('hver språk-scopet URL som annonseres svarer 200, del %i', async (del) => {
     const feil: { url: string; status: number }[] = [];
-    for (const path of paths) {
+    for (const path of [...paths].filter((_, i) => i % DELER === del)) {
       const annonsert = announcedIn(path);
       if (annonsert.length === LOCALES.length) continue;
       for (const locale of annonsert) {
