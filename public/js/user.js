@@ -14,6 +14,8 @@ import * as plan from './reading-plan.js';
 import { deletePlan, ownPlan, ownPlans, placeRuns } from './own-plans.js';
 import { REF_TAG, readTexts, refText, verseTexts } from './ref-text.js';
 import { publishBlock, shareBlock } from './share-blocks.js';
+import { contentOf, heldOf } from './manuscript-versions.js';
+import { findManuscript, lastHeld, versionPage, versionsBlock } from './version-views.js';
 import { hasPlus } from './fv-auth.js';
 import { readJSON, writeJSON } from './store.js';
 import { markSaved } from './saved-fields.js';
@@ -48,7 +50,8 @@ function showList(root, hasItems) {
 }
 
 const root = document.querySelector('[data-user-page]');
-const { refBooks, placeLabel, placeHref, readRef, refLabel, refTag, textOf, fillQuotes, renderMarkdown } = refText(root);
+const texts = refText(root);
+const { refBooks, placeLabel, placeHref, readRef, refLabel, refTag, textOf, fillQuotes, renderMarkdown } = texts;
 
 if (root) {
   const page = root.dataset.userPage;
@@ -197,6 +200,8 @@ if (root) {
             a.href = localeHref(`/manuskripter/${d.slug}`);
             const text = el('span', 'fl-link-text');
             text.append(el('span', 'fl-row-name', d.title || t('is.untitled')));
+            const held = lastHeld(heldOf(d)[0]);
+            if (held) text.append(el('span', 'fl-row-line', held));
             a.append(text);
             return a;
           }),
@@ -366,19 +371,21 @@ if (root) {
     const slug = root.dataset.slug || '';
     const article = root.querySelector('[data-article]');
     // The apps refer to a manuscript by its id.
-    const dev = readJSON(KEYS.devotionals, []).find((d) => d.slug === slug || d.id === slug);
-    if (!dev) {
+    const dev = findManuscript(slug);
+    if (root.dataset.version) {
+      showList(root, versionPage(article, slug, root.dataset.version, texts));
+    } else if (!dev) {
       showList(root, false);
     } else {
       showList(root, true);
       const h1 = el('h1', null, dev.title || t('is.untitled'));
       article.appendChild(h1);
-      const draft = (dev.versions || []).find((v) => !v.locked) || dev.versions?.[0];
-      article.appendChild(renderMarkdown(draft?.content || ''));
+      article.appendChild(renderMarkdown(contentOf(dev)));
       fillQuotes(article);
       const editLink = el('a', 'fl-action', t('common.edit'));
       editLink.href = localeHref(`/manuskripter/${dev.slug}/rediger`);
       article.appendChild(editLink);
+      root.appendChild(versionsBlock(dev.id));
       root.appendChild(shareBlock(dev.id, t('u.shareHint')));
       root.appendChild(publishBlock(dev.id, t('pub.publishHint'), '/manuskripter/katalog'));
     }

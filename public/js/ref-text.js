@@ -7,6 +7,7 @@ import { linePieces, textParts } from './manuscript-text.js';
 import { langParam, localeHref, readStrings } from './locale.js';
 import { el } from './dom.js';
 import { verseHash } from './verse-hash.js';
+import { verseListRef } from './verse-list.js';
 
 /** The text of verses, as a Map of `book-chapter-verse`. Asked once per verse on this page. */
 export const verseTexts = new Map();
@@ -184,5 +185,9 @@ export function refText(root) {
     return content ? contentLink(content) : piece;
   });
 
-  return { refBooks, placeLabel, placeHref, readRef, readChapter, refLabel, refTag, chapterTag, partNode, textOf, fillQuotes, renderMarkdown };
+  /** `joh-3-16`, `joh-3-16-18`: the verses a text has put in, as a manuscript keeps them. */
+  const versesIn = (content) => [...new Set([...content.matchAll(REF_TAG)].map((m) => readRef(m[1])).filter((r) => r?.start).map((r) =>
+    r.end > r.start ? `${r.book.slug}-${r.chapter}-${r.start}-${r.end}` : verseListRef(r.book.slug, r.chapter, r.start)))];
+
+  return { refBooks, versesIn, placeLabel, placeHref, readRef, readChapter, refLabel, refTag, chapterTag, partNode, textOf, fillQuotes, renderMarkdown };
 }

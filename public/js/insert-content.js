@@ -4,11 +4,11 @@
 import { CONTENT_KINDS, contentTag } from './content-refs.js';
 import { el } from './dom.js';
 import { langParam } from './locale.js';
+import { contentOf } from './manuscript-versions.js';
 import { placePicker } from './place-picker.js';
 import { readJSON } from './store.js';
 
 /** The manuscript itself, as it is written now. */
-const written = (m) => ((m.versions ?? []).find((v) => !v.locked) ?? m.versions?.[0])?.content;
 
 const VERSES = 'ref';
 const MANUSCRIPTS = 'manuskript';
@@ -52,10 +52,10 @@ export function insertContent(box, { t, texts: { readRef, readChapter, refTag, c
     const passage = at && (at.start ? { title: refLabel({ abbr: at.book.name }, at.chapter, at.start, at.end), text: refTag(at.book, at.chapter, at.start, at.end) } : { title: `${at.book.name} ${at.chapter}`, text: chapterTag(at.book, at.chapter) });
     const mine = only in { '': 1, [MANUSCRIPTS]: 1 } && (q || only)
       ? readJSON('bible-devotionals', [])
-          .filter((m) => (links ? m.slug : written(m)) && (m.title || '').toLowerCase().includes(q.toLowerCase()))
+          .filter((m) => (links ? m.slug : contentOf(m)) && (m.title || '').toLowerCase().includes(q.toLowerCase()))
           .sort((a, b) => b.updatedAt - a.updatedAt)
           .slice(0, only ? 200 : 5)
-          .map((m) => ({ kind: t('ins.manuscript'), title: m.title || t('is.untitled'), text: links ? contentTag({ kind: MANUSCRIPTS, id: m.slug, title: m.title || t('is.untitled') }) : written(m) }))
+          .map((m) => ({ kind: t('ins.manuscript'), title: m.title || t('is.untitled'), text: links ? contentTag({ kind: MANUSCRIPTS, id: m.slug, title: m.title || t('is.untitled') }) : contentOf(m) }))
       : [];
     return { passage: passage ? [{ kind: t('ins.verses'), ...passage }] : [], mine };
   }

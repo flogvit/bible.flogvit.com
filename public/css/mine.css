@@ -249,3 +249,14 @@ textarea.mv-field { resize: vertical; }
 .ms-shelf-put { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-2); overflow: hidden; cursor: pointer; }
 .ms-shelf-put img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .ms-shelf .fl-chip { justify-self: start; white-space: normal; }
+
+/* ---- the versions of a manuscript (#657) ---- */
+.ms-versions .fl-list, .ms-held .fl-list { margin: 10px 0; }
+.ms-versions .fl-sheet-actions { margin-top: 12px; }
+.ms-held { margin: 20px 0 28px; padding: 16px 0 24px; border: solid var(--line); border-width: 1px 0; }
+.devotional-article .ms-held .share-title { margin: 0; font-size: 1.125rem; }
+.devotional-article :is(.fl-sheet-actions, .ms-held, .fl-action) { font-family: var(--font-ui); }
+.ms-held button.fl-row { width: 100%; border: 0; background: none; font: inherit; text-align: left; }
+.ms-held .fl-list > .fl-row { border-bottom: 1px solid var(--line); }
+.ms-held .fl-row-line { white-space: pre-line; }
+.fl-action:disabled { opacity: 0.55; cursor: default; }

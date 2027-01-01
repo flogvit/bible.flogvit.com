@@ -99,6 +99,7 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/tekst', name: 'bibelpassasjer (/tekst, tom tilstand)' },
   { path: '/manuskripter/ny', name: 'manuskript-editor (ny)' },
   { path: '/manuskripter/et-manuskript/rediger', name: 'manuskript-editor (rediger)' },
+  { path: '/manuskripter/et-manuskript/versjon/v-1', name: 'manuskript (en versjon)' },
   { path: '/tilgjengelighet', name: 'tilgjengelighet' },
   { path: '/changes', name: 'endringslogg' },
   // MCP-veiledningen (#157): kodeblokkene er den bredeste flata på sida.

@@ -17,6 +17,8 @@
 import { getSql } from './db.ts';
 import { sharedPlan, type SharedPlan } from './shared-plan.ts';
 import { parseData } from './user-data.ts';
+// @ts-expect-error — shared client module without types
+import { contentOf } from '../../public/js/manuscript-versions.js';
 
 export interface ShareRow {
   token: string;
@@ -133,9 +135,5 @@ export async function resolveShare(token: string): Promise<{ manuscript: SharedD
   return manuscript && { manuscript };
 }
 
-/** Innholdet som skal vises: utkastet, ellers første versjon. */
-export function sharedContent(dev: SharedDevotional): string {
-  const versions = dev.versions ?? [];
-  const draft = versions.find((v) => !v.locked) ?? versions[0];
-  return draft?.content ?? '';
-}
+/** What is shown of it: the text that is written in, never one that was kept (#657). */
+export const sharedContent = (dev: SharedDevotional): string => contentOf(dev);

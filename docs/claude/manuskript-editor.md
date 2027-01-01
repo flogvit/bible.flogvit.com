@@ -36,6 +36,19 @@ manuscripts take it away. `chrome.js` loads `writing-bar.js` when it is there. T
 `.site-header`, so that `--header-h` counts it. What is chosen on the other page is sent back as `put`,
 and the editor puts it in where the caret was.
 
+## Versions (#657)
+
+`public/js/manuscript-versions.js` is what is done to a manuscript: keep it, hold it, write on from an old
+one, copy it. It is tested alone, and `Manuscript.swift`, `Manuscript.kt` and `Manuscript.cs` in the apps do
+the same: change one, change all. `version-views.js` is the section under a manuscript and the page of one
+version, `/manuskripter/<slug>/versjon/<id>`.
+
+- `versions` has the oldest first. The one without `locked` is the one that is written in, and there is one.
+- What is kept is never changed. To hold it, or to write on from an older one, keeps the text that stands
+  there first, when no version has it.
+- `presentations` is when and where: `{ id, date: '2027-03-14', location, event, notes }`.
+- What is shared and what is published is the text that is written in, never a version.
+
 ## Tests
 
 `test/writing.test.ts` for the text, `test/manuscript-editor.test.ts` in Chrome for the rest, with the

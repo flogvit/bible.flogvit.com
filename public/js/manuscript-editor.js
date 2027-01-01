@@ -7,11 +7,12 @@ import { openSheet } from './felles.js';
 import { insertContent } from './insert-content.js';
 import { localeHref, readStrings } from './locale.js';
 import { textParts } from './manuscript-text.js';
-import { REF_TAG, refText } from './ref-text.js';
+import { contentOf, newManuscript, setContent, slugOf } from './manuscript-versions.js';
+import { refText } from './ref-text.js';
 import { pictureShelf, sendPicture } from './own-pictures.js';
 import { markSaved } from './saved-fields.js';
 import { readJSON, writeJSON } from './store.js';
-import { parseVerseListRef, verseListRef } from './verse-list.js';
+import { parseVerseListRef } from './verse-list.js';
 import { edit, isOnEmptyLine, onward, put } from './writing.js';
 import { readWriting, tagOf, writeWriting } from './writing-now.js';
 
@@ -21,7 +22,7 @@ const t = readStrings(document.body);
 const root = document.querySelector('[data-manuscript-editor]');
 const $ = (selector) => root.querySelector(selector);
 const texts = refText(root);
-const { refBooks, readRef, refTag, partNode, fillQuotes } = texts;
+const { refBooks, refTag, partNode, fillQuotes, versesIn } = texts;
 const title = $('[data-editor-title]');
 const field = $('[data-editor-content]');
 const preview = $('[data-editor-preview]');
@@ -37,8 +38,7 @@ let current = find() || null;
 
 function fill() {
   title.value = current.title || '';
-  const draft = (current.versions || []).find((v) => !v.locked) || current.versions?.[0];
-  field.value = draft?.content || '';
+  field.value = contentOf(current);
   markSaved([title, field]);
 }
 if (current) fill();
@@ -102,18 +102,13 @@ function save() {
   const now = Date.now();
   const all = readJSON(DEVOTIONALS, []);
   // Another tab, or the sync, may have changed the rest of it.
-  const dev = (current && all.find((d) => d.id === current.id)) || {
-    id: `dev-${now}`, date: new Date(now).toISOString().slice(0, 10), tags: [], type: 'andakt', versions: [], createdAt: now,
-  };
+  const dev = (current && all.find((d) => d.id === current.id)) || newManuscript(now);
   dev.title = name || t('is.untitledDoc');
   dev.updatedAt = now;
-  dev.verses = [...new Set([...content.matchAll(REF_TAG)].map((m) => readRef(m[1])).filter((r) => r?.start).map((r) =>
-    r.end > r.start ? `${r.book.slug}-${r.chapter}-${r.start}-${r.end}` : verseListRef(r.book.slug, r.chapter, r.start)))];
+  dev.verses = versesIn(content);
   // The address follows the title until the page is left for the first time.
-  if (!slug) dev.slug = `${slugify(dev.title)}-${dev.createdAt.toString(36)}`;
-  const draft = (dev.versions ??= []).find((v) => !v.locked);
-  if (draft) draft.content = content;
-  else dev.versions.push({ id: `v-${now}`, name: '', content, createdAt: now, locked: false, presentations: [] });
+  if (!slug) dev.slug = slugOf(dev);
+  setContent(dev, content, now);
   writeJSON(DEVOTIONALS, [...all.filter((d) => d.id !== dev.id), dev]);
   markSaved([title, field]);
   current = dev;
@@ -323,14 +318,3 @@ if (writing && current?.slug === writing.slug) {
   } else field.focus();
 }
 paint();
-
-function slugify(s) {
-  return s
-    .toLowerCase()
-    .replace(/[æ]/g, 'ae')
-    .replace(/[ø]/g, 'o')
-    .replace(/[å]/g, 'a')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40);
-}

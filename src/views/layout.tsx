@@ -97,6 +97,9 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
     'pub.viewInCatalog', 'pub.statusPending', 'pub.statusApproved', 'pub.statusRejected',
     'pub.error',
     'is.untitledDoc', ...CONTENT_KEYS,
+    // The versions of a manuscript (#657).
+    'ms.vTitle', 'ms.vAbout', 'ms.vKeep', 'ms.vName', 'ms.vOne', 'ms.vWriteOn', 'ms.vCopy', 'ms.vCopyOf', 'ms.vHold', 'ms.vHeld', 'ms.vAddHeld',
+    'ms.vDate', 'ms.vPlace', 'ms.vOccasion', 'ms.vNotes', 'ms.vRemove', ...SHEET_KEYS,
   ],
   'manuscript-editor.js': [
     'is.untitled', 'is.untitledDoc', 'ms.saved', 'nav.manuscripts', 'op.noNet', 'ins.isIn', 'ins.none', 'ins.wordHint', 'ins.verses', 'ins.word', 'ms.put', 'ms.putChosen',
