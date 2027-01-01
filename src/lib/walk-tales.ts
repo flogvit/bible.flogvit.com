@@ -7,11 +7,26 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
+/** A story that is told without a stop on the walk: what Jesus told has no year. */
+export interface Beside {
+  /** The page under /historier that has its name and its picture. */
+  story: string;
+  /** What it is about, in each gospel that has it. */
+  verse: string;
+  /** Where it is told, as at a stop. */
+  sky: string;
+  land: string;
+}
+
 export interface Tale {
-  /** Each beat has a verse, written like the stops' own. Between the testaments there is none to have. */
+  beside?: Beside;
+  /**
+   * Each beat has a verse, written like the stops' own. Between the testaments there is none to have.
+   * `41.4.3 40.13.3` is the same in two gospels: the reader of each has the verse that is there.
+   */
   beats: { verse?: string; lasts: number }[];
-  /** Who is in it. `is` says what they are made from; without it the drawing is the story's own. */
-  cast: Record<string, { is?: string | Record<string, string>; like?: string; pose?: string; on?: string }>;
+  /** Who is in it. `is` says what they are made from, and `says` or `thinks` what is in a bubble; without any of them the drawing is the story's own. */
+  cast: Record<string, { is?: string | Record<string, string>; says?: string; thinks?: string; like?: string; pose?: string; on?: string }>;
 }
 
 const FOLDER = join(import.meta.dir, '../../public/js/tales');

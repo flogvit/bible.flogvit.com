@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- A garment for everyone who comes, and the door out into the dark. bun scripts/tale-drawings.ts wedding-feast puts it with the rest. -->
+<g id="rack">
+  <g data-part="all" data-at="0 0"><rect x="-92" y="-142" width="184" height="7" rx="3" fill="#8a643c"/><rect x="-92" y="-142" width="7" height="144" rx="3" fill="#8a643c"/><rect x="85" y="-142" width="7" height="144" rx="3" fill="#6f4a2c"/></g>
+  <g data-part="g1" data-at="-56 -134"><path d="M-71 -134C-78 -100 -78 -60 -78 -36H-34C-34 -60 -34 -100 -41 -134Z" fill="#fbf7ea"/><path d="M-51 -134H-41C-34 -100 -34 -60 -34 -36H-48C-44 -70 -45 -104 -51 -134Z" fill="#e3dac2"/><path d="M-75 -92C-64 -88 -48 -88 -37 -92" fill="none" stroke="#d9a441" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g2" data-at="-4 -134"><path d="M-19 -134C-26 -100 -26 -60 -26 -36H18C18 -60 18 -100 11 -134Z" fill="#fbf7ea"/><path d="M1 -134H11C18 -100 18 -60 18 -36H4C8 -70 7 -104 1 -134Z" fill="#e3dac2"/><path d="M-23 -92C-12 -88 4 -88 15 -92" fill="none" stroke="#d9a441" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g3" data-at="48 -134"><path d="M33 -134C26 -100 26 -60 26 -36H70C70 -60 70 -100 63 -134Z" fill="#fbf7ea"/><path d="M53 -134H63C70 -100 70 -60 70 -36H56C60 -70 59 -104 53 -134Z" fill="#e3dac2"/><path d="M29 -92C40 -88 56 -88 67 -92" fill="none" stroke="#d9a441" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="darkdoor">
+  <g data-part="night" data-at="0 0"><rect x="-62" y="-190" width="124" height="194" fill="#0d1120"/><circle cx="-28" cy="-150" r="2" fill="#cfd6e6"/><circle cx="18" cy="-166" r="1.6" fill="#cfd6e6"/><circle cx="34" cy="-126" r="2" fill="#cfd6e6"/><circle cx="-8" cy="-118" r="1.4" fill="#cfd6e6"/></g>
+  <g data-part="frame" data-at="0 0"><path d="M-78 4V-196H78V4H60V-178H-60V4Z" fill="#c8932c"/></g>
+  <g data-part="leaf-l" data-at="-62 -88"><rect x="-62" y="-180" width="62" height="184" fill="#7a4a2a"/><path d="M-46 -164V-10M-20 -164V-10" fill="none" stroke="#623a20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-10" cy="-86" r="4" fill="#e0ad3c"/></g>
+  <g data-part="leaf-r" data-at="62 -88"><rect x="0" y="-180" width="62" height="184" fill="#6d4125"/><path d="M20 -164V-10M46 -164V-10" fill="none" stroke="#57321b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="-86" r="4" fill="#e0ad3c"/></g></g>
+</svg>

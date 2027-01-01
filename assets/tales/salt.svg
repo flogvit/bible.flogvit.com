@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- Salt, and what was salt. bun scripts/tale-drawings.ts salt puts it with the rest. -->
+<g id="saltbowl">
+  <g data-part="heap" data-at="0 -28"><path d="M-34 -26C-22 -50 -8 -58 2 -58C14 -58 26 -46 36 -26Z" fill="#fffdf6"/><path d="M2 -58C14 -58 26 -46 36 -26H14C18 -40 12 -52 2 -58Z" fill="#e6e0d0"/><circle cx="-16" cy="-36" r="1.8" fill="#fff"/><circle cx="-2" cy="-48" r="1.8" fill="#fff"/><circle cx="10" cy="-38" r="1.8" fill="#fff"/><circle cx="-8" cy="-32" r="1.8" fill="#fff"/><circle cx="20" cy="-32" r="1.8" fill="#fff"/></g>
+  <g data-part="bowl" data-at="0 0"><path d="M-42 -28C-40 -4 -20 2 0 2C20 2 40 -4 42 -28Z" fill="#a8633a"/><path d="M14 1C30 -2 40 -10 42 -28H26C28 -14 22 -4 14 1Z" fill="#7f4828"/><path d="M-38 -18H38" fill="none" stroke="#e0ad3c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="greybowl">
+  <g data-part="heap" data-at="0 -28"><path d="M-34 -26C-22 -50 -8 -58 2 -58C14 -58 26 -46 36 -26Z" fill="#b9b4aa"/><path d="M2 -58C14 -58 26 -46 36 -26H14C18 -40 12 -52 2 -58Z" fill="#9c978d"/></g>
+  <g data-part="bowl" data-at="0 0"><path d="M-42 -28C-40 -4 -20 2 0 2C20 2 40 -4 42 -28Z" fill="#a8633a"/><path d="M14 1C30 -2 40 -10 42 -28H26C28 -14 22 -4 14 1Z" fill="#7f4828"/><path d="M-38 -18H38" fill="none" stroke="#e0ad3c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="pinch">
+  <g data-part="all" data-at="0 0"><circle cx="-6" cy="-4" r="2" fill="#fff"/><circle cx="0" cy="-9" r="2" fill="#fff8e6"/><circle cx="6" cy="-3" r="2" fill="#fff"/><circle cx="-2" cy="2" r="2" fill="#f0e6cf"/><circle cx="4" cy="4" r="2" fill="#fff"/><circle cx="-8" cy="5" r="2" fill="#fff8e6"/></g></g>
+<g id="gryte">
+  <g data-part="fire" data-at="0 0"><path d="M-30 2C-40 -14 -26 -26 -20 -38C-12 -28 -8 -34 -2 -46C8 -34 12 -30 18 -38C28 -24 38 -14 30 2Z" fill="#e8862e"/><path d="M-16 2C-22 -8 -12 -16 -6 -26C2 -18 6 -16 10 -24C18 -12 20 -6 14 2Z" fill="#ffd766"/></g>
+  <g data-part="all" data-at="0 0"><path d="M-46 -78C-54 -40 -34 -26 0 -26C34 -26 54 -40 46 -78Z" fill="#4f4a47"/><path d="M16 -27C42 -32 52 -46 46 -78H30C36 -52 30 -36 16 -27Z" fill="#383432"/><ellipse cx="0" cy="-78" rx="46" ry="9" fill="#63605c"/><ellipse cx="0" cy="-78" rx="39" ry="6.6" fill="#b9743f"/><ellipse cx="-14" cy="-79" rx="6" ry="2.6" fill="#e0a45a"/><ellipse cx="10" cy="-77" rx="7" ry="2.6" fill="#8fae5a"/><path d="M-50 2L-40 -34M50 2L40 -34" fill="none" stroke="#383432" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="steam" data-at="0 -92"><path d="M-14 -92C-22 -104 -6 -112 -14 -126M10 -92C2 -106 18 -114 10 -130" fill="none" stroke="#f6efdf" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="utkast">
+  <g data-part="all" data-at="0 0"><path d="M-60 4C-50 -6 -20 -10 6 -8C30 -10 56 -4 64 4C40 10 -40 10 -60 4Z" fill="#c9c4ba"/><circle cx="-40" cy="1" r="2.2" fill="#aaa499"/><circle cx="-22" cy="-3" r="2.2" fill="#aaa499"/><circle cx="-4" cy="2" r="2.2" fill="#aaa499"/><circle cx="14" cy="-3" r="2.2" fill="#aaa499"/><circle cx="34" cy="1" r="2.2" fill="#aaa499"/><circle cx="48" cy="3" r="2.2" fill="#aaa499"/></g></g>
+</svg>

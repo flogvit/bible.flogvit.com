@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- A house that somebody left, and that nobody moved into. bun scripts/tale-drawings.ts empty-house puts it with the rest. -->
+<g id="vind-1">
+  <g data-part="tail" data-at="-26 -34"><path d="M-30 -28C-44 -24 -52 -8 -74 -10C-56 -2 -36 2 -22 -14Z" fill="#3a3147" opacity=".75"/><path d="M-26 -40C-46 -42 -56 -30 -80 -34C-60 -50 -40 -52 -24 -50Z" fill="#4a4058" opacity=".6"/></g>
+  <g data-part="all" data-at="0 0"><path d="M-2 -98C26 -94 42 -68 30 -44C20 -24 -10 -24 -13 -43C-14 -56 2 -62 8 -52C4 -70 -22 -68 -25 -44C-27 -16 10 -4 36 -18C18 8 -30 8 -42 -22C-52 -50 -34 -94 -2 -98Z" fill="#2b2435"/><path d="M-2 -98C26 -94 42 -68 30 -44C24 -32 10 -27 -1 -31C22 -36 26 -66 6 -82C-8 -92 -26 -84 -34 -72C-28 -86 -16 -96 -2 -98Z" fill="#4a4058"/></g></g>
+<g id="hus">
+  <g data-part="wall" data-at="0 0"><path d="M-120 4V-170H120V4Z" fill="#dccbab"/><path d="M60 4V-170H120V4Z" fill="#bfae8c"/><rect x="-132" y="-184" width="264" height="18" rx="4" fill="#a8865a"/><rect x="60" y="-184" width="72" height="18" rx="4" fill="#8a6a44"/></g>
+  <g data-part="inside" data-at="0 0"><rect x="-36" y="-96" width="56" height="100" rx="4" fill="#4b3c2e"/><rect x="-96" y="-134" width="42" height="40" rx="3" fill="#4b3c2e"/><rect x="42" y="-134" width="42" height="40" rx="3" fill="#4b3c2e"/></g>
+  <g data-part="lit" data-at="0 0"><rect x="-36" y="-96" width="56" height="100" rx="4" fill="#ffe7a3"/><rect x="-96" y="-134" width="42" height="40" rx="3" fill="#ffe7a3"/><rect x="42" y="-134" width="42" height="40" rx="3" fill="#ffe7a3"/></g>
+  <g data-part="dim" data-at="0 0"><rect x="-36" y="-96" width="56" height="100" rx="4" fill="#1b1624"/><rect x="-96" y="-134" width="42" height="40" rx="3" fill="#1b1624"/><rect x="42" y="-134" width="42" height="40" rx="3" fill="#1b1624"/></g>
+  <g data-part="flowers" data-at="0 0"><circle cx="-90" cy="-92" r="5" fill="#c0452f"/><circle cx="-78" cy="-92" r="5" fill="#e0ad3c"/><circle cx="-66" cy="-92" r="5" fill="#b04a78"/><circle cx="48" cy="-92" r="5" fill="#e0ad3c"/><circle cx="60" cy="-92" r="5" fill="#c0452f"/><circle cx="72" cy="-92" r="5" fill="#b04a78"/><path d="M-98 -86H-52M40 -86H86" fill="none" stroke="#5d8035" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="dirt" data-at="0 0"><path d="M-110 2c8 -10 22 -8 26 2c-6 6 -20 6 -26 -2Z" fill="#6b5a40"/><path d="M40 2c8 -10 22 -8 26 2c-6 6 -20 6 -26 -2Z" fill="#6b5a40"/><path d="M76 0c8 -10 22 -8 26 2c-6 6 -20 6 -26 -2Z" fill="#6b5a40"/><path d="M-54 -150L-30 -134M90 -154L106 -140M-112 -120L-104 -96" fill="none" stroke="#8f8062" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+</svg>

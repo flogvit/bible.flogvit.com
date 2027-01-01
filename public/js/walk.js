@@ -731,6 +731,8 @@ export function start(walk, { alone = false, ended } = {}) {
     p.to = periods[i + 1]?.from ?? stops.length;
     p.line.style.setProperty('--n', p.to - p.from);
   });
+  /** Alone, and with several stories: the list of them. */
+  const choices = [...stage.querySelectorAll('[data-walk-to]')];
   let nowIn = null;
   function arrive(i) {
     stops[here]?.el.classList.remove('is-here');
@@ -747,6 +749,11 @@ export function start(walk, { alone = false, ended } = {}) {
         p.link.setAttribute('aria-current', 'true');
       }
     }
+    for (const [n, choice] of choices.entries()) {
+      if (n === i) choice.setAttribute('aria-current', 'true');
+      else choice.removeAttribute('aria-current');
+    }
+    if (choices[i]) nowName.textContent = choices[i].textContent;
     // From story to story, until there are no more.
     if (alone) tales.will(i, () => (i < last ? goTo(i + 1, 2600) : ended?.()), true);
     else name(stops[i]);
@@ -966,13 +973,25 @@ export function start(walk, { alone = false, ended } = {}) {
   }
 
   const close = () => chooser?.removeAttribute('open');
+  /** This press was to put the list away, and not for what is under it. */
+  let forList = false;
   on(window, 'pointerdown', (e) => {
-    if (chooser?.open && !chooser.contains(e.target)) close();
+    forList = Boolean(chooser?.open) && !chooser.contains(e.target);
+    if (forList) close();
   });
   chooser?.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !chooser.open) return;
+    // Only the list, and not the window it is in.
+    e.preventDefault();
     close();
     chooser.querySelector('summary').focus();
+  });
+  // The story waits while the reader looks for another one.
+  let waits = false;
+  chooser?.addEventListener('toggle', () => {
+    if (!alone || chooser.open === waits || (chooser.open && !tales.running)) return;
+    waits = chooser.open;
+    if (waits === tales.running) tales.press(here);
   });
   /** A press on something farther along the road goes to it; anywhere else in the picture, to the next stop. */
   function pressed(x, y) {
@@ -993,10 +1012,21 @@ export function start(walk, { alone = false, ended } = {}) {
     if (e.target.closest('.walk-periods a')) close();
     const button = e.target.closest('button');
     if (!button) {
-      if (!e.target.closest('a, .walk-periods, .walk-words') && stage.contains(e.target) && !String(getSelection())) pressed(e.clientX, e.clientY);
+      if (!forList && !e.target.closest('a, .walk-periods, .walk-words') && stage.contains(e.target) && !String(getSelection())) pressed(e.clientX, e.clientY);
       return;
     }
     const by = Number(button.dataset.walkBy);
+    const to = button.dataset.walkTo && Number(button.dataset.walkTo);
+    if (to !== undefined) {
+      if (to !== here) {
+        waits = false;
+        tales.fold();
+        goTo(to, 1400);
+      }
+      close();
+      player.focus({ preventScroll: true });
+      return;
+    }
     if (button.matches('[data-walk-tell]')) {
       tales.press(here);
       player.focus({ preventScroll: true });
@@ -1079,7 +1109,7 @@ export function start(walk, { alone = false, ended } = {}) {
     camera = target = i;
     wake();
   };
-  walk.tellAt = (id, second, how) => tales.at(stops.findIndex((s) => s.el.id === id), second, how);
+  walk.tellAt = (id, second, how) => tales.at(stops.findIndex(({ el }) => el.id === id || el.dataset.tale?.includes(`/${id}.js`)), second, how);
   /** Put away, with all that listens and all that is drawn. */
   return () => {
     life.abort();
