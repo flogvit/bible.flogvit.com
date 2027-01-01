@@ -484,7 +484,7 @@ export async function getImportantWords(
     WHERE book_id = ${bookId} AND chapter = ${chapter} AND language = ${language}
     ORDER BY id
   ` as Promise<{ word: string; explanation: string; article: string | null }[]>);
-  const articles = words.some((w) => w.article) ? await getDictionaryList(lang) : [];
+  const articles = await getDictionaryList(lang, words.flatMap((w) => w.article ?? []));
   // An article the reader's language does not have is not promised.
   return words.map(({ article, ...word }) => {
     const found = articles.find((a) => a.id === article);
@@ -510,14 +510,24 @@ export interface DictionaryData {
 }
 
 /** Every article the reader can have, each in the nearest language it is written in. */
-export async function getDictionaryList(lang = currentContentLanguage()): Promise<{ id: string; title: string; introduction: string; language: string }[]> {
+export async function getDictionaryList(lang = currentContentLanguage(), ids?: string[]): Promise<{ id: string; title: string; introduction: string; language: string }[]> {
+  if (ids?.length === 0) return [];
   const chain = contentLanguageChain(lang);
+  const marks = (list: string[]) => list.map(() => '?').join(', ');
   const rows = (await getSql().unsafe(
-    `SELECT name AS id, content->>'$.title' AS title, content->>'$.introduction' AS introduction, language FROM dictionary_articles WHERE language IN (${chain.map(() => '?').join(', ')})`,
-    chain,
+    `SELECT name AS id, content->>'$.title' AS title, content->>'$.introduction' AS introduction, language FROM dictionary_articles WHERE language IN (${marks(chain)})${ids ? ` AND name IN (${marks(ids)})` : ''}`,
+    [...chain, ...(ids ?? [])],
   )) as { id: string; title: string; introduction: string; language: string }[];
   const nearest = rows.sort((a, b) => chain.indexOf(a.language) - chain.indexOf(b.language));
   return [...new Map(nearest.toReversed().map((r) => [r.id, r])).values()];
+}
+
+/** The articles the lists beside the chapters lead to most often. */
+export async function getMostUsedWords(n: number, lang = currentContentLanguage()): Promise<string[]> {
+  const rows = await inLanguage(lang, (language) => getSql()`
+    SELECT article FROM important_words WHERE language = ${language} AND article IS NOT NULL GROUP BY article ORDER BY COUNT(*) DESC, article LIMIT ${n}
+  ` as Promise<{ article: string }[]>);
+  return rows.map((r) => r.article);
 }
 
 export async function getDictionaryArticle(id: string, lang = currentContentLanguage()): Promise<{ id: string; language: string; data: DictionaryData } | undefined> {

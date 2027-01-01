@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — A way to every word in the dictionary
+
+**Polish**
+- The list of important words has a search and a row of letters, and begins with the words most used in the chapters.
+
 ## 2027-01-01 — The translation you choose stays
 
 **Bug fixes**
