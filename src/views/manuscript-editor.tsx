@@ -4,8 +4,9 @@
 
 import { PAGE_BOOK } from '../lib/covers.ts';
 import { lhref, makeT, type Locale, type MessageKey } from '../lib/i18n.ts';
+import { canKeepPictures } from '../lib/pictures.ts';
 import { refData } from '../lib/ref-data.ts';
-import type { SessionUser } from '../lib/session.ts';
+import { ACCOUNT_URL, type SessionUser } from '../lib/session.ts';
 import { FELLES_CSS, FELLES_JS } from './felles.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { Layout } from './layout.tsx';
@@ -23,7 +24,7 @@ const TOOLS: [command: string, icon: IconName, name: MessageKey, keys?: string][
   ['numbers', 'numbers', 'ms.numbers', 'Control+Shift+7'],
   ['quote', 'quote', 'ms.quote', 'Control+Shift+9'],
   ['link', 'link', 'ms.link', 'Control+K'],
-  ['picture', 'picture', 'ms.picture'],
+  ['picture', 'picture', 'pic.title'],
 ];
 
 /** What an empty page can begin with: its name and its headings. */
@@ -99,6 +100,24 @@ export function ManuscriptEditor(props: { slug?: string; bible: string; user: Se
             <ul class="ins-hits" data-insert-hits></ul>
           </div>
         </template>
+        {canKeepPictures() && (
+          <template data-ms-pictures>
+            <div class="ms-pictures">
+              <p class="mv-under">{t('pic.lead')} {t('pic.seen')}</p>
+              <label class="fl-action is-main ms-file">
+                <Icon name="picture" size={18} /> {t('pic.choose')}
+                <input type="file" class="sr-only" accept="image/*" multiple data-pic-file />
+              </label>
+              <p class="mv-under" data-pic-said role="status"></p>
+              <section data-pic-mine hidden>
+                <h3 class="fl-section-title">{t('pic.mine')}</h3>
+                <p class="mv-under"><span data-pic-room></span> <a href={ACCOUNT_URL} target="_blank" rel="noopener">{t('pic.more')}</a></p>
+                <ul class="ms-shelf" data-pic-list></ul>
+              </section>
+              <h3 class="fl-section-title">{t('pic.fromWeb')}</h3>
+            </div>
+          </template>
+        )}
         <template data-ms-address>
           <form class="ms-address">
             <label class="pe-label"><span data-address-label></span> <input type="url" class="mv-field" name="address" required placeholder="https://" autocomplete="off" /></label>

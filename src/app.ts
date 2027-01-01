@@ -52,6 +52,7 @@ import apiDocs from './routes/api/docs.tsx';
 import { getCookie } from 'hono/cookie';
 import { LOCALES, href, layoutProps, apiLocale } from './lib/i18n.ts';
 import { ogRoutes } from './routes/og.ts';
+import { pictureRoutes, pictures } from './routes/api/pictures.ts';
 import { seoRoutes } from './routes/seo.ts';
 import { skadetKapitteladresse } from './lib/skadet-adresse.ts';
 import { minneRegnskap } from './lib/minne-regnskap.ts';
@@ -189,6 +190,7 @@ export function createApp() {
   app.route('/api/reading-texts', readingTexts);
   app.route('/api/contrib', contrib);
   app.route('/api/shares', shares);
+  app.route('/api/pictures', pictures);
   app.route('/api/publications', publications);
   app.route('/api/sync', sync);
 
@@ -205,6 +207,8 @@ export function createApp() {
   // i STIEN og ikke i monteringen, fordi kortet hentes av en skraper som
   // hverken har cookie eller Accept-Language — bare URL-en fra lenken.
   app.route('/', ogRoutes);
+  // The readers' own pictures (#581): the address in a manuscript, the same in every language.
+  app.route('/', pictureRoutes);
 
   // Statiske filer (styles.css, /js/*) — registrert etter /api/* så API vinner,
   // og faller gjennom til siderutene når ingen fil matcher.

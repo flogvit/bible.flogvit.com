@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-01 — Your own pictures in a manuscript
+
+**New features**
+- Put your own pictures into a manuscript: choose them, paste them, or drop them where you write. They are kept on your FLOGVIT.plus account and are there the next time, and whoever you give the manuscript to sees them too.
+- You see how much room your account has used. The place and time from the camera are taken out before a picture is sent.
+
 ## 2026-12-31 — The first Christians on the walk, all the way to the river
 
 **New features**

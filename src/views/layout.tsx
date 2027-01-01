@@ -100,7 +100,7 @@ export const PAGE_ISLAND_KEYS: Record<string, readonly MessageKey[]> = {
   ],
   'manuscript-editor.js': [
     'is.untitled', 'is.untitledDoc', 'ms.saved', 'nav.manuscripts', 'op.noNet', 'ins.isIn', 'ins.none', 'ins.wordHint', 'ins.verses', 'ins.word', 'ms.put', 'ms.putChosen',
-    'ms.link', 'ms.linkAddress', 'ms.linkText', 'ms.picture', 'ms.pictureAddress', 'ms.pictureText', 'ms.noPicture', 'ms.httpsOnly', ...SHEET_KEYS, ...CONTENT_KEYS,
+    'ms.link', 'ms.linkAddress', 'ms.linkText', 'pic.title', 'ms.pictureAddress', 'ms.pictureText', 'ms.noPicture', 'ms.httpsOnly', 'pic.put', 'pic.remove', 'pic.sure', 'pic.used', 'pic.sending', 'pic.full', 'pic.notPicture', 'pic.failed', ...SHEET_KEYS, ...CONTENT_KEYS,
   ],
   'plan-editor.js': [
     'is.offlineDay', 'is.untitled', 'ms.saved', 'nav.readingPlan', 'op.result', 'op.emptyDay', 'op.notPlace', 'op.noNet', 'op.removePlace', 'op.changeDay',

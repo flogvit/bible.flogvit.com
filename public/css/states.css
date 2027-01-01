@@ -20,7 +20,7 @@
 
   /* Rows: the paper takes the colour of the page, and the small text gets a little stronger on it. */
   :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .fl-chip, .fl-action, .cmdk-trigger, .rd-mark-read):hover { --ink-2: color-mix(in srgb, var(--quiet) 76%, var(--ink)); }
-  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch):hover,
+  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .ins-hit):hover,
   a.rd-step:hover,
   .rd-page .rd-cell:not([aria-current], .is-near):hover,
   .rd-page .verse-number:hover,
@@ -35,8 +35,9 @@
   .home-free button:hover,
   .fig-steps button:not([aria-pressed='true']):hover,
   .set-chip:hover > input + span,
+  .ms-shelf-put:hover,
   .rm-chapters a:hover { border-color: var(--accent); background-color: var(--hover); }
-  .rd-mark-read:hover, .rs-no:hover, .contrib-add-ref:hover { box-shadow: 0 0 0 1px var(--accent); }
+  .rd-mark-read:hover, .rs-no:hover, .contrib-add-ref:hover, .ms-shelf-put:hover { box-shadow: 0 0 0 1px var(--accent); }
 
   /* Buttons that are filled, and the choice that is made. */
   :is(.fl-action.is-main, .sr-submit, .rs-yes, .user-btn, .text-form button, .mv-buy):hover,
