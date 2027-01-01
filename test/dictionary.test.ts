@@ -51,13 +51,23 @@ describe('the pages', () => {
       const one = await html(`/nb${WORDS_PATH}/${id}`);
       expect(one.toLowerCase()).toContain(`<title>hva betyr ${escape(title.toLowerCase())} i bibelen?`);
       expect(one).toMatch(/<bdi lang="(he|el)">/);
-      expect(one.split('class="dt-passage"').length).toBeGreaterThan(3);
+      expect(one.split('class="dt-passage"').length).toBeGreaterThan(1); // a rare word may stand in one passage only
     }
   });
 
   test('a name keeps its capital letter in the title, and a word does not', async () => {
     expect(await html(`/nb${WORDS_PATH}/sion`)).toContain('<title>Hva betyr Sion i Bibelen?');
     expect(await html(`/nb${WORDS_PATH}/pakt`)).toContain('<title>Hva betyr pakt i Bibelen?');
+  });
+
+  test('an article about a place has the place on a map, and no other article has one', async () => {
+    const mapIn = async (id: string) => /<svg class="map art" data-here="([^"]*)"/.exec(await html(`/nb${WORDS_PATH}/${id}`))?.[1];
+    for (const id of ['gilead', 'betlehem', 'nilen']) expect(await mapIn(id)).toBeString();
+    for (const id of ['pakt', 'sjilo-herskeren', 'dan-stamme']) expect(await mapIn(id)).toBeUndefined();
+    // Two mountains are called Hor, and each article has its own.
+    expect(await mapIn('hor-fjellet')).toContain('ad8027f');
+    expect(await mapIn('hor-fjellet-i-nord')).toContain('a62fa2d');
+    expect(await html(`/nb${WORDS_PATH}/gilead`)).toContain('data-open-atlas');
   });
 
   test('the list is short until a letter or a search is chosen', async () => {

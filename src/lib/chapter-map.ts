@@ -157,6 +157,34 @@ export function atlas(locale: Locale): Atlas {
   };
 }
 
+/** What the title alone gets wrong: the northern Mount Hor, the Shiloh that is a ruler, the tribe of Dan. */
+const WORD_PLACE: Record<string, string | null> = { 'hor-fjellet-i-nord': 'a62fa2d', 'sjilo-herskeren': null, 'dan-stamme': null };
+
+/** The place an article of the dictionary is about: it has the name of the title, and most of the chapters the article shows. */
+export function placeOfWord(id: string, title: string, language: Locale, passages: { bookId: number; chapter: number }[]): PlaceLine | undefined {
+  if (id in WORD_PLACE) return PLACES.find((line) => line[0] === WORD_PLACE[id]);
+  const name = title.replace(/ \(.*\)$/, '');
+  const chapters = new Set(passages.map((p) => `${p.bookId}-${p.chapter}`));
+  const shared = (line: PlaceLine) => new Set(line[7].map(([book, chapter]) => `${book}-${chapter}`).filter((key) => chapters.has(key))).size;
+  return byWeight
+    .filter((line) => placeName(line, language, '').name === name || (/^n[bn]$/.test(language) && [line[1], ...(line[8] ?? [])].includes(name)))
+    .map((line) => ({ line, n: shared(line), own: line[1] === name }))
+    .filter(({ n }) => n > 0)
+    .sort((a, b) => b.n - a.n || Number(b.own) - Number(a.own))[0]?.line;
+}
+
+/** One place with the land around it, or, far from Israel, with Jerusalem too, so that the reader sees where it is. */
+export function placeMap(line: PlaceLine, locale: Locale, label: (name: string) => string): { svg: string; sure: boolean } {
+  const [id, , , lon, lat, sure, kind] = line;
+  const { name } = placeName(line, locale, '');
+  const near = lon > 34.2 && lon < 36.6 && lat > 29.4 && lat < 33.7;
+  const svg = mapOf([{ id, name, lon, lat, sure, kind, verses: [], weight: 1 }], base as unknown as Base, {
+    width: 358, height: 268, minSpan: near ? 200 : 500, pad: 0.25, focus: near ? undefined : [[lon, lat], [35.23, 31.78]],
+    names: QUIET[locale], label: label(name), km: 'km',
+  });
+  return { svg, sure: sure === 1 };
+}
+
 /** The lands of the Bible with the places named most, for the page of the map. */
 export function overviewMap(locale: Locale, label: string): { svg: string; named: { id: string; name: string; english: boolean; first: [book: number, chapter: number, verse: number] }[] } {
   const seen = new Set<string>();
