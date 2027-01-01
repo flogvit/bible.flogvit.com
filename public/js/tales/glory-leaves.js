@@ -14,7 +14,7 @@ export const cast = {
 };
 
 export const first = {
-  ridge: { z: 1.5 }, town: { dx: -60, z: 1.34 }, temple: { dx: 0, z: 0.94, size: 1.1 }, 'temple/glow': { show: 0 }, fog: { dx: 0, y: -40, z: 0.92, size: 0.5, show: 0 }, chariot: { dx: 20, y: -30, z: 0.7, size: 0.72 }, 'chariot/bolt': { show: 0 }, scribe: { dx: -250, x: -60, z: 0.4, pose: 'walks' }, ...each(COALS, () => ({ dx: 6, y: -70, z: 0.42, size: 0.4, show: 0 })), seer: { dx: -140, z: 0.26 }, mount: { z: 1.06, size: 1, show: 0 }, 'mount/glow': { show: 0 }, sand: { z: 1.02 }, kebar: { z: 0.46 }, 'kebar/bitter': { show: 0 }, ...each(EXILES, (i) => ({ dx: [26, 78, 132][i], z: [0.32, 0.28, 0.34][i], face: -1, pose: 'sits' })), world: { far: 0 }, sky: { is: 'evening' },
+  ridge: { z: 1.5 }, town: { dx: -60, z: 1.34 }, temple: { dx: 0, z: 0.94, size: 1.1 }, 'temple/glow': { show: 0 }, fog: { dx: 0, y: -40, z: 0.92, size: 0.5, show: 0 }, chariot: { dx: 20, y: -30, z: 0.7, size: 0.72 }, 'chariot/bolt': { show: 0 }, scribe: { dx: -250, x: -60, z: 0.4, pose: 'walks' }, ...each(COALS, () => ({ dx: 6, y: -70, z: 0.42, size: 0.4, show: 0 })), seer: { dx: -140, z: 0.26 }, mount: { z: 1.06, size: 1, show: 0 }, 'mount/glow': { show: 0 }, sand: { z: 1.02, wide: 1.25 }, kebar: { z: 0.46 }, 'kebar/bitter': { show: 0 }, ...each(EXILES, (i) => ({ dx: [26, 78, 132][i], z: [0.32, 0.28, 0.34][i], face: -1, pose: 'sits' })), world: { far: 0 }, sky: { is: 'evening' },
 };
 
 export const beats = [

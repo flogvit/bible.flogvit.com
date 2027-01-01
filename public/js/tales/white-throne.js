@@ -14,7 +14,7 @@ export const cast = {
 };
 
 export const first = {
-  ridge: { z: 1.5 }, groves: { z: 1.05 }, track: { z: 0.66 }, whitethrone: { dx: 0, y: 6, z: 1, size: 1.1, show: 0 }, ...Object.fromEntries(SOULS.map((name) => [name, { dx: AT[name][0], z: AT[name][1], face: AT[name][0] > 0 ? -1 : 1 }])), ...each(DROWNED, (_, name) => ({ dx: AT[name][0], z: AT[name][1], y: 210 })), surf: { y: 150, z: 0.14 }, ...each(BOOKS, (i) => ({ dx: (i - 2) * 86, y: -250 - (i % 2) * 34, z: 0.8, size: 1, show: 0 })), ...each(BOOKS.map((name) => `${name}/open`), () => ({ show: 0 })), lifebook: { dx: 0, y: -330, z: 0.6, size: 0.5, show: 0 }, names: { dx: -30, y: -366, z: 0.59, size: 0.4, show: 0 }, death: { dx: -76, y: -14, z: 0.34, size: 1.1, show: 0 }, gravemouth: { dx: 74, y: -14, z: 0.36, size: 0.9, show: 0 }, firelake: { y: 260, z: 0.24 }, world: { far: 0 }, sky: { is: 'day' },
+  ridge: { z: 1.5 }, groves: { z: 1.05 }, track: { z: 0.66 }, whitethrone: { dx: 0, y: 6, z: 1, size: 1.1, show: 0 }, ...Object.fromEntries(SOULS.map((name) => [name, { dx: AT[name][0], z: AT[name][1], face: AT[name][0] > 0 ? -1 : 1 }])), ...each(DROWNED, (_, name) => ({ dx: AT[name][0], z: AT[name][1], y: 210 })), surf: { y: 150, z: 0.14 }, ...each(BOOKS, (i) => ({ dx: (i - 2) * 86, y: -250 - (i % 2) * 34, z: 0.8, size: 1, show: 0 })), ...each(BOOKS.map((name) => `${name}/open`), () => ({ show: 0 })), lifebook: { dx: 0, y: -330, z: 0.6, size: 0.5, show: 0 }, names: { dx: -30, y: -366, z: 0.59, size: 0.4, show: 0 }, death: { dx: -76, y: -14, z: 0.34, size: 1.1, show: 0 }, gravemouth: { dx: 74, y: -14, z: 0.36, size: 0.9, show: 0 }, firelake: { y: 260, z: 0.24, wide: 1.3 }, world: { far: 0 }, sky: { is: 'day' },
 };
 
 export const beats = [

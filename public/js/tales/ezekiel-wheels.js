@@ -13,7 +13,7 @@ export const cast = {
 };
 
 export const first = {
-  ridge: { z: 1.5 }, sand: { z: 1.02 }, kebar: { z: 0.46 }, 'kebar/bitter': { show: 0 }, palm: { dx: -176, z: 0.96, size: 1.2 }, 'palm-2': { dx: 196, z: 0.9, size: 1.1 }, exile: { dx: -128, z: 0.3, pose: 'sits' }, exile2: { dx: 128, z: 0.32, face: -1, pose: 'sits' }, seer: { dx: -34, z: 0.25, pose: 'sits' }, stormcloud: { dx: 30, y: -250, z: 1.9, size: 0.5 }, 'stormcloud/fire': { show: 0 }, chariot: { dx: 6, y: -56, z: 0.72, size: 1, show: 0 }, ...Object.fromEntries(PARTS.map((name) => [`chariot/${name}`, { show: 0 }])), world: { far: 0 }, sky: { is: 'day' },
+  ridge: { z: 1.5 }, sand: { z: 1.02, wide: 1.25 }, kebar: { z: 0.46 }, 'kebar/bitter': { show: 0 }, palm: { dx: -176, z: 0.96, size: 1.2 }, 'palm-2': { dx: 196, z: 0.9, size: 1.1 }, exile: { dx: -128, z: 0.3, pose: 'sits' }, exile2: { dx: 128, z: 0.32, face: -1, pose: 'sits' }, seer: { dx: -34, z: 0.25, pose: 'sits' }, stormcloud: { dx: 30, y: -250, z: 1.9, size: 0.5 }, 'stormcloud/fire': { show: 0 }, chariot: { dx: 6, y: -56, z: 0.72, size: 1, show: 0 }, ...Object.fromEntries(PARTS.map((name) => [`chariot/${name}`, { show: 0 }])), world: { far: 0 }, sky: { is: 'day' },
 };
 const LAND = 'ridge sand kebar palm palm-2';
 const on = (names, at, over = 0.8) => [names.map((name) => `chariot/${name}`).join(' '), at, over, { show: 1 }];

@@ -15,7 +15,7 @@ export const cast = {
 /** Round the city, near ones and far ones. */
 const RING = HORDES.map((_, i) => ({ dx: [-196, 196, -130, 130, -196, 196, -60, 60, -150, 150, -210, 210][i], z: [0.5, 0.5, 0.94, 0.94, 0.72, 0.72, 1, 1, 0.3, 0.3, 0.9, 0.9][i] }));
 export const first = {
-  ridge: { z: 1.5 }, sand: { z: 1.02 }, track: { z: 0.66 }, 'deep-pit': { dx: 0, z: 0.44 }, pitlid: { dx: 0, y: -2, z: 0.43 }, dragon: { dx: 0, y: 30, z: 0.42, size: 0.2, show: 0 }, ...each(HORDES, (i) => ({ dx: i % 2 ? 420 : -420, x: i % 2 ? 90 : -90, z: RING[i].z })), belovedcity: { dx: 0, z: 0.72, size: 1.34 }, keeper: { dx: -62, z: 0.5 }, mother: { dx: 60, z: 0.5, face: -1 }, child: { dx: 4, z: 0.46 }, firerain: { dx: 0, z: 0.46, show: 0 }, 'firerain/all': { tall: 0.02 }, 'firerain/blaze': { show: 0, size: 0.4 }, firelake: { y: 260, z: 0.24 }, world: { far: 0 }, sky: { is: 'dusk' },
+  ridge: { z: 1.5 }, sand: { z: 1.02, wide: 1.25 }, track: { z: 0.66 }, 'deep-pit': { dx: 0, z: 0.44 }, pitlid: { dx: 0, y: -2, z: 0.43 }, dragon: { dx: 0, y: 30, z: 0.42, size: 0.2, show: 0 }, ...each(HORDES, (i) => ({ dx: i % 2 ? 420 : -420, x: i % 2 ? 90 : -90, z: RING[i].z })), belovedcity: { dx: 0, z: 0.72, size: 1.34 }, keeper: { dx: -62, z: 0.5 }, mother: { dx: 60, z: 0.5, face: -1 }, child: { dx: 4, z: 0.46 }, firerain: { dx: 0, z: 0.46, show: 0 }, 'firerain/all': { tall: 0.02 }, 'firerain/blaze': { show: 0, size: 0.4 }, firelake: { y: 260, z: 0.24, wide: 1.3 }, world: { far: 0 }, sky: { is: 'dusk' },
 };
 const ALL = HORDES.join(' ');
 
