@@ -27,6 +27,24 @@ function medal(id: string, cover: string, x: number, y: number, r: number): stri
   return `<clipPath id="gate-${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y}" r="${r + 2.4}" fill="var(--g)"/><circle cx="${x}" cy="${y}" r="${r}" fill="var(--a)"/><g clip-path="url(#gate-${id})"><svg x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" viewBox="0 0 120 120"><use href="${cover}"/></svg></g>`;
 }
 
+/** What a day is about, round, in the same frame: the days of Holy Week have no cover of their own. */
+function token(name: string, x: number, y: number, r: number): string {
+  const it = drawn().get(name)!;
+  const [bx, by, w, h] = it.box;
+  const scale = (r * 1.42) / Math.max(w, h);
+  return `<circle cx="${x}" cy="${y}" r="${r + 2.4}" fill="var(--g)"/><circle cx="${x}" cy="${y}" r="${r}" fill="var(--a)"/><g transform="translate(${(x - (bx + w / 2) * scale).toFixed(2)} ${(y - (by + h / 2) * scale).toFixed(2)}) scale(${scale.toFixed(3)})">${it.inside}</g>`;
+}
+/** A branch of a palm from 0,0: the rib, and its leaves on both sides. */
+const branch = (x: number, y: number, turn: number, size: number) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})">${each(9, (i) => `<path d="M${8 + i * 7} ${(-0.012 * (8 + i * 7) ** 2).toFixed(1)}q${6 - i * 0.2} -${15 - i * 1.1} ${15 - i} -${17 - i * 1.2}q-4 ${10 - i * 0.5} -${11 - i} ${19 - i * 1.2}zM${8 + i * 7} ${(-0.012 * (8 + i * 7) ** 2).toFixed(1)}q${8 - i * 0.3} ${11 - i * 0.9} ${18 - i} ${9 - i * 0.8}q-8 -${8 - i * 0.5} -${15 - i} -${10 - i}z" fill="var(--${i % 2 ? 'a' : 'm'})"/>`)}${line('M0 0Q38 -4 74 -66', '--d', 1.8).replace('Q38 -4 74 -66', 'Q40 -2 72 -62')}</g>`;
+/** Large stones with a border round each, as Herod had them cut. */
+const ashlar = (x: number, y: number, w: number, h: number, course: number) => each(Math.ceil(h / course), (row) => each(2, (i) => {
+  const split = row % 2 ? 0.38 : 0.62;
+  const [at, wide] = i ? [x + w * split, w * (1 - split)] : [x, w * split];
+  const high = Math.min(course, h - row * course);
+  return high > 3 ? `<rect x="${(at + 1.4).toFixed(1)}" y="${y + row * course + 1.4}" width="${(wide - 2.8).toFixed(1)}" height="${(high - 2.8).toFixed(1)}" fill="none" stroke="var(--d)" stroke-width=".7" opacity=".5"/>` : '';
+}));
+
 const GATES: Record<string, (cover: string) => string> = {
   // Out of the dark there is no gate, only the round of the first page.
   creation: (cover) => medal('creation', cover, 100, 84, 62),
@@ -113,6 +131,70 @@ const GATES: Record<string, (cover: string) => string> = {
     ${mirrored(box(12, 72, 11, 92, '--l') + box(20, 72, 3, 92, '--m') + box(34, 72, 11, 92, '--l') + box(42, 72, 3, 92, '--m') + box(9, 66, 40, 7, '--l') + box(9, 162, 40, 8, '--l') + `<path d="M23.500 96h10v34h-10z" fill="var(--d)"/><path d="M23.500 96a5 5 0 0 1 10 0z" fill="var(--d)"/>`)}
     ${box(4, 58, 192, 5, '--m')}${mirrored(line('M14 34H62M14 42H56M14 50H60', '--l', 2.4))}
     ${medal('early-church', cover, 100, 38, 21)}`,
+
+  // ── Holy Week: a door for each day ──
+
+  // Palms lean over the road, and cloaks lie on it.
+  'palm-sunday': () => `
+    ${mirrored(`${path('M4 170C10 130 14 92 30 52L37 54C24 94 20 132 18 170z', '--d')}${path('M4 170C10 130 14 92 30 52L33 53C20 94 14 132 11 170z', '--m')}${branch(33, 52, -62, 0.72)}${branch(33, 52, -24, 0.86)}${branch(33, 52, 8, 0.98)}${branch(33, 52, 36, 0.8)}${branch(33, 52, -104, 0.66)}${branch(33, 52, 176, 0.5)}`)}
+    ${token('donkey', 100, 42, 23)}`,
+
+  // The gate of the temple: dressed stones, a vine of gold over it, and the doors are open.
+  monday: () => `
+    ${mirrored(`${box(-2, 30, 46, 140, '--l')}${ashlar(-2, 30, 46, 140, 20)}${box(38, 30, 6, 140, '--m')}${path('M44 170V74L60 84V170z', '--a')}${line('M48 82V168M55 86V168', '--d', 0.9)}${each(5, (i) => `<circle cx="51.500" cy="${96 + i * 16}" r="1.800" fill="var(--g)"/>`)}`)}
+    ${box(-6, 18, 212, 14, '--l')}${box(-6, 29, 212, 3.4, '--m')}${box(-10, 11, 220, 8, '--a')}${each(18, (i) => path(`M${-4 + i * 12} 11l3.500 -7 3.500 7z`, '--a'))}
+    ${line('M44 62C60 44 78 74 100 58S140 44 156 62', '--a', 2.6)}${each(10, (i) => { const x = 50 + i * 11.1; const y = 58 + 6 * Math.sin(i * 1.9); return [[0, 0], [3.4, 1], [1.700, 3.800]].map(([dx, dy]) => `<circle cx="${(x + dx!).toFixed(1)}" cy="${(y + dy!).toFixed(1)}" r="2.100" fill="var(--g)"/>`).join(''); })}
+    ${token('doves', 100, 32, 22)}`,
+
+  // The long row of pillars where he walked and taught.
+  tuesday: () => `
+    ${mirrored(`${each(2, (i) => { const [x, w, y] = [[0, 19, 50], [33, 12, 66]][i]!; return `${box(x!, y!, w!, 120 - i * 14, '--l')}${box(x! + w! * 0.66, y!, w! * 0.34, 120 - i * 14, '--m')}${box(x! - 3, y! - 7, w! + 6, 8, '--g')}${box(x! - 3, 164 - i * 14, w! + 6, 7, '--l')}`; })}`)}
+    ${path('M-10 24H210V44H156L150 60H50L44 44H-10z', '--a')}${path('M-10 24H210V30H-10z', '--d')}${path('M44 44H156L150 60H50z', '--d')}${each(7, (i) => line(`M${56 + i * 14.700} 44L${60 + i * 13.300} 60`, '--a', 2))}
+    ${each(13, (i) => box(-6 + i * 17, 33, 9, 6, '--m'))}
+    ${token('cornerstone', 100, 34, 23)}`,
+
+  // The door of a house in Bethany, with a light beside it.
+  wednesday: () => `
+    ${path('M-6 170V46H206V170H146V90H54V170z', '--l')}${path('M146 90H152V170H146zM54 90H146V97H54z', '--m')}${box(-10, 38, 220, 10, '--a')}${box(-10, 46, 220, 3, '--d')}
+    ${box(48, 84, 104, 7, '--d')}${box(48, 84, 7, 86, '--d')}${box(145, 84, 7, 86, '--d')}
+    ${path('M8 92a11 11 0 0 1 22 0v20H8z', '--d')}<circle cx="19" cy="97" r="9" fill="var(--g)" opacity=".4"/>${path('M12 108h14l-3 4h-8z', '--g')}${path('M19 106q-4 -4 0 -10q4 6 0 10z', '--g')}
+    ${box(168, 98, 20, 20, '--d')}${line('M178 98v20M168 108h20', '--m', 1.6)}
+    ${line('M176 38L190 2M190 38L204 2M179 30h14M183 20h14M187 10h14', '--d', 2.4)}
+    ${token('coins30', 100, 38, 23)}`,
+
+  // The stairs up to the room, and it is light up there.
+  thursday: () => `
+    ${path('M-6 170V26H206V170H148V118C148 82 52 82 52 118V170z', '--l')}${path('M148 170V118C148 82 52 82 52 118V170H58V120C58 92 142 92 142 120V170z', '--m')}${box(-10, 19, 220, 9, '--a')}${box(-10, 26, 220, 3, '--d')}
+    ${each(7, (i) => box(-6 + i * 8, 158 - i * 13, 60 - i * 8, 13, '--a') + box(-6 + i * 8, 158 - i * 13, 60 - i * 8, 2.6, '--m'))}
+    ${each(2, (i) => `<circle cx="${i ? 176 : 24}" cy="52" r="24" fill="var(--g)" opacity=".28"/><path d="M${i ? 165 : 13} 66V50a11 11 0 0 1 22 0V66z" fill="var(--g)"/>${line(`M${i ? 176 : 24} 40V66M${i ? 165 : 13} 54h22`, '--d', 1.6)}`)}
+    ${token('breadwine', 100, 42, 24)}`,
+
+  // The gate of the city, before it is light.
+  friday: () => `
+    ${teeth(-8, 34, 13, 9.8, 10, '--a')}${path('M-8 34H208V170H148V104C148 62 52 62 52 104V170H-8z', '--a')}${joints(-8, 44, 60, 126, 15, 24)}${joints(148, 44, 60, 126, 15, 24)}
+    ${path('M52 170V104C52 62 148 62 148 104V170H141V106C141 74 59 74 59 106V170z', '--d')}
+    ${mirrored(`${path('M59 170V112L74 120V170z', '--d')}${line('M62 118V168M68 121V168', '--m', 1)}${box(25, 82, 3.600, 24, '--d')}${path('M20 84h13.600l-3 7h-7.600z', '--d')}<circle cx="27" cy="74" r="14" fill="var(--g)" opacity=".26"/>${path('M21 84q-3 -9 3 -14q0 5 3 5q-1 -7 4 -11q0 7 3 10q3 5 0 10z', '--g')}`)}
+    ${token('thorncrown', 100, 40, 24)}`,
+
+  // The tomb in the rock. It is dark in there, and the road goes in.
+  saturday: () => `
+    ${path('M-70 176L-52 92L-20 44L24 12L74 -8L128 -4L176 20L216 62L246 110L262 176z', '--a')}${path('M128 -4L176 20L216 62L246 110L262 176H206L196 110L168 62z', '--d')}${path('M-20 44L24 12L74 -8L60 24L14 52L-14 92z', '--m')}
+    ${path('M52 176V108C52 66 148 66 148 108V176z', '--d')}<path d="M58 176V110C58 74 142 74 142 110V176z" fill="#07060b"/>
+    <circle cx="176" cy="132" r="42" fill="var(--m)"/><circle cx="172" cy="130" r="42" fill="var(--l)"/><circle cx="172" cy="130" r="31" fill="none" stroke="var(--m)" stroke-width="2.400"/><circle cx="172" cy="130" r="5" fill="var(--m)"/>
+    ${token('lampout', 100, 34, 20)}`,
+
+  // The same tomb from the inside: the stone is gone, and the sun has come up.
+  easter: () => {
+    const rock = 'M-900 -700H1100V172H156V98C156 40 44 40 44 98V172H-900z';
+    return `
+    <radialGradient id="gate-easter-light"><stop offset="0" stop-color="#fffbe6"/><stop offset=".55" stop-color="#ffe9a8" stop-opacity=".82"/><stop offset="1" stop-color="#ffdf8c" stop-opacity="0"/></radialGradient>
+    <circle cx="100" cy="108" r="92" fill="url(#gate-easter-light)" class="walk-light"/>
+    <path d="${rock}" fill="#0f0d15"/>
+    <path d="M44 172V98C44 40 156 40 156 98V172H168V96C168 22 32 22 32 96V172z" fill="#2a2431"/><path d="M44 172V98C44 40 156 40 156 98V172H160V97C160 35 40 35 40 97V172z" fill="#ffe3a0" opacity=".8"/>
+    <linearGradient id="gate-easter-floor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".34"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient>
+    <path d="M44 172L-30 262H230L156 172z" fill="url(#gate-easter-floor)"/>
+    <path d="M126 172C118 156 118 116 134 92C150 96 156 106 156 120V172z" fill="#6f6072"/><path d="M126 172C118 156 118 116 134 92C138 93 141 94 143 96C130 118 130 154 138 172z" fill="#a8949f"/>`;
+  },
 
   // The city: twelve kinds of stones under its walls, a pearl for each gate, and the doors are never shut.
   come: () => {

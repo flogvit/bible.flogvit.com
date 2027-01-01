@@ -3,6 +3,7 @@
 
 import { drawn } from './chapter-pictures.ts';
 import { WALK } from './walk-stops.ts';
+import { WEEK } from './week-stops.ts';
 import { TALES } from './walk-tales.ts';
 
 export interface Place {
@@ -35,6 +36,12 @@ export interface Stop {
   story: string | null;
   /** Which psalm it is, where it is one: its words are read while it is shown. */
   psalm: number | null;
+  /** In Holy Week: the hour the sun or the moon stands at, counted from the first midnight of the week. */
+  hour?: number;
+  /** What the gospels call that hour, where they do. */
+  called?: string;
+  /** Where they do not tell it the same way. */
+  note?: string;
 }
 
 function place(ref: string): Place | null {
@@ -63,27 +70,34 @@ function toldOf(id: string): Pick<Stop, 'told' | 'tellings'> {
 function read(text: string): Stop[] {
   const stops: Stop[] = [];
   let period = '';
+  let day = -1;
   let left = true;
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     if (line.startsWith('# ')) {
       period = line.slice(2);
+      day++;
       continue;
     }
     const [name, ref, picture, sky, land, ...rest] = line.split(' ') as [string, string, string, string, string, ...string[]];
     const gate = picture === '=';
     if (!gate) left = !left;
+    const [hour, called] = rest.find((word) => /^\d/.test(word))?.split(':') ?? [];
     stops.push({
       id: name === 'gate' ? period : name, period, gate, verse: place(ref), picture, sky, land, left,
-      also: rest.filter((word) => !word.startsWith('@')),
+      also: rest.filter((word) => /^[a-z]/.test(word)),
       world: rest.find((word) => word.startsWith('@'))?.replace('@', 'world.') ?? null,
       ...toldOf(name), story: null, psalm: null,
+      ...(hour && { hour: day * 24 + Number(hour), called }), note: rest.find((word) => word.startsWith('!'))?.slice(1),
     });
   }
   return stops;
 }
 
 export const STOPS = read(WALK);
+
+/** Holy Week, hour by hour: the days are the periods of this one. */
+export const WEEK_STOPS = read(WEEK);
 
 /** The stories that are told without a stop, as if each were one of its own. */
 export const BESIDE: Stop[] = Object.entries(TALES).flatMap(([id, { beside }]) =>

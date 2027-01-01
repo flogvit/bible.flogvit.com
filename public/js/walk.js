@@ -51,6 +51,7 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     sky: el.dataset.sky,
     land: el.dataset.land,
     year: el.dataset.year === undefined ? null : Number(el.dataset.year),
+    hour: Number(el.dataset.hour ?? 0),
     says: el.dataset.says ?? '',
     also: new Set((el.dataset.also ?? '').split(' ').filter(Boolean)),
     gate: el.classList.contains('is-gate'),
@@ -109,7 +110,7 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     // year. It is above the title too.
     walk.classList.remove('is-crowded');
     const year = yearBox && getComputedStyle(yearBox);
-    if (year) walk.classList.toggle('is-crowded', !low && parseFloat(year.paddingTop) + parseFloat(year.fontSize) * 0.75 > horizon);
+    if (year) walk.classList.toggle('is-crowded', !low && !dial && parseFloat(year.paddingTop) + parseFloat(year.fontSize) * 0.75 > horizon);
     unit = Math.min(Math.max(wide * 0.44, 165), foot * 0.72);
     artWidth = Math.min(wide * 0.6, foot * 0.62, 400);
     aside = Math.min(wide * 0.185, 300);
@@ -228,7 +229,8 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
   const down = (size) => horizon + (foot - horizon) * size;
 
   /** While the world is being made nothing is seen before it is there. */
-  const made = (i) => (alone ? 1 : i <= 7 ? smooth((camera - i + 0.8) / 0.45) : smooth((camera - 6.1) / 0.7));
+  const begins = stops[0].el.id === 'creation';
+  const made = (i) => (!begins ? 1 : i <= 7 ? smooth((camera - i + 0.8) / 0.45) : smooth((camera - 6.1) / 0.7));
   /** How much of something is in the air here, when a stop says it. */
   function much(name) {
     const at = Math.min(Math.floor(camera), last);
@@ -276,7 +278,8 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     const nearest = Math.round(camera);
     if (nearest !== here) arrive(nearest);
     if (!yearBox) return;
-    drawYear(sky, at, next);
+    if (dial) drawHour(at, next);
+    else drawYear(sky, at, next);
     const left = smooth(camera / 0.55);
     opening.style.opacity = 1 - left;
     opening.style.transform = `translateY(${-40 * left}px)`;
@@ -285,6 +288,8 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
 
   const cloud = new Path2D('M-1 0 Q-1.12 -.3 -.78 -.36 Q-.72 -.72 -.34 -.66 Q-.1 -1.02 .24 -.72 Q.6 -.8 .66 -.42 Q1.06 -.38 1 0z');
   const crescent = new Path2D('M.3 -.95 A1 1 0 1 0 .95 .3 A.82 .82 0 1 1 .3 -.95z');
+  /** What is darker on a full moon. */
+  const seas = new Path2D('M-.62 -.3 A.3 .26 0 1 1 -.02 -.34 A.3 .26 0 1 1 -.62 -.3z M.16 .1 A.26 .22 0 1 1 .68 .1 A.26 .22 0 1 1 .16 .1z M-.44 .42 A.2 .15 0 1 1 -.04 .42 A.2 .15 0 1 1 -.44 .42z');
 
   function drawSky(sky) {
     const ink = skyInk;
@@ -350,7 +355,13 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
       ink.translate(mx, my);
       ink.scale(r, r);
       ink.fillStyle = css([250, 244, 220], sky.moon.seen);
-      ink.fill(crescent);
+      if (sky.full > 0.5) {
+        ink.beginPath();
+        ink.arc(0, 0, 1, 0, 7);
+        ink.fill();
+        ink.fillStyle = css([222, 212, 184], 0.6 * sky.moon.seen);
+        ink.fill(seas);
+      } else ink.fill(crescent);
       ink.restore();
     }
     if (sky.dark > 0.01) {
@@ -436,6 +447,8 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
       }
     }
     const nearest = Math.ceil((camera - 0.5) * 2);
+    // In the tomb nothing is seen but what is near.
+    const inside = much('inside');
     const farthest = Math.floor((camera + SIGHT) * 2);
     let under = null;
 
@@ -460,6 +473,10 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
       }
       const r = deep > 0.02 && !own.split ? { ...own, kind: deep > 0.6 ? 'sea' : own.kind, high: own.high * (1 - deep), near: blend(own.near, water.near, deep), far: blend(own.far, water.far, deep), road: blend(own.road, water.road, deep) } : own;
       const ahead = r.z - camera;
+      if (inside > 0.01 && ahead < 1.3 && ahead >= 0.8) {
+        ink.fillStyle = css([8, 7, 12], inside);
+        ink.fillRect(0, 0, W, H);
+      }
       const size = sizeAt(ahead);
       const y = down(size);
       const nextY = n === nearest ? H : down(sizeAt(ahead - 0.5));
@@ -714,7 +731,8 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
       const size = sizeAt(ahead);
       const x = across(beside(s, ahead), s.i, size);
       const gone = s.gate ? smooth((-ahead - 0.42) / 0.45) : smooth((-ahead - 0.1) / 0.42);
-      const covered = Math.max(s.also.has('drowned') ? 0 : deep, alone) * smooth((ahead - 0.3) * 4);
+      // A gate is there before it is light: what is behind it is not to be seen through it.
+      const covered = Math.max(s.also.has('drowned') ? 0 : deep, alone) * (s.gate ? smooth((ahead - 0.62) * 6) : smooth((ahead - 0.3) * 4));
       const opacity = smooth((SIGHT - 0.6 - ahead) / 4.6) * (1 - gone) * made(s.i) * (1 - covered) * (away > 0.97 ? 0 : 1);
       // A browser keeps the picture of a drawing it is told will move, and it grows blurred. A new one is
       // asked for each time the drawing is a quarter larger, and when the reader stands still.
@@ -809,6 +827,28 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     const c = blend(sky.sky[0], sky.sky[1], 0.5);
     const bright = (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) / 255;
     yearBox.style.color = bright > 0.52 ? 'rgba(20,30,40,.62)' : `rgba(255,252,240,${(0.42 + 0.3 * bright).toFixed(2)})`;
+  }
+
+  // ── The hour, where the walk is a week ──
+
+  const dial = yearBox?.querySelector('.walk-dial');
+  const [sunThere, moonThere] = dial?.querySelectorAll('[data-sun], [data-moon]') ?? [];
+  /**
+   * The sun goes from the left to the right over the arc from six to six, and then the moon does. The marks are
+   * the Bible's own: the twelve hours of the day, and the four watches of the night.
+   */
+  function drawHour(at, next) {
+    const [a, b] = [stops[at], stops[next]];
+    const hour = a.hour + (b.hour - a.hour) * smooth((camera - at - 0.1) / 0.8);
+    const since = (((hour - 6) % 24) + 24) % 24;
+    const day = since < 12;
+    for (const [light, up] of [[sunThere, day], [moonThere, !day]]) {
+      light.setAttribute('transform', `rotate(${((since % 12) * 15).toFixed(1)} 60 58)`);
+      // It comes up behind the ground, and goes down behind it.
+      light.style.opacity = up ? Math.min(1, 0.3 + (since % 12) * 1.4, 0.3 + (12 - (since % 12)) * 1.4) : 0;
+    }
+    dial.classList.toggle('is-night', !day);
+    yearBox.style.opacity = smooth((camera - 0.3) / 0.5) * Math.max(0, 1 - tales.open * 1.8);
   }
 
   // ── What is in the air ──

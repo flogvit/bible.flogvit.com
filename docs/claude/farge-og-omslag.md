@@ -132,7 +132,7 @@ is the book and has the large cover; the chapter the cover is drawn from has the
   `22 ram+thornbush :13` is a ram beside a bush, and the ram is in verse 13. The signs
   are explained at the top of the file. **After a change:**
   `bun scripts/chapter-pictures.ts`, which writes `public/js/chapter-lines.js`.
-- **`public/img/things.svg`** has the drawings, 511 of them, in the same variables as the
+- **`public/img/things.svg`** has the drawings, 512 of them, in the same variables as the
   covers. The `viewBox` is the drawing itself, without air: the script reads it to place
   the thing. A new one also needs a line in `chapter-pictures-words.txt`: the Norwegian
   words that say it. A `~` after the name is a thing that hangs in the air.

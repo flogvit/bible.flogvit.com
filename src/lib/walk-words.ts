@@ -9,7 +9,9 @@ import { knownBy, linesOf } from './psalm-lines.ts';
 import { versesAt } from './search.ts';
 import { periodYears } from './timeline.ts';
 import { TALES } from './walk-tales.ts';
-import { BESIDE, STOPS, type Place, type Stop } from './walk.ts';
+import { verseRefBook, verseSpan } from './verse-ref-label.ts';
+import { BESIDE, STOPS, WEEK_STOPS, type Place, type Stop } from './walk.ts';
+import { DAY_TEXTS } from './week-stops.ts';
 
 export interface StopWords extends Stop {
   title: string;
@@ -20,8 +22,11 @@ export interface StopWords extends Stop {
   text: string;
   /** The language of the verse. */
   lang?: string;
-  /** «Roma grunnlegges · 753 f.Kr.»: about then, in another place. */
+  /** «Ellers i verden: Roma grunnlegges · 753 f.Kr.»: about then, in another place. In Holy Week: where the gospels do not tell it the same way. */
   elsewhere: string | null;
+  /** In Holy Week: the day, and at a gate what to read of it. */
+  day?: string;
+  reads?: { label: string; place: Place };
   /** The story it unfolds into: a verse for each beat, where there is one. */
   beats: Beat[];
 }
@@ -126,7 +131,7 @@ export async function walkWords(t: Translator, which: readonly Stop[] = STOPS): 
       return words ? [{ verse: place, ...words, ...(stop.psalm && { lines: linesOf(words.text) }) }] : [];
     });
     // A story that lacks a verse is not told.
-    const words = { ...stop, ...said, beats: beats.length === stop.told.length ? beats : [], elsewhere: elsewhere.get(stop.world ?? '') ?? null };
+    const words = { ...stop, ...said, beats: beats.length === stop.told.length ? beats : [], elsewhere: elsewhere.has(stop.world ?? '') ? t('walk.elsewhere', { event: elsewhere.get(stop.world!)! }) : null };
     // What Jesus told has no year, and the page about it has the name. A psalm has its number.
     if (named) return [{ ...words, title: named, when: '', year: null }];
     if (!period) return [];
@@ -144,4 +149,30 @@ export async function walkWords(t: Translator, which: readonly Stop[] = STOPS): 
       .filter((p) => stops.some((stop) => stop.id === p.id))
       .map((p) => ({ id: p.id, name: p.name, years: periodYears(t, eventsIn(p.id)) })),
   };
+}
+
+/** Holy Week, hour by hour: the days are the periods, and what a stop says of the hour is what the gospels say. */
+export async function weekWords(t: Translator): Promise<{ stops: StopWords[]; periods: WalkPeriod[] }> {
+  const read = await readerOf(WEEK_STOPS.flatMap((stop) => [stop.verse!, ...stop.told.filter((place) => place !== null)]));
+  const readsOf = (day: string) => {
+    const [book, startChapter, startVerse, endChapter, endVerse] = DAY_TEXTS[day]!;
+    const label = `${verseRefBook(book)} ${verseSpan({ startChapter, startVerse, endChapter, endVerse })}`;
+    return { label, place: { book, chapter: startChapter, from: startVerse, to: startChapter === endChapter ? endVerse : startVerse } };
+  };
+  const stops = WEEK_STOPS.flatMap((stop): StopWords[] => {
+    const said = read(stop.verse!);
+    if (!said) return [];
+    const beats = stop.told.map((place) => ({ verse: place, ...(place ? read(place) : null) }));
+    const day = tEnum(t, 'week.day.', stop.period);
+    return [{
+      ...stop, ...said, day, year: null,
+      title: stop.gate ? day : tEnum(t, 'week.at.', stop.id),
+      when: [stop.called && tEnum(t, 'week.hour.', stop.called), stop.gate ? '' : tEnum(t, 'week.place.', stop.land)].filter(Boolean).join(' · '),
+      beats: beats.every((beat): beat is Beat => 'text' in beat) ? beats : [],
+      elsewhere: stop.note ? tEnum(t, 'week.note.', stop.note) : null,
+      ...(stop.gate && { reads: readsOf(stop.period) }),
+    }];
+  });
+  const periods = stops.flatMap(({ gate, period, day }) => (gate ? [{ id: period, name: day!, years: readsOf(period).label }] : []));
+  return { stops, periods };
 }
