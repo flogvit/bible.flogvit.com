@@ -128,7 +128,7 @@ describe('ingen godkjent oppføring er usynlig', () => {
     }
 
     expect(path).toBeNull(); // siste side lenker ikke videre
-    expect(visited.length).toBe((await listCatalog(1)).pageCount);
+    expect(visited.length).toBe((await listCatalog(1, undefined, undefined, { language: 'en' })).pageCount);
     expect(new Set(seen).size).toBe(seen.length); // ingen oppføring listet to ganger
 
     const missing = slugs.filter((s) => !seen.includes(s));
@@ -158,7 +158,7 @@ describe('adressen til en side', () => {
   });
 
   test('en side som ikke finnes er 404, ikke en tom liste med 200', async () => {
-    const { pageCount } = await listCatalog(1);
+    const { pageCount } = await listCatalog(1, undefined, undefined, { language: 'en' });
     expect((await app.request(L(`/manuskripter/katalog/side/${pageCount + 1}`))).status).toBe(404);
     expect((await app.request(L('/manuskripter/katalog/side/0'))).status).toBe(404);
     expect((await app.request(L('/manuskripter/katalog/side/abc'))).status).toBe(404);

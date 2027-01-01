@@ -192,7 +192,7 @@ describe('katalogen viser bare det som er godkjent', () => {
 
   test('og den står i lista', async () => {
     await decide((await submit()).slug!, 'approved');
-    const html = await (await app.request(L('/manuskripter/katalog'))).text();
+    const html = await (await app.request(`${L('/manuskripter/katalog')}?sprak=alle`)).text();
     expect(html).toContain('Om håpet i Romerbrevet');
   });
 
@@ -200,7 +200,7 @@ describe('katalogen viser bare det som er godkjent', () => {
   // da hadde katalogen stille blitt brukerens egen manuskriptside.
   test('katalogen slukes ikke av /manuskripter/:slug', async () => {
     // Norsk med vilje: da er overskriften en verdi bare katalogsiden har.
-    const html = await (await app.request('/nb/manuskripter/katalog')).text();
+    const html = await (await app.request('/nb/manuskripter/katalog?sprak=alle')).text();
     expect(html).not.toContain('data-user-page="devotional-view"');
     expect(html).toContain('Manuskriptkatalogen');
   });
@@ -317,7 +317,7 @@ describe('tilbaketrekking og sletting', () => {
     await seedDevotional(PLUS_USER, GODKJENT_TEKST, true);
 
     expect((await app.request(L(`/manuskripter/katalog/${slug}`))).status).toBe(404);
-    const html = await (await app.request(L('/manuskripter/katalog'))).text();
+    const html = await (await app.request(`${L('/manuskripter/katalog')}?sprak=alle`)).text();
     expect(html).not.toContain('Om håpet i Romerbrevet');
     await seedDevotional(PLUS_USER);
   });

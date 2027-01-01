@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — The manuscript catalogue in your language
+
+**Polish**
+- The catalogue of manuscripts, and that of reading plans, opens with what is written in your language. Bokmål and Nynorsk count as one. Choose another language, or all of them, above the list; a search also says how many there are in other languages.
+
 ## 2027-01-01 — Every important word has a picture
 
 **New features**
