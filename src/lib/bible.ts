@@ -2839,6 +2839,12 @@ export interface ReadingPlanSearchResult {
 /** A plan from us with a devotion for each day (#677). */
 export const isSeries = (plan: { category: string | null }) => plan.category === 'andakter';
 
+/** The devotional series a theme leads to (#678): the series itself says which themes. */
+export const seriesOfTheme = async (theme: string, lang = currentContentLanguage()): Promise<ReadingPlanSearchResult[]> =>
+  (await inLanguage(lang, (language) => getSql()`
+    SELECT id, name, description, category, days, content FROM reading_plans WHERE category = 'andakter' AND language = ${language} ORDER BY days, seq
+  ` as Promise<(ReadingPlanSearchResult & { content: string })[]>)).filter((p) => (JSON.parse(p.content) as { themes?: string[] }).themes?.includes(theme));
+
 export async function searchReadingPlans(
   query: string,
   lang = currentContentLanguage(),

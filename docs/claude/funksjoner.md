@@ -297,5 +297,6 @@ A series is a reading plan of ours with the category `andakter` (`isSeries()`), 
 `generate/reading_plans/<language>/<id>.json`. Each reading has `title`, `chapters` with `start` and `end`, `text` and
 `prayer`. It has its own shelf on `/leseplan`, and a page for each day, `/leseplan/<id>/dag/<n>`, in the sitemaps
 of the languages it is written in. To mark a day read there is to follow the series, and a series goes on where the reader
-stopped (`openended`), not by the calendar. Some verses are not a chapter, so a series does not count in the reading map.
+stopped (`openended`), not by the calendar. `themes` names the theme pages that lead to it.
+Some verses are not a chapter, so a series does not count in the reading map.
 **A new series:** the three files there, `bun test tests/devotions.test.ts tests/nynorsk.test.ts`, and the import. No code.

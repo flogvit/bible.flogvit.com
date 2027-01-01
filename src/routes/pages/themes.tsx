@@ -26,6 +26,7 @@ import { songIndex, songsTagged } from '../../lib/songs.ts';
 import {
   getAllThemes,
   getThemeByName,
+  seriesOfTheme,
   getStoryBySlug,
   getAllNumberSymbolism,
   getNumberSymbolismByNumber,
@@ -112,6 +113,7 @@ r.get('/temaer/:tema', async (c) => {
 
   const title = themeTitle(theme);
   const songs = songsTagged(await songIndex(), 'themes', theme.name);
+  const series = await seriesOfTheme(theme.name);
   const subject = subjectOfTheme(theme.name);
   const speaking = subject ? await speakOf(subject) : [];
   const read = await chapterReader();
@@ -156,6 +158,9 @@ r.get('/temaer/:tema', async (c) => {
           ))}
         </div>
         <div class="dt-foot">
+          {series.length > 0 && (
+            <div class="fl-list">{series.map((p) => <LinkRow path={`/leseplan/${p.id}`} name={p.name} line={`${t('u.planDays', { n: p.days })} · ${p.description}`} />)}</div>
+          )}
           {subject && speaking.length > 0 && (
             <div class="fl-list"><LinkRow path={subjectPath(subject)} name={t('conf.onTheme')} line={speaking.map((one) => one.title).join(' · ')} /></div>
           )}
