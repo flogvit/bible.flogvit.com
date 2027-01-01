@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — The Heidelberg Catechism
+
+**New features**
+- The Heidelberg Catechism of 1563, with its opening question about our only comfort in life and in death: all 129 questions and answers in the language of today, in Bokmål, Nynorsk and English, translated by us from the German, with Bible verses at each answer, the German text at the foot, and the story of how it came to be.
+
 ## 2027-01-01 — The Westminster Shorter Catechism
 
 **New features**
