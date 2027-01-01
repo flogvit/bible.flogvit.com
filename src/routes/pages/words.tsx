@@ -2,18 +2,22 @@
 // The short explanation stands beside the chapter (views/study-panel.tsx) and leads here.
 
 import { Hono, type Context } from 'hono';
+import { raw } from 'hono/html';
 import type { AppEnv } from '../../lib/session.ts';
 import { getDictionaryArticle, getDictionaryList, getMostUsedWords, getThemeByName, themeTitle, type DictionaryData } from '../../lib/bible.ts';
+import { placeMap, placeOfWord } from '../../lib/chapter-map.ts';
 import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
-import { currentIntlTag, layoutProps, lhref, tEnum, tFor } from '../../lib/i18n.ts';
+import { currentIntlTag, currentLocale, layoutProps, lhref, tEnum, tFor, type Locale } from '../../lib/i18n.ts';
 import { currentContentLanguage, originalScriptLang } from '../../lib/lang.ts';
 import { languageScopedPaths, WORDS_PATH } from '../../lib/sitemap-paths.ts';
 import { find } from '../../lib/study-lists.ts';
 import { metaText } from '../../lib/meta-text.ts';
 import { chapterReader, passages } from '../../lib/passages.ts';
+import { OpenAtlas } from '../../views/atlas.tsx';
 import { banded } from '../../views/cover.tsx';
 import { DETAIL_SCRIPTS, DETAIL_STYLES, Paragraphs, PassageText } from '../../views/detail.tsx';
 import { ChipRow, FELLES_CSS, FELLES_JS, Hits, LinkRow, ListResult } from '../../views/felles.tsx';
+import { FIGURES_CSS, FIGURES_JS } from '../../views/figures.tsx';
 import { InlineRefs } from '../../views/inline-refs.tsx';
 import { Layout } from '../../views/layout.tsx';
 import { SearchField } from '../../views/search-field.tsx';
@@ -79,13 +83,15 @@ r.get(`${WORDS_PATH}/:id`, async (c) => {
   const book = mostIn(data.sections.flatMap((s) => s.verses.map((v) => v.bookId))) ?? PAGE_BOOK.words;
   const theme = data.theme && (await getThemeByName(data.theme));
   const related = await getDictionaryList(undefined, data.related);
+  const place = placeOfWord(article.id, data.title, article.language as Locale, data.sections.flatMap((s) => s.verses));
+  const map = place && placeMap(place, currentLocale(), (name) => `${t('fig.map')}: ${name}`);
 
   return c.html(
     <Layout {...layoutProps(c)}
       {...banded({ book, title: data.title, open: true, back: { href: WORDS_PATH, label: t('rd.keyWords') } })}
       locales={(await languageScopedPaths()).get(`${WORDS_PATH}/${article.id}`)}
       wide title={`${article.language === currentContentLanguage() ? t('words.question', { word: inSentence(data) }) : data.title} — FLOGVIT.bible`}
-      description={metaText(data.introduction)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
+      description={metaText(data.introduction)} styles={map ? [...DETAIL_STYLES, FIGURES_CSS] : DETAIL_STYLES} scripts={map ? [...DETAIL_SCRIPTS, FIGURES_JS] : DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-head">
           <p class="dt-intro"><InlineRefs text={data.introduction} /></p>
@@ -99,6 +105,12 @@ r.get(`${WORDS_PATH}/:id`, async (c) => {
           ))}
         </nav>
         <div class="dt-main">
+          {map && (
+            <figure class={`fig book-${book}`} data-figure>
+              <div class="fig-art">{raw(map.svg)}<OpenAtlas /></div>
+              <figcaption>{!map.sure && `${t('fig.unsure')} `}{t('fig.mapFrom')}</figcaption>
+            </figure>
+          )}
           <section class="dt-part">
             <h2>{t('words.original')}</h2>
             <dl class="dt-original">

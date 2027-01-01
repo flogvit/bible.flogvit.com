@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-01 — Every important word has its article
+
+**New features**
+- The Bible dictionary is whole in Norwegian bokmål: 2,003 articles, one for every important word beside the chapters.
+- An article about a place shows where it is on a small map, and the large map opens from it.
+
 ## 2027-01-01 — The parables and the miracles can be watched
 
 **New features**

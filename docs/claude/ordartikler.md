@@ -17,6 +17,8 @@ free-bible (`generate/dictionary/`, how to write one: `docs/dictionary.md` there
   «Viktige ord». API: `/api/dictionary`. MCP: `get_topic` with the kind `word`.
 
 Test: `test/dictionary.test.ts`.
+- An article about a place (#656) has a small map, and the large one opens from it. `placeOfWord()` finds the
+  place by the title and by the chapters the article shows; what the title gets wrong stands in `WORD_PLACE`.
 - The list (#639) is made for about 2,000: the 40 most used, a search (`?q=`) and one page per letter
   (`/viktige-ord/bokstav/P`). `getDictionaryList()` reads every article, about 70 ms at 1,000: a page that
   needs a few passes their ids.
