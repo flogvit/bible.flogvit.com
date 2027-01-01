@@ -15,7 +15,7 @@ export const cast = {
 delete cast['cord-2']; delete cast.bent;
 
 export const first = {
-  floor: { z: 0.5, y: 0 }, ...each(SHOES, (i) => ({ dx: [-130, 130, -130][i], y: [-330, -180, -420][i], z: 0.34, turn: [90, -90, 90][i] })), ...each(FALLS, (i) => ({ dx: [-70, 40, 96, -96, 10, 74][i], y: [-470, -430, -500, -460, -520, -440][i], z: 0.33, show: 0, size: 1.2 })), own: { dx: 0, y: -90, z: 0.2 },
+  floor: { z: 0.5, y: 0, size: 1.3 }, ...each(SHOES, (i) => ({ dx: [-130, 130, -130][i], y: [-330, -180, -420][i], z: 0.34, turn: [90, -90, 90][i] })), ...each(FALLS, (i) => ({ dx: [-70, 40, 96, -96, 10, 74][i], y: [-470, -430, -500, -460, -520, -440][i], z: 0.33, show: 0, size: 1.2 })), own: { dx: 0, y: -90, z: 0.2 },
   sal: { z: 0.66 }, jesus: { dx: -40, z: 0.34, pose: 'speaks' }, woman: { dx: 126, z: 0.3, face: -1, pose: 'bends' }, cord: { dx: 100, y: 0, z: 0.29 }, ...each(FOLK, (i) => ({ dx: [-164, -120, 84, 126, 168][i], y: -38, z: 0.6, face: i > 1 ? -1 : 1 })), ruler: { dx: -112, z: 0.4, face: 1 }, ridge: { z: 1.5 }, groves: { z: 1.05 }, track: { z: 0.66 }, stall: { dx: -70, z: 0.5 }, trough: { dx: 104, z: 0.24 }, ox: { dx: -52, z: 0.36, size: 1 }, ...Object.fromEntries(['say-1', 'say-2', 'say-4'].map((name, i) => [name, { dx: [-116, 74, 124][i], y: -146, z: 0.28, size: 0.1, show: 0 }])), world: { bare: 1, far: 0 }, sky: { is: 'day' },
 };
 const IN = `sal jesus ${FOLK.join(' ')} ruler`;

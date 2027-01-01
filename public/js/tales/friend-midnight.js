@@ -38,7 +38,7 @@ export const beats = [
   ] },
   // «Ask, and it will be given to you; seek, and you will find; knock, and the door will be opened to you.»
   { verse: '42.11.9', lasts: 6.4, cues: [
-    ['man', 0.2, 0, { pose: 'glad', face: 1 }], ['world', 0.3, 0, { at: 'portal', up: 90 }], ['world', 0.4, 4, { zoom: 1.5, night: 0.26 }], ['friend', 0.6, 1, { show: 0 }], ['sky', 1, 4, 'dawn'],
+    ['man', 0.2, 0, { pose: 'glad', face: 1 }], ['world', 0.3, 0, { at: 'portal', up: 90 }], ['world', 0.4, 4, { zoom: 1.2, night: 0.26 }], ['friend', 0.6, 1, { show: 0 }], ['sky', 1, 4, 'dawn'],
   ] },
 ];
 

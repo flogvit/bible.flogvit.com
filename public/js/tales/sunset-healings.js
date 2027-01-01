@@ -13,12 +13,12 @@ export const beside = { story: 'helbredelse-av-mange-syke-og-demoner', verse: '4
 export const cast = {
   ...lent('resurrection', ['street', 'town'], { behind: true, over: 0, sharp: 0.55 }), door: { is: 'ten-virgins/portal', behind: true, over: 2, lit: 'inside win-l win-r', sharp: 0.9 }, jesus: acts('jesus', 'stands blesses reaches walks bears=headload raises=raise sits', { over: 7, lit: true }), shine: { is: 'jesus-birth/glow', over: 3, lit: true, sharp: 0.5 },
   ...each(SICK, (i) => acts(WHO[i][0], WHO[i][1], { over: 6, lit: true, shadow: 24 })), ...each(row('lamp', 3), (i) => acts(['woman2', 'man5', 'young'][i], 'walks+lamp stands=hold+lamp', { over: 5, lit: true })), heap: { over: 8, lit: true, sharp: 1.2 }, load: { like: 'heap', over: 9, lit: true },
-  height: { is: 'sermon-mount/slope', behind: true, over: 1, sharp: 0.7 }, asleep: { is: 'synagogue-capernaum/villages', behind: true, over: 0, sharp: 0.6 },
+  height: { is: 'sermon-mount/slope', behind: true, over: 1, sharp: 0.7 }, turf: { is: 'prodigal-son/track', behind: true, over: 1, sharp: 0.5 }, asleep: { is: 'synagogue-capernaum/villages', behind: true, over: 0, sharp: 0.6 },
 };
 
 export const first = {
   street: { dx: 20, z: 0.8 }, town: { dx: -60, z: 1.3 }, door: { dx: 30, z: 0.5 }, 'door/leaf-l': { wide: 0.16 }, 'door/leaf-r': { wide: 0.16 }, 'door/arch': { show: 0 }, jesus: { dx: 30, z: 0.46 }, shine: { z: 0.3, size: 0.1, show: 0 }, ...each(SICK, (i) => ({ dx: i < 3 ? -250 : 250, x: i < 3 ? -90 : 90, z: STOOD[i][1], face: i < 3 ? 1 : -1, pose: 'leans' })), ...each(row('lamp', 3), (i) => ({ dx: [-250, 250, -250][i], x: [-90, 90, -90][i], z: [0.38, 0.4, 0.14][i], face: i === 1 ? -1 : 1 })),
-  heap: { dx: 122, z: 0.36 }, ...each(HEAP, () => ({ show: 0 })), load: { show: 0 }, height: { y: 34, z: 0.3 }, asleep: { y: 30, z: 1.2 }, world: { far: 0 }, sky: { is: 'gold' },
+  heap: { dx: 122, z: 0.36 }, ...each(HEAP, () => ({ show: 0 })), load: { show: 0 }, height: { y: 34, z: 0.3 }, turf: { z: 0.95 }, asleep: { y: 30, z: 1.2 }, world: { far: 0 }, sky: { is: 'gold' },
 };
 
 /** He comes to one of them, and what they came with is in the heap. */
@@ -42,7 +42,7 @@ export const beats = [
   ] },
   // «Very early, while it was still night, he went out to a lonely place and prayed there.»
   { verse: '41.1.35 42.4.42', lasts: 9.4, cues: [
-    ['street town door jesus load', 0, 0.4, { up: 0 }], ['asleep height', 0.3, 0.6, { up: 1 }], ['jesus', 0.3, 0, { dx: -24, x: 0, z: 0.26, pose: 'sits', face: 1, steps: 0 }], ['jesus', 0.5, 0.5, { up: 1 }], ['shine', 0.6, 0, { up: 1, dx: -24, y: -50, z: 0.27, size: 0.2 }], ['shine', 0.8, 1.6, { show: 0.8, size: 0.4 }], ['jesus', 3, 0, { pose: 'raises' }], ['sky', 3.4, 4, 'dawn'], ['world', 3.4, 4, { night: 0.12 }],
+    ['street town door jesus load', 0, 0.4, { up: 0 }], ['asleep turf height', 0.3, 0.6, { up: 1 }], ['jesus', 0.3, 0, { dx: -24, x: 0, z: 0.26, pose: 'sits', face: 1, steps: 0 }], ['jesus', 0.5, 0.5, { up: 1 }], ['shine', 0.6, 0, { up: 1, dx: -24, y: -50, z: 0.27, size: 0.2 }], ['shine', 0.8, 1.6, { show: 0.8, size: 0.4 }], ['jesus', 3, 0, { pose: 'raises' }], ['sky', 3.4, 4, 'dawn'], ['world', 3.4, 4, { night: 0.12 }],
   ] },
 ];
 

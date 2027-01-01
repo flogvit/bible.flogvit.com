@@ -11,7 +11,7 @@ const THINGS = Object.keys(HAS), RICHES = Object.keys(GIVES);
 export const beside = { story: 'lignelsene-om-skatten-perlen-og-noten', verse: '40.13.44', sky: 'day', land: 'field' };
 
 export const cast = {
-  ...lent('prodigal-son', ['ridge', 'groves'], { behind: true, over: 1, sharp: 0.5 }), soil: { is: 'growing-seed/soil', behind: true, over: 3, sharp: 0.6, travels: 100 }, hole: { over: 4, lit: 'glow' }, box: { over: 5, lit: 'gold' }, rim: { over: 6 }, mound: { over: 7 }, ...VOICE,
+  ...lent('prodigal-son', ['ridge', 'groves', 'track'], { behind: true, over: 1, sharp: 0.5 }), soil: { is: 'growing-seed/soil', behind: true, over: 3, sharp: 0.6, travels: 100 }, hole: { over: 4, lit: 'glow' }, box: { over: 5, lit: 'gold' }, rim: { over: 6 }, mound: { over: 7 }, ...VOICE,
   man: { is: { digs: 'farmer.strike+hoe', stands: 'farmer.stand', looks: 'farmer.back', opens: 'farmer.kneelgive', glad: 'farmer.raise', walks: 'farmer.walk', runs: 'farmer.run', gives: 'farmer.give+purse', wonders: 'farmer.heart' }, over: 9, shadow: 30 }, owner: { is: { walks: 'rich.walk', takes: 'rich.reach', stands: 'rich.stand', leaves: 'rich.walk+purse' }, over: 9, shadow: 30 },
   'has-house': { is: 'house@80,110*1.6', over: 4 }, 'has-donkey': { is: '#donkey', over: 6 }, 'has-bed': { is: 'bed@80,110*1.3', over: 5 }, 'has-cloak': { is: '#cloak', over: 5 }, 'has-jar': { is: '#jar', over: 7 }, ...each(COINS, (i) => (i ? { like: 'coin-1', over: 12 } : { is: '#coin', over: 12 })),
   street: { is: 'resurrection/street', behind: true, over: 1, sharp: 0.62 }, homes: { is: 'resurrection/town', behind: true, sharp: 0.42 }, stall: { is: 'table@80,110*1.05', over: 6 }, tray: { over: 7 }, ...each(row('small', 5), (i) => (i ? { like: 'small-1', over: 8 } : { over: 8 })), pearl: { over: 14, lit: true, sharp: 1.3 },
@@ -24,13 +24,13 @@ for (const [i, name] of CATCH.entries()) cast[name] = { like: FISH[[0, 3, 1, 2, 
 
 const SWIMS = [[-96, -170], [62, -230], [-20, -120], [104, -70]];
 export const first = {
-  ridge: { z: 1.5 }, groves: { z: 1.05 }, soil: { z: 0.16 }, hole: { dx: 46, z: 0.12, show: 0 }, 'hole/glow': { show: 0 }, rim: { dx: 46, z: 0.12, show: 0 }, box: { dx: 46, y: 30, z: 0.12, show: 0 }, mound: { dx: 46, z: 0.11, size: 0.1 }, voice: { z: 0.16 }, man: { dx: -14, z: 0.13, pose: 'digs' }, owner: { dx: 250, x: 90, z: 0.16 },
+  ridge: { z: 1.5 }, groves: { z: 1.05 }, track: { z: 0.66 }, soil: { z: 0.16 }, hole: { dx: 46, z: 0.12, show: 0 }, 'hole/glow': { show: 0 }, rim: { dx: 46, z: 0.12, show: 0 }, box: { dx: 46, y: 30, z: 0.12, show: 0 }, mound: { dx: 46, z: 0.11, size: 0.1 }, voice: { z: 0.16 }, man: { dx: -14, z: 0.13, pose: 'digs' }, owner: { dx: 250, x: 90, z: 0.16 },
   ...Object.fromEntries(THINGS.map((name) => [name, { dx: HAS[name][0], z: HAS[name][1], size: name === 'has-donkey' ? 0.9 : name === 'has-cloak' ? 0.62 : name === 'has-jar' ? 0.5 : 1 }])), ...each(COINS, () => ({ z: 0.1, size: 0.34 })), street: { dx: 20, z: 0.62 }, homes: { dx: -60, z: 1.3 }, stall: { dx: 46, z: 0.26 }, tray: { dx: 46, y: -58, z: 0.25, size: 0.8 }, ...each(row('small', 5), (i) => ({ dx: 18 + i * 14, y: -68, z: 0.25 })), pearl: { dx: 40, y: -70, z: 0.24, size: 0.1 }, 'pearl/shine': { show: 0 },
   merchant: { dx: -250, x: -90, z: 0.2 }, seller: { dx: 62, z: 0.36, face: -1 }, ...Object.fromEntries(RICHES.map((name) => [name, { dx: GIVES[name][0], z: GIVES[name][1], size: { camel: 1.05, chest: 0.6, rings: 0.4, coat: 0.62 }[name] }])), hills: { z: 2.2 }, shore: { z: 0.6 }, sea: { y: -420, z: 0.5 }, net: { y: -470, z: 0.3, size: 1.1 }, ...each(FISH, (i) => ({ dx: SWIMS[i][0], y: SWIMS[i][1], z: 0.32, size: 1.1, face: i % 2 ? -1 : 1 })),
   ...each(CATCH, (i) => ({ dx: -8 + i * 6, y: -30, z: 0.2, size: 0.8 })), pail: { dx: -66, z: 0.12 }, 'pail-2': { dx: 62, z: 0.12 }, 'fisher-1': { dx: -112, z: 0.24 }, 'fisher-2': { dx: 112, z: 0.24, face: -1 }, heap: { dx: 0, z: 0.24 }, world: { far: 0 }, sky: { is: 'day' },
 };
 
-const FIELD = 'ridge groves soil', TOWN = 'street homes', OPEN = 'hole rim box';
+const FIELD = 'ridge groves track soil', TOWN = 'street homes', OPEN = 'hole rim box';
 /** He strikes the ground, and the ground answers. */
 const strike = (at) => [['man', at, 0.22, { turn: -8 }, 'out'], ['man', at + 0.22, 0.14, { turn: 9 }, 'fall'], ['man', at + 0.4, 0.3, { turn: 0 }]];
 /** Somebody's things go from them, one by one, and a coin comes for each. */

@@ -16,7 +16,7 @@ export const cast = {
 delete cast.stream;
 
 export const first = {
-  arcade: { z: 0.9 }, garland: { y: -206, z: 0.62 }, lamps: { y: -236, z: 0.5, size: 0.9 }, table: { z: 0.22 }, groom: { dx: 0, y: -28, z: 0.34, pose: 'sits' }, ...each(GUESTS, (i) => ({ dx: SEAT[i], y: -28, z: 0.35, face: i > 1 ? -1 : 1 })), ...each(row('faster', 2), (i) => ({ z: [0.12, 0.1][i] })), room: { z: 0.56 }, kappe: { dx: 24, y: -8, z: 0.2, size: 1.15 }, 'kappe/patch': { show: 0, size: 0.4 }, 'kappe/tear': { show: 0, size: 0.4 }, woman: { dx: -78, z: 0.28 }, needle: { dx: 10, y: -110, z: 0.18, size: 0.4, show: 0 },
+  arcade: { z: 0.62 }, garland: { y: -206, z: 0.62 }, lamps: { y: -236, z: 0.5, size: 0.9 }, table: { z: 0.22 }, groom: { dx: 0, y: -28, z: 0.34, pose: 'sits' }, ...each(GUESTS, (i) => ({ dx: SEAT[i], y: -28, z: 0.35, face: i > 1 ? -1 : 1 })), ...each(row('faster', 2), (i) => ({ z: [0.12, 0.1][i] })), room: { z: 0.56 }, kappe: { dx: 24, y: -8, z: 0.2, size: 1.15 }, 'kappe/patch': { show: 0, size: 0.4 }, 'kappe/tear': { show: 0, size: 0.4 }, woman: { dx: -78, z: 0.28 }, needle: { dx: 10, y: -110, z: 0.18, size: 0.4, show: 0 },
   'sekk-gammel': { dx: 30, z: 0.2, size: 1.05 }, 'sekk-gammel/crack': { show: 0 }, 'sekk-gammel/burst-l': { show: 0 }, 'sekk-gammel/burst-r': { show: 0 }, 'sekk-ny': { dx: 30, z: 0.2, size: 1.05 }, vinflekk: { dx: 30, z: 0.21, size: 0.2, show: 0 }, ...each(DROPS, () => ({ z: 0.18, size: 1.2 })), man: { dx: -62, z: 0.24 }, world: { far: 0, bare: 1 }, sky: { is: 'evening' },
 };
 
