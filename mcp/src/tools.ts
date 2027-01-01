@@ -463,7 +463,7 @@ export function registerTools(server: McpServer): void {
       const s: string[] = [`# ${heading}${numbering.id && asked.chapter !== chapter ? ` (chapter ${chapter} in osnb, the numbering the notes are written for)` : ''}\n${chapterUrl(book, chapter, lang)}`];
       if (summary) s.push(`## Summary\n${summary}`);
       if (context) s.push(`## Context\n${context}`);
-      if (words.length) s.push(`## Key words\n${words.map((w) => `- **${w.word}**: ${w.explanation}${w.article ? ` [word id: ${w.article.id}]` : ''}`).join('\n')}`);
+      if (words.length) s.push(`## Key words\n${words.map((w) => `- **${w.word}**: ${w.explanation}${w.article ? ` [word id: ${w.article.id}]` : ''}${w.person ? ` [person id: ${w.person.id}]` : ''}`).join('\n')}`);
       if (persons.length) {
         s.push(`## People (details: get_person with the id)\n${persons.map((x) => `- ${x.name} — ${x.title} [id: ${x.id}]`).join('\n')}`);
       }

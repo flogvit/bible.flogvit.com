@@ -408,7 +408,7 @@ export const API_OPERATIONS: ApiOperation[] = [
     method: 'get',
     tag: 'Study content',
     summary: 'The articles of the Bible dictionary',
-    description: 'In the language asked for, or the nearest one they are written in. Empty in a language that has none yet. `/api/important-words` names the article a word leads to.',
+    description: 'In the language asked for, or the nearest one they are written in. Empty in a language that has none yet. `/api/important-words` names the article, or the person, a word leads to.',
     lang: true,
     responses: { 200: 'The articles, under `articles`.', 500: SERVER_ERROR },
     prove: { url: '/api/dictionary', forventet: [200] },

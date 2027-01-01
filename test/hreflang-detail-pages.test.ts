@@ -140,6 +140,7 @@ const FAST_ADRESSE: Record<string, string> = {
   // Who lived at the same time (#486): the times are in the code.
   '/tidslinje/samtidige/:era': '/tidslinje/samtidige/judges',
   '/personer/side/:page': '/personer/side/2',
+  '/viktige-ord/bokstav/:letter': '/viktige-ord/bokstav/P',
   '/personer/rolle/:role': '/personer/rolle/dommer',
   '/personer/rolle/:role/side/:page': '/personer/rolle/konge/side/2',
   '/historier/kategori/:part': '/historier/kategori/skapelsen',

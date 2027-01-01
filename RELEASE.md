@@ -10,6 +10,12 @@
 **Behind the scenes**
 - The open API for the catalogue takes `q`, `book` and `language`, and says the language and the books of each entry.
 
+## 2027-01-01 — A way to every word in the dictionary
+
+**Polish**
+- The list of important words has a search and a row of letters, and begins with the words most used in the chapters.
+- An important word that is a person leads to the page of that person.
+
 ## 2027-01-01 — Every chapter says which verse its drawing is from
 
 **Polish**
