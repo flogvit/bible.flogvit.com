@@ -91,11 +91,11 @@ the pictures hears what the timeline says about the stop. Everywhere else the gu
 | `y` | up from the ground (minus) |
 | `z` | how far ahead: 0 is where the reader stands, 1 is the next stop. It gives the size too. Below 0 is behind the reader, and fades: what stands closer than the rest is at 0 with `y` a little down |
 | `up`, `fall` | 1 stands and 0 lies folded; `fall: 1` has fallen towards the reader |
-| `turn`, `size`, `wide`, `face`, `show` | degrees, times as large, times as wide, `-1` looks the other way, 0–1 |
+| `turn`, `size`, `wide`, `tall`, `face`, `show` | degrees, times as large, times as wide, times as tall, `-1` looks the other way, 0–1 |
 | `pose` | one of the ways it is drawn. `walks` and `runs` go up and down, on one leg and then the other if there are drawings of both (`walks1`, `walks2`) |
 | `steps`, `jumps`, `sways` | 1 walks, so many points up and down, so many degrees in the wind |
 
-A limb is `josva/head`, and has `x`, `y`, `turn`, `size`, `wide`, `show` and `sways`. `first` is what
+A limb is `josva/head`, and has `x`, `y`, `turn`, `size`, `wide`, `tall`, `show` and `sways` (`dx` is the same as `x` there). `first` is what
 each is before anything has been said. `moves()` is for what goes on all the time (breath, wind) and
 what is too quick for a list (steps, a sling).
 
