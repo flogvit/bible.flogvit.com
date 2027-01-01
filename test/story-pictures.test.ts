@@ -177,7 +177,10 @@ describe('on the pages', () => {
 
   test('the page of a day, of a Sunday without a name and of a parallel has the picture in the band', async () => {
     const readings = await getReadingTextsWithSlots('nb');
-    const sunday = (await Promise.all(readings.map(async (r) => ((await churchDayOn(r.date)) ? null : r)))).find((r) => r !== null)!;
+    const sundays = (await Promise.all(readings.map(async (r) => ((await churchDayOn(r.date)) ? [] : [r])))).flat();
+    // Those of the years to come too: the list goes on by itself at New Year.
+    expect(sundays.filter((r) => !scenePicture('readings', pictureOf({ readings: [r] }).id)).map(({ date, name }) => `${date} ${name}`)).toEqual([]);
+    const sunday = sundays[0]!;
     for (const [path, kind, id] of [
       ['/nb/dager/julaften', 'days', 'julaften'],
       [`/nb/lesetekster/${sunday.date}`, pictureOf({ readings: [sunday] }).kind, pictureOf({ readings: [sunday] }).id],
