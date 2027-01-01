@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-02 — What the confessions build on a verse, and what they say about one subject
+
+**New features**
+- At a verse, and in the panel beside a chapter, is a row with the confessions that refer to it: what they say there, and the way to the very sentence. At Matthew 28:19 they stand one after another, from the Nicene Creed to the Pentecostals.
+- One subject at a time, from baptism and the Lord's Supper to the Ten Commandments and free will: what each confession says about it in its own words, the oldest first, with the verses it builds on. The subjects are on the page of the confessions, and the themes lead to them.
+
 ## 2027-01-02 — The Catholic and Orthodox confessions
 
 **New features**

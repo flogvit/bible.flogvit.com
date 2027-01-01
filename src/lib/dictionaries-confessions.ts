@@ -74,6 +74,13 @@ export const CONFESSIONS_EN = {
   "conf.about.ekteskapet": "Marriage",
   "conf.about.klosterliv": "Monastic life",
   "conf.more": "The rest of what it says",
+  "conf.subjects": "By subject",
+  "conf.aboutTitle": "{subject}: what the confessions say",
+  "conf.aboutMeta": "What {n} confessions say about the same thing: {subject}. In their own words, and with the Bible verses they build on.",
+  "conf.aboutLead": "In their own words, the oldest first.",
+  "conf.nextSubject": "The next subject",
+  "conf.onTheme": "What the confessions say",
+  "conf.also": "Also",
 };
 
 type Dict = Record<keyof typeof CONFESSIONS_EN, string>;
@@ -151,6 +158,13 @@ const nb: Dict = {
   "conf.about.ekteskapet": "Ekteskapet",
   "conf.about.klosterliv": "Klosterlivet",
   "conf.more": "Resten av det den sier",
+  "conf.subjects": "Emne for emne",
+  "conf.aboutTitle": "{subject}: hva bekjennelsene sier",
+  "conf.aboutMeta": "Hva {n} bekjennelser sier om det samme: {subject}. Med deres egne ord, og med bibelversene de bygger på.",
+  "conf.aboutLead": "Med deres egne ord, den eldste først.",
+  "conf.nextSubject": "Det neste emnet",
+  "conf.onTheme": "Hva bekjennelsene sier",
+  "conf.also": "Også",
 };
 
 const nn: Dict = {
@@ -226,6 +240,13 @@ const nn: Dict = {
   "conf.about.ekteskapet": "Ekteskapet",
   "conf.about.klosterliv": "Klosterlivet",
   "conf.more": "Resten av det ho seier",
+  "conf.subjects": "Emne for emne",
+  "conf.aboutTitle": "{subject}: kva vedkjenningane seier",
+  "conf.aboutMeta": "Kva {n} vedkjenningar seier om det same: {subject}. Med deira eigne ord, og med bibelversa dei byggjer på.",
+  "conf.aboutLead": "Med deira eigne ord, den eldste først.",
+  "conf.nextSubject": "Det neste emnet",
+  "conf.onTheme": "Kva vedkjenningane seier",
+  "conf.also": "Også",
 };
 
 const sv: Dict = {
@@ -301,6 +322,13 @@ const sv: Dict = {
   "conf.about.ekteskapet": "Äktenskapet",
   "conf.about.klosterliv": "Klosterlivet",
   "conf.more": "Resten av vad den säger",
+  "conf.subjects": "Ämne för ämne",
+  "conf.aboutTitle": "{subject}: vad bekännelserna säger",
+  "conf.aboutMeta": "Vad {n} bekännelser säger om samma sak: {subject}. Med deras egna ord och med bibelverserna de bygger på.",
+  "conf.aboutLead": "Med deras egna ord, den äldsta först.",
+  "conf.nextSubject": "Nästa ämne",
+  "conf.onTheme": "Vad bekännelserna säger",
+  "conf.also": "Även",
 };
 
 const fr: Dict = {
@@ -376,6 +404,13 @@ const fr: Dict = {
   "conf.about.ekteskapet": "Le mariage",
   "conf.about.klosterliv": "La vie monastique",
   "conf.more": "La suite de ce qu’elle dit",
+  "conf.subjects": "Sujet par sujet",
+  "conf.aboutTitle": "{subject} : ce que disent les confessions de foi",
+  "conf.aboutMeta": "Ce que {n} confessions de foi disent du même sujet : {subject}. Avec leurs propres mots et les versets sur lesquels elles s’appuient.",
+  "conf.aboutLead": "Avec leurs propres mots, la plus ancienne d’abord.",
+  "conf.nextSubject": "Le sujet suivant",
+  "conf.onTheme": "Ce que disent les confessions de foi",
+  "conf.also": "Aussi",
 };
 
 const es: Dict = {
@@ -451,6 +486,13 @@ const es: Dict = {
   "conf.about.ekteskapet": "El matrimonio",
   "conf.about.klosterliv": "La vida monástica",
   "conf.more": "El resto de lo que dice",
+  "conf.subjects": "Tema por tema",
+  "conf.aboutTitle": "{subject}: lo que dicen las confesiones",
+  "conf.aboutMeta": "Lo que dicen {n} confesiones sobre lo mismo: {subject}. Con sus propias palabras y con los versículos en los que se basan.",
+  "conf.aboutLead": "Con sus propias palabras, la más antigua primero.",
+  "conf.nextSubject": "El tema siguiente",
+  "conf.onTheme": "Lo que dicen las confesiones",
+  "conf.also": "También",
 };
 
 const fi: Dict = {
@@ -526,6 +568,13 @@ const fi: Dict = {
   "conf.about.ekteskapet": "Avioliitto",
   "conf.about.klosterliv": "Luostarielämä",
   "conf.more": "Loput siitä, mitä se sanoo",
+  "conf.subjects": "Aihe kerrallaan",
+  "conf.aboutTitle": "{subject}: mitä tunnustukset sanovat",
+  "conf.aboutMeta": "Mitä {n} tunnustusta sanoo samasta asiasta: {subject}. Omin sanoin, ja mukana jakeet, joihin ne nojaavat.",
+  "conf.aboutLead": "Omin sanoin, vanhin ensin.",
+  "conf.nextSubject": "Seuraava aihe",
+  "conf.onTheme": "Mitä tunnustukset sanovat",
+  "conf.also": "Myös",
 };
 
 const de: Dict = {
@@ -601,6 +650,13 @@ const de: Dict = {
   "conf.about.ekteskapet": "Die Ehe",
   "conf.about.klosterliv": "Das Klosterleben",
   "conf.more": "Der Rest dessen, was es sagt",
+  "conf.subjects": "Thema für Thema",
+  "conf.aboutTitle": "{subject}: was die Bekenntnisse sagen",
+  "conf.aboutMeta": "Was {n} Bekenntnisse über dasselbe sagen: {subject}. Mit ihren eigenen Worten und mit den Bibelversen, auf die sie sich stützen.",
+  "conf.aboutLead": "Mit ihren eigenen Worten, das älteste zuerst.",
+  "conf.nextSubject": "Das nächste Thema",
+  "conf.onTheme": "Was die Bekenntnisse sagen",
+  "conf.also": "Auch",
 };
 
 export const CONFESSIONS_DICTS = { nb, nn, sv, fr, es, fi, de };

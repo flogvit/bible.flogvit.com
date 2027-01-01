@@ -46,6 +46,7 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/bekjennelser', name: 'the confessions of the churches' },
   { path: '/bekjennelser/nikensk', name: 'one confession' },
   { path: '/bekjennelser/side-om-side', name: 'the confessions side by side' },
+  { path: '/bekjennelser/om/gud', name: 'what the confessions say about one subject' },
   { path: '/historier', name: 'historier' },
   { path: '/tidslinje', name: 'tidslinje' },
   { path: '/abonnement', name: 'the subscription' },

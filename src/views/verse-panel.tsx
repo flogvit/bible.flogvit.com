@@ -10,10 +10,12 @@
 
 import { langDir, type Prophecy, type Reference, type Verse, type Word4Word } from '../lib/bible.ts';
 import { lhref, tEnum, type Translator } from '../lib/i18n.ts';
+import type { citedOn } from '../lib/confessions.ts';
 import type { Film } from '../lib/films.ts';
 import type { Song } from '../lib/songs.ts';
 import { verseRefLabel, verseRefMarks } from '../lib/verse-ref-label.ts';
 import { workHref, type WorkRef } from '../lib/works.ts';
+import { CitedOnVerse, confessionNames } from './cited.tsx';
 import { DrillLabel, DrillRow } from './felles.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { InlineRefs } from './inline-refs.tsx';
@@ -35,6 +37,8 @@ export interface VerseDetails {
   works: WorkRef[];
   songs: Song[];
   films: Film[];
+  /** What the confessions of the churches build on the verse (#675). */
+  confessions: Awaited<ReturnType<typeof citedOn>>;
   /** The commentary's part for this verse, per work. */
   commentary: { work: string; title: string; range: string; href: string }[];
 }
@@ -170,6 +174,12 @@ export function VerseRows({ data, bookId, hebrew, lang, t }: { data: VerseDetail
               )}
             </div>
           ))}
+        </DrillRow>
+      )}
+
+      {data.confessions.length > 0 && (
+        <DrillRow id="confessions" title={t('conf.name')} count={data.confessions.length} line={confessionNames(data.confessions).join(' · ')}>
+          <CitedOnVerse cited={data.confessions} t={t} />
         </DrillRow>
       )}
 

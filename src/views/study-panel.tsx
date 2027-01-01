@@ -7,6 +7,7 @@
 import type { GospelParallel, ImportantWord, Prophecy, TimelineEvent } from '../lib/bible.ts';
 import { bookName, GOSPELS, gospelName, type BookInfo } from '../lib/books-data.ts';
 import type { CommentaryForChapter } from '../lib/commentary-data.ts';
+import { CONFESSIONS_PATH } from '../lib/confessions-path.ts';
 import { fmtDate, lhref, tEnum, type Translator } from '../lib/i18n.ts';
 import type { Film } from '../lib/films.ts';
 import type { Song } from '../lib/songs.ts';
@@ -15,6 +16,7 @@ import { verseRefLabel, verseRefName } from '../lib/verse-ref-label.ts';
 import type { PersonRow } from '../lib/study-lists.ts';
 import type { WorkRef } from '../lib/works.ts';
 import { CommentaryBookIntros, CommentaryPanel, commentaryCount, commentaryPath } from './commentary.tsx';
+import { CitedOnChapter, type CitedPlaces } from './cited.tsx';
 import { DrillRow } from './felles.tsx';
 import { FigureButtons } from './figures.tsx';
 import { Icon } from './icons.tsx';
@@ -44,6 +46,8 @@ export interface StudyData {
   chapterWorks: WorkRef[];
   songs: Song[];
   films: Film[];
+  /** What the confessions of the churches build on the chapter (#675). */
+  confessions: CitedPlaces;
   /** Who is in the chapter, the most important first. */
   cast: PersonRow[];
   commentary: CommentaryForChapter[];
@@ -290,6 +294,13 @@ export function StudyPanel({ data, book, chapter, t }: { data: StudyData; book: 
               ))}
             </ul>
             <AllLink href="/profetier">{allOf(t, t('nav.prophecies'))}</AllLink>
+          </DrillRow>
+        )}
+
+        {data.confessions.length > 0 && (
+          <DrillRow id="bekjennelser" title={t('conf.name')} count={data.confessions.length} line={names(data.confessions.map((c) => c.title))}>
+            <CitedOnChapter confessions={data.confessions} verseList={verseList} t={t} />
+            <AllLink href={CONFESSIONS_PATH}>{allOf(t, t('conf.name'))}</AllLink>
           </DrillRow>
         )}
 
