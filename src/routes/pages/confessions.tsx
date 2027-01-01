@@ -149,7 +149,7 @@ function Verses({ texts }: { texts: Passage[] }) {
   const t = tCtx();
   return (
     <details class="cf-verses">
-      <summary><span class="sr-only">{t('conf.verses')}: </span>{texts.map((p) => verseListLabel(p.bookId, p.verses[0]!.chapter, p.verses.map((v) => v.verse))).join(' · ')}</summary>
+      <summary><span class="sr-only">{t('conf.verses')}: </span>{texts.map((p) => verseListLabel(p.bookId, p.verses[0]!.chapter, p.verses.map((v) => v.verse)).replaceAll(' ', '\u00a0')).join(' · ')}</summary>
       {texts.map((passage) => <PassageText passage={passage} />)}
     </details>
   );

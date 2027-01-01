@@ -1,5 +1,11 @@
 # Release notes
 
+## 2027-01-01 — The Westminster Shorter Catechism
+
+**New features**
+- The first confession of the Reformed churches: the Westminster Shorter Catechism of 1647, all 107 questions and answers in the language of today, in Bokmål, Nynorsk and English, with Bible verses at each answer, the English of the 1640s at the foot, and the story of how it came to be.
+- Side by side has two new subjects: God's plan and choice, and Scripture.
+
 ## 2027-01-01 — The Augsburg Confession
 
 **New features**
