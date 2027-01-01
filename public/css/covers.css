@@ -161,6 +161,11 @@
 .band-open.band-chapter .band-drawn { max-width: calc(100% - 84px); }
 .band-chapter .band-drawn a { background: color-mix(in srgb, var(--d0) 55%, var(--a)); }
 .band-open.band-chapter .band-side { margin-top: auto; }
+/* On a phone the band gives up some of its air for it: the text comes first. */
+@media (max-width: 68.74em) {
+  .band-chapter:not(.band-open) .band-in:has(.band-drawn) { padding: 11px 20px 7px; }
+  .band-chapter:not(.band-open) .band-drawn { margin-top: 5px; }
+}
 @media (min-width: 68.75em) {
   .band-chapter:not(.band-open) .band-side { position: absolute; top: 50%; right: 412px; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; transform: translateY(-50%); }
   .band-chapter[data-len] .band-drawn { max-width: none; }
