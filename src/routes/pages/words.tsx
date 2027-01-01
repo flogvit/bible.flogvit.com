@@ -3,7 +3,7 @@
 
 import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
-import { getDictionaryArticle, getDictionaryList, getMostUsedWords, getThemeByName, themeTitle } from '../../lib/bible.ts';
+import { getDictionaryArticle, getDictionaryList, getMostUsedWords, getThemeByName, themeTitle, type DictionaryData } from '../../lib/bible.ts';
 import { mostIn, PAGE_BOOK } from '../../lib/covers.ts';
 import { currentIntlTag, layoutProps, lhref, tEnum, tFor } from '../../lib/i18n.ts';
 import { currentContentLanguage, originalScriptLang } from '../../lib/lang.ts';
@@ -19,6 +19,13 @@ import { Layout } from '../../views/layout.tsx';
 import { SearchField } from '../../views/search-field.tsx';
 
 const r = new Hono<AppEnv>();
+
+/** The title inside a sentence: «pakt», but «Sion». The article itself says which, by how it writes the word. */
+function inSentence({ title, introduction, sections }: DictionaryData): string {
+  const small = title.charAt(0).toLocaleLowerCase(currentIntlTag()) + title.slice(1);
+  const text = ` ${[introduction, ...sections.map((s) => s.description)].join(' ')}`;
+  return new RegExp(`(?<!\\p{L})${small.split(' ')[0]!.replace(/[^\p{L}]/gu, '.')}(?!\\p{L})`, 'u').test(text) ? small : title;
+}
 
 /** How many stand on the first page, before a letter or a search is chosen. */
 const MOST_USED = 40;
@@ -77,7 +84,7 @@ r.get(`${WORDS_PATH}/:id`, async (c) => {
     <Layout {...layoutProps(c)}
       {...banded({ book, title: data.title, open: true, back: { href: WORDS_PATH, label: t('rd.keyWords') } })}
       locales={(await languageScopedPaths()).get(`${WORDS_PATH}/${article.id}`)}
-      wide title={`${article.language === currentContentLanguage() ? t('words.question', { word: data.title.toLocaleLowerCase(currentIntlTag()) }) : data.title} — FLOGVIT.bible`}
+      wide title={`${article.language === currentContentLanguage() ? t('words.question', { word: inSentence(data) }) : data.title} — FLOGVIT.bible`}
       description={metaText(data.introduction)} styles={DETAIL_STYLES} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-head">

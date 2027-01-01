@@ -29,6 +29,7 @@ afterAll(async () => {
   server?.stop(true);
 }, 30_000);
 
+const escape = (s: string) => s.replaceAll("'", '&#39;');
 const html = async (path: string) => {
   const res = await app.request(path);
   expect(`${path} ${res.status}`).toBe(`${path} 200`);
@@ -48,10 +49,15 @@ describe('the pages', () => {
     for (const { id, title } of articles.filter((_, i) => i % Math.ceil(articles.length / 30) === 0)) {
       expect(first + list).toContain(`href="/nb${WORDS_PATH}/${id}"`);
       const one = await html(`/nb${WORDS_PATH}/${id}`);
-      expect(one).toContain(`<title>Hva betyr ${title.toLowerCase()} i Bibelen?`);
+      expect(one.toLowerCase()).toContain(`<title>hva betyr ${escape(title.toLowerCase())} i bibelen?`);
       expect(one).toMatch(/<bdi lang="(he|el)">/);
       expect(one.split('class="dt-passage"').length).toBeGreaterThan(3);
     }
+  });
+
+  test('a name keeps its capital letter in the title, and a word does not', async () => {
+    expect(await html(`/nb${WORDS_PATH}/sion`)).toContain('<title>Hva betyr Sion i Bibelen?');
+    expect(await html(`/nb${WORDS_PATH}/pakt`)).toContain('<title>Hva betyr pakt i Bibelen?');
   });
 
   test('the list is short until a letter or a search is chosen', async () => {

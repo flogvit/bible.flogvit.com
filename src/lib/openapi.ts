@@ -841,7 +841,7 @@ export const API_OPERATIONS: ApiOperation[] = [
       'copy was made from (0 for none), and `base`, its content. When the server has a newer ' +
       'version, only the difference between `base` and `data` is put on top of it, and the result ' +
       'is returned with its own `updatedAt`. `unanswered` lists the `updatedAt` of your earlier ' +
-      'pushes that got no answer. Without `baseUpdatedAt` the newest value replaces the whole. ' +
+      'pushes that got no answer; give your singletons even numbers, since the ones the server makes are odd. Without `baseUpdatedAt` the newest value replaces the whole. ' +
       'Deleting one (`data: null`) requires `baseUpdatedAt`; a deletion of a version you never saw ' +
       'is refused and the server copy is returned. Rate limit: 30 requests per minute.',
     auth: 'plus',

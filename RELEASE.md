@@ -6,6 +6,16 @@
 - The list of important words has a search and a row of letters, and begins with the words most used in the chapters.
 - An important word that is a person leads to the page of that person.
 
+## 2027-01-01 — Topics kept when you leave a page at once
+
+**Bug fixes**
+- On a new device, or after being offline, topics and settings from your other devices could be lost if you left the page in the very moment the first change was being saved. They are kept now.
+
+## 2027-01-01 — The dictionary in your manuscripts
+
+**New features**
+- Put an article of the Bible dictionary into a manuscript or a reading plan: find the word under "Words", and it becomes a card that leads to the article.
+
 ## 2027-01-01 — The translation you choose stays
 
 **Bug fixes**

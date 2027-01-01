@@ -3,7 +3,7 @@
 // mentions it is left out. The kinds are those in public/js/content-refs.js.
 
 import {
-  getAllDays, getGospelParallels, getAllNumberSymbolism, getAllPersonsData, getAllReadingPlansList, getAllStories, getAllThemes, getBibleTimeline,
+  getAllDays, getDictionaryList, getGospelParallels, getAllNumberSymbolism, getAllPersonsData, getAllReadingPlansList, getAllStories, getAllThemes, getBibleTimeline,
   getImportantWordsNamed, getProphecies, themeTitle, type DayData, type NumberSymbolismData,
 } from './bible.ts';
 import { booksData, bookName } from './books-data.ts';
@@ -16,7 +16,8 @@ import { parseStandardRef } from './standard-ref-parser.ts';
 import { verseRefName } from './verse-ref-label.ts';
 import { walkWords } from './walk-words.ts';
 
-export interface ContentHit { kind: string; id: string; title: string; line: string }
+/** `plain`: an important word without an article. It has no page, and goes in as its explanation. */
+export interface ContentHit { kind: string; id: string; title: string; line: string; plain?: true }
 
 /** Of each kind, when all are asked for; and of one, when it alone is. */
 const PER_KIND = 5;
@@ -28,14 +29,15 @@ const short = (line: string) => (line.length <= LINE ? line : `${line.slice(0, L
 
 /** Every name there is in this language, in the order each kind is shown on its own page. */
 const names = (): Promise<ContentHit[]> => remembered(`content-names/${currentLocale()}/${currentContentLanguage()}`, async () => {
-  const [persons, stories, themes, days, prophecies, parallels, numbers, plans, { periods, events }, { stops }] = await Promise.all([
+  const [persons, stories, themes, days, prophecies, parallels, numbers, plans, { periods, events }, { stops }, articles] = await Promise.all([
     getAllPersonsData(), getAllStories(), getAllThemes(), getAllDays(), getProphecies(), getGospelParallels(), getAllNumberSymbolism(), getAllReadingPlansList(),
-    getBibleTimeline(), walkWords(tCtx()),
+    getBibleTimeline(), walkWords(tCtx()), getDictionaryList(),
   ]);
   return [
     persons.map((p) => ({ kind: 'person', id: p.id, title: p.name, line: p.title })).sort((a, b) => a.title.localeCompare(b.title, currentLocale())),
     stories.map((s) => ({ kind: 'historie', id: s.slug, title: s.title, line: s.description ?? '' })),
     themes.map((s) => ({ kind: 'tema', id: s.name, title: themeTitle(s).split(' - ')[0]!, line: '' })),
+    articles.map((a) => ({ kind: 'ord', id: a.id, title: a.title, line: a.introduction })).sort((a, b) => a.title.localeCompare(b.title, currentLocale())),
     atlas(currentLocale()).places.map(([id, name]) => ({ kind: 'kart', id: `all/${id}`, title: name, line: '' })),
     periods.flatMap((period) => [
       { kind: 'tid', id: period.id, title: period.name, line: period.description ?? '' },
@@ -72,7 +74,9 @@ export async function searchContent(written: string, kind?: string): Promise<Con
   const isAsked = (one: string) => !kind || one === kind;
   if (!query) return kind ? (await names()).filter((hit) => hit.kind === kind).slice(0, MOST) : [];
   const [named, words] = await Promise.all([names(), isAsked('ord') ? getImportantWordsNamed(written) : []]);
-  const near = [...named, ...words.map((w) => ({ kind: 'ord', id: w.word, title: w.word, line: w.explanation }))]
+  const articles = new Set(named.filter((hit) => hit.kind === 'ord').map((hit) => searchFold(hit.title)));
+  const explained = words.filter((w) => !articles.has(searchFold(w.word))).map((w): ContentHit => ({ kind: 'ord', id: w.word, title: w.word, line: w.explanation, plain: true }));
+  const near = [...named, ...explained]
     // Of a number the number itself, not every name with the digit in it.
     .filter((hit) => isAsked(hit.kind) && (hit.kind !== 'tall' || hit.id === query))
     .map((hit) => ({ hit, near: nearness(hit.title, query) }))
