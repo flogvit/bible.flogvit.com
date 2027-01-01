@@ -693,7 +693,7 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     z-index: 500;
-    padding: 14px max(20px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left));
+    padding: 14px max(20px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left));
   }
   /* The menu is open: the button closes it. */
   .mobile-menu[open] .hamburger { background: transparent; }
@@ -717,7 +717,7 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    min-height: 58px;
+    min-height: 50px;
     margin-top: 10px;
     padding: 0 12px 0 15px;
     border: 1px solid var(--line);
@@ -735,9 +735,9 @@ a.fvmenu-item:hover { background: color-mix(in oklab, var(--ink) 6%, var(--surfa
   /* One column when the text is large. */
   .menu-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 100%), 1fr)); gap: 0 14px; margin: 0; padding: 0; list-style: none; }
   .menu-links a { display: flex; align-items: center; min-height: 44px; font-size: 1.0625rem; font-weight: 500; line-height: 1.2; color: var(--ink); hyphens: auto; overflow-wrap: anywhere; }
-  .menu-tiles { grid-template-columns: repeat(auto-fill, minmax(min(9.6rem, 100%), 1fr)); gap: 6px; margin: 6px -6px 0; }
-  .menu-tiles a { gap: 12px; min-height: 46px; padding: 3px 6px 3px 8px; box-sizing: border-box; height: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 0.96875rem; font-weight: 600; }
-  .menu-tiles .cover-small { width: 28px; height: 38px; }
+  .menu-tiles { grid-template-columns: repeat(auto-fill, minmax(min(9.6rem, 100%), 1fr)); gap: 4px 6px; margin: 6px -6px 0; }
+  .menu-tiles a { gap: 12px; min-height: 44px; padding: 3px 6px 3px 8px; box-sizing: border-box; height: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 0.96875rem; font-weight: 600; }
+  .menu-tiles .cover-small { width: 26px; height: 36px; }
 }
 
 /* A phone has room for the header in one row in every language when the login is

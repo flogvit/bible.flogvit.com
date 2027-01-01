@@ -6,7 +6,7 @@ import { initBooks } from '../src/lib/bible.ts';
 import { getConfessions, SUBJECTS } from '../src/lib/confessions.ts';
 import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH } from '../src/lib/confessions-path.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
-import { languageScopedPaths } from '../src/lib/sitemap-paths.ts';
+import { languageScopedPaths, studyPaths } from '../src/lib/sitemap-paths.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { startServer } from './test-server.ts';
@@ -88,7 +88,7 @@ describe('the ways to them', () => {
   });
 
   test('the sitemaps have each of them in the languages it is written in', async () => {
-    const scoped = await languageScopedPaths();
+    const scoped = new Map([...(await languageScopedPaths()), ...(await studyPaths())]);
     for (const path of [CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, ...(await getConfessions('nb')).map((c) => `${CONFESSIONS_PATH}/${c.id}`)]) {
       expect(`${path} ${[...(scoped.get(path) ?? [])].sort()}`).toBe(`${path} ${[...CONFESSIONS_LOCALES].sort()}`);
     }

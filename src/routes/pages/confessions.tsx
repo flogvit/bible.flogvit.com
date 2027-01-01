@@ -4,7 +4,7 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { getConfessions, SUBJECTS, type Confession, type ConfessionPart } from '../../lib/confessions.ts';
-import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH } from '../../lib/confessions-path.ts';
+import { CONFESSIONS_PATH, SIDE_BY_SIDE_PATH } from '../../lib/confessions-path.ts';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { relFor } from '../../lib/crawl.ts';
 import { layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
@@ -23,7 +23,7 @@ r.get(CONFESSIONS_PATH, async (c) => {
   const t = tFor(c);
   const all = await getConfessions();
   return c.html(
-    <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.confessions, title: t('conf.name'), sub: t('conf.sub') })} locales={CONFESSIONS_LOCALES}
+    <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.confessions, title: t('conf.name'), sub: t('conf.sub') })}
       wide title={`${t('conf.title')} — FLOGVIT.bible`} description={t('conf.meta')} styles={[FELLES_CSS, CSS]} scripts={[FELLES_JS]}>
       <div class="fl-page">
         <p class="cf-lead">{t('conf.lead')}</p>
@@ -77,7 +77,7 @@ r.get(SIDE_BY_SIDE_PATH, async (c) => {
   const foreign = chosen[0]?.language !== layoutProps(c).locale;
 
   return c.html(
-    <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.confessions, title: t('conf.side'), back: { href: CONFESSIONS_PATH, label: t('conf.name') } })} locales={CONFESSIONS_LOCALES}
+    <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.confessions, title: t('conf.side'), back: { href: CONFESSIONS_PATH, label: t('conf.name') } })}
       wide noindex={asked.length > 0} title={`${t('conf.title')}: ${t('conf.side').toLocaleLowerCase()} — FLOGVIT.bible`} description={t('conf.sideMeta')} styles={[FELLES_CSS, CSS]} scripts={[FELLES_JS]}>
       <div class="cf-page" style={`--cf-n: ${chosen.length}`}>
         <nav class="fl-chips cf-choose" aria-label={t('conf.choose')}>
@@ -130,7 +130,7 @@ r.get(`${CONFESSIONS_PATH}/:id`, async (c) => {
 
   return c.html(
     <Layout {...layoutProps(c)}
-      {...banded({ book: PAGE_BOOK.confessions, title: one.title, open: true, back: { href: CONFESSIONS_PATH, label: t('conf.name') } })} locales={CONFESSIONS_LOCALES}
+      {...banded({ book: PAGE_BOOK.confessions, title: one.title, open: true, back: { href: CONFESSIONS_PATH, label: t('conf.name') } })}
       wide title={`${t('conf.pageTitle', { title: one.title })} — FLOGVIT.bible`} description={t('conf.oneMeta', { title: one.title })} styles={[...DETAIL_STYLES, CSS]} scripts={DETAIL_SCRIPTS}>
       <div class="dt-page">
         <div class="dt-head">

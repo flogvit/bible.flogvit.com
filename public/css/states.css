@@ -7,7 +7,7 @@
   /* Words: a line under them, and a thicker one when they had a line. */
   :is(main, footer, .doc-page) a:not([class]):hover,
   :is(.fl-link, .inline-ref, .ins-footer-link, .fig-where, .stat-word, .band-back, .walk-up, .song-link, .footnotes-toggle, .hy-tel, .set-reset, .rd-contribute, .rd-all-books, .fvmenu-product, .fv-brand, .fv-product, .fvmenu-summary, .contrib-ref-remove, .fl-passage-ref, .fl-verse-num, .fl-more, .film-play, .fl-item-ref, .walk-ref, .sr-browse, .text-context-link, .plus-cta-link, .plus-cta-close):hover,
-  :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar) > summary:hover,
+  :is(details.song-more, .cm-original, .contrib-freetext, .insights-panel, .hy-talk, .walk-periods, .rd-bar, .cf-verses) > summary:hover,
   .home-verse-ref button:hover,
   .rd-choose-one:hover,
   .fl-page-list a:hover {
@@ -19,8 +19,8 @@
   .home-heart:hover svg { stroke-width: 3.2; }
 
   /* Rows: the paper takes the colour of the page, and the small text gets a little stronger on it. */
-  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .fl-chip, .fl-action, .cmdk-trigger, .rd-mark-read):hover { --ink-2: color-mix(in srgb, var(--quiet) 76%, var(--ink)); }
-  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .ins-hit):hover,
+  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .fl-chip, .fl-action, .cmdk-trigger, .rd-mark-read, .cf-compare):hover { --ink-2: color-mix(in srgb, var(--quiet) 76%, var(--ink)); }
+  :is(.fl-row, .fl-group-head, .sr-row, .sr-best, .sr-tile, .sr-bar, .set-line, .fl-drill-head, .icon-btn, .account-chip, .nav-link, .rd-edition-button, .rd-text-button, .cmdk-row, .set-language > summary, .mv-get, .w4w-word, .stat-word-tab, .film-watch, .ins-hit, .cf-compare):hover,
   a.rd-step:hover,
   .rd-page .rd-cell:not([aria-current], .is-near):hover,
   .rd-page .verse-number:hover,

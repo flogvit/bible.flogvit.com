@@ -24,7 +24,7 @@ const PAGES = [
   { key: 'cmdk.newManuscript', to: '/manuskripter/ny', group: 'nav.manuscripts' },
   { key: 'nav.themes', to: '/temaer', group: 'menu.lookUp', k: 'C' },
   { key: 'rd.keyWords', to: '/viktige-ord', group: 'menu.lookUp', langs: ['nb', 'nn'] },
-  { key: 'conf.name', to: '/bekjennelser', group: 'menu.lookUp', langs: ['nb', 'nn', 'en'] },
+  { key: 'conf.name', to: '/bekjennelser', group: 'menu.lookUp', langs: ['en', 'nb', 'nn'] },
   { key: 'nav.stories', to: '/historier', group: 'menu.lookUp', k: 'B' },
   { key: 'pub.catalog', to: '/manuskripter/katalog', group: 'menu.lookUp' },
   { key: 'op.catalog', to: '/manuskripter/katalog/leseplaner', group: 'menu.lookUp' },

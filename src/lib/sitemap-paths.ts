@@ -106,9 +106,7 @@ export async function languageScopedPaths(): Promise<Map<string, readonly Locale
       if (date >= today) languages.set(date, (languages.get(date) ?? new Set()).add(language));
     }
   }
-  const study = await getStudyAddresses();
-  const words = study.filter(({ path }) => path.startsWith(`${WORDS_PATH}/`));
-  const confessions = study.filter(({ path }) => path.startsWith(`${CONFESSIONS_PATH}/`));
+  const words = (await getStudyAddresses()).filter(({ path }) => path.startsWith(`${WORDS_PATH}/`));
   return new Map<string, readonly Locale[]>([
     ...(words.length ? [[WORDS_PATH, localesWithContent(words.flatMap((w) => w.languages))] as const] : []),
     ...words.map((w) => [w.path, localesWithContent(w.languages)] as const),
@@ -116,12 +114,11 @@ export async function languageScopedPaths(): Promise<Map<string, readonly Locale
     [HOW_ARE_YOU_PATH, HOW_ARE_YOU_LOCALES],
     [CONFESSIONS_PATH, CONFESSIONS_LOCALES],
     [SIDE_BY_SIDE_PATH, CONFESSIONS_LOCALES],
-    ...confessions.map((one) => [one.path, CONFESSIONS_LOCALES.filter((l) => one.languages.includes(localeToContentLanguage(l)))] as const),
   ]);
 }
 
 /**
- * Every theme, person and story, under the languages it is written in (#502). The page
+ * Every theme, person, story and confession, under the languages it is written in (#502). The page
  * answers in the other languages too, with the English text: that is a help for the
  * reader who comes there, and a copy for a search engine.
  */

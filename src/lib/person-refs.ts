@@ -102,7 +102,7 @@ export interface ContentSource {
 }
 
 /**
- * Innholdstabellene som sveipes. Alle sju har `(id, language)` som entydig rad,
+ * Innholdstabellene som sveipes. Alle har `(id, language)` som entydig rad,
  * og det er den vi skriver tilbake på.
  *
  * Lista er BRED med vilje: sveipen koster én JSON-parse per rad ved deploy, og
@@ -112,6 +112,7 @@ export interface ContentSource {
 export const CONTENT_SOURCES: ContentSource[] = [
   { table: 'themes', column: 'content' },
   { table: 'dictionary_articles', column: 'content' },
+  { table: 'confessions', column: 'content' },
   { table: 'persons', column: 'content' },
   { table: 'chapter_insights', column: 'content' },
   { table: 'reading_plans', column: 'content' },
