@@ -398,6 +398,16 @@ describe('the real chapter page', () => {
 
     const cookie = `fv-prefs=${encodeURIComponent(JSON.stringify({ theme: 'dark', locale: 'de' }))}; x=1`;
     const visitor = { cookie, 'accept-language': 'de', referer: 'https://www.google.com/', 'user-agent': 'x' };
-    expect(await ask({ headers: visitor }, 'other.example')).toBe(filler);
+    // Other test files put an edition of their own in the same database for a moment, and the
+    // page lists the editions. So the visitor's page is held against one made before it and
+    // one made after it, in a moment when those two are the same.
+    let before = '', theirs = '', after = '-';
+    for (let round = 0; round < 5 && before !== after; round++) {
+      before = await ask();
+      theirs = await ask({ headers: visitor }, 'other.example');
+      after = await ask();
+    }
+    expect(after).toBe(before);
+    expect(theirs).toBe(before);
   });
 });
