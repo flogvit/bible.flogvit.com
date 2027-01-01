@@ -103,7 +103,7 @@ test('it waits until somebody has read it, and is then on its own shelf', async 
   expect(one.status).toBe(200);
   expect(await one.text()).toMatch(/Luk[a-z]* 1,5–25/);
   // The manuscripts, their page and the open API of the apps know nothing of it.
-  expect(await (await get('/nb/manuskripter/katalog')).text()).not.toContain(PLAN.name);
+  expect(await (await get('/nb/manuskripter/katalog?sprak=alle')).text()).not.toContain(PLAN.name);
   expect((await get(`/nb/manuskripter/katalog/${slug}`)).status).toBe(404);
   expect((await get(`/api/publications/catalog/${slug}`)).status).toBe(404);
   expect(await (await get('/api/publications/catalog')).text()).not.toContain(PLAN.name);

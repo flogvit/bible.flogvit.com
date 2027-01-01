@@ -26,6 +26,7 @@ const cleanup = async () => {
   await getSql()`DELETE FROM published_texts WHERE user_id = ${OWNER}`;
   await getSql()`DELETE FROM sync_items WHERE user_id = ${OWNER}`;
 };
+/** With the word of ours: the database is shared, and other test files fill the first page of it. */
 const html = async (path: string) => (await app.request(path)).text();
 const found = (body: string) => Object.entries(TEXTS).filter(([, { title }]) => body.includes(`>${title}<`)).map(([id]) => id);
 
@@ -46,16 +47,16 @@ afterAll(async () => {
 });
 
 test('the reader has what is in their language, and what does not say its own', async () => {
-  for (const locale of ['nb', 'nn']) expect(found(await html(`/${locale}${CATALOG}`))).toEqual(['nb', 'nn', 'silent']);
-  expect(found(await html(`/en${CATALOG}`))).toEqual(['en', 'silent']);
+  for (const locale of ['nb', 'nn']) expect(found(await html(`/${locale}${CATALOG}?q=vexolin`))).toEqual(['nb', 'nn', 'silent']);
+  expect(found(await html(`/en${CATALOG}?q=vexolin`))).toEqual(['en', 'silent']);
 });
 
 test('another language can be chosen, and all of them', async () => {
-  const english = await html(`/nb${CATALOG}?sprak=en`);
+  const english = await html(`/nb${CATALOG}?q=vexolin&sprak=en`);
   expect(found(english)).toEqual(['en', 'silent']);
   expect(english).toMatch(/<option value="en" selected/);
-  expect(found(await html(`/nb${CATALOG}?sprak=alle`))).toEqual(['nb', 'nn', 'en', 'silent']);
-  expect(found(await html(`/en${CATALOG}?sprak=nn`))).toEqual(['nb', 'nn', 'silent']);
+  expect(found(await html(`/nb${CATALOG}?q=vexolin&sprak=alle`))).toEqual(['nb', 'nn', 'en', 'silent']);
+  expect(found(await html(`/en${CATALOG}?q=vexolin&sprak=nn`))).toEqual(['nb', 'nn', 'silent']);
 });
 
 test('the two Norwegian ones are one choice, which stands first and is the page itself', async () => {
@@ -79,7 +80,6 @@ test('a search says what there is in other languages, and leads there', async ()
 test('with nothing in the language of the reader, all of it is there, and the page says so', async () => {
   const there = (await getSql()`SELECT DISTINCT language FROM published_texts`) as { language: string | null }[];
   const without = (['fi', 'fr', 'es', 'de', 'sv'] as const).find((l) => !there.some(({ language }) => language === l))!;
-  const body = await html(`/${without}${CATALOG}`);
-  expect(found(body)).toEqual(['nb', 'nn', 'en', 'silent']);
-  expect(body).toContain('cat-beyond');
+  expect(found(await html(`/${without}${CATALOG}?q=vexolin`))).toEqual(['nb', 'nn', 'en', 'silent']);
+  expect(await html(`/${without}${CATALOG}`)).toContain('cat-beyond');
 });

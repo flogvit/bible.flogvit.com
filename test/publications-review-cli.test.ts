@@ -168,7 +168,7 @@ describe('avgjørelsen', () => {
     const { code } = await cli('godkjenn', slug);
     expect(code).toBe(0);
     expect(await catalogStatus(slug)).toBe(200);
-    expect(await (await fetch(`${base}${L('/manuskripter/katalog')}`)).text()).toContain(TITLE);
+    expect(await (await fetch(`${base}${L('/manuskripter/katalog')}?sprak=alle`)).text()).toContain(TITLE);
   });
 
   test('en ukjent adresse kan ikke avgjøres', async () => {
