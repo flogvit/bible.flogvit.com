@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-01 — The important words are in the menu
+
+**Polish**
+- The list of important words is in the menu under «Look up», on the front page and in the quick search, in Norwegian.
+
 ## 2027-01-01 — The versions of a manuscript, and when you held it
 
 **New features**

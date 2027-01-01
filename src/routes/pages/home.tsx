@@ -24,6 +24,7 @@ import { churchDayPath, comingChurchDays, type ChurchDay } from '../../lib/churc
 import { readingPlace, readingTypeKey } from '../../lib/reading-text-enrich.ts';
 import { bookName, bookSpine, booksData, getBookInfoById, type BookInfo } from '../../lib/books-data.ts';
 import { verseRefLabel, verseRefMarks, verseRefName } from '../../lib/verse-ref-label.ts';
+import { WORDS_LOCALES, WORDS_PATH } from '../../lib/sitemap-paths.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { howAreYouTexts } from '../../lib/how-are-you.ts';
 import { AskRow, HOW_ARE_YOU_CSS } from '../../views/how-are-you.tsx';
@@ -37,6 +38,7 @@ const EXPLORE: [path: string, key: MessageKey, book: number][] = [
   ['/tidslinje', 'nav.timeline', PAGE_BOOK.timeline],
   ['/kart', 'fig.map', PAGE_BOOK.map],
   ['/temaer', 'nav.themes', PAGE_BOOK.themes],
+  [WORDS_PATH, 'rd.keyWords', PAGE_BOOK.words],
   ['/profetier', 'nav.prophecies', PAGE_BOOK.prophecies],
   ['/dager', 'nav.days', PAGE_BOOK.churchYear],
   ['/tall', 'nav.numbers', PAGE_BOOK.numbers],
@@ -276,7 +278,7 @@ r.get('/', async (c) => {
           <section>
             <h2>{t('home.explore')}</h2>
             <ul class="home-explore">
-              {EXPLORE.map(([path, key, book]) => (
+              {EXPLORE.filter(([path]) => path !== WORDS_PATH || WORDS_LOCALES.includes(currentLocale())).map(([path, key, book]) => (
                 <li>
                   <a href={lhref(path)} class={`book-${book}`}>
                     <CoverArt book={book} />

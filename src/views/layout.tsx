@@ -20,7 +20,8 @@ import { getContext } from 'hono/context-storage';
 import type { AppEnv } from '../lib/session.ts';
 import { ACCOUNT_URL, loginUrlHere } from '../lib/session.ts';
 import { DEFAULT_LOCALE, LOCALES, href, makeT, ogLocale, type Locale, type Translator, lhref } from '../lib/i18n.ts';
-import { tCtx, islandStrings, type MessageKey } from '../lib/i18n.ts';
+import { currentLocale, tCtx, islandStrings, type MessageKey } from '../lib/i18n.ts';
+import { WORDS_LOCALES, WORDS_PATH } from '../lib/sitemap-paths.ts';
 import { absoluteUrl } from '../lib/site-url.ts';
 import { assetUrl, importMap } from '../lib/static-cache.ts';
 import { buildId } from '../lib/build-id.ts';
@@ -39,7 +40,7 @@ const CHROME_ISLAND_KEYS = [
   'cmdk.newManuscript', 'cmdk.searchInText', 'cmdk.downloadBible', 'cmdk.accountSync',
   'cmdk.searchGroup', 'cmdk.clear', 's.clear',
   's.person', 's.story', 's.theme', 'ins.word', 's.greek', 's.hebrew', 'nav.mine', 'menu.lookUp', 'menu.site', 'nav.favorites', 'nav.topicsMine', 'nav.notes',
-  'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes',
+  'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes', 'rd.keyWords',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
   'nav.timeline', 'nav.readingTexts', 'nav.statistics', 'nav.translations',
   'pub.catalog', 'op.catalog', 'fig.map',
@@ -331,6 +332,7 @@ const menuGroups = (t: Translator): { label: string; links: { href: string; labe
     links: [
       { href: '/personer', book: PAGE_BOOK.persons, label: t('nav.persons') },
       { href: '/temaer', book: PAGE_BOOK.themes, label: t('nav.themes') },
+      ...(WORDS_LOCALES.includes(currentLocale()) ? [{ href: WORDS_PATH, book: PAGE_BOOK.words, label: t('rd.keyWords') }] : []),
       { href: '/historier', book: PAGE_BOOK.stories, label: t('nav.stories') },
       { href: '/tidslinje', book: PAGE_BOOK.timeline, label: t('nav.timeline') },
       { href: '/kart', book: PAGE_BOOK.map, label: t('fig.map') },

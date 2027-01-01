@@ -199,6 +199,7 @@
   .home-evening { margin: 12px 0 0 !important; padding: 2px 0 6px !important; overflow: visible; }
   .home-explore svg { right: -16px; width: 86px; height: 86px; }
   .home-explore { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 12px 0 0 !important; }
+  .home-explore > :nth-child(4n + 1):nth-last-child(2), .home-explore > :last-child:nth-child(4n + 2) { grid-column: span 2; }
 }
 @media (min-width: 68.75em) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .home-book:not([open]) summary:hover { transform: translateY(-3px) rotate(-1deg); }

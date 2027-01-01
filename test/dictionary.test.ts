@@ -6,7 +6,7 @@ import { getDictionaryList, getImportantWords, initBooks } from '../src/lib/bibl
 import { getSql } from '../src/lib/db.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import type { TopHit } from '../src/lib/search.ts';
-import { languageScopedPaths, WORDS_PATH } from '../src/lib/sitemap-paths.ts';
+import { languageScopedPaths, WORDS_LOCALES, WORDS_PATH } from '../src/lib/sitemap-paths.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { startServer } from './test-server.ts';
@@ -68,6 +68,15 @@ describe('the pages', () => {
     expect(await mapIn('hor-fjellet')).toContain('ad8027f');
     expect(await mapIn('hor-fjellet-i-nord')).toContain('a62fa2d');
     expect(await html(`/nb${WORDS_PATH}/gilead`)).toContain('data-open-atlas');
+  });
+
+  test('the menu, the front page and the quick search lead to the list in every language that has it, and in no other', async () => {
+    expect((await languageScopedPaths()).get(WORDS_PATH)).toEqual([...WORDS_LOCALES]);
+    for (const locale of LOCALES) {
+      const has = WORDS_LOCALES.includes(locale), links = (await html(`/${locale}`)).split(`href="/${locale}${WORDS_PATH}"`).length - 1;
+      expect(`${locale}: ${links}`).toBe(`${locale}: ${has ? 3 : 0}`); // the menu on a wide screen, the menu on a phone, and «explore»
+    }
+    expect(await Bun.file('public/js/cmdk.js').text()).toContain(`to: '${WORDS_PATH}', group: 'menu.lookUp', langs: ['${WORDS_LOCALES.join("', '")}']`);
   });
 
   test('the list is short until a letter or a search is chosen', async () => {
