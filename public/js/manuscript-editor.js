@@ -47,7 +47,10 @@ else {
   const { vers, ref } = Object.fromEntries(new URLSearchParams(location.search));
   const p = parseVerseListRef(vers);
   const book = p && refBooks.find((b) => b.slug === p.slug);
-  if (book) field.value = `${refTag(book, p.chapter, p.start, p.end)}\n\n`;
+  // A part of a verse comes as its words (verse-panel.js): the tag would show the whole verse.
+  const words = new URLSearchParams(location.hash.slice(1)).get('tekst');
+  if (words) field.value = `> ${words.replace(/[[\]\s]+/g, ' ').trim()}\n\n`;
+  else if (book) field.value = `${refTag(book, p.chapter, p.start, p.end)}\n\n`;
   else if (ref) field.value = `[ref:${ref.replace(/[[\]]/g, '')}]\n\n`;
   markSaved([field]); // A reload writes it again from the address.
 }

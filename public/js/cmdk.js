@@ -47,7 +47,7 @@ const PAGES = [
 }));
 
 /** What a hit is; a passage says it itself. */
-const KINDS = { person: 's.person', story: 's.story', theme: 's.theme', greek: 's.greek', hebrew: 's.hebrew' };
+const KINDS = { person: 's.person', story: 's.story', theme: 's.theme', word: 'ins.word', greek: 's.greek', hebrew: 's.hebrew' };
 
 let backdrop = null;
 let input = null;

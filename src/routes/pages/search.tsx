@@ -13,7 +13,7 @@ import { ScenePicture, SCENES_CSS, StoryPicture } from '../../views/story.tsx';
 import { ThemePicture } from '../../views/theme.tsx';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import {
-  defaultBibleForLanguage, getBibleEditions, getVerse, normalizeBibleId, searchDays, searchGospelParallels, searchImportantWords,
+  defaultBibleForLanguage, getBibleEditions, getVerse, normalizeBibleId, searchDays, searchDictionary, searchGospelParallels, searchImportantWords,
   searchNumberSymbolism, searchPersons, searchProphecies, searchReadingPlans, searchStories, searchThemes,
   searchTimelineEvents, themeTitle,
 } from '../../lib/bible.ts';
@@ -23,7 +23,7 @@ import { rememberedSearch } from '../../lib/content-cache.ts';
 import { onSearchConnection } from '../../lib/db.ts';
 import { currentLocale, layoutProps, lhref, tCtx, tFor } from '../../lib/i18n.ts';
 import {
-  bookBySlug, calledThat, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
+  bookBySlug, calledThat, findArticle, findOriginalWord, findPassage, findPerson, findTheme, inTestament, isOriginalScript, markedParts, neighbour,
   originalMatcher, placesOf, placesWith, recall, relatedGreek, versesAt,
   type Known, type NamedHit, type OriginalWord, type PassageHit, type Place, type Recalled, type Testament, type VerseHit, type WordPlaces,
 } from '../../lib/search.ts';
@@ -65,7 +65,7 @@ interface Kind {
 const line = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ') || undefined;
 
 const KIND_OF: Record<ThingKind, string | null> = {
-  passage: null, person: 'persons', theme: 'themes', story: 'stories', prophecy: 'prophecies', parallel: 'parallels', timeline: 'timeline', day: 'days', plan: 'plans',
+  passage: null, person: 'persons', theme: 'themes', word: 'words', story: 'stories', prophecy: 'prophecies', parallel: 'parallels', timeline: 'timeline', day: 'days', plan: 'plans',
 };
 /** With so many that have the word itself, those with a word like it are in the way. */
 const ENOUGH = 5;
@@ -94,6 +94,7 @@ async function otherKinds(query: string): Promise<Kind[]> {
   const stories = await searchStories(query);
   const prophecies = await searchProphecies(query);
   const words = await searchImportantWords(query);
+  const articles = await searchDictionary(query);
   const parallels = await searchGospelParallels(query);
   const timeline = await searchTimelineEvents(query);
   const numbers = await searchNumberSymbolism(query);
@@ -108,11 +109,14 @@ async function otherKinds(query: string): Promise<Kind[]> {
     {
       key: 'words',
       name: t('set.type.words'),
-      rows: words.map((w) => ({
-        href: `/${toUrlSlug(w.book_short_name)}/${w.chapter}`,
-        title: w.word,
-        line: line(`${bookNameByShort(w.book_short_name)} ${w.chapter}`, w.explanation),
-      })),
+      rows: [
+        ...articles.map((a) => ({ href: `/viktige-ord/${a.id}`, title: a.title, line: a.introduction })),
+        ...words.map((w) => ({
+          href: `/${toUrlSlug(w.book_short_name)}/${w.chapter}`,
+          title: w.word,
+          line: line(`${bookNameByShort(w.book_short_name)} ${w.chapter}`, w.explanation),
+        })),
+      ],
     },
     { key: 'parallels', name: t('nav.parallels'), rows: parallels.map((p) => ({ href: `/paralleller/${p.id}`, title: p.title, line: line(p.section_name) })) },
     { key: 'timeline', name: t('nav.timeline'), rows: timeline.map((e) => ({ href: e.timeline_type === 'bible' && e.period_id ? `/tidslinje/${e.period_id}#${e.id}` : '/tidslinje', title: e.title, line: line(e.year_display, e.description), event: e.id })) },
@@ -263,16 +267,21 @@ function PersonCard({ person }: { person: NamedHit }) {
   );
 }
 
-/** A topic and an original word with the same meaning. */
-function Tiles({ theme, word }: { theme: NamedHit | null; word: OriginalWord | null }) {
+/** A topic, the article on the word, and an original word with the same meaning. */
+function Tiles({ theme, article, word }: { theme: NamedHit | null; article: NamedHit | null; word: OriginalWord | null }) {
   const t = tCtx();
-  if (!theme && !word) return null;
+  if (!theme && !article && !word) return null;
   return (
     <div class="sr-tiles">
       {theme && (
         <a class="sr-tile" href={lhref(theme.url)}>
           <ThemePicture id={decodeURIComponent(theme.url.slice(THEME.length))} cls="person-theme" alone />
           <span class="sr-line">{t('s.theme')}</span> <span class="sr-tile-name">{theme.title}</span>
+        </a>
+      )}
+      {article && (
+        <a class="sr-tile" href={lhref(article.url)}>
+          <span class="sr-line">{t('ins.word')}</span> <span class="sr-tile-name">{article.title}</span>
         </a>
       )}
       {word && (
@@ -413,6 +422,7 @@ interface Found extends WordPlaces {
   word: OriginalWord | null;
   person: NamedHit | null;
   theme: NamedHit | null;
+  article: NamedHit | null;
   kinds: Kind[];
   related: OriginalWord | null;
   known: Known[];
@@ -436,6 +446,7 @@ async function find(query: string, bible: string, passage: boolean): Promise<Fou
   const { known, person, theme, exact } = typed
     ? { known: [], person: null, theme: null, exact: false }
     : calledThat(query, await findPerson(query), await findTheme(query));
+  const article = typed ? null : await findArticle(query);
   const kinds = await otherKinds(query);
   const like = typed ? null : versesLike(query, bible);
   // «agape» is in no translation, but it is a Greek word: those are its verses. A word that sounds like it is nearer.
@@ -446,7 +457,7 @@ async function find(query: string, bible: string, passage: boolean): Promise<Fou
   const recalled = typed || exact || own.places.length ? null : await recall(query, bible);
   const edition = recalled?.other && (await getBibleEditions()).find((e) => e.id === recalled.other!.bible)?.name_native;
   const first = known[0]?.kind === 'passage' ? await firstVerse(known[0].url, bible) : undefined;
-  return { ...at, word, person, theme, kinds, related, known, exact, knownText: first, recalled: recalled && { ...recalled, edition }, like: word ? null : like };
+  return { ...at, word, person, theme, article, kinds, related, known, exact, knownText: first, recalled: recalled && { ...recalled, edition }, like: word ? null : like };
 }
 
 /** The text of the verse an address of a passage begins at. */
@@ -512,7 +523,7 @@ r.get('/sok', async (c) => {
   const found = await rememberedSearch(
     `${currentLocale()}/${bible}/${searchIndexStamp()}/${query}`, () => onSearchConnection(() => find(query, bible, Boolean(passage))),
   );
-  const { marks, word, person, theme, kinds, related, known, recalled, like } = found;
+  const { marks, word, person, theme, article, kinds, related, known, recalled, like } = found;
   // «jul» is three verses, and stands inside «skjult» in three hundred.
   const likes = like?.places ?? [];
   const isLike = likes.length > 0 && (ord === 'lik' ? likes.length > found.places.length : !found.places.length && ord !== 'inni');
@@ -580,7 +591,7 @@ r.get('/sok', async (c) => {
         {found.exact && <KnownCard known={known} text={found.knownText} />}
         {person && <PersonCard person={person} />}
         {!found.exact && <KnownCard known={known} text={found.knownText} />}
-        <Tiles theme={theme} word={related} />
+        <Tiles theme={theme} article={article} word={related} />
       </div>
       {!list && all > 0 && <Where byBook={byBook} within={{ testament, bookId: book?.id }} link={link} />}
       <div class="sr-main">

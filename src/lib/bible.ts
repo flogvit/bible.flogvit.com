@@ -474,12 +474,54 @@ export async function getImportantWords(
   bookId: number,
   chapter: number,
   lang = currentContentLanguage(),
-): Promise<{ word: string; explanation: string }[]> {
+): Promise<ImportantWord[]> {
   const sql = getSql();
-  return await inLanguage(lang, (language) => sql`
-    SELECT word, explanation FROM important_words
+  const words = await inLanguage(lang, (language) => sql`
+    SELECT word, explanation, article FROM important_words
     WHERE book_id = ${bookId} AND chapter = ${chapter} AND language = ${language}
-  ` as Promise<{ word: string; explanation: string }[]>);
+    ORDER BY id
+  ` as Promise<{ word: string; explanation: string; article: string | null }[]>);
+  const articles = words.some((w) => w.article) ? await getDictionaryList(lang) : [];
+  // An article the reader's language does not have is not promised.
+  return words.map(({ article, ...word }) => {
+    const found = articles.find((a) => a.id === article);
+    return found ? { ...word, article: { id: found.id, title: found.title } } : word;
+  });
+}
+
+export interface ImportantWord {
+  word: string;
+  explanation: string;
+  /** The article that says more about it (#614). */
+  article?: { id: string; title: string };
+}
+
+/** An article about an important word (#614): free-bible's `generate/dictionary/<language>/<id>.json`. */
+export interface DictionaryData {
+  title: string;
+  introduction: string;
+  original: { language: 'hebrew' | 'aramaic' | 'greek'; word: string; sound: string; strongs: string; meaning: string }[];
+  sections: ThemeSection[];
+  theme?: string;
+  related: string[];
+}
+
+/** Every article the reader can have, each in the nearest language it is written in. */
+export async function getDictionaryList(lang = currentContentLanguage()): Promise<{ id: string; title: string; introduction: string; language: string }[]> {
+  const chain = contentLanguageChain(lang);
+  const rows = (await getSql().unsafe(
+    `SELECT name AS id, content->>'$.title' AS title, content->>'$.introduction' AS introduction, language FROM dictionary_articles WHERE language IN (${chain.map(() => '?').join(', ')})`,
+    chain,
+  )) as { id: string; title: string; introduction: string; language: string }[];
+  const nearest = rows.sort((a, b) => chain.indexOf(a.language) - chain.indexOf(b.language));
+  return [...new Map(nearest.toReversed().map((r) => [r.id, r])).values()];
+}
+
+export async function getDictionaryArticle(id: string, lang = currentContentLanguage()): Promise<{ id: string; language: string; data: DictionaryData } | undefined> {
+  const [row] = await inLanguage(lang, (language) => getSql()`
+    SELECT content, language FROM dictionary_articles WHERE name = ${id} AND language = ${language}
+  ` as Promise<{ content: string; language: string }[]>);
+  return row && { id, language: row.language, data: JSON.parse(row.content) as DictionaryData };
 }
 
 export async function getVersePrayer(
@@ -2572,11 +2614,12 @@ export async function hasStoriesIn(language: string): Promise<boolean> {
   return (await getSql()`SELECT 1 FROM stories WHERE language = ${language} LIMIT 1`).length > 0;
 }
 
-/** The address of every theme, person and story, with the languages it is written in (#502). */
+/** The address of every theme, article, person and story, with the languages it is written in (#502). */
 export async function getStudyAddresses(): Promise<{ path: string; languages: string[] }[]> {
   const sql = getSql();
   const rows = [
     ...((await sql`SELECT '/temaer' AS list, name AS id, language FROM themes`) as { list: string; id: string; language: string }[]),
+    ...((await sql`SELECT '/viktige-ord' AS list, name AS id, language FROM dictionary_articles`) as { list: string; id: string; language: string }[]),
     ...((await sql`SELECT '/personer' AS list, name AS id, language FROM persons`) as { list: string; id: string; language: string }[]),
     ...((await sql`SELECT '/historier' AS list, slug AS id, language FROM stories`) as { list: string; id: string; language: string }[]),
   ];
@@ -2893,6 +2936,12 @@ export async function searchImportantWords(
     ORDER BY CAST(iw.word AS BINARY), iw.id
     LIMIT 10
   `, [language, ...match.params]) as Promise<ImportantWordSearchResult[]>);
+}
+
+/** The articles of the dictionary with the query in their title. */
+export async function searchDictionary(query: string, lang = currentContentLanguage()): Promise<{ id: string; title: string; introduction: string }[]> {
+  const asked = query.trim().toLowerCase();
+  return asked.length < 2 ? [] : (await getDictionaryList(lang)).filter((a) => a.title.toLowerCase().includes(asked));
 }
 
 /** Words with this in the word itself, each once with its shortest explanation: that says least about one chapter (#582). */

@@ -98,6 +98,7 @@ eller «Se historien» på historiesidene og i kapitlene,
 skill `vandringshistorie` og `docs/claude/vandring-historier.md` når et stopp der skal få en historie,
 og `docs/claude/samtidige.md` før du endrer `/tidslinje/samtidige`,
 `docs/claude/manuskript-editor.md` før du endrer editoren for manuskripter (#581),
+`docs/claude/ordartikler.md` før du endrer ordartiklene (`/viktige-ord`, #614),
 og `docs/claude/hvordan-har-du-det.md` før du endrer «Hvordan har du det?» (#523: det leseren velger, sendes aldri).
 
 Innholdspakkene til appene (`flogvit-com-bibel-app`, #406) bygges av

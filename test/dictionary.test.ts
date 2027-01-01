@@ -1,0 +1,99 @@
+// The Bible dictionary (#614): the articles, and every way to them.
+
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test';
+import { createApp } from '../src/app.ts';
+import { getDictionaryList, getImportantWords, initBooks } from '../src/lib/bible.ts';
+import { getSql } from '../src/lib/db.ts';
+import { LOCALES } from '../src/lib/i18n.ts';
+import type { TopHit } from '../src/lib/search.ts';
+import { languageScopedPaths, WORDS_PATH } from '../src/lib/sitemap-paths.ts';
+import { Chrome, type Page } from './chrome-cdp.ts';
+import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { startServer } from './test-server.ts';
+
+setDefaultTimeout(DB_TEST_TIMEOUT_MS);
+
+const app = createApp();
+let server: ReturnType<typeof Bun.serve>;
+let chrome: Chrome;
+let page: Page;
+beforeAll(async () => {
+  await initBooks();
+  server = startServer({ idleTimeout: 60, fetch: app.fetch });
+  chrome = await Chrome.launch();
+  page = await chrome.open('about:blank');
+}, 60_000);
+afterAll(async () => {
+  await page?.close();
+  await chrome?.close();
+  server?.stop(true);
+}, 30_000);
+
+const html = async (path: string) => {
+  const res = await app.request(path);
+  expect(`${path} ${res.status}`).toBe(`${path} 200`);
+  return res.text();
+};
+
+describe('the pages', () => {
+  test('every article is in the list and has its page, with the original words and the passages in full', async () => {
+    const articles = await getDictionaryList('nb');
+    expect(articles.length).toBeGreaterThanOrEqual(10);
+    const list = await html(`/nb${WORDS_PATH}`);
+    for (const { id, title } of articles) {
+      expect(list).toContain(`href="/nb${WORDS_PATH}/${id}"`);
+      const one = await html(`/nb${WORDS_PATH}/${id}`);
+      expect(one).toContain(`<title>Hva betyr ${title.toLowerCase()} i Bibelen?`);
+      expect(one).toMatch(/<bdi lang="(he|el)">/);
+      expect(one.split('class="dt-passage"').length).toBeGreaterThan(3);
+    }
+  });
+
+  test('are only where there is something to read', async () => {
+    const scoped = await languageScopedPaths();
+    for (const path of [WORDS_PATH, `${WORDS_PATH}/pakt`]) {
+      for (const locale of LOCALES) expect(`${locale}${path} ${(await app.request(`/${locale}${path}`)).status}`).toBe(`${locale}${path} ${scoped.get(path)!.includes(locale) ? 200 : 404}`);
+    }
+  });
+});
+
+describe('the ways to an article', () => {
+  test('every word beside a chapter that leads to one, leads to one that is there', async () => {
+    const lost = await getSql()`SELECT DISTINCT w.article FROM important_words w LEFT JOIN dictionary_articles a ON a.name = w.article WHERE w.article IS NOT NULL AND a.name IS NULL`;
+    expect([...lost]).toEqual([]);
+  });
+
+  test('the word in the chapter has the link, and no language is promised an article it does not have', async () => {
+    expect(await html('/nb/1mos/15')).toContain(`href="/nb${WORDS_PATH}/pakt"`);
+    for (const locale of LOCALES) {
+      const has = new Set((await getDictionaryList(locale)).map((a) => a.id));
+      const words = await getImportantWords(1, 15, locale);
+      expect(words.length).toBeGreaterThan(0);
+      expect(words.filter((w) => w.article && !has.has(w.article.id))).toEqual([]);
+      expect((await html(`/${locale}/1mos/15`)).includes(`${WORDS_PATH}/`)).toBe(has.has('pakt'));
+    }
+  });
+
+  test('a search for the word has it at the top, on the page and while one types', async () => {
+    const found = await html('/nb/sok?q=pakt');
+    expect(found.slice(found.indexOf('sr-tiles'), found.indexOf('sr-row'))).toContain(`${WORDS_PATH}/pakt`);
+    const { hits } = JSON.parse(await html('/api/search/top?q=brennoffer&lang=nb')) as { hits: TopHit[] };
+    expect(hits.find((h) => h.kind === 'word')?.url).toBe(`${WORDS_PATH}/brennoffer`);
+  });
+});
+
+describe('on a phone, with large text', () => {
+  test.each([[320, 16], [320, 24], [390, 16], [390, 24]])('%i px wide with %i px text: nothing is wider than the screen', async (width, size) => {
+    for (const path of [WORDS_PATH, `${WORDS_PATH}/pakt`, `${WORDS_PATH}/brennoffer`]) {
+      await page.setViewport({ width, height: 844 });
+      await page.navigate(`${server.url.origin}/nb${path}`);
+      await page.evaluate((px) => { document.documentElement.style.fontSize = `${px}px`; }, size);
+      await Bun.sleep(200);
+      const wide = await page.measure(() => [
+        document.documentElement.scrollWidth > innerWidth ? 'the page' : '',
+        ...[...document.querySelectorAll<HTMLElement>('main :is(a, p, dt, dd, bdi, h2)')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0 || e.getBoundingClientRect().right > innerWidth).map((e) => e.textContent!.slice(0, 40)),
+      ].filter(Boolean));
+      expect({ path, wide }).toEqual({ path, wide: [] });
+    }
+  });
+});

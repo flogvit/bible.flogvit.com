@@ -74,6 +74,11 @@ const SMALEST_FØRST: Record<string, { sti: (nøkkel: string) => string; smalest
     smalest: () =>
       getSql()`SELECT name k FROM themes GROUP BY name ORDER BY COUNT(DISTINCT language) ASC, name ASC LIMIT 1`,
   },
+  '/viktige-ord/:id': {
+    sti: (k) => `/viktige-ord/${k}`,
+    smalest: () =>
+      getSql()`SELECT name k FROM dictionary_articles GROUP BY name ORDER BY COUNT(DISTINCT language) ASC, name ASC LIMIT 1`,
+  },
   '/historier/:slug': {
     sti: (k) => `/historier/${k}`,
     smalest: () =>
