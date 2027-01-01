@@ -5,12 +5,17 @@
 // there took over 100 s instead of 0.01, and two tests that do so ran out of time (#600).
 
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { getPriority, setPriority, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const root = join(import.meta.dir, '..');
 const run = (args: string[], env = process.env) =>
   Bun.spawnSync([process.execPath, ...args], { cwd: root, env, stdio: ['inherit', 'inherit', 'inherit'] }).exitCode ?? 1;
+
+// Somebody sits at the Mac this runs on. At a low priority the five processes and
+// their Chromes take what is left over, and the one who works there notices nothing. What is
+// started from here inherits it. A nicer one that started us is left as it is.
+if (getPriority() < 15) setPriority(15);
 
 const kvn = run(['scripts/ensure-kvn.ts']);
 if (kvn !== 0) process.exit(kvn);
