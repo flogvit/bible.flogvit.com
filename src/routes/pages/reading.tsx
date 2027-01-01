@@ -1115,7 +1115,7 @@ r.get('/:book/:chapter', async (c) => {
         <div class="rd-right">
           <div class="rd-resize" data-sidebar-resize title={t('rd.resizeHint')}></div>
           <StudyPanel data={data} book={book} chapter={chapter} t={t} />
-          <VersePanel t={t} />
+          <VersePanel t={t} lang={verseLang} />
         </div>
 
         <EditionSheet

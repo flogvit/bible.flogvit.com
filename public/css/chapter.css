@@ -154,13 +154,36 @@ html:not(.rd-flow) .verse.is-initial .verse-text > span:first-child::first-lette
 .rd-refs a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--accent); }
 .rd-contribute { margin-top: 6px; }
 
-/* ── One verse ── */
+/* ── One verse, or several ── */
+
+/* Dragging over the verses (#615). */
+.verses.is-dragging, .verses.is-dragging .verse { cursor: text; -webkit-user-select: none; user-select: none; }
+.rd-page .verses { position: relative; }
+/* For a finger: a handle at each end of what is chosen. What can be pressed is larger than what is seen. */
+.rd-grip { display: none; position: absolute; z-index: 1; width: 44px; height: 44px; margin: -22px 0 0 -10px; touch-action: none; -webkit-user-select: none; user-select: none; }
+/* The verse ends 10 px from the edge of a phone, and nothing may reach outside that. */
+.rd-grip.is-end { margin-left: -34px; }
+.rd-grip::before { content: ''; position: absolute; top: 13px; left: 1px; box-sizing: border-box; width: 18px; height: 18px; border: 2px solid var(--surface); border-radius: 50%; background: var(--accent); }
+.rd-grip.is-end::before { left: 25px; }
+@media (any-pointer: coarse) { .rd-grip:not([hidden]) { display: block; } }
+
+/* What is copied, and the words that are taken away from it. */
+.vc { max-height: min(11.5rem, 21dvh); padding: 2px 0; overflow-y: auto; overscroll-behavior: contain; font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.6; }
+.vc-text { display: inline; }
+.vc-word { display: inline; margin: 0; padding: 2px 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; line-height: inherit; text-align: start; white-space: pre-wrap; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.vc-word[aria-pressed='false'] { color: var(--ink-2); text-decoration: line-through; }
+@media (hover: hover) and (pointer: fine) { .vc-word:hover { background: var(--hover); } }
+.vc-ref { white-space: nowrap; color: var(--ink-2); }
+.vc-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 32px; margin: 0; font-size: 0.875rem; color: var(--ink-2); }
+.vc-all { min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.vc-all[hidden] { display: none; }
+.rd-action:disabled { opacity: 0.5; cursor: default; }
 
 /* The next verse can be taken with (#564). What stands about one verse only, waits meanwhile. */
 .rd-choose { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .rd-choose-one { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 -6px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--accent); font: inherit; font-size: 0.9375rem; font-weight: 600; text-align: start; cursor: pointer; }
 .rd-choose-one[hidden] { display: none; }
-.rd-verse.is-passage :is([data-fetched], [data-own='note'], [data-own='topics'], [data-verse-action='note'], .rd-read-toggle) { display: none; }
+.rd-verse.is-passage :is([data-fetched], [data-own='note'], [data-own='topics'], [data-verse-action='note']) { display: none; }
 .rd-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .rd-actions-free { display: grid; flex: 2 1 auto; grid-template-columns: repeat(2, auto); padding-bottom: 1px; }
 .rd-actions-plus { display: grid; flex: 3 1 auto; grid-template-columns: repeat(3, auto); margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 18px; }
@@ -407,6 +430,7 @@ body:has(.rd-page) .plus-cta { bottom: calc(5rem + env(safe-area-inset-bottom, 0
   .rd-study, .rd-verse:not([hidden]) { display: block; }
   .rd-right:has(.rd-verse:not([hidden])) .rd-study { display: none; }
   .rd-study .rd-close { display: none; }
+  .vc { max-height: min(18rem, 40dvh); }
   .rd-resize { position: absolute; inset: 20px auto 20px -26px; width: 16px; cursor: col-resize; touch-action: none; }
   .rd-resize:hover { background: linear-gradient(var(--line), var(--line)) center / 2px 100% no-repeat; }
 

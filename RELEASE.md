@@ -6,6 +6,15 @@
 - The first ten articles of a Bible dictionary, in Norwegian: covenant, atonement, grace, burnt offering, Levite, Sabbath, flesh, rest, Zion and talent. Each says what the word means, shows the Hebrew and Greek behind it, and follows it through the Bible to Christ, with the passages in full.
 - "Viktige ord" beside a chapter has a link to the article, and a search for the word shows it first.
 
+## 2027-01-01 — Drag over the verses you want
+
+**New features**
+- Choose verses by dragging over them. Press, drag and let go: the verses are marked, and the text is ready to copy with its reference. On a phone, press a verse and pull the handles to take in more.
+- Take words away before you copy. Drag over the words you do not want, or press them, and only the rest is copied, shared or put in a manuscript. Press them again to have them back.
+
+**Polish**
+- Press a verse with shift to take in every verse up to it, and copy what is chosen with the keys. Several verses can be marked as read together.
+
 ## 2027-01-01 — Watch a story where you read it
 
 **New features**

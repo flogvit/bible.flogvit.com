@@ -11,7 +11,8 @@ free-bible (`generate/dictionary/`, how to write one: `docs/dictionary.md` there
   sitemap, `hreflang` and the chosen language which ones there are.
 - It is not in the menu, which is the same in all eight languages.
 - **The MCP server reads `dictionary_articles` whenever it reads a chapter's words,** so its database user
-  needs SELECT on the table before the release.
+  needs SELECT on the table. For a new content table the owner says yes to the grants, and the release is
+  started with `GRANTS=1` (`server/deploy-bibel-mcp.sh`).
 - Search: the article with the query as its title is a tile at the top, and the others stand first under
   «Viktige ord». API: `/api/dictionary`. MCP: `get_topic` with the kind `word`.
 
