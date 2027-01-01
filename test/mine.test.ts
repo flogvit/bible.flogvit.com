@@ -180,6 +180,10 @@ describe('the reading plans', () => {
     expect((await app.request('/nb/leseplan/romerbrevet/dag/1')).status).toBe(404);
     expect(await html('/de/leseplan/nar-du-ikke-far-sove/dag/1', {})).toContain('<div lang="en"><p class="dt-text">The house is quiet');
   });
+  test('a theme leads to the series about it', async () => {
+    expect(await html('/nb/temaer/sovnloshet', {})).toContain('href="/nb/leseplan/nar-du-ikke-far-sove"');
+    expect(await html('/nb/temaer/glede', {})).not.toContain('/nb/leseplan/nar');
+  });
   test('a plan that is not there is 404', async () => {
     expect((await app.request('/nb/leseplan/nope')).status).toBe(404);
   });
