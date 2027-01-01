@@ -9,6 +9,7 @@
 import { MCP_DICTS, MCP_EN } from './dictionaries-mcp.ts';
 import { COMMENTARY_DICTS, COMMENTARY_EN } from './dictionaries-commentary.ts';
 import { OWN_DICTS, OWN_EN } from './dictionaries-own.ts';
+import { COLLECTIONS_DICTS, COLLECTIONS_EN } from './dictionaries-collections.ts';
 import { PLANS_DICTS, PLANS_EN } from './dictionaries-plans.ts';
 import { CONFESSIONS_DICTS, CONFESSIONS_EN } from './dictionaries-confessions.ts';
 import { WRITING_DICTS, WRITING_EN } from './dictionaries-writing.ts';
@@ -1276,6 +1277,7 @@ const en = {
   ...COMMENTARY_EN,
   ...OWN_EN,
   ...PLANS_EN,
+  ...COLLECTIONS_EN,
   ...CONFESSIONS_EN,
   ...WRITING_EN,
   ...WALK_EN,
@@ -2543,6 +2545,7 @@ const nb: Dict = {
   ...COMMENTARY_DICTS.nb,
   ...OWN_DICTS.nb,
   ...PLANS_DICTS.nb,
+  ...COLLECTIONS_DICTS.nb,
   ...CONFESSIONS_DICTS.nb,
   ...WRITING_DICTS.nb,
   ...WALK_DICTS.nb,
@@ -3808,6 +3811,7 @@ const nn: Dict = {
   ...COMMENTARY_DICTS.nn,
   ...OWN_DICTS.nn,
   ...PLANS_DICTS.nn,
+  ...COLLECTIONS_DICTS.nn,
   ...CONFESSIONS_DICTS.nn,
   ...WRITING_DICTS.nn,
   ...WALK_DICTS.nn,
@@ -5073,6 +5077,7 @@ const sv: Dict = {
   ...COMMENTARY_DICTS.sv,
   ...OWN_DICTS.sv,
   ...PLANS_DICTS.sv,
+  ...COLLECTIONS_DICTS.sv,
   ...CONFESSIONS_DICTS.sv,
   ...WRITING_DICTS.sv,
   ...WALK_DICTS.sv,
@@ -6338,6 +6343,7 @@ const fr: Dict = {
   ...COMMENTARY_DICTS.fr,
   ...OWN_DICTS.fr,
   ...PLANS_DICTS.fr,
+  ...COLLECTIONS_DICTS.fr,
   ...CONFESSIONS_DICTS.fr,
   ...WRITING_DICTS.fr,
   ...WALK_DICTS.fr,
@@ -7603,6 +7609,7 @@ const es: Dict = {
   ...COMMENTARY_DICTS.es,
   ...OWN_DICTS.es,
   ...PLANS_DICTS.es,
+  ...COLLECTIONS_DICTS.es,
   ...CONFESSIONS_DICTS.es,
   ...WRITING_DICTS.es,
   ...WALK_DICTS.es,
@@ -8870,6 +8877,7 @@ const fi: Dict = {
   ...COMMENTARY_DICTS.fi,
   ...OWN_DICTS.fi,
   ...PLANS_DICTS.fi,
+  ...COLLECTIONS_DICTS.fi,
   ...CONFESSIONS_DICTS.fi,
   ...WRITING_DICTS.fi,
   ...WALK_DICTS.fi,
@@ -10135,6 +10143,7 @@ const de: Dict = {
   ...COMMENTARY_DICTS.de,
   ...OWN_DICTS.de,
   ...PLANS_DICTS.de,
+  ...COLLECTIONS_DICTS.de,
   ...CONFESSIONS_DICTS.de,
   ...WRITING_DICTS.de,
   ...WALK_DICTS.de,

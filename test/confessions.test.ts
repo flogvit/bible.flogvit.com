@@ -75,7 +75,7 @@ describe('the pages', () => {
     expect(text).toMatch(/<p class="cf-question">Hva betyr det\?<\/p><p class="cf-text">Vi skal frykte, elske og stole på Gud/);
     expect(text).toContain('<details class="fl-expand cf-preface" id="del-1">');
     one.sections.forEach((s, i) => { if (!s.preface) expect(text).toContain(`href="#del-${i + 1}">${s.title}</a>`); });
-    expect(await html(`/nb${CONFESSIONS_PATH}/nikensk`)).not.toContain('cf-contents');
+    expect(await html(`/nb${CONFESSIONS_PATH}/nikensk`)).not.toContain('data-contents');
   });
 
   test('every church has its own heading, and the reader chooses from all of them, four at a time', async () => {

@@ -36,6 +36,7 @@ import { getSql } from './db.ts';
 import { clearPageCache } from './page-cache.ts';
 import { foundBy } from './publication-search.ts';
 import { searchFold } from './search-fold.ts';
+import { collectionAsText, sharedCollection, type CollectionKind, type SharedCollection, type SharedPart } from './shared-collection.ts';
 import { planAsText, sharedPlan, type SharedPlan } from './shared-plan.ts';
 import { sharedContent, type SharedDevotional } from './shares.ts';
 import { onlyChanged, textChanges, type Line } from './text-changes.ts';
@@ -43,8 +44,12 @@ import { parseData } from './user-data.ts';
 
 export type PublicationStatus = 'pending' | 'approved' | 'rejected';
 
-/** The two shelves of the catalogue (#15, #571), by the name the synced item has. */
-export type Published = 'devotionals' | 'readingPlans';
+/** What can be published, by the name the synced item has. */
+export type Published = 'devotionals' | 'collections' | 'readingPlans';
+
+/** The two shelves of the catalogue (#15, #571). A book or a series stands among the manuscripts (#688). */
+export type Shelf = 'devotionals' | 'readingPlans';
+const ON_SHELF: Record<Shelf, Published[]> = { devotionals: ['devotionals', 'collections'], readingPlans: ['readingPlans'] };
 
 export interface Publication {
   slug: string;
@@ -73,6 +78,8 @@ const MAX_TITLE = 255;
 const MAX_CONTENT = 200_000;
 /** A plan is kept as JSON and cannot be cut; a longer one is refused. */
 const MAX_PLAN = 1_000_000;
+/** The same for a book: the Bible itself is four million signs. */
+const MAX_COLLECTION = 4_000_000;
 
 /**
  * Lesbar tittel-slug + seks tilfeldige tegn.
@@ -124,7 +131,7 @@ const sentIn = (sql: SQL) => sql`p.*, EXISTS (SELECT 1 FROM published_texts o WH
 async function owned(userId: number, itemId: string): Promise<{ dataType: Published; title: string; content: string } | null> {
   const [row] = (await getSql()`
     SELECT data_type, data FROM sync_items
-    WHERE user_id = ${userId} AND data_type IN ('devotionals', 'readingPlans') AND item_id = ${itemId} AND deleted = 0
+    WHERE user_id = ${userId} AND data_type IN ('devotionals', 'readingPlans', 'collections') AND item_id = ${itemId} AND deleted = 0
   `) as { data_type: Published; data: unknown }[];
   if (row?.data_type === 'readingPlans') {
     // A copy of a plan somebody else has shared is theirs to publish.
@@ -133,13 +140,21 @@ async function owned(userId: number, itemId: string): Promise<{ dataType: Publis
     const content = JSON.stringify(plan);
     return plan && content.length <= MAX_PLAN ? { dataType: row.data_type, title: plan.name, content } : null;
   }
+  if (row?.data_type === 'collections') {
+    const collection = await sharedCollection(userId, parseData<unknown>(row.data));
+    const content = JSON.stringify(collection);
+    return collection && content.length <= MAX_COLLECTION ? { dataType: row.data_type, title: collection.name, content } : null;
+  }
   const dev = row && parseData<SharedDevotional>(row.data);
   return dev ? { dataType: 'devotionals', title: dev.title?.trim() || '', content: sharedContent(dev).slice(0, MAX_CONTENT) } : null;
 }
 
-/** The plan in an entry, or null when the entry is a manuscript. */
+/** The plan in an entry, or null when it is something else. */
 export const planIn = (p: { dataType: Published; content: string }): SharedPlan | null =>
   p.dataType === 'readingPlans' ? parseData<SharedPlan>(p.content) : null;
+/** The book or the series in an entry, or null when it is something else. */
+export const collectionIn = (p: { dataType: Published; content: string }): SharedCollection | null =>
+  p.dataType === 'collections' ? parseData<SharedCollection>(p.content) : null;
 
 /**
  * Melder et manuskript inn til katalogen, eller sender det inn PÅ NYTT.
@@ -245,12 +260,12 @@ export interface CatalogPage {
 }
 
 /** Adressen til en katalogside. Side 1 er den korte — den ligger i sitemapen. */
-export function catalogPagePath(page: number, dataType: Published = 'devotionals'): string {
-  return page <= 1 ? CATALOG_PATHS[dataType] : `${CATALOG_PATHS[dataType]}/side/${page}`;
+export function catalogPagePath(page: number, shelf: Shelf = 'devotionals'): string {
+  return page <= 1 ? CATALOG_PATHS[shelf] : `${CATALOG_PATHS[shelf]}/side/${page}`;
 }
 
 /** Under one address, which page-cache.ts never keeps: what is taken back is gone at once. */
-export const CATALOG_PATHS: Record<Published, string> = {
+export const CATALOG_PATHS: Record<Shelf, string> = {
   devotionals: '/manuskripter/katalog',
   readingPlans: '/manuskripter/katalog/leseplaner',
 };
@@ -286,12 +301,13 @@ function onlyAsked(sql: SQL, { q, book, language }: CatalogSearch) {
 /** The books and the languages there is something for, in the whole shelf. */
 export interface CatalogChoices { books: number[]; languages: string[] }
 
-export async function catalogChoices(dataType: Published): Promise<CatalogChoices> {
-  const rows = (await getSql()`
+export async function catalogChoices(shelf: Shelf): Promise<CatalogChoices> {
+  const sql = getSql();
+  const rows = (await sql`
     SELECT DISTINCT p.language, p.books FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.data_type = ${dataType} AND i.deleted = 0
+    WHERE p.data_type IN ${sql(ON_SHELF[shelf])} AND i.deleted = 0
   `) as { language: string | null; books: string | null }[];
   return {
     books: [...new Set(rows.flatMap((r) => bookIds(r.books)))].sort((a, b) => a - b),
@@ -312,7 +328,7 @@ export async function catalogChoices(dataType: Published): Promise<CatalogChoice
  * og det som avgjør om det finnes en side til. Uten den kunne en side være
  * siste side uten å vite det.
  */
-export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataType: Published = 'devotionals', asked: CatalogSearch = {}): Promise<CatalogPage> {
+export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, shelf: Shelf = 'devotionals', asked: CatalogSearch = {}): Promise<CatalogPage> {
   const sql = getSql();
   const only = onlyAsked(sql, asked);
   const q = asked.q?.trim();
@@ -320,7 +336,7 @@ export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataTy
     SELECT COUNT(*) AS n FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.data_type = ${dataType} AND i.deleted = 0 ${only}
+    WHERE p.data_type IN ${sql(ON_SHELF[shelf])} AND i.deleted = 0 ${only}
   `) as { n: number | string }[];
   const total = Number(count?.n ?? 0);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
@@ -330,7 +346,7 @@ export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataTy
     SELECT p.* FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.data_type = ${dataType} AND i.deleted = 0 ${only}
+    WHERE p.data_type IN ${sql(ON_SHELF[shelf])} AND i.deleted = 0 ${only}
     -- Slugen til slutt gjør sorteringen TOTAL. To oppføringer godkjent i samme
     -- millisekund har ellers ingen innbyrdes rekkefølge, og en rad kan da
     -- havne på begge sider av et sideskille — altså bli listet to ganger, eller
@@ -343,13 +359,14 @@ export async function listCatalog(page = 1, pageSize = CATALOG_PAGE_SIZE, dataTy
 }
 
 /** Én katalogoppføring med tekst. Ikke godkjent eller slettet kilde ⇒ null. */
-export async function getPublication(slug: string, dataType: Published = 'devotionals'): Promise<PublicationWithContent | null> {
+export async function getPublication(slug: string, shelf: Shelf = 'devotionals'): Promise<PublicationWithContent | null> {
   if (!slug) return null;
-  const rows = (await getSql()`
+  const sql = getSql();
+  const rows = (await sql`
     SELECT p.* FROM published_texts p
     JOIN sync_items i
       ON i.user_id = p.user_id AND i.item_id = p.item_id AND i.data_type = p.data_type
-    WHERE p.slug = ${slug} AND p.data_type = ${dataType} AND i.deleted = 0
+    WHERE p.slug = ${slug} AND p.data_type IN ${sql(ON_SHELF[shelf])} AND i.deleted = 0
   `) as Record<string, unknown>[];
   const row = rows[0];
   return row ? toOut(row) : null;
@@ -375,15 +392,18 @@ export interface OpenPublication {
   publishedAt: number;
   language: string | null;
   books: number[];
+  /** A book, a series of sermons or Bible studies, and how many parts it has (#688). Null for one manuscript. */
+  collection: { kind: CollectionKind; parts: number } | null;
 }
 
-async function openRows(publications: Publication[]): Promise<OpenPublication[]> {
+async function openRows(publications: PublicationWithContent[]): Promise<OpenPublication[]> {
   if (publications.length === 0) return [];
   const rows = (await getSql()`
     SELECT p.slug, a.author_key FROM published_texts p JOIN publication_authors a ON a.user_id = p.user_id
     WHERE p.slug IN ${getSql()(publications.map((p) => p.slug))}
   `) as { slug: string; author_key: string }[];
   const keys = new Map(rows.map((r) => [String(r.slug), String(r.author_key)]));
+  const about = (c: SharedCollection | null) => c && { kind: c.kind, parts: c.parts.length };
   return publications.map((p) => ({
     slug: p.slug,
     title: p.title,
@@ -391,6 +411,7 @@ async function openRows(publications: Publication[]): Promise<OpenPublication[]>
     publishedAt: p.decidedAt ?? p.submittedAt,
     language: p.language,
     books: p.books,
+    collection: about(collectionIn(p)),
   }));
 }
 
@@ -399,11 +420,13 @@ export async function openCatalog(page: number, asked: CatalogSearch = {}): Prom
   return { ...catalog, items: await openRows(catalog.items), choices };
 }
 
-export async function openPublication(slug: string): Promise<(OpenPublication & { content: string }) | null> {
+export async function openPublication(slug: string): Promise<(OpenPublication & { content: string; description?: string; parts?: SharedPart[] }) | null> {
   const publication = await getPublication(slug);
   if (!publication) return null;
   const [open] = await openRows([publication]);
-  return { ...open!, content: publication.content };
+  const collection = collectionIn(publication);
+  // `content` is the whole of it, for an app that knows only manuscripts.
+  return { ...open!, content: inWords(publication.dataType, publication.content), ...(collection && { description: collection.description, parts: collection.parts }) };
 }
 
 // ── Review (token-gatet, som contrib) ────────────────────────────────────
@@ -529,10 +552,11 @@ export async function getPublicationForReview(slug: string): Promise<PendingPubl
   return rows[0] ? toPending(rows[0]) : null;
 }
 
-/** A plan is kept as JSON; the one who reviews it gets words. */
+/** A plan and a collection are kept as JSON; the one who reviews them gets words. */
 export const inWords = (dataType: Published, content: string): string => {
   const plan = planIn({ dataType, content });
-  return plan ? planAsText(plan) : content;
+  const collection = collectionIn({ dataType, content });
+  return plan ? planAsText(plan) : collection ? collectionAsText(collection) : content;
 };
 
 /** What is changed since the text that is in the catalogue, or null when this is not a new text of it (#658). */

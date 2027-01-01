@@ -101,6 +101,9 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   // (#43). En side som ikke står her, står utenfor ALLE invariantene.
   { path: '/tekst', name: 'bibelpassasjer (/tekst, tom tilstand)' },
   { path: '/manuskripter/ny', name: 'manuskript-editor (ny)' },
+  { path: '/manuskripter/samling/ny', name: 'a collection of manuscripts (new, #688)' },
+  { path: '/manuskripter/samling/col-1/rediger', name: 'a collection of manuscripts (change)' },
+  { path: '/manuskripter/samling/col-1', name: 'a collection of manuscripts' },
   { path: '/manuskripter/et-manuskript/rediger', name: 'manuskript-editor (rediger)' },
   { path: '/manuskripter/et-manuskript/versjon/v-1', name: 'manuskript (en versjon)' },
   { path: '/tilgjengelighet', name: 'tilgjengelighet' },
