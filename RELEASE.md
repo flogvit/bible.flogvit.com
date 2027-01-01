@@ -1,5 +1,13 @@
 # Release notes
 
+## 2027-01-01 — Every important word has a picture
+
+**New features**
+- Each of the 2,003 important words has a drawing of its own: in the list, across the top of its page, beside the chapters and in the search. "See also" at the foot of a word is now small pictures.
+
+**Polish**
+- The pigs in the drawings are three pigs one can tell apart.
+
 ## 2027-01-01 — The confessions of the churches
 
 **New features**
