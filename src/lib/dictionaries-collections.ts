@@ -48,7 +48,6 @@ export const COLLECTIONS_EN = {
   "co.shareHint": "Anyone with the link can read all of it, without an account. They see it as it is at any time, also the parts you add later.",
   "co.publishHint": "Everyone can find it, and read all the parts. It is read through before it appears. What you change later does not change the published text: publish again to update it.",
   "co.sharedMeta": "Something a person has written and shared with you.",
-  "co.of": "In {name}",
 } as const;
 
 type CollectionsDict = Record<keyof typeof COLLECTIONS_EN, string>;
@@ -100,7 +99,6 @@ const nb: CollectionsDict = {
   "co.shareHint": "Alle med lenken kan lese hele samlingen, uten konto. De ser den slik den er til enhver tid, også delene du legger til senere.",
   "co.publishHint": "Alle kan finne samlingen og lese alle delene. Den blir lest gjennom før den vises. Det du endrer senere, endrer ikke den publiserte teksten: publiser på nytt for å oppdatere den.",
   "co.sharedMeta": "Noe en annen har skrevet og delt med deg.",
-  "co.of": "I {name}",
 };
 
 const nn: CollectionsDict = {
@@ -150,7 +148,6 @@ const nn: CollectionsDict = {
   "co.shareHint": "Alle med lenkja kan lese heile samlinga, utan konto. Dei ser ho slik ho er til kvar tid, også delane du legg til seinare.",
   "co.publishHint": "Alle kan finne samlinga og lese alle delane. Ho blir lesen gjennom før ho blir vist. Det du endrar seinare, endrar ikkje den publiserte teksten: publiser på nytt for å oppdatere han.",
   "co.sharedMeta": "Noko ein annan har skrive og delt med deg.",
-  "co.of": "I {name}",
 };
 
 const sv: CollectionsDict = {
@@ -200,7 +197,6 @@ const sv: CollectionsDict = {
   "co.shareHint": "Alla med länken kan läsa hela samlingen, utan konto. De ser den som den är just då, även delarna du lägger till senare.",
   "co.publishHint": "Alla kan hitta samlingen och läsa alla delar. Den läses igenom innan den visas. Det du ändrar senare ändrar inte den publicerade texten: publicera igen för att uppdatera den.",
   "co.sharedMeta": "Något en annan har skrivit och delat med dig.",
-  "co.of": "I {name}",
 };
 
 const fr: CollectionsDict = {
@@ -250,7 +246,6 @@ const fr: CollectionsDict = {
   "co.shareHint": "Toute personne ayant le lien peut lire tout le recueil, sans compte. Elle le voit tel qu’il est à tout moment, y compris les parties ajoutées plus tard.",
   "co.publishHint": "Tout le monde peut trouver le recueil et en lire toutes les parties. Il est relu avant de paraître. Ce que vous modifiez ensuite ne change pas le texte publié : publiez de nouveau pour le mettre à jour.",
   "co.sharedMeta": "Un texte que quelqu’un a écrit et partagé avec vous.",
-  "co.of": "Dans {name}",
 };
 
 const es: CollectionsDict = {
@@ -300,7 +295,6 @@ const es: CollectionsDict = {
   "co.shareHint": "Cualquiera que tenga el enlace puede leer toda la colección, sin cuenta. La ve tal como está en cada momento, también las partes que añadas después.",
   "co.publishHint": "Todos pueden encontrar la colección y leer todas las partes. Se revisa antes de aparecer. Lo que cambies después no cambia el texto publicado: publícalo otra vez para actualizarlo.",
   "co.sharedMeta": "Algo que otra persona ha escrito y compartido contigo.",
-  "co.of": "En {name}",
 };
 
 const fi: CollectionsDict = {
@@ -350,7 +344,6 @@ const fi: CollectionsDict = {
   "co.shareHint": "Kaikki, joilla on linkki, voivat lukea koko kokoelman ilman tiliä. He näkevät sen sellaisena kuin se kulloinkin on, myös myöhemmin lisäämäsi osat.",
   "co.publishHint": "Kaikki voivat löytää kokoelman ja lukea sen kaikki osat. Se luetaan läpi ennen julkaisua. Myöhemmät muutoksesi eivät muuta julkaistua tekstiä: julkaise uudelleen, niin se päivittyy.",
   "co.sharedMeta": "Jotakin, minkä joku on kirjoittanut ja jakanut kanssasi.",
-  "co.of": "Kokoelmassa {name}",
 };
 
 const de: CollectionsDict = {
@@ -400,7 +393,6 @@ const de: CollectionsDict = {
   "co.shareHint": "Alle mit dem Link können die ganze Sammlung lesen, ohne Konto. Sie sehen sie so, wie sie gerade ist, auch die Teile, die du später hinzufügst.",
   "co.publishHint": "Alle können die Sammlung finden und alle Teile lesen. Sie wird durchgelesen, bevor sie erscheint. Was du später änderst, ändert den veröffentlichten Text nicht: Veröffentliche noch einmal, um ihn zu aktualisieren.",
   "co.sharedMeta": "Etwas, das jemand geschrieben und mit dir geteilt hat.",
-  "co.of": "In {name}",
 };
 
 export const COLLECTIONS_DICTS = { nb, nn, sv, fr, es, fi, de };
