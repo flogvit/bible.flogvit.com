@@ -17,6 +17,7 @@ import { replaySingleton } from '../../public/js/replay-singleton.js';
 import { internFeil } from './api/util.ts';
 import { registrerMinnekilde } from '../lib/minne-regnskap.ts';
 import { rateLimiter } from '../lib/rate-limit.ts';
+import { sourceDeleted } from '../lib/publications.ts';
 
 // Rate-limit per bruker, 30/minutt (som originalen).
 const checkRateLimit = rateLimiter<number>(30);
@@ -259,6 +260,7 @@ sync.post('/', async (c) => {
 
       return { syncedAt: now, changes: serverChanges };
     });
+    await sourceDeleted(userId, (changes ?? []).flatMap((change) => (change.deleted ? change.itemId : [])));
     return c.json(result);
   } catch (err) {
     return internFeil(c, 'Sync error', err, { error: 'Sync failed' });

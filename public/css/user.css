@@ -57,6 +57,14 @@ select.user-input { padding-right: 36px; }
 }
 
 
+/* The search of the catalogue, and its choices (#647). */
+.cat-search { margin: 0 0 18px; }
+.cat-search .sr-form { max-width: none; }
+.cat-choose { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
+.cat-choose:empty { display: none; }
+.cat-choose .fl-select { max-width: 100%; min-width: 0; padding-left: 0; text-align: left; text-align-last: left; }
+.fl-head + .user-list { margin-top: 14px; }
+
 .user-list { display: flex; flex-direction: column; gap: 10px; }
 .user-card {
   display: block;
@@ -69,6 +77,7 @@ select.user-input { padding-right: 36px; }
 a.user-card:hover { border-color: var(--gold); }
 .user-card-title { display: block; color: var(--ink); font-weight: 500; font-size: 1rem; }
 .user-card-meta { color: var(--muted); font-size: 0.8125rem; }
+.user-card-meta.cat-about { display: block; }
 .user-card-about { display: block; margin-top: 4px; color: var(--ink); overflow-wrap: anywhere; }
 
 .devotional-article { font-family: var(--font-serif); line-height: 1.7; }

@@ -30,6 +30,8 @@ import {
 import { likeParts, named, searchIndexStamp, thingsLike, versesLike, type LikeVerses, type ThingKind } from '../../lib/search-index.ts';
 import { NEAR } from '../../lib/search-words.ts';
 import { currentContentLanguage } from '../../lib/lang.ts';
+import { CATALOG_PATHS, listCatalog, type Published } from '../../lib/publications.ts';
+import { placeIn, readText } from '../../lib/publication-search.ts';
 import { scenePicture, storyPicture, type SceneKind } from '../../lib/story-pictures.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
@@ -148,6 +150,25 @@ async function otherKinds(query: string): Promise<Kind[]> {
   const says = (row: Row) => (row.title.toLowerCase().includes(q) ? 0 : 1);
   for (const kind of kinds) if (kind.key !== 'commentary') kind.rows.sort((a, b) => says(a) - says(b));
   addLike(kinds, query);
+  return kinds.filter((k) => k.rows.length > 0);
+}
+
+/**
+ * What readers have shared in the open catalogue (#647). Never remembered with the rest of a
+ * search: what its author takes back, or a reviewer takes down, is gone at once.
+ */
+async function sharedKinds(query: string): Promise<Kind[]> {
+  const t = tCtx();
+  const shelves: [Published, Kind['key'], string][] = [['devotionals', 'manuscripts', t('nav.manuscripts')], ['readingPlans', 'sharedPlans', t('op.catalog')]];
+  const kinds = await Promise.all(shelves.map(async ([shelf, key, name]) => ({
+    key,
+    name,
+    rows: (await listCatalog(1, undefined, shelf, { q: query })).items.map((p) => ({
+      href: `${CATALOG_PATHS[shelf]}/${p.slug}`,
+      title: p.title,
+      line: line(p.authorName, placeIn(readText(p.dataType, p.content), query)),
+    })),
+  })));
   return kinds.filter((k) => k.rows.length > 0);
 }
 
@@ -523,7 +544,8 @@ r.get('/sok', async (c) => {
   const found = await rememberedSearch(
     `${currentLocale()}/${bible}/${searchIndexStamp()}/${query}`, () => onSearchConnection(() => find(query, bible, Boolean(passage))),
   );
-  const { marks, word, person, theme, article, kinds, related, known, recalled, like } = found;
+  const kinds = [...found.kinds, ...(await sharedKinds(query))];
+  const { marks, word, person, theme, article, related, known, recalled, like } = found;
   // «jul» is three verses, and stands inside «skjult» in three hundred.
   const likes = like?.places ?? [];
   const isLike = likes.length > 0 && (ord === 'lik' ? likes.length > found.places.length : !found.places.length && ord !== 'inni');

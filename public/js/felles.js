@@ -82,7 +82,7 @@ if (document.querySelector('[data-list-result]')) {
 
   document.addEventListener('change', (e) => {
     if (!e.target.matches?.('[data-list-choose]')) return;
-    showList(formUrl(e.target.form)).then(() => document.querySelector('[data-list-choose]')?.focus());
+    showList(formUrl(e.target.form)).then(() => document.querySelector(`[data-list-choose][name="${e.target.name}"]`)?.focus());
   });
 
   // «Show more» adds the next page below the rows that are there.

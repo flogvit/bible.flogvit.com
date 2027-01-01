@@ -30,6 +30,7 @@ import {
   withdrawPublication,
   type PendingPublication,
 } from '../../lib/publications.ts';
+import { getBookInfoById } from '../../lib/books-data.ts';
 import { planAsText } from '../../lib/shared-plan.ts';
 import { NO_CACHE } from './util.ts';
 import { registrerMinnekilde } from '../../lib/minne-regnskap.ts';
@@ -79,7 +80,9 @@ r.post('/report/:slug', async (c) => {
 r.get('/catalog', async (c) => {
   const page = c.req.query('page') ?? '1';
   if (!/^[1-9][0-9]{0,5}$/.test(page)) return c.json({ error: 'bad_page' }, 400);
-  return c.json(await openCatalog(Number(page)), 200, NO_CACHE);
+  const { q, book, language } = c.req.query();
+  if (book && !getBookInfoById(Number(book))) return c.json({ error: 'bad_book' }, 400);
+  return c.json(await openCatalog(Number(page), { q: q?.slice(0, 200), book: Number(book) || undefined, language }), 200, NO_CACHE);
 });
 
 r.get('/catalog/:slug', async (c) => {
