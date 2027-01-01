@@ -508,6 +508,7 @@ a.ins-hero-name:hover {
 
 .text-error {
   color: #b3261e;
+  color: light-dark(#b3261e, #f2938c);
 }
 
 .text-passage {

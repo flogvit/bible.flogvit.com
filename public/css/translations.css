@@ -21,7 +21,7 @@
 .trans-form .user-input { width: 100%; min-width: 0; min-height: 44px; font-size: 1rem; }
 .trans-file-row { display: flex; align-items: center; gap: 12px; }
 .trans-textarea { font-family: var(--font-mono); resize: vertical; }
-.trans-error { color: #b3261e; }
+.trans-error { color: #b3261e; color: light-dark(#b3261e, #f2938c); }
 .trans-warnings summary { cursor: pointer; color: var(--gold-text); font-size: 0.875rem; }
 .trans-warnings ul { margin: 8px 0 0; padding-left: 20px; }
 .trans-warnings li { font-size: 0.875rem; color: var(--ink-2); }
