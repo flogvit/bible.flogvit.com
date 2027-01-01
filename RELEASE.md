@@ -1,5 +1,16 @@
 # Release notes
 
+## 2027-01-01 — The parables and the miracles can be watched
+
+**New features**
+- All the parables of Jesus can be watched: 34 new stories without words, on their own pages and in the chapters they are from.
+- Thirty of the miracles can be watched: the man through the roof, Bartimaeus, the ten with leprosy and the rest. Open the story, or the chapter in any of the gospels that tell it.
+- Gethsemane, the crucifixion and the burial unfold into their stories on the walk through time.
+- A chapter with several stories lists them, and you choose the one to watch.
+
+**Polish**
+- The wedding hall in Cana and in the story of the lost son reaches the top and the bottom of tall screens.
+
 ## 2027-01-01 — The choices of the catalogue in the open API
 
 **Behind the scenes**

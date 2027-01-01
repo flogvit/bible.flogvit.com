@@ -124,6 +124,8 @@ runder, og se i stort på alt som faller, åpner seg eller bytter sted.
 - **Ligner noe på noe det ikke er?** Se bare på omrisset. Hårlokker ble til biller, et bart tre
   bak et hode ble til gevir, rød vin i et sår ble til blod, og et tau som skulle hjelpe Josef opp,
   ble en løkke rundt halsen hans.
+- Når bakken helt ned til knappene på en telefon? `ridge` og `groves` fra `prodigal-son` gjør ikke
+  det alene: ta med `track` (`z: 0.66`), og løft og legg ned alle tre sammen.
 - Er bakken bred nok når telefonen ligger på siden? Der ser leseren mest til hver kant. Verktøyet sier
   fra om det meste, men ikke om en bakke som er smalere enn husene i samme tegning. Se på høyre kant.
 - Ligger noe viktig under knappen med navnet på perioden, øverst til venstre? Se på den lille telefonen.
@@ -161,9 +163,10 @@ tegningene må være laget av `cast` slik den er nå, og den varer høyst 75 sek
 
 PR-en heter `<English title> unfolds into its story on the walk`. I teksten: bildene fra
 punkt 3, hva som er egne tegninger, valg du er i tvil om, og adressen den kan spilles på
-(`/nb/tidslinje/vandring#<stopp>`). **Vegard godkjenner ved å spille den.** Slå den ikke
-sammen før han har gjort det. Når den er inne, kjøres `scripts/export-graphics.ts`, så de nye
-tegningene kommer til free-bible.
+(`/nb/tidslinje/vandring#<stopp>`). Du godkjenner den selv når du har sett den
+bilde for bilde på telefon, bred skjerm og telefon på siden, og så legges den ut; Vegard retter i
+ettertid (2027-01-01). Kjør `scripts/export-graphics.ts` etter den siste endringen, og få tegningene
+inn i free-bible før utrullingen: testen der ser om de er like.
 
 Lærte du noe neste historie trenger, så rett oppskriften i samme PR. Laget du noe andre kan
 bruke, så legg det i `public/js/walk-kit.js` eller si fra hva tegningen heter.
