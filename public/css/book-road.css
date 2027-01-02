@@ -8,11 +8,12 @@
 .is-book.is-walking .walk-ref { max-width: calc(100% - 20px - 166px); }
 .is-book .walk-when a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-.walk-thread { box-sizing: border-box; color: #2b2015; font-family: var(--font-serif); font-size: 1.0625rem; line-height: 1.38; text-align: center; text-wrap: balance; }
+/* `--letters` is how large they can be where there is little sky (walk.js). */
+.walk-thread { --size: 1.0625rem; --label: 0.8125rem; box-sizing: border-box; color: #2b2015; font-family: var(--font-serif); font-size: calc(var(--size) * var(--letters, 1)); line-height: 1.38; text-align: center; text-wrap: balance; }
 .walk-thread p { margin: 0; }
-.walk-thread [lang='he'] { font-size: 1.1875rem; line-height: 1.45; }
+.walk-thread [lang='he'] { font-size: 1.12em; line-height: 1.45; }
 .walk-thread [lang='zh-Hant'] { letter-spacing: 0.04em; }
-.walk-thread .walk-thread-says { margin-top: 3px; font-family: var(--font-ui); font-size: 0.8125rem; font-weight: 600; line-height: 1.35; }
+.walk-thread .walk-thread-says { margin-top: 3px; font-family: var(--font-ui); font-size: calc(var(--label) * (0.5 + 0.5 * var(--letters, 1))); font-weight: 600; line-height: 1.35; }
 .old-word { height: 1.25em; margin: 0 0.32em; overflow: visible; vertical-align: middle; }
 .old-word path { fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -28,7 +29,8 @@
 .walk-thread.is-parchment { --sheet: #f0e2c0; background-image: radial-gradient(100% 120% at 100% 0, rgb(190 150 90 / 0.24), transparent 55%), radial-gradient(70% 90% at 0 100%, rgb(190 150 90 / 0.18), transparent 60%); }
 .walk-thread.is-paper { --sheet: #f8f2e2; }
 .walk-thread.is-screen { --sheet: #12151d; border: 2px solid #4a5166; border-radius: 12px; color: #f5f0e4; box-shadow: 0 0 26px rgb(190 215 255 / 0.28); }
-.walk-thread.is-air { background: none; box-shadow: none; color: #fffaf0; text-shadow: 0 1px 10px rgb(5 8 20 / 0.7); }
+/* What is told has the night behind it, or it would be read on the gate that stands there. */
+.walk-thread.is-air { padding-inline: 34px; border-radius: 50%; background: radial-gradient(closest-side, rgb(8 11 28 / 0.78) 55%, rgb(8 11 28 / 0.5) 80%, rgb(8 11 28 / 0)); box-shadow: none; color: #fffaf0; }
 
 /* In the list it stands under the words, where it is written in a new way. */
 .walk:not(.is-walking) .walk-thread { width: min(100% - 40px, 38rem); margin: 0 auto 20px; }
@@ -38,14 +40,18 @@
 .is-walking .walk-thread { position: absolute; top: calc(var(--year-top) + var(--year-size) * 0.98 + 10px); left: 50%; z-index: 400; width: max-content; max-width: min(100% - 28px, 42rem); visibility: hidden; opacity: 0; transform: translate(-50%, 8px) rotate(-0.4deg); transition: opacity 0.3s, transform 0.3s, visibility 0s 0.3s; }
 .is-walking .walk-thread.is-now { visibility: visible; opacity: 1; transform: translate(-50%, 0) rotate(-0.4deg); transition: opacity 0.6s 0.25s, transform 0.6s 0.25s, visibility 0s; }
 .is-walking.is-telling .walk-thread { visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0s 0.3s; }
-.is-crowded.is-walking .walk-thread { top: 60px; }
-.is-low.is-walking .walk-thread { left: 73.5%; max-width: calc(53% - 20px); padding-block: 5px 6px; font-size: 0.9375rem; line-height: 1.3; }
+.is-crowded.is-walking .walk-thread, .is-tight.is-walking .walk-thread { top: 62px; }
+.is-tight.is-walking .walk-year { display: none; }
+.is-tight.is-walking .walk-thread { padding-block: 6px 7px; }
+.is-low.is-walking .walk-thread { --size: 0.9375rem; left: 73.5%; max-width: calc(53% - 20px); padding-block: 5px 6px; line-height: 1.3; }
+.is-low.is-tight.is-walking .walk-thread { top: 12px; }
+/* Large letters and a low sky: the beginning of it. */
+.is-walking .is-brief p:first-child { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.is-walking .is-brief p:not(:first-child) { display: none; }
 @media (min-width: 48em) {
-  .walk-thread { padding: 10px 28px 11px; font-size: 1.1875rem; }
-  .walk-thread [lang='he'] { font-size: 1.375rem; }
+  .walk-thread { --size: 1.1875rem; --label: 0.875rem; padding: 10px 28px 11px; }
   /* There is room for it on one line. */
   .is-walking .walk-thread { max-width: min(100% - 40px, 66rem); }
-  .walk-thread .walk-thread-says { font-size: 0.875rem; }
 }
 
 .walk-sources b { color: #fffaf0; font-weight: 600; }

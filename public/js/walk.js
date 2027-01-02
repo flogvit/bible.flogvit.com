@@ -90,6 +90,25 @@ export function start(walk, { alone = false, quiet = false, ended, world } = {})
 
   // ── The size of everything ──
 
+  /**
+   * On the road the book came one verse is in the sky, as it was written then (book-road.css). It ends at `low`, over the
+   * heads of those in the picture: the year gives way first, then the letters are smaller, and at last there are two lines.
+   */
+  const threads = stops.map(({ el }) => el.querySelector('.walk-thread'));
+  function fitThreads(low) {
+    const over = (thread) => thread && thread.offsetTop + thread.offsetHeight > low;
+    walk.classList.remove('is-tight');
+    for (const thread of threads) {
+      thread?.classList.remove('is-brief');
+      thread?.style.removeProperty('--letters');
+    }
+    walk.classList.toggle('is-tight', threads.some(over));
+    for (const thread of threads) {
+      for (let size = 0.94; over(thread) && size > 0.7; size -= 0.06) thread.style.setProperty('--letters', size.toFixed(2));
+      thread?.classList.toggle('is-brief', over(thread));
+    }
+  }
+
   function measure() {
     W = stage.clientWidth;
     H = stage.clientHeight;
@@ -116,6 +135,7 @@ export function start(walk, { alone = false, quiet = false, ended, world } = {})
     if (year) walk.classList.toggle('is-crowded', !low && !dial && !world && parseFloat(year.paddingTop) + parseFloat(year.fontSize) * 0.75 > horizon);
     unit = Math.min(Math.max(wide * 0.44, 165), foot * 0.72);
     artWidth = Math.min(wide * 0.6, foot * 0.62, 400);
+    fitThreads(foot - artWidth * 0.64);
     aside = Math.min(wide * 0.185, 300);
     stage.style.setProperty('--art', `${artWidth}px`);
     stage.style.setProperty('--gate', `${Math.min(wide * 1.16, foot * 1.18)}px`);
@@ -780,14 +800,13 @@ export function start(walk, { alone = false, quiet = false, ended, world } = {})
   });
   /** Alone, and with several stories: the list of them. */
   const choices = [...stage.querySelectorAll('[data-walk-to]')];
-  /** The verse that comes along on the road the book came: as it was last written. A gate has a verse of its own. */
-  const threads = stops.map(({ el }) => el.querySelector('.walk-thread'));
   let nowIn = null;
   function arrive(i) {
     stops[here]?.el.classList.remove('is-here');
     here = i;
     arrived = performance.now();
     stops[i].el.classList.add('is-here');
+    // The verse that comes along is as it was last written. A gate has a verse of its own.
     const written = stops[i].gate ? null : threads.slice(0, i + 1).findLast(Boolean);
     for (const thread of threads) thread?.classList.toggle('is-now', thread === written);
     for (const p of periods) {
