@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-02 — Matthew Henry in today's English, from Genesis to the Psalms
+
+**New features**
+- Nineteen more books of Matthew Henry's commentary are in modern English. With the New Testament, that is three quarters of the Bible. His own words are still there, behind a button.
+
 ## 2027-01-02 — All the supporting material in Spanish
 
 **New features**
