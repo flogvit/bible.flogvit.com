@@ -1,7 +1,7 @@
 // Jesus clears the temple, Mark 11, as it is told at its stop on the walk through Holy Week (docs/claude/vandring.md).
 // What goes through it is one who has come from far away to pray. There is no room for her among the tables, and then there is.
 
-import { acts, comes, DUST, each, goes, puff, row, swing } from '../walk-kit.js';
+import { acts, comes, each, goes, lent, puff, row, swing } from '../walk-kit.js';
 
 export const beside = { story: 'tempelrenselsen', verse: '41.11.17 40.21.13 42.19.46', sky: 'day', land: 'court' };
 
@@ -24,7 +24,7 @@ export const cast = {
   porter: acts('man3', 'bears=headload+jar', { over: 11 }), load: acts('slave2', 'carries=carry+sack', { over: 3 }),
   her: acts('greekwoman', 'walks stands begs bends grieves shields sits', { over: 8, sharp: 1.2 }), kid: { is: { walks: 'child3.childrun', stands: 'child3.child', lifts: 'child3.childup' }, over: 9, shadow: 18 },
   ...Object.fromEntries(FAR.map((name) => [name, acts(NATIONS[name][0], 'walks stands kneels begs cheers sits', { over: 7 })])),
-  jesus: acts('jesus', 'walks stands pushes=reach shields speaks blesses', { over: 7, lit: true, sharp: 1.3 }), 'priest-1': acts('priest2', 'walks stands points waits turns', { over: 1 }), 'priest-2': acts('scribe', 'walks stands speaks waits turns', { over: 1 }), ...DUST,
+  jesus: acts('jesus', 'walks stands pushes=reach shields speaks blesses', { over: 7, lit: true, sharp: 1.3 }), 'priest-1': acts('priest2', 'walks stands points waits turns', { over: 1 }), 'priest-2': acts('scribe', 'walks stands speaks waits turns', { over: 1 }), ...lent('david-goliath', ['dust-1'], { over: 12 }),
 };
 
 export const first = {

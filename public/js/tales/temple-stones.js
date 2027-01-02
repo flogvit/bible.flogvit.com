@@ -29,7 +29,7 @@ export const first = {
 export const beats = [
   // On the way out of the temple one of his disciples said: «Teacher, look what stones, and what buildings!»
   { verse: '41.13.1 40.24.1 42.21.5', lasts: 10.4, cues: [
-    ['wall', 0, 0.5, { up: 1 }], ['world', 0, 0, { zoom: 1.3, at: 'andrew', up: 90 }], ['jesus', 0.4, 0, { up: 1 }], ['jesus', 0.4, 2.6, { dx: 6 }, 'even'], ...NAMES.flatMap((name, i) => [[name, 0.5 + i * 0.25, 0, { up: 1 }], [name, 0.5 + i * 0.25, 2.5, { dx: FOUR[name][1] }, 'even'], [name, 3 + i * 0.25, 0, { pose: 'stands' }]]), ['jesus', 3, 0, { pose: 'stands' }],
+    ['wall', 0, 0.5, { up: 1 }], ['world', 0, 0, { zoom: 1.3, at: 'wall', up: 120 }], ['jesus', 0.4, 0, { up: 1 }], ['jesus', 0.4, 2.6, { dx: 6 }, 'even'], ...NAMES.flatMap((name, i) => [[name, 0.5 + i * 0.25, 0, { up: 1 }], [name, 0.5 + i * 0.25, 2.5, { dx: FOUR[name][1] }, 'even'], [name, 3 + i * 0.25, 0, { pose: 'stands' }]]), ['jesus', 3, 0, { pose: 'stands' }],
     ['andrew', 3.9, 0, { pose: 'reaches', face: 1 }], ['peter', 4.3, 0, { pose: 'cheers', face: 1 }], ['james', 4.8, 0, { pose: 'turns' }], ['john', 5.2, 0, { pose: 'one' }], ['world', 4.6, 3.6, { zoom: 1 }], ['andrew', 6.6, 0, { pose: 'one' }], ['peter', 7.6, 0, { pose: 'wonders' }],
   ] },
   // «Do you see these great buildings? Not one stone will be left on another here that will not be torn down.»

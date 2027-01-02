@@ -3,7 +3,7 @@
 
 import { acts, comes, limbs, says, swing, thump } from '../walk-kit.js';
 
-export const beside = { story: 'jesus-viser-seg-for-disiplene', verse: '43.20.19-20 42.24.36', sky: 'evening', land: 'upper' };
+export const beside = { story: 'jesus-viser-seg-for-disiplene', verse: '43.20.19-20', sky: 'evening', land: 'upper' };
 export const clears = true;
 
 const [LOCKED, PEACE, BREATH, AWAY, THOMAS, YOU] = [0, 1, 2, 3, 4, 5];
@@ -31,7 +31,7 @@ export const beats = [
     ...thump(5.2, 2), ['peter', 5.3, 0, { pose: 'stands' }], ['andrew john', 5.4, 0, { pose: 'stands' }, 'smooth', 0.1], ...thump(6.2, 2), ['peter', 7.2, 0, { face: 1 }], ['andrew john', 8, 0, { pose: 'sits' }, 'smooth', 0.2],
   ] },
   // Jesus came and stood among them, and said: «Peace be with you!» And he showed them his hands and his side. The disciples were glad.
-  { verse: '43.20.19-20 42.24.36-40', lasts: 11.6, cues: [
+  { verse: '43.20.19-20', lasts: 11.6, cues: [
     ['glow', 0.4, 0, { up: 1 }], ['glow', 0.4, 1.6, { show: 1, size: 1 }, 'out'], ['jesus', 0.6, 0, { up: 1, pose: 'blesses' }], ['jesus', 0.6, 1.3, { show: 1 }], ['world', 0.4, 1.6, { night: 0 }], ['peter', 1.2, 0, { face: 1 }], ['james matthew', 1.4, 0, { pose: 'sits' }, 'smooth', 0.2], ['jesus', 3.4, 0, { pose: 'cheers' }], ['mark-1 mark-2', 3.8, 0, { up: 1 }], ['mark-1', 3.8, 0, { dx: -40, y: -158 }], ['mark-2', 3.8, 0, { dx: 42, y: -158 }], ['mark-1 mark-2', 3.8, 0.6, { show: 1 }], ['world', 0, 0, { at: 'jesus', up: 110 }], ['world', 3.4, 1.8, { zoom: 1.2 }], ['mark-1 mark-2', 6.4, 0.4, { show: 0 }], ['jesus', 6.8, 0, { pose: 'stands' }], ['world', 6.6, 1.6, { zoom: 1 }],
     ...NAMES.flatMap((name, i) => [[name, 6.4 + i * 0.22, 0, { pose: 'stands' }], [name, 7.2 + i * 0.2, 0, { pose: 'cheers', jumps: 6 }]]),
   ] },

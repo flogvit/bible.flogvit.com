@@ -37,7 +37,7 @@ export const beats = [
   ] },
   // «The second is this: You shall love your neighbour as yourself.»
   { verse: '41.12.31 40.22.39', lasts: 11.8, cues: [
-    ['world', 0.2, 1.4, { night: 0.1 }], ['jesus', 0.4, 0, { pose: 'points', face: 1 }], ['scribe', 0.8, 0, { pose: 'stands', face: 1 }], ['spark-4', 0.8, 0.4, { dx: -46, y: -74 }], ['scribe', 2, 0, { pose: 'gives' }], ['scribe', 2, 0, { pose: 'stands' }],
+    ['world', 0.2, 1.4, { night: 0.1 }], ['jesus', 0.4, 0, { pose: 'points', face: 1 }], ['scribe', 0.8, 0, { pose: 'stands', face: 1 }], ['spark-4', 0.8, 0.4, { dx: -46, y: -74 }],
     ['scribe', 2.4, 0, { pose: 'lays' }], ['scribe', 2.4, 1.7, { dx: 50, z: 0.2 }, 'even'], ...Object.entries(SPARKS).map(([name, [dx, y]]) => [name, 2.4, 1.7, { dx: dx + 96, y, z: 0.17 }, 'even']), ['jesus', 2.6, 1.2, { dx: -40, z: 0.5 }], ['poor', 4.4, 0, { pose: 'sits' }], ['scribe', 5, 0, { pose: 'bends' }], ['spark-5', 5.4, 0, { up: 1, dx: 64, y: -92 }], ['spark-5', 5.4, 0.3, { show: 1, size: 0.8 }], ['spark-5', 5.6, 0.7, { dx: 98, y: -76 }], ['spark-5', 6.3, 0.5, { size: 1.1 }, 'pop'], ['poor', 6.6, 0, { pose: 'stands' }], ['spark-5', 6.6, 0.4, { y: -100 }], ['scribe', 6.8, 0, { pose: 'stands' }], ['jesus', 5.6, 0, { pose: 'stands' }], ['poor', 8, 0, { pose: 'cheers' }], ['scribe', 9, 0, { pose: 'wonders' }], ['poor', 10.4, 0, { pose: 'stands' }],
   ] },
   // «On these two commandments hang all the law and the prophets.» And Jesus said to him: «You are not far from the kingdom of God.»

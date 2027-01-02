@@ -1,7 +1,7 @@
 // The night they came for him, John 18 and Luke 22, as it is told at its stop on the walk through Holy Week (docs/claude/vandring.md).
 // What goes through it is the torches. They come in a long row, they all go down before one who has none, and one is left lying.
 
-import { acts, DUST, puff, swing } from '../walk-kit.js';
+import { acts, lent, puff, swing } from '../walk-kit.js';
 
 export const beside = { story: 'getsemane', verse: '43.18.6 41.14.48 40.26.55 42.22.52', sky: 'moonlit', land: 'grove' };
 export const clears = true;
@@ -18,7 +18,7 @@ export const cast = {
   ...Object.fromEntries(Object.keys(OLIVES).map((name, i) => [name, { ...(i ? { like: 'olive-1', limbs: true } : { is: 'resurrection/olive-1' }), behind: true, over: 1 }])), crowd: { is: 'gethsemane/crowd', behind: true, over: 0, lit: 'fires' }, 'brand-1': { is: 'torch', over: 4, lit: true },
   mantle: { is: 'gethsemane/mantle', over: 3 }, blade: { is: '#sword', over: 6, lit: true }, glow: { is: 'jesus-birth/glow', over: 2, lit: true, sharp: 0.5 }, jesus: acts('jesus', 'stands walks speaks shields blesses=bless holds=give', { over: 8, lit: true, sharp: 1.4 }), bound: { is: 'jesus.fold', limbs: false, over: 8, lit: true, sharp: 1.4 },
   judas: acts('judas-iskariot', 'walks reaches stands', { over: 9, lit: true }), malchus: acts('malkus', 'walks=carry+torch stands hurts=weep wonders falls', { over: 7, lit: true }), youth: acts('young3:linen/linen', 'stands runs', { over: 4 }),
-  ...Object.fromEntries(GUARDS.map((name, i) => [name, acts(SENT[name][0], `walks=guard+${i % 2 ? 'torch' : 'spear'} seizes=reach leads=pull`, { over: 5, lit: true })])), ...Object.fromEntries(NAMES.map((name) => [name, acts(OWN[name][0], `stands runs grieves${name === 'peter' ? ' strikes=strike+sword walks' : ''}`, { over: 7 })])), ...DUST,
+  ...Object.fromEntries(GUARDS.map((name, i) => [name, acts(SENT[name][0], `walks=guard+${i % 2 ? 'torch' : 'spear'} seizes=reach leads=pull`, { over: 5, lit: true })])), ...Object.fromEntries(NAMES.map((name) => [name, acts(OWN[name][0], `stands runs grieves${name === 'peter' ? ' strikes=strike+sword walks' : ''}`, { over: 7 })])), ...lent('david-goliath', ['dust-1', 'dust-2'], { over: 12 }),
 };
 
 export const first = {
