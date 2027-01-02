@@ -108,6 +108,15 @@ export function glows(of, who, time, size = 0.36, dx = 30) {
   of('halo').size = size * (1 + 0.05 * swing(time, 3.1));
 }
 
+/** What is told by a fire rises from it as light, and goes out among the stars. `told` in the cast is the same drawing in the light of the fire. */
+const EMBERS = ['#a8501a', '#dd8a2e', '#ffc765', '#fff1c9'];
+export const told = (names) => Object.fromEntries(names.map((name) => [`${name}-told`, { like: name, tones: EMBERS, over: 2, lit: true }]));
+export const rises = (name, at, over, to = 0, high = -262, size = 1) => [
+  [`${name}-told`, at, 0, { up: 1, show: 0, size: 0.2 * size, dx: to * 0.3, y: -60 }],
+  [`${name}-told`, at + 0.01, over * 0.42, { show: 1, size, dx: to, y: high }, 'out'],
+  [`${name}-told`, at + over * 0.66, over * 0.34, { show: 0, y: high - 90, size: size * 1.2 }],
+];
+
 /** Heaven is opened over the picture, and the angels are there. */
 export const HEAVEN = {
   cast: { rift: { is: 'jesus-baptism/rift', over: 1, lit: true }, host: { is: 'shepherds-visit/host-1', over: 2, lit: true, sharp: 0.7 } },

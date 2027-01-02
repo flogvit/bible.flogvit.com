@@ -13,6 +13,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
+import { BOOK_ROAD_PATH } from '../src/lib/book-road-path.ts';
+import { STOPS } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
 import { Chrome, type Page } from '../test/chrome-cdp.ts';
 import { startServer } from '../test/test-server.ts';
@@ -95,9 +97,10 @@ const server = startServer({ idleTimeout: 60, fetch: (req) => app.fetch(req) });
 async function shots(size: typeof PHONE, wanted: (lasts: number[]) => string[]): Promise<Shot[]> {
   const page: Page = await chrome.open('about:blank');
   await page.setViewport(size);
-  // One without a stop is told on the page about it.
+  // One without a stop is told on the page about it, and some only on the road the book came.
   const { beside } = TALES[id!] ?? {};
-  await page.navigate(`${server.url.origin}/nb/${beside ? `${beside.psalm ? `sal/${beside.psalm}` : `historier/${beside.story}`}#se` : `tidslinje/vandring#${id}`}`);
+  const road = STOPS.some((stop) => stop.id === id) ? '/tidslinje/vandring' : BOOK_ROAD_PATH;
+  await page.navigate(`${server.url.origin}/nb/${beside ? `${beside.psalm ? `sal/${beside.psalm}` : `historier/${beside.story}`}#se` : `${road.slice(1)}#${id}`}`);
   for (let i = 0; i < 80 && !(await page.evaluate(() => 'tellAt' in (document.querySelector('.watch-window .walk, [data-walk]') ?? {}))); i++) await Bun.sleep(100);
   // A mistake in the story is told here: the road goes on without it.
   await page.evaluate(() => {

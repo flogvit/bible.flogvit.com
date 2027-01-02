@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the scroll that was cut up and burned, and written once more, alone. bun scripts/tale-drawings.ts scroll-burned puts it with the rest. -->
+<g id="strip-1">
+  <g data-part="paper" data-at="0 0"><path d="M-35 -52C-12 -56 12 -48 35 -52V52C12 56 -12 48 -35 52Z" fill="#f5e8c8"/><path d="M-35 -52L-30 -52.6V51.4L-35 52Z" fill="#dcc596"/></g>
+  <g data-part="ink" data-at="28 0"><path d="M28 -34h-56M28 -17h-47M28 0h-56M28 17h-50M28 34h-30" fill="none" stroke="#4b3528" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="burnt" data-at="0 52"><path d="M-35 22L-26 12L-16 24L-4 10L8 23L18 11L28 21L35 14V52C12 56 -12 48 -35 52Z" fill="#2c1f19"/><path d="M-35 22L-26 12L-16 24L-4 10L8 23L18 11L28 21L35 14" fill="none" stroke="#ff9a3a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="rod-r">
+  <g data-part="all" data-at="0 0"><rect x="-7" y="-64" width="14" height="128" rx="4" fill="#8a5f3a"/><rect x="1" y="-64" width="6" height="128" rx="3" fill="#6d482b"/><circle cx="0" cy="-70" r="9" fill="#d9a441"/><circle cx="0" cy="70" r="9" fill="#d9a441"/></g>
+</g>
+<g id="brazier">
+  <g data-part="back" data-at="0 -44"><ellipse cx="0" cy="-46" rx="50" ry="9" fill="#3a2319"/></g>
+  <g data-part="f1" data-at="-20 -44"><g transform="translate(-20 -42)"><path d="M-18 0C-19.5 -21 -9 -25.5 -10.5 -40.5C-3 -33 -3 -25.5 0 -51C3 -36 7.5 -36 9 -43.5C10.5 -25.5 19.5 -21 18 0Z" fill="#ff9a3a"/><path d="M-9 0C-10.5 -10.5 -4.5 -13.5 -4.5 -21C-1.5 -18 -1.5 -13.5 0 -27C1.5 -19.5 3 -19.5 4.5 -22.5C6 -13.5 10.5 -10.5 9 0Z" fill="#fff0a8"/></g></g>
+  <g data-part="f2" data-at="20 -44"><g transform="translate(21 -42)"><path d="M-19.2 0C-20.8 -22.4 -9.6 -27.2 -11.2 -43.2C-3.2 -35.2 -3.2 -27.2 0 -54.4C3.2 -38.4 8 -38.4 9.6 -46.4C11.2 -27.2 20.8 -22.4 19.2 0Z" fill="#ff9a3a"/><path d="M-9.6 0C-11.2 -11.2 -4.8 -14.4 -4.8 -22.4C-1.6 -19.2 -1.6 -14.4 0 -28.8C1.6 -20.8 3.2 -20.8 4.8 -24C6.4 -14.4 11.2 -11.2 9.6 0Z" fill="#fff0a8"/></g></g>
+  <g data-part="f3" data-at="0 -44"><g transform="translate(0 -40)"><path d="M-26.4 0C-28.6 -30.8 -13.2 -37.4 -15.4 -59.4C-4.4 -48.4 -4.4 -37.4 0 -74.8C4.4 -52.8 11 -52.8 13.2 -63.8C15.4 -37.4 28.6 -30.8 26.4 0Z" fill="#f2762a"/><path d="M-13.2 0C-15.4 -15.4 -6.6 -19.8 -6.6 -30.8C-2.2 -26.4 -2.2 -19.8 0 -39.6C2.2 -28.6 4.4 -28.6 6.6 -33C8.8 -19.8 15.4 -15.4 13.2 0Z" fill="#ffd45c"/></g></g>
+  <g data-part="bowl" data-at="0 0"><path d="M-52 -46C-50 -20 -28 -10 0 -10C28 -10 50 -20 52 -46C34 -38 -34 -38 -52 -46Z" fill="#b07a3c"/><path d="M8 -39.6C26 -40 42 -42 52 -46C50 -20 28 -10 0 -10C10 -14 12 -30 8 -39.6Z" fill="#8a5a29"/><path d="M-30 -14L-38 4M30 -14L38 4M0 -10V8" fill="none" stroke="#8a5a29" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M-44 -30H44" fill="none" stroke="#e0b25c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="warm">
+  <g data-part="all" data-at="0 0"><circle cx="0" cy="0" r="150" fill="#ffb35c" opacity="0.14"/><circle cx="0" cy="0" r="96" fill="#ffb35c" opacity="0.22"/><circle cx="0" cy="0" r="51" fill="#ffb35c" opacity="0.4"/></g>
+</g>
+<g id="knife">
+  <g data-part="all" data-at="0 0"><path d="M-5 0L-3 -26H3L5 0Z" fill="#6d482b"/><path d="M-4 -26L-3 -58C2 -52 5 -42 4 -26Z" fill="#e6eaee"/><path d="M0 -26L-3 -58C2 -52 5 -42 4 -26Z" fill="#aeb9c2"/></g>
+</g>
+<g id="tower">
+  <g data-part="wall" data-at="0 0"><path d="M-96 20V-330H70V20Z" fill="#8a6a5c"/><path d="M20 -330H70V20H20Z" fill="#6d5148"/><rect x="-96" y="-350" width="26" height="24" fill="#8a6a5c"/><rect x="-54" y="-350" width="26" height="24" fill="#8a6a5c"/><rect x="-12" y="-350" width="26" height="24" fill="#8a6a5c"/><rect x="30" y="-350" width="26" height="24" fill="#6d5148"/><rect x="-96" y="-326" width="166" height="10" fill="#a5826f"/><rect x="20" y="-326" width="50" height="10" fill="#84645a"/></g>
+  <g data-part="light" data-at="-13 -214"><circle cx="-13" cy="-214" r="120" fill="#ff9a4a" opacity="0.14"/><circle cx="-13" cy="-214" r="76.8" fill="#ff9a4a" opacity="0.22"/><circle cx="-13" cy="-214" r="40.8" fill="#ff9a4a" opacity="0.4"/><path d="M-44 -160V-226C-44 -266 18 -266 18 -226V-160Z" fill="#ffb35c"/><path d="M-30 -160V-222C-30 -248 4 -248 4 -222V-160Z" fill="#ffd98f"/></g>
+</g>
+<g id="small">
+  <g data-part="wall" data-at="0 0"><path d="M-92 24V-150H92V24Z" fill="#cdb08a"/><path d="M40 -150H92V24H40Z" fill="#a98d6b"/><rect x="-100" y="-164" width="200" height="18" rx="3" fill="#dcc29c"/><rect x="40" y="-164" width="60" height="18" rx="3" fill="#b99c78"/><path d="M-66 24V-58C-66 -84 -22 -84 -22 -58V24Z" fill="#6d4c35"/><path d="M100 24L108 -112L150 -128V24Z" fill="#a98d6b"/><path d="M60 -40h18M-80 -110h18M52 -6h20M-84 -24h12" fill="none" stroke="#8f7557" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="light" data-at="26 -84"><circle cx="26" cy="-84" r="92" fill="#ffd98f" opacity="0.14"/><circle cx="26" cy="-84" r="58.9" fill="#ffd98f" opacity="0.22"/><circle cx="26" cy="-84" r="31.3" fill="#ffd98f" opacity="0.4"/><path d="M4 -56V-92C4 -116 48 -116 48 -92V-56Z" fill="#ffe6a3"/><path d="M26 -110V-56M4 -82H48" fill="none" stroke="#8a5f3a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+</svg>

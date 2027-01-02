@@ -3017,17 +3017,17 @@
   "139": "19.139.9-10|haze #dawnwings@80,62*4.6 /sea young2.raise:purple/linen@80,104"
  },
  "road": {
-  "fire": "1|campfire@78*1.15 old.sittalk@44 girl.sit@110< child2.sit@127,113*.95<",
+  "told-by-fire": "1|campfire@78*1.15 old.sittalk@44 girl.sit@110< child2.sit@127,113*.95<",
   "first-written": "2|moses.sit+openscroll@70 #inkhorn@102*.9 #tablets@116,106*.9",
   "scroll-burned": "24|jojakim.chair+scroll@54 campfire@98",
   "silver-scrolls": "4|silverscrolls@80*1.25",
   "law-read": "16|pulpit@80*1.05 esra.read+openscroll@80,86*1.2",
   "septuagint": "1|desk@92 greek.chair@58 scribe2.reach+openscroll@126<",
-  "copied": "23|desk@90 scribe.chair+pen@56 lampstand@124*.95 jarbig@40,114*.55",
-  "letters": "45|paulus.talk@40 desk@98*.95 scribe2.chair+pen@70 fobe.hold+letter@128<",
-  "hidden": "24|man5.carry+jar@58 #jarscroll@98*1.15 #jarscroll@120,113*.95",
+  "one-line-missing": "23|desk@90 scribe.chair+pen@56 lampstand@124*.95 jarbig@40,114*.55",
+  "romans-written": "45|paulus.talk@40 desk@98*.95 scribe2.chair+pen@70 fobe.hold+letter@128<",
+  "into-the-cave": "24|man5.carry+jar@58 #jarscroll@98*1.15 #jarscroll@120,113*.95",
   "scrap": "43|scrap@80*1.35",
-  "one-book": "40|desk@90 scribe2.chair+pen@56 bigbook@122,113*.66",
+  "sheets-bound": "40|desk@90 scribe2.chair+pen@56 bigbook@122,113*.66",
   "goths": "45|old3.point:purple/linen,mitre,mantle@46 silverbook@98*.95",
   "jerome": "24|desk@92*1.05 old.chair:red/linen+pen@56 lampstand@124*.9 books@34,113*.75",
   "monks": "13|man9.hold:brown/sand,tonsure,bare@46 man5.hold:brown/sand,tonsure,bare@114 bigbook@80,106*1.1",
@@ -3051,9 +3051,9 @@
   "norwegian-1904": "43|lamptable@94*.95 woman3.chair:green/linen,bun,apron+book@52 child.stand:red/linen@120,113*.82 girl2.stand:blue/linen,hair@104,116*.7",
   "nynorsk-1921": "43|young2.give:brown/linen,cap+book@46 woman3.reach:blue/linen,bun@112< books@80,112*.8",
   "barefoot": "8|girl.walkbare:rose/red,hair,drape+bundle@80",
-  "found": "23|young.up+stone@58 goat@106",
+  "stone-in-the-cave": "23|young.up+stone@58 goat@106",
   "open": "43|screen@80*1.15",
   "many": "44|man4.hold+book@46 woman5.hold+book@80 young3.hold:teal/saffron,beanie+book@114",
-  "you": "19|dometent@82,95*.86 campfire@80,112*.98 old3.sittalk:blue/red,beanie@40 child2.sit:green/red,beanie@112< girl.sit:saffron/rose,beanie@127,114*.95<"
+  "told-again": "19|dometent@82,95*.86 campfire@80,112*.98 old3.sittalk:blue/red,beanie@40 child2.sit:green/red,beanie@112< girl.sit:saffron/rose,beanie@127,114*.95<"
  }
 }

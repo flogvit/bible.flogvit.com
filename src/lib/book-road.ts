@@ -11,7 +11,8 @@ import { readerOf, type Beat, type StopWords, type WalkPeriod } from './walk-wor
 /**
  * A line is as in walk-stops.ts: the stop, where the Bible tells of it, the picture, the sky, the land, and what else is
  * seen there. `*` is a picture of its own, in scene-pictures.json under `road`. What is under `#` is a part of the road,
- * and its `gate` has a word from the Bible that fits it.
+ * and its `gate` has a word from the Bible that fits it. A stop is named as its story in public/js/tales/, where it has one:
+ * some of them are told on the walk through time too.
  *
  * `=68` is the year, `~-604` one that is not certain, `=382..405` from one to another. `%nb,nn` is told in those
  * languages only. Their own first books come here, between what is the same for all. The land `home` is that of the
@@ -21,33 +22,33 @@ const ROAD = `
 # told
 word 43.1.1 ~stars starry desert tents alone
 gate 19.78.3 = starry desert tents
-fire 5.6.7 * starry desert tents >told-by-fire
+told-by-fire 5.6.7 * starry desert tents
 first-written 2.17.14 * dusk desert sinai
 
 # scrolls
 gate 24.36.2 = morning city
-scroll-burned 24.36.23-32 * evening city embers ~-604 >scroll-burned
+scroll-burned 24.36.23-32 * evening city embers ~-604
 silver-scrolls 4.6.24-26 * dusk hills ~-600
-law-read 16.8.8 * morning city walls =-445 >law-read
-septuagint - * gold alexandria lighthouse ~-250 >septuagint
-copied - * day cliffs ~-125 >one-line-missing
-letters 45.16.22 * morning roman ships ~57 >romans-written
-hidden - * red cliffs caves dust =68 >into-the-cave
+law-read 16.8.8 * morning city walls =-445
+septuagint - * gold alexandria lighthouse ~-250
+one-line-missing - * day cliffs ~-125
+romans-written 45.16.22 * morning roman ships ~57
+into-the-cave - * red cliffs caves dust =68
 
 # by-hand
 gate 55.4.13 = evening roman
 scrap - * noon nile
-one-book - * day roman ~350 >sheets-bound
+sheets-bound - * day roman ~350
 goths - * morning spruce
-jerome - * night bethany roofs =382..405 >jerome
-monks - * fog abbey abbey =716 >monks
+jerome - * night bethany roofs =382..405
+monks - * fog abbey abbey =716
 counted - * starry city =1008
 stjorn - * dusk fjord fjord ~1310 %nb,nn
 
 # printed
 gate 19.147.15 = morning gables
-press - * day gables ~1455 >press
-wartburg - * night spruce castle =1522 >wartburg
+press - * day gables ~1455
+wartburg - * night spruce castle =1522
 tyndale - * fog meadow ships =1526 %en
 swedish-1526 - * morning lake church =1526 %sv
 luther-1534 - * day gables =1534 %de
@@ -60,17 +61,17 @@ valera - * gold gables ships =1602 %es
 king-james - * day meadow church =1611 %en
 finnish-1642 - * morning lake church =1642 %fi
 canstein - * morning gables =1710 %de
-barefoot - * morning meadow =1800 >barefoot
+barefoot - * morning meadow =1800
 segond - * day lake mountain =1880 %fr
 norwegian-1904 - * morning fjord fjord =1904 %nb
 nynorsk-1921 - * morning fjord fjord =1921 %nn
 
 # with-you
 gate 5.30.14 = evening home
-found - * day cliffs caves =1947 >stone-in-the-cave
+stone-in-the-cave - * day cliffs caves =1947
 open - * evening home =2026
 many - * gold sea ships
-you 19.78.4 * starry home >told-again
+told-again 19.78.4 * starry home
 `;
 
 /** What the country looks like where the reader is: where the road ends. */
@@ -106,13 +107,13 @@ interface Written {
  * 1:25 quotes it. These are the words of the editions named in docs/claude/book-road.md, not a copy of one manuscript.
  */
 const WRITTEN: Record<string, Written> = {
-  fire: { on: 'air', lines: 'own' },
+  'told-by-fire': { on: 'air', lines: 'own' },
   'scroll-burned': { on: 'leather', lines: [['he', HEBREW]], with: 'old' },
   'law-read': { on: 'leather', lines: [['he', HEBREW]] },
   septuagint: { on: 'papyrus', lines: [['el', 'ἐξηράνθη ὁ χόρτος, καὶ τὸ ἄνθος ἐξέπεσε· τὸ δὲ ῥῆμα τοῦ θεοῦ ἡμῶν μένει εἰς τὸν αἰῶνα']] },
-  copied: { on: 'leather', lines: [['he', HEBREW]] },
-  letters: { on: 'papyrus', lines: [['el', 'τὸ δὲ ῥῆμα κυρίου μένει εἰς τὸν αἰῶνα']], verse: PETER },
-  'one-book': { on: 'parchment', lines: [['el', 'ΤΟΔΕΡΗΜΑΚΥΡΙΟΥΜΕΝΕΙΕΙϹΤΟΝΑΙΩΝΑ']], verse: PETER, with: 'capitals' },
+  'one-line-missing': { on: 'leather', lines: [['he', HEBREW]] },
+  'romans-written': { on: 'papyrus', lines: [['el', 'τὸ δὲ ῥῆμα κυρίου μένει εἰς τὸν αἰῶνα']], verse: PETER },
+  'sheets-bound': { on: 'parchment', lines: [['el', 'ΤΟΔΕΡΗΜΑΚΥΡΙΟΥΜΕΝΕΙΕΙϹΤΟΝΑΙΩΝΑ']], verse: PETER, with: 'capitals' },
   jerome: { on: 'parchment', lines: [['la', LATIN]] },
   counted: { on: 'parchment', lines: [['he', 'יָבֵ֥שׁ חָצִ֖יר נָ֣בֵֽל צִ֑יץ וּדְבַר־אֱלֹהֵ֖ינוּ יָק֥וּם לְעוֹלָֽם']], with: 'vowels' },
   press: { on: 'paper', lines: [['la', LATIN]] },
@@ -125,10 +126,10 @@ const WRITTEN: Record<string, Written> = {
   segond: { on: 'paper', lines: [['fr', 'L’herbe sèche, la fleur tombe ; mais la parole de notre Dieu subsiste éternellement.']], year: 1910 },
   'norwegian-1904': { on: 'paper', lines: [['nb', 'Gresset blir tørt, blomsten visner; men vår Guds ord står fast til evig tid.']], year: 1930 },
   'nynorsk-1921': { on: 'paper', lines: [['nn', 'Graset visnar, blomen folnar, men ordet frå vår Gud stend æveleg.']], year: 1921 },
-  found: { on: 'leather', lines: [['he', HEBREW]] },
+  'stone-in-the-cave': { on: 'leather', lines: [['he', HEBREW]] },
   open: { on: 'screen', lines: 'own' },
   many: { on: 'paper', lines: [['zh-Hant', '草必枯乾，花必凋殘，惟有我們神的話必永遠立定。'], ['hi', 'घास तो सूख जाती, और फूल मुर्झा जाता है; परन्तु हमारे परमेश्वर का वचन सदैव अटल रहेगा।']] },
-  you: { on: 'air', lines: 'own' },
+  'told-again': { on: 'air', lines: 'own' },
 };
 
 /** What the strip over the road says at a stop, and what it is. */
@@ -153,14 +154,14 @@ export const ROAD_SOURCES: Record<string, Source[]> = {
     { who: 'Sefaria', what: 'Letter of Aristeas', url: 'https://www.sefaria.org/Letter_of_Aristeas?lang=en' },
     { who: 'Wikipedia', what: 'Septuagint', url: 'https://en.wikipedia.org/wiki/Septuagint' },
   ],
-  copied: [
+  'one-line-missing': [
     { who: 'Israel Museum', what: 'The Great Isaiah Scroll', url: 'https://artsandculture.google.com/story/discover-the-secrets-of-the-dead-sea-scrolls/mAVBYIU6bF6wDA?hl=en' },
     { who: 'Årstein Justnes', what: 'The Hand of the Corrector in 1QIsa a XXXIII 7 (Isa 40,7–8)', url: 'https://uia.brage.unit.no/uia-xmlui/handle/11250/2380350' },
     { who: 'Biblical Archaeology Society', what: 'Insertions in the Great Isaiah Scroll', url: 'https://library.biblicalarchaeology.org/department/biblical-views-insertions-in-the-great-isaiah-scroll/' },
   ],
-  hidden: [{ who: 'Biblical Archaeology Society', what: 'Where Were the Dead Sea Scrolls Found and Who Put Them There?', url: 'https://www.biblicalarchaeology.org/daily/biblical-artifacts/dead-sea-scrolls/where-were-the-dead-sea-scrolls-found-and-who-put-them-there/' }],
+  'into-the-cave': [{ who: 'Biblical Archaeology Society', what: 'Where Were the Dead Sea Scrolls Found and Who Put Them There?', url: 'https://www.biblicalarchaeology.org/daily/biblical-artifacts/dead-sea-scrolls/where-were-the-dead-sea-scrolls-found-and-who-put-them-there/' }],
   scrap: [{ who: 'John Rylands Library', what: 'St John Fragment', url: 'https://www.library.manchester.ac.uk/rylands/visit/visitor-information/explore/st-john-fragment' }],
-  'one-book': [
+  'sheets-bound': [
     { who: 'UB Leipzig', what: 'Codex Sinaiticus', url: 'https://www.ub.uni-leipzig.de/en/about-us/exhibitions/permanent-exhibition/codex-sinaiticus' },
     { who: 'New Advent', what: 'Athanasius, Letter 39 (367)', url: 'https://www.newadvent.org/fathers/2806039.htm' },
   ],
@@ -217,7 +218,7 @@ export const ROAD_SOURCES: Record<string, Source[]> = {
   'norwegian-1904': [{ who: 'Store norske leksikon', what: 'Det Norske Bibelselskap', url: 'https://snl.no/Det_Norske_Bibelselskap' }],
   'nynorsk-1921': [{ who: 'Store norske leksikon', what: 'Fyrebilsbibelen', url: 'https://snl.no/Fyrebilsbibelen' }],
   barefoot: [{ who: 'Bible Society', what: 'Our history', url: 'https://biblesociety.org.uk/about-us/our-history' }],
-  found: [{ who: 'Israel Antiquities Authority', what: 'Discovery and Publication', url: 'https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication' }],
+  'stone-in-the-cave': [{ who: 'Israel Antiquities Authority', what: 'Discovery and Publication', url: 'https://www.deadseascrolls.org.il/learn-about-the-scrolls/discovery-and-publication' }],
   open: [{ who: 'GitHub', what: 'free-bible', url: 'https://github.com/flogvit/free-bible' }],
   many: [
     { who: 'Wycliffe', what: 'Global Scripture Access', url: 'https://wycliffe.net/global-scripture-access' },
@@ -225,7 +226,7 @@ export const ROAD_SOURCES: Record<string, Source[]> = {
   ],
 };
 /** The timeline has these years. */
-const ON_TIMELINE = ['scroll-burned', 'law-read', 'septuagint', 'letters'];
+const ON_TIMELINE = ['scroll-burned', 'law-read', 'septuagint', 'romans-written'];
 
 // ── The words ──
 
@@ -237,7 +238,7 @@ export function yearWords(t: Translator, { year, from, about }: NonNullable<Stop
 }
 
 /** What begins and ends the road is the Bible's own words, as at a gate. */
-const QUOTED = ['word', 'you'];
+const QUOTED = ['word', 'told-again'];
 
 export async function roadWords(t: Translator, locale: Locale): Promise<{ stops: StopWords[]; periods: WalkPeriod[] }> {
   const its = roadIn(locale);
@@ -251,7 +252,7 @@ export async function roadWords(t: Translator, locale: Locale): Promise<{ stops:
     const names = written.lines === 'own' ? (written.on === 'screen' && own?.lang ? [langName(t, own.lang)] : []) : written.lines.map(([lang]) => langName(t, lang.split('-')[0]!));
     const language = new Intl.ListFormat(currentIntlTag(), { type: 'conjunction' }).format(names);
     const { book, chapter, from } = written.verse ?? ISAIAH;
-    const what = id === 'fire' ? t('road.along') : written.with ? t(`road.with.${written.with}`, { language }) : [language, written.year].filter(Boolean).join(', ');
+    const what = id === 'told-by-fire' ? t('road.along') : written.with ? t(`road.with.${written.with}`, { language }) : [language, written.year].filter(Boolean).join(', ');
     return { on: written.on, ...(written.with && { with: written.with }), lines, says: [verseRefLabel(book, chapter, from), what].filter(Boolean).join(' · ') };
   };
   const stops = its.flatMap((stop): StopWords[] => {
