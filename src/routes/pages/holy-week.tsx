@@ -1,10 +1,11 @@
-// Holy Week, hour by hour (#620, docs/claude/vandring.md): the same road as the walk through time,
+// Holy Week, hour by hour (#620, docs/claude/holy-week.md): the same road as the walk through time,
 // with days and hours on it instead of years.
 
 import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { layoutProps, tFor } from '../../lib/i18n.ts';
+import { roadShareCard } from '../../lib/share-card.ts';
 import { weekWords } from '../../lib/walk-words.ts';
 import { Layout } from '../../views/layout.tsx';
 import { HOLY_WEEK_PATH, Walk, WeekEnd } from '../../views/walk.tsx';
@@ -21,6 +22,7 @@ r.get(HOLY_WEEK_PATH, async (c) => {
       band={<Walk stops={stops} periods={periods} week />}
       title={`${t('week.title')} — FLOGVIT.bible`}
       description={t('week.meta')}
+      shareCard={roadShareCard('week', c.get('locale'))}
       styles={['walk.css']}
       scripts={['walk.js']}
     >

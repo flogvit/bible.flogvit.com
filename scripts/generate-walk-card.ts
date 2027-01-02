@@ -1,15 +1,15 @@
-// The share card of the walk through time, one per language:
+// The share cards of the two roads, one picture for each language:
 //
-//     bun scripts/generate-walk-card.ts        # -> public/img/share/walk-red-sea-<lang>.jpg
+//     bun scripts/generate-walk-card.ts [walk|week]     # -> public/img/share/<scene>-<lang>.jpg
 //
-// The scene is the walk itself at the Red Sea, drawn by the same code as the page, with the
-// title in the sky. Run it when that scene or `walk.title` changes, and commit the pictures.
-// It needs the database and Chrome, so it is not part of the deploy.
+// The scene is the road itself at one of its stops (`ROAD_CARDS`), drawn by the same code as the
+// page, with the title in the sky. Run it when that scene or the title changes, and commit the
+// pictures. It needs the database and Chrome, so it is not part of the deploy.
 
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { LOCALES, makeT } from '../src/lib/i18n.ts';
-import { walkCardPath, walkShareCard } from '../src/lib/share-card.ts';
+import { ROAD_CARDS, roadCardPath, roadShareCard } from '../src/lib/share-card.ts';
 import { Chrome } from '../test/chrome-cdp.ts';
 import { startServer } from '../test/test-server.ts';
 
@@ -28,42 +28,48 @@ await initBooks();
 const app = createApp();
 const server = startServer({ fetch: (req) => app.fetch(req) });
 const chrome = await Chrome.launch();
+const roads = Object.keys(ROAD_CARDS) as (keyof typeof ROAD_CARDS)[];
+const wanted = process.argv[2];
 try {
-  // All at once: each of them only waits for its road to come to rest.
-  await Promise.all(LOCALES.map(async (locale) => {
-    const { width, height } = walkShareCard(locale);
-    const page = await chrome.open('about:blank');
-    await page.setViewport({ width, height, mobile: false });
-    await page.navigate(`${server.url.origin}/${locale}/tidslinje/vandring`);
-    await page.evaluate((css: string, title: string) => {
-      const style = document.createElement('style');
-      style.textContent = css;
-      document.head.append(style);
-      const words = document.createElement('div');
-      words.className = 'card-words';
-      words.innerHTML = '<h1></h1><p>FLOGVIT<small>.bible</small></p>';
-      const h1 = words.querySelector('h1')!;
-      h1.textContent = title;
-      document.body.append(words);
-      const room = innerWidth - 120;
-      if (h1.scrollWidth > room) h1.style.fontSize = `${Math.floor((92 * room) / h1.scrollWidth)}px`;
-      dispatchEvent(new Event('resize'));
-      location.hash = 'red-sea';
-      return document.fonts.ready.then(() => undefined);
-    }, CARD_CSS, makeT(locale)('walk.title'));
-    // A story begins here by itself. The card is the road, so it is put away.
-    await page.evaluate(async () => {
-      const walk = document.querySelector('.walk')!;
-      for (let i = 0; i < 60 && !walk.classList.contains('is-telling'); i++) await new Promise((r) => setTimeout(r, 100));
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-    // The road comes to rest, and what moves with it.
-    await Bun.sleep(6000);
-    const picture = await page.screenshot({ format: 'jpeg', quality: 88 });
-    await Bun.write(new URL(`../public${walkCardPath(locale)}`, import.meta.url), picture);
-    console.log(`${walkCardPath(locale)} ${Math.round(picture.byteLength / 1024)} kB`);
-    await page.close();
-  }));
+  for (const road of roads.filter((name) => !wanted || name === wanted)) {
+    const { path, stop, title } = ROAD_CARDS[road];
+    const card = async (locale: (typeof LOCALES)[number]) => {
+      const { width, height } = roadShareCard(road, locale);
+      const page = await chrome.open('about:blank');
+      await page.setViewport({ width, height, mobile: false });
+      await page.navigate(`${server.url.origin}/${locale}${path}`);
+      await page.evaluate((css: string, title: string, stop: string) => {
+        const style = document.createElement('style');
+        style.textContent = css;
+        document.head.append(style);
+        const words = document.createElement('div');
+        words.className = 'card-words';
+        words.innerHTML = '<h1></h1><p>FLOGVIT<small>.bible</small></p>';
+        const h1 = words.querySelector('h1')!;
+        h1.textContent = title;
+        document.body.append(words);
+        const room = innerWidth - 120;
+        if (h1.scrollWidth > room) h1.style.fontSize = `${Math.floor((92 * room) / h1.scrollWidth)}px`;
+        dispatchEvent(new Event('resize'));
+        location.hash = stop;
+        return document.fonts.ready.then(() => undefined);
+      }, CARD_CSS, makeT(locale)(title), stop);
+      // A story begins here by itself. The card is the road, so it is put away.
+      await page.evaluate(async () => {
+        const walk = document.querySelector('.walk')!;
+        for (let i = 0; i < 90 && !walk.classList.contains('is-telling'); i++) await new Promise((r) => setTimeout(r, 100));
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+      // The road comes to rest, and what moves with it.
+      await Bun.sleep(6000);
+      const picture = await page.screenshot({ format: 'jpeg', quality: 88 });
+      await Bun.write(new URL(`../public${roadCardPath(road, locale)}`, import.meta.url), picture);
+      console.log(`${roadCardPath(road, locale)} ${Math.round(picture.byteLength / 1024)} kB`);
+      await page.close();
+    };
+    // Two at a time: a small machine draws no more roads than that at once.
+    for (let i = 0; i < LOCALES.length; i += 2) await Promise.all(LOCALES.slice(i, i + 2).map(card));
+  }
 } finally {
   await chrome.close();
   await server.stop(true);

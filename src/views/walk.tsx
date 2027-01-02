@@ -252,7 +252,7 @@ export function WeekLink({ day, now }: { day: string; now?: boolean }) {
   const name = tEnum(t, 'week.day.', day);
   return (
     <a class={`week-link ${clothOf(day)}`} data-day={day} href={lhref(`${HOLY_WEEK_PATH}#${day}`)}>
-      <svg class="week-door" viewBox="0 -14 200 184" style={`background:linear-gradient(${(SKIES as Record<string, { sky: string[] }>)[sky]!.sky.join(',')})`} aria-hidden="true">{raw(gateSvg(day, null))}</svg>
+      <svg class="week-door" viewBox="0 -14 200 184" preserveAspectRatio="xMidYMax meet" style={`background:linear-gradient(${(SKIES as Record<string, { sky: string[] }>)[sky]!.sky.join(',')})`} aria-hidden="true">{raw(gateSvg(day, null))}</svg>
       <span>
         {now && <small>{t('week.now')}</small>}
         <b>{now ? name : t('week.go')}</b>

@@ -1,4 +1,4 @@
-// Holy Week, hour by hour (docs/claude/vandring.md). A file of its own, like dictionaries-walk.ts: a key that is
+// Holy Week, hour by hour (docs/claude/holy-week.md). A file of its own, like dictionaries-walk.ts: a key that is
 // missing in a language does not compile.
 //
 // `week.hour.*` is what the gospels call the hour, and nothing else is said about it. `week.place.*` has the names
@@ -7,7 +7,7 @@
 export const WEEK_EN = {
   "week.title": "Holy Week, hour by hour",
   "week.meta": "Walk from Palm Sunday to Easter Day, hour by hour, with the words of the four gospels at every stop.",
-  "week.cardAlt": "Drawing: a road over the Mount of Olives, towards Jerusalem and the temple in the morning light.",
+  "week.cardAlt": "Drawing: the tomb is open, and the sun rises over Jerusalem.",
   "week.from": "From the palms to the open tomb",
   "week.days": "Go to another day",
   "week.whole": "The whole day",
@@ -115,7 +115,7 @@ type WeekDict = Record<keyof typeof WEEK_EN, string>;
 const nb: WeekDict = {
   "week.title": "Påskeuka, time for time",
   "week.meta": "Gå fra palmesøndag til påskedag, time for time, med ordene fra de fire evangeliene på hvert stopp.",
-  "week.cardAlt": "Tegning: en vei over Oljeberget, mot Jerusalem og tempelet i morgenlys.",
+  "week.cardAlt": "Tegning: graven er åpen, og sola står opp over Jerusalem.",
   "week.from": "Fra palmene til den åpne graven",
   "week.days": "Gå til en annen dag",
   "week.whole": "Hele dagen",
@@ -221,7 +221,7 @@ const nb: WeekDict = {
 const nn: WeekDict = {
   "week.title": "Påskeveka, time for time",
   "week.meta": "Gå frå palmesøndag til påskedag, time for time, med orda frå dei fire evangelia på kvart stopp.",
-  "week.cardAlt": "Teikning: ein veg over Oljeberget, mot Jerusalem og tempelet i morgonlys.",
+  "week.cardAlt": "Teikning: grava er open, og sola står opp over Jerusalem.",
   "week.from": "Frå palmene til den opne grava",
   "week.days": "Gå til ein annan dag",
   "week.whole": "Heile dagen",
@@ -327,7 +327,7 @@ const nn: WeekDict = {
 const sv: WeekDict = {
   "week.title": "Stilla veckan, timme för timme",
   "week.meta": "Gå från palmsöndagen till påskdagen, timme för timme, med orden ur de fyra evangelierna vid varje stopp.",
-  "week.cardAlt": "Teckning: en väg över Olivberget, mot Jerusalem och templet i morgonljus.",
+  "week.cardAlt": "Teckning: graven är öppen, och solen går upp över Jerusalem.",
   "week.from": "Från palmerna till den öppna graven",
   "week.days": "Gå till en annan dag",
   "week.whole": "Hela dagen",
@@ -433,7 +433,7 @@ const sv: WeekDict = {
 const fr: WeekDict = {
   "week.title": "La Semaine sainte, heure par heure",
   "week.meta": "Marchez du dimanche des Rameaux au jour de Pâques, heure par heure, avec les mots des quatre Évangiles à chaque étape.",
-  "week.cardAlt": "Dessin : un chemin sur le mont des Oliviers, vers Jérusalem et le temple dans la lumière du matin.",
+  "week.cardAlt": "Dessin : le tombeau est ouvert et le soleil se lève sur Jérusalem.",
   "week.from": "Des palmes au tombeau ouvert",
   "week.days": "Aller à un autre jour",
   "week.whole": "Toute la journée",
@@ -539,7 +539,7 @@ const fr: WeekDict = {
 const es: WeekDict = {
   "week.title": "La Semana Santa, hora a hora",
   "week.meta": "Camina del Domingo de Ramos al Domingo de Resurrección, hora a hora, con las palabras de los cuatro Evangelios en cada parada.",
-  "week.cardAlt": "Dibujo: un camino por el monte de los Olivos, hacia Jerusalén y el templo a la luz de la mañana.",
+  "week.cardAlt": "Dibujo: el sepulcro está abierto y el sol sale sobre Jerusalén.",
   "week.from": "De las palmas al sepulcro abierto",
   "week.days": "Ir a otro día",
   "week.whole": "El día entero",
@@ -645,7 +645,7 @@ const es: WeekDict = {
 const fi: WeekDict = {
   "week.title": "Hiljainen viikko tunti tunnilta",
   "week.meta": "Kulje palmusunnuntaista pääsiäispäivään tunti tunnilta. Jokaisella pysäkillä ovat neljän evankeliumin sanat.",
-  "week.cardAlt": "Piirros: tie Öljymäen yli kohti Jerusalemia ja temppeliä aamun valossa.",
+  "week.cardAlt": "Piirros: hauta on auki, ja aurinko nousee Jerusalemin ylle.",
   "week.from": "Palmuista avoimelle haudalle",
   "week.days": "Siirry toiseen päivään",
   "week.whole": "Koko päivä",
@@ -733,11 +733,11 @@ const fi: WeekDict = {
   "week.at.emmaus-road": "He tuntevat hänet",
   "week.at.behind-doors": "Rauha teille",
   "week.note.luke": "Vain Luukas kertoo tämän.",
-  "week.note.cleansing": "Matteuksella ja Luukkaalla tämä on samana päivänä kuin tulo kaupunkiin. Johanneksella se on evankeliumin alussa.",
+  "week.note.cleansing": "Matteuksella ja Luukkaalla tämä on samana päivänä kuin tulo, Johanneksella evankeliumin alussa.",
   "week.note.fig": "Matteuksella puu kuivuu heti.",
   "week.note.anointing": "Johanneksella tämä on kuusi päivää ennen pääsiäistä, ennen tuloa kaupunkiin.",
   "week.note.wednesday": "Yksikään evankeliumi ei nimeä viikonpäivää. Markuksen mukaan pääsiäiseen oli kaksi päivää.",
-  "week.note.passover": "Matteuksella, Markuksella ja Luukkaalla tämä on pääsiäisateria. Johanneksella se on ennen pääsiäistä.",
+  "week.note.passover": "Muilla evankelistoilla tämä on pääsiäisateria, Johanneksella se on ennen pääsiäistä.",
   "week.note.council": "Luukkaalla neuvosto kokoontuu vasta päivän tultua.",
   "week.note.rooster": "Vain Markuksella kukko laulaa kahdesti.",
   "week.note.cross": "Johanneksella Jeesus kantaa ristin itse.",
@@ -751,7 +751,7 @@ const fi: WeekDict = {
 const de: WeekDict = {
   "week.title": "Die Karwoche, Stunde um Stunde",
   "week.meta": "Gehen Sie von Palmsonntag bis Ostersonntag, Stunde um Stunde, mit den Worten der vier Evangelien an jeder Station.",
-  "week.cardAlt": "Zeichnung: ein Weg über den Ölberg, nach Jerusalem und zum Tempel im Morgenlicht.",
+  "week.cardAlt": "Zeichnung: Das Grab ist offen, und die Sonne geht über Jerusalem auf.",
   "week.from": "Von den Palmen bis zum offenen Grab",
   "week.days": "Zu einem anderen Tag gehen",
   "week.whole": "Der ganze Tag",

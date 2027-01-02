@@ -20,7 +20,7 @@ import { PEOPLE_CSS } from '../../views/person.tsx';
 import { sceneBand, ScenePicture, SCENES_CSS } from '../../views/story.tsx';
 import { walkWords } from '../../lib/walk-words.ts';
 import { metaText } from '../../lib/meta-text.ts';
-import { walkShareCard } from '../../lib/share-card.ts';
+import { roadShareCard } from '../../lib/share-card.ts';
 import { clothClass, PAGE_BOOK, periodCover } from '../../lib/covers.ts';
 import { arcPath, BASE, bookLine } from '../../lib/prophecy-arcs.ts';
 import { verseRefBook, verseRefLabel, verseRefName, verseSpan } from '../../lib/verse-ref-label.ts';
@@ -709,7 +709,7 @@ r.get('/tidslinje/vandring', async (c) => {
       band={<Walk stops={stops} periods={periods} />}
       title={`${t('walk.title')} — FLOGVIT.bible`}
       description={t('walk.meta')}
-      shareCard={walkShareCard(c.get('locale'))}
+      shareCard={roadShareCard('walk', c.get('locale'))}
       styles={['walk.css']}
       scripts={['walk.js']}
     >

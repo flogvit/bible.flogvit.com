@@ -164,7 +164,7 @@
 .is-crowded.is-walking .walk-year { display: none; }
 /* ── Holy Week: the hour, in the corner across from the day ── */
 
-.is-week .walk-stage { --year-top: 3.5rem; --year-size: 0px; }
+.is-week .walk-stage { --year-top: 56px; --year-size: 0px; }
 .is-week.is-walking .walk-year { inset: 10px 12px auto auto; z-index: 6; display: block; padding: 7px 13px 5px; border-radius: 20px; background: rgba(9, 11, 17, 0.62); color: #fffaf0; line-height: 0; }
 .walk-dial { display: block; width: 72px; overflow: visible; }
 .walk-dial path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -172,7 +172,12 @@
 .walk-dial [data-moon] circle { fill: #fff6dc; stroke: #10131b; stroke-width: 2; }
 .walk-dial .walk-watches, .walk-dial.is-night .walk-hours { display: none; }
 .walk-dial.is-night .walk-watches { display: inline; }
-.is-week.is-walking .walk-elsewhere { max-width: min(100% - 32px, 24rem); }
+.is-week.is-walking .walk-elsewhere { max-width: min(100% - 16px, 24rem); padding-inline: 10px; }
+/* «Domingo de Resurrección» and the clock, side by side on the narrowest phones. */
+@media (max-width: 359px) {
+  .is-week.is-walking .walk-year { right: 8px; padding-inline: 9px; }
+  .walk-dial { width: 52px; }
+}
 @media (min-width: 48em) {
   .is-week.is-walking .walk-year { top: 16px; right: 20px; }
 }

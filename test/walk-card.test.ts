@@ -1,11 +1,12 @@
-// The walk through time has a share card of its own (#478): a scene from the walk with its
-// title, in the language of the link.
+// The walk through time (#478) and Holy Week (#620) have share cards of their own: a scene from the
+// road with its title, in the language of the link.
 
 import { beforeAll, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
+import { ROAD_CARDS } from '../src/lib/share-card.ts';
 
 setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
@@ -23,10 +24,10 @@ function jpegSize(bytes: Buffer) {
   return [];
 }
 
-test('a link to the walk shows a picture of its own in each language, of the size it says', async () => {
+test.each(Object.values(ROAD_CARDS))('a link to $path shows a picture of its own in each language, of the size it says', async ({ path }) => {
   const seen = { pictures: new Set<string>(), alts: new Set<string>() };
   for (const locale of LOCALES) {
-    const html = await (await app.request(`/${locale}/tidslinje/vandring`)).text();
+    const html = await (await app.request(`/${locale}${path}`)).text();
     const address = new URL(meta(html, 'og:image'));
     const res = await app.request(address.pathname);
     expect(`${locale} ${res.status} ${res.headers.get('content-type')}`).toBe(`${locale} 200 image/jpeg`);
