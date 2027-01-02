@@ -50,6 +50,12 @@
 /* A small phone has no sky to spare. */
 @media (max-width: 30rem) and (max-height: 38rem) { .is-on .jeru-start p { display: none; } }
 
+/* A phone on its side: the name is small, in the corner, and the city is beside it. */
+@media (min-width: 30rem) and (max-height: 30rem) {
+  .is-on .jeru-start h1 { font-size: 1.375rem; }
+  .is-on .jeru-start p { display: none; }
+}
+
 /* The handle. --at is how far it has come, and --pad half the width of it: the browser lets its middle go no further out. */
 .jeru-time { grid-area: time; box-sizing: border-box; width: 100%; max-width: 50rem; margin-inline: auto; padding: 8px 20px 0; position: relative; }
 .jeru-track { --pad: 17px; position: relative; height: calc(1.75rem + 46px); }

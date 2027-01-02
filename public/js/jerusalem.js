@@ -310,15 +310,23 @@ function open(root, drawings) {
   /* ── Begin ── */
 
   const addressed = () => TIMES.findIndex(({ id }) => `#${id}` === location.hash);
-  addEventListener('hashchange', () => { const at = addressed(); if (at >= 0 && at !== here) go(at); });
+  /** The browser has gone to the address in the list. The picture begins at the top. */
+  const toTop = () => scrollTo({ top: 0, behavior: 'instant' });
+  addEventListener('hashchange', () => {
+    const at = addressed();
+    if (at < 0) return;
+    toTop();
+    stop();
+    used();
+    if (at !== here || way) go(at);
+  });
   t = Math.max(0, addressed());
   root.classList.toggle('is-used', t > 2);
   root.classList.add('is-on', 'is-ready');
   show();
   new ResizeObserver(fit).observe(canvas);
   fit();
-  // The browser has gone to the address in the list. The picture begins at the top.
-  if (t) scrollTo({ top: 0, behavior: 'instant' });
+  if (addressed() >= 0) toTop();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (playing || way)) run(); });
   run();
 }
