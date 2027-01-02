@@ -3051,7 +3051,7 @@
   "norwegian-1904": "43|lamptable@94*.95 woman3.chair:green/linen,bun,apron+book@52 child.stand:red/linen@120,113*.82 girl2.stand:blue/linen,hair@104,116*.7",
   "nynorsk-1921": "43|young2.give:brown/linen,cap+book@46 woman3.reach:blue/linen,bun@112< books@80,112*.8",
   "barefoot": "8|girl.walkbare:rose/red,hair,drape+bundle@80",
-  "stone-in-the-cave": "23|young.up+stone@58 goat@106",
+  "stone-in-the-cave": "23|young.up:sand/linen,kufiya+stone@58 goat@106",
   "open": "43|screen@80*1.15",
   "many": "44|man4.hold+book@46 woman5.hold+book@80 young3.hold:teal/saffron,beanie+book@114",
   "told-again": "19|dometent@82,95*.86 campfire@80,112*.98 old3.sittalk:blue/red,beanie@40 child2.sit:green/red,beanie@112< girl.sit:saffron/rose,beanie@127,114*.95<"

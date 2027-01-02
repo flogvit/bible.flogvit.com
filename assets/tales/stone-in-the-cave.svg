@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the stone that was thrown into a cave, and for what was lying there, alone. bun scripts/tale-drawings.ts stone-in-the-cave puts it with the rest. -->
+<g id="cliff" data-wide="">
+  <g data-part="rock" data-at="0 0"><path d="M-1900 -520L-1600 -470L-1300 -540L-1000 -480L-760 -560L-520 -500L-330 -590L-150 -540L20 -600L190 -540L330 -590L560 -510L800 -570L1060 -490L1350 -550L1620 -480L1900 -530V420H-1900Z" fill="#c99d63"/><path d="M-1900 -300L-1500 -340L-1100 -290L-700 -350L-420 -300L-200 -360L-90 -318L70 -352L210 -306L460 -350L800 -296L1200 -344L1560 -290L1900 -330V420H-1900Z" fill="#b5834d"/><path d="M-1900 -96L-1300 -130L-800 -90L-360 -126L-150 -98L60 -128L240 -92L640 -126L1100 -88L1500 -122L1900 -92V420H-1900Z" fill="#a3713d"/><path d="M-330 -586L-340 -470L-322 -400M-150 -536L-160 -440L-148 -372M20 -596L8 -480L22 -400M190 -538L182 -430M330 -586L342 -480L328 -410M-760 -556L-748 -440M800 -566L790 -440M-520 -496L-528 -400M560 -506L566 -400M1350 -546L1342 -430M-1300 -536L-1292 -420" fill="none" stroke="#8f6334" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M52 -128C96 -150 116 -168 118 -190C112 -214 84 -224 48 -232" fill="none" stroke="#d9b27a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="hole" data-at="0 -246"><path d="M-36 -226L-42 -254L-22 -282L10 -286L36 -262L34 -230L8 -214L-20 -214Z" fill="#2b1d18"/><path d="M-36 -226L-42 -254L-22 -282L10 -286L36 -262L34 -230L8 -214L-20 -214Z" fill="none" stroke="#8f6334" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="sheet-1">
+  <g data-part="all" data-at="0 0"><path d="M-134 -50C-80 -58 80 -42 134 -52V50C80 58 -80 42 -134 52Z" fill="#d9bd86"/><path d="M-134 44C-80 34 80 50 134 42V50C80 58 -80 42 -134 52Z" fill="#bf9f66"/><path d="M2 -50V50" fill="none" stroke="#bf9f66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M118 -27h-96M118 -9h-104M118 9h-88M118 27h-100M-14 -27h-96M-14 -9h-104M-14 9h-88M-14 27h-100" fill="none" stroke="#4b3528" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-40 -18h-22M52 0h20" fill="none" stroke="#8a5a34" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-134 -52L-122 -44L-134 -30ZM134 50L120 42L134 26Z" fill="#a8874f"/></g>
+  <g data-part="g1" data-at="118 -27"><path d="M118 -27h-96" fill="none" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g2" data-at="118 -9"><path d="M118 -9h-104" fill="none" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g3" data-at="118 9"><path d="M118 9h-88" fill="none" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g4" data-at="118 27"><path d="M118 27h-100" fill="none" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g5" data-at="-14 -27"><path d="M-14 -27h-96" fill="none" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g6" data-at="-14 -9"><path d="M-14 -9h-104" fill="none" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g7" data-at="-14 9"><path d="M-14 9h-88" fill="none" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g8" data-at="-14 27"><path d="M-14 27h-100" fill="none" stroke="#ffcf5c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+<g id="codex">
+  <g data-part="all" data-at="0 0"><path d="M-148 -56C-100 -70 -30 -66 0 -52C30 -66 100 -70 148 -56V58C100 46 30 50 0 62C-30 50 -100 46 -148 58Z" fill="#7a4528"/><path d="M-140 -52C-96 -64 -30 -60 0 -46V54C-30 42 -96 38 -140 50Z" fill="#fbf1d6"/><path d="M140 -52C96 -64 30 -60 0 -46V54C30 42 96 38 140 50Z" fill="#efdfb8"/><path d="M0 -46C-8 -50 -16 -52 -24 -54V46C-16 48 -8 50 0 54Z" fill="#e2cfa2"/><path d="M118 -27h-96M118 -9h-104M118 9h-88M118 27h-100M-14 -27h-96M-14 -9h-104M-14 9h-88M-14 27h-100" fill="none" stroke="#4b3528" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 -46V54" fill="none" stroke="#c9b27f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g1" data-at="118 -27"><path d="M118 -27h-96" fill="none" stroke="#ffb938" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g2" data-at="118 -9"><path d="M118 -9h-104" fill="none" stroke="#ffb938" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g3" data-at="118 9"><path d="M118 9h-88" fill="none" stroke="#ffb938" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g4" data-at="118 27"><path d="M118 27h-100" fill="none" stroke="#ffb938" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g5" data-at="-14 -27"><path d="M-14 -27h-96" fill="none" stroke="#ffb938" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g6" data-at="-14 -9"><path d="M-14 -9h-104" fill="none" stroke="#ffb938" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g7" data-at="-14 9"><path d="M-14 9h-88" fill="none" stroke="#ffb938" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="g8" data-at="-14 27"><path d="M-14 27h-100" fill="none" stroke="#ffb938" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g>
+</svg>

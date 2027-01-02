@@ -59,7 +59,7 @@
     "childrun": {"v": "f", "head": [0, -33, 6], "size": 0.86, "hand": [16, -36, 0]},
     "dance": {"v": "f", "head": [0, -51.6, 0], "hand": [-15, -61, 0], "waves": 1}
   },
-  "heads": ["beard", "long", "locks", "young", "curls", "bald", "veil", "hair", "band", "manband", "cloth", "turban", "cap", "crown", "oldcrown", "youngcrown", "queen", "helmet", "roman", "mitre", "priestcap", "nemes", "wig", "tallhat", "hood", "laurel", "shine", "parted", "tonsure", "beret", "beanie", "bun"],
+  "heads": ["beard", "long", "locks", "young", "curls", "bald", "veil", "hair", "band", "manband", "cloth", "turban", "cap", "crown", "oldcrown", "youngcrown", "queen", "helmet", "roman", "mitre", "priestcap", "nemes", "wig", "tallhat", "hood", "laurel", "shine", "parted", "tonsure", "beret", "beanie", "bun", "kufiya"],
   "over": ["mantle-f", "mantle-s", "royal-f", "royal-s", "armour-f", "armour-s", "sack-f", "sack-s", "ephod-f", "ephod-s", "priest-f", "priest-s", "wings", "wings-s", "wings-k", "drape-f", "drape-s", "drape-t", "drape-k", "light", "apron-f", "apron-s"],
   "hand": {
     "staff": 0,
