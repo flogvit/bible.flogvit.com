@@ -3,6 +3,7 @@
 
 // @ts-expect-error — shared client module without types
 import { paced } from '../../public/js/walk-world.js';
+import type { Source, Thread } from './book-road.ts';
 import { defaultBibleForLanguage, editionLang, getStoryTitles, getTimelineEventsWhere, getTimelinePeriods, languageEdition } from './bible.ts';
 import { tEnum, type Translator } from './i18n.ts';
 import { knownBy, linesOf } from './psalm-lines.ts';
@@ -29,6 +30,8 @@ export interface StopWords extends Stop {
   reads?: { label: string; place: Place };
   /** The story it unfolds into: a verse for each beat, where there is one. */
   beats: Beat[];
+  /** On the road the book came: the verse as it was written there, where the Bible tells of it, and where it can be looked up. `dated`: its year is on the timeline. */
+  road?: { thread: Thread | null; tells: Place | null; sources: Source[]; dated: boolean };
 }
 
 export interface Beat {

@@ -196,6 +196,49 @@ const GATES: Record<string, (cover: string) => string> = {
     <path d="M126 172C118 156 118 116 134 92C150 96 156 106 156 120V172z" fill="#6f6072"/><path d="M126 172C118 156 118 116 134 92C138 93 141 94 143 96C130 118 130 154 138 172z" fill="#a8949f"/>`;
   },
 
+  // ── The road the book came: a door for each part ──
+
+  // A tent of goat hair, and its two cloths are tied to the sides. It is light in there.
+  told: () => `
+    <radialGradient id="gate-told-light" cx=".5" cy=".62"><stop offset="0" stop-color="#ffdf9a" stop-opacity=".62"/><stop offset="1" stop-color="#ffdf9a" stop-opacity=".06"/></radialGradient><path d="M44 170C50 142 56 112 56 84C72 76 88 64 100 52C112 64 128 76 144 84C144 112 150 142 156 170z" fill="url(#gate-told-light)"/>
+    ${mirrored(`${line('M14 54L-22 158M-22 158l-5 8', '--g', 1.5)}${box(50, 24, 4.600, 146, '--d')}${path('M100 10C78 26 46 40 8 50L-10 170H30C42 142 50 108 52 74C70 66 88 54 100 40z', '--a')}${path('M52 74C50 108 42 142 30 170H44C50 142 56 112 56 84C72 76 88 64 100 52V40C88 54 70 66 52 74z', '--d')}${each(4, (i) => line(`M${4 - i * 3} ${74 + i * 24}C${22 - i * 2} ${70 + i * 24} ${36 - i * 2} ${64 + i * 24} ${50 - i * 3.500} ${56 + i * 25}`, i % 2 ? '--g' : '--m', i % 2 ? 1.300 : 4.200))}${path('M31 128C38 124 46 124 51 128C46 134 38 134 31 128z', '--g')}${line('M41 131l-3 14M43 131l2 13', '--g', 1.600)}${line('M8 50C46 40 78 26 100 10', '--g', 2.600)}`)}
+    ${line('M100 -6V14', '--d', 3)}${token('campfire', 100, 34, 21)}`,
+
+  // Two rolls stand beside the road, and what is written on them goes over it.
+  scrolls: () => {
+    const words = (x: number, y: number, many: number) => line(each(many, (i) => `M${x + i * 7.200} ${y + (i % 3)}l${[3, 0, 2.600][i % 3]} ${[3.400, 4.200, -3][i % 3]}`), '--d', 1.300);
+    return `
+    ${path('M26 30C60 46 140 46 174 30V70C140 86 60 86 26 70z', '--l')}${path('M26 64C60 80 140 80 174 64V70C140 86 60 86 26 70z', '--m')}
+    <g opacity=".62">${words(56, 44, 5)}${words(118, 44, 4)}${words(54, 54, 5)}${words(118, 54, 5)}${words(56, 64, 5)}${words(118, 64, 4)}</g>
+    ${mirrored(`${box(8, 8, 30, 152, '--l')}${box(28, 8, 10, 152, '--m')}${each(3, (i) => box(8, 52 + i * 34, 30, 2, '--m'))}${box(20, -4, 6, 14, '--a')}${box(20, 158, 6, 12, '--a')}<circle cx="23" cy="-5" r="6" fill="var(--g)"/>${box(3, 4, 40, 7, '--a')}${box(33, 4, 10, 7, '--d')}${box(3, 157, 40, 7, '--a')}${box(33, 157, 10, 7, '--d')}${box(3, 4, 40, 2, '--g')}${box(3, 157, 40, 2, '--g')}${path('M8 86H38V92H8z', '--g')}${path('M20 92l-4 20 5 -3 4 4 2 -21z', '--g')}`)}
+    ${token('jarscroll', 100, 40, 23)}`;
+  },
+
+  // A book stands open, as high as a house, and the road goes through it.
+  'by-hand': () => `
+    ${mirrored(`${path('M100 20C74 2 34 2 -6 16V170H56V112C56 84 74 70 100 68z', '--d')}${path('M100 24C76 8 36 8 0 20V164H56V112C56 84 74 70 100 68z', '--l')}${path('M100 24C96 21 90 18 84 16V70C89 69 95 68 100 68z', '--m')}${each(8, (i) => line(`M${i < 2 ? 32 : 8} ${36 + i * 15}H${i < 2 ? 76 - i * 4 : 47}`, '--m', 1.800))}${box(7, 28, 19, 21, '--a')}${box(9, 30, 15, 17, '--g')}${path('M12 44C12 36 16 32 21 33C19 37 19 41 21 44z', '--a')}${path('M4 54C8 70 1 84 5 100C8 114 2 128 5 142', '--l')}${line('M4 54C8 70 1 84 5 100C8 114 2 128 5 146', '--g', 1.800)}${each(5, (i) => `<circle cx="${i % 2 ? 2.500 : 7.500}" cy="${62 + i * 18}" r="2.200" fill="var(--a)"/>`)}${box(-6, 160, 62, 6, '--a')}`)}
+    ${token('quill', 100, 36, 22)}`,
+
+  // The press: two posts, a beam, and the screw that is turned down. What is printed hangs to dry.
+  printed: () => {
+    const sheet = (x: number, y: number, turn: number) => `<g transform="translate(${x} ${y}) rotate(${turn})">${box(0, 0, 27, 36, '--l')}${box(13.500, 0, 13.500, 36, '--m')}<g opacity=".7">${each(8, (i) => line(`M3 ${5 + i * 3.800}h${i === 7 ? 4 : 8}M16 ${5 + i * 3.800}h${i === 7 ? 4 : 8}`, '--d', 1.100))}</g>${box(5, -2.500, 2.200, 5, '--d')}${box(19, -2.500, 2.200, 5, '--d')}</g>`;
+    return `
+    ${line('M-34 62Q-6 74 34 66M234 62Q206 74 166 66', '--d', 1.400)}${sheet(-26, 69, 4)}${sheet(4, 71, -3)}${sheet(168, 70, 4)}${sheet(198, 69, -4)}
+    ${mirrored(`${box(36, 20, 15, 150, '--a')}${box(46, 20, 5, 150, '--d')}${box(28, 160, 32, 10, '--d')}${each(4, (i) => line(`M40 ${46 + i * 30}v14`, '--d', 1))}<circle cx="42" cy="32" r="2.600" fill="var(--g)"/>${path('M51 76L66 62H51z', '--d')}`)}
+    ${box(26, 8, 148, 17, '--a')}${box(26, 20, 148, 5, '--d')}${box(26, 8, 148, 3.400, '--g')}${box(51, 54, 98, 12, '--a')}${box(51, 62, 98, 4, '--d')}
+    ${path('M90 25H110V78H90z', '--m')}${each(7, (i) => line(`M90 ${30 + i * 7}l20 4`, '--d', 2))}${box(84, 76, 32, 9, '--d')}${line('M104 80L158 72', '--d', 5)}<circle cx="160" cy="71.500" r="4.600" fill="var(--g)"/>
+    <circle cx="100" cy="30" r="23.400" fill="var(--g)"/><circle cx="100" cy="30" r="21" fill="var(--a)"/>${sheet(86, 12.500, 2)}`;
+  },
+
+  // The door of a home, and a light is on.
+  'with-you': () => `
+    ${path('M-12 62L100 -8L212 62z', '--d')}${path('M-2 60H202V170H148V92H52V170H-2z', '--a')}${each(7, (i) => `${line(`M-2 ${74 + i * 14}H52`, '--d', 0.900)}${line(`M148 ${74 + i * 14}H202`, '--d', 0.900)}`)}${path('M-16 62L100 -11L216 62L212 68L100 -1L-12 68z', '--m')}
+    <linearGradient id="gate-home" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffdf9a" stop-opacity=".66"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/></linearGradient><path d="M58 98H142V170H58z" fill="url(#gate-home)"/>
+    ${box(46, 86, 108, 8, '--l')}${box(46, 86, 9, 84, '--l')}${box(145, 86, 9, 84, '--l')}${path('M58 96L30 90V176L58 170z', '--m')}${line('M52 102L36 99V128L52 130zM52 138L36 137V164L52 162z', '--d', 1.400)}<circle cx="35" cy="133" r="2.200" fill="var(--g)"/>
+    ${each(2, (i) => { const x = i ? 164 : 4; return `<circle cx="${x + 14}" cy="116" r="25" fill="var(--g)" opacity=".2"/>${box(x - 2, 98, 30, 34, '--l')}${box(x + 1, 101, 24, 28, '--g')}${box(x + 12, 101, 2, 28, '--l')}${box(x + 1, 113, 24, 2, '--l')}${i ? path('M168 129v-7h4v-3h5v10z', '--a') : path('M8 129c0 -6 8 -6 8 0z', '--a')}`; })}
+    ${box(160, 26, 15, 30, '--d')}${box(157, 22, 21, 6, '--m')}
+    ${token('letterheart', 100, 46, 23)}`,
+
   // The city: twelve kinds of stones under its walls, a pearl for each gate, and the doors are never shut.
   come: () => {
     const stones = ['#6f9f5b', '#2f6fb5', '#9db7c9', '#2b9a69', '#c8653b', '#b23a3a', '#d9b93a', '#58b3ad', '#e0a236', '#8bb046', '#5b50aa', '#8c4ea2'];

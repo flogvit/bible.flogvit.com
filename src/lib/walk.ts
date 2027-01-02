@@ -44,6 +44,9 @@ export interface Stop {
   called?: string;
   /** Where they do not tell it the same way. */
   note?: string;
+  /** On the road the book came: its year, which is not on the timeline, and the languages it is told in, where not all. */
+  dated?: { year: number; from?: number; about: boolean };
+  only?: string[];
 }
 
 export function place(ref: string): Place | null {
@@ -69,7 +72,8 @@ function toldOf(id: string, from = 0, to?: number): Pick<Stop, 'tale' | 'told' |
   return { tale: { id, from }, told: tellings[0]!, tellings };
 }
 
-function read(text: string): Stop[] {
+/** The list as it is written: what the words in a line mean is at the top of walk-stops.ts, week-stops.ts and book-road.ts. */
+export function readStops(text: string): Stop[] {
   const stops: Stop[] = [];
   let period = '';
   let day = -1;
@@ -88,21 +92,24 @@ function read(text: string): Stop[] {
     const id = name === 'gate' ? period : name;
     const [tale, part] = rest.find((word) => word.startsWith('>'))?.slice(1).split(':') ?? [id];
     const [first, last] = part?.split('-').map(Number) ?? [];
+    const [, sign, from, year] = rest.map((word) => /^([=~])(?:(\d+)\.\.)?(-?\d+)$/.exec(word)).find(Boolean) ?? [];
+    const only = rest.find((word) => word.startsWith('%'))?.slice(1).split(',');
     stops.push({
       id, period, gate, verse: place(ref), picture, sky, land, left,
       also: rest.filter((word) => /^[a-z]/.test(word)),
       world: rest.find((word) => word.startsWith('@'))?.replace('@', 'world.') ?? null,
       ...toldOf(tale!, first && first - 1, last ?? first), story: null, psalm: null,
       ...(hour && { hour: day * 24 + Number(hour), called }), note: rest.find((word) => word.startsWith('!'))?.slice(1),
+      ...(year && { dated: { year: Number(year), ...(from && { from: Number(from) }), about: sign === '~' } }), ...(only && { only }),
     });
   }
   return stops;
 }
 
-export const STOPS = read(WALK);
+export const STOPS = readStops(WALK);
 
 /** Holy Week, hour by hour: the days are the periods of this one. */
-export const WEEK_STOPS = read(WEEK).map((stop) => ({
+export const WEEK_STOPS = readStops(WEEK).map((stop) => ({
   // Told as in the gospel the stop is from, where that one has it.
   ...stop, told: stop.tellings.find((told) => bookOf(told) === stop.verse?.book) ?? stop.told,
 }));

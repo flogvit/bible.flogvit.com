@@ -136,6 +136,7 @@ export const ROAD_CARDS = {
   walk: { path: '/tidslinje/vandring', stop: 'red-sea', file: 'walk-red-sea', title: 'walk.title', alt: 'walk.cardAlt' },
   week: { path: '/paaskeuka', stop: 'stone-rolled', file: 'holy-week-morning', title: 'week.title', alt: 'week.cardAlt' },
   jerusalem: { path: '/jerusalem', stop: 'herod', file: 'jerusalem-evening', title: 'jeru.title', alt: 'jeru.cardAlt' },
+  book: { path: '/boka-til-deg', stop: 'copied', file: 'book-road-scribe', title: 'road.title', alt: 'road.cardAlt' },
 } as const;
 
 export const roadCardPath = (road: keyof typeof ROAD_CARDS, locale: Locale) => `/img/share/${ROAD_CARDS[road].file}-${locale}.jpg`;

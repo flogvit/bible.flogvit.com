@@ -16,6 +16,7 @@ import { WRITING_DICTS, WRITING_EN } from './dictionaries-writing.ts';
 import { WALK_DICTS, WALK_EN } from './dictionaries-walk.ts';
 import { INSIDE_DICTS, INSIDE_EN } from './dictionaries-inside.ts';
 import { JERUSALEM_DICTS, JERUSALEM_EN } from './dictionaries-jerusalem.ts';
+import { ROAD_DICTS, ROAD_EN } from './dictionaries-road.ts';
 import { WEEK_DICTS, WEEK_EN } from './dictionaries-week.ts';
 import { LIFE_DICTS, LIFE_EN } from './dictionaries-lifetimes.ts';
 
@@ -1287,6 +1288,7 @@ const en = {
   ...WEEK_EN,
   ...INSIDE_EN,
   ...JERUSALEM_EN,
+  ...ROAD_EN,
   ...LIFE_EN,
 };
 
@@ -2558,6 +2560,7 @@ const nb: Dict = {
   ...WEEK_DICTS.nb,
   ...INSIDE_DICTS.nb,
   ...JERUSALEM_DICTS.nb,
+  ...ROAD_DICTS.nb,
   ...LIFE_DICTS.nb,
 };
 
@@ -3827,6 +3830,7 @@ const nn: Dict = {
   ...WEEK_DICTS.nn,
   ...INSIDE_DICTS.nn,
   ...JERUSALEM_DICTS.nn,
+  ...ROAD_DICTS.nn,
   ...LIFE_DICTS.nn,
 };
 
@@ -5096,6 +5100,7 @@ const sv: Dict = {
   ...WEEK_DICTS.sv,
   ...INSIDE_DICTS.sv,
   ...JERUSALEM_DICTS.sv,
+  ...ROAD_DICTS.sv,
   ...LIFE_DICTS.sv,
 };
 
@@ -6365,6 +6370,7 @@ const fr: Dict = {
   ...WEEK_DICTS.fr,
   ...INSIDE_DICTS.fr,
   ...JERUSALEM_DICTS.fr,
+  ...ROAD_DICTS.fr,
   ...LIFE_DICTS.fr,
 };
 
@@ -7634,6 +7640,7 @@ const es: Dict = {
   ...WEEK_DICTS.es,
   ...INSIDE_DICTS.es,
   ...JERUSALEM_DICTS.es,
+  ...ROAD_DICTS.es,
   ...LIFE_DICTS.es,
 };
 
@@ -8905,6 +8912,7 @@ const fi: Dict = {
   ...WEEK_DICTS.fi,
   ...INSIDE_DICTS.fi,
   ...JERUSALEM_DICTS.fi,
+  ...ROAD_DICTS.fi,
   ...LIFE_DICTS.fi,
 };
 
@@ -10174,6 +10182,7 @@ const de: Dict = {
   ...WEEK_DICTS.de,
   ...INSIDE_DICTS.de,
   ...JERUSALEM_DICTS.de,
+  ...ROAD_DICTS.de,
   ...LIFE_DICTS.de,
 };
 

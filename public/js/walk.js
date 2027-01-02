@@ -531,7 +531,7 @@ export function start(walk, { alone = false, quiet = false, ended, world } = {})
       drawRoad(ink, r, ahead, nextY, lit, c);
 
       const dark = css(lit(c, ahead, -0.34));
-      const tones = { f: css(lit([88, 152, 92], ahead)), e: css(lit([140, 192, 122], ahead)), m: css(lit(c, ahead, -0.13)), d: dark, l: css(lit(c, ahead, 0.15)), g: css(sky.light < 0.75 ? [255, 209, 120] : lit([240, 190, 90], ahead)) };
+      const tones = { f: css(lit([88, 152, 92], ahead)), e: css(lit([140, 192, 122], ahead)), r: css(lit([158, 62, 44], ahead)), m: css(lit(c, ahead, -0.13)), d: dark, l: css(lit(c, ahead, 0.15)), g: css(sky.light < 0.75 ? [255, 209, 120] : lit([240, 190, 90], ahead)) };
       for (const it of r.things) {
         const px = across(it.x, r.z, size);
         const tall = it.size * size * unit * floor * (1 - smooth(deep * 1.6 + 0.6 * deep * chance(it.x, 9)));
@@ -780,12 +780,16 @@ export function start(walk, { alone = false, quiet = false, ended, world } = {})
   });
   /** Alone, and with several stories: the list of them. */
   const choices = [...stage.querySelectorAll('[data-walk-to]')];
+  /** The verse that comes along on the road the book came: as it was last written. A gate has a verse of its own. */
+  const threads = stops.map(({ el }) => el.querySelector('.walk-thread'));
   let nowIn = null;
   function arrive(i) {
     stops[here]?.el.classList.remove('is-here');
     here = i;
     arrived = performance.now();
     stops[i].el.classList.add('is-here');
+    const written = stops[i].gate ? null : threads.slice(0, i + 1).findLast(Boolean);
+    for (const thread of threads) thread?.classList.toggle('is-now', thread === written);
     for (const p of periods) {
       const done = Math.min(Math.max((i - p.from + 1) / (p.to - p.from), 0), 1);
       p.line.style.setProperty('--done', done);
@@ -816,6 +820,8 @@ export function start(walk, { alone = false, quiet = false, ended, world } = {})
   // ── The year in the sky ──
 
   const [yearNumber, yearSays] = yearBox?.children ?? [];
+  /** After the year 1000 nobody asks which side of Christ it is. */
+  const sideOf = (year) => (year < 1000 ? yearBox.dataset[year < 0 ? 'before' : 'after'] : '');
   let shownYear = '';
   function drawYear(sky, at, next) {
     const [a, b] = [stops[at], stops[next]];
@@ -825,12 +831,12 @@ export function start(walk, { alone = false, quiet = false, ended, world } = {})
     if (a.year !== null && b.year !== null) {
       const year = Math.round(a.year + (b.year - a.year) * t) || 1;
       number = String(Math.abs(year));
-      says = yearBox.dataset[year < 0 ? 'before' : 'after'];
+      says = sideOf(year);
     } else {
       const nearest = t < 0.5 ? a : b;
       if (nearest.year !== null) {
         number = String(Math.abs(nearest.year));
-        says = yearBox.dataset[nearest.year < 0 ? 'before' : 'after'];
+        says = sideOf(nearest.year);
       } else says = nearest.i ? nearest.says : '';
     }
     if (number + says !== shownYear) {

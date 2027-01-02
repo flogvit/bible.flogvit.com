@@ -5,11 +5,15 @@ import { raw } from 'hono/html';
 // @ts-expect-error — shared client module without types
 import { ART, LANDS, PACE, SKIES } from '../../public/js/walk-world.js';
 import { langDir } from '../lib/bible.ts';
+import { BOOK_ROAD_PATH } from '../lib/book-road-path.ts';
+import type { Source, Thread } from '../lib/book-road.ts';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { clothClass, PERIOD_BOOK, periodCover } from '../lib/covers.ts';
 import { lhref, tCtx, tEnum } from '../lib/i18n.ts';
 import { JERUSALEM_PATH } from '../lib/jerusalem-path.ts';
+import { oldWord } from '../lib/old-hebrew.ts';
 import { assetUrl } from '../lib/static-cache.ts';
+import { scenePicture, sceneSvg } from '../lib/story-pictures.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { PICTURE, standsAlone, stopPicture, WEEK_STOPS, type Place } from '../lib/walk.ts';
 import type { Beat, StopWords, WalkPeriod } from '../lib/walk-words.ts';
@@ -84,10 +88,46 @@ export function Story({ beats }: { beats: Beat[] }) {
   );
 }
 
+/** Away from our own pages, in a window of its own. */
+const Elsewhere = ({ source, ...rest }: { source: Source; class?: string; children: unknown }) => <a href={source.url} target="_blank" rel="noopener noreferrer" {...rest} />;
+
+/** Words in the letters from the time of the kings. One who hears them has the letters of today. */
+const OldHebrew = ({ words }: { words: string }) => (
+  <>
+    <span class="sr-only">{words}</span>
+    {words.split(' ').map((word) => {
+      const { letters, width } = oldWord(word);
+      return <svg class="old-word" viewBox={`0 -2 ${width} 15`} aria-hidden="true">{letters.map(({ d, x }) => <path d={d} transform={`translate(${x})`} />)}</svg>;
+    })}
+  </>
+);
+
+/** The verse that comes along on the road the book came, as it was written at this time: a strip under the year, until it is written in another way. */
+function ThreadView({ thread }: { thread: Thread }) {
+  return (
+    <div class={`walk-thread is-${thread.on}`}>
+      {thread.lines.map(({ lang, text }) => <p lang={lang} dir={lang && langDir(lang)}>{thread.with === 'old' ? <OldHebrew words={text} /> : text}</p>)}
+      <p class="walk-thread-says">{thread.says}</p>
+    </div>
+  );
+}
+
+/** What is at a stop: a drawing, or people and things in a scene of their own. */
+function StopPicture({ stop }: { stop: StopWords }) {
+  const scene = stop.road && scenePicture('road', stop.id);
+  // The feet stand as far down in it as in the other drawings.
+  return scene ? (
+    <svg class="walk-art scene" viewBox="25 19.8 110 92.4" aria-hidden="true">{raw(sceneSvg(scene.parts))}</svg>
+  ) : (
+    <svg class="walk-art" viewBox={`0 0 ${PICTURE.width} ${PICTURE.height}`} aria-hidden="true">{raw(stopPicture(stop))}</svg>
+  );
+}
+
 function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
   const t = tCtx();
   const book = PERIOD_BOOK[stop.period];
-  const { verse } = stop;
+  const { verse, road } = stop;
+  const [source] = road?.sources ?? [];
   return (
     <li
       id={stop.id}
@@ -107,9 +147,7 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
           {raw(gateSvg(stop.id, book ? `${assetUrl('/img/covers.svg')}#cover-${book}` : null))}
         </svg>
       ) : (
-        <svg class="walk-art" viewBox={`0 0 ${PICTURE.width} ${PICTURE.height}`} aria-hidden="true">
-          {raw(stopPicture(stop))}
-        </svg>
+        <StopPicture stop={stop} />
       )}
       <div class="walk-words" data-long={long(stop.text)}>
         <p class="walk-when">
@@ -119,6 +157,7 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
               {t('week.whole')}: <a href={lhref(placeUrl(stop.reads.place))}>{stop.reads.label}</a>
             </>
           )}
+          {source && road?.tells && <> · <a href={lhref(placeUrl(road.tells))}>{verseRefLabel(road.tells.book, road.tells.chapter, road.tells.from, road.tells.to)}</a></>}
         </p>
         <h2 class="walk-title" data-long={stop.title.length > 26 ? '1' : undefined}>{stop.title}</h2>
         {verse ? (
@@ -126,12 +165,14 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
         ) : (
           <p class="walk-verse is-told">{stop.text}</p>
         )}
+        {source ? <Elsewhere class="walk-ref" source={source}>{t('road.source')}: {source.who}</Elsewhere> : road?.tells && <Reference verse={road.tells} />}
         {stop.beats.length > 0 && (
           <button type="button" class="walk-way is-tell" data-walk-tell aria-label={t('walk.tell')}><Icon name="unfold" size={28} /></button>
         )}
       </div>
       {stop.beats.length > 0 && <Story beats={stop.beats} />}
       {stop.elsewhere && <p class="walk-elsewhere">{stop.elsewhere}</p>}
+      {road?.thread && <ThreadView thread={road.thread} />}
     </li>
   );
 }
@@ -169,16 +210,23 @@ function Dial() {
   );
 }
 
-/** The walk through time, or through Holy Week (`week`), which is the same road with days and hours on it. */
-export function Walk({ stops, periods, week }: { stops: StopWords[]; periods: WalkPeriod[]; week?: boolean }) {
+/** What the three roads are called, and the class each has: the walk through time, Holy Week with its days and hours, and the road the book came. */
+const ROADS = {
+  time: { cls: 'walk', title: 'walk.title', from: 'walk.from', parts: 'walk.periods' },
+  week: { cls: 'walk is-week', title: 'week.title', from: 'week.from', parts: 'week.days' },
+  book: { cls: 'walk is-book', title: 'road.title', from: 'road.from', parts: 'road.parts' },
+} as const;
+
+export function Walk({ stops, periods, road = 'time' }: { stops: StopWords[]; periods: WalkPeriod[]; road?: keyof typeof ROADS }) {
   const t = tCtx();
+  const { cls, title, from, parts } = ROADS[road];
   return (
-    <div class={week ? 'walk is-week' : 'walk'} data-walk style={`--walk-length:${(stops.length - 1) * PACE}px`}>
+    <div class={cls} data-walk style={`--walk-length:${(stops.length - 1) * PACE}px`}>
       <style>{raw(colours())}</style>
       {raw(READY)}
       <div class="walk-stage">
         <canvas class="walk-sky" aria-hidden="true"></canvas>
-        {week ? (
+        {road === 'week' ? (
           <div class="walk-year"><Dial /></div>
         ) : (
           <p class="walk-year" aria-hidden="true" data-before={t('walk.bc')} data-after={t('walk.ad')}>
@@ -191,8 +239,8 @@ export function Walk({ stops, periods, week }: { stops: StopWords[]; periods: Wa
             <Icon name="up" size={17} />
             {t('nav.timeline')}
           </a>
-          <h1>{t(week ? 'week.title' : 'walk.title')}</h1>
-          <p>{t(week ? 'week.from' : 'walk.from')}</p>
+          <h1>{t(title)}</h1>
+          <p>{t(from)}</p>
           <p class="walk-how">
             {t('walk.how')}
             <Icon name="down" size={22} />
@@ -200,7 +248,7 @@ export function Walk({ stops, periods, week }: { stops: StopWords[]; periods: Wa
         </header>
         <details class="walk-periods">
           <summary>
-            <span class="walk-other">{t(week ? 'week.days' : 'walk.periods')}</span>
+            <span class="walk-other">{t(parts)}</span>
             <span class="walk-now" data-walk-now>{periods[0]?.name}</span>
             <Icon name="down" size={16} />
           </summary>
@@ -239,6 +287,7 @@ export function WalkEnd({ first }: { first: string }) {
     <nav class="walk-end" aria-label={t('walk.title')}>
       <a class="is-first" href={lhref('/1mos/1')}>{t('walk.readFirst')}</a>
       <a href={`#${first}`}>{t('walk.again')}</a>
+      <a href={lhref(BOOK_ROAD_PATH)}>{t('road.title')}</a>
       <a href={lhref(JERUSALEM_PATH)}>{t('jeru.title')}</a>
       <a href={lhref('/tidslinje')}>{t('nav.timeline')}</a>
     </nav>
@@ -273,5 +322,39 @@ export function WeekEnd() {
       <a href="#palm-sunday">{t('walk.again')}</a>
       <a href={lhref('/tidslinje/vandring')}>{t('walk.title')}</a>
     </nav>
+  );
+}
+
+/** Where the road the book came ends: the verse that came along, and where each thing on the road can be looked up. */
+export function BookEnd({ stops }: { stops: StopWords[] }) {
+  const t = tCtx();
+  return (
+    <>
+      <nav class="walk-end" aria-label={t('road.title')}>
+        <a class="is-first" href={lhref('/jes/40#v8')}>{t('road.end.read')}</a>
+        <a href={`#${stops[0]!.id}`}>{t('walk.again')}</a>
+        <a href={lhref('/tidslinje/vandring')}>{t('walk.title')}</a>
+        <a href={lhref('/om')}>{t('road.end.text')}</a>
+      </nav>
+      <section class="walk-known">
+        <h2>{t('road.known')}</h2>
+        <p>{t('road.note.verse')}</p>
+        <p>{t('road.note.drawn')}</p>
+        <ul class="walk-sources">
+          {stops.flatMap(({ gate, title, when, road }) => (gate || !road ? [] : [(
+            <li>
+              <b>{title}</b> · {when}
+              <span>
+                {[
+                  ...(road.tells ? [<a href={lhref(placeUrl(road.tells))}>{verseRefLabel(road.tells.book, road.tells.chapter, road.tells.from, road.tells.to)}</a>] : []),
+                  ...(road.dated ? [<a href={lhref('/tidslinje')}>{t('nav.timeline')}</a>] : []),
+                  ...road.sources.map((source) => <Elsewhere source={source}>{source.who}: {source.what}</Elsewhere>),
+                ].map((link, i) => <>{i > 0 && ' · '}{link}</>)}
+              </span>
+            </li>
+          )]))}
+        </ul>
+      </section>
+    </>
   );
 }

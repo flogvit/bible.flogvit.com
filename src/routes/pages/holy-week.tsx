@@ -19,7 +19,7 @@ r.get(HOLY_WEEK_PATH, async (c) => {
   return c.html(
     <Layout {...layoutProps(c)}
       book={PAGE_BOOK.timeline}
-      band={<Walk stops={stops} periods={periods} week />}
+      band={<Walk stops={stops} periods={periods} road="week" />}
       title={`${t('week.title')} — FLOGVIT.bible`}
       description={t('week.meta')}
       shareCard={roadShareCard('week', c.get('locale'))}

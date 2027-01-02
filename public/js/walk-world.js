@@ -72,6 +72,15 @@ export const LANDS = {
   yard: { near: '#6e5946', far: '#aa9073', road: '#d2ba94', kind: 'low', high: 0.22, grows: ['brazier', 'block', 'arch', 'brazier', 'block'], many: 1.2, art: ['#6b5340', '#33241a', '#a88d70', '#fdf3e6', '#ffc85a'] },
   pavement: { near: '#a1968a', far: '#d8cfc1', road: '#f2ecdf', kind: 'low', high: 0.12, grows: ['column', 'standard', 'column'], many: 0.8, art: ['#7f6a55', '#3d2f24', '#bda890', '#fffaf2', '#e8b64a'] },
   cave: { near: '#1c1823', far: '#0f0d15', road: '#4a4150', kind: 'peaks', high: 1.1, grows: ['stone'], many: 0.4, art: ['#3e3546', '#16121c', '#827488', '#f6eef4', '#f2c25f'] },
+  // The road the book came: a city by the sea in Egypt, the cliffs by the Dead Sea, and the north.
+  alexandria: { near: '#c2a06a', far: '#ecdcb4', road: '#f6ebcd', kind: 'low', high: 0.24, grows: ['column', 'palm', 'block', 'column', 'palm', 'bush'], many: 1.2, art: ['#2b6c7c', '#123f4b', '#77a9b2', '#fbf6e6', '#f2c04e'] },
+  cliffs: { near: '#b98650', far: '#e8cfa4', road: '#f3dfb6', kind: 'peaks', high: 1.35, grows: ['stone', 'dry', 'stone', 'stone'], many: 0.55, art: ['#a06a35', '#5b3817', '#d3a268', '#fff6e4', '#ffd166'] },
+  abbey: { near: '#54734d', far: '#a8bda2', road: '#d2c9a8', kind: 'hills', high: 0.55, grows: ['broad', 'cottage', 'bush', 'stone', 'broad'], many: 1.2, art: ['#466b4b', '#213a26', '#8caf8a', '#f6f8e8', '#e9bd5c'] },
+  gables: { near: '#87694b', far: '#c6ae8a', road: '#decaa4', kind: 'hills', high: 0.42, grows: ['gable', 'gable', 'broad', 'gable'], many: 1.9, art: ['#8a4b33', '#4b2416', '#c08a68', '#fff4e4', '#f2c04e'] },
+  spruce: { near: '#31543d', far: '#86a38c', road: '#c0ae86', kind: 'hills', high: 1.15, grows: ['fir', 'fir', 'stone', 'fir', 'fir'], many: 2, art: ['#2e5440', '#142c20', '#739a82', '#eff7ea', '#e9bd5c'] },
+  fjord: { near: '#43694f', far: '#8eaeb4', road: '#cfc19a', kind: 'peaks', high: 1.5, grows: ['birch', 'fir', 'stone', 'redhouse', 'fir', 'birch'], many: 1.2, art: ['#2f5f72', '#143543', '#7ba3b1', '#f1f8f6', '#eec05c'] },
+  lake: { near: '#4b7351', far: '#a2c0ae', road: '#d9cca4', kind: 'low', high: 0.55, grows: ['birch', 'fir', 'birch', 'redhouse', 'reed', 'fir'], many: 1.6, art: ['#34667a', '#173a48', '#80a9b6', '#f2f8f4', '#eec05c'] },
+  meadow: { near: '#5b8d45', far: '#b6d092', road: '#e5d6a8', kind: 'hills', high: 0.8, grows: ['broad', 'flower', 'bush', 'cottage', 'broad', 'flower'], many: 1.5, art: ['#3f7343', '#1f4223', '#8dbb7f', '#fbfcec', '#f2c04e'] },
   gold: { near: '#cf9a30', far: '#f8e1a0', road: '#b9ebf0', kind: 'low', high: 0.3, grows: ['life', 'flower', 'life', 'flower'], many: 1.2, art: ['#a9741a', '#6d440a', '#e2bb69', '#fffdf2', '#fff0b0'] },
 };
 

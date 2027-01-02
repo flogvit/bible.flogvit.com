@@ -46,9 +46,12 @@ export const PERIOD_BOOK: Record<string, number> = {
 /** The colours of the days of Holy Week: palms, gold of the temple, wine, the night. */
 export const DAY_BOOK: Record<string, number> = { 'palm-sunday': 3, monday: 41, tuesday: 6, wednesday: 19, thursday: 24, friday: 62, saturday: 66, easter: 43 };
 
+/** The colours of the five parts of the road the book came: the tents, the scrolls, the books written by hand, the first printed ones, and home. */
+export const ROAD_BOOK: Record<string, number> = { told: 9, scrolls: 24, 'by-hand': 58, printed: 19, 'with-you': 2 };
+
 /** What gives a cover and its colours: a book, or the time between the testaments, with a cover of its own (Num 24:17: the star that is seen, but not now). */
 export type Cloth = number | 'between';
-export const periodCover = (period: string): Cloth => PERIOD_BOOK[period] ?? DAY_BOOK[period] ?? 'between';
+export const periodCover = (period: string): Cloth => PERIOD_BOOK[period] ?? DAY_BOOK[period] ?? ROAD_BOOK[period] ?? 'between';
 /** The class with the colours (covers.css). */
 export const clothClass = (cloth: Cloth) => (cloth === 'between' ? 'is-between' : `book-${cloth}`);
 

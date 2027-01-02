@@ -18,6 +18,7 @@
     "backraise": {"v": "b", "head": [0, -52.2, 0], "hand": [18.6, -60, 0], "waves": 1},
     "backpoint": {"v": "b", "head": [0, -52.2, 0], "hand": [29, -50, 0], "waves": 1},
     "walk": {"v": "s", "head": [2.4, -52.2, 0], "hand": [13, -24, 0], "front": 1},
+    "walkbare": {"v": "s", "head": [2.4, -52.2, 0], "hand": [13, -24, 0], "front": 1},
     "staff": {"v": "s", "head": [2.4, -52.2, 0], "hand": [14, -34, 4], "front": 1},
     "give": {"v": "s", "head": [2.4, -52.2, 0], "hand": [22, -35, 0], "front": 1},
     "reach": {"v": "s", "head": [2.4, -52.2, 0], "hand": [23, -40, 0], "front": 1},
@@ -58,8 +59,8 @@
     "childrun": {"v": "f", "head": [0, -33, 6], "size": 0.86, "hand": [16, -36, 0]},
     "dance": {"v": "f", "head": [0, -51.6, 0], "hand": [-15, -61, 0], "waves": 1}
   },
-  "heads": ["beard", "long", "locks", "young", "curls", "bald", "veil", "hair", "band", "manband", "cloth", "turban", "cap", "crown", "oldcrown", "youngcrown", "queen", "helmet", "roman", "mitre", "priestcap", "nemes", "wig", "tallhat", "hood", "laurel", "shine", "parted"],
-  "over": ["mantle-f", "mantle-s", "royal-f", "royal-s", "armour-f", "armour-s", "sack-f", "sack-s", "ephod-f", "ephod-s", "priest-f", "priest-s", "wings", "wings-s", "wings-k", "drape-f", "drape-s", "drape-t", "drape-k", "light"],
+  "heads": ["beard", "long", "locks", "young", "curls", "bald", "veil", "hair", "band", "manband", "cloth", "turban", "cap", "crown", "oldcrown", "youngcrown", "queen", "helmet", "roman", "mitre", "priestcap", "nemes", "wig", "tallhat", "hood", "laurel", "shine", "parted", "tonsure", "beret", "beanie", "bun"],
+  "over": ["mantle-f", "mantle-s", "royal-f", "royal-s", "armour-f", "armour-s", "sack-f", "sack-s", "ephod-f", "ephod-s", "priest-f", "priest-s", "wings", "wings-s", "wings-k", "drape-f", "drape-s", "drape-t", "drape-k", "light", "apron-f", "apron-s"],
   "hand": {
     "staff": 0,
     "crook": 0,
@@ -155,7 +156,9 @@
     "lots": 0,
     "gems": 0,
     "chainoff": 0,
-    "trident": 0
+    "trident": 0,
+    "phone": 0,
+    "sheet": 0
   },
   "parts": {
     "l-rays": {"moves": 1},
@@ -575,6 +578,20 @@
     "x-mortar": {"width": 28},
     "x-cheese": {"width": 36},
     "x-rudder": {"width": 54},
-    "x-trough": {"width": 67}
+    "x-trough": {"width": 67},
+    "x-press": {"width": 104},
+    "x-typecase": {"width": 50},
+    "x-sheets": {"width": 84},
+    "x-bigbook": {"width": 56},
+    "x-silverbook": {"width": 66},
+    "x-silverscrolls": {"width": 74},
+    "x-scrap": {"width": 50},
+    "x-screen": {"width": 76},
+    "x-dometent": {"width": 96},
+    "x-candle": {"width": 24},
+    "x-bale": {"width": 52},
+    "x-beartree": {"width": 70},
+    "x-books": {"width": 40},
+    "x-lamptable": {"width": 70}
   }
 }
