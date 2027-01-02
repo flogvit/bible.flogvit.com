@@ -20,6 +20,8 @@ import { ROLE_KEYS, STORY_PARTS } from './study-lists.ts';
 import { SUBJECTS } from './confessions.ts';
 import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, subjectPath } from './confessions-path.ts';
 import { WORDS_PATH } from './words-path.ts';
+import { INSIDE_PATH } from './inside-path.ts';
+import { INSIDE_PLACES } from './inside.ts';
 
 /**
  * Sider utenom kapitlene. Uprefiksede — seo.ts legger på språket.
@@ -39,6 +41,9 @@ export const STATIC_PATHS: readonly string[] = [
   // The timeline as a road to walk.
   '/tidslinje/vandring',
   '/paaskeuka',
+  // The places one walks into, room by room (#621).
+  INSIDE_PATH,
+  ...INSIDE_PLACES.map(({ slug }) => `${INSIDE_PATH}/${slug}`),
   '/tidslinje/samtidige',
   ...ERAS.map(({ id }) => `/tidslinje/samtidige/${id}`),
   '/profetier',

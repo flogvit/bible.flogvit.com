@@ -74,7 +74,7 @@ async function reader(places: Place[], bible: string): Promise<Reader> {
  * The verses in the reader's edition. One with one testament lacks some of them: those are read in the edition of the
  * language. What is read `together`, as a psalm is, is read in one of them.
  */
-async function readerOf(places: Place[]): Promise<Reader> {
+export async function readerOf(places: Place[]): Promise<Reader> {
   const own = await defaultBibleForLanguage().then((bible) => reader(places, bible));
   const lacks = places.filter((place) => own(place) === null);
   const other = lacks.length ? await reader(places.filter((place) => place.book === PSALMS || lacks.includes(place)), await languageEdition()) : own;

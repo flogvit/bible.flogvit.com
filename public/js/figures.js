@@ -162,7 +162,7 @@ document.addEventListener('click', (e) => {
 }
 
 for (const root of document.querySelectorAll('[data-figures]')) {
-  const buttons = [...root.querySelectorAll('.figs-row > a')];
+  const buttons = [...root.querySelectorAll('.figs-row > a:not([data-door])')];
   const opened = new Map();
   const show = (chosen) => {
     for (const button of buttons) {

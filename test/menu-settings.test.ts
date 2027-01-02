@@ -59,7 +59,7 @@ describe('the menu on a phone', () => {
           low: Math.min(...links.map((r) => Math.round(r.height))),
         };
       });
-      expect(m.links).toBe(23 + Number(WORDS_LOCALES.includes(locale)) + Number(CONFESSIONS_LOCALES.includes(locale)));
+      expect(m.links).toBe(24 + Number(WORDS_LOCALES.includes(locale)) + Number(CONFESSIONS_LOCALES.includes(locale)));
       expect(m.below).toBeLessThanOrEqual(0);
       expect(m.lowest).toBeLessThanOrEqual(844);
       expect(m.low).toBeGreaterThanOrEqual(44);

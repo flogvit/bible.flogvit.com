@@ -23,6 +23,7 @@ import { DEFAULT_LOCALE, LOCALES, href, makeT, ogLocale, type Locale, type Trans
 import { currentLocale, tCtx, islandStrings, type MessageKey } from '../lib/i18n.ts';
 import { CONFESSIONS_LOCALES, CONFESSIONS_PATH } from '../lib/confessions-path.ts';
 import { WORDS_LOCALES, WORDS_PATH } from '../lib/words-path.ts';
+import { INSIDE_PATH } from '../lib/inside-path.ts';
 import { absoluteUrl } from '../lib/site-url.ts';
 import { assetUrl, importMap } from '../lib/static-cache.ts';
 import { buildId } from '../lib/build-id.ts';
@@ -44,7 +45,7 @@ const CHROME_ISLAND_KEYS = [
   'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes', 'rd.keyWords', 'conf.name',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
   'nav.timeline', 'nav.readingTexts', 'nav.statistics', 'nav.translations',
-  'pub.catalog', 'op.catalog', 'fig.map',
+  'pub.catalog', 'op.catalog', 'fig.map', 'inside.title',
   'foot.home', 'foot.about', 'foot.a11y', 'foot.offline',
   'pwa.offline', 'pwa.backOnline',
   // The way back to a manuscript: writing-bar.js.
@@ -354,6 +355,7 @@ const menuGroups = (t: Translator): { label: string; links: { href: string; labe
       { href: '/historier', book: PAGE_BOOK.stories, label: t('nav.stories') },
       { href: '/tidslinje', book: PAGE_BOOK.timeline, label: t('nav.timeline') },
       { href: '/kart', book: PAGE_BOOK.map, label: t('fig.map') },
+      { href: INSIDE_PATH, book: PAGE_BOOK.inside, label: t('inside.title') },
       { href: '/profetier', book: PAGE_BOOK.prophecies, label: t('nav.prophecies') },
       { href: '/paralleller', book: PAGE_BOOK.parallels, label: t('menu.parallels') },
       { href: '/dager', book: PAGE_BOOK.churchYear, label: t('nav.days') },

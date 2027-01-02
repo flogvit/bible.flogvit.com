@@ -8,6 +8,9 @@
 //
 // watch-story.js has a short one on another page: the stops a story or a chapter is about, `alone`
 // in a box of their own. It goes by itself from story to story, and says when it has `ended`.
+//
+// inside.js has another `world` to walk in: rooms instead of a road (docs/claude/go-inside.md). It draws
+// what is seen from where the reader stands, and everything else here is the same.
 
 import { PACE, bend, blend, chance, css, landBetween, lightOn, rise, sizeAt, skyBetween, skyInto, smooth, standing, underWords } from './walk-world.js';
 import { FAR_OFF, GROWS } from './walk-scenery.js';
@@ -32,7 +35,7 @@ export const isRoad = (over) => !isStill() && hasRoom(over);
 const whole = document.querySelector('[data-walk]');
 if (whole) start(whole);
 
-export function start(walk, { alone = false, quiet = false, ended } = {}) {
+export function start(walk, { alone = false, quiet = false, ended, world } = {}) {
   /** What is scrolled: the page, or the box a walk alone stands in. */
   const page = alone ? walk.parentElement : document.scrollingElement;
   /** Everything that listens, so that a walk alone can be put away. */
@@ -110,7 +113,7 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     // year. It is above the title too.
     walk.classList.remove('is-crowded');
     const year = yearBox && getComputedStyle(yearBox);
-    if (year) walk.classList.toggle('is-crowded', !low && !dial && parseFloat(year.paddingTop) + parseFloat(year.fontSize) * 0.75 > horizon);
+    if (year) walk.classList.toggle('is-crowded', !low && !dial && !world && parseFloat(year.paddingTop) + parseFloat(year.fontSize) * 0.75 > horizon);
     unit = Math.min(Math.max(wide * 0.44, 165), foot * 0.72);
     artWidth = Math.min(wide * 0.6, foot * 0.62, 400);
     aside = Math.min(wide * 0.185, 300);
@@ -125,7 +128,8 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     told = [W - shown / 2, floor, Math.round(floor * (W < 700 ? 0.37 : 0.46)), beside ? 0 : bar + 92 + words];
     tales.fit({ foot: floor, wide: shown });
     frameIt();
-    for (const [canvas, most] of [[skyCanvas, 1.5], [landCanvas, 2], [airCanvas, 1.5]]) {
+    world?.fit({ W, H, middle, wide, foot });
+    for (const [canvas, most] of world ? [[landCanvas, 2]] : [[skyCanvas, 1.5], [landCanvas, 2], [airCanvas, 1.5]]) {
       const sharp = Math.max(0.6, Math.min(devicePixelRatio || 1, most, Math.sqrt(3.6e6 / (W * H))) * fine);
       canvas.width = Math.round(W * sharp);
       canvas.height = Math.round(H * sharp);
@@ -255,6 +259,12 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
   }
 
   function draw() {
+    if (world) {
+      world.draw(land, camera, time);
+      standOn(world.under);
+      if (Math.round(camera) !== here) arrive(Math.round(camera));
+      return begin();
+    }
     const stood = camera;
     frameIt();
     // Few stop right at a stop: a story takes the reader the last bit, a little along the road, and
@@ -280,6 +290,11 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     if (!yearBox) return;
     if (dial) drawHour(at, next);
     else drawYear(sky, at, next);
+    begin();
+  }
+
+  /** The title is there where the reader begins, and goes as the road does on. */
+  function begin() {
     const left = smooth(camera / 0.55);
     opening.style.opacity = 1 - left;
     opening.style.transform = `translateY(${-40 * left}px)`;
@@ -538,8 +553,13 @@ export function start(walk, { alone = false, quiet = false, ended } = {}) {
     }
     tales.shadows(ink, sky.light);
 
-    // The ground nearest the reader is what the words stand on.
-    const near = underWords(lit(under.near, 0));
+    standOn(lit(under.near, 0));
+  }
+
+  /** The ground nearest the reader is what the words stand on. */
+  function standOn(color) {
+    const ink = land;
+    const near = underWords(color);
     if (low) {
       const g = ink.createLinearGradient(W * 0.38, 0, W * 0.6, 0);
       g.addColorStop(0, css(near, 0.95 * (1 - tales.open)));

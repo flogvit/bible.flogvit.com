@@ -10,6 +10,7 @@ export const PAGE_BOOK = {
   persons: 13, // the family tree
   stories: 9, // the sling and Goliath's helmet
   timeline: 21, // a time for everything
+  inside: 11, // the house with the two pillars
   themes: 48, // the nine fruits of the Spirit
   prophecies: 23, // the shoot from the stump
   parallels: 40, // the first Gospel

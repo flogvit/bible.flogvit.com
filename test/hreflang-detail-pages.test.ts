@@ -144,6 +144,7 @@ const FAST_ADRESSE: Record<string, string> = {
   // The ways to every person and story (#343): keys and page numbers in the code.
   // Who lived at the same time (#486): the times are in the code.
   '/tidslinje/samtidige/:era': '/tidslinje/samtidige/judges',
+  '/rom-for-rom/:place': '/rom-for-rom/tabernaklet',
   '/personer/side/:page': '/personer/side/2',
   '/bekjennelser/om/:emne': '/bekjennelser/om/klosterliv',
   '/leseplan/:planId/dag/:day{[0-9]+}': '/leseplan/nar-du-ikke-far-sove/dag/1',

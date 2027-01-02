@@ -16,6 +16,8 @@
 .walk-sky, .walk-land, .walk-air, .walk-year, .walk-ground, .walk-far { display: none; }
 
 .walk-words { position: relative; }
+/* The paper of the header lets through a little of what is under it. Over a dark sky that is too much for the words on it (1.4.3). */
+body:has(.walk-stage) .site-header { background: var(--paper); }
 .walk-when { margin: 0; font-family: var(--font-mono); font-size: 0.84375rem; font-weight: 500; line-height: 1.4; }
 
 .walk-elsewhere { margin: 0; font-size: 0.9375rem; line-height: 1.35; }

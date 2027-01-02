@@ -63,7 +63,8 @@ Runbooken for review er `REVIEW.md`.
   absolutt `og:image` med mål 1200x630, alt-tekst gjennom ordboka,
   `twitter:card` = `summary_large_image`. Kilden er `assets/og/card.html`
   (runbook `assets/og/README.md`).
-- **#478 Vandringen har sitt eget kort**, ett per språk; se `vandring.md`.
+- **#478 Vandringen har sitt eget kort**, ett per språk; se `vandring.md`. Stedene man går inn i
+  (#621) har ett hver, uten ord i bildet, så det er det samme på alle språk.
 - **#66, #87 Bildet til objektlagring** med `bun scripts/upload-og-card.ts`
   (`sjekk` måler den publiserte adressen; skriptet oppretter ALDRI bøtta).
   `DELEKORT` er én sannhet med prosjekt, bøtte, region og nøkkel; filnavnet

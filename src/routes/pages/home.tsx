@@ -26,6 +26,7 @@ import { bookName, bookSpine, booksData, getBookInfoById, type BookInfo } from '
 import { verseRefLabel, verseRefMarks, verseRefName } from '../../lib/verse-ref-label.ts';
 import { CONFESSIONS_LOCALES, CONFESSIONS_PATH } from '../../lib/confessions-path.ts';
 import { WORDS_LOCALES, WORDS_PATH } from '../../lib/words-path.ts';
+import { INSIDE_PATH } from '../../lib/inside-path.ts';
 import { toUrlSlug } from '../../lib/url-utils.ts';
 import { howAreYouTexts } from '../../lib/how-are-you.ts';
 import { AskRow, HOW_ARE_YOU_CSS } from '../../views/how-are-you.tsx';
@@ -40,6 +41,7 @@ const EXPLORE: [path: string, key: MessageKey, book: number][] = [
   ['/historier', 'nav.stories', PAGE_BOOK.stories],
   ['/tidslinje', 'nav.timeline', PAGE_BOOK.timeline],
   ['/kart', 'fig.map', PAGE_BOOK.map],
+  [INSIDE_PATH, 'inside.title', PAGE_BOOK.inside],
   ['/temaer', 'nav.themes', PAGE_BOOK.themes],
   [WORDS_PATH, 'rd.keyWords', PAGE_BOOK.words],
   [CONFESSIONS_PATH, 'conf.name', PAGE_BOOK.confessions],

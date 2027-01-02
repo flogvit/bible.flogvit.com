@@ -34,6 +34,7 @@ const PAGES = [
   { key: 'nav.numbers', to: '/tall', group: 'menu.lookUp', k: 'Y' },
   { key: 'nav.timeline', to: '/tidslinje', group: 'menu.lookUp', k: 'T' },
   { key: 'fig.map', to: '/kart', group: 'menu.lookUp' },
+  { key: 'inside.title', to: '/rom-for-rom', group: 'menu.lookUp' },
   { key: 'nav.days', to: '/dager', group: 'menu.lookUp', k: 'D' },
   { key: 'nav.statistics', to: '/statistikk', group: 'menu.lookUp', k: 'I' },
   { key: 'nav.translations', to: '/oversettelser', group: 'menu.site' },

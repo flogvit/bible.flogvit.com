@@ -14,6 +14,7 @@ import { PLANS_DICTS, PLANS_EN } from './dictionaries-plans.ts';
 import { CONFESSIONS_DICTS, CONFESSIONS_EN } from './dictionaries-confessions.ts';
 import { WRITING_DICTS, WRITING_EN } from './dictionaries-writing.ts';
 import { WALK_DICTS, WALK_EN } from './dictionaries-walk.ts';
+import { INSIDE_DICTS, INSIDE_EN } from './dictionaries-inside.ts';
 import { WEEK_DICTS, WEEK_EN } from './dictionaries-week.ts';
 import { LIFE_DICTS, LIFE_EN } from './dictionaries-lifetimes.ts';
 
@@ -1283,6 +1284,7 @@ const en = {
   ...WRITING_EN,
   ...WALK_EN,
   ...WEEK_EN,
+  ...INSIDE_EN,
   ...LIFE_EN,
 };
 
@@ -2552,6 +2554,7 @@ const nb: Dict = {
   ...WRITING_DICTS.nb,
   ...WALK_DICTS.nb,
   ...WEEK_DICTS.nb,
+  ...INSIDE_DICTS.nb,
   ...LIFE_DICTS.nb,
 };
 
@@ -3819,6 +3822,7 @@ const nn: Dict = {
   ...WRITING_DICTS.nn,
   ...WALK_DICTS.nn,
   ...WEEK_DICTS.nn,
+  ...INSIDE_DICTS.nn,
   ...LIFE_DICTS.nn,
 };
 
@@ -5086,6 +5090,7 @@ const sv: Dict = {
   ...WRITING_DICTS.sv,
   ...WALK_DICTS.sv,
   ...WEEK_DICTS.sv,
+  ...INSIDE_DICTS.sv,
   ...LIFE_DICTS.sv,
 };
 
@@ -6353,6 +6358,7 @@ const fr: Dict = {
   ...WRITING_DICTS.fr,
   ...WALK_DICTS.fr,
   ...WEEK_DICTS.fr,
+  ...INSIDE_DICTS.fr,
   ...LIFE_DICTS.fr,
 };
 
@@ -7620,6 +7626,7 @@ const es: Dict = {
   ...WRITING_DICTS.es,
   ...WALK_DICTS.es,
   ...WEEK_DICTS.es,
+  ...INSIDE_DICTS.es,
   ...LIFE_DICTS.es,
 };
 
@@ -8889,6 +8896,7 @@ const fi: Dict = {
   ...WRITING_DICTS.fi,
   ...WALK_DICTS.fi,
   ...WEEK_DICTS.fi,
+  ...INSIDE_DICTS.fi,
   ...LIFE_DICTS.fi,
 };
 
@@ -10156,6 +10164,7 @@ const de: Dict = {
   ...WRITING_DICTS.de,
   ...WALK_DICTS.de,
   ...WEEK_DICTS.de,
+  ...INSIDE_DICTS.de,
   ...LIFE_DICTS.de,
 };
 
