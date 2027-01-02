@@ -308,7 +308,7 @@ const fi: Words = {
   "jeru.at.nehemiah": "Nehemian muuri",
   "jeru.is.nehemiah": "Kaupunki on laaja, mutta siinä asuu vain vähän väkeä, eikä taloja ole vielä rakennettu uudelleen. Muuri kulkee luultavasti ylempänä rinteessä kuin vanha.",
   "jeru.at.herod": "Herodeksen temppeli",
-  "jeru.is.herod": "Herodes on laajentanut temppelialueen kaksinkertaiseksi, ja sen muurit ovat valtavista kivistä. Jeesus istuu Öljymäellä neljän opetuslapsen kanssa ja katsoo temppeliä.",
+  "jeru.is.herod": "Temppelialue on nyt kaksi kertaa suurempi, ja sen muurit ovat valtavista kivistä. Jeesus istuu Öljymäellä neljän opetuslapsen kanssa ja katsoo temppeliä.",
   "jeru.at.seventy": "Vuosi 70",
   "jeru.is.seventy": "Roomalaiset polttavat temppelin ja kaupungin. Puut on kaadettu piiritystä varten. Kolme tornia ja läntinen muuri jätetään pystyyn.",
   "jeru.at.new": "Uusi Jerusalem",

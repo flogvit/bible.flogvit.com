@@ -17,7 +17,7 @@ import { readerOf } from './walk-words.ts';
 const CHOSEN = `
 salem    | 1.14.18     | lot-rescued                    | abraham-covenant     |                | 1.14
 david    | 10.5.7      | jerusalem-capital              | jerusalem-capital    |                | 10.5 10.6 10.24 13.11 13.21
-solomon  | 11.8.10-11  | temple-dedication              | temple-dedication    | salomos-tempel | 11.6 11.7 11.8 14.3 14.5
+solomon  | 11.8.11     | temple-dedication              | temple-dedication    | salomos-tempel | 11.6 11.7 11.8 14.3 14.5
 hezekiah | 14.32.5     | hezekiah-deliverance           | hezekiah-deliverance |                | 12.18 12.19 12.20 14.32 23.36 23.37
 fire     | 12.25.9     | jerusalem-falls                | jerusalem-falls      |                | 12.25 14.36 24.39 24.52
 ruins    | 25.5.17-18  | jerusalem-falls..altar-rebuilt | lamentations         |                | 25.1 25.5

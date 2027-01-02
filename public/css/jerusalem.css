@@ -122,13 +122,16 @@
   .is-on .walk-ways { position: static; flex: none; }
 } }
 /* A low one: the name is one line, and there is room for the words below it. */
-@media (min-height: 34rem) and (max-height: 47rem) { @container jeru (width >= 60rem) {
+@media (min-height: 34rem) and (max-height: 41rem) { @container jeru (width >= 60rem) {
   .is-on .jeru-start { width: auto; }
   .is-on .jeru-start h1 { font-size: 1.875rem; }
 } }
 /* Lower still, and it stands over the hill instead, so that the words have all of the height. */
-@media (min-height: 34rem) and (max-height: 41rem) { @container jeru (width >= 60rem) {
+@media (min-height: 34rem) and (max-height: 36rem) { @container jeru (width >= 60rem) {
   .is-on .jeru-start { left: calc(var(--words) + 40px); padding-left: 0; }
+  /* Here the title stands over the hill itself, so the line under it is only read out. */
+  .is-on .jeru-start p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .is-on .jeru-start::before { left: -12rem; width: 50rem; background: radial-gradient(farthest-side at 50% 0, rgb(var(--on)) 52%, rgba(var(--on), 0)); }
 } }
 /* The years below the line, where there is room for them. They can be pressed too. */
 @container jeru ((width >= 40rem) and (width < 60rem)) or (width >= 72rem) {
