@@ -50,7 +50,7 @@ export const Reference = ({ verse }: { verse: Place }) => (
 function Verse({ verse, text, lang }: Pick<Beat, 'text' | 'lang'> & { verse: Place }) {
   return (
     <>
-      <p class="walk-verse" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>
+      <p class="walk-verse" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text, lang)}</p>
       <Reference verse={verse} />
     </>
   );
@@ -75,7 +75,7 @@ export function Story({ beats }: { beats: Beat[] }) {
       )}
       {beats.map(({ verse, text, lang }) => (
         <div data-beat>
-          {text && <p class="sr-only" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>}
+          {text && <p class="sr-only" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text, lang)}</p>}
           {verse && <Reference verse={verse} />}
         </div>
       ))}

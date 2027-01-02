@@ -104,6 +104,19 @@ describe('what the stops say', () => {
     expect(standsAlone('Og han sa: «Kom,')).toBe('Og han sa: «Kom …»');
     expect(standsAlone('men gå hjem.»')).toBe('«… men gå hjem.»');
     expect(standsAlone('I begynnelsen skapte Gud himmelen og jorden.')).toBe('I begynnelsen skapte Gud himmelen og jorden.');
+    expect(standsAlone('Er sagte: „Kommt,', 'de')).toBe('Er sagte: „Kommt …“');
+    expect(standsAlone('Geht heim.“', 'de')).toBe('„Geht heim.“');
+    expect(standsAlone('Han sade: ”Kom,', 'sv')).toBe('Han sade: ”Kom …”');
+    expect(standsAlone('Menkää kotiin.”', 'fi')).toBe('”Menkää kotiin.”');
+    expect(standsAlone('»Jerusalén, Jerusalén.', 'es')).toBe('«Jerusalén, Jerusalén.»');
+    for (const [text, lang] of [['„Kommt!“, sagte er.', 'de'], ['”Kom!” sade han.', 'sv'], ['“Come!” he said.', 'en']] as const) expect(standsAlone(text, lang)).toBe(text);
+  });
+
+  test('speech is opened and closed once in the marks of each language, on both roads', async () => {
+    for (const path of ['/tidslinje/vandring', '/paaskeuka']) for (const locale of LOCALES) {
+      const page = await (await app.request(`/${locale}${path}`)).text();
+      expect([...page.matchAll(/.{0,30}(?:““|””|“”|„„|«»)/g)].map(([loose]) => loose), `${locale}${path}`).toEqual([]);
+    }
   });
 
   test('light letters are read on the ground, whatever land it is and whatever light', () => {

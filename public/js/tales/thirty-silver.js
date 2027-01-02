@@ -16,7 +16,7 @@ export const cast = {
 };
 
 export const first = {
-  street: { dx: 20, z: 0.62 }, 'street/open': { show: 0 }, homes: { dx: -60, z: 1.3 }, shade: { dx: -190, y: 6, z: 0.5, show: 0.8, tall: 1.1 }, thirty: { dx: 0, y: -290, z: 0.24, size: 1.4 }, ...Object.fromEntries(all.map((name) => [name, { show: 0 }])), judas: { dx: -260, z: 0.34, pose: 'walks' }, 'priest-1': { dx: 62, z: 0.56, face: -1, show: 0 }, 'priest-2': { dx: 104, z: 0.58, face: -1, show: 0 }, world: { far: 0 }, sky: { is: 'moonlit' },
+  street: { dx: 20, z: 0.62 }, 'street/open': { show: 0 }, homes: { dx: -60, z: 1.3 }, shade: { dx: -190, y: 6, z: 0.5, show: 0.8, tall: 0.86, wide: 0.86 }, thirty: { dx: 0, y: -290, z: 0.24, size: 1.4 }, ...Object.fromEntries(all.map((name) => [name, { show: 0 }])), judas: { dx: -260, z: 0.34, pose: 'walks' }, 'priest-1': { dx: 62, z: 0.56, face: -1, show: 0 }, 'priest-2': { dx: 104, z: 0.58, face: -1, show: 0 }, world: { far: 0 }, sky: { is: 'moonlit' },
 };
 
 export const beats = [
@@ -32,7 +32,7 @@ export const beats = [
   ] },
   // From then on he looked for an opportunity to hand him over.
   { verse: '40.26.16 41.14.11 42.22.6', lasts: 11, cues: [
-    ['thirty', 0, 0, { up: 0 }], ['priest-1 priest-2', 0, 0, { up: 0 }], ['judas', 0.6, 0, { pose: 'walks', face: -1 }], ['judas', 0.6, 2.6, { dx: -92, z: 0.24 }, 'even'], ['shade', 0.6, 2.6, { dx: -84, z: 0.5, tall: 1.5 }, 'even'], ['judas', 3.2, 0, { pose: 'stands' }], ['street/w0', 3.4, 0.8, { show: 1 }], ['judas', 4.6, 0, { face: 1 }], ['judas', 5.4, 0, { pose: 'turns' }], ['world', 0, 0, { at: 'judas', up: 96 }], ['world', 5, 4, { zoom: 1.2, night: 0.36 }], ['judas', 8.4, 0, { pose: 'holds', face: -1 }],
+    ['thirty', 0, 0, { up: 0 }], ['priest-1 priest-2', 0, 0, { up: 0 }], ['judas', 0.6, 0, { pose: 'walks', face: -1 }], ['judas', 0.6, 2.6, { dx: -92, z: 0.24 }, 'even'], ['shade', 0.6, 2.6, { dx: -84, z: 0.5, tall: 1.12, wide: 1.2 }, 'even'], ['judas', 3.2, 0, { pose: 'stands' }], ['street/w0', 3.4, 0.8, { show: 1 }], ['judas', 4.6, 0, { face: 1 }], ['judas', 5.4, 0, { pose: 'turns' }], ['world', 0, 0, { at: 'judas', up: 96 }], ['world', 5, 4, { zoom: 1.2, night: 0.36 }], ['judas', 8.4, 0, { pose: 'holds', face: -1 }],
   ] },
 ];
 

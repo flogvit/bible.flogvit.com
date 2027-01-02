@@ -12,7 +12,7 @@ const CROWD = { 'crowd-1': ['man4', -112, 0.54], 'crowd-2': ['woman3', -152, 0.4
 const NAMES = Object.keys(CROWD);
 
 export const cast = {
-  temple: { is: 'herod-king/temple', behind: true, over: 0 }, city: { is: 'resurrection/town', behind: true, over: 1, sharp: 0.6 }, 'smoke-1': { is: 'sodom-gomorrah/column-1', behind: true, over: 0 }, 'smoke-2': { like: 'smoke-1', limbs: true, behind: true, over: 0 }, siege: { behind: true, over: 2, sharp: 0.9 }, street: { behind: true, over: 3 },
+  temple: { is: 'herod-king/temple', behind: true, over: 0 }, city: { is: 'resurrection/town', behind: true, over: 1, sharp: 0.6 }, 'smoke-1': { behind: true, over: 0 }, 'smoke-2': { like: 'smoke-1', limbs: true, behind: true, over: 0 }, siege: { behind: true, over: 2, sharp: 0.9 }, street: { behind: true, over: 3 },
   rides: { is: 'jesus.ride^donkey', limbs: false, over: 6, lit: true, sharp: 1.3, shadow: 40 }, donkey: { is: 'a-donkey', over: 4, shadow: 36 }, jesus: acts('jesus', 'stands walks weeps gives grieves', { over: 7, lit: true, sharp: 1.3 }),
   ...Object.fromEntries(NAMES.map((name, i) => [name, acts(CROWD[name][0], `waves=raise${i % 2 ? '' : '+palm'} stands`, { over: 3 })])), 'kid-1': { is: { runs: 'child.childrun', shouts: 'child.childup+palm' }, over: 9, shadow: 18 }, 'kid-2': { is: { runs: 'girl.childrun', shouts: 'girl.childup+palm' }, over: 9, shadow: 18 },
   dove: { is: 'a-dovebranch', over: 12, lit: true },

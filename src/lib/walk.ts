@@ -170,14 +170,25 @@ export function stopPicture({ picture, left }: Pick<Stop, 'picture' | 'left'>): 
 const OPENS = /[«“„]/g;
 const CLOSES = /[»”]/g;
 
+/** Where speech is not marked as «here» or “here”: the mark that opens it, and the one that closes it. */
+const SPEECH: Record<string, readonly [open: string, close: string]> = { de: ['„', '“'], sv: ['”', '”'], fi: ['”', '”'] };
+
 /**
  * A verse as it stands alone. Where the sentence or the speech goes on in the
  * next verse, or began in the one before, the reader sees that it does.
  */
-export function standsAlone(text: string): string {
-  let out = text.trim().replace(/\s*[,;:–—]$|(?<=\p{L})$/u, ' …');
+export function standsAlone(text: string, lang = ''): string {
+  // Spanish has a closing mark before every new paragraph of the same speech.
+  let out = text.trim().replace(/^»/, '«').replace(/\s*[,;:–—]$|(?<=\p{L})$/u, ' …');
   if (/^\p{Ll}/u.test(out)) out = `… ${out}`;
   const count = (of: RegExp) => out.match(of)?.length ?? 0;
+  const [open, close] = SPEECH[lang] ?? [];
+  if (open && close && !/[«»]/.test(out)) {
+    const marks = out.split(close).length - 1;
+    // One mark for both: speech that is not closed is opened by the last of them.
+    const left = open === close ? (marks % 2 ? (new RegExp(`(?:^|[\\s(–—])${open}[^${open}]*$`).test(out) ? 1 : -1) : 0) : out.split(open).length - 1 - marks;
+    return left > 0 ? out + close.repeat(left) : open.repeat(-left) + out;
+  }
   const missing = count(OPENS) - count(CLOSES);
   if (missing > 0) out += (out.includes('«') ? '»' : '”').repeat(missing);
   if (missing < 0) out = (out.includes('»') ? '«' : '“').repeat(-missing) + out;
