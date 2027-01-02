@@ -4,7 +4,9 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../../lib/session.ts';
 import { PAGE_BOOK } from '../../lib/covers.ts';
 import { layoutProps, tEnum, tFor } from '../../lib/i18n.ts';
-import { INSIDE_PATH, INSIDE_PLACES, insideBy, insideCards, insideWords } from '../../lib/inside.ts';
+import { INSIDE_PATH } from '../../lib/inside-path.ts';
+import { INSIDE_PLACES, insideBy, insideCards, insideWords } from '../../lib/inside.ts';
+import { insideShareCard } from '../../lib/share-card.ts';
 import { banded } from '../../views/cover.tsx';
 import { drawnPlace, Inside, InsideCards, InsideEnd } from '../../views/inside.tsx';
 import { Layout } from '../../views/layout.tsx';
@@ -18,6 +20,7 @@ r.get(INSIDE_PATH, async (c) => {
     <Layout {...layoutProps(c)} {...banded({ book: PAGE_BOOK.inside, title, sub: t('inside.meta') })}
       title={`${title} — FLOGVIT.bible`}
       description={t('inside.meta')}
+      shareCard={insideShareCard('salomos-tempel', title, c.get('locale'))}
       styles={['inside.css']}
     >
       <InsideCards cards={await insideCards(t)} />
@@ -39,6 +42,7 @@ r.get(`${INSIDE_PATH}/:place`, async (c) => {
       band={<Inside place={place} stops={stops} drawn={await drawnPlace(place.id)} />}
       title={`${name} — ${t('inside.title')} — FLOGVIT.bible`}
       description={`${name}: ${tEnum(t, 'inside.', `${place.id}.from`)}. ${t('inside.meta')}`}
+      shareCard={insideShareCard(place.slug, name, props.locale)}
       styles={['walk.css', 'inside.css']}
       scripts={['inside.js']}
     >

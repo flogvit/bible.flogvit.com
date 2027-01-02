@@ -1,7 +1,8 @@
 /* The places the reader walks into (docs/claude/go-inside.md). The page is that of the walk, and
    walk.css has its look: the words, the buttons, the list of stops. What is different stands here. */
 
-.is-inside .inside-metres { white-space: nowrap; }
+.is-inside .inside-metres { display: inline-block; max-width: 100%; }
+.inside-says { display: none; }
 
 /* ── As a list ── */
 .is-inside:not(.is-walking) .walk-stop { background: color-mix(in srgb, var(--near) 42%, #0a0b0f); }
@@ -20,7 +21,14 @@
 .is-inside.is-walking .walk-periods:not([open]) { max-width: calc(100% - var(--plan) - 34px); }
 .is-inside.is-walking .walk-elsewhere { left: 12px; width: max-content; text-wrap: pretty; max-width: min(100% - var(--plan) - 36px, 24rem); text-align: start; transform: translateY(6px); }
 .is-inside.is-walking .is-here .walk-elsewhere { transform: none; }
+/* A small screen with large words has no room for the note in the picture: it stands under the verse. */
+.is-inside.is-walking .walk-stage { container: stage / inline-size; }
+@container stage (width < 15em) {
+  .is-inside.is-walking .walk-elsewhere { display: none; }
+  .is-inside.is-walking .inside-says { display: block; margin: 12px 0 0; font-size: 0.9375rem; line-height: 1.4; }
+}
 .is-low.is-inside.is-walking .walk-year { left: auto; }
+.is-low.is-inside.is-walking .walk-periods:not([open]) { max-width: calc(47% - 20px); }
 .is-low.is-inside.is-walking .walk-elsewhere { top: 10px; left: calc(47% + 12px); max-width: calc(53% - var(--plan) - 44px); }
 /* The title is read on the sky, beside what stands there. */
 /* A darker sky behind it, and how to go in at the lower edge of the picture, out of the way of what is there. */
@@ -30,7 +38,13 @@
 .is-inside.is-walking .walk-start .walk-up { padding-left: 0; }
 /* Where there is no room for it, the buttons say it alone. */
 .is-inside.is-walking .walk-start { container: start / size; }
-@container start (height < 19rem) { .walk-start .walk-how { display: none; } }
+@container start (height < 19rem) { .is-inside.is-walking .walk-start .walk-how { display: none; } }
+/* One line, so that the picture is seen below it. */
+@container start (height < 24rem) and (width > 40rem) { .is-inside.is-walking .walk-start h1[data-long] { font-size: clamp(2.625rem, 6cqw, 4.5rem); } }
+@container start (height < 12rem) {
+  .is-inside.is-walking .walk-start h1 { font-size: max(1.125rem, min(11cqw, 16cqh)); }
+  .is-inside.is-walking .walk-start p { display: none; }
+}
 @media (max-height: 640px) { .is-inside.is-walking .walk-start { padding-top: 56px; } }
 .is-low.is-inside.is-walking .walk-start { padding: 12px 22px 8px; }
 .is-low.is-inside.is-walking .walk-start::before { left: -90%; }
@@ -49,9 +63,9 @@
 
 /* ── The places ── */
 .inside-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 28px 22px; margin: 24px 0 48px; padding: 0; list-style: none; }
-.inside-cards a { display: block; color: var(--ink); text-decoration: none; }
+.inside-card { display: block; color: var(--ink); text-decoration: none; }
 .inside-cards img { display: block; width: 100%; height: auto; border-radius: 16px; }
 .inside-cards b { display: block; margin-top: 12px; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
-.inside-cards a > span { color: var(--ink-2); }
+.inside-card > span { color: var(--ink-2); }
 .inside-cards p { margin: 6px 0 0; font-family: var(--font-serif); line-height: 1.45; color: var(--ink-2); }
 .inside-from { font-family: var(--font-ui); font-size: 0.875rem; white-space: nowrap; }

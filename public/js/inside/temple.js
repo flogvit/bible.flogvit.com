@@ -15,7 +15,7 @@ const [EAST, VALLEY] = [-430, -20];
 
 export const cast = {
   'jesus-sits': { is: 'jesus.sitback' }, 'peter-sits': { is: 'peter.sitback' }, 'john-sits': { is: 'johannes-apostel.sitback' }, points: { is: 'man2.backpoint' }, mason: { is: 'man9.stand' },
-  jesus: { is: 'jesus.walk' }, 'jesus-rests': { is: 'jesus.sittalk' }, jews: { is: 'people' }, one: { is: 'man3.walk' }, two: { is: 'man6.talk' }, three: { is: 'woman2.walk' }, four: { is: 'old2.walk' }, five: { is: 'woman5.stand' }, six: { is: 'man7.back' },
+  jesus: { is: 'jesus.walk' }, 'jesus-rests': { is: 'jesus.sittalk' }, jews: { is: 'people' }, one: { is: 'man3.walk' }, two: { is: 'man6.talk' }, three: { is: 'woman2.walk' }, four: { is: 'old2.walk' }, five: { is: 'woman5.stand' },
   moneytable: { is: 'moneytable' }, doves: { is: 'doves' }, changer: { is: 'merchant.run' }, seller: { is: 'merchant2.stand' }, lambs: { is: 'flock' }, foreigner: { is: 'greek.back' }, foreigner2: { is: 'greekwoman.back' },
   beggar: { is: 'beggar.sit' }, peter: { is: 'peter.reach' }, john: { is: 'johannes-apostel.stand' }, widow: { is: 'widow.give+coins' }, rich: { is: 'rich.give+purse' }, rich2: { is: 'merchant.give+purse' },
   simeon: { is: 'simeon-i-tempelet.hold+lightchild' }, anna: { is: 'hanna.raise' }, mary: { is: 'maria-jesu-mor.heart' }, joseph: { is: 'josef-marias-mann.hold+doves' }, levite: { is: 'levite.stand' }, levite2: { is: 'levite2.hold+harp' },

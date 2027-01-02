@@ -5,8 +5,10 @@
 // what the text says elsewhere, or that it does not say it.
 
 export const INSIDE_EN = {
-  "inside.title": "Go inside",
-  "inside.meta": "Walk into the places of the Bible, room by room. They are drawn to the measures we know.",
+  "inside.title": "Room by room",
+  "inside.of": "{place}, room by room",
+  "inside.drawn": "Drawing: {place}",
+  "inside.meta": "Walk into the places of the Bible. They are drawn to the measures we know.",
   "inside.rooms": "Go to another room",
   "inside.length": "length {n}",
   "inside.width": "width {n}",
@@ -140,8 +142,10 @@ export const INSIDE_EN = {
 };
 
 const nb: Record<keyof typeof INSIDE_EN, string> = {
-  "inside.title": "Gå inn",
-  "inside.meta": "Gå inn i stedene i Bibelen, rom for rom. De er tegnet etter de målene vi kjenner.",
+  "inside.title": "Rom for rom",
+  "inside.of": "{place}, rom for rom",
+  "inside.drawn": "Tegning: {place}",
+  "inside.meta": "Gå inn i stedene i Bibelen. De er tegnet etter de målene vi kjenner.",
   "inside.rooms": "Gå til et annet rom",
   "inside.length": "lengde {n}",
   "inside.width": "bredde {n}",
@@ -275,8 +279,10 @@ const nb: Record<keyof typeof INSIDE_EN, string> = {
 };
 
 const nn: Record<keyof typeof INSIDE_EN, string> = {
-  "inside.title": "Gå inn",
-  "inside.meta": "Gå inn i stadene i Bibelen, rom for rom. Dei er teikna etter dei måla vi kjenner.",
+  "inside.title": "Rom for rom",
+  "inside.of": "{place}, rom for rom",
+  "inside.drawn": "Teikning: {place}",
+  "inside.meta": "Gå inn i stadene i Bibelen. Dei er teikna etter dei måla vi kjenner.",
   "inside.rooms": "Gå til eit anna rom",
   "inside.length": "lengd {n}",
   "inside.width": "breidd {n}",
@@ -410,8 +416,10 @@ const nn: Record<keyof typeof INSIDE_EN, string> = {
 };
 
 const sv: Record<keyof typeof INSIDE_EN, string> = {
-  "inside.title": "Gå in",
-  "inside.meta": "Gå in i Bibelns platser, rum för rum. De är tecknade efter de mått vi känner till.",
+  "inside.title": "Rum för rum",
+  "inside.of": "{place}, rum för rum",
+  "inside.drawn": "Teckning: {place}",
+  "inside.meta": "Gå in i Bibelns platser. De är tecknade efter de mått vi känner till.",
   "inside.rooms": "Gå till ett annat rum",
   "inside.length": "längd {n}",
   "inside.width": "bredd {n}",
@@ -545,8 +553,10 @@ const sv: Record<keyof typeof INSIDE_EN, string> = {
 };
 
 const fr: Record<keyof typeof INSIDE_EN, string> = {
-  "inside.title": "Entrer",
-  "inside.meta": "Entrez dans les lieux de la Bible, pièce par pièce. Ils sont dessinés d’après les mesures que nous connaissons.",
+  "inside.title": "Pièce par pièce",
+  "inside.of": "{place}, pièce par pièce",
+  "inside.drawn": "Dessin : {place}",
+  "inside.meta": "Entrez dans les lieux de la Bible. Ils sont dessinés d’après les mesures que nous connaissons.",
   "inside.rooms": "Aller dans une autre pièce",
   "inside.length": "longueur {n}",
   "inside.width": "largeur {n}",
@@ -680,8 +690,10 @@ const fr: Record<keyof typeof INSIDE_EN, string> = {
 };
 
 const es: Record<keyof typeof INSIDE_EN, string> = {
-  "inside.title": "Entrar",
-  "inside.meta": "Entra en los lugares de la Biblia, sala por sala. Están dibujados según las medidas que conocemos.",
+  "inside.title": "Sala por sala",
+  "inside.of": "{place}, sala por sala",
+  "inside.drawn": "Dibujo: {place}",
+  "inside.meta": "Entra en los lugares de la Biblia. Están dibujados según las medidas que conocemos.",
   "inside.rooms": "Ir a otra sala",
   "inside.length": "largo {n}",
   "inside.width": "ancho {n}",
@@ -815,8 +827,10 @@ const es: Record<keyof typeof INSIDE_EN, string> = {
 };
 
 const fi: Record<keyof typeof INSIDE_EN, string> = {
-  "inside.title": "Astu sisään",
-  "inside.meta": "Astu sisään Raamatun paikkoihin huone huoneelta. Ne on piirretty tunnettujen mittojen mukaan.",
+  "inside.title": "Huone huoneelta",
+  "inside.of": "{place}, huone huoneelta",
+  "inside.drawn": "Piirros: {place}",
+  "inside.meta": "Astu sisään Raamatun paikkoihin. Ne on piirretty tunnettujen mittojen mukaan.",
   "inside.rooms": "Siirry toiseen huoneeseen",
   "inside.length": "pituus {n}",
   "inside.width": "leveys {n}",
@@ -950,8 +964,10 @@ const fi: Record<keyof typeof INSIDE_EN, string> = {
 };
 
 const de: Record<keyof typeof INSIDE_EN, string> = {
-  "inside.title": "Hineingehen",
-  "inside.meta": "Geh in die Orte der Bibel hinein, Raum für Raum. Sie sind nach den Maßen gezeichnet, die wir kennen.",
+  "inside.title": "Raum für Raum",
+  "inside.of": "{place}, Raum für Raum",
+  "inside.drawn": "Zeichnung: {place}",
+  "inside.meta": "Geh in die Orte der Bibel hinein. Sie sind nach den Maßen gezeichnet, die wir kennen.",
   "inside.rooms": "In einen anderen Raum gehen",
   "inside.length": "Länge {n}",
   "inside.width": "Breite {n}",

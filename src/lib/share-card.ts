@@ -28,8 +28,8 @@ import { absoluteUrl } from './site-url.ts';
  * krever at de er nøyaktig disse. Deklarerte mål som ikke stemmer beskriver et
  * bilde som ikke finnes, og det er verre enn å la dem stå.
  */
-const SHARE_CARD_WIDTH = 1200;
-const SHARE_CARD_HEIGHT = 630;
+export const SHARE_CARD_WIDTH = 1200;
+export const SHARE_CARD_HEIGHT = 630;
 
 /**
  * Kortets plass i objektlagringen (#66) — ÉN sannhet for opplastingen,
@@ -145,6 +145,18 @@ export function roadShareCard(road: keyof typeof ROAD_CARDS, locale: Locale): Sh
     width: SHARE_CARD_WIDTH,
     height: SHARE_CARD_HEIGHT,
     alt: makeT(locale)(ROAD_CARDS[road].alt),
+  };
+}
+
+/** The card of a place one walks into (#621): what is seen at the stop it is known by. No words in it, so one is enough for all languages. Made by the same script. */
+export const insideCardPath = (slug: string) => `/img/share/rooms-${slug}.jpg`;
+
+export function insideShareCard(slug: string, name: string, locale: Locale): ShareCard {
+  return {
+    url: absoluteUrl(insideCardPath(slug)),
+    width: SHARE_CARD_WIDTH,
+    height: SHARE_CARD_HEIGHT,
+    alt: makeT(locale)('inside.drawn', { place: name }),
   };
 }
 

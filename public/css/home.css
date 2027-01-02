@@ -130,6 +130,8 @@
 .home-explore { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); gap: 10px; margin: 12px -6px 0 !important; }
 .home-explore a { position: relative; display: block; box-sizing: border-box; min-height: 92px; padding: 11px 14px; overflow: hidden; border-radius: 12px; background: var(--a); color: var(--t); font-weight: 700; line-height: 1.25; text-decoration: none; }
 .home-explore svg { position: absolute; right: -10px; bottom: -10px; width: 100px; height: 100px; overflow: visible; }
+/* A house is as wide as it is high, and would stand behind the words. */
+.home-explore .book-11 svg { width: 82px; height: 82px; }
 .home-explore span { position: relative; }
 /* One left over in the last row has the row to itself, in two columns and in four. */
 .home-explore > :last-child:nth-child(4n + 1) { grid-column: 1 / -1; }
@@ -198,6 +200,7 @@
   .home-below { display: grid; grid-template-columns: 484px minmax(0, 1fr); gap: 0 48px; margin-top: 12px; }
   .home-evening { margin: 12px 0 0 !important; padding: 2px 0 6px !important; overflow: visible; }
   .home-explore svg { right: -16px; width: 86px; height: 86px; }
+  .home-explore .book-11 svg { width: 76px; height: 76px; }
   .home-explore { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 12px 0 0 !important; }
   .home-explore > :nth-child(4n + 1):nth-last-child(2), .home-explore > :last-child:nth-child(4n + 2) { grid-column: span 2; }
 }

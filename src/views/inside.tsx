@@ -7,7 +7,8 @@ import { PACE } from '../../public/js/walk-world.js';
 import { langDir } from '../lib/bible.ts';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { lhref, tCtx, tEnum } from '../lib/i18n.ts';
-import { INSIDE_PATH, INSIDE_SOURCES, type InsidePlace, type InsideStopWords } from '../lib/inside.ts';
+import { INSIDE_PATH } from '../lib/inside-path.ts';
+import { INSIDE_SOURCES, type InsideDoor, type InsidePlace, type InsideStopWords } from '../lib/inside.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { standsAlone } from '../lib/walk.ts';
@@ -53,6 +54,8 @@ function StopView({ place, stop, near, first }: { place: InsidePlace; stop: Insi
         <h2 class="walk-title" data-long={stop.title.length > 26 ? '1' : undefined}>{stop.title}</h2>
         <p class="walk-verse" lang={stop.lang} dir={stop.lang && langDir(stop.lang)}>{standsAlone(stop.text)}</p>
         <Reference verse={stop.verse} />
+        {/* CSS shows one of the two. */}
+        {stop.says && <p class="inside-says">{stop.says}</p>}
       </div>
       {stop.says && <p class="walk-elsewhere">{stop.says}</p>}
     </li>
@@ -65,6 +68,7 @@ export function Inside({ place, stops, drawn }: { place: InsidePlace; stops: Ins
   const colour = (room: string) => `--a:${ROOM_COLOURS[rooms.indexOf(room) % ROOM_COLOURS.length]}`;
   const near = (id: string) => drawn.stops.find((stop) => stop.id === id)?.near ?? drawn.place.ground[1];
   const { plan } = drawn.place;
+  const name = tEnum(t, 'inside.', place.id);
   return (
     <div class="walk is-inside" data-inside={assetUrl(`/js/inside/${place.id}.js`)} data-drawings={assetUrl(`/img/inside/${place.id}.svg`)} style={`--walk-length:${(stops.length - 1) * PACE}px;--plan:${Math.round((plan.box[1] - plan.box[0]) / planLine(plan)) + 22}px`}>
       {raw(READY)}
@@ -77,7 +81,7 @@ export function Inside({ place, stops, drawn }: { place: InsidePlace; stops: Ins
             <Icon name="up" size={17} />
             {t('inside.title')}
           </a>
-          <h1>{tEnum(t, 'inside.', place.id)}</h1>
+          <h1 data-long={name.length > 20 ? '1' : undefined}>{name}</h1>
           <p>{tEnum(t, 'inside.', `${place.id}.from`)}</p>
           <p class="walk-how">
             {t('walk.how')}
@@ -149,13 +153,24 @@ export function InsideEnd({ place, next }: { place: InsidePlace; next?: InsidePl
   );
 }
 
+/** The way in from a chapter or a story, to the room it tells of. */
+export function InsideChip({ door: { place, stop } }: { door: InsideDoor }) {
+  const t = tCtx();
+  return (
+    <a class="fl-chip" href={lhref(`${INSIDE_PATH}/${place.slug}${stop ? `#${stop.id}` : ''}`)} data-door>
+      <Icon name="door" size={19} />
+      {t('inside.of', { place: tEnum(t, 'inside.', place.id) })}
+    </a>
+  );
+}
+
 /** The places, each with the picture of one of its rooms. */
 export function InsideCards({ cards }: { cards: { place: InsidePlace; name: string; from: string; text: string; lang?: string }[] }) {
   return (
     <ul class="inside-cards">
       {cards.map(({ place, name, from, text, lang }) => (
         <li>
-          <a href={lhref(`${INSIDE_PATH}/${place.slug}`)}>
+          <a class="inside-card" href={lhref(`${INSIDE_PATH}/${place.slug}`)}>
             <img src={assetUrl(`/img/inside/${place.id}-${place.picture}.svg`)} width="800" height="600" alt="" />
             <b>{name}</b>
             <span>{from}</span>

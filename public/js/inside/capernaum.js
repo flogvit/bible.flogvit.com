@@ -13,14 +13,14 @@ const HOLE = [2.5, 6.3, 29.4, 33];
 
 const tale = (name, pose) => ({ is: `through-the-roof/${name}`, ...(pose && { pose }) });
 export const cast = {
-  boat: { is: 'boatmen' }, sail: { is: 'sailboat' }, groves: { is: 'through-the-roof/groves' }, palm: { is: 'palm' }, tree: { is: 'olivetree' }, hen: { is: 'hen' }, goat: { is: 'goat' },
+  boat: { is: 'boatmen' }, sail: { is: 'sailboat' }, groves: { is: 'through-the-roof/groves' }, palm: { is: 'palm' }, tree: { is: 'olivetree' }, hen: { is: 'hen' },
   'jesus-walks': { is: 'temple-cleansing/jesus' }, peter: { is: 'temple-stones/peter' }, andrew: { is: 'temple-stones/andrew' }, james: { is: 'temple-stones/james' }, john: { is: 'temple-stones/john' }, grinds: { is: 'woman3.kneel' }, bakes: { is: 'woman6.tend' },
   'sick-1': { is: 'sunset-healings/sick-1' }, 'sick-2': { is: 'sunset-healings/sick-2' }, 'sick-3': { is: 'sunset-healings/sick-3' }, 'sick-4': { is: 'sunset-healings/sick-4' }, 'sick-5': { is: 'sunset-healings/sick-5' }, 'sick-6': { is: 'sunset-healings/sick-6' }, 'lamp-1': { is: 'sunset-healings/lamp-1' }, 'lamp-2': { is: 'sunset-healings/lamp-2' }, 'lamp-3': { is: 'sunset-healings/lamp-3' }, 'jesus-blesses': { is: 'sunset-healings/jesus' },
   'jesus-reaches': { is: 'jesus.reach' }, mother: { is: 'oldwoman.sit' }, daughter: { is: 'woman2.hold+bowl' },
   'jesus-speaks': tale('jesus', 'points'), 'out-1': tale('out-1'), 'out-2': tale('out-2'), 'out-3': tale('out-3'), crowd: { is: 'people' },
   'walks-1': tale('friend-1', 'walks'), 'walks-2': tale('friend-2', 'walks'), 'walks-3': tale('friend-3', 'walks'), 'walks-4': tale('friend-4', 'walks'), 'bends-1': tale('friend-1', 'bends'), 'bends-2': tale('friend-2', 'bends'), 'points-3': tale('friend-3', 'points'), 'holds-4': tale('friend-4', 'holds'),
   lies: tale('lame', 'lies'), walks: tale('lame', 'walks'),
-  'folk-1': tale('folk-1', 'sits'), 'folk-2': tale('folk-2', 'sits'), 'folk-3': tale('folk-3', 'sits'), 'folk-4': tale('folk-4', 'sits'), 'folk-5': tale('folk-5', 'sits'), 'scribe-1': tale('scribe-1', 'sits'), 'scribe-2': tale('scribe-2', 'sits'), 'up-1': tale('folk-1', 'lifts'), 'up-3': tale('folk-3', 'lifts'), 'up-4': tale('folk-4', 'lifts'), 'up-5': tale('folk-5', 'lifts'),
+  'folk-1': tale('folk-1', 'sits'), 'folk-2': tale('folk-2', 'sits'), 'folk-3': tale('folk-3', 'sits'), 'folk-4': tale('folk-4', 'sits'), 'folk-5': tale('folk-5', 'sits'), 'scribe-1': tale('scribe-1', 'sits'), 'scribe-2': tale('scribe-2', 'sits'), 'up-1': tale('folk-1', 'lifts'), 'up-3': tale('folk-3', 'lifts'), 'up-4': tale('folk-4', 'lifts'), 
 };
 
 const noise = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
