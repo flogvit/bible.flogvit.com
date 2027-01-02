@@ -3,6 +3,7 @@
 
 import { drawn } from './chapter-pictures.ts';
 import { WALK } from './walk-stops.ts';
+import { WEEK } from './week-stops.ts';
 import { TALES } from './walk-tales.ts';
 
 export interface Place {
@@ -27,6 +28,8 @@ export interface Stop {
   /** What happened elsewhere about then: an event on the world's timeline, with the id it has in the database. */
   world: string | null;
   left: boolean;
+  /** The file its story is in, and the first beat that is told here. In Holy Week several stops tell a part each of the same one. */
+  tale: { id: string; from: number };
   /** The verses its story is told with, one for each beat, where it unfolds into one. Null is a beat without a verse. */
   told: (Place | null)[];
   /** The same for each gospel that has it, the first first. */
@@ -35,6 +38,12 @@ export interface Stop {
   story: string | null;
   /** Which psalm it is, where it is one: its words are read while it is shown. */
   psalm: number | null;
+  /** In Holy Week: the hour the sun or the moon stands at, counted from the first midnight of the week. */
+  hour?: number;
+  /** What the gospels call that hour, where they do. */
+  called?: string;
+  /** Where they do not tell it the same way. */
+  note?: string;
 }
 
 function place(ref: string): Place | null {
@@ -53,37 +62,50 @@ export function bookOf(told: (Place | null)[]): number | undefined {
   return [...beats].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
-function toldOf(id: string): Pick<Stop, 'told' | 'tellings'> {
-  const beats = TALES[id]?.beats.map(({ verse }) => places(verse ?? '')) ?? [];
+function toldOf(id: string, from = 0, to?: number): Pick<Stop, 'tale' | 'told' | 'tellings'> {
+  const beats = TALES[id]?.beats.slice(from, to).map(({ verse }) => places(verse ?? '')) ?? [];
   const books = new Set(beats.flatMap((its) => (its.length > 1 ? its.map((p) => p.book) : [])));
   const tellings = [...(books.size ? books : [undefined])].map((book) => beats.map((its) => inBook(its, book)));
-  return { told: tellings[0]!, tellings };
+  return { tale: { id, from }, told: tellings[0]!, tellings };
 }
 
 function read(text: string): Stop[] {
   const stops: Stop[] = [];
   let period = '';
+  let day = -1;
   let left = true;
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
     if (line.startsWith('# ')) {
       period = line.slice(2);
+      day++;
       continue;
     }
     const [name, ref, picture, sky, land, ...rest] = line.split(' ') as [string, string, string, string, string, ...string[]];
     const gate = picture === '=';
     if (!gate) left = !left;
+    const [hour, called] = rest.find((word) => /^\d/.test(word))?.split(':') ?? [];
+    const id = name === 'gate' ? period : name;
+    const [tale, part] = rest.find((word) => word.startsWith('>'))?.slice(1).split(':') ?? [id];
+    const [first, last] = part?.split('-').map(Number) ?? [];
     stops.push({
-      id: name === 'gate' ? period : name, period, gate, verse: place(ref), picture, sky, land, left,
-      also: rest.filter((word) => !word.startsWith('@')),
+      id, period, gate, verse: place(ref), picture, sky, land, left,
+      also: rest.filter((word) => /^[a-z]/.test(word)),
       world: rest.find((word) => word.startsWith('@'))?.replace('@', 'world.') ?? null,
-      ...toldOf(name), story: null, psalm: null,
+      ...toldOf(tale!, first && first - 1, last ?? first), story: null, psalm: null,
+      ...(hour && { hour: day * 24 + Number(hour), called }), note: rest.find((word) => word.startsWith('!'))?.slice(1),
     });
   }
   return stops;
 }
 
 export const STOPS = read(WALK);
+
+/** Holy Week, hour by hour: the days are the periods of this one. */
+export const WEEK_STOPS = read(WEEK).map((stop) => ({
+  // Told as in the gospel the stop is from, where that one has it.
+  ...stop, told: stop.tellings.find((told) => bookOf(told) === stop.verse?.book) ?? stop.told,
+}));
 
 /** The stories that are told without a stop, as if each were one of its own. */
 export const BESIDE: Stop[] = Object.entries(TALES).flatMap(([id, { beside }]) =>
@@ -148,14 +170,25 @@ export function stopPicture({ picture, left }: Pick<Stop, 'picture' | 'left'>): 
 const OPENS = /[«“„]/g;
 const CLOSES = /[»”]/g;
 
+/** Where speech is not marked as «here» or “here”: the mark that opens it, and the one that closes it. */
+const SPEECH: Record<string, readonly [open: string, close: string]> = { de: ['„', '“'], sv: ['”', '”'], fi: ['”', '”'] };
+
 /**
  * A verse as it stands alone. Where the sentence or the speech goes on in the
  * next verse, or began in the one before, the reader sees that it does.
  */
-export function standsAlone(text: string): string {
-  let out = text.trim().replace(/\s*[,;:–—]$|(?<=\p{L})$/u, ' …');
+export function standsAlone(text: string, lang = ''): string {
+  // Spanish has a closing mark before every new paragraph of the same speech.
+  let out = text.trim().replace(/^»/, '«').replace(/\s*[,;:–—]$|(?<=\p{L})$/u, ' …');
   if (/^\p{Ll}/u.test(out)) out = `… ${out}`;
   const count = (of: RegExp) => out.match(of)?.length ?? 0;
+  const [open, close] = SPEECH[lang] ?? [];
+  if (open && close && !/[«»]/.test(out)) {
+    const marks = out.split(close).length - 1;
+    // One mark for both: speech that is not closed is opened by the last of them.
+    const left = open === close ? (marks % 2 ? (new RegExp(`(?:^|[\\s(–—])${open}[^${open}]*$`).test(out) ? 1 : -1) : 0) : out.split(open).length - 1 - marks;
+    return left > 0 ? out + close.repeat(left) : open.repeat(-left) + out;
+  }
   const missing = count(OPENS) - count(CLOSES);
   if (missing > 0) out += (out.includes('«') ? '»' : '”').repeat(missing);
   if (missing < 0) out = (out.includes('»') ? '«' : '“').repeat(-missing) + out;

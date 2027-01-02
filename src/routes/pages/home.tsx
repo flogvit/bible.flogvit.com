@@ -30,6 +30,8 @@ import { toUrlSlug } from '../../lib/url-utils.ts';
 import { howAreYouTexts } from '../../lib/how-are-you.ts';
 import { AskRow, HOW_ARE_YOU_CSS } from '../../views/how-are-you.tsx';
 import { currentIntlTag, currentLocale, islandStrings, layoutProps, lhref, tCtx, tFor, type MessageKey, type Translator, type Locale } from '../../lib/i18n.ts';
+import { holyWeekDay } from '../../lib/church-wheel.ts';
+import { WeekLink } from '../../views/walk.tsx';
 
 const r = new Hono<AppEnv>();
 
@@ -171,6 +173,7 @@ r.get('/', async (c) => {
   const [verse, coming] = await Promise.all([getDailyVerse(), comingChurchDays(today)]);
   const church = nextChurchDay(coming, t);
   const inChurch = church?.date === today;
+  const inHolyWeek = holyWeekDay(today);
   const day = longDate(today, !inChurch);
   const howAreYou = await howAreYouTexts(currentLocale());
   const verseHref = verse && lhref(verseUrl(verse.shortName, verse.chapter, verse.verseStart, verse.verseEnd));
@@ -222,6 +225,7 @@ r.get('/', async (c) => {
                 </p>
               </Sky>
             )}
+            {inHolyWeek && <WeekLink day={inHolyWeek} now />}
             {howAreYou && <AskRow texts={howAreYou} />}
             {/* What fits in the time the reader has (#573): home.js asks /api/time-to-read. */}
             <section class="home-time" id="home-time" hidden>

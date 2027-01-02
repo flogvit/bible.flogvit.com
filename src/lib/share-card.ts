@@ -128,18 +128,23 @@ export function shareCard(): ShareCard {
 }
 
 /**
- * The card of the walk through time: the road through the Red Sea, with the title in the
- * language of the link. Made by `bun scripts/generate-walk-card.ts`. A new scene needs a new
- * file name: those who fetch cards keep a picture for as long as its address is the same.
+ * The card of a road, with its title in the language of the link: the walk through time at the Red
+ * Sea, and Holy Week on the morning of Easter Day. Made by `bun scripts/generate-walk-card.ts`. A new
+ * scene needs a new file name: those who fetch cards keep a picture for as long as its address is the same.
  */
-export const walkCardPath = (locale: Locale) => `/img/share/walk-red-sea-${locale}.jpg`;
+export const ROAD_CARDS = {
+  walk: { path: '/tidslinje/vandring', stop: 'red-sea', file: 'walk-red-sea', title: 'walk.title', alt: 'walk.cardAlt' },
+  week: { path: '/paaskeuka', stop: 'stone-rolled', file: 'holy-week-morning', title: 'week.title', alt: 'week.cardAlt' },
+} as const;
 
-export function walkShareCard(locale: Locale): ShareCard {
+export const roadCardPath = (road: keyof typeof ROAD_CARDS, locale: Locale) => `/img/share/${ROAD_CARDS[road].file}-${locale}.jpg`;
+
+export function roadShareCard(road: keyof typeof ROAD_CARDS, locale: Locale): ShareCard {
   return {
-    url: absoluteUrl(walkCardPath(locale)),
+    url: absoluteUrl(roadCardPath(road, locale)),
     width: SHARE_CARD_WIDTH,
     height: SHARE_CARD_HEIGHT,
-    alt: makeT(locale)('walk.cardAlt'),
+    alt: makeT(locale)(ROAD_CARDS[road].alt),
   };
 }
 

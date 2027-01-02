@@ -3,7 +3,7 @@
 // Vegard has decided that Jesus hangs on the cross here, and that no wounds are seen (31 December 2026). Read it with him before anything in it is changed.
 import { VOICE, sound, thump } from '../walk-kit.js';
 
-const [ROAD, RAISED, ROBE, WORDS, DARK, DONE, TORN] = [0, 1, 2, 3, 4, 5, 6];
+const [ROAD, RAISED, ROBE, WORDS, MOTHER, DARK, DONE, TORN] = [0, 1, 2, 3, 4, 5, 6, 7];
 /** The hill they hang on, and how high it is where the crosses stand. */
 const HILL = { y: -50, z: 0.54, size: 0.88 };
 const CROSSES = { 'other-1': -172, 'other-2': 172 };
@@ -43,10 +43,13 @@ export const beats = [
     ['hung/head', 0.4, 1, { turn: 6 }], ['cast-1 cast-2', 0.2, 0.4, { up: 1 }], ['tunic', 0.6, 0, { up: 1, show: 1 }], ['tunic/arms', 0.7, 0.3, { show: 1 }], ...WOVEN.flatMap((name, i) => [[name, 0.9 + i * 0.42, 0.3, { show: 1 }]]), ['mock-1 mock-2', 2, 0, { up: 1 }], ['mock-1', 2, 1.4, { dx: -110 }, 'even'], ['mock-2', 2, 1.6, { dx: -146 }, 'even'],
     ['cast-2', 4, 0.6, { dx: 80 }], ['tunic', 4.2, 0.2, { wide: 1.1 }], ['tunic', 4.4, 0.2, { wide: 1 }], ['cast-2', 4.8, 0, { pose: 'stops' }], ['tunic', 5.4, 0.7, { y: 6, dx: -44, size: 0.62, turn: 8 }], ['cast-1 cast-2', 5.8, 0, { pose: 'kneels' }], ['cast-2', 5.8, 0.4, { dx: 88 }], ['lot-1 lot-2', 6.6, 0, { up: 1, show: 1 }], ['lot-1', 6.6, 0.6, { y: 2, dx: 44, turn: 380 }, 'fall'], ['lot-2', 6.7, 0.6, { y: 6, dx: 62, turn: -420 }, 'fall'], ['lot-1', 7.2, 0.3, { dx: 48, turn: 450 }], ['lot-2', 7.3, 0.3, { dx: 66, turn: -450 }], ['cast-1', 8.6, 0, { pose: 'wins' }], ['tunic', 8.6, 0.4, { dx: -4, y: -130, turn: 0, size: 0.7 }], ['lot-1 lot-2', 9.4, 0.4, { show: 0 }], ['cast-1', 10, 1.2, { dx: 40, z: 0.24 }],
   ] },
-  // «Jesus, remember me when you come into your kingdom.» «Today you will be with me in paradise.» When he saw his mother, and John beside her, he said: «Look, your son. Look, your mother.»
-  { verse: '42.23.42-43', lasts: 12.4, cues: [
-    ['cast-1 cast-2 tunic mock-1 mock-2', 0, 0.5, { show: 0 }], ['cast-1 cast-2 tunic mock-1 mock-2 lot-1 lot-2', 0.6, 0, { up: 0 }], ['world', 0, 0, { at: 'other-1', up: 130 }], ['world', 0.2, 1.6, { zoom: 1.6 }], ['other-2/head', 0.8, 0.8, { turn: 16 }], ['other-1/head', 1.6, 1, { turn: 15, x: 3 }], ['hung/head', 3, 1, { turn: -16 }], ['glow', 3.8, 0, { up: 1, dx: -172, y: -210 }], ['glow', 3.8, 1.8, { size: 0.46, show: 1 }], ['other-1/head', 5.4, 1, { turn: 4 }], ['world', 5.6, 1.4, { zoom: 1 }],
-    [HERS.join(' '), 5.6, 0, { pose: 'stands', face: 1, steps: 1 }], [HERS.join(' '), 7.4, 0, { steps: 0 }], ['mother', 5.6, 1.8, { dx: -44, z: 0.32 }], ['john', 5.6, 1.8, { dx: 8, z: 0.34 }], ['magdalene', 5.6, 1.8, { dx: -98, z: 0.38 }], [HERS.join(' '), 7.4, 0, { pose: 'looks' }], ['hung/head', 7.8, 1, { turn: 11 }], ['john', 9.6, 0, { pose: 'holds', face: -1 }], ['john', 9.6, 0.5, { dx: -4, z: 0.3 }], ['mother', 9.8, 0, { pose: 'weeps' }], ['glow', 8.6, 1.4, { show: 0.4 }],
+  // «Jesus, remember me when you come into your kingdom.» «Today you will be with me in paradise.»
+  { verse: '42.23.42-43', lasts: 6, cues: [
+    ['cast-1 cast-2 tunic mock-1 mock-2', 0, 0.5, { show: 0 }], ['cast-1 cast-2 tunic mock-1 mock-2 lot-1 lot-2', 0.6, 0, { up: 0 }], ['world', 0, 0, { at: 'other-1', up: 130 }], ['world', 0.2, 1.6, { zoom: 1.6 }], ['other-2/head', 0.8, 0.8, { turn: 16 }], ['other-1/head', 1.6, 1, { turn: 15, x: 3 }], ['hung/head', 3, 1, { turn: -16 }], ['glow', 3.8, 0, { up: 1, dx: -172, y: -210 }], ['glow', 3.8, 1.8, { size: 0.46, show: 1 }], ['other-1/head', 5, 1, { turn: 4 }],
+  ] },
+  // When he saw his mother, and John beside her, he said: «Look, your son.» And to him: «Look, your mother.» From that hour he took her home to him.
+  { verse: '43.19.26-27', lasts: 7, cues: [
+    ['world', 0.2, 1.4, { zoom: 1 }], [HERS.join(' '), 0.2, 0, { pose: 'stands', face: 1, steps: 1 }], [HERS.join(' '), 2, 0, { steps: 0 }], ['mother', 0.2, 1.8, { dx: -44, z: 0.32 }], ['john', 0.2, 1.8, { dx: 8, z: 0.34 }], ['magdalene', 0.2, 1.8, { dx: -98, z: 0.38 }], [HERS.join(' '), 2, 0, { pose: 'looks' }], ['hung/head', 2.4, 1, { turn: 11 }], ['john', 4.2, 0, { pose: 'holds', face: -1 }], ['john', 4.2, 0.5, { dx: -4, z: 0.3 }], ['mother', 4.4, 0, { pose: 'weeps' }], ['glow', 3.2, 1.4, { show: 0.4 }],
   ] },
   // From the sixth hour there was darkness over the whole land. And Jesus cried: «My God, my God, why have you forsaken me?»
   { verse: '40.27.45-46', lasts: 10.2, cues: [
@@ -71,7 +74,7 @@ export function moves({ time, beat, of }) {
   // He breathes until he does not.
   if (beat > ROAD && beat < DONE) of('hung/body').size *= 1 + 0.008 * swing(time, 1.9);
   for (const [i, name] of Object.keys(CROSSES).entries()) of(`${name}/body`).size *= 1 + 0.008 * swing(time, 1.7, i * 2);
-  if (beat === RAISED || beat === WORDS) of('hung/light').size *= 1 + 0.03 * swing(time, 1.4);
+  if (beat === RAISED || beat === WORDS || beat === MOTHER) of('hung/light').size *= 1 + 0.03 * swing(time, 1.4);
   if (beat === TORN) { of('veil-l').turn += 0.5 * swing(time, 1.3); of('veil-r').turn -= 0.5 * swing(time, 1.3); }
   if (beat === DARK) for (const [i, name] of HERS.entries()) of(name).turn += 0.6 * swing(time, 1, i);
   if (beat === ROBE) of('tunic').turn += 1.4 * swing(time, 1.6);

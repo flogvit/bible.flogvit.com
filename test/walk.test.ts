@@ -8,7 +8,7 @@ import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { getTimelinePeriods, initBooks } from '../src/lib/bible.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
-import { standsAlone, stopPicture, STOPS } from '../src/lib/walk.ts';
+import { standsAlone, stopPicture, STOPS, WEEK_STOPS } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
 import { gateSvg } from '../src/views/walk-gates.ts';
 // @ts-expect-error — shared client module without types
@@ -20,6 +20,9 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const app = createApp();
 const PATH = '/tidslinje/vandring';
+/** The walk through Holy Week is the same one with other stops: see holy-week.test.ts. */
+const PATHS = [PATH, '/paaskeuka'];
+const EVERY = [...STOPS, ...WEEK_STOPS];
 const pages = new Map<string, Promise<string>>();
 const pageIn = (locale: string) => {
   if (!pages.has(locale)) pages.set(locale, (async () => (await app.request(`/${locale}${PATH}`)).text())());
@@ -41,11 +44,11 @@ beforeAll(initBooks);
 
 describe('what the stops name', () => {
   test('the drawings, the skies and the lands are there', () => {
-    for (const stop of STOPS) {
+    for (const stop of EVERY) {
       expect(stopPicture(stop) || stop.gate, stop.id).toBeTruthy(); // It throws where a drawing is not in things.svg.
       if (stop.gate) expect(gateSvg(stop.id, null), stop.id).toBeTruthy();
     }
-    expect(STOPS.filter((s) => !SKIES[s.sky] || !LANDS[s.land]).map((s) => s.id)).toEqual([]);
+    expect(EVERY.filter((s) => !SKIES[s.sky] || !LANDS[s.land]).map((s) => s.id)).toEqual([]);
   });
 
   test('walk.js knows the weather, and walk-scenery.js what stands far off', async () => {
@@ -58,7 +61,7 @@ describe('what the stops name', () => {
     const { FAR_OFF, GROWS } = await import('../public/js/walk-scenery.js' as string);
     const engine = await Bun.file(new URL('../public/js/walk.js', import.meta.url)).text();
     const known = (name: string) => FAR_OFF[name.replace(/[<>]$/, '')] || engine.includes(`'${name}'`);
-    expect([...new Set(STOPS.flatMap((s) => s.also))].filter((name) => !known(name))).toEqual([]);
+    expect([...new Set(EVERY.flatMap((s) => s.also))].filter((name) => !known(name))).toEqual([]);
     expect(Object.values(LANDS as Record<string, { grows?: string[] }>).flatMap((l) => l.grows ?? []).filter((name) => !GROWS[name])).toEqual([]);
   });
 
@@ -101,6 +104,19 @@ describe('what the stops say', () => {
     expect(standsAlone('Og han sa: «Kom,')).toBe('Og han sa: «Kom …»');
     expect(standsAlone('men gå hjem.»')).toBe('«… men gå hjem.»');
     expect(standsAlone('I begynnelsen skapte Gud himmelen og jorden.')).toBe('I begynnelsen skapte Gud himmelen og jorden.');
+    expect(standsAlone('Er sagte: „Kommt,', 'de')).toBe('Er sagte: „Kommt …“');
+    expect(standsAlone('Geht heim.“', 'de')).toBe('„Geht heim.“');
+    expect(standsAlone('Han sade: ”Kom,', 'sv')).toBe('Han sade: ”Kom …”');
+    expect(standsAlone('Menkää kotiin.”', 'fi')).toBe('”Menkää kotiin.”');
+    expect(standsAlone('»Jerusalén, Jerusalén.', 'es')).toBe('«Jerusalén, Jerusalén.»');
+    for (const [text, lang] of [['„Kommt!“, sagte er.', 'de'], ['”Kom!” sade han.', 'sv'], ['“Come!” he said.', 'en']] as const) expect(standsAlone(text, lang)).toBe(text);
+  });
+
+  test('speech is opened and closed once in the marks of each language, on both roads', async () => {
+    for (const path of ['/tidslinje/vandring', '/paaskeuka']) for (const locale of LOCALES) {
+      const page = await (await app.request(`/${locale}${path}`)).text();
+      expect([...page.matchAll(/.{0,30}(?:““|””|“”|„„|«»)/g)].map(([loose]) => loose), `${locale}${path}`).toEqual([]);
+    }
   });
 
   test('light letters are read on the ground, whatever land it is and whatever light', () => {
@@ -114,7 +130,7 @@ describe('what the stops say', () => {
       return (light + 0.05) / (dark + 0.05);
     };
     const letters = rgb('#fffaf0');
-    for (const { id, sky, land } of STOPS) {
+    for (const { id, sky, land } of EVERY) {
       const lit = lightOn(rgb(LANDS[land].near), SKIES[sky].light, rgb(SKIES[sky].sky[1]));
       expect(contrast(letters, underWords(lit)), id).toBeGreaterThan(7);
     }
@@ -181,9 +197,9 @@ describe('the road', () => {
   });
 
   test('the words of every stop stand clear of the buttons, on a small phone and with large text', async () => {
-    for (const [width, height, root] of [[320, 568, ''], [390, 664, ''], [390, 844, '?root=24px'], [844, 390, ''], [1280, 720, '']] as const) {
+    for (const path of PATHS) for (const [width, height, root] of [[320, 568, ''], [390, 664, ''], [390, 844, '?root=24px'], [844, 390, ''], [1280, 720, '']] as const) {
       await page.setViewport({ width, height });
-      await go(`/nb${PATH}${root}`);
+      await go(`/nb${path}${root}`);
       const under = await page.evaluate(() => {
         const buttons = document.querySelector('.walk-ways')!.getBoundingClientRect();
         return [...document.querySelectorAll('.walk-stop')].flatMap((stop) => {
@@ -197,15 +213,15 @@ describe('the road', () => {
           return covered ? [stop.id] : [];
         });
       });
-      expect(under, `${width}×${height} ${root}`).toEqual([]);
+      expect(under, `${path} ${width}×${height} ${root}`).toEqual([]);
     }
   });
 
   test('with large text on a small phone nothing stands on anything else', async () => {
-    for (const [width, height, root] of [[320, 568, '24px'], [390, 664, '24px'], [390, 664, '21px']] as const) {
+    for (const path of PATHS) for (const [width, height, root] of [[320, 568, '24px'], [390, 664, '24px'], [390, 664, '21px']] as const) {
       await page.setViewport({ width, height });
       for (const lang of ['nb', 'de']) {
-        await go(`/${lang}${PATH}?root=${root}`);
+        await go(`/${lang}${path}?root=${root}`);
         const wrong = await page.evaluate(() => {
           const now = document.querySelector('[data-walk-now]')!;
           const names = [...document.querySelectorAll('.walk-periods [data-name]')].map((n) => n.textContent!);
@@ -218,7 +234,7 @@ describe('the road', () => {
           });
           return [...tall, ...over.map((e) => e.textContent)];
         });
-        expect(wrong, `${lang} ${width}×${height} ${root}`).toEqual([]);
+        expect(wrong, `${lang}${path} ${width}×${height} ${root}`).toEqual([]);
       }
     }
   });

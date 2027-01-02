@@ -6,7 +6,7 @@
 
 /**
  * The skies: three colours from the top to the horizon, how much light falls on
- * the land, how many stars, and where the sun or the moon is. `x` goes from the
+ * the land, how many stars, and where the sun or the moon is (`full` is a whole moon). `x` goes from the
  * middle of the road, `y` from the top (0) to the horizon (1).
  */
 export const SKIES = {
@@ -33,6 +33,10 @@ export const SKIES = {
   silent: { sky: ['#12121d', '#25253a', '#4b4966'], light: 0.4, stars: 0.5 },
   eclipse: { sky: ['#0b0a12', '#1e161f', '#54343a'], light: 0.3, dark: 1 },
   city: { sky: ['#eebb52', '#fbe09c', '#fffbe8'], light: 1.04, rays: 0.8 },
+  // The week of the Passover has a full moon: it comes up as the sun goes down, and is low in the west when the rooster crows.
+  moonrise: { sky: ['#1d2b55', '#625a87', '#e6a87e'], light: 0.58, stars: 0.4, moon: [-0.3, 0.8, 1.5], full: 1 },
+  moonlit: { sky: ['#0c1839', '#233768', '#5c70a2'], light: 0.5, stars: 0.9, moon: [0.22, 0.34, 1.3], full: 1, clouds: 0.18 },
+  moonset: { sky: ['#101a3b', '#343d68', '#94829a'], light: 0.44, stars: 0.6, moon: [0.34, 0.74, 1.45], full: 1 },
 };
 
 /**
@@ -58,6 +62,16 @@ export const LANDS = {
   garden: { near: '#5a9851', far: '#bcdba0', road: '#f8eabf', kind: 'hills', high: 0.8, grows: ['flower', 'cypress', 'flower', 'broad', 'flower'], many: 1.8, art: ['#417a3b', '#22451f', '#93c386', '#fffdf2', '#ffcf55'] },
   golgotha: { near: '#4a362c', far: '#7d5d4b', road: '#94725a', kind: 'hills', high: 0.9, grows: ['stone', 'dry'], many: 0.5, art: ['#4a362c', '#20140f', '#92705c', '#f7e9de', '#e9b565'] },
   roman: { near: '#a16c3a', far: '#e2b987', road: '#ecdab9', kind: 'hills', high: 0.7, grows: ['cypress', 'olive', 'column', 'house', 'cypress'], many: 1, art: ['#935d2c', '#522e10', '#ce9760', '#fff6ea', '#ffd166'] },
+  // Holy Week: the places they are at.
+  olives: { near: '#7c8449', far: '#c0c592', road: '#eedfb2', kind: 'hills', high: 1.05, grows: ['olive', 'oldolive', 'stone', 'olive', 'flower', 'cypress', 'olive'], many: 1.6, art: ['#687035', '#383d1a', '#a9ad68', '#fbfbe6', '#f2c04e'] },
+  bethany: { near: '#8f7f49', far: '#d3c38e', road: '#f2e2b8', kind: 'hills', high: 0.8, grows: ['house', 'figtree', 'olive', 'house', 'bush', 'flower'], many: 1.3, art: ['#84733d', '#473c1a', '#bba868', '#fdf8e6', '#f2c04e'] },
+  court: { near: '#cdb78e', far: '#f0e5cc', road: '#faf3e1', kind: 'low', high: 0.1, grows: ['pillar'], many: 0.8, art: ['#9c7f4d', '#55411f', '#cfb481', '#fffaf0', '#e8b64a'] },
+  street: { near: '#7f654a', far: '#bba078', road: '#e6d2a8', kind: 'hills', high: 0.5, grows: ['block', 'house', 'block', 'cypress', 'block'], many: 1.7, art: ['#7d5f3d', '#432f18', '#b6946a', '#fff6e6', '#ffd166'] },
+  upper: { near: '#86674a', far: '#c2a47c', road: '#eed9b0', kind: 'hills', high: 0.5, grows: ['block', 'block', 'house', 'block'], many: 1.9, art: ['#82603b', '#462f17', '#bd9769', '#fff6e6', '#ffd166'] },
+  grove: { near: '#536340', far: '#93a478', road: '#d3cca0', kind: 'hills', high: 0.95, grows: ['oldolive', 'olive', 'oldolive', 'stone', 'oldolive'], many: 1.7, art: ['#4b5a37', '#262f19', '#8c9c6f', '#f6fbe9', '#f2c04e'] },
+  yard: { near: '#6e5946', far: '#aa9073', road: '#d2ba94', kind: 'low', high: 0.22, grows: ['brazier', 'block', 'arch', 'brazier', 'block'], many: 1.2, art: ['#6b5340', '#33241a', '#a88d70', '#fdf3e6', '#ffc85a'] },
+  pavement: { near: '#a1968a', far: '#d8cfc1', road: '#f2ecdf', kind: 'low', high: 0.12, grows: ['column', 'standard', 'column'], many: 0.8, art: ['#7f6a55', '#3d2f24', '#bda890', '#fffaf2', '#e8b64a'] },
+  cave: { near: '#1c1823', far: '#0f0d15', road: '#4a4150', kind: 'peaks', high: 1.1, grows: ['stone'], many: 0.4, art: ['#3e3546', '#16121c', '#827488', '#f6eef4', '#f2c25f'] },
   gold: { near: '#cf9a30', far: '#f8e1a0', road: '#b9ebf0', kind: 'low', high: 0.3, grows: ['life', 'flower', 'life', 'flower'], many: 1.2, art: ['#a9741a', '#6d440a', '#e2bb69', '#fffdf2', '#fff0b0'] },
 };
 
@@ -166,7 +180,7 @@ export function skyBetween(from, to, t) {
   const n = (key) => between(a[key] ?? 0, b[key] ?? 0, t);
   return {
     sky: a.sky.map((c, i) => blend(c, b.sky[i], t)),
-    light: n('light'), stars: n('stars'), clouds: n('clouds'), rays: n('rays'), dark: n('dark'),
+    light: n('light'), stars: n('stars'), clouds: n('clouds'), rays: n('rays'), dark: n('dark'), full: n('full'),
     sun: disc(a.sun, b.sun, t), moon: disc(a.moon, b.moon, t),
   };
 }
@@ -182,7 +196,7 @@ export function skyInto(a, b, t) {
   };
   return {
     sky: a.sky.map((c, i) => blend(c, b.sky[i], t)),
-    light: n('light'), stars: n('stars'), clouds: n('clouds'), rays: n('rays'), dark: n('dark'),
+    light: n('light'), stars: n('stars'), clouds: n('clouds'), rays: n('rays'), dark: n('dark'), full: n('full'),
     sun: lamp('sun'), moon: lamp('moon'),
   };
 }

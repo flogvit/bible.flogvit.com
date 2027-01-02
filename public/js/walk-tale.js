@@ -267,14 +267,17 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait, quiet 
   const stories = new Map();
   for (const stop of stops) {
     if (!stop.el.dataset.tale) continue;
+    // Several stops can tell a part each of one story. What the page has is then that part: it begins with this beat.
+    const first = Number(stop.el.dataset.from ?? 0);
+    const part = (of) => Object.assign([], Object.fromEntries([...stop.el.querySelectorAll(of)].map((el, i) => [first + i, el])));
     stories.set(stop.i, {
-      stop,
+      stop, first,
       // A walk alone has no button for it: the story comes by itself.
       button: stop.words.querySelector('[data-walk-tell]') ?? document.createElement('button'),
-      lines: [...stop.el.querySelectorAll('[data-beat]')],
+      lines: part('[data-beat]'),
       read: [...stop.el.querySelectorAll('[data-line]')].map((el) => ({ el, beat: Number(el.dataset.line), long: el.textContent.length })),
       from: 0,
-      bars: [...stop.el.querySelectorAll('.walk-beats > i')],
+      bars: part('.walk-beats > i'),
     });
   }
   const walk = stage.closest('.walk');
@@ -303,8 +306,10 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait, quiet 
       const pace = it.read.length ? paced(its.beats, it.read) : null;
       const tale = pace ? { ...its, beats: pace.beats } : its;
       Object.assign(it, lanesOf(tale), { tale, drawings });
+      it.from = it.begins = it.starts[it.first];
+      it.end = it.starts[it.lines.length] ?? it.end;
       /** Where the reader goes with «back» and «on»: from picture to picture, and in a psalm from line to line. */
-      it.steps = pace?.at ?? it.starts;
+      it.steps = (pace?.at ?? it.starts).filter((at) => at >= it.begins && at < it.end);
       it.bars.forEach((bar, i) => bar.style.setProperty('--long', tale.beats[i].lasts));
     }, () => {
       // Without its drawings the stop is what it was.
@@ -580,7 +585,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait, quiet 
     }
   }
 
-  function begin(it, from = 0) {
+  function begin(it, from = it.begins) {
     raise(it);
     [time, telling, running, goal, rested, stood] = [from, true, !quiet, null, 0, scrolledTo()];
     mark(it);
@@ -602,7 +607,7 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait, quiet 
     const next = then;
     if (telling) {
       fold();
-      [story.told, story.from] = [true, 0];
+      [story.told, story.from] = [true, story.begins];
     }
     next?.();
   }
@@ -646,8 +651,8 @@ export function teller(stage, stops, { say, wake, from: scrolledTo, wait, quiet 
     const near2 = stories.get(here) ?? stories.get(here + 1) ?? stories.get(here - 1);
     if (near2) fetchStory(near2);
     if (heard >= 0 && here !== heard) {
-      stories.get(heard).from = 0;
-      heard = -1;
+      const left = stories.get(heard);
+      [left.from, heard] = [left.begins, -1];
     }
     const it = stories.get(here);
     if (!telling) {

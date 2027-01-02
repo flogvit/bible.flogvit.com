@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- What is drawn for the two that everything hangs on alone. bun scripts/tale-drawings.ts great-commandment puts it with the rest. -->
+<g id="roll-1">
+  <g data-part="sheet" data-at="0 4"><rect x="-21" y="4" width="42" height="84" fill="#f4e6c3"/><rect x="3" y="4" width="18" height="84" fill="#dcc794" opacity=".55"/><path d="M-14 16H12" fill="none" stroke="#a98f60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 25H4" fill="none" stroke="#a98f60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 34H7" fill="none" stroke="#a98f60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 43H10" fill="none" stroke="#a98f60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 52H13" fill="none" stroke="#a98f60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 61H5" fill="none" stroke="#a98f60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 70H8" fill="none" stroke="#a98f60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 79H11" fill="none" stroke="#a98f60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g data-part="foot" data-at="0 88"><rect x="-27" y="84" width="54" height="9" rx="4" fill="#a8723f"/><rect x="0" y="84" width="27" height="9" rx="4" fill="#80522b"/><circle cx="-29" cy="88.5" r="4.4" fill="#80522b"/><circle cx="29" cy="88.5" r="4.4" fill="#80522b"/></g>
+  <g data-part="head" data-at="0 0"><rect x="-27" y="-5" width="54" height="10" rx="4" fill="#a8723f"/><rect x="0" y="-5" width="27" height="10" rx="4" fill="#80522b"/><circle cx="-29" cy="0" r="4.8" fill="#80522b"/><circle cx="29" cy="0" r="4.8" fill="#80522b"/></g></g>
+<g id="cord-1">
+  <g data-part="line" data-at="0 0"><path d="M-320 0C-160 16 160 16 320 0" fill="none" stroke="#ffdf8e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-320 -2C-160 14 160 14 320 -2" fill="none" stroke="#fff6d6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+<g id="spark-1">
+  <g data-part="glow" data-at="0 0"><circle cx="0" cy="0" r="34.0" fill="#ffd98a" opacity="0.16"/><circle cx="0" cy="0" r="22.7" fill="#ffd98a" opacity="0.2"/><circle cx="0" cy="0" r="11.3" fill="#ffd98a" opacity="0.26"/></g>
+  <g data-part="core" data-at="0 0"><circle cx="0" cy="0" r="8.4" fill="#ffc24a"/><circle cx="-2" cy="-2" r="4" fill="#ffffff" opacity=".7"/></g></g>
+<g id="door">
+  <g data-part="light" data-at="0 0"><path d="M-46 4V-150C-46 -196 46 -196 46 -150V4Z" fill="#fff0bd"/><path d="M-34 4V-146C-34 -180 34 -180 34 -146V4Z" fill="#fffbe8"/></g>
+  <g data-part="falls" data-at="0 4"><path d="M-44 4H44L92 60H-92Z" fill="#fff0bd" opacity=".5"/></g></g>
+</svg>

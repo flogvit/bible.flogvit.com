@@ -7,10 +7,10 @@ import { ART, LANDS, PACE, SKIES } from '../../public/js/walk-world.js';
 import { langDir } from '../lib/bible.ts';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { clothClass, PERIOD_BOOK, periodCover } from '../lib/covers.ts';
-import { lhref, tCtx } from '../lib/i18n.ts';
+import { lhref, tCtx, tEnum } from '../lib/i18n.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
-import { PICTURE, standsAlone, stopPicture, type Place } from '../lib/walk.ts';
+import { PICTURE, standsAlone, stopPicture, WEEK_STOPS, type Place } from '../lib/walk.ts';
 import type { Beat, StopWords, WalkPeriod } from '../lib/walk-words.ts';
 import { Icon } from './icons.tsx';
 import { verseUrl } from './verse-display.tsx';
@@ -38,8 +38,10 @@ const clothOf = (period: string) => clothClass(periodCover(period));
 /** How long a verse is: the longest are set a little smaller. */
 const long = (text: string) => (text.length > 150 ? '2' : text.length > 95 ? '1' : undefined);
 
+const placeUrl = ({ book, chapter, from, to }: Place) => verseUrl(getBookInfoById(book)!.short_name, chapter, from, to);
+
 const Reference = ({ verse }: { verse: Place }) => (
-  <a class="walk-ref" href={lhref(verseUrl(getBookInfoById(verse.book)!.short_name, verse.chapter, verse.from, verse.to))} data-at={verseRefLabel(verse.book, verse.chapter, verse.from)}>
+  <a class="walk-ref" href={lhref(placeUrl(verse))} data-at={verseRefLabel(verse.book, verse.chapter, verse.from)}>
     <span class="sr-only">{tCtx()('walk.read')} </span>
     {verseRefLabel(verse.book, verse.chapter, verse.from, verse.to)}
   </a>
@@ -48,7 +50,7 @@ const Reference = ({ verse }: { verse: Place }) => (
 function Verse({ verse, text, lang }: Pick<Beat, 'text' | 'lang'> & { verse: Place }) {
   return (
     <>
-      <p class="walk-verse" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>
+      <p class="walk-verse" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text, lang)}</p>
       <Reference verse={verse} />
     </>
   );
@@ -73,7 +75,7 @@ export function Story({ beats }: { beats: Beat[] }) {
       )}
       {beats.map(({ verse, text, lang }) => (
         <div data-beat>
-          {text && <p class="sr-only" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)}</p>}
+          {text && <p class="sr-only" lang={lang} dir={lang && langDir(lang)}>{standsAlone(text, lang)}</p>}
           {verse && <Reference verse={verse} />}
         </div>
       ))}
@@ -93,9 +95,11 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
       data-land={stop.land}
       data-also={stop.also.join(' ') || undefined}
       data-year={stop.year ?? undefined}
-      data-says={stop.year === null ? stop.when : undefined}
-      data-tale={stop.beats.length ? assetUrl(`/js/tales/${stop.id}.js`) : undefined}
-      data-drawings={stop.beats.length ? assetUrl(`/img/tales/${stop.id}.svg`) : undefined}
+      data-says={stop.year === null && stop.hour === undefined ? stop.when : undefined}
+      data-hour={stop.hour}
+      data-tale={stop.beats.length ? assetUrl(`/js/tales/${stop.tale.id}.js`) : undefined}
+      data-from={stop.tale.from || undefined}
+      data-drawings={stop.beats.length ? assetUrl(`/img/tales/${stop.tale.id}.svg`) : undefined}
     >
       {stop.gate ? (
         <svg class={`walk-art walk-gate ${clothOf(stop.period)}`} viewBox="0 0 200 170" aria-hidden="true">
@@ -107,7 +111,14 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
         </svg>
       )}
       <div class="walk-words" data-long={long(stop.text)}>
-        <p class="walk-when">{stop.when}</p>
+        <p class="walk-when">
+          {stop.when}
+          {stop.reads && (
+            <>
+              {t('week.whole')}: <a href={lhref(placeUrl(stop.reads.place))}>{stop.reads.label}</a>
+            </>
+          )}
+        </p>
         <h2 class="walk-title" data-long={stop.title.length > 26 ? '1' : undefined}>{stop.title}</h2>
         {verse ? (
           <Verse verse={verse} text={stop.text} lang={stop.lang} />
@@ -119,7 +130,7 @@ function StopView({ stop, first }: { stop: StopWords; first: boolean }) {
         )}
       </div>
       {stop.beats.length > 0 && <Story beats={stop.beats} />}
-      {stop.elsewhere && <p class="walk-elsewhere">{t('walk.elsewhere', { event: stop.elsewhere })}</p>}
+      {stop.elsewhere && <p class="walk-elsewhere">{stop.elsewhere}</p>}
     </li>
   );
 }
@@ -140,25 +151,47 @@ export function Ways({ psalm }: { psalm?: boolean }) {
   );
 }
 
-export function Walk({ stops, periods }: { stops: StopWords[]; periods: WalkPeriod[] }) {
+/**
+ * The hour of the day, where the walk is a week: the sun goes over the arc from six to six, and then the moon does.
+ * The marks are the twelve hours the Bible counts, with the third, the sixth and the ninth longer, and at night its four watches.
+ */
+function Dial() {
+  const mark = (long: number) => `M10 58h${long}`;
+  return (
+    <svg class="walk-dial" viewBox="0 0 120 62" aria-hidden="true">
+      <path class="walk-arc" d="M10 58A50 50 0 0 1 110 58" />
+      <g class="walk-hours">{Array.from({ length: 13 }, (_, i) => <path d={mark(i % 3 ? 4 : 8)} transform={`rotate(${i * 15} 60 58)`} />)}</g>
+      <g class="walk-watches">{Array.from({ length: 5 }, (_, i) => <path d={mark(8)} transform={`rotate(${i * 45} 60 58)`} />)}</g>
+      <g data-sun><circle cx="10" cy="58" r="7.5" /></g>
+      <g data-moon><circle cx="10" cy="58" r="6.5" /></g>
+    </svg>
+  );
+}
+
+/** The walk through time, or through Holy Week (`week`), which is the same road with days and hours on it. */
+export function Walk({ stops, periods, week }: { stops: StopWords[]; periods: WalkPeriod[]; week?: boolean }) {
   const t = tCtx();
   return (
-    <div class="walk" data-walk style={`--walk-length:${(stops.length - 1) * PACE}px`}>
+    <div class={week ? 'walk is-week' : 'walk'} data-walk style={`--walk-length:${(stops.length - 1) * PACE}px`}>
       <style>{raw(colours())}</style>
       {raw(READY)}
       <div class="walk-stage">
         <canvas class="walk-sky" aria-hidden="true"></canvas>
-        <p class="walk-year" aria-hidden="true" data-before={t('walk.bc')} data-after={t('walk.ad')}>
-          <span></span> <span></span>
-        </p>
+        {week ? (
+          <div class="walk-year"><Dial /></div>
+        ) : (
+          <p class="walk-year" aria-hidden="true" data-before={t('walk.bc')} data-after={t('walk.ad')}>
+            <span></span> <span></span>
+          </p>
+        )}
         <canvas class="walk-land" aria-hidden="true"></canvas>
         <header class="walk-start">
           <a class="walk-up" href={lhref('/tidslinje')}>
             <Icon name="up" size={17} />
             {t('nav.timeline')}
           </a>
-          <h1>{t('walk.title')}</h1>
-          <p>{t('walk.from')}</p>
+          <h1>{t(week ? 'week.title' : 'walk.title')}</h1>
+          <p>{t(week ? 'week.from' : 'walk.from')}</p>
           <p class="walk-how">
             {t('walk.how')}
             <Icon name="down" size={22} />
@@ -166,7 +199,7 @@ export function Walk({ stops, periods }: { stops: StopWords[]; periods: WalkPeri
         </header>
         <details class="walk-periods">
           <summary>
-            <span class="walk-other">{t('walk.periods')}</span>
+            <span class="walk-other">{t(week ? 'week.days' : 'walk.periods')}</span>
             <span class="walk-now" data-walk-now>{periods[0]?.name}</span>
             <Icon name="down" size={16} />
           </summary>
@@ -206,6 +239,37 @@ export function WalkEnd({ first }: { first: string }) {
       <a class="is-first" href={lhref('/1mos/1')}>{t('walk.readFirst')}</a>
       <a href={`#${first}`}>{t('walk.again')}</a>
       <a href={lhref('/tidslinje')}>{t('nav.timeline')}</a>
+    </nav>
+  );
+}
+
+export const HOLY_WEEK_PATH = '/paaskeuka';
+
+/** The way in to a day of Holy Week: the door of the day, with its sky behind. `now` is where it is that day today. */
+export function WeekLink({ day, now }: { day: string; now?: boolean }) {
+  const t = tCtx();
+  const { sky } = WEEK_STOPS.find(({ gate, period }) => gate && period === day)!;
+  const name = tEnum(t, 'week.day.', day);
+  return (
+    <a class={`week-link ${clothOf(day)}`} data-day={day} href={lhref(`${HOLY_WEEK_PATH}#${day}`)}>
+      <svg class="week-door" viewBox="0 -14 200 184" preserveAspectRatio="xMidYMax meet" style={`background:linear-gradient(${(SKIES as Record<string, { sky: string[] }>)[sky]!.sky.join(',')})`} aria-hidden="true">{raw(gateSvg(day, null))}</svg>
+      <span>
+        {now && <small>{t('week.now')}</small>}
+        <b>{now ? name : t('week.go')}</b>
+        <span>{now ? t('week.go') : t('week.from')}</span>
+      </span>
+    </a>
+  );
+}
+
+/** After Easter: the gospel that has the week day by day, the road once more, and the long road it is a part of. */
+export function WeekEnd() {
+  const t = tCtx();
+  return (
+    <nav class="walk-end" aria-label={t('week.title')}>
+      <a class="is-first" href={lhref('/mark/11')}>{t('week.readMark')}</a>
+      <a href="#palm-sunday">{t('walk.again')}</a>
+      <a href={lhref('/tidslinje/vandring')}>{t('walk.title')}</a>
     </nav>
   );
 }

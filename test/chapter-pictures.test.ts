@@ -10,6 +10,7 @@ import { chapterPicture } from '../src/lib/chapter-pictures.ts';
 import { coverVerse } from '../src/lib/covers.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { toUrlSlug } from '../src/lib/url-utils.ts';
+import { STOPS, WEEK_STOPS } from '../src/lib/walk.ts';
 import { titleLength } from '../src/views/cover.tsx';
 import { chosen, words, written } from '../scripts/chapter-pictures.ts';
 import { Chrome, type Page } from './chrome-cdp.ts';
@@ -35,10 +36,12 @@ describe('the pictures', () => {
     expect(await Bun.file('public/js/chapter-lines.js').text()).toBe(written());
   });
 
-  test('every thing in them is drawn, and nothing is drawn that no chapter has', async () => {
+  test('every thing in them is drawn, and nothing is drawn that no chapter and no road has', async () => {
     const drawn = [...(await Bun.file('public/img/things.svg').text()).matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]!);
     const used = new Set(all.flatMap(({ it }) => (it ? thingsIn(it.spec) : [])));
-    expect(drawn.toSorted()).toEqual([...used].toSorted());
+    const onTheRoads = [...STOPS, ...WEEK_STOPS].flatMap(({ gate, picture }) => (gate ? [] : picture.split(/[+^~/]/)));
+    expect(drawn.filter((name) => !used.has(name) && !onTheRoads.includes(name))).toEqual([]);
+    expect([...used, ...onTheRoads].filter((name) => name && !drawn.includes(name))).toEqual([]);
     expect([...words().keys()].toSorted()).toEqual([...used].toSorted());
   });
 

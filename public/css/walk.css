@@ -10,6 +10,8 @@
 .walk-stop { background: linear-gradient(to bottom, var(--sky) 0 44%, var(--near) 44% 100%); }
 .walk-stop:not(.is-gate) { background: linear-gradient(to bottom, var(--sky)); }
 .walk-art { display: block; overflow: visible; }
+#wednesday .walk-gate { --l: #f7ead4; --m: #dcc19c; }
+#thursday .walk-gate { --l: #efe2ca; --m: #cdb592; }
 #come .walk-gate { --a: #e6b84e; --d: #8a5a12; --m: #f1d58d; --l: #fffaea; --g: #eeb94a; }
 .walk-sky, .walk-land, .walk-air, .walk-year, .walk-ground, .walk-far { display: none; }
 
@@ -96,6 +98,12 @@
 .is-walking .walk-start { position: absolute; inset: 0 0 var(--ground); z-index: 2; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 48px 22px 0; }
 .is-walking .walk-start h1 { font-size: clamp(2.625rem, min(11.5vw, 15svh), 6.5rem); }
 .is-walking .walk-start p { font-size: clamp(1.0625rem, 2.2vw, 1.375rem); color: rgba(255, 250, 240, 0.86); }
+/* A small phone: the way back is under the button for another time, and there is no room for the arrow. */
+@media (max-height: 620px) and (max-width: 619px) {
+  .is-walking .walk-start { gap: 9px; padding-top: 58px; }
+  .is-walking .walk-start h1 { font-size: min(11vw, 2.375rem); }
+  .walk-how .icon { display: none; }
+}
 .is-walking .walk-start .walk-how { display: grid; justify-items: center; gap: 2px; margin-top: clamp(8px, 5svh, 48px); font-size: 0.9375rem; font-weight: 600; }
 .is-walking #creation .walk-gate { display: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -154,6 +162,27 @@
 .is-walking .walk-words.is-long { height: calc(var(--ground) - var(--bar) - 56px); padding-bottom: 2.2rem; overflow-y: auto; scrollbar-width: thin; mask-image: linear-gradient(to top, transparent, #000 2.4rem); }
 .is-walking .is-long .walk-ref { position: static; }
 .is-crowded.is-walking .walk-year { display: none; }
+/* ── Holy Week: the hour, in the corner across from the day ── */
+
+.is-week .walk-stage { --year-top: 56px; --year-size: 0px; }
+.is-week.is-walking .walk-year { inset: 10px 12px auto auto; z-index: 6; display: block; padding: 7px 13px 5px; border-radius: 20px; background: rgba(9, 11, 17, 0.62); color: #fffaf0; line-height: 0; }
+.walk-dial { display: block; width: 72px; overflow: visible; }
+.walk-dial path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.walk-dial [data-sun] circle { fill: #ffd35c; stroke: #10131b; stroke-width: 2; }
+.walk-dial [data-moon] circle { fill: #fff6dc; stroke: #10131b; stroke-width: 2; }
+.walk-dial .walk-watches, .walk-dial.is-night .walk-hours { display: none; }
+.walk-dial.is-night .walk-watches { display: inline; }
+.is-week.is-walking .walk-elsewhere { max-width: min(100% - 16px, 24rem); padding-inline: 10px; }
+/* «Domingo de Resurrección» and the clock, side by side on the narrowest phones. */
+@media (max-width: 359px) {
+  .is-week.is-walking .walk-year { right: 8px; padding-inline: 9px; }
+  .walk-dial { width: 52px; }
+}
+@media (min-width: 48em) {
+  .is-week.is-walking .walk-year { top: 16px; right: 20px; }
+}
+.walk-when a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
 /* The same time, elsewhere: in the sky, under the year. */
 .is-walking .walk-elsewhere {
   position: absolute;
@@ -232,6 +261,7 @@
 .is-low.is-walking .walk-words.is-long { height: calc(100% - 118px - var(--bar)); }
 .is-low.is-walking :is(.walk-year, .walk-elsewhere, .walk-start) { left: 47%; }
 .is-low.is-walking .walk-year { --year-size: 17svh; --year-top: 8svh; }
+.is-low.is-week.is-walking .walk-year { left: auto; }
 .is-low.is-walking .walk-elsewhere { left: 73.5%; max-width: calc(53% - 24px); }
 .is-low.is-walking .walk-start { inset: 0 0 0 47%; padding: 0 22px; }
 .is-low.is-walking .walk-start h1 { font-size: min(7vw, 15svh); }

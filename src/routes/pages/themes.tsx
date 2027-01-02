@@ -347,7 +347,10 @@ r.get('/historier/:slug', async (c) => {
   const part = STORY_PARTS.find((p) => p.key === data.category);
   const words = told.flatMap((x) => x.verses).reduce((n, v) => n + v.text.split(/\s+/).length, 0);
   const refName = (ref: StoryReference) => `${bookNameById(ref.bookId)} ${verseSpan(ref)}`;
-  const tales = talesOf(data.references);
+  const found = talesOf(data.references);
+  // One that is made for this page is the first, and a longer one that only passes by is left to its own.
+  const own = found.filter((stop) => stop.story === story.slug);
+  const tales = own.length ? [...own, ...found.filter((stop) => stop.story !== story.slug && isHeartOf(data.references, stop))] : found;
   const scenes = tales.length ? (await walkWords(t, tales)).stops.filter((stop) => stop.beats.length > 0) : [];
   // One story is this one, whatever it is called on the walk, unless the page is about a part of it.
   const same = scenes.length === 1 && isHeartOf(data.references, scenes[0]!);
