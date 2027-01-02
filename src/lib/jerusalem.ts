@@ -66,7 +66,7 @@ export const JERUSALEM_NOTES: { key: string; sources: { name: string; url: strin
   ] },
   { key: 'nehemiah', sources: [
     { name: 'ESV Global Study Bible: Jerusalem in the Time of Nehemiah', url: 'https://www.esv.org/resources/esv-global-study-bible/illustration-16-jerusalem-in-the-time-of-nehemiah' },
-    { name: 'Margreet L. Steiner: The Walls that Nehemiah Built', url: 'https://bibleinterp.arizona.edu/node/5855' },
+    { name: 'Margreet L. Steiner: The Walls that Nehemiah Built', url: 'https://bibleinterp.arizona.edu/articles/walls-nehemiah-built-town-jerusalem-persian-period' },
   ] },
   { key: 'josephus', sources: [
     { name: 'The Wars of the Jews 1.401', url: 'https://lexundria.com/j_bj/1.401/wst' },

@@ -1,5 +1,18 @@
 # Release notes
 
+## 2027-01-02 — All the supporting material in Spanish
+
+**New features**
+- The important words beside every chapter and the devotional series are in Spanish. With them all the supporting material is: summaries, people, themes, stories, timeline, prayers and reading plans. The words are those of our own Spanish Bible, so you find them in the text.
+
+**Bug fixes**
+- In Jerusalem through the ages the handle goes straight to the next time when you have turned movement off.
+
+## 2027-01-02 — Jerusalem through the ages
+
+**New features**
+- One hill seen from the Mount of Olives, and a handle to pull from Salem to the new Jerusalem. Eleven times, each with its year, its verse and the way to the chapter. Find it on the timeline, in the search box, or from the chapters and stories that tell of the city.
+
 ## 2027-01-02 — Room by room
 
 **New features**

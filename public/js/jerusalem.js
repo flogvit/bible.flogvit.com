@@ -171,7 +171,7 @@ function open(root, drawings) {
       if (Math.abs(pulled - t) < 0.002) t = pulled;
       moved = clock;
     } else if (way) {
-      const u = clamp((clock - way.since) / way.takes);
+      const u = way.takes ? clamp((clock - way.since) / way.takes) : 1;
       t = way.from + (way.to - way.from) * smooth(u);
       moved = clock;
       if (u === 1) {
@@ -203,7 +203,7 @@ function open(root, drawings) {
     const at = clamp(to, 0, LAST);
     pulled = null;
     waits = 0;
-    way = { from: t, to: at, since: clock, takes: isStill() ? 0.001 : Math.min(3.2, 0.5 + Math.abs(at - t) * 1.5) };
+    way = { from: t, to: at, since: clock, takes: isStill() ? 0 : Math.min(3.2, 0.5 + Math.abs(at - t) * 1.5) };
     run();
   }
 
@@ -310,15 +310,23 @@ function open(root, drawings) {
   /* ── Begin ── */
 
   const addressed = () => TIMES.findIndex(({ id }) => `#${id}` === location.hash);
-  addEventListener('hashchange', () => { const at = addressed(); if (at >= 0 && at !== here) go(at); });
+  /** The browser has gone to the address in the list. The picture begins at the top. */
+  const toTop = () => scrollTo({ top: 0, behavior: 'instant' });
+  addEventListener('hashchange', () => {
+    const at = addressed();
+    if (at < 0) return;
+    toTop();
+    stop();
+    used();
+    if (at !== here || way) go(at);
+  });
   t = Math.max(0, addressed());
   root.classList.toggle('is-used', t > 2);
   root.classList.add('is-on', 'is-ready');
   show();
   new ResizeObserver(fit).observe(canvas);
   fit();
-  // The browser has gone to the address in the list. The picture begins at the top.
-  if (t) scrollTo({ top: 0, behavior: 'instant' });
+  if (addressed() >= 0) toTop();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && (playing || way)) run(); });
   run();
 }

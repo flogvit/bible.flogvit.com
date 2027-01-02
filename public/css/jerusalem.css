@@ -50,6 +50,12 @@
 /* A small phone has no sky to spare. */
 @media (max-width: 30rem) and (max-height: 38rem) { .is-on .jeru-start p { display: none; } }
 
+/* A phone on its side: the name is small, in the corner, and the city is beside it. */
+@media (min-width: 30rem) and (max-height: 30rem) {
+  .is-on .jeru-start h1 { font-size: 1.375rem; }
+  .is-on .jeru-start p { display: none; }
+}
+
 /* The handle. --at is how far it has come, and --pad half the width of it: the browser lets its middle go no further out. */
 .jeru-time { grid-area: time; box-sizing: border-box; width: 100%; max-width: 50rem; margin-inline: auto; padding: 8px 20px 0; position: relative; }
 .jeru-track { --pad: 17px; position: relative; height: calc(1.75rem + 46px); }
@@ -82,11 +88,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   /* It shows that it can be pulled, three times, until it has been. */
-  html:not([data-motion='off']) .is-ready:not(.is-used) .jeru-track input { animation: jeru-pull 1.7s ease-in-out 0.8s 3; }
+  html:not([data-motion='off']) .is-ready:not(.is-used) .jeru-track input { animation: jeru-pull 1.4s ease-in-out 0.6s 3; }
   @keyframes jeru-pull { 45% { transform: translateX(13px); } }
 }
 .is-on .walk-ways { inset: auto 20px auto auto; top: calc(100% + 2px); z-index: 2; }
-.is-on .walk-way[aria-disabled='true'] { opacity: 0.45; }
+/* The sign alone is pale: the button still shows the mouse and the focus. */
+.is-on .walk-way[aria-disabled='true'] .icon { opacity: 0.45; }
 
 /* All the times have the same place, so that the longest decides how high it is and nothing moves when they change. */
 .is-on .jeru-times { grid-area: words; box-sizing: border-box; display: grid; width: 100%; max-width: 50rem; margin-inline: auto; }

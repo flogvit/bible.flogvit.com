@@ -167,6 +167,21 @@ describe('the handle, in a real browser', () => {
   /** A key goes to what has the focus. */
   const press = (key: string) => page.evaluate((key: string) => { (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); }, key);
 
+  test('an address leads to the picture, and not to the place in the list', async () => {
+    await page.setViewport({ width: 390, height: 760 });
+    for (const id of ['salem', 'new']) {
+      await go(`/nb/jerusalem#${id}`);
+      await restsAt(id);
+      await Bun.sleep(400);
+      expect(`${id}: ${await page.evaluate(() => Math.round(scrollY))}`).toBe(`${id}: 0`);
+    }
+    await page.evaluate(() => { location.hash = '#herod'; });
+    await restsAt('herod');
+    expect(await page.evaluate(() => Math.round(scrollY))).toBe(0);
+    // The hint about the handle would lie over the year there.
+    expect(await page.evaluate(() => document.querySelector('.jeru-how')!.checkVisibility())).toBe(false);
+  }, 60_000);
+
   test('it is pulled through the years, and rests at the nearest time', async () => {
     for (const [width, height] of [[390, 844], [1280, 720]] as const) {
       await page.setViewport({ width, height });
@@ -268,6 +283,10 @@ describe('the handle, in a real browser', () => {
     const seen = await page.evaluate(async () => {
       const handle = document.querySelector<HTMLInputElement>('.jeru-track input')!;
       const values = new Set<number>();
+      // The next picture can come at once after the press: here it always does, on a hill that has been at rest.
+      await new Promise((r) => setTimeout(r, 400));
+      const ask = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (then) => { const asked = performance.now(); return ask(() => then(asked + 0.3)); };
       document.querySelector<HTMLElement>('[data-by="1"]')!.click();
       for (let i = 0; i < 20; i++) {
         await new Promise((r) => requestAnimationFrame(r));
