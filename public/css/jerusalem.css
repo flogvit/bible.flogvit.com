@@ -88,11 +88,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   /* It shows that it can be pulled, three times, until it has been. */
-  html:not([data-motion='off']) .is-ready:not(.is-used) .jeru-track input { animation: jeru-pull 1.7s ease-in-out 0.8s 3; }
+  html:not([data-motion='off']) .is-ready:not(.is-used) .jeru-track input { animation: jeru-pull 1.4s ease-in-out 0.6s 3; }
   @keyframes jeru-pull { 45% { transform: translateX(13px); } }
 }
 .is-on .walk-ways { inset: auto 20px auto auto; top: calc(100% + 2px); z-index: 2; }
-.is-on .walk-way[aria-disabled='true'] { opacity: 0.45; }
+/* The sign alone is pale: the button still shows the mouse and the focus. */
+.is-on .walk-way[aria-disabled='true'] .icon { opacity: 0.45; }
 
 /* All the times have the same place, so that the longest decides how high it is and nothing moves when they change. */
 .is-on .jeru-times { grid-area: words; box-sizing: border-box; display: grid; width: 100%; max-width: 50rem; margin-inline: auto; }
