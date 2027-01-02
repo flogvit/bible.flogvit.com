@@ -1,7 +1,7 @@
-// The share cards of the two roads, one picture for each language, and of the places one walks into,
-// which have no words in the picture:
+// The share cards of the two roads and of Jerusalem through the ages, one picture for each language, and
+// of the places one walks into, which have no words in the picture:
 //
-//     bun scripts/generate-walk-card.ts [walk|week|<place>]     # -> public/img/share/
+//     bun scripts/generate-walk-card.ts [walk|week|jerusalem|<place>]     # -> public/img/share/
 //
 // The scene is the road itself at one of its stops (`ROAD_CARDS`, or the stop a place is known by),
 // drawn by the same code as the page, with the title in the sky. Run it when that scene or the title
@@ -18,7 +18,7 @@ import { startServer } from '../test/test-server.ts';
 
 /** The page without what is there to be pressed or read, so the scene fills the picture. */
 const CARD_CSS = `
-  .site-header, .walk-stage > :not(canvas, .walk-stops), .walk-words, .walk-elsewhere { display: none !important; }
+  .site-header, .walk-stage > :not(canvas, .walk-stops), .walk-words, .walk-elsewhere, .jeru-stage > :not(canvas) { display: none !important; }
   :root { --header-h: 0px !important; }
   .card-words { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; padding-top: 44px; color: #fffaf0; text-align: center; }
   .card-words.is-titled { background: linear-gradient(rgba(12, 14, 40, 0.62), rgba(12, 14, 40, 0) 48%); }
@@ -65,7 +65,8 @@ async function make({ address, stop, title, file }: Card) {
   }, CARD_CSS, title ?? '', stop);
   // On a road a story begins here by itself. The card is the road, so it is put away.
   if (title) await page.evaluate(async () => {
-    const walk = document.querySelector('.walk')!;
+    const walk = document.querySelector('.walk');
+    if (!walk) return;
     for (let i = 0; i < 90 && !walk.classList.contains('is-telling'); i++) await new Promise((r) => setTimeout(r, 100));
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   });

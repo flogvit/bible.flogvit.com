@@ -3,7 +3,8 @@
 // time, and walk.js does the walking. What is seen from where the reader stands is drawn here.
 
 import { start } from './walk.js';
-import { along, groundAt, lights, mix, rgb, seen, smooth, view } from './inside-world.js';
+import { along, groundAt, mix, rgb, seen, smooth, view } from './inside-world.js';
+import { glow, heavens, painted } from './painted.js';
 import { css, skyBetween } from './walk-world.js';
 
 const walk = document.querySelector('[data-inside]');
@@ -14,17 +15,10 @@ async function open(walk) {
   start(walk, { world: await rooms(walk, place, stops, file) });
 }
 
-/** The drawings as pictures, each as large as it is seen from any of the stops. */
+/** The rooms, as walk.js asks for them. */
 async function rooms(walk, place, stops, file) {
-  const boxes = {};
-  const pictures = {};
-  await Promise.all([...file.matchAll(/<symbol id="([^"]+)" viewBox="([^"]+)">([^]*?)<\/symbol>/g)].map(async ([, name, box, inside]) => {
-    boxes[name] = box.split(' ').map(Number);
-    const picture = new Image();
-    picture.src = URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${boxes[name][2]}" height="${boxes[name][3]}" preserveAspectRatio="none">${inside}</svg>`], { type: 'image/svg+xml' }));
-    await picture.decode().catch(() => undefined);
-    pictures[name] = picture;
-  }));
+  const drawings = await painted(file);
+  const { boxes } = drawings;
 
   const shown = new Set(stops.map(({ id }) => id).filter((id) => walk.querySelector(`#${CSS.escape(id)}`)));
   const path = stops.filter(({ id }) => shown.has(id));
@@ -33,7 +27,6 @@ async function rooms(walk, place, stops, file) {
   const plan = walk.querySelector('.walk-year');
   const me = plan.querySelector('[data-me]');
   const [px0, px1, pz0, pz1] = place.plan.box;
-  const sized = {};
   let size = null;
 
   const world = {
@@ -45,7 +38,7 @@ async function rooms(walk, place, stops, file) {
       path.forEach((stop, i) => {
         for (const op of seen(place, view({ ...stop, ...size }), boxes, { sky: skyBetween(skies[i], skies[i], 0) })) if (op.art) largest[op.art] = Math.max(largest[op.art] ?? 0, op.h / op.part);
       });
-      for (const [name, h] of Object.entries(largest)) sized[name] = drawn(name, h * 1.1);
+      for (const [name, h] of Object.entries(largest)) drawings.ready(name, h * 1.1);
     },
     draw(ink, camera, time) {
       const { at, look, level, zoom, t } = along(path, camera);
@@ -56,13 +49,12 @@ async function rooms(walk, place, stops, file) {
       world.under = mix(near[i], near[next], smooth(t));
       outside(ink, v, sky, groundAt({ place, stops: path }, i, next, smooth(t)), time);
       for (const op of seen(place, v, boxes, { sky, time })) {
-        ink.globalAlpha = op.a;
         if (op.glow) {
-          ink.fillStyle = css(op.c);
-          ink.beginPath();
-          ink.arc(...op.glow, 0, 7);
-          ink.fill();
-        } else if (op.art) drawing(ink, op);
+          glow(ink, op);
+          continue;
+        }
+        ink.globalAlpha = op.a;
+        if (op.art) drawings.draw(ink, op);
         else {
           if (op.line) {
             const g = ink.createLinearGradient(...op.line);
@@ -85,63 +77,9 @@ async function rooms(walk, place, stops, file) {
     },
   };
 
-  /** A drawing `h` high on the screen, and never so large that it costs more than it gives. */
-  function drawn(name, h) {
-    const [, , wide, high] = boxes[name];
-    const most = 1400 / Math.max(wide, high);
-    const scale = Math.min((h * Math.min(devicePixelRatio || 1, 2)) / high, most);
-    const plain = document.createElement('canvas');
-    plain.width = Math.max(1, Math.round(wide * scale));
-    plain.height = Math.max(1, Math.round(high * scale));
-    if (pictures[name].naturalWidth) plain.getContext('2d').drawImage(pictures[name], 0, 0, plain.width, plain.height);
-    return { plain, h, full: scale === most, tinted: null, key: '' };
-  }
-
-  /** A drawing in the light of the room. It is coloured again only when the light has changed. */
-  function drawing(ink, { art, x, y, w, h, part, flip, tints }) {
-    // One that is seen only between two stops, or is nearer there, is drawn again.
-    if (!sized[art] || (h / part > sized[art].h * 1.35 && !sized[art].full)) sized[art] = drawn(art, (h * 1.4) / part);
-    const it = sized[art];
-    let from = it.plain;
-    const key = tints.map(([c, part]) => `${c.map(Math.round)} ${Math.round(part * 14)}`).join();
-    if (key) {
-      if (it.key !== key) {
-        it.key = key;
-        it.tinted ??= document.createElement('canvas');
-        Object.assign(it.tinted, { width: from.width, height: from.height });
-        const tint = it.tinted.getContext('2d');
-        tint.drawImage(from, 0, 0);
-        tint.globalCompositeOperation = 'source-atop';
-        for (const [c, part] of tints) {
-          tint.fillStyle = css(c, Math.round(part * 14) / 14);
-          tint.fillRect(0, 0, from.width, from.height);
-        }
-      }
-      from = it.tinted;
-    }
-    const high = from.height * part;
-    if (!flip) return ink.drawImage(from, 0, 0, from.width, high, x, y, w, h);
-    ink.save();
-    ink.translate(x * 2 + w, 0);
-    ink.scale(-1, 1);
-    ink.drawImage(from, 0, 0, from.width, high, x, y, w, h);
-    ink.restore();
-  }
-
   /** The sky and the ground, as far as they go. */
   function outside(ink, { W, H, level, middle }, sky, ground, time) {
-    const above = ink.createLinearGradient(0, 0, 0, level);
-    sky.sky.forEach((c, i) => above.addColorStop(i / 2, css(c)));
-    ink.fillStyle = above;
-    ink.fillRect(0, 0, W, level + 1);
-    for (const op of lights({ W, level, middle }, sky, time)) {
-      ink.globalAlpha = op.a;
-      ink.fillStyle = css(op.c);
-      ink.beginPath();
-      ink.arc(...op.glow, 0, 7);
-      ink.fill();
-    }
-    ink.globalAlpha = 1;
+    heavens(ink, { W, level, middle }, sky, time);
     const dusk = Math.min(0.72, Math.max(0, (1 - sky.light) * 0.95));
     const below = ink.createLinearGradient(0, level, 0, H);
     ground.forEach((c, i) => below.addColorStop(i, css(mix(c, [14, 20, 48], dusk))));

@@ -17,6 +17,7 @@ import { DETAIL_SCRIPTS, DETAIL_STYLES, DetailSection, FilmsRow, Paragraphs, Pas
 import { PEOPLE_CSS } from '../../views/person.tsx';
 import { SCENES_CSS, storyBand, StoryPicture } from '../../views/story.tsx';
 import { InsideChip } from '../../views/inside.tsx';
+import { JerusalemChip } from '../../views/jerusalem.tsx';
 import { PsalmTiles, StoryWindow, WATCH_CSS, WATCH_JS, WatchAll, WatchMark, WatchStory } from '../../views/watch-story.tsx';
 import { themeBand, ThemePicture } from '../../views/theme.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
@@ -24,6 +25,7 @@ import { SearchField } from '../../views/search-field.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { filmIndex, filmsForStory } from '../../lib/films.ts';
 import { doorFrom } from '../../lib/inside.ts';
+import { jerusalemFrom } from '../../lib/jerusalem.ts';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import {
   getAllThemes,
@@ -358,6 +360,7 @@ r.get('/historier/:slug', async (c) => {
   const same = scenes.length === 1 && isHeartOf(data.references, scenes[0]!);
   const watch = same ? scenes.map((stop) => ({ ...stop, title: data.title })) : scenes;
   const door = doorFrom(data.references);
+  const time = jerusalemFrom(data.references);
   const band = storyBand(story.slug, whole[0]?.ref.bookId ?? part?.cover ?? PAGE_BOOK.stories);
 
   return c.html(
@@ -379,7 +382,12 @@ r.get('/historier/:slug', async (c) => {
               <InlineRefs text={data.description} />
             </p>
           )}
-          {door && <p class="dt-door"><InsideChip door={door} /></p>}
+          {(door || time) && (
+            <p class="dt-door">
+              {door && <InsideChip door={door} />}
+              {time && <JerusalemChip time={time} />}
+            </p>
+          )}
           {told.map(({ ref, verses }) => (
             <section class="dt-story">
               {told.length > 1 && <h2>{refName(ref)}</h2>}

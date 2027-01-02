@@ -17,7 +17,7 @@
 
 .walk-words { position: relative; }
 /* The paper of the header lets through a little of what is under it. Over a dark sky that is too much for the words on it (1.4.3). */
-body:has(.walk-stage) .site-header { background: var(--paper); }
+body:has(.walk-stage, .jeru-stage) .site-header { background: var(--paper); }
 .walk-when { margin: 0; font-family: var(--font-mono); font-size: 0.84375rem; font-weight: 500; line-height: 1.4; }
 
 .walk-elsewhere { margin: 0; font-size: 0.9375rem; line-height: 1.35; }
@@ -36,6 +36,15 @@ body:has(.walk-stage) .site-header { background: var(--paper); }
 .walk-end a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 4px 20px; border: 1px solid rgba(255, 250, 240, 0.45); border-radius: 24px; color: #fffaf0; font-weight: 600; text-align: center; text-decoration: none; }
 .walk-end .is-first { flex: 1 0 100%; max-width: 24rem; margin-inline: max(0px, 50% - 12rem); border-color: #ffe08a; background: #ffe08a; color: #2a1f08; }
 .walk ~ .site-main { box-sizing: border-box; width: 100%; max-width: none; padding: 0; background: #3d3016; }
+
+/* What a page is built on, and where it can be looked up. */
+.walk-known { max-width: 38rem; margin: 0 auto; padding: 4px 20px 56px; color: #f3e9d4; line-height: 1.5; }
+.walk-known h2 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 1.375rem; font-weight: 600; color: #fffaf0; }
+.walk-known p { margin: 0 0 10px; }
+.walk-known h3 { margin: 18px 0 4px; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; color: #fffaf0; }
+.walk-known ul { margin: 0; padding: 0; list-style: none; }
+.walk-known li { padding: 3px 0; }
+.walk-known a { color: #ffe08a; }
 
 /* ── As a list ── */
 
@@ -210,7 +219,7 @@ body:has(.walk-stage) .site-header { background: var(--paper); }
 
 .walk-ways { position: absolute; right: 12px; bottom: calc(var(--bar) + 8px); display: flex; gap: 4px; pointer-events: auto; }
 .walk-way { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 250, 240, 0.13); color: #fffaf0; cursor: pointer; }
-:is(.walk, .walk-end) :is(button, summary, a):focus-visible { outline: 2px solid #fffaf0; outline-offset: 2px; }
+:is(.walk, .jeru, .walk-end, .walk-known) :is(button, summary, a):focus-visible { outline: 2px solid #fffaf0; outline-offset: 2px; }
 .walk-way .icon { grid-area: 1 / 1; }
 .walk-way.is-play .icon + .icon, .is-playing .walk-way.is-play .icon:first-child { display: none; }
 .is-playing .walk-way.is-play .icon + .icon { display: block; }

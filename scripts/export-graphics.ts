@@ -45,6 +45,7 @@ const SOURCES = [
   'src/lib/walk-stops.ts', 'src/lib/walk.ts', 'src/views/walk-gates.ts', 'public/js/walk-world.js', 'public/js/walk-scenery.js', 'scripts/export-walk.ts',
   'src/lib/walk-tales.ts', ...Object.keys(TALES).flatMap((id) => [`public/img/tales/${id}.svg`, `public/js/tales/${id}.js`]),
   // The file of a place has the mark of all it is made from.
+  'src/lib/jerusalem.ts', 'scripts/export-jerusalem.ts', 'public/img/jerusalem.svg',
   'src/lib/inside-stops.ts', 'scripts/export-rooms.ts', ...INSIDE_PLACES.map(({ id }) => `public/img/inside/${id}.svg`),
 ];
 /** The words in the figures, in every language. */
@@ -326,7 +327,8 @@ if (import.meta.main) {
   const { figures } = await import('./export-figures.ts');
   const { walk } = await import('./export-walk.ts');
   const { rooms } = await import('./export-rooms.ts');
-  const all = [...(await drawings()), ...(await walk({ file, still, withSymbols, classOf })), ...rooms(file), ...(await figures(file))];
+  const { jerusalem } = await import('./export-jerusalem.ts');
+  const all = [...(await drawings()), ...(await walk({ file, still, withSymbols, classOf })), ...rooms(file), ...jerusalem(file), ...(await figures(file))];
   const index = join(dir, 'index.json');
   // Only what an earlier run wrote is taken away: README.md and anything else stands.
   const before: Drawn[] = existsSync(index) ? (JSON.parse(readFileSync(index, 'utf8')) as { files: Drawn[] }).files : [];

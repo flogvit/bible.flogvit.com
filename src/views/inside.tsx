@@ -9,6 +9,8 @@ import { getBookInfoById } from '../lib/books-data.ts';
 import { lhref, tCtx, tEnum } from '../lib/i18n.ts';
 import { INSIDE_PATH } from '../lib/inside-path.ts';
 import { INSIDE_SOURCES, type InsideDoor, type InsidePlace, type InsideStopWords } from '../lib/inside.ts';
+import { JERUSALEM } from '../lib/jerusalem.ts';
+import { JERUSALEM_PATH } from '../lib/jerusalem-path.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { standsAlone } from '../lib/walk.ts';
@@ -129,15 +131,17 @@ const OWN = { temple: 'inside.own.temple', capernaum: 'inside.own.capernaum' } a
 export function InsideEnd({ place, next }: { place: InsidePlace; next?: InsidePlace }) {
   const t = tCtx();
   const { book, chapter } = place.chapter;
+  const city = JERUSALEM.find(({ inside }) => inside === `${INSIDE_PATH}/${place.slug}`);
   return (
     <>
       <nav class="walk-end" aria-label={t('inside.title')}>
         <a class="is-first" href={lhref(verseUrl(getBookInfoById(book)!.short_name, chapter))}>{t('inside.read', { chapter: verseRefLabel(book, chapter) })}</a>
         {next && <a href={lhref(`${INSIDE_PATH}/${next.slug}`)}>{tEnum(t, 'inside.', next.id)}</a>}
+        {city && <a href={lhref(`${JERUSALEM_PATH}#${city.id}`)}>{t('jeru.title')}</a>}
         <a href={`#${place.stops[0]!.id}`}>{t('inside.again')}</a>
         <a href={lhref(INSIDE_PATH)}>{t('inside.title')}</a>
       </nav>
-      <section class="inside-measures">
+      <section class="walk-known">
         <h2>{t('inside.measures')}</h2>
         <p>{t(OWN[place.id as keyof typeof OWN] ?? 'inside.own')}</p>
         {place.stops.some(({ sizes }) => sizes.length) && <p>{t('inside.cubit')}</p>}

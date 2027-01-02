@@ -8,6 +8,7 @@ import { langDir } from '../lib/bible.ts';
 import { getBookInfoById } from '../lib/books-data.ts';
 import { clothClass, PERIOD_BOOK, periodCover } from '../lib/covers.ts';
 import { lhref, tCtx, tEnum } from '../lib/i18n.ts';
+import { JERUSALEM_PATH } from '../lib/jerusalem-path.ts';
 import { assetUrl } from '../lib/static-cache.ts';
 import { verseRefLabel } from '../lib/verse-ref-label.ts';
 import { PICTURE, standsAlone, stopPicture, WEEK_STOPS, type Place } from '../lib/walk.ts';
@@ -238,6 +239,7 @@ export function WalkEnd({ first }: { first: string }) {
     <nav class="walk-end" aria-label={t('walk.title')}>
       <a class="is-first" href={lhref('/1mos/1')}>{t('walk.readFirst')}</a>
       <a href={`#${first}`}>{t('walk.again')}</a>
+      <a href={lhref(JERUSALEM_PATH)}>{t('jeru.title')}</a>
       <a href={lhref('/tidslinje')}>{t('nav.timeline')}</a>
     </nav>
   );
