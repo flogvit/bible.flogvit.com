@@ -3,6 +3,7 @@
 // can be looked up. The words are dictionaries-road.ts, and those that only one language has are book-road-own.ts.
 
 import { OWN_STOPS } from './book-road-own.ts';
+import { isRead, type Passage } from './inside.ts';
 import { currentIntlTag, langName, tEnum, type Locale, type Translator } from './i18n.ts';
 import { verseRefLabel } from './verse-ref-label.ts';
 import { place, readStops, standsAlone, type Place, type Stop } from './walk.ts';
@@ -81,6 +82,15 @@ export const ROAD_STOPS: Stop[] = readStops(ROAD);
 /** The road as it is in one language. */
 export const roadIn = (locale: Locale): Stop[] =>
   ROAD_STOPS.filter(({ only }) => !only || only.includes(locale)).map((stop) => (stop.land === 'home' ? { ...stop, land: HOME[locale] } : stop));
+
+/** Verses a stop is about besides the one it stands with: the lines that were left out, and the verse in the strip. */
+const ABOUT: Record<string, string> = { 'one-line-missing': '23.40.8', 'sheets-bound': '60.1.25' };
+const BY_VERSE = ROAD_STOPS.flatMap((stop) => {
+  const verse = ABOUT[stop.id] ? place(ABOUT[stop.id]!) : stop.verse;
+  return verse && !stop.gate && stop.id !== 'word' ? [{ stop, verse }] : [];
+});
+/** The way in from what is read, a chapter or a story: the first stop that is about it. */
+export const roadStopFrom = (passages: readonly Passage[]): Stop | null => BY_VERSE.find(({ verse }) => isRead(passages, verse))?.stop ?? null;
 
 // ── The verse that comes along ──
 

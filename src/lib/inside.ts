@@ -94,10 +94,13 @@ export const insideBy = (slug: string) => INSIDE_PLACES.find((it) => it.slug ===
 /** Something that is read: a chapter or a part of one, or a story. */
 export interface Passage { bookId: number; startChapter: number; startVerse?: number; endChapter?: number; endVerse?: number }
 export interface InsideDoor { place: InsidePlace; stop: InsideStop | null }
+const order = (chapter: number, verse: number) => chapter * 1000 + verse;
+/** A verse is among what is read. */
+export const isRead = (passages: readonly Passage[], { book, chapter, from }: Place): boolean =>
+  passages.some((p) => p.bookId === book && order(chapter, from) >= order(p.startChapter, p.startVerse ?? 1) && order(chapter, from) <= order(p.endChapter ?? p.startChapter, p.endVerse ?? 999));
 /** The way in from what is read: the place it tells of, and the first stop there that is from it. */
 export function doorFrom(passages: readonly Passage[]): InsideDoor | null {
-  const order = (chapter: number, verse: number) => chapter * 1000 + verse;
-  const has = ({ book, chapter, from }: Place) => passages.some((p) => p.bookId === book && order(chapter, from) >= order(p.startChapter, p.startVerse ?? 1) && order(chapter, from) <= order(p.endChapter ?? p.startChapter, p.endVerse ?? 999));
+  const has = (place: Place) => isRead(passages, place);
   for (const place of INSIDE_PLACES) {
     const stop = place.stops.find(({ verse }) => has(verse)) ?? place.told.find(({ at }) => has(at))?.stop;
     if (stop) return { place, stop };

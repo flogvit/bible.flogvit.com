@@ -1,7 +1,7 @@
-// The share cards of the two roads and of Jerusalem through the ages, one picture for each language, and
+// The share cards of the three roads and of Jerusalem through the ages, one picture for each language, and
 // of the places one walks into, which have no words in the picture:
 //
-//     bun scripts/generate-walk-card.ts [walk|week|jerusalem|<place>]     # -> public/img/share/
+//     bun scripts/generate-walk-card.ts [walk|week|book|jerusalem|<place>]     # -> public/img/share/
 //
 // The scene is the road itself at one of its stops (`ROAD_CARDS`, or the stop a place is known by),
 // drawn by the same code as the page, with the title in the sky. Run it when that scene or the title
@@ -18,7 +18,7 @@ import { startServer } from '../test/test-server.ts';
 
 /** The page without what is there to be pressed or read, so the scene fills the picture. */
 const CARD_CSS = `
-  .site-header, .walk-stage > :not(canvas, .walk-stops), .walk-words, .walk-elsewhere, .jeru-stage > :not(canvas) { display: none !important; }
+  .site-header, .walk-stage > :not(canvas, .walk-stops, .walk-tale), .walk-words, .walk-story, .walk-elsewhere, .walk-thread, .jeru-stage > :not(canvas) { display: none !important; }
   :root { --header-h: 0px !important; }
   .card-words { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; padding-top: 44px; color: #fffaf0; text-align: center; }
   .card-words.is-titled { background: linear-gradient(rgba(12, 14, 40, 0.62), rgba(12, 14, 40, 0) 48%); }
@@ -34,16 +34,16 @@ const server = startServer({ fetch: (req) => app.fetch(req) });
 const chrome = await Chrome.launch();
 
 /** A scene, and where its picture goes. */
-interface Card { name: string; address: string; stop: string; title?: string; file: string }
+interface Card { name: string; address: string; stop: string; title?: string; file: string; at?: number }
 const cards: Card[] = [
   ...(Object.keys(ROAD_CARDS) as (keyof typeof ROAD_CARDS)[]).flatMap((name) => LOCALES.map((locale) => {
-    const { path, stop, title } = ROAD_CARDS[name];
-    return { name, address: `/${locale}${path}`, stop, title: makeT(locale)(title), file: roadCardPath(name, locale) };
+    const card = ROAD_CARDS[name];
+    return { name, address: `/${locale}${card.path}`, stop: card.stop, title: makeT(locale)(card.title), file: roadCardPath(name, locale), ...('at' in card && { at: card.at }) };
   })),
   ...INSIDE_PLACES.map(({ id, slug, picture }) => ({ name: id, address: `/en${INSIDE_PATH}/${slug}`, stop: picture, file: insideCardPath(slug) })),
 ];
 
-async function make({ address, stop, title, file }: Card) {
+async function make({ address, stop, title, file, at }: Card) {
   const page = await chrome.open('about:blank');
   await page.setViewport({ width: SHARE_CARD_WIDTH, height: SHARE_CARD_HEIGHT, mobile: false });
   await page.navigate(`${server.url.origin}${address}`);
@@ -63,15 +63,17 @@ async function make({ address, stop, title, file }: Card) {
     location.hash = stop;
     return document.fonts.ready.then(() => undefined);
   }, CARD_CSS, title ?? '', stop);
-  // On a road a story begins here by itself. The card is the road, so it is put away.
-  if (title) await page.evaluate(async () => {
-    const walk = document.querySelector('.walk');
+  // On a road a story begins here by itself. The card is the road, so it is put away, or a moment of the story that stands still.
+  if (title) await page.evaluate(async (stop: string, at: number) => {
+    const walk = document.querySelector('.walk') as (Element & { tellAt(stop: string, at: number): void }) | null;
     if (!walk) return;
     for (let i = 0; i < 90 && !walk.classList.contains('is-telling'); i++) await new Promise((r) => setTimeout(r, 100));
-    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  });
+    if (at) walk.tellAt(stop, at);
+    else document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  }, stop, at ?? 0);
   // The road comes to rest, and what moves with it.
   await Bun.sleep(6000);
+  if (at) await page.evaluate((stop: string, at: number) => (document.querySelector('.walk') as unknown as { tellAt(stop: string, at: number): Promise<unknown> }).tellAt(stop, at).then(() => undefined), stop, at).then(() => Bun.sleep(600));
   const picture = await page.screenshot({ format: 'jpeg', quality: 88 });
   await Bun.write(new URL(`../public${file}`, import.meta.url), picture);
   console.log(`${file} ${Math.round(picture.byteLength / 1024)} kB`);

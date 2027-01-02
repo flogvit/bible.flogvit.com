@@ -21,6 +21,7 @@ import { SUBJECTS } from './confessions.ts';
 import { CONFESSIONS_LOCALES, CONFESSIONS_PATH, SIDE_BY_SIDE_PATH, subjectPath } from './confessions-path.ts';
 import { WORDS_PATH } from './words-path.ts';
 import { INSIDE_PATH } from './inside-path.ts';
+import { BOOK_ROAD_PATH } from './book-road-path.ts';
 import { JERUSALEM_PATH } from './jerusalem-path.ts';
 import { INSIDE_PLACES } from './inside.ts';
 
@@ -42,6 +43,8 @@ export const STATIC_PATHS: readonly string[] = [
   // The timeline as a road to walk.
   '/tidslinje/vandring',
   '/paaskeuka',
+  // And the road the book came, from the last stop of it (#623).
+  BOOK_ROAD_PATH,
   // The places one walks into, room by room (#621).
   JERUSALEM_PATH,
   INSIDE_PATH,

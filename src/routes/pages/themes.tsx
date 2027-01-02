@@ -18,6 +18,7 @@ import { PEOPLE_CSS } from '../../views/person.tsx';
 import { SCENES_CSS, storyBand, StoryPicture } from '../../views/story.tsx';
 import { InsideChip } from '../../views/inside.tsx';
 import { JerusalemChip } from '../../views/jerusalem.tsx';
+import { RoadChip } from '../../views/road-chip.tsx';
 import { PsalmTiles, StoryWindow, WATCH_CSS, WATCH_JS, WatchAll, WatchMark, WatchStory } from '../../views/watch-story.tsx';
 import { themeBand, ThemePicture } from '../../views/theme.tsx';
 import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult, PrevNext, Section, VerseText } from '../../views/felles.tsx';
@@ -25,6 +26,7 @@ import { SearchField } from '../../views/search-field.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
 import { filmIndex, filmsForStory } from '../../lib/films.ts';
 import { doorFrom } from '../../lib/inside.ts';
+import { roadStopFrom } from '../../lib/book-road.ts';
 import { jerusalemFrom } from '../../lib/jerusalem.ts';
 import { songIndex, songsTagged } from '../../lib/songs.ts';
 import {
@@ -361,6 +363,7 @@ r.get('/historier/:slug', async (c) => {
   const watch = same ? scenes.map((stop) => ({ ...stop, title: data.title })) : scenes;
   const door = doorFrom(data.references);
   const time = jerusalemFrom(data.references);
+  const stop = roadStopFrom(data.references);
   const band = storyBand(story.slug, whole[0]?.ref.bookId ?? part?.cover ?? PAGE_BOOK.stories);
 
   return c.html(
@@ -382,10 +385,11 @@ r.get('/historier/:slug', async (c) => {
               <InlineRefs text={data.description} />
             </p>
           )}
-          {(door || time) && (
+          {(door || time || stop) && (
             <p class="dt-door">
               {door && <InsideChip door={door} />}
               {time && <JerusalemChip time={time} />}
+              {stop && <RoadChip stop={stop} />}
             </p>
           )}
           {told.map(({ ref, verses }) => (

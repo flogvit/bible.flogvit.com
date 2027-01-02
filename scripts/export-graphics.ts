@@ -15,13 +15,14 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { getAllDays, getAllStories, getAllThemes, getDictionaryList, getGospelParallels, getProphecies, getTimelineEventsWhere, themeTitle } from '../src/lib/bible.ts';
+import { roadWords } from '../src/lib/book-road.ts';
 import { bookName, booksData } from '../src/lib/books-data.ts';
 import { chapterPicture, pictureSvg } from '../src/lib/chapter-pictures.ts';
 import { coverVerse } from '../src/lib/covers.ts';
 import { DICTIONARIES } from '../src/lib/dictionaries.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
 import { howAreYouTexts } from '../src/lib/how-are-you.ts';
-import { LOCALES } from '../src/lib/i18n.ts';
+import { LOCALES, makeT } from '../src/lib/i18n.ts';
 import { INSIDE_PLACES } from '../src/lib/inside.ts';
 import { pictureVerse } from '../src/lib/person-pictures.ts';
 import pictures from '../src/lib/person-pictures.json' with { type: 'json' };
@@ -42,7 +43,7 @@ const SOURCES = [
   'src/lib/person-pictures.json', 'src/lib/cover-verses.json', 'src/lib/theme-pictures.json', 'src/views/tribe-signs.ts', 'src/views/person.tsx', 'scripts/export-graphics.ts',
   'src/views/icons.tsx', 'src/views/chapter-figures.tsx', 'public/css/figures.css', 'scripts/export-figures.ts',
   'public/img/scenes.svg', 'public/css/scenes.css', 'src/lib/story-pictures.json', 'src/lib/scene-pictures.json', 'src/lib/word-pictures.json', 'src/lib/story-pictures.ts', 'src/lib/scene-parts.json', 'src/lib/scene-looks.ts', 'src/lib/scene-things.ts',
-  'src/lib/walk-stops.ts', 'src/lib/walk.ts', 'src/views/walk-gates.ts', 'public/js/walk-world.js', 'public/js/walk-scenery.js', 'scripts/export-walk.ts',
+  'src/lib/walk-stops.ts', 'src/lib/walk.ts', 'src/lib/book-road.ts', 'public/css/book-road.css', 'src/views/walk-gates.ts', 'public/js/walk-world.js', 'public/js/walk-scenery.js', 'scripts/export-walk.ts',
   'src/lib/walk-tales.ts', ...Object.keys(TALES).flatMap((id) => [`public/img/tales/${id}.svg`, `public/js/tales/${id}.js`]),
   // The file of a place has the mark of all it is made from.
   'src/lib/jerusalem.ts', 'scripts/export-jerusalem.ts', 'public/img/jerusalem.svg',
@@ -72,11 +73,11 @@ const LIGHTS = Object.fromEntries(
   [...read('public/css/sky.css').matchAll(/\.sky\[data-light='([\w-]+)'\]\s*\{([^}]*)\}/g)].map(([, light, body]) => [light!, { ...declared(body!), background: body!.match(/background:\s*(#\w+)/)![1]! }]),
 );
 export const book = (id: number): Vars => CLASSES.get(`book-${id}`)!;
-/** The colours of a cloth: a class, or the gate of what is to come (walk.css). */
+/** The colours of a cloth: a class, or what a gate has of its own (walk.css, book-road.css). */
+const GATES = read('public/css/walk.css') + read('public/css/book-road.css');
 function classOf(name: string): Vars {
-  if (name !== 'come') return CLASSES.get(name)!;
-  const [, body] = read('public/css/walk.css').match(/^#come \.walk-gate \{([^}]*)\}/m)!;
-  return declared(body!);
+  const own = GATES.match(new RegExp(`^#${name} \\.walk-gate \\{([^}]*)\\}`, 'm'));
+  return own ? declared(own[1]!) : (CLASSES.get(name) ?? {});
 }
 
 // ── From the page's SVG to a file ──
@@ -267,6 +268,9 @@ export async function drawings(): Promise<(Drawn & { svg: string })[]> {
     ['prophecies', 'prophecy', new Map((await getProphecies('en')).map((prophecy) => [prophecy.id, prophecy.title]))],
     ['parallels', 'parallel', new Map((await getGospelParallels('en')).map((parallel) => [parallel.id, parallel.title]))],
     ['moments', 'moment', new Map()],
+    ['psalms', 'psalm', new Map(Object.keys(sceneLines.psalms).map((id) => [id, `Psalm ${id}`]))],
+    // The road the book came has stops for some languages only: each has its name in the first one that knows it.
+    ['road', 'stop on the road the book came', new Map((await Promise.all([...LOCALES].reverse().map((l) => roadWords(makeT(l), l)))).flatMap(({ stops }) => stops.map((stop) => [stop.id, stop.title])))],
     // The dictionary is in Norwegian only so far.
     ['words', 'word', new Map((await getDictionaryList('nb')).map((word) => [word.id, word.title]))],
   ];

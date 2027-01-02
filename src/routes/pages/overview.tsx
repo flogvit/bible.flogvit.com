@@ -12,6 +12,7 @@ import { ExpandRow, FELLES_CSS, FELLES_JS, GroupChips, Hits, LinkRow, ListResult
 import { SearchField } from '../../views/search-field.tsx';
 import { Icon } from '../../views/icons.tsx';
 import { HOLY_WEEK_PATH, Walk, WalkEnd } from '../../views/walk.tsx';
+import { BOOK_ROAD_PATH } from '../../lib/book-road-path.ts';
 import { JERUSALEM_PATH } from '../../lib/jerusalem-path.ts';
 import { find } from '../../lib/study-lists.ts';
 import { periodYears } from '../../lib/timeline.ts';
@@ -659,6 +660,10 @@ r.get('/tidslinje', async (c) => {
       <a class="tl-walk" href={lhref(JERUSALEM_PATH)}>
         <Icon name="city" size={18} />
         {t('jeru.title')}
+      </a>
+      <a class="tl-walk" href={lhref(BOOK_ROAD_PATH)}>
+        <Icon name="scroll" size={18} />
+        {t('road.title')}
       </a>
       <a class="tl-walk" href={lhref('/tidslinje/samtidige')}>
         <Icon name="bars" size={18} />

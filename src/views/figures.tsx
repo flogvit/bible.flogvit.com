@@ -3,7 +3,9 @@
 // and figures.js fetches that page and takes the figure out of it. The row is on
 // the page twice: under «Who is here», and first in the study panel, which is
 // there on a wide screen. CSS shows one of them. The way into a place the chapter
-// tells of (docs/claude/go-inside.md), and to Jerusalem as it was then (docs/claude/jerusalem.md), are links in the same row.
+// tells of (docs/claude/go-inside.md), to Jerusalem as it was then (docs/claude/jerusalem.md), and to where the book was
+// on its way here (docs/claude/book-road.md), are links in the same row.
+import { roadStopFrom } from '../lib/book-road.ts';
 import { lhref, tCtx } from '../lib/i18n.ts';
 import { FIGURES, figuresIn } from '../lib/figures.ts';
 import { doorFrom } from '../lib/inside.ts';
@@ -13,6 +15,7 @@ import { toUrlSlug } from '../lib/url-utils.ts';
 import { Icon } from './icons.tsx';
 import { InsideChip } from './inside.tsx';
 import { JerusalemChip } from './jerusalem.tsx';
+import { RoadChip } from './road-chip.tsx';
 
 export const FIGURES_CSS = 'figures.css';
 export const FIGURES_JS = 'figures.js';
@@ -23,12 +26,14 @@ export function FigureButtons({ book, chapter, place }: { book: BookInfo; chapte
   const passage = [{ bookId: book.id, startChapter: chapter }];
   const door = doorFrom(passage);
   const time = jerusalemFrom(passage);
-  if (figures.length === 0 && !door && !time) return null;
+  const stop = roadStopFrom(passage);
+  if (figures.length === 0 && !door && !time && !stop) return null;
   return (
     <div class={`figs figs-${place}`} data-figures>
       <div class="figs-row">
         {door && <InsideChip door={door} />}
         {time && <JerusalemChip time={time} />}
+        {stop && <RoadChip stop={stop} />}
         {figures.map((name) => (
           <a class="fl-chip" href={lhref(`/figur/${name}/${toUrlSlug(book.short_name)}/${chapter}`)} rel="nofollow">
             <Icon name={FIGURES[name].icon} size={19} />

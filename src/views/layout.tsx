@@ -45,7 +45,7 @@ const CHROME_ISLAND_KEYS = [
   'nav.verseLists', 'nav.readingPlan', 'nav.manuscripts', 'nav.themes', 'rd.keyWords', 'conf.name',
   'nav.stories', 'nav.prophecies', 'nav.parallels', 'nav.persons', 'nav.numbers',
   'nav.timeline', 'nav.readingTexts', 'nav.statistics', 'nav.translations',
-  'pub.catalog', 'op.catalog', 'fig.map', 'inside.title', 'jeru.title',
+  'pub.catalog', 'op.catalog', 'fig.map', 'inside.title', 'jeru.title', 'road.title',
   'foot.home', 'foot.about', 'foot.a11y', 'foot.offline',
   'pwa.offline', 'pwa.backOnline',
   // The way back to a manuscript: writing-bar.js.

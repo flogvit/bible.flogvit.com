@@ -129,14 +129,15 @@ export function shareCard(): ShareCard {
 
 /**
  * The card of a road, with its title in the language of the link: the walk through time at the Red
- * Sea, Holy Week on the morning of Easter Day, and Jerusalem as it was seen from the Mount of Olives (#622). Made by `bun scripts/generate-walk-card.ts`. A new
+ * Sea, Holy Week on the morning of Easter Day, Jerusalem as it was seen from the Mount of Olives (#622), and the road the
+ * book came by the first fire (#623), `at` so many seconds into its story. Made by `bun scripts/generate-walk-card.ts`. A new
  * scene needs a new file name: those who fetch cards keep a picture for as long as its address is the same.
  */
 export const ROAD_CARDS = {
   walk: { path: '/tidslinje/vandring', stop: 'red-sea', file: 'walk-red-sea', title: 'walk.title', alt: 'walk.cardAlt' },
   week: { path: '/paaskeuka', stop: 'stone-rolled', file: 'holy-week-morning', title: 'week.title', alt: 'week.cardAlt' },
   jerusalem: { path: '/jerusalem', stop: 'herod', file: 'jerusalem-evening', title: 'jeru.title', alt: 'jeru.cardAlt' },
-  book: { path: '/boka-til-deg', stop: 'one-line-missing', file: 'book-road-scribe', title: 'road.title', alt: 'road.cardAlt' },
+  book: { path: '/boka-til-deg', stop: 'told-by-fire', file: 'book-road-fire', title: 'road.title', alt: 'road.cardAlt', at: 38.4 },
 } as const;
 
 export const roadCardPath = (road: keyof typeof ROAD_CARDS, locale: Locale) => `/img/share/${ROAD_CARDS[road].file}-${locale}.jpg`;

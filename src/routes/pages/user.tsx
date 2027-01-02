@@ -38,6 +38,7 @@ import { Icon } from '../../views/icons.tsx';
 import { ManuscriptEditor } from '../../views/manuscript-editor.tsx';
 import { Mine } from '../../views/mine.tsx';
 import { verseUrl } from '../../views/verse-display.tsx';
+import { RoadChip } from '../../views/road-chip.tsx';
 
 const r = new Hono<AppEnv>();
 
@@ -479,6 +480,7 @@ r.get('/oversettelser', async (c) => {
       styles={[FELLES_CSS, 'settings.css', 'translations.css']}
       scripts={['translations.js']}
     >
+      <p class="ed-road"><RoadChip /></p>
       <label class="sr-form ed-search" hidden data-edition-search>
         <Icon name="search" size={18} />
         <input class="sr-input" type="search" autocomplete="off" placeholder={t('rd.searchEditions')} aria-label={t('rd.searchEditions')} />

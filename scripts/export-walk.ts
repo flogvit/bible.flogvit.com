@@ -7,8 +7,9 @@
 import { readFileSync } from 'node:fs';
 // @ts-expect-error: shared client module without types
 import { ART, LANDS, SKIES } from '../public/js/walk-world.js';
+import { roadWords } from '../src/lib/book-road.ts';
 import { bookName, booksData } from '../src/lib/books-data.ts';
-import { PERIOD_BOOK } from '../src/lib/covers.ts';
+import { PERIOD_BOOK, ROAD_BOOK } from '../src/lib/covers.ts';
 import { makeT } from '../src/lib/i18n.ts';
 import { BESIDE, PICTURE, STOPS, stopPicture } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
@@ -81,6 +82,11 @@ export async function walk(tools: {
 }): Promise<(Drawn & { svg: string })[]> {
   const { file, still, withSymbols, classOf } = tools;
   const out: (Drawn & { svg: string })[] = [];
+  const gate = (stop: { id: string; sky: string; land: string }, about: { title: string; verse?: string }, book: number | undefined, colours: Vars) => {
+    const box = [-30, -20, 260, 200];
+    const inside = gateSvg(stop.id, book ? `/img/covers.svg#cover-${book}` : null);
+    out.push({ file: `walk/gates/${stop.id}.svg`, kind: 'gate', ...about, svg: file(about.title, box.join(' '), landscape(stop.sky, stop.land, box, 150) + still(withSymbols(inside), colours)) });
+  };
   // Outside a request the words are English, as in the rest of the list.
   const { stops } = await walkWords(makeT('en'), [...STOPS, ...BESIDE]);
   for (const stop of stops) {
@@ -94,15 +100,20 @@ export async function walk(tools: {
     }
     if (stop.gate) {
       const book = PERIOD_BOOK[stop.period];
-      const box = [-30, -20, 260, 200];
-      const inside = gateSvg(stop.id, book ? `/img/covers.svg#cover-${book}` : null);
-      const colours = stop.id === 'come' ? classOf('come') : book ? classOf(`book-${book}`) : classOf('is-between');
-      out.push({ file: `walk/gates/${stop.id}.svg`, kind: 'gate', ...about, svg: file(title, box.join(' '), landscape(stop.sky, stop.land, box, 150) + still(withSymbols(inside), colours)) });
+      gate(stop, about, book, stop.id === 'come' ? classOf('come') : book ? classOf(`book-${book}`) : classOf('is-between'));
       continue;
     }
     if (TALES[stop.id]) out.push(...figuresOf(stop.id, title, file));
     const box = [-30, -26, PICTURE.width + 60, PICTURE.height + 36];
     out.push({ file: `walk/${stop.id}.svg`, kind: 'stop', ...about, svg: file(title, box.join(' '), landscape(stop.sky, stop.land, box, 70) + still(withSymbols(stopPicture(stop)), artOf(stop.land))) });
+  }
+
+  // The road the book came: its gates, and the figures of the stories that are told there and nowhere else. The pictures of its
+  // stops are with the other scenes.
+  const told = new Set([...STOPS, ...BESIDE].map(({ id }) => id));
+  for (const stop of (await roadWords(makeT('en'), 'en')).stops) {
+    if (stop.gate) gate(stop, { title: stop.title }, ROAD_BOOK[stop.period], { ...classOf(`book-${ROAD_BOOK[stop.period]}`), ...classOf(stop.id) });
+    else if (TALES[stop.id] && !told.has(stop.id)) out.push(...figuresOf(stop.id, stop.title, file));
   }
 
   Object.assign(globalThis, { Path2D: Shape });
@@ -113,7 +124,7 @@ export async function walk(tools: {
     for (const [name, { parts }] of Object.entries(all)) {
       const land = place === 'beside' ? landWith(name) : lands.desert!;
       const [, dark, light] = land.art as [string, string, string];
-      const tones: Vars = { m: land.near, d: dark, l: light, g: '#f0be5a', f: '#58985c', e: '#8cc07a', w: '#fffdf4' };
+      const tones: Vars = { m: land.near, d: dark, l: light, g: '#f0be5a', f: '#58985c', e: '#8cc07a', r: '#9e3e2c', w: '#fffdf4' };
       const wide = place === 'beside' ? 2.4 : 4;
       out.push({
         file: `walk/${place}/${name}.svg`, kind: place === 'beside' ? 'beside the road' : 'far off', title: name,
