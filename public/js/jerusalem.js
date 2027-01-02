@@ -171,7 +171,7 @@ function open(root, drawings) {
       if (Math.abs(pulled - t) < 0.002) t = pulled;
       moved = clock;
     } else if (way) {
-      const u = clamp((clock - way.since) / way.takes);
+      const u = way.takes ? clamp((clock - way.since) / way.takes) : 1;
       t = way.from + (way.to - way.from) * smooth(u);
       moved = clock;
       if (u === 1) {
@@ -203,7 +203,7 @@ function open(root, drawings) {
     const at = clamp(to, 0, LAST);
     pulled = null;
     waits = 0;
-    way = { from: t, to: at, since: clock, takes: isStill() ? 0.001 : Math.min(3.2, 0.5 + Math.abs(at - t) * 1.5) };
+    way = { from: t, to: at, since: clock, takes: isStill() ? 0 : Math.min(3.2, 0.5 + Math.abs(at - t) * 1.5) };
     run();
   }
 
