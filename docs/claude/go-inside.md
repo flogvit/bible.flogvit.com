@@ -79,6 +79,9 @@ the walk (`{ is: 'through-the-roof/lame', pose: 'lies' }`).
 6. Look at the real page on a phone, on a phone on its side, on a wide screen and with large text, and at every step
    between the stops.
 
+The stills and the things drawn for a place go to free-bible with the rest of the drawings (`scripts/export-rooms.ts`, run by
+`scripts/export-graphics.ts`).
+
 ## The way in
 
 `doorFrom()` gives the place a chapter or a story tells of, and the first stop there that is from it. It is a button in the row
