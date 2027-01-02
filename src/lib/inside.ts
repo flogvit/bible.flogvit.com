@@ -142,7 +142,7 @@ export async function insideWords(place: InsidePlace, t: Translator, locale: str
       ...stop, ...words, ...measured(stop, t, locale),
       title: tEnum(t, 'inside.at.', stop.id),
       roomName: tEnum(t, 'inside.room.', stop.room),
-      says: note && tEnum(t, 'inside.note.', note.key).replace('{ref}', note.verse ? label(note.verse) : ''),
+      says: note && tEnum(t, 'inside.note.', note.key).replace('{ref}', note.verse ? label(note.verse).replaceAll(' ', '\u00a0') : ''),
     };
   });
 }
