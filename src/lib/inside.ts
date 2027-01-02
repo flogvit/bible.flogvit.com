@@ -25,10 +25,30 @@ export interface InsidePlace {
   /** Its address after /gaa-inn/. */
   slug: string;
   chapter: { book: number; chapter: number };
-  /** The verse on its card. */
+  /** The verse on its card, and the stop that is its picture. */
   verse: Place;
+  picture: string;
+  /** What is known from elsewhere is from these. */
+  sources: (keyof typeof INSIDE_SOURCES)[];
   stops: InsideStop[];
 }
+
+/** Where the reader can look up what the text does not say. */
+export const INSIDE_SOURCES = {
+  siloam: 'https://www.livius.org/sources/content/anet/321-the-siloam-inscription/',
+  josephus: 'https://lexundria.com/j_bj/5.184-5.247/wst',
+  'mishnah-court': 'https://www.mishnah.org/?p=2663',
+  'mishnah-altar': 'https://www.mishnah.org/?p=2665',
+  'mishnah-chests': 'https://www.mishnah.org/?p=821',
+  'mishnah-curtain': 'https://www.mishnah.org/?p=834',
+  warning: 'https://en.wikipedia.org/wiki/Temple_Warning_inscription',
+  grey: 'https://rsc.byu.edu/ministry-peter-chief-apostle/simon-peter-capernaum-archaeological-survey-first-century-village',
+  'peters-house': 'https://www.bibleodyssey.org/articles/peters-house/',
+} as const;
+const SOURCES_OF: Record<string, (keyof typeof INSIDE_SOURCES)[]> = {
+  temple: ['josephus', 'mishnah-court', 'mishnah-altar', 'mishnah-chests', 'mishnah-curtain', 'warning', 'siloam'],
+  capernaum: ['grey', 'peters-house'],
+};
 
 const need = <T>(value: T | null | undefined, line: string): T => {
   if (value === null || value === undefined) throw new Error(`inside-stops.ts: «${line}»`);
@@ -37,10 +57,10 @@ const need = <T>(value: T | null | undefined, line: string): T => {
 
 export const INSIDE_PLACES: InsidePlace[] = INSIDE.trim().split(/^> /m).slice(1).map((text) => {
   const [head, ...lines] = text.trim().split('\n') as [string, ...string[]];
-  const [id, slug, chapter, verse] = head.split('|').map((v) => v.trim()) as [string, string, string, string];
+  const [id, slug, chapter, verse, picture] = head.split('|').map((v) => v.trim()) as [string, string, string, string, string];
   const [book, number] = chapter.split('.').map(Number) as [number, number];
   return {
-    id, slug, chapter: { book, chapter: number }, verse: need(verseAt(verse), head),
+    id, slug, chapter: { book, chapter: number }, verse: need(verseAt(verse), head), picture: need(picture, head), sources: SOURCES_OF[id] ?? ['siloam'],
     stops: lines.filter((line) => line.trim()).map((line) => {
       const [stop, room, at, sizes = '', note = ''] = line.split('|').map((v) => v.trim()) as [string, string, string, string?, string?];
       const [key, from] = note.split('@') as [string, string?];

@@ -12,7 +12,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 // @ts-expect-error — shared client module without types
-import { css, groundAt, mix, rgb, seen, view } from '../public/js/inside-world.js';
+import { css, groundAt, lights, mix, rgb, seen, view } from '../public/js/inside-world.js';
 // @ts-expect-error — shared client module without types
 import { skyBetween } from '../public/js/walk-world.js';
 import { scene, sceneSvg } from '../src/lib/story-pictures.ts';
@@ -67,6 +67,8 @@ export function drawingsIn(svg: string): Map<string, { box: number[]; inside: st
 type Tints = [color: number[], part: number][];
 const tinted = (inside: string, tints: Tints) => (tints.length ? inside.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi, (c) => css(tints.reduce((was, [color, part]) => mix(was, color, part), rgb(c)))) : inside);
 const num = (v: number) => Math.round(v * 10) / 10;
+const faintness = (a: number) => (a < 0.995 ? ` opacity="${Math.round(a * 100) / 100}"` : '');
+const circle = ({ glow: [x, y, r], c, a }: { glow: number[]; c: number[]; a: number }) => `<circle cx="${num(x!)}" cy="${num(y!)}" r="${num(r!)}" fill="${css(c)}"${faintness(a)}/>`;
 
 /** A stop as a picture that stands alone. */
 export function picture({ place, stops }: Place, stop: Stop, drawings: ReturnType<typeof drawingsIn>, W: number, H: number, floor = H): string {
@@ -84,10 +86,10 @@ export function picture({ place, stops }: Place, stop: Stop, drawings: ReturnTyp
   const here = stops.indexOf(stop);
   const ground = groundAt({ place, stops }, here, here, 0).map((c: number[]) => mix(c, [14, 20, 48], Math.min(0.72, Math.max(0, (1 - sky.light) * 0.95))));
   const parts = [`<path fill="${shade([0, 0, 0, level], sky.sky)}" d="M0 0H${W}V${level}H0z"/>`, `<path fill="${shade([0, level, 0, H], ground)}" d="M0 ${level}H${W}V${H}H0z"/>`];
-  for (let i = 0; i < 60 * sky.stars; i++) parts.splice(1, 0, `<circle cx="${(i * 397) % W}" cy="${(i * 251) % Math.round(level * 0.9)}" r="${0.7 + ((i * 7) % 10) / 9}" fill="#fffaf0" opacity="${0.35 + ((i * 3) % 6) / 10}"/>`);
+  parts.splice(1, 0, ...lights(v, sky).map(circle));
   for (const it of seen(place, v, boxes, { sky }) as any[]) {
-    const faint = it.a < 0.995 ? ` opacity="${Math.round(it.a * 100) / 100}"` : '';
-    if (it.glow) parts.push(`<circle cx="${num(it.glow[0])}" cy="${num(it.glow[1])}" r="${num(it.glow[2])}" fill="${css(it.c)}"${faint}/>`);
+    const faint = faintness(it.a);
+    if (it.glow) parts.push(circle(it));
     else if (it.art) {
       const { box, inside } = drawings.get(it.art)!;
       const at = it.flip ? ` transform="translate(${num(it.x * 2 + it.w)} 0) scale(-1 1)"` : '';

@@ -25,7 +25,7 @@ export const smooth = (t) => { const c = clamp(t); return c * c * (3 - 2 * c); }
 /* ── What a room is made of ── */
 
 /** A flat with any number of corners. `grade` shades it from its far end to its near one. */
-export const face = (p, fill, more = {}) => ({ p, c: rgb(fill), key: Math.max(...p.map((q) => q[2])), ...more });
+export const face = (p, fill, more = {}) => { const far = Math.max(...p.map((q) => q[2])); return { p, c: rgb(fill), key: far, far, ...more }; };
 /** On the ground, or over the head. */
 export const level = (x0, x1, z0, z1, fill, y = 0, more = {}) => face([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], fill, { grade: true, ...more });
 /** Along the way in, on the left or on the right. */
@@ -97,20 +97,72 @@ export function drape({ x0, x1, y0, y1, z, colors, fold = 0.5, hem = null, motif
   };
 }
 
-/** Light round a flame, or above the cover of the ark: rings in each other. */
-export const glow = (x, y, z, r, fill = '#ffe2a0', strong = 0.16, rings = 4, live = null) => ({ key: z, glow: [x, y, z], r, c: rgb(fill), a: strong, rings, live });
+/**
+ * A curtain that is torn in two, from the top to the bottom, as the reader comes near: from `from` cubits away to `to`.
+ * The halves hang from their ends, and the edge of the tear is never straight.
+ */
+export function torn({ x0, x1, y0, y1, z, colors, folds = 9, from, to, wide = 0.62, key = z }) {
+  const half = (x1 - x0) / 2;
+  const pale = colors.map((c) => rgb(c));
+  const ROWS = 14;
+  return {
+    key,
+    group: ({ z: eye }) => {
+      const t = clamp((from - (z - eye)) / (from - to));
+      /** How far the halves are from each other at a height, from 0 at the floor to 1. */
+      const gap = (h) => half * wide * smooth(t * 1.7 - (1 - h) * 0.7) * (0.4 + 0.6 * h);
+      const out = [];
+      for (const way of [-1, 1]) {
+        const end = way < 0 ? x0 : x1;
+        const edge = (row, part) => {
+          const h = row / ROWS;
+          const ragged = Math.min(1, gap(h)) * (0.34 * Math.sin(row * 2.7 + way) + 0.22 * Math.sin(row * 5.1));
+          return [end - way * (half - gap(h) + ragged * Math.max(0, part - 0.8) * 5) * part, y0 + (y1 - y0) * h, z];
+        };
+        for (let i = 0; i < folds; i++) {
+          const [a, b] = [i / folds, (i + 1) / folds];
+          const middle = (a + b) / 2;
+          const up = (part) => Array.from({ length: ROWS + 1 }, (_, row) => edge(row, part));
+          const color = pale[i % pale.length];
+          out.push({ p: [...up(a), ...up(middle).reverse()], c: color, key }, { p: [...up(middle), ...up(b).reverse()], c: mix(color, [20, 10, 30], 0.22), key });
+        }
+      }
+      return out;
+    },
+  };
+}
+
+/** Light round a flame, or above the cover of the ark: `rings` in each other, each `strong`, and never so few that they are seen one by one. */
+export const glow = (x, y, z, r, fill = '#ffe2a0', strong = 0.16, rings = 4, live = null) => {
+  const n = Math.max(rings, 12);
+  return { key: z, glow: [x, y, z], r, c: rgb(fill), a: 1 - (1 - strong) ** (rings / n), rings: n, live };
+};
 
 /* ── How it is seen ── */
+
+/** What is up in the sky, as circles: the stars, and the sun when it is low. `sky` is from skyBetween in walk-world.js. */
+export function lights({ W, level, middle }, sky, time = 0) {
+  const out = [];
+  for (let i = 0; i < 80 * sky.stars; i++) {
+    const at = (n) => { const s = Math.sin(i * n + 1) * 43758.5453; return s - Math.floor(s); };
+    const size = 0.6 + at(37.719) * 0.9;
+    out.push({ glow: [at(12.9898) * W, at(78.233) * level * 0.92, size], c: [255, 250, 240], a: Math.min(1, sky.stars * 1.6) * (0.45 + 0.25 * Math.sin(time * 1.3 + i * 2.1)) * (0.4 + size * 0.45) });
+  }
+  const { sun } = sky;
+  const low = sun ? sun.seen * smooth((sun.y - 0.55) / 0.1) : 0;
+  if (low > 0.02) for (const [r, a] of [[3.8, 0.1], [2.5, 0.16], [1.6, 0.3], [1, 1]]) out.push({ glow: [middle + sun.x * W * 0.9, sun.y * level, r * Math.min(W, level * 1.6) * 0.05 * sun.size], c: [255, 226, 160], a: a * low });
+  return out;
+}
 
 /**
  * Where the reader stands and how large the picture is. `at` is [x, y, z] with the eyes at y, and `look`
  * how far to the side the middle of the picture is moved, in cubits at ten cubits away. `level` is how far down
- * the eyes are in the picture. `floor` is how far
+ * the eyes are in the picture. `zoom` draws what is far away nearer. `floor` is how far
  * down the picture goes before the words begin, and `wide` how much of the width it has.
  */
-export function view({ at, look = 0, level = 0.45, W, H, floor = H, wide = W, middle = W / 2 }) {
+export function view({ at, look = 0, level = 0.45, zoom = 1, W, H, floor = H, wide = W, middle = W / 2 }) {
   // A tall picture is as wide as the screen. A wide one shows more to the sides, and not a larger room.
-  const f = Math.min(wide * 1.02, floor * 0.87);
+  const f = Math.min(wide * 1.02, floor * 0.87) * zoom;
   return { x: at[0], y: at[1], z: at[2], f, W, H, floor, middle: middle - (look * f) / 10, level: floor * level };
 }
 
@@ -136,7 +188,8 @@ export function along(stops, camera) {
     return n === 2 ? clamp(v, Math.min(p1[2], p2[2]), Math.max(p1[2], p2[2])) : v;
   });
   const level = (a.level ?? 0.45) + ((b.level ?? 0.45) - (a.level ?? 0.45)) * smooth(t);
-  return { at, level, look: (a.look ?? 0) * (1 - smooth(t / 0.4)) + (b.look ?? 0) * smooth((t - 0.6) / 0.4), t };
+  const zoom = (a.zoom ?? 1) + ((b.zoom ?? 1) - (a.zoom ?? 1)) * smooth(t);
+  return { at, level, zoom, look: (a.look ?? 0) * (1 - smooth(t / 0.4)) + (b.look ?? 0) * smooth((t - 0.6) / 0.4), t };
 }
 
 const spot = (v, [x, y, z]) => {
@@ -160,6 +213,26 @@ function ahead(p, eye) {
   return out;
 }
 
+/** What is far outside the picture is cut off, straight: a wall beside the reader goes on for ever. */
+function cropped(q, W, H) {
+  for (const [axis, edge, way] of [[0, -40, 1], [0, W + 40, -1], [1, -40, 1], [1, H + 40, -1]]) {
+    const inside = (c) => (c[axis] - edge) * way >= 0;
+    if (q.every(inside)) continue;
+    const out = [];
+    q.forEach((b, i) => {
+      const a = q[(i + q.length - 1) % q.length];
+      if (inside(a) !== inside(b)) {
+        const t = (edge - a[axis]) / (b[axis] - a[axis]);
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+      if (inside(b)) out.push(b);
+    });
+    if (!out.length) return out;
+    q = out;
+  }
+  return q;
+}
+
 const DARK = [14, 20, 48];
 /**
  * Everything in a place as it is seen from a view, from the back to the front:
@@ -168,15 +241,15 @@ const DARK = [14, 20, 48];
  * `boxes` has the box of each drawing: x, y, width and height. `sky` is the light outside, as in walk-world.js.
  *
  * The rooms of a place are a list, the nearest first. Where it depends on where the reader is, as on the decks of
- * the ark, they are a function of the view.
+ * the ark, they are a function of the view. A room goes `to` where the next one begins, and nothing of it is seen from
+ * there. What stands further away than that, as the hills behind a house, is behind all the rooms.
  */
 export function seen({ rooms: all }, v, boxes, { sky, time = 0 } = {}) {
   const rooms = typeof all === 'function' ? all(v) : all;
   const out = [];
-  const size = Math.max(v.W, v.H) * 4;
   const light = smooth(((sky?.light ?? 1) - 0.45) / 0.4);
-  for (const room of [...rooms].reverse()) {
-    if (room.to !== undefined && room.to <= v.z + NEAR) continue;
+  const open = [...rooms].reverse().filter(({ to }) => to === undefined || to > v.z + NEAR);
+  for (const [room, behind] of [...open.filter(({ to }) => to !== undefined).map((room) => [room, true]), ...open.map((room) => [room, false])]) {
     // A room is behind its door: nobody sees it before the door is open.
     if (room.door !== undefined && room.door - v.z > (room.shut ?? 7)) continue;
     const { from = 0, to = 60, most = 0, fill } = room.air ?? {};
@@ -186,7 +259,11 @@ export function seen({ rooms: all }, v, boxes, { sky, time = 0 } = {}) {
     const tints = (far) => [[air, air ? most * clamp((far - from) / (to - from)) : 0], [DARK, dusk]].filter(([, part]) => part > 0.02);
     const shade = (c, z) => tints(z - v.z).reduce((was, [color, part]) => mix(was, color, part), c);
     const flats = [];
-    for (const it of room.parts) for (const one of it.group ? it.group(v) : [it]) flats.push([it.key, one]);
+    for (const it of room.parts) {
+      // What the reader has passed is not looked at again, and what is behind the next rooms comes first.
+      if ((it.far ?? it.key + 12) < v.z || (room.to !== undefined && it.key > room.to + 0.3) !== behind) continue;
+      for (const one of it.group ? it.group(v) : [it]) flats.push([it.key, one]);
+    }
     flats.sort((a, b) => b[0] - a[0]);
     for (const [, it] of flats) {
       // Some of it is there by day, and some by night.
@@ -218,16 +295,17 @@ export function seen({ rooms: all }, v, boxes, { sky, time = 0 } = {}) {
       }
       const cut = ahead(it.p, v.z);
       if (cut.length < 3) continue;
-      const q = cut.map((c) => spot(v, c).map((n) => clamp(n, -size, size)));
+      const corners = cut.map((c) => spot(v, c));
+      const q = cropped(corners, v.W, v.H);
       const [xs, ys] = [q.map((c) => c[0]), q.map((c) => c[1])];
       const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-      if (x1 < 0 || x0 > v.W || y1 < 0 || y0 > v.H || x1 - x0 < 0.5 || y1 - y0 < 0.4) continue;
+      if (q.length < 3 || x1 < 0 || x0 > v.W || y1 < 0 || y0 > v.H || x1 - x0 < 0.5 || y1 - y0 < 0.4) continue;
       const far = Math.max(...cut.map((c) => c[2]));
       const near = Math.min(...cut.map((c) => c[2]));
       const a = it.a ?? 1;
       if (it.lit) out.push({ q, c: it.c, a });
       else if (it.grade && far - near > 3) {
-        const end = (z) => { const some = q.filter((_, i) => Math.abs(cut[i][2] - z) < 0.01); return [0, 1].map((n) => some.reduce((sum, c) => sum + c[n], 0) / some.length); };
+        const end = (z) => { const some = corners.filter((_, i) => Math.abs(cut[i][2] - z) < 0.01); return [0, 1].map((n) => some.reduce((sum, c) => sum + c[n], 0) / some.length); };
         out.push({ q, line: [...end(far), ...end(near)], from: shade(it.c, far), to: shade(it.c, near), a });
       } else out.push({ q, c: shade(it.c, (far + near) / 2), a });
     }

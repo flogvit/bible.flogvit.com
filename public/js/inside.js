@@ -3,7 +3,7 @@
 // time, and walk.js does the walking. What is seen from where the reader stands is drawn here.
 
 import { start } from './walk.js';
-import { along, groundAt, mix, rgb, seen, smooth, view } from './inside-world.js';
+import { along, groundAt, lights, mix, rgb, seen, smooth, view } from './inside-world.js';
 import { css, skyBetween } from './walk-world.js';
 
 const walk = document.querySelector('[data-inside]');
@@ -41,21 +41,18 @@ async function rooms(walk, place, stops, file) {
     fit(it) {
       size = { W: it.W, H: it.H, floor: it.foot, wide: it.wide, middle: it.middle };
       // As large as it is from a stop, and a little more for the steps between them.
-      const sharp = Math.min(devicePixelRatio || 1, 2);
       const largest = {};
-      for (const stop of path) for (const op of seen(place, view({ ...stop, ...size }), boxes)) if (op.art) largest[op.art] = Math.max(largest[op.art] ?? 0, op.h / op.part);
-      for (const [name, h] of Object.entries(largest)) {
-        const [, , wide, high] = boxes[name];
-        const scale = Math.min((h * sharp * 1.1) / high, 1400 / Math.max(wide, high));
-        sized[name] = { plain: paint(name, wide * scale, high * scale), tinted: null, key: '' };
-      }
+      path.forEach((stop, i) => {
+        for (const op of seen(place, view({ ...stop, ...size }), boxes, { sky: skyBetween(skies[i], skies[i], 0) })) if (op.art) largest[op.art] = Math.max(largest[op.art] ?? 0, op.h / op.part);
+      });
+      for (const [name, h] of Object.entries(largest)) sized[name] = drawn(name, h * 1.1);
     },
     draw(ink, camera, time) {
-      const { at, look, level, t } = along(path, camera);
+      const { at, look, level, zoom, t } = along(path, camera);
       const i = Math.min(Math.floor(camera), path.length - 1);
       const next = Math.min(i + 1, path.length - 1);
       const sky = skyBetween(skies[i], skies[next], smooth((t - 0.1) / 0.8));
-      const v = view({ at, look, level, ...size });
+      const v = view({ at, look, level, zoom, ...size });
       world.under = mix(near[i], near[next], smooth(t));
       outside(ink, v, sky, groundAt({ place, stops: path }, i, next, smooth(t)), time);
       for (const op of seen(place, v, boxes, { sky, time })) {
@@ -88,17 +85,23 @@ async function rooms(walk, place, stops, file) {
     },
   };
 
-  function paint(name, w, h) {
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(w));
-    canvas.height = Math.max(1, Math.round(h));
-    if (pictures[name].naturalWidth) canvas.getContext('2d').drawImage(pictures[name], 0, 0, canvas.width, canvas.height);
-    return canvas;
+  /** A drawing `h` high on the screen, and never so large that it costs more than it gives. */
+  function drawn(name, h) {
+    const [, , wide, high] = boxes[name];
+    const most = 1400 / Math.max(wide, high);
+    const scale = Math.min((h * Math.min(devicePixelRatio || 1, 2)) / high, most);
+    const plain = document.createElement('canvas');
+    plain.width = Math.max(1, Math.round(wide * scale));
+    plain.height = Math.max(1, Math.round(high * scale));
+    if (pictures[name].naturalWidth) plain.getContext('2d').drawImage(pictures[name], 0, 0, plain.width, plain.height);
+    return { plain, h, full: scale === most, tinted: null, key: '' };
   }
 
   /** A drawing in the light of the room. It is coloured again only when the light has changed. */
   function drawing(ink, { art, x, y, w, h, part, flip, tints }) {
-    const it = (sized[art] ??= { plain: paint(art, w * 1.5, (h * 1.5) / part), tinted: null, key: '' });
+    // One that is seen only between two stops, or is nearer there, is drawn again.
+    if (!sized[art] || (h / part > sized[art].h * 1.35 && !sized[art].full)) sized[art] = drawn(art, (h * 1.4) / part);
+    const it = sized[art];
     let from = it.plain;
     const key = tints.map(([c, part]) => `${c.map(Math.round)} ${Math.round(part * 14)}`).join();
     if (key) {
@@ -131,16 +134,14 @@ async function rooms(walk, place, stops, file) {
     sky.sky.forEach((c, i) => above.addColorStop(i / 2, css(c)));
     ink.fillStyle = above;
     ink.fillRect(0, 0, W, level + 1);
-    if (sky.stars > 0.02) {
-      ink.fillStyle = '#fffaf0';
-      for (let i = 0; i < 90 * sky.stars; i++) {
-        ink.globalAlpha = Math.min(1, sky.stars) * (0.4 + 0.3 * Math.sin(time * 1.3 + i * 2.1)) * (0.5 + ((i * 7) % 10) / 20);
-        ink.beginPath();
-        ink.arc((((i * 397 + middle * 0.3) % W) + W) % W, (i * 251) % (level * 0.92), 0.6 + ((i * 3) % 10) / 9, 0, 7);
-        ink.fill();
-      }
-      ink.globalAlpha = 1;
+    for (const op of lights({ W, level, middle }, sky, time)) {
+      ink.globalAlpha = op.a;
+      ink.fillStyle = css(op.c);
+      ink.beginPath();
+      ink.arc(...op.glow, 0, 7);
+      ink.fill();
     }
+    ink.globalAlpha = 1;
     const dusk = Math.min(0.72, Math.max(0, (1 - sky.light) * 0.95));
     const below = ink.createLinearGradient(0, level, 0, H);
     ground.forEach((c, i) => below.addColorStop(i, css(mix(c, [14, 20, 48], dusk))));

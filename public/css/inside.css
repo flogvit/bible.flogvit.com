@@ -16,19 +16,35 @@
 .inside-plan { display: block; overflow: visible; }
 .inside-plan path { fill: rgba(255, 250, 240, 0.1); stroke: currentColor; stroke-width: calc(var(--line) * 1.4px); }
 .inside-plan circle { fill: #ffd35c; }
-/* The note stands clear of the plan. */
-.is-inside.is-walking .walk-elsewhere { left: 12px; width: max-content; max-width: min(100% - 92px, 24rem); text-align: start; transform: translateY(6px); }
+/* The names of the rooms and the note stand clear of the plan. */
+.is-inside.is-walking .walk-periods:not([open]) { max-width: calc(100% - var(--plan) - 34px); }
+.is-inside.is-walking .walk-elsewhere { left: 12px; width: max-content; text-wrap: pretty; max-width: min(100% - var(--plan) - 36px, 24rem); text-align: start; transform: translateY(6px); }
 .is-inside.is-walking .is-here .walk-elsewhere { transform: none; }
 .is-low.is-inside.is-walking .walk-year { left: auto; }
-.is-low.is-inside.is-walking .walk-elsewhere { left: calc(47% + 12px); max-width: calc(53% - 100px); }
+.is-low.is-inside.is-walking .walk-elsewhere { top: 10px; left: calc(47% + 12px); max-width: calc(53% - var(--plan) - 44px); }
 /* The title is read on the sky, beside what stands there. */
-.is-inside.is-walking .walk-start { align-content: start; justify-items: start; padding: 64px 20px 0; text-align: start; }
+/* A darker sky behind it, and how to go in at the lower edge of the picture, out of the way of what is there. */
+.is-inside.is-walking .walk-start { grid-template-rows: auto auto auto 1fr; align-content: stretch; justify-items: start; padding: 64px 20px 10px; text-align: start; }
+.is-inside.is-walking .walk-start::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(8, 14, 26, 0.5), rgba(8, 14, 26, 0.36) 42%, rgba(8, 14, 26, 0) 68%); pointer-events: none; }
+.is-inside.is-walking .walk-start > .walk-how { align-self: end; margin: 0; }
 .is-inside.is-walking .walk-start .walk-up { padding-left: 0; }
-@media (min-width: 48em) { .is-inside.is-walking .walk-start { padding: 84px max(24px, 50% - 34rem) 0; } }
+/* Where there is no room for it, the buttons say it alone. */
+.is-inside.is-walking .walk-start { container: start / size; }
+@container start (height < 19rem) { .walk-start .walk-how { display: none; } }
+@media (max-height: 640px) { .is-inside.is-walking .walk-start { padding-top: 56px; } }
+.is-low.is-inside.is-walking .walk-start { padding: 12px 22px 8px; }
+.is-low.is-inside.is-walking .walk-start::before { left: -90%; }
+@media (min-width: 48em) {
+  .is-inside.is-walking:not(.is-low) .walk-start { padding: 84px max(24px, 50% - 34rem) 14px; }
+  .is-inside.is-walking:not(.is-low) .walk-elsewhere { left: 20px; }
+}
 
 .inside-measures { max-width: 38rem; margin: 0 auto; padding: 4px 20px 56px; color: #f3e9d4; line-height: 1.5; }
 .inside-measures h2 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 1.375rem; font-weight: 600; color: #fffaf0; }
 .inside-measures p { margin: 0 0 10px; }
+.inside-measures h3 { margin: 18px 0 4px; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; color: #fffaf0; }
+.inside-measures ul { margin: 0; padding: 0; list-style: none; }
+.inside-measures li { padding: 3px 0; }
 .inside-measures a { color: #ffe08a; }
 
 /* ── The places ── */
