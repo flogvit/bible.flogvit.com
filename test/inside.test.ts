@@ -85,6 +85,8 @@ describe('what is said', () => {
       expect(found.filter(({ title, verse }) => !title || !verse).map(({ id }) => id), at).toEqual([]);
       if (['nb', 'nn', 'en'].includes(locale)) expect(found.filter(({ verse }) => verse.length > 240).map(({ id }) => id), at).toEqual([]);
       expect(page.replace(/<script[^]*?<\/script>|<[^>]+>/g, ' '), at).not.toMatch(/inside\.|\{(ref|place|n|sizes)\}/);
+      // Speech that goes on in another verse is opened and closed in the marks of the language.
+      expect([...page.matchAll(/.{0,30}(?:““|””|“”|„„|«»)/g)].map(([loose]) => loose), at).toEqual([]);
     }
     expect((await app.request('/nb/rom-for-rom/babel')).status).toBe(404);
   });

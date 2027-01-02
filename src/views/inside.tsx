@@ -52,7 +52,7 @@ function StopView({ place, stop, near, first }: { place: InsidePlace; stop: Insi
           {stop.measure && <> · {stop.measure} <span class="inside-metres">({stop.metres})</span></>}
         </p>
         <h2 class="walk-title" data-long={stop.title.length > 26 ? '1' : undefined}>{stop.title}</h2>
-        <p class="walk-verse" lang={stop.lang} dir={stop.lang && langDir(stop.lang)}>{standsAlone(stop.text)}</p>
+        <p class="walk-verse" lang={stop.lang} dir={stop.lang && langDir(stop.lang)}>{standsAlone(stop.text, stop.lang)}</p>
         <Reference verse={stop.verse} />
         {/* CSS shows one of the two. */}
         {stop.says && <p class="inside-says">{stop.says}</p>}
@@ -175,7 +175,7 @@ export function InsideCards({ cards }: { cards: { place: InsidePlace; name: stri
             <b>{name}</b>
             <span>{from}</span>
           </a>
-          <p lang={lang} dir={lang && langDir(lang)}>{standsAlone(text)} <span class="inside-from">{verseRefLabel(place.verse.book, place.verse.chapter, place.verse.from, place.verse.to)}</span></p>
+          <p lang={lang} dir={lang && langDir(lang)}>{standsAlone(text, lang)} <span class="inside-from">{verseRefLabel(place.verse.book, place.verse.chapter, place.verse.from, place.verse.to)}</span></p>
         </li>
       ))}
     </ul>
