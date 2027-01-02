@@ -283,6 +283,10 @@ describe('the handle, in a real browser', () => {
     const seen = await page.evaluate(async () => {
       const handle = document.querySelector<HTMLInputElement>('.jeru-track input')!;
       const values = new Set<number>();
+      // The next picture can come at once after the press: here it always does, on a hill that has been at rest.
+      await new Promise((r) => setTimeout(r, 400));
+      const ask = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (then) => { const asked = performance.now(); return ask(() => then(asked + 0.3)); };
       document.querySelector<HTMLElement>('[data-by="1"]')!.click();
       for (let i = 0; i < 20; i++) {
         await new Promise((r) => requestAnimationFrame(r));
