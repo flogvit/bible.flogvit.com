@@ -1,5 +1,13 @@
 # Release notes
 
+## 2027-01-02 — Room by room
+
+**New features**
+- Walk into the tabernacle, the ark of Noah, the temple of Solomon, the temple Jesus knew and a house in Capernaum. You go in by scrolling, and the next room opens in front of you. They are drawn to the measures in the text, and where a measure is from somewhere else, it says where from. Find them in the menu and on the front page, or from the chapters and stories that tell of them.
+
+**Bug fixes**
+- On the walk through time and in Holy Week the words in the header are easier to read over a dark sky.
+
 ## 2027-01-02 — Holy Week, hour by hour
 
 **New features**
