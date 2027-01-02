@@ -46,7 +46,7 @@ export interface Stop {
   note?: string;
 }
 
-function place(ref: string): Place | null {
+export function place(ref: string): Place | null {
   const [, book, chapter, from, to] = /^(\d+)\.(\d+)\.(\d+)(?:-(\d+))?$/.exec(ref) ?? [];
   return book ? { book: Number(book), chapter: Number(chapter), from: Number(from), to: Number(to ?? from) } : null;
 }

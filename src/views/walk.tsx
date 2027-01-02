@@ -26,7 +26,7 @@ const colours = () => {
 };
 
 /** The road from the first paint, not the list first and then the road. If walk.js never comes, the list is there after all. */
-const READY = `<script>(function (w, d) {
+export const READY = `<script>(function (w, d) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || d.dataset.motion === 'off') return;
   w.classList.add('is-walking');
   setTimeout(function () { if (!w.classList.contains('is-ready')) w.classList.remove('is-walking'); }, 8000);
@@ -36,11 +36,11 @@ const READY = `<script>(function (w, d) {
 const clothOf = (period: string) => clothClass(periodCover(period));
 
 /** How long a verse is: the longest are set a little smaller. */
-const long = (text: string) => (text.length > 150 ? '2' : text.length > 95 ? '1' : undefined);
+export const long = (text: string) => (text.length > 150 ? '2' : text.length > 95 ? '1' : undefined);
 
 const placeUrl = ({ book, chapter, from, to }: Place) => verseUrl(getBookInfoById(book)!.short_name, chapter, from, to);
 
-const Reference = ({ verse }: { verse: Place }) => (
+export const Reference = ({ verse }: { verse: Place }) => (
   <a class="walk-ref" href={lhref(placeUrl(verse))} data-at={verseRefLabel(verse.book, verse.chapter, verse.from)}>
     <span class="sr-only">{tCtx()('walk.read')} </span>
     {verseRefLabel(verse.book, verse.chapter, verse.from, verse.to)}

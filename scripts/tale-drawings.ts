@@ -52,7 +52,7 @@ function moved(transforms: (string | undefined)[], [x, y]: [number, number]): [n
   return [x, y];
 }
 
-const FOOT = 'translate(-80 -110)';
+export const FOOT = 'translate(-80 -110)';
 const LIMBS: Record<string, string> = { b: 'body', o: 'body', h: 'head', i: 'held', f: 'arm' };
 /** One word of a line as the limbs it has: a person is a body, a head, what the hands hold and the arm in front of it. Jesus has `light` too, the soft light round him. */
 function limbsOf(node: Node, around: string[] = [FOOT]): Limb[] {
@@ -149,7 +149,7 @@ export async function mark(id: string): Promise<string> {
 export const byHand = async (id: string) => !existsSync(own(id)) && !Object.values((await taleOf(id)).cast).some((one) => one.is);
 
 /** In the page: each limb with the box it fills, lines and all. */
-function measured(markup: string): [id: string, flat: string][] {
+export function measured(markup: string): [id: string, flat: string][] {
   document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" style="overflow:visible">${markup}</svg>`;
   const round = (v: number) => Math.round(v * 10) / 10;
   for (const one of document.querySelectorAll<SVGGElement>('[data-fit]')) {
