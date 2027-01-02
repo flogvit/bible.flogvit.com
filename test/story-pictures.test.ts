@@ -44,7 +44,8 @@ describe('the pictures', () => {
     expect(pictures.length - slugs.length).toBeGreaterThan(1300);
     const wrong = pictures.flatMap(({ kind, id, name }) => {
       try {
-        return scene(sceneLine(kind, id)).parts.length > 1 ? [] : [`${name}: nothing in it`];
+        // On the road the book came a picture can be of one thing: the scrap of John, or two scrolls of silver.
+        return scene(sceneLine(kind, id)).parts.length > (kind === 'road' ? 0 : 1) ? [] : [`${name}: nothing in it`];
       } catch (error) {
         return [`${name}: ${(error as Error).message}`];
       }
@@ -76,7 +77,8 @@ describe('the pictures', () => {
     const wrong = own.filter(({ kind, id }) => {
       const [book, chapter, verse, end = verse] = scenePicture(kind, id)!.verse;
       // Susanna is not in our Bible, and an important word is in many verses: the picture has the colour of the book, and no verse.
-      if (kind === 'words' || id === 'susanna-frikjennes-av-daniel') return chapter !== undefined || !verseCounts[book];
+      // What is on the road the book came happened after the Bible, or has its verse on the stop (book-road.test.ts).
+      if (kind === 'words' || kind === 'road' || id === 'susanna-frikjennes-av-daniel') return chapter !== undefined || !verseCounts[book];
       return !(verse >= 1 && verse <= end && end <= (verseCounts[book]?.[chapter - 1] ?? 0));
     });
     expect(wrong.map(({ name }) => name)).toEqual([]);

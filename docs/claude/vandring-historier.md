@@ -88,6 +88,13 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 | lysestaken fra tempelet | `haggai-zechariah` (`candle`, og `light-1` til `light-7`, som tennes hver for seg) |
 | streker som teller dager | `nehemiah-walls/marks` (sju og sju) |
 | det noen forklarer | `law-read/means-1` til `means-3` (et tegn som blir et bilde) |
+| en rull som brenner, blir skåret opp, blir hel igjen | `scroll-burned` (`strip-1`, `rod-r`, `brazier`, `knife`) |
+| en rull og en bok med linjer som lyser én for én | `one-line-missing` (`old`, `new`), `stone-in-the-cave` (`sheet-1`, `codex`), `sheets-bound` (`long`, `sheet-1`, `bound`, `shut`) |
+| en hule med krukker, sett innenfra | `into-the-cave` (`cave`, `shaft`, `jar-1` med lokk og lys, `shards`, `settle`, `moab`). Utenfra: `stone-in-the-cave/cliff` |
+| en skrivestue, ei stor bok, et kloster | `monks` (`scriptorium`, `frame-1`, `great-1`, `leaf-1`, `abbey`), `jerome` (`rolls`, `books`, `nave`) |
+| et verksted med trykkpresse | `press` (`workshop`, `press-1`, `types`, `ball-1`, `pile`, `rope`) |
+| en borg om natten, et vindu med lys | `wartburg` (`castle`, `candle-1`, `house`, `panes`, `unlit`) |
+| år som går mens noen sparer | `barefoot` (`year`, `savings`, `cot`) |
 | løvhytter, hus med noe på taket | `law-read` (`arbor-1`, `roofs`) |
 | kalver, og et fjøs | `malachi` (`calf-1` til `calf-3`, `stall`) |
 | **kartet over Middelhavet** | `alexander-conquers/chart` (landene er `f1` til `f6`), og veiene over det: `roman-roads/net`. Et sted ligger i `x = -210 + (lengde + 10) * 6` og `y = -120 + (50 - bredde) * 9`: Roma er -75, -47 og Jerusalem 61, 44 |
@@ -382,6 +389,26 @@ Lån med `is: 'historie/tegning'`. Alle tegningene som bilder: `bun scripts/tale
 - **john-patmos** · øyeblikk · Sju lys på den andre siden av havet, og han er alene med et brød. Stemmen bak ham, og en som står mellom sju lysestaker. Han faller, og en hånd blir lagt på ham. *Pass på:* Sverdet (1,16) er ikke med.
 - **revelation-written** · stor · De som har grått på denne veien, kommer én etter én, og hver tåre blir tatt bort fra dem og satt som en perle i muren. Tolv steiner, porter som aldri stenges, og et lam som er lyset. *Pass på:* 21,8 er ikke med.
 - **river-of-life** · øyeblikk · Elva renner fra lyset, forbi alle som er såret, helt fram til leseren. Tolv slags frukt, blader som faller på dem som har vondt, og to som legger fra seg sverdene. Et barn rekker fram en kopp vann.
+
+## På veien boka kom
+
+`/boka-til-deg` (se `book-road.md`) går videre der vandringen slutter. Det som er fortalt på vandringen fra før, er den samme
+historien: `law-read`, `septuagint` og `romans-written`. Disse er bare her. Bibelen har ikke vers for det som skjedde etterpå,
+så de er uten `verse`, og den som ikke ser bildene, får høre det stoppet sier. Det som går gjennom dem alle, er at det som er
+sagt eller skrevet, er lys: i munnen, på rullen, på arket, på trykk.
+
+- **told-by-fire** · kort · Det de hører ved bålet, står i lys over dem. Ei jente som har hørt det, sier det videre ved et annet bål.
+- **scroll-burned** · stor · Det kongen har brent, kommer tilbake strimmel for strimmel, og rullen blir lengre enn den var.
+- **one-line-missing** · kort · Øyet hopper fra én linje til en som ligner. En annen ser det lenge etterpå og skriver det inn der det er plass.
+- **into-the-cave** · kort · De gjemmer rullene og går. Sola går over hula igjen og igjen, og lyset i krukka er der ennå.
+- **sheets-bound** · kort · Lange ruller som ingen får med seg, blir ark som er sydd sammen. Nå er alt mellom to permer.
+- **jerome** · kort · Han har tre språk på bordet og skriver et fjerde. Det han skriver, blir hørt av folk som ikke kunne lese noe av dem.
+- **monks** · stor · Huder blir til sider, og sidene til ei bok så tung at to må bære den. Den som drar av sted med den, kommer ikke fram. Boka gjør det.
+- **press** · stor · Én bokstav om gangen, og så hele sida på én gang, og så den samme sida igjen.
+- **wartburg** · kort · Et lys i et vindu, natt etter natt. Når det er ferdig, tennes vinduene i husene under borgen.
+- **barefoot** · kort · Seks år med småmynter, og så hele veien uten sko. Det hun bærer hjem, blir til noe for mange flere.
+- **stone-in-the-cave** · kort · En stein, og lyden av noe som knuser. Linje for linje er det den samme teksten, og tusen år imellom.
+- **told-again** · kort · Som ved det første bålet, og nå er det du som er der.
 
 ## Ved siden av veien: det Jesus fortalte
 

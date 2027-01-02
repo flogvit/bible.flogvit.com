@@ -15,7 +15,7 @@ export const cast = {
   sheet: { over: 12, lit: true, sharp: 1.2 }, roll: { over: 6, lit: true, sharp: 1.4 }, 'jar-1': { behind: true, over: 8, lit: 'gleam', shadow: 30, sharp: 1.3 }, ...each(JARS.slice(1), () => ({ like: 'jar-1', limbs: true, behind: true, over: 8, shadow: 30 })),
   one: acts('old3:linen/wool', 'holds tends stands points carries=carry', { behind: true, limbs: false }), two: acts('man4:linen/wool', 'holds tends stands wonders carries=carry', { behind: true, limbs: false }), three: acts('man6:linen/wool', 'stands tends wonders walks carries=carry looks=back', { behind: true, limbs: false }),
   romans: { is: 'soldiers', behind: true, over: 2 }, 'romans-2': { like: 'romans', behind: true, over: 1 }, settle: { behind: true, lit: true, over: 1 },
-  moab: { behind: true, over: 0, sharp: 0.36 }, crags: { is: 'david-spares-saul-1/crags', behind: true, over: 0, sharp: 0.8, travels: 90 }, cave: { behind: true, over: 0, travels: 90 }, shaft: { over: 2, lit: true }, stone: { behind: true, over: 14, sharp: 1.2 }, shards: { behind: true, over: 9 }, goat: { is: 'goat', behind: true }, ...DUST,
+  moab: { behind: true, over: 0, sharp: 0.36 }, crags: { is: 'david-spares-saul-1/crags', behind: true, over: 0, sharp: 0.8, travels: 90 }, cave: { behind: true, over: 0, travels: 90 }, shaft: { over: 2, lit: true }, stone: { behind: true, over: 14, sharp: 1.2 }, shards: { behind: true, over: 9 }, goat: { is: 'goat', behind: true }, 'dust-1': DUST['dust-1'],
 };
 
 export const first = {

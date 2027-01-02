@@ -5,17 +5,17 @@
 import { acts, DUST, each, goes, hops, limbs, puff, row, sound, swing, thump, toss, VOICE } from '../walk-kit.js';
 
 const [THROWN, FOUND, SAME] = [0, 1, 2];
-const JARS = ['jar-1', 'jar-2', 'jar-3', 'jar-4', 'jar-6'], FLOCK = ['goat-1', 'goat-2', 'goat-3'], LINKS = row('link', 8);
+const JARS = ['jar-1', 'jar-2', 'jar-3', 'jar-6'], FLOCK = ['goat-1', 'goat-2', 'goat-3'], LINKS = row('link', 8);
 /** Where they stood when the sun went over them, and how large each of them is. */
-const IN_CAVE = { 'jar-1': [18, 0.3, 1.66], 'jar-2': [-62, 0.36, 1.5], 'jar-3': [-118, 0.3, 1.56], 'jar-4': [86, 0.38, 1.46], 'jar-6': [52, 0.47, 1.4] };
+const IN_CAVE = { 'jar-1': [18, 0.3, 1.66], 'jar-2': [-62, 0.36, 1.5], 'jar-3': [-118, 0.3, 1.56], 'jar-6': [52, 0.47, 1.4] };
 const [OLD, NEW] = [-392, -238];
 const from = (i) => ({ dx: (i < 4 ? 70 : -62) * 0.98, y: [-27, -9, 9, 27][i % 4] * 0.98 });
 
 export const clears = true;
 export const cast = {
-  cliff: { behind: true, over: 0, travels: 90 }, moab: { is: 'into-the-cave/moab', behind: true, over: 0, sharp: 0.6 }, stray: { is: 'goat', over: 4, sharp: 1.1 }, 'goat-1': { is: 'goat', over: 5, shadow: 24 }, 'goat-2': { like: 'goat-1', over: 5, shadow: 24 }, 'goat-3': { like: 'goat-1', over: 5, shadow: 24 },
-  boy: acts('young:sand/linen,kufiya', 'stands walks points picks=bend throws=up+stone reaches wonders opens=tend lifts=raise sits=sitback'), stone: { is: 'stone', over: 12, sharp: 1.2 }, ...VOICE, ...DUST,
-  cave: { is: 'into-the-cave/cave', behind: true, over: 0, travels: 90 }, shaft: { is: 'into-the-cave/shaft', over: 2, lit: true }, 'jar-1': { is: 'into-the-cave/jar-1', over: 8, lit: 'gleam', shadow: 30, sharp: 1.2 }, ...each(JARS.slice(1), () => ({ like: 'jar-1', limbs: true, over: 8, shadow: 30 })), shards: { is: 'into-the-cave/shards', over: 9 }, 'shards-2': { like: 'shards', over: 9 }, rock: { is: 'into-the-cave/stone', over: 7 },
+  cliff: { behind: true, over: 0, travels: 90 }, moab: { is: 'into-the-cave/moab', behind: true, over: 0, sharp: 0.36 }, stray: { is: 'goat', over: 4, sharp: 1.1 }, 'goat-1': { is: 'goat', over: 5, shadow: 24 }, 'goat-2': { like: 'goat-1', over: 5, shadow: 24 }, 'goat-3': { like: 'goat-1', over: 5, shadow: 24 },
+  boy: acts('young:sand/linen,kufiya', 'stands walks points picks=bend throws=up+stone reaches wonders opens=tend lifts=raise sits=sitback'), stone: { is: 'stone', over: 12, sharp: 1.2 }, ...VOICE, 'dust-1': DUST['dust-1'],
+  cave: { is: 'into-the-cave/cave', behind: true, over: 0, travels: 90 }, shaft: { is: 'into-the-cave/shaft', over: 2, lit: true, sharp: 0.6 }, 'jar-1': { is: 'into-the-cave/jar-1', over: 8, lit: 'gleam', shadow: 30, sharp: 1.2 }, ...each(JARS.slice(1), () => ({ like: 'jar-1', limbs: true, over: 8, shadow: 30 })), shards: { is: 'into-the-cave/shards', over: 9 }, 'shards-2': { like: 'shards', over: 9 }, rock: { is: 'into-the-cave/stone', over: 7 },
   roll: { is: 'into-the-cave/roll', over: 12, lit: true, sharp: 1.4 }, halo: { is: 'jesus-birth/glow', over: 3, lit: true, sharp: 0.5 }, 'sheet-1': { over: 13, lit: true, sharp: 1.3 }, codex: { over: 12, lit: true, sharp: 1.3 }, 'link-1': { is: 'burning-bush/spark', over: 16, lit: true, sharp: 0.6 }, ...each(LINKS.slice(1), () => ({ like: 'link-1', over: 16, lit: true, sharp: 0.6 })),
 };
 
@@ -35,7 +35,7 @@ export const beats = [
   ] },
   // The lid comes off, and then the linen.
   { lasts: 12, cues: [
-    ['cliff moab boy goat-1 goat-2 goat-3 stray stone', 0, 0.4, { up: 0 }], ['cave', 0, 0.4, { up: 1 }], ['shaft', 0.1, 0.4, { up: 1 }], [`${JARS.filter((name) => name !== 'jar-4').join(' ')} shards shards-2 rock`, 0.1, 0.4, { up: 1 }], ['stone', 0.4, 0, { up: 1, show: 1, dx: 66, y: 0, z: 0.34, size: 0.9 }], ['stray', 0.6, 0, { up: 1, dx: -30, y: -270, z: 0.84, size: 0.94 }], ['boy', 0.6, 0, { up: 1, dx: -170, y: 0, z: 0.28, face: 1, pose: 'walks' }], ...goes('boy', 0.6, 2.2, { dx: -52, z: 0.26 }, 'wonders'),
+    ['cliff moab boy goat-1 goat-2 goat-3 stray stone', 0, 0.4, { up: 0 }], ['cave', 0, 0.4, { up: 1 }], ['shaft', 0.1, 0.4, { up: 1 }], [`${JARS.join(' ')} shards shards-2 rock`, 0.1, 0.4, { up: 1 }], ['stone', 0.4, 0, { up: 1, show: 1, dx: 66, y: 0, z: 0.34, size: 0.9 }], ['stray', 0.6, 0, { up: 1, dx: -30, y: -270, z: 0.84, size: 0.94 }], ['boy', 0.6, 0, { up: 1, dx: -170, y: 0, z: 0.28, face: 1, pose: 'walks' }], ...goes('boy', 0.6, 2.2, { dx: -52, z: 0.26 }, 'wonders'),
     ['boy', 3.6, 0, { pose: 'opens' }], ['jar-1/dust', 4.2, 0.4, { show: 0 }], ['jar-1/lid', 4.2, 0.5, { y: -34, turn: 16 }, 'out'], ['jar-1/lid', 4.7, 0.6, { x: 30, y: 62, turn: 74 }, 'fall'], ['jar-1/gleam', 4.3, 0.8, { show: 1 }], ['roll', 5, 0, { up: 1, show: 1 }], ['roll', 5, 1, { y: -236 }, 'out'], ['roll', 5.6, 0.1, { z: 0.27 }], ['boy', 5.4, 0, { pose: 'wonders' }], ['halo', 5.4, 0, { up: 1 }], ['halo', 5.4, 1.4, { show: 0.9, size: 0.62 }],
     ['roll/cloth', 6.6, 0.8, { tall: 0.02 }], ['roll/cloth', 7.4, 0, { show: 0 }], ['sheet-1', 7.5, 0, { up: 1, wide: 0.08, show: 0 }], ['sheet-1', 7.5, 0.2, { show: 1 }], ['roll', 7.6, 0.2, { show: 0 }], ['sheet-1', 7.7, 1.2, { wide: 1 }, 'out'], ['halo', 7.7, 1.2, { size: 0.9 }], ['boy', 8.6, 0, { pose: 'lifts' }],
   ] },

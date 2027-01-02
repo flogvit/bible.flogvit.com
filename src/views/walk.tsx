@@ -341,12 +341,13 @@ export function BookEnd({ stops }: { stops: StopWords[] }) {
         <p>{t('road.note.verse')}</p>
         <p>{t('road.note.drawn')}</p>
         <ul class="walk-sources">
-          {stops.flatMap(({ gate, title, when, road }) => (gate || !road ? [] : [(
+          {stops.flatMap(({ gate, title, when, verse, road }) => (gate || !road ? [] : [(
             <li>
               <b>{title}</b> · {when}
               <span>
                 {[
-                  ...(road.tells ? [<a href={lhref(placeUrl(road.tells))}>{verseRefLabel(road.tells.book, road.tells.chapter, road.tells.from, road.tells.to)}</a>] : []),
+                  // The first and the last are told with the verse itself.
+                  ...[road.tells ?? verse].flatMap((at) => (at ? [<a href={lhref(placeUrl(at))}>{verseRefLabel(at.book, at.chapter, at.from, at.to)}</a>] : [])),
                   ...(road.dated ? [<a href={lhref('/tidslinje')}>{t('nav.timeline')}</a>] : []),
                   ...road.sources.map((source) => <Elsewhere source={source}>{source.who}: {source.what}</Elsewhere>),
                 ].map((link, i) => <>{i > 0 && ' · '}{link}</>)}

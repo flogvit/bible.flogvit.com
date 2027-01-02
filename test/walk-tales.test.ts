@@ -1,5 +1,5 @@
 // The stories that are told without words (docs/claude/vandring.md): those that stops on the walk
-// unfold into, and those beside the road, which are on the page about them. A story is a
+// or on the road the book came unfold into, and those beside the road, which are on the page about them. A story is a
 // list of cues, public/js/tales/<name>.js, and everything it names is somewhere else: the
 // drawings and their limbs in img/tales/<name>.svg, the skies in walk-world.js, the verses
 // in the editions. public/js/walk-tale.js plays it.
@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from '
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { initBooks } from '../src/lib/bible.ts';
+import { ROAD_STOPS, roadIn } from '../src/lib/book-road.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { assetUrl } from '../src/lib/static-cache.ts';
 import { BESIDE, bookOf, STOPS } from '../src/lib/walk.ts';
@@ -39,6 +40,9 @@ interface Lane {
 }
 const tales = Object.entries(TALES as unknown as Record<string, Tale>);
 const onRoad = tales.filter(([id]) => STOPS.some((stop) => stop.id === id));
+/** Told on the road the book came and nowhere else. What is there and on the walk too, or on a page of its own, is that story. */
+const ALONG = ROAD_STOPS.filter(({ id }) => TALES[id] && ![...STOPS, ...BESIDE].some((stop) => stop.id === id));
+const TOLD = [...STOPS, ...BESIDE, ...ALONG];
 const PATH = '/tidslinje/vandring';
 const app = createApp();
 
@@ -65,7 +69,7 @@ describe('what a story names', () => {
     expect(tales.length).toBeGreaterThan(0);
     expect(tales.map(([id]) => `${id}.js`)).toEqual(readdirSync(new URL('../public/js/tales/', import.meta.url)).filter((file) => file.endsWith('.js')).sort());
     expect(onRoad.length).toBeGreaterThan(0);
-    expect(tales.map(([id]) => id).filter((id) => [...STOPS, ...BESIDE].filter((stop) => stop.id === id).length !== 1)).toEqual([]);
+    expect(tales.map(([id]) => id).filter((id) => TOLD.filter((stop) => stop.id === id).length !== 1)).toEqual([]);
   });
 
   test('every verse can be read, and one told in several books has one from each of them', () => {
@@ -75,7 +79,7 @@ describe('what a story names', () => {
       const books = refs.map((its) => its.map((ref) => ref.split('.')[0]));
       expect(books.filter((its) => new Set(its).size < its.length), id).toEqual([]);
       // The reader of a gospel is not sent to another one for most of the story.
-      const { tellings } = [...STOPS, ...BESIDE].find((stop) => stop.id === id)!;
+      const { tellings } = TOLD.find((stop) => stop.id === id)!;
       const own = tellings.map((told) => { const book = bookOf(told); return told.filter((place) => place?.book === book).length / told.length; });
       if (tellings.length > 1) expect(own.filter((part) => part <= 1 / 2), id).toEqual([]);
     }
@@ -84,7 +88,7 @@ describe('what a story names', () => {
   test('every stop has a line in the list of what is to be made, and every story beside the road', async () => {
     const list = await Bun.file(new URL('../docs/claude/vandring-historier.md', import.meta.url)).text();
     const lines = [...list.matchAll(/^- \*\*([\w-]+)\*\* · (stor|kort|øyeblikk) · \S/gm)].map((m) => m[1]!);
-    expect(lines.toSorted()).toEqual([...STOPS, ...BESIDE].filter((stop) => !stop.gate).map((stop) => stop.id).toSorted());
+    expect(lines.toSorted()).toEqual(TOLD.filter((stop) => !stop.gate).map((stop) => stop.id).toSorted());
   });
 
   test('its drawings, their limbs and its skies are there', async () => {
@@ -240,6 +244,19 @@ describe('what a story names', () => {
         const silent = tale.beats.some((beat) => !beat.verse);
         expect(silent, id).toBe(STOPS.find((it) => it.id === id)!.verse === null);
         if (silent) expect(stop, `${locale} ${id}`).toMatch(/data-beat[^>]*><p class="sr-only"[^>]*>[^<]+<\/p>/);
+      }
+    }
+  });
+
+  test('on the road the book came each beat has its verse, and what the Bible does not tell has the words of the stop', async () => {
+    for (const locale of LOCALES) {
+      const html = await (await app.request(`/${locale}/boka-til-deg`)).text();
+      for (const { id } of roadIn(locale).filter((stop) => TALES[stop.id])) {
+        const { beats } = TALES[id]!;
+        const stop = html.slice(html.indexOf(`<li id="${id}"`)).split('</li>')[0]!;
+        const said = [...stop.matchAll(/data-beat[^>]*><p class="sr-only"[^>]*>([^<]+)<\/p>(<a class="walk-ref")?/g)].map(([, , link]) => Boolean(link));
+        expect(stop.split('data-beat').length - 1, `${locale} ${id}`).toBe(beats.length);
+        expect(said, `${locale} ${id}`).toEqual(beats.some(({ verse }) => verse) ? beats.map(() => true) : [false]);
       }
     }
   });

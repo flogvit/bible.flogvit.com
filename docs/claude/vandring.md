@@ -202,7 +202,7 @@ window as large as the screen.
 ## The share card
 
 A shared link shows one scene of the road with the title (`ROAD_CARDS` in `share-card.ts`, #478): the Red Sea,
-and for Holy Week the morning of Easter Day. `bun scripts/generate-walk-card.ts [walk|week]` draws it from the
+for Holy Week the morning of Easter Day, and for the road the book came a moment of the story by the fire (`at`). `bun scripts/generate-walk-card.ts [walk|week|book]` draws it from the
 page itself: run it when that scene or the title changes. Another scene needs another file name.
 
 ## A new or changed stop

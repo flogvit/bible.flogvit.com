@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from '
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
 import { createApp } from '../src/app.ts';
 import { getTimelinePeriods, initBooks } from '../src/lib/bible.ts';
+import { ROAD_STOPS } from '../src/lib/book-road.ts';
 import { LOCALES } from '../src/lib/i18n.ts';
 import { standsAlone, stopPicture, STOPS, WEEK_STOPS } from '../src/lib/walk.ts';
 import { TALES } from '../src/lib/walk-tales.ts';
@@ -20,9 +21,10 @@ setDefaultTimeout(DB_TEST_TIMEOUT_MS);
 
 const app = createApp();
 const PATH = '/tidslinje/vandring';
-/** The walk through Holy Week is the same one with other stops: see holy-week.test.ts. */
-const PATHS = [PATH, '/paaskeuka'];
-const EVERY = [...STOPS, ...WEEK_STOPS];
+/** The walk through Holy Week and the road the book came are the same one with other stops: see holy-week.test.ts and book-road.test.ts. */
+const PATHS = [PATH, '/paaskeuka', '/boka-til-deg'];
+/** Where the road ends depends on the language: `home` is the land of the reader (book-road.test.ts). */
+const EVERY = [...STOPS, ...WEEK_STOPS, ...ROAD_STOPS.filter(({ land }) => land !== 'home')];
 const pages = new Map<string, Promise<string>>();
 const pageIn = (locale: string) => {
   if (!pages.has(locale)) pages.set(locale, (async () => (await app.request(`/${locale}${PATH}`)).text())());
@@ -45,7 +47,8 @@ beforeAll(initBooks);
 describe('what the stops name', () => {
   test('the drawings, the skies and the lands are there', () => {
     for (const stop of EVERY) {
-      expect(stopPicture(stop) || stop.gate, stop.id).toBeTruthy(); // It throws where a drawing is not in things.svg.
+      // It throws where a drawing is not in things.svg. Most of the road the book came has scenes of its own.
+      if (!ROAD_STOPS.includes(stop)) expect(stopPicture(stop) || stop.gate, stop.id).toBeTruthy();
       if (stop.gate) expect(gateSvg(stop.id, null), stop.id).toBeTruthy();
     }
     expect(EVERY.filter((s) => !SKIES[s.sky] || !LANDS[s.land]).map((s) => s.id)).toEqual([]);
@@ -112,8 +115,8 @@ describe('what the stops say', () => {
     for (const [text, lang] of [['„Kommt!“, sagte er.', 'de'], ['”Kom!” sade han.', 'sv'], ['“Come!” he said.', 'en']] as const) expect(standsAlone(text, lang)).toBe(text);
   });
 
-  test('speech is opened and closed once in the marks of each language, on both roads', async () => {
-    for (const path of ['/tidslinje/vandring', '/paaskeuka']) for (const locale of LOCALES) {
+  test('speech is opened and closed once in the marks of each language, on every road', async () => {
+    for (const path of PATHS) for (const locale of LOCALES) {
       const page = await (await app.request(`/${locale}${path}`)).text();
       expect([...page.matchAll(/.{0,30}(?:““|””|“”|„„|«»)/g)].map(([loose]) => loose), `${locale}${path}`).toEqual([]);
     }
@@ -255,6 +258,16 @@ describe('the road', () => {
       await Bun.sleep(600);
       expect(Buffer.from(await page.screenshot()).equals(first), id).toBe(true);
     }
+  });
+
+  // The page is a road from the first paint, and stayed one without being measured: the pictures filled the screen.
+  test('where there is no room for a road it is the list', async () => {
+    await page.setViewport({ width: 568, height: 320 });
+    await go(`/nb${PATH}`);
+    expect(await page.evaluate(() => document.querySelector('.walk')!.classList.contains('is-walking'))).toBe(false);
+    await page.setViewport({ width: 320, height: 568 });
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(0)))));
+    expect(await page.evaluate(() => document.querySelector('.walk')!.classList.contains('is-walking'))).toBe(true);
   });
 
   test('a reader who wants no movement has the same stops as a list', async () => {

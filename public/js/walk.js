@@ -74,9 +74,11 @@ export function start(walk, { alone = false, quiet = false, ended, world } = {})
 
   /** The road, or the list it is made from. */
   function choose() {
-    if (road === (alone || isRoad())) return;
-    road = !road;
-    walk.classList.toggle('is-walking', road);
+    const room = alone || isRoad();
+    // The page is a road from the first paint, before anyone knows whether there is room for one.
+    walk.classList.toggle('is-walking', room);
+    if (road === room) return;
+    road = room;
     cancelAnimationFrame(frame);
     frame = 0;
     if (!road) tales.close();

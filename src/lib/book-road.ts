@@ -123,7 +123,8 @@ const WRITTEN: Record<string, Written> = {
   septuagint: { on: 'papyrus', lines: [['el', 'ἐξηράνθη ὁ χόρτος, καὶ τὸ ἄνθος ἐξέπεσε· τὸ δὲ ῥῆμα τοῦ θεοῦ ἡμῶν μένει εἰς τὸν αἰῶνα']] },
   'one-line-missing': { on: 'leather', lines: [['he', HEBREW]] },
   'romans-written': { on: 'papyrus', lines: [['el', 'τὸ δὲ ῥῆμα κυρίου μένει εἰς τὸν αἰῶνα']], verse: PETER },
-  'sheets-bound': { on: 'parchment', lines: [['el', 'ΤΟΔΕΡΗΜΑΚΥΡΙΟΥΜΕΝΕΙΕΙϹΤΟΝΑΙΩΝΑ']], verse: PETER, with: 'capitals' },
+  // Without spaces there is no place to break a line: on a small screen it is after «of the Lord».
+  'sheets-bound': { on: 'parchment', lines: [['el', 'ΤΟΔΕΡΗΜΑΚΥΡΙΟΥ\u200bΜΕΝΕΙΕΙϹΤΟΝΑΙΩΝΑ']], verse: PETER, with: 'capitals' },
   jerome: { on: 'parchment', lines: [['la', LATIN]] },
   counted: { on: 'parchment', lines: [['he', 'יָבֵ֥שׁ חָצִ֖יר נָ֣בֵֽל צִ֑יץ וּדְבַר־אֱלֹהֵ֖ינוּ יָק֥וּם לְעוֹלָֽם']], with: 'vowels' },
   press: { on: 'paper', lines: [['la', LATIN]] },
@@ -150,7 +151,10 @@ export interface Thread extends Pick<Written, 'on' | 'with'> {
 
 // ── Where it can be looked up ──
 
-/** Who says it, what the page is called, and where it is. `in` is for the languages that can read it. */
+/**
+ * Who says it, what the page is called, and where it is. `in` is for the languages that can read it. A long name has a
+ * soft hyphen where a small screen can break it.
+ */
 export interface Source { who: string; what: string; url: string; in?: readonly Locale[] }
 const NORWEGIAN: readonly Locale[] = ['nb', 'nn'];
 
@@ -190,14 +194,14 @@ export const ROAD_SOURCES: Record<string, Source[]> = {
   ],
   stjorn: [
     { who: 'Store norske leksikon', what: 'Stjórn', url: 'https://snl.no/Stj%C3%B3rn' },
-    { who: 'lokalhistoriewiki.no', what: 'Bibelen', url: 'https://lokalhistoriewiki.no/wiki/Bibelen' },
+    { who: 'lokalhistorie\u00adwiki.no', what: 'Bibelen', url: 'https://lokalhistoriewiki.no/wiki/Bibelen' },
   ],
   press: [
     { who: 'Library of Congress', what: 'The Gutenberg Bible', url: 'https://www.loc.gov/exhibits/bibles/interactives/gutenberg/index.html' },
     { who: 'The Morgan Library', what: 'Gutenberg Bible', url: 'https://www.themorgan.org/exhibitions/online/imperial-splendor/gutenberg-bible' },
   ],
   wartburg: [
-    { who: 'Deutsche Bibelgesellschaft', what: 'Luther als Bibelübersetzer', url: 'https://www.die-bibel.de/bibeluebersetzungen/lutherbibel/die-geschichte-der-lutherbibel/luther-als-bibeluebersetzer' },
+    { who: 'Deutsche Bibel\u00adgesellschaft', what: 'Luther als Bibelübersetzer', url: 'https://www.die-bibel.de/bibeluebersetzungen/lutherbibel/die-geschichte-der-lutherbibel/luther-als-bibeluebersetzer' },
     { who: 'Lutheran Reformation', what: 'VDMA', url: 'https://lutheranreformation.org/?p=401' },
   ],
   tyndale: [
@@ -207,11 +211,11 @@ export const ROAD_SOURCES: Record<string, Source[]> = {
   'king-james': [{ who: 'King’s College London', what: 'The King James Bible', url: 'https://kingscollections.org/exhibitions/specialcollections/bible/king-james-bible' }],
   'swedish-1526': [{ who: 'Svenska kyrkan', what: 'Nya testamentet på svenska 500 år', url: 'https://www.svenskakyrkan.se/ststaffan/nt1526-500ar' }],
   'gustav-vasa': [
-    { who: 'Litteraturbanken', what: 'Biblia, Uppsala 1541', url: 'https://litteraturbanken.se/f%C3%B6rfattare/Anonym/titlar/BibliaGV/sida/20/faksimil' },
+    { who: 'Litteratur\u00adbanken', what: 'Biblia, Uppsala 1541', url: 'https://litteraturbanken.se/f%C3%B6rfattare/Anonym/titlar/BibliaGV/sida/20/faksimil' },
     { who: 'Svenska kyrkan', what: 'Nya testamentet på svenska 500 år', url: 'https://www.svenskakyrkan.se/ststaffan/nt1526-500ar' },
   ],
-  olivetan: [{ who: 'Dictionnaire historique de la Suisse', what: 'Olivétan', url: 'https://hls-dhs-dss.ch/fr/articles/011263' }],
-  segond: [{ who: 'Dictionnaire historique de la Suisse', what: 'Louis Segond', url: 'https://hls-dhs-dss.ch/fr/articles/011323' }],
+  olivetan: [{ who: 'Dict. historique de la Suisse', what: 'Olivétan', url: 'https://hls-dhs-dss.ch/fr/articles/011263' }],
+  segond: [{ who: 'Dict. historique de la Suisse', what: 'Louis Segond', url: 'https://hls-dhs-dss.ch/fr/articles/011323' }],
   bear: [
     { who: 'Museum of the Bible', what: 'Bible of the Bear', url: 'https://collections.museumofthebible.org/artifacts/993-bible-of-the-bear-la-biblia-que-es-los-sacros-libros-del-vieio-y-nueuo-testamento' },
     { who: 'archive.org', what: 'La Biblia, 1569', url: 'https://archive.org/details/labibliaqveeslos00rein' },
@@ -219,10 +223,10 @@ export const ROAD_SOURCES: Record<string, Source[]> = {
   valera: [{ who: 'Universidad Pablo de Olavide', what: 'Cipriano de Valera', url: 'https://www.upo.es/lareformaensevilla/?p=250' }],
   agricola: [{ who: 'Doria', what: 'Se Wsi Testamenti', url: 'https://doria.fi/handle/10024/43367' }, { who: 'Turun yliopisto', what: 'Reformation in Finland', url: 'https://blogit.utu.fi/reformationfinland/?p=105' }],
   'finnish-1642': [{ who: 'Turun yliopisto', what: 'Reformation in Finland', url: 'https://blogit.utu.fi/reformationfinland/?p=105' }],
-  'luther-1534': [{ who: 'Deutsche Bibelgesellschaft', what: 'Luther als Bibelübersetzer', url: 'https://www.die-bibel.de/bibeluebersetzungen/lutherbibel/die-geschichte-der-lutherbibel/luther-als-bibeluebersetzer' }],
+  'luther-1534': [{ who: 'Deutsche Bibel\u00adgesellschaft', what: 'Luther als Bibelübersetzer', url: 'https://www.die-bibel.de/bibeluebersetzungen/lutherbibel/die-geschichte-der-lutherbibel/luther-als-bibeluebersetzer' }],
   canstein: [{ who: 'evangelisch.de', what: 'Die Cansteinsche Bibelanstalt', url: 'https://www.evangelisch.de/inhalte/98664/26-02-2010' }],
   'danish-1550': [
-    { who: 'lokalhistoriewiki.no', what: 'Bibelen', url: 'https://lokalhistoriewiki.no/wiki/Bibelen' },
+    { who: 'lokalhistorie\u00adwiki.no', what: 'Bibelen', url: 'https://lokalhistoriewiki.no/wiki/Bibelen' },
     { who: 'Store norske leksikon', what: 'Bibeloversettelser', url: 'https://snl.no/bibeloversettelser' },
   ],
   'norwegian-1904': [{ who: 'Store norske leksikon', what: 'Det Norske Bibelselskap', url: 'https://snl.no/Det_Norske_Bibelselskap' }],
