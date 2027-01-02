@@ -29,6 +29,7 @@ import atlasPage from './pages/atlas.tsx';
 import subscription from './pages/subscription.tsx';
 import holyWeek from './pages/holy-week.tsx';
 import inside from './pages/inside.tsx';
+import jerusalem from './pages/jerusalem.tsx';
 import howAreYou from './pages/how-are-you.tsx';
 import reading from './pages/reading.tsx';
 
@@ -61,6 +62,7 @@ pages.route('/', subscription);
 pages.route('/', howAreYou);
 pages.route('/', holyWeek);
 pages.route('/', inside);
+pages.route('/', jerusalem);
 pages.route('/', reading);
 
 export default pages;

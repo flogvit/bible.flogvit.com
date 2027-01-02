@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-02 — Jerusalem through the ages
+
+**New features**
+- One hill seen from the Mount of Olives, and a handle to pull from Salem to the new Jerusalem. Eleven times, each with its year, its verse and the way to the chapter. Find it on the timeline, in the search box, or from the chapters and stories that tell of the city.
+
 ## 2027-01-02 — Room by room
 
 **New features**

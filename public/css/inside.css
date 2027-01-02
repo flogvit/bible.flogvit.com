@@ -53,14 +53,6 @@
   .is-inside.is-walking:not(.is-low) .walk-elsewhere { left: 20px; }
 }
 
-.inside-measures { max-width: 38rem; margin: 0 auto; padding: 4px 20px 56px; color: #f3e9d4; line-height: 1.5; }
-.inside-measures h2 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 1.375rem; font-weight: 600; color: #fffaf0; }
-.inside-measures p { margin: 0 0 10px; }
-.inside-measures h3 { margin: 18px 0 4px; font-family: var(--font-ui); font-size: 0.875rem; font-weight: 600; color: #fffaf0; }
-.inside-measures ul { margin: 0; padding: 0; list-style: none; }
-.inside-measures li { padding: 3px 0; }
-.inside-measures a { color: #ffe08a; }
-
 /* ── The places ── */
 .inside-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 28px 22px; margin: 24px 0 48px; padding: 0; list-style: none; }
 .inside-card { display: block; color: var(--ink); text-decoration: none; }

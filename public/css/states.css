@@ -69,14 +69,13 @@
 
 /* ── With the focus (2.4.7, 1.4.11) ──
    On a picture no single colour is always seen: a light ring, and a dark one round it. */
-:is(.fig-open, .fig-king, .fig-ancestors a, .fig-hours button, .fig-hours a, .tl-walk, .watch, .band .person-from a, .band .band-now):focus-visible {
+:is(.fig-open, .fig-king, .fig-ancestors a, .fig-hours button, .fig-hours a, .tl-walk, .watch, .band .person-from a, .band .band-now, .home-verse-ref > *):focus-visible {
   outline: 2px solid #fff;
   outline-offset: 0;
   box-shadow: 0 0 0 4px #1b1b18;
 }
 .rd-page .rd-cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
-.home-verse-ref > :focus-visible { outline-color: currentColor; }
 .figs-row > :focus-visible { outline-offset: -3px; }
 :is(.tagging-input, .user-input):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* Inside what cuts off its edge. */

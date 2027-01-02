@@ -60,6 +60,7 @@ export const PAGES: { path: string; name: string; status?: number }[] = [
   { path: '/tidslinje?q=david', name: 'timeline: a search' },
   { path: '/tidslinje/vandring', name: 'timeline: the walk' },
   { path: '/paaskeuka', name: 'Holy Week, hour by hour' },
+  { path: '/jerusalem', name: 'Jerusalem through the ages' },
   { path: '/rom-for-rom', name: 'the places one walks into' },
   { path: '/rom-for-rom/tempelet', name: 'a place, room by room' },
   { path: '/tidslinje/samtidige', name: 'timeline: who lived at the same time' },

@@ -26,15 +26,14 @@ export const PLACES = readdirSync(join(ROOT, 'public/js/inside')).map((file) => 
 export const STILL = [800, 600] as const;
 
 interface Stop { id: string; at: [number, number, number]; look?: number; level?: number; sky?: string; ground?: [string, string] }
-interface Place { cast: Record<string, { is: string; pose?: string }>; place: { ground: [string, string]; rooms: unknown }; stops: Stop[] }
+interface Place { cast: Cast; place: { ground: [string, string]; rooms: unknown }; stops: Stop[] }
 export const placeOf = async (id: string): Promise<Place> => import(join(ROOT, `public/js/inside/${id}.js`));
 const drawn = (id: string) => join(ROOT, `public/img/inside/${id}.svg`);
 export const stillOf = (id: string, stop: string) => join(ROOT, `public/img/inside/${id}-${stop}.svg`);
 
-/** The drawings before they are measured. */
-export async function markup(id: string): Promise<string> {
-  const { cast } = await placeOf(id);
-  const own = join(ROOT, `assets/inside/${id}.svg`);
+export type Cast = Record<string, { is: string; pose?: string }>;
+/** The drawings before they are measured: what is drawn for a page alone (`own`), and who is in its cast. */
+export function gathered(own: string, cast: Cast): string {
   const made = existsSync(own) ? [readFileSync(own, 'utf8').replace(/<\/?svg[^>]*>|<!--[^]*?-->/g, '').trim()] : [];
   const vars = { ...book(2), ...CLASSES.get('scene') };
   for (const [name, { is, pose }] of Object.entries(cast)) {
@@ -52,6 +51,9 @@ export async function markup(id: string): Promise<string> {
   return made.join('\n');
 }
 
+/** The drawings of a place before they are measured. */
+export const markup = async (id: string) => gathered(join(ROOT, `assets/inside/${id}.svg`), (await placeOf(id)).cast);
+
 const MADE_BY = ['public/js/inside-world.js', 'scripts/inside-drawings.ts'];
 /** The mark of what a file was made from. */
 export async function mark(id: string): Promise<string> {
@@ -65,10 +67,10 @@ export function drawingsIn(svg: string): Map<string, { box: number[]; inside: st
 }
 
 type Tints = [color: number[], part: number][];
-const tinted = (inside: string, tints: Tints) => (tints.length ? inside.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi, (c) => css(tints.reduce((was, [color, part]) => mix(was, color, part), rgb(c)))) : inside);
-const num = (v: number) => Math.round(v * 10) / 10;
-const faintness = (a: number) => (a < 0.995 ? ` opacity="${Math.round(a * 100) / 100}"` : '');
-const circle = ({ glow: [x, y, r], c, a }: { glow: number[]; c: number[]; a: number }) => `<circle cx="${num(x!)}" cy="${num(y!)}" r="${num(r!)}" fill="${css(c)}"${faintness(a)}/>`;
+export const tinted = (inside: string, tints: Tints) => (tints.length ? inside.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi, (c) => css(tints.reduce((was, [color, part]) => mix(was, color, part), rgb(c)))) : inside);
+export const num = (v: number) => Math.round(v * 10) / 10;
+export const faintness = (a: number) => (a < 0.995 ? ` opacity="${Math.round(a * 100) / 100}"` : '');
+export const circle = ({ glow: [x, y, r], c, a }: { glow: number[]; c: number[]; a: number }) => `<circle cx="${num(x!)}" cy="${num(y!)}" r="${num(r!)}" fill="${css(c)}"${faintness(a)}/>`;
 
 /** A stop as a picture that stands alone. */
 export function picture({ place, stops }: Place, stop: Stop, drawings: ReturnType<typeof drawingsIn>, W: number, H: number, floor = H): string {
@@ -100,13 +102,15 @@ export function picture({ place, stops }: Place, stop: Stop, drawings: ReturnTyp
   return `<defs>${shades.join('')}</defs>${parts.join('')}`;
 }
 
-export async function build(id: string, chrome: Chrome): Promise<string> {
+/** A file with a symbol for each drawing, and the mark of what it was made from. */
+export async function symbols(markup: string, mark: string, chrome: Chrome): Promise<string> {
   const page = await chrome.open('about:blank');
-  const flats = await page.evaluate(measured, await markup(id));
+  const flats = await page.evaluate(measured, markup);
   await page.close();
-  const symbols = flats.map(([name, flat]) => flat.replace(/^<g id="[^"]+"><svg data-part="all" viewBox="([^"]+)"[^>]*>([^]*)<\/svg><\/g>$/, `<symbol id="${name}" viewBox="$1">$2</symbol>`));
-  return `<svg xmlns="http://www.w3.org/2000/svg" data-made="${await mark(id)}">\n${symbols.join('\n')}\n</svg>\n`;
+  const all = flats.map(([name, flat]) => flat.replace(/^<g id="[^"]+"><svg data-part="all" viewBox="([^"]+)"[^>]*>([^]*)<\/svg><\/g>$/, `<symbol id="${name}" viewBox="$1">$2</symbol>`));
+  return `<svg xmlns="http://www.w3.org/2000/svg" data-made="${mark}">\n${all.join('\n')}\n</svg>\n`;
 }
+export const build = async (id: string, chrome: Chrome) => symbols(await markup(id), await mark(id), chrome);
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
