@@ -1,5 +1,10 @@
 # Release notes
 
+## 2027-01-02 — Three more devotional series
+
+**New features**
+- Seven devotions for new parents, seven of thanks for good and ordinary days, and seven with the Lord's Prayer, a line at a time, in Bokmål, Nynorsk and English.
+
 ## 2027-01-02 — Twelve psalms you can watch
 
 **New features**
