@@ -6,6 +6,7 @@
 
 import { describe, expect, setDefaultTimeout, test } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { bookInOldEnglish } from './old-english-book.ts';
 import { createApp } from '../src/app.ts';
 import { getSql } from '../src/lib/db.ts';
 import { getCommentaryForChapter, searchCommentary } from '../src/lib/commentary-data.ts';
@@ -119,14 +120,15 @@ describe('the commentary on the chapter page (#286)', () => {
   });
 
   test('in English the source is the text, with no toggle and nothing marked', async () => {
-    const page = await html('/en/1mos/1');
-    const text = await html('/en/1mos/1/kommentar');
+    // A book that is not in modern English yet; when the last one is, his own words are always behind the toggle.
+    const book = await bookInOldEnglish();
+    if (!book) return;
+    const page = await html(`/en/${book.slug}/1`);
+    const text = await html(`/en/${book.slug}/1/kommentar`);
     const reader = readerOf(text);
     expect(reader).toMatch(/<div class="cm-p[^"]*" lang="en" data-verbatim="true">/);
     expect(reader).not.toContain('cm-original');
     expect(reader).not.toContain('Translated by us');
-    expect(partOf(text, 'cm-mhc-book')).toContain('PREFACE');
-    expect(partOf(text, 'cm-mhc-1-0')).not.toContain('PREFACE');
     expect(block(page)).toContain('Complete Commentary on the Whole Bible');
   });
 

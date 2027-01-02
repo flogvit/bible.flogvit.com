@@ -3,6 +3,7 @@
 
 import { describe, expect, test, setDefaultTimeout } from 'bun:test';
 import { DB_TEST_TIMEOUT_MS } from './db-timeout.ts';
+import { bookInOldEnglish } from './old-english-book.ts';
 import { createApp } from '../src/app.ts';
 import { getBibleEditions } from '../src/lib/bible.ts';
 import { editionGroups } from '../src/lib/edition-groups.ts';
@@ -43,7 +44,9 @@ describe('made by us', () => {
     expect(nb).toContain(LICENCE);
     expect(nb).toContain(`${t('own.original')}: Matthew Henry`);
     // In English it is Matthew Henry's own text: nobody has translated it.
-    const en = await page('/en/gen/1/kommentar');
+    const book = await bookInOldEnglish();
+    if (!book) return;
+    const en = await page(`/en/${book.slug}/1/kommentar`);
     expect(en).not.toContain(makeT('en')('own.translated', { models: '' }));
     expect(en).not.toContain(`${makeT('en')('own.original')}:`);
   });

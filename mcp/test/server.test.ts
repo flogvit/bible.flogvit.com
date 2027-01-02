@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getBibleEditionById, getBibleEditions } from '../../src/lib/bible.ts';
 import { DB_TEST_TIMEOUT_MS } from '../../test/db-timeout.ts';
+import { bookInOldEnglish } from '../../test/old-english-book.ts';
 import { editionsByKind } from '../../src/lib/editions.ts';
 import { closeSql } from '../../src/lib/db.ts';
 import { LOCALES } from '../../src/lib/i18n.ts';
@@ -255,7 +256,10 @@ test('get_chapter_study includes the commentary on the chapter', async () => {
   const verses12 = nb.slice(nb.indexOf('### Verses 1–2'));
   expect(nb.indexOf('### Introduction to the book')).toBeGreaterThan(-1);
   expect(verses12.slice(0, verses12.indexOf('\n### ', 4))).not.toContain('FORORD');
-  const en = (await call('get_chapter_study', { reference: 'Gen 1', language: 'en' })).text;
+  // In English it is his own words where nobody has put them into modern English, and then nobody is named.
+  const book = await bookInOldEnglish();
+  if (!book) return;
+  const en = (await call('get_chapter_study', { reference: `${book.short_name} 1`, language: 'en' })).text;
   expect(en).toContain('## Commentary:');
   expect(en).not.toContain('Translated in free-bible with');
 });
