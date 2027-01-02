@@ -1,5 +1,12 @@
 # Release notes
 
+## 2027-01-02 — Holy Week, hour by hour
+
+**New features**
+- Walk from the palms to the open tomb. Eight days with a door each, 57 stops, the sky as it was at each hour, and the words of the four gospels all the way. Where the gospels do not tell it the same way, the stop says so.
+- Sixteen new stories without words, among them the clearing of the temple, the widow's two coins, Peter by the fire, Pilate, and the evening behind locked doors. You can also watch them on the story pages and at the verses.
+- In Holy Week itself the front page takes you to the day it is. The days of the church year and the timeline lead there all year.
+
 ## 2027-01-02 — Three more devotional series
 
 **New features**

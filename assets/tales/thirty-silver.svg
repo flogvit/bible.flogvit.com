@@ -32,5 +32,5 @@
   <g data-part="c29" data-at="77 0"><circle cx="77" cy="1.6" r="8.6" fill="#8a93a0"/><circle cx="77" cy="0" r="8.6" fill="#aeb6c1"/><circle cx="76.2" cy="-0.8" r="7.2" fill="#dfe4ea"/><circle cx="76.2" cy="-0.8" r="3.4" fill="#aeb6c1"/></g>
   <g data-part="c30" data-at="99 0"><circle cx="99" cy="1.6" r="8.6" fill="#8a93a0"/><circle cx="99" cy="0" r="8.6" fill="#aeb6c1"/><circle cx="98.2" cy="-0.8" r="7.2" fill="#dfe4ea"/><circle cx="98.2" cy="-0.8" r="3.4" fill="#aeb6c1"/></g></g>
 <g id="shade">
-  <g data-part="all" data-at="0 0"><path d="M-16 0L-44 -210C-46 -232 -36 -244 -40 -262C-46 -292 6 -292 2 -262C0 -244 8 -232 12 -210L18 0Z" fill="#0e1020" opacity=".5"/></g></g>
+  <g data-part="all" data-at="0 0"><path d="M-50 0C-52 -46 -56 -92 -50 -122C-46 -140 -34 -147 -19 -151C-17 -155 -17 -158 -18 -161C-27 -167 -31 -176 -31 -186C-31 -203 -21 -212 -8 -212C5 -212 15 -203 15 -186C15 -176 11 -167 3 -161C2 -158 2 -155 4 -151C20 -147 33 -140 39 -122C48 -92 52 -46 56 0Z" fill="#0e1020" opacity=".5"/></g></g>
 </svg>
