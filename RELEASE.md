@@ -7,6 +7,9 @@
 - Sixteen new stories without words, among them the clearing of the temple, the widow's two coins, Peter by the fire, Pilate, and the evening behind locked doors. You can also watch them on the story pages and at the verses.
 - In Holy Week itself the front page takes you to the day it is. The days of the church year and the timeline lead there all year.
 
+**Bug fixes**
+- On the walk through time in German, Swedish, Finnish and Spanish, verses no longer have loose quotation marks.
+
 ## 2027-01-02 — Three more devotional series
 
 **New features**
