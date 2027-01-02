@@ -1,7 +1,8 @@
 /* Jerusalem through the ages (docs/claude/jerusalem.md). walk.css comes first, and has the look of the words, the
    buttons and what is below the hill. Without jerusalem.js it is a list of times; `.is-on` is the one hill with a handle. */
 
-.jeru { position: relative; color: #fffaf0; background: #10130d; }
+/* The widths below are measured against this, and not against the screen: then they follow the size of the reader's letters. */
+.jeru { container: jeru / inline-size; position: relative; color: #fffaf0; background: #10130d; }
 .jeru ~ .site-main { box-sizing: border-box; width: 100%; max-width: none; padding: 0; background: #24271a; }
 .jeru-times { margin: 0; padding: 0; list-style: none; }
 .jeru-times h2 { margin: 2px 0 0; font-family: var(--font-serif); font-size: 1.625rem; font-weight: 600; line-height: 1.12; letter-spacing: -0.014em; color: inherit; }
@@ -96,16 +97,16 @@
 .is-on .jeru-when { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .is-on .jeru-times h2 { display: flex; align-items: center; min-height: 50px; margin: 0; padding-right: 158px; }
 .is-on .jeru-says { margin-top: 2px; }
-@media (max-width: 22rem) { .is-on .jeru-times h2 { font-size: 1.375rem; } }
+@container jeru (width < 22rem) { .is-on .jeru-times h2 { font-size: 1.375rem; } }
 /* Large letters on a small screen: the buttons have a line of their own, and the last year can break. */
-@media (max-width: 17.5rem) {
+@container jeru (width < 17.6rem) {
   .is-on .walk-ways { position: static; justify-content: flex-end; margin-bottom: 8px; }
   .is-on .jeru-times h2 { padding-right: 0; }
   .jeru-year { max-width: calc(100% - 22px); overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* ── A wide screen: the words beside the hill, and the handle below it ── */
-@media (min-width: 60rem) and (min-height: 34rem) {
+@media (min-height: 34rem) { @container jeru (width >= 60rem) {
   .jeru.is-on .jeru-stage { --words: 25rem; display: block; height: calc(100svh - var(--header-h, 3.5rem)); min-height: 30rem; overflow: hidden; overflow: clip; }
   .is-on .jeru-start { position: absolute; inset: 0 auto auto 0; z-index: 1; box-sizing: border-box; width: calc(var(--words) + 24px); padding: 10px 0 0 32px; }
   .is-on .jeru-start::before { inset: 0 auto auto 0; width: 50rem; height: calc(100% + 6rem); background: radial-gradient(farthest-side at 0 0, rgb(var(--on)) 54%, rgba(var(--on), 0)); }
@@ -119,18 +120,18 @@
   .jeru-time { position: absolute; left: calc(var(--words) + 48px); right: 24px; bottom: 24px; z-index: 1; display: flex; align-items: center; gap: 22px; width: auto; max-width: none; margin: 0; padding: 12px 16px 8px 22px; border-radius: 22px; background: color-mix(in srgb, var(--panel) 88%, transparent); }
   .jeru-track { flex: 1; min-width: 0; }
   .is-on .walk-ways { position: static; flex: none; }
-}
+} }
 /* A low one: the name is one line, and there is room for the words below it. */
-@media (min-width: 60rem) and (min-height: 34rem) and (max-height: 47rem) {
+@media (min-height: 34rem) and (max-height: 47rem) { @container jeru (width >= 60rem) {
   .is-on .jeru-start { width: auto; }
   .is-on .jeru-start h1 { font-size: 1.875rem; }
-}
+} }
 /* Lower still, and it stands over the hill instead, so that the words have all of the height. */
-@media (min-width: 60rem) and (min-height: 34rem) and (max-height: 41rem) {
+@media (min-height: 34rem) and (max-height: 41rem) { @container jeru (width >= 60rem) {
   .is-on .jeru-start { left: calc(var(--words) + 40px); padding-left: 0; }
-}
+} }
 /* The years below the line, where there is room for them. They can be pressed too. */
-@media (min-width: 40rem) and (max-width: 59.99rem), (min-width: 72rem) {
+@container jeru ((width >= 40rem) and (width < 60rem)) or (width >= 72rem) {
   .jeru-track { height: calc(1.75rem + 46px + 0.9rem); }
   .jeru-marks { pointer-events: auto; cursor: pointer; }
   .jeru-marks span { display: block; margin-top: 15px; font-size: 0.8125rem; line-height: 1.25rem; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0.86; }

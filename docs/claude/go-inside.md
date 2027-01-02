@@ -18,7 +18,8 @@ Without JavaScript, and for one who wants no movement, the same page is a list w
 - **`public/js/inside/<place>.js`**: one place: who is there (`cast`), what stands where (`place.rooms`), and where
   the reader stands (`stops`, in the order of `inside-stops.ts`).
 - **`assets/inside/<place>.svg`**: what is drawn for that place alone. 100 is one cubit, and 0 0 is the foot.
-- **`public/js/inside.js`**: draws on the canvas what the engine says is seen. `walk.js` does the walking (`start(walk, { world })`).
+- **`public/js/inside.js`**: draws on the canvas what the engine says is seen. `walk.js` does the walking (`start(walk, { world })`), and
+  `painted.js` keeps the drawings (Jerusalem through the ages has it too, `jerusalem.md`).
 - **`src/views/inside.tsx`**, `src/routes/pages/inside.tsx`, `public/css/inside.css`.
 - **`scripts/inside-drawings.ts`** puts the drawings together and makes the still pictures, in `public/img/inside/`. **Run it
   after every change** in the engine, in a place or in its drawings: `test/inside.test.ts` says so when it is forgotten.
