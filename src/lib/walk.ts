@@ -85,10 +85,11 @@ function read(text: string): Stop[] {
     const gate = picture === '=';
     if (!gate) left = !left;
     const [hour, called] = rest.find((word) => /^\d/.test(word))?.split(':') ?? [];
-    const [tale, part] = rest.find((word) => word.startsWith('>'))?.slice(1).split(':') ?? [name];
+    const id = name === 'gate' ? period : name;
+    const [tale, part] = rest.find((word) => word.startsWith('>'))?.slice(1).split(':') ?? [id];
     const [first, last] = part?.split('-').map(Number) ?? [];
     stops.push({
-      id: name === 'gate' ? period : name, period, gate, verse: place(ref), picture, sky, land, left,
+      id, period, gate, verse: place(ref), picture, sky, land, left,
       also: rest.filter((word) => /^[a-z]/.test(word)),
       world: rest.find((word) => word.startsWith('@'))?.replace('@', 'world.') ?? null,
       ...toldOf(tale!, first && first - 1, last ?? first), story: null, psalm: null,
