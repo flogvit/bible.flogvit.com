@@ -201,6 +201,15 @@ describe('on the road', () => {
     }
   });
 
+  test('the way in from a story breaks its line on a small screen with large text', async () => {
+    await page.setViewport({ width: 320, height: 568 });
+    for (const lang of LOCALES) for (const root of ['16px', '24px']) {
+      await go(`/${lang}/historier/kong-jojakim-brenner-rullen?root=${root}`);
+      const [chip, wide] = await page.evaluate(() => [document.querySelectorAll('.dt-door a[href*="boka-til-deg"]').length, document.documentElement.scrollWidth]);
+      expect([chip, wide], `${lang} ${root}`).toEqual([1, 320]);
+    }
+  });
+
   test('the name of a source is whole, and beside the buttons', async () => {
     for (const [width, height] of [[320, 568], [360, 640], [640, 360], [1280, 720]] as const) {
       await page.setViewport({ width, height });

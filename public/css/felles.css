@@ -58,6 +58,9 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* A way in that stands by itself, and not in a row that scrolls, breaks its line. */
+:is(.dt-door, .ed-road) .fl-chip { flex: 0 1 auto; max-width: 100%; box-sizing: border-box; padding-block: 8px; border-radius: 22px; white-space: normal; line-height: 1.3; }
+:is(.dt-door, .ed-road) .icon { flex: none; }
 .fl-chip:is([aria-current], [aria-pressed='true']) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .fl-chip-count { font-family: var(--font-mono); font-size: 0.875rem; font-weight: 400; }
 .fl-choose { flex: 0 1 auto; display: flex; align-items: center; justify-content: flex-end; min-width: 0; }

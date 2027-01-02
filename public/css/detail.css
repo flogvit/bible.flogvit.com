@@ -55,7 +55,7 @@
 .dt-story > h2 { margin: 10px 0 0; font-family: var(--font-ui); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .dt-story { margin-bottom: 18px; }
 .dt-intro + .dt-story { margin-top: 14px; }
-.dt-door { margin: 14px 0 0; }
+.dt-door { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
 .dt-door + .dt-story { margin-top: 16px; }
 .dt-story .fl-verses { font-size: 1.25rem; line-height: 1.64; }
 /* A verse a line, as on the page of the chapter. */
